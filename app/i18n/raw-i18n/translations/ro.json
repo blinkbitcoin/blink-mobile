@@ -2078,6 +2078,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Sigla Blink",
     "logInCreateAccount": "Conectați-vă / Creați un cont",
     "createAccount": "Creați un cont nou",
     "exploreWallet": "Explorați portofelul",

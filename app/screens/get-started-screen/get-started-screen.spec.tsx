@@ -70,6 +70,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       GetStartedScreen: {
+        logoLabel: () => 'Blink logo',
         createAccount: () => 'Create new account',
         loginOrRestore: () => 'Log in or restore',
         login: () => 'Login',
@@ -78,8 +79,9 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
+// As the real helper does: the test ID doubles as the accessibility label.
 jest.mock('@app/utils/testProps', () => ({
-  testProps: (id: string) => ({ testID: id }),
+  testProps: (id: string) => ({ testID: id, accessible: true, accessibilityLabel: id }),
 }));
 
 jest.mock('@app/components/atomic/blink-primary-button', () => {
@@ -489,6 +491,13 @@ describe('GetStartedScreen', () => {
         await fireEvent.press(logo);
       }
     };
+
+    it('announces the logo by name, not by its test ID', async () => {
+      const { getByLabelText, queryByLabelText } = await render(<GetStartedScreen />);
+
+      expect(getByLabelText('Blink logo')).toBeTruthy();
+      expect(queryByLabelText('logo-button')).toBeNull();
+    });
 
     it('navigates to the developer screen after three logo taps in development builds', async () => {
       setDev(true);

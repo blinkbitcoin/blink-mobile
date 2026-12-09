@@ -2078,6 +2078,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink-logo",
     "logInCreateAccount": "Inloggen / account aanmaken",
     "createAccount": "Creëer een nieuw account",
     "exploreWallet": "Ontdek portemonnee",

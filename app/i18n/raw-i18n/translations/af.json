@@ -2078,6 +2078,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink-logo",
     "logInCreateAccount": "Teken in / Skep rekening",
     "createAccount": "Skep 'n nuwe rekening",
     "exploreWallet": "Verken beursie",

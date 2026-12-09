@@ -2078,6 +2078,7 @@
         }
     },
     "GetStartedScreen": {
+        "logoLabel": "Blink のロゴ",
         "logInCreateAccount": "ログイン / ウォレット作成",
         "createAccount": "新たにウォレットを作成する",
         "exploreWallet": "ウォレットを見つける",

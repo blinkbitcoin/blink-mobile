@@ -2078,6 +2078,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink logó",
     "logInCreateAccount": "Bejelentkezés / felhasználói fiók létrehozása",
     "createAccount": "Új fiók létrehozása",
     "exploreWallet": "Tárca felfedezése",

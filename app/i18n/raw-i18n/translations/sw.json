@@ -2078,6 +2078,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Nembo ya Blink",
     "logInCreateAccount": "Ingia / Unda akaunti",
     "createAccount": "Unda akaunti mpya",
     "exploreWallet": "Tafuta mkoba",

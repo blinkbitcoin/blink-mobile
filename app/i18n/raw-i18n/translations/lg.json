@@ -2078,6 +2078,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Akabonero ka Blink",
     "logInCreateAccount": "Log in / kola akawunti",
     "createAccount": "Gulawo akawunti empya",
     "exploreWallet": "Lambuula waleti",

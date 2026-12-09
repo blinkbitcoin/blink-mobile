@@ -2078,6 +2078,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink-logo",
     "logInCreateAccount": "Log in / opret konto",
     "createAccount": "Opret ny konto",
     "exploreWallet": "Udforsk tegnebog",

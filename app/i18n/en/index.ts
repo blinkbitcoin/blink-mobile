@@ -2045,6 +2045,7 @@ const en: BaseTranslation = {
     },
   },
   GetStartedScreen: {
+    logoLabel: 'Blink logo',
     logInCreateAccount: 'Log in / create account',
     createAccount: 'Create new account',
     exploreWallet: 'Explore wallet',

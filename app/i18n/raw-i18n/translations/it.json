@@ -2078,6 +2078,7 @@
         }
     },
     "GetStartedScreen": {
+        "logoLabel": "Logo di Blink",
         "logInCreateAccount": "Log in / crea un account",
         "createAccount": "Crea un nuovo account",
         "exploreWallet": "Esplora il portafoglio",

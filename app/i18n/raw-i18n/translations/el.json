@@ -2078,6 +2078,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Λογότυπο Blink",
     "logInCreateAccount": "Είσοδος / δημιουργία λογαριασμού",
     "createAccount": "Δημιουργήστε καινούργιο λογαριασμό",
     "exploreWallet": "Εξερευνήστε το πορτοφόλι ",

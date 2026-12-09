@@ -2078,6 +2078,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Ilogo ye-Blink",
     "logInCreateAccount": "Log in / create account",
     "createAccount": "Yila iakhawunti entsha",
     "exploreWallet": "Phonononga isipaji",

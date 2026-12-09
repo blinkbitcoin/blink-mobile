@@ -2078,6 +2078,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink logotip",
     "logInCreateAccount": "Prijavi se / kreiraj račun",
     "createAccount": "Stvori novi račun",
     "exploreWallet": "Istraži novčanik",

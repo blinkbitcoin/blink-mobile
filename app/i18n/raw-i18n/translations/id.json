@@ -2078,6 +2078,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Logo Blink",
     "logInCreateAccount": "Masuk / buat akun",
     "createAccount": "Buat akun baru",
     "exploreWallet": "Jelajahi dompet",

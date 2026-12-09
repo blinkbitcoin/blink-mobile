@@ -2078,6 +2078,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Logo Blink",
     "logInCreateAccount": "Daftar masuk / Buat akaun baharu",
     "createAccount": "Buat akaun baru",
     "exploreWallet": "Teroka dompet wallet",

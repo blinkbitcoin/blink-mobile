@@ -2078,6 +2078,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink logosu",
     "logInCreateAccount": "Giriş yap / hesap oluştur",
     "createAccount": "Yeni bir hesap oluştur",
     "exploreWallet": "Cüzdanı keşfet",

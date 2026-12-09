@@ -6430,6 +6430,10 @@ type RootTranslation = {
 	}
 	GetStartedScreen: {
 		/**
+		 * B​l​i​n​k​ ​l​o​g​o
+		 */
+		logoLabel: string
+		/**
 		 * L​o​g​ ​i​n​ ​/​ ​c​r​e​a​t​e​ ​a​c​c​o​u​n​t
 		 */
 		logInCreateAccount: string
@@ -20054,6 +20058,10 @@ export type TranslationFunctions = {
 		}
 	}
 	GetStartedScreen: {
+		/**
+		 * Blink logo
+		 */
+		logoLabel: () => LocalizedString
 		/**
 		 * Log in / create account
 		 */
