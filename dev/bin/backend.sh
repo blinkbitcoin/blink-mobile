@@ -128,6 +128,41 @@ lock() {
   log "wrote ${lock_file#"$dev/../"}"
 }
 
+# Core's init_lnd_channel tries `openchannel` ten times back to back, right after
+# mining the block that funds lnd-outside. lnd refuses until its wallet has synced
+# that block ("channels cannot be created before the wallet is fully synced"), so
+# on a fresh stack all ten tries can land before it has, and quickstart goes on
+# without a channel. Open it here if so, waiting for the sync between tries.
+ensure_channel() {
+  helpers
+  local pubkey pending
+  if [ "$(channel_count)" -eq 0 ]; then
+    pending="$(lnd_cli pendingchannels | jq '.pending_open_channels | length')"
+    if [ "$pending" -eq 0 ]; then
+      log "quickstart opened no channel; opening it"
+      pubkey="$(lnd_cli getinfo | jq -r '.identity_pubkey')"
+      lnd_outside_cli connect "$pubkey@$COMPOSE_PROJECT_NAME-lnd1-1:9735" >/dev/null 2>&1 || true
+      for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        if [ "$(lnd_outside_cli getinfo | jq -r '.synced_to_chain')" = true ] &&
+          lnd_outside_cli openchannel --node_key "$pubkey" --local_amt 10000000 >/dev/null; then
+          break
+        fi
+        [ "$attempt" -lt 12 ] || die "could not open the lnd1 <-> lnd-outside channel"
+        log "lnd-outside not ready to open the channel (attempt $attempt), retrying in 5s"
+        sleep 5
+      done
+    fi
+    bitcoin_cli -generate 6 >/dev/null
+  fi
+  for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    [ "$(lnd_cli listchannels --active_only | jq '.channels | length')" -gt 0 ] && return 0
+    log "waiting for the channel to become active (attempt $attempt)"
+    bitcoin_cli -generate 1 >/dev/null
+    sleep 5
+  done
+  die "the lnd1 <-> lnd-outside channel never became active"
+}
+
 # The channel init_lnd_channel opens holds all its funds on lnd-outside's side; one
 # payment each way leaves the Blink node (lnd1) liquidity to send as well as receive.
 balance_channel() {
@@ -169,6 +204,7 @@ up() {
   if [ "$(channel_count)" -eq 0 ]; then
     log "seeding the chain and opening the lightning channel"
     (cd "$dev" && bash "$quickstart/bin/quickstart.sh")
+    ensure_channel
     balance_channel
   else
     log "already set up: the lightning channel exists"
