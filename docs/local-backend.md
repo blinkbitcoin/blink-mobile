@@ -50,9 +50,11 @@ the backend 8082, the ports shared-workflows' E2E job reverses into the emulator
 The app finds its checkout's backend one port above Metro's, which it reads from the
 bundle URL. Builds keep Metro's default port; `pnpm connect:android` / `connect:ios` tell
 the app on a device where this checkout's Metro is, the way React Native's dev menu
-("Change bundle location") does: the `debug_http_host` preference on Android (with both
-ports reversed; an emulator would otherwise ask `10.0.2.2:8081`, which no reverse can
-redirect), `RCT_jsLocation` on iOS. Set `APP_PORT_BASE` yourself to pick other ports.
+("Change bundle location") does: the `debug_http_host` preference on Android, which on
+an emulator is `10.0.2.2:<Metro>` (the host's loopback, reached directly: Maestro clears
+`adb reverse`) and on a USB device `localhost:<Metro>` with both ports reversed, and
+`RCT_jsLocation` on iOS. The local E2E run (`pnpm test:e2e:android`) points the app the
+same way. Set `APP_PORT_BASE` yourself to pick other ports.
 
 Only the gateway is published to the host. Every other service (bitcoind, lnd, kratos,
 the databases) stays on the Compose network, where `docker exec` reaches it; core's
@@ -93,6 +95,9 @@ three together. Never edit `dev/vendor/` by hand: the next sync overwrites it.
 
 ## Troubleshooting
 
+- **The backend stopped answering after a restart:** a restart of the Docker engine
+  (OrbStack, Docker Desktop, the Mac) stops the stack, and core's compose file starts
+  nothing again by itself. `make backend-up` starts it on its existing data.
 - **A port is taken:** something else listens on this checkout's base+2. Set
   `APP_PORT_BASE` to another value for this shell, or stop the other process.
 - **`up` stops at an image without a digest:** core added or renamed an image. Run

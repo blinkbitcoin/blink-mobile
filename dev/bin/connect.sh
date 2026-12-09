@@ -11,13 +11,14 @@
 # docs/local-backend.md). The app is told where this checkout's Metro is, the way
 # React Native's dev menu ("Change bundle location") does, and it finds the local
 # backend one port above Metro's by itself.
-#   Android: the debug_http_host preference, localhost:<Metro>, with both ports
-#            reversed onto the host (an emulator would otherwise ask 10.0.2.2:8081,
-#            which no reverse can redirect).
+#   Android: the debug_http_host preference. On an emulator 10.0.2.2:<Metro>, the
+#            host's loopback reached directly (tools like Maestro clear `adb
+#            reverse`); on a USB device localhost:<Metro>, with both ports reversed.
 #   iOS:     the RCT_jsLocation default; a simulator shares the Mac's network.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+host=localhost
 android_package="com.galoyapp"
 ios_bundle_id="io.galoy.bitcoinbeach"
 
@@ -29,12 +30,14 @@ log() { printf 'connect: %s\n' "$*" >&2; }
 # must not be running, or it writes its own copy back over this one.
 android_point_at_metro() {
   local prefs="shared_prefs/${android_package}_preferences.xml" current
+  host=localhost
+  [ "$(adb shell getprop ro.kernel.qemu 2>/dev/null | tr -d '\r')" = 1 ] && host=10.0.2.2
   current="$(adb shell "run-as $android_package cat $prefs 2>/dev/null" | tr -d '\r' || true)"
   current="$(printf '%s\n' "$current" | grep -v 'name="debug_http_host"' | grep -v '^<?xml' | grep -v '^</\?map' || true)"
   {
     printf '%s\n' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>" '<map>'
     [ -z "$current" ] || printf '%s\n' "$current"
-    printf '    <string name="debug_http_host">localhost:%s</string>\n' "$METRO_PORT"
+    printf '    <string name="debug_http_host">%s:%s</string>\n' "$host" "$METRO_PORT"
     printf '%s\n' '</map>'
   } | adb shell "run-as $android_package sh -c 'mkdir -p shared_prefs && cat > $prefs'"
 }
@@ -47,7 +50,7 @@ case "${1:-}" in
       adb shell am force-stop "$android_package"
       android_point_at_metro
       adb shell am start -n "$android_package/.MainActivity" >/dev/null
-      log "${ANDROID_SERIAL:-the device}: $android_package on Metro localhost:$METRO_PORT, backend $MOCK_API_PORT"
+      log "${ANDROID_SERIAL:-the device}: $android_package on Metro $host:$METRO_PORT, backend $MOCK_API_PORT"
     else
       log "${ANDROID_SERIAL:-the device}: ports $METRO_PORT and $MOCK_API_PORT reversed; install the app, then run this again"
     fi

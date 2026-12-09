@@ -15,6 +15,7 @@
 #   down     stop the stack and delete its volumes (the next `up` starts clean)
 #   status   list the services
 #   logs     follow the logs (extra arguments go to `docker compose logs`)
+#   dump     write every service's logs to a file (DUMP=<file>), for CI forensics
 #   lock     pin every image to its current digest in dev/docker-compose.lock.yml
 #   update   vendor another core release (REF=<tag>), then lock its images
 #
@@ -180,6 +181,7 @@ case "${1:-}" in
   down) compose down --volumes --remove-orphans ;;
   status) compose ps ;;
   logs) shift && compose logs -f "$@" ;;
+  dump) compose logs --no-color --timestamps >"${DUMP:?dump needs DUMP=<file>}" ;;
   lock) lock ;;
   update)
     ref="${REF:-}"

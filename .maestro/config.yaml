@@ -8,3 +8,4 @@ executionOrder:
   flowsOrder:
     - 00-launch
     - phone-login-country
+    - local-phone-login

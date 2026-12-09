@@ -13,13 +13,18 @@ repository holds only the flows.
   GT3Captcha (Geetest v3) ships no arm64 simulator slice.
 - **Build:** the debug build (`app-debug.apk`; ABI splits are off for debug builds), loading
   its bundle from Metro.
-- **Backend:** staging. A debug build starts a fresh install on staging
+- **Backend:** staging for the logged-out flows, and the local backend
+  ([Local backend](./local-backend.md)) for the logged-in ones: the job's setup hook
+  (`dev/bin/e2e-setup.sh`) starts it before the suite, and the teardown hook keeps its logs
+  with the forensics and stops it. A debug build starts a fresh install on staging
   (`defaultBlinkInstanceId` in `app/store/persistent-state/state-migrations.ts`), so E2E never
   sends traffic to production. App Check answers 403 on an emulator, as it does in development.
 - **Flows** (`.maestro/flows/`, in the order `.maestro/config.yaml` pins):
   - `00-launch`: cold start through the boot splash to the get-started screen.
   - `phone-login-country`: phone login as far as the country picker: open it, search, pick a
     country. Nothing is submitted.
+  - `local-phone-login`: switches the app to the local backend on the developer screen (three
+    taps on the logo), then logs in with a phone number and lands on the home screen.
 
 ## Writing a flow
 
@@ -50,6 +55,9 @@ The script installs the APK, launches the app and runs the suite, once more on a
 It runs on this checkout's own ports (`pnpm exec ports`), so two checkouts can run their
 suites side by side on two emulators; the APK keeps Metro's default port, and the launch
 points it at this checkout's Metro.
-Reports, the screen recording and logcat land in `.maestro/output/` (gitignored). Clear the
-app's data first (`adb shell pm clear com.galoyapp`) so it starts on staging: a backend chosen
-earlier is kept.
+Reports, the screen recording and logcat land in `.maestro/output/` (gitignored). The run
+clears the app's data first, as CI starts from a fresh install, and only a debug build's
+(`dev/bin/clear-dev-app.sh`): debug builds share `com.galoyapp` with the Play Store app, so
+on a phone that holds the real app it stops instead. Then the suite begins on staging,
+and `local-phone-login` switches to the local backend, which the setup hook starts
+(`dev/bin/e2e-setup.sh`).

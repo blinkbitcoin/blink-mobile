@@ -47,3 +47,9 @@ jobs:
       # simulator build is x86_64 alone, because GT3Captcha ships no arm64
       # simulator slice (docs/CI_MIGRATION_QA.md), so it waits for Geetest v4 or
       # a runner that runs it under Rosetta.
+      # The logged-in flows run against the local backend, blink core's quickstart
+      # (docs/local-backend.md): started before the suite and stopped after it, its
+      # logs kept with the forensics. On CI it listens on 8082, the workflow's
+      # default mock-api-port, which is reversed into the emulator.
+      e2e-setup-script: dev/bin/e2e-setup.sh
+      e2e-teardown-script: dev/bin/e2e-teardown.sh
