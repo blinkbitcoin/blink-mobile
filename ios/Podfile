@@ -21,6 +21,13 @@ ENV['RCT_USE_PREBUILT_RNCORE'] ||= '0'
 platform :ios, '27.0'
 prepare_react_native_project!
 
+# Firebase from CocoaPods, statically linked like every other pod. React Native Firebase
+# 26 defaults to Swift Package Manager, whose Firebase products need dynamic linkage; 26
+# is the last major that can still take the CocoaPods route (Firebase iOS 12.19.3, the
+# last CocoaPods release), and only when this is set before any target block. 27 needs
+# the move to dynamic frameworks (docs/dependency-holds.md).
+$RNFirebaseDisableSPM = true
+
 setup_permissions([
   'Camera',
   'LocationAccuracy',

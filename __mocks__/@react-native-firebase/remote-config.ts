@@ -17,8 +17,9 @@ const remoteConfig = {
     },
   })),
 
-  setDefaults: jest.fn(),
-  setConfigSettings: jest.fn(),
+  // Assigned by the app; settings start at the SDK's defaults.
+  defaultConfig: {} as Record<string, unknown>,
+  settings: { minimumFetchIntervalMillis: 43_200_000, fetchTimeoutMillis: 60_000 },
 };
 
 type RemoteConfig = typeof remoteConfig;
@@ -26,9 +27,5 @@ type RemoteConfig = typeof remoteConfig;
 export const getRemoteConfig = () => remoteConfig;
 export const fetchAndActivate = (instance: RemoteConfig) => instance.fetchAndActivate();
 export const getValue = (instance: RemoteConfig, key: string) => instance.getValue(key);
-export const setDefaults = (instance: RemoteConfig, defaults: unknown) =>
-  instance.setDefaults(defaults);
-export const setConfigSettings = (instance: RemoteConfig, settings: unknown) =>
-  instance.setConfigSettings(settings);
 
 export default getRemoteConfig;

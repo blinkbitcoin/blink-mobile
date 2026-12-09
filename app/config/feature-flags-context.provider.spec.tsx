@@ -21,8 +21,9 @@ jest.mock('@react-native-firebase/remote-config', () =>
       const values: Record<string, RemoteValue> = {};
       const instance = {
         values,
-        setDefaults: jest.fn(),
-        setConfigSettings: jest.fn(),
+        // Assigned by the app; settings start at the SDK's defaults (12 h interval, 60 s timeout).
+        defaultConfig: {} as Record<string, RemoteValue>,
+        settings: { minimumFetchIntervalMillis: 43_200_000, fetchTimeoutMillis: 60_000 },
         fetchAndActivate: jest.fn(),
         getValue: jest.fn((key: string) => {
           const value = values[key];
@@ -63,16 +64,16 @@ jest.mock('@app/utils/log-error', () => ({
 
 type MockRemoteConfig = {
   values: Record<string, RemoteValue>;
-  setDefaults: jest.Mock;
-  setConfigSettings: jest.Mock;
+  defaultConfig: Record<string, RemoteValue>;
+  settings: { minimumFetchIntervalMillis: number; fetchTimeoutMillis: number };
   fetchAndActivate: jest.Mock;
 };
 
 const remote = getRemoteConfig() as unknown as MockRemoteConfig;
 
-// Captured before any beforeEach clears the mocks: these run once, at import.
-const registeredDefaults = remote.setDefaults.mock.calls[0]?.[0];
-const registeredSettings = remote.setConfigSettings.mock.calls[0]?.[0];
+// Assigned once, at import.
+const registeredDefaults = remote.defaultConfig;
+const registeredSettings = remote.settings;
 
 const flagsProbe: { flags?: ReturnType<typeof useFeatureFlags> } = {};
 const configProbe: { config?: ReturnType<typeof useRemoteConfig> } = {};
@@ -132,7 +133,10 @@ describe('FeatureFlagContextProvider', () => {
     });
 
     it('fetches without a minimum interval', () => {
-      expect(registeredSettings).toEqual({ minimumFetchIntervalMillis: 0 });
+      expect(registeredSettings).toEqual({
+        minimumFetchIntervalMillis: 0,
+        fetchTimeoutMillis: 60_000,
+      });
     });
   });
 

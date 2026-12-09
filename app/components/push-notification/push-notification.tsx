@@ -3,12 +3,12 @@ import { BulletinsDocument } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { addDeviceToken, hasNotificationPermission } from '@app/utils/notifications';
 import {
-  type FirebaseMessagingTypes,
   getInitialNotification,
   getMessaging,
   onMessage,
   onNotificationOpenedApp,
   onTokenRefresh,
+  type RemoteMessage,
 } from '@react-native-firebase/messaging';
 import type React from 'react';
 import { useEffect } from 'react';
@@ -19,7 +19,7 @@ export const PushNotificationComponent = (): React.JSX.Element | null => {
   const isAuthed = useIsAuthed();
 
   useEffect(() => {
-    const followNotificationLink = (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
+    const followNotificationLink = (remoteMessage: RemoteMessage) => {
       try {
         const linkToScreen = remoteMessage.data?.linkTo ?? '';
         if (typeof linkToScreen === 'string' && linkToScreen && linkToScreen.startsWith('/')) {
@@ -47,7 +47,7 @@ export const PushNotificationComponent = (): React.JSX.Element | null => {
     // When the application is running, but in the background.
     const unsubscribeBackground = onNotificationOpenedApp(
       getMessaging(),
-      (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
+      (remoteMessage: RemoteMessage) => {
         followNotificationLink(remoteMessage);
       },
     );
@@ -57,13 +57,11 @@ export const PushNotificationComponent = (): React.JSX.Element | null => {
     });
 
     // When the application is opened from a quit state.
-    getInitialNotification(getMessaging()).then(
-      (remoteMessage: FirebaseMessagingTypes.RemoteMessage | null) => {
-        if (remoteMessage) {
-          followNotificationLink(remoteMessage);
-        }
-      },
-    );
+    getInitialNotification(getMessaging()).then((remoteMessage: RemoteMessage | null) => {
+      if (remoteMessage) {
+        followNotificationLink(remoteMessage);
+      }
+    });
 
     return () => {
       unsubscribeInApp();

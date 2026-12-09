@@ -10,13 +10,7 @@ import {
   getRemoteConfigStringList,
   serializeRemoteConfigDefault,
 } from '@app/utils/remote-config';
-import {
-  fetchAndActivate,
-  getRemoteConfig,
-  getValue,
-  setConfigSettings,
-  setDefaults,
-} from '@react-native-firebase/remote-config';
+import { fetchAndActivate, getRemoteConfig, getValue } from '@react-native-firebase/remote-config';
 import type React from 'react';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
@@ -308,7 +302,7 @@ const defaultFeatureFlags: FeatureFlags = {
   remoteConfigReady: false,
 };
 
-setDefaults(getRemoteConfig(), {
+getRemoteConfig().defaultConfig = {
   ...defaultRemoteConfig,
   replaceCardDeliveryConfig: serializeRemoteConfigDefault(defaultReplaceCardDeliveryConfig),
   custodialFirstSignupBlockedCountries: serializeRemoteConfigDefault(
@@ -325,11 +319,12 @@ setDefaults(getRemoteConfig(), {
   ),
   offboardOnlyCountries: serializeRemoteConfigDefault(defaultRemoteConfig.offboardOnlyCountries),
   feeRatesConfig: serializeRemoteConfigDefault(defaultFeeRatesConfig),
-});
+};
 
-setConfigSettings(getRemoteConfig(), {
+getRemoteConfig().settings = {
+  ...getRemoteConfig().settings,
   minimumFetchIntervalMillis: 0,
-});
+};
 
 export const FeatureFlagContext = createContext<FeatureFlags>(defaultFeatureFlags);
 export const RemoteConfigContext = createContext<RemoteConfig>(defaultRemoteConfig);

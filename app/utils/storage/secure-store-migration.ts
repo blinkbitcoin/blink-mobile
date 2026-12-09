@@ -54,12 +54,10 @@ const keyClassOf = (key: string): string => key.split(KEY_CLASS_SEPARATOR)[0];
  */
 const logLegacyHit = (legacyKey: string): void => {
   try {
-    // Both halves are isolated: the synchronous call by the catch, the promise
-    // it returns by its own handler. Migration bookkeeping never costs
-    // availability, telemetry included.
-    logEvent(getAnalytics(), 'legacy_key_store_hit', { key_class: keyClassOf(legacyKey) }).catch(
-      () => {},
-    );
+    // The synchronous call is isolated by the catch: migration bookkeeping never
+    // costs availability, telemetry included. The modular logEvent hands the native
+    // promise to Firebase itself and returns nothing to handle.
+    logEvent(getAnalytics(), 'legacy_key_store_hit', { key_class: keyClassOf(legacyKey) });
   } catch {
     // Firebase not initialised.
   }

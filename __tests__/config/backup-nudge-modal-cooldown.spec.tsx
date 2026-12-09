@@ -21,8 +21,8 @@ jest.mock('@react-native-firebase/remote-config', () =>
   jest.requireActual('@mocks/firebase-modular').fromNamespaced('getRemoteConfig', {
     __esModule: true,
     default: () => ({
-      setDefaults: jest.fn(),
-      setConfigSettings: jest.fn(),
+      defaultConfig: {},
+      settings: {},
       getValue: (key: string) => ({
         asString: () => '',
         asBoolean: () => false,

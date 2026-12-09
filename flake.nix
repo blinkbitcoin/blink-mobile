@@ -78,6 +78,13 @@
             cocoapods
             watchman
             apple-sdk
+            # macOS's own tar for CocoaPods, ahead of the GNU tar stdenv puts on PATH.
+            # Firebase's pod archives are packed on a Mac and carry AppleDouble `._*`
+            # entries: bsdtar folds them into extended attributes, GNU tar writes them
+            # out as files, so the archive no longer unpacks to one folder, CocoaPods
+            # does not flatten it, and the pod (FirebaseAnalytics, GoogleAppMeasurement)
+            # installs empty. CI runs pod install outside Nix, with this same tar.
+            (writeShellScriptBin "tar" ''exec /usr/bin/tar "$@"'')
           ];
       in {
         packages = {

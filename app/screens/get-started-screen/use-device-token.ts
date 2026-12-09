@@ -22,11 +22,10 @@ rnfbProvider.configure({
   },
 });
 
-// A promise for both 23, where initializeAppCheck resolves to the instance, and 26+,
-// where it returns it directly.
-const appCheckInstance = Promise.resolve(
-  initializeAppCheck(getApp(), { provider: rnfbProvider, isTokenAutoRefreshEnabled: true }),
-);
+const appCheckInstance = initializeAppCheck(getApp(), {
+  provider: rnfbProvider,
+  isTokenAutoRefreshEnabled: true,
+});
 
 /**
  * A debug build on the Local instance signs its own App Check tokens with the dev key
@@ -79,7 +78,7 @@ export const getAppCheckToken = async (
 
   let token: string | undefined;
   try {
-    const result = await getToken(await appCheckInstance);
+    const result = await getToken(appCheckInstance);
     token = result.token;
   } catch (err) {
     // biome-ignore lint/suspicious/noConsole: deliberate diagnostic when App Check cannot issue a token

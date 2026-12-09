@@ -3,7 +3,8 @@
 import { type ApolloClient, gql } from '@apollo/client';
 import { DeviceNotificationTokenCreateDocument } from '@app/graphql/generated';
 import { reportError } from '@app/utils/error-logging';
-import messaging, {
+import {
+  AuthorizationStatus,
   getMessaging,
   getToken,
   hasPermission,
@@ -55,8 +56,8 @@ export const hasNotificationPermission = async (): Promise<boolean> => {
   if (Platform.OS === 'ios') {
     const authorizationStatus = await hasPermission(getMessaging());
     return (
-      authorizationStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-      authorizationStatus === messaging.AuthorizationStatus.PROVISIONAL
+      authorizationStatus === AuthorizationStatus.AUTHORIZED ||
+      authorizationStatus === AuthorizationStatus.PROVISIONAL
     );
   }
 
