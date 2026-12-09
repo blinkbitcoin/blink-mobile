@@ -15,23 +15,20 @@ const scriptURL = (): string | undefined => {
   return turboScriptURL || nativeScriptURL;
 };
 
+/** The bundle URL parsed, or undefined when there is none or it is not a full URL. */
+const parsedScriptURL = (): URL | undefined => {
+  const urlToUse = scriptURL();
+  if (!urlToUse) return undefined;
+  try {
+    return new URL(urlToUse);
+  } catch {
+    return undefined;
+  }
+};
+
 // this is used for local development
 // will typically return localhost
-const scriptHostname = (): string => {
-  const urlToUse = scriptURL();
-
-  if (!urlToUse) {
-    return 'localhost';
-  }
-
-  const parts = urlToUse.split('://');
-  if (parts.length < 2) {
-    return 'localhost';
-  }
-
-  const hostPart = parts[1]?.split(':')[0];
-  return hostPart ?? 'localhost';
-};
+const scriptHostname = (): string => parsedScriptURL()?.hostname || 'localhost';
 
 /** Metro's default port; the local backend's follows it (LOCAL_API_OFFSET). */
 const METRO_DEFAULT_PORT = 8081;
@@ -45,9 +42,7 @@ const METRO_DEFAULT_PORT = 8081;
 const LOCAL_API_OFFSET = 1;
 
 const localApiPort = (): number => {
-  const metroPort = Number(
-    /^[a-z]+:\/\/[^/:]+:(\d+)/i.exec(scriptURL() ?? '')?.[1] ?? METRO_DEFAULT_PORT,
-  );
+  const metroPort = Number(parsedScriptURL()?.port || METRO_DEFAULT_PORT);
   return metroPort + LOCAL_API_OFFSET;
 };
 

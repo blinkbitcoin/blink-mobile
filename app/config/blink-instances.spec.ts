@@ -219,15 +219,14 @@ describe('Local instance host resolution', () => {
       turboModule: { getConstants: () => ({ scriptURL: 'http://devbox/index.bundle' }) },
     });
 
-    expect(local.authUrl).toBe('http://devbox/index.bundle:8082');
+    expect(local.authUrl).toBe('http://devbox:8082');
   });
 
-  it('keeps a host without a port', () => {
+  it('reads the host of a script URL without a port, leaving its path out', () => {
     const local = loadLocalInstance({
       turboModule: { getConstants: () => ({ scriptURL: 'http://devbox/index.bundle' }) },
     });
 
-    // the path is not stripped, only the port, so the host keeps the bundle path
-    expect(local.posUrl).toBe('http://devbox/index.bundle:3000');
+    expect(local.posUrl).toBe('http://devbox:3000');
   });
 });
