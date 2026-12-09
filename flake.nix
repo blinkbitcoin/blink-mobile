@@ -3,7 +3,6 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.05";
     flake-utils.url = "github:numtide/flake-utils";
     android.url = "github:tadfisher/android-nixpkgs";
     ruby-nix.url = "github:bobvanderlinden/nixpkgs-ruby";
@@ -13,7 +12,6 @@
   outputs = {
     self,
     nixpkgs,
-    nixpkgs-stable,
     flake-utils,
     android,
     ruby-nix,
@@ -34,10 +32,6 @@
           ];
         };
 
-        pkgsStable = import nixpkgs-stable {
-          inherit system;
-        };
-
         nativeBuildInputs = with pkgs;
           [
             node-gyp
@@ -49,8 +43,16 @@
             # .mise.toml and shared-workflows pin
             mise
             jdk17
-            # E2E flows (.maestro/); CI installs the version shared-workflows pins
-            maestro
+            # E2E flows (.maestro/), at the release shared-workflows' E2E job installs:
+            # MAESTRO_VERSION and MAESTRO_SHA256 in @blinkbitcoin/app-tooling's
+            # versions.json. __tests__/tooling/maestro-pin.spec.ts keeps the two in step.
+            (maestro.overrideAttrs (_: rec {
+              version = "2.12.0";
+              src = fetchurl {
+                url = "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${version}/maestro.zip";
+                sha256 = "a6044a84542f522f434c5dc3d609e60c7446d423f3ed1b2ae513f5c48663ec5e";
+              };
+            }))
             alejandra
             gnumake
             docker-compose
