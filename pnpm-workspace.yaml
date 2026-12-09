@@ -23,7 +23,9 @@ overrides:
   # one RustBuffer.h fix for 32-bit ARM), which pnpm refuses as an exotic subdependency.
   # The registry release plus patches/uniffi-bindgen-react-native@0.29.3-1.patch carries
   # the same fix: the patched RustBuffer struct matches the fork's (only its comment differs).
-  'uniffi-bindgen-react-native': '0.29.3-1'
+  # Scoped to Breez, and it wins silently over whatever a later Breez asks for:
+  # __tests__/patches/uniffi-bindgen-react-native-pin.spec.ts fails until it is revisited.
+  '@breeztech/breez-sdk-spark-react-native>uniffi-bindgen-react-native': '0.29.3-1'
   'cipher-base': '^1.0.6'
   'ejs': '3.1.9'
   'elliptic': '^6.6.1'
