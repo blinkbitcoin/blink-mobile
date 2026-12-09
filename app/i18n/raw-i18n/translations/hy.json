@@ -2661,7 +2661,9 @@
     "findingAccount": "Որոնվում է այս վճարման հաշիվը...",
     "txNotFoundInAccounts": "Այս վճարումը չի գտնվել այս սարքի ոչ մի հաշվում։ Այն կարող է պատկանել դուրս գրված հաշվի։",
     "txLoadFailed": "Չհաջողվեց բեռնել այս վճարումը։ Ստուգեք ձեր կապը և կրկին փորձեք։",
-    "switchedForPayment": "Անցում կատարվեց {identifier: string} հաշվին՝ այս վճարումը ցուցադրելու համար"
+    "switchedForPayment": "Անցում կատարվեց {identifier: string} հաշվին՝ այս վճարումը ցուցադրելու համար",
+    "copy": "Պատճենել {entry: string}",
+    "openInBrowser": "Բացել {entry: string} դիտարկիչում"
   },
   "FeeRatesScreen": {
     "title": "Վճարների սակագներ",

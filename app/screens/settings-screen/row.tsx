@@ -14,6 +14,8 @@ type Props = {
   extraComponentBesideTitle?: React.ReactElement;
   action: (() => void | Promise<void>) | null;
   rightIconAction?: () => void | Promise<void>;
+  /** The screen reader's name for the right icon, when it does something the row does not. */
+  rightIconLabel?: string;
   loading?: boolean;
   spinner?: boolean;
   expanded?: boolean;
@@ -27,6 +29,7 @@ export const SettingsRow: React.FC<Props> = ({
   rightIcon = '',
   action,
   rightIconAction = action,
+  rightIconLabel,
   extraComponentBesideTitle = <></>,
   loading,
   spinner,
@@ -46,6 +49,9 @@ export const SettingsRow: React.FC<Props> = ({
       </View>
     );
 
+  // A right icon that only repeats the row's action is part of the row, not a second button;
+  // without an icon there is nothing to name.
+  const hasOwnRightAction = Boolean(rightIconAction) && rightIconAction !== action;
   const defaultIcon: IconNamesType = expanded ? 'caret-down' : 'caret-right';
   const hasLeftIcon = Boolean(leftBlinkIcon);
   const LeftIcon =
@@ -95,6 +101,9 @@ export const SettingsRow: React.FC<Props> = ({
         <Pressable
           onPress={rightIconAction ? rightIconAction : undefined}
           {...testProps(`${title}-right`)}
+          {...(hasOwnRightAction && RightIcon
+            ? { accessibilityRole: 'button', accessibilityLabel: rightIconLabel }
+            : { accessible: false })}
         >
           <View style={styles.rightActionTouchArea}>{RightIcon}</View>
         </Pressable>

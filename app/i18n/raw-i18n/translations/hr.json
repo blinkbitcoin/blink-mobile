@@ -2661,7 +2661,9 @@
     "findingAccount": "Traženje računa za ovu uplatu...",
     "txNotFoundInAccounts": "Ova uplata nije pronađena ni na jednom računu na ovom uređaju. Možda pripada računu koji je odjavljen.",
     "txLoadFailed": "Ovu uplatu nije moguće učitati. Provjerite vezu i pokušajte ponovno.",
-    "switchedForPayment": "Prebačeno na {identifier: string} za prikaz ove uplate"
+    "switchedForPayment": "Prebačeno na {identifier: string} za prikaz ove uplate",
+    "copy": "Kopiraj {entry: string}",
+    "openInBrowser": "Otvori {entry: string} u pregledniku"
   },
   "FeeRatesScreen": {
     "title": "Stope naknada",

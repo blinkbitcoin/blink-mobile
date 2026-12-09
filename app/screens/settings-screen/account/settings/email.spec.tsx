@@ -56,6 +56,8 @@ const mockLL = {
     yes: () => 'Yes',
   },
   AccountScreen: {
+    removeEmail: () => 'Remove email',
+    emailUnverified: () => 'Your email is unverified',
     deleteEmailPromptTitle: () => 'Delete email?',
     deleteEmailPromptContent: () => 'Your email will be removed',
     emailDeletedSuccessfully: () => 'Email deleted',

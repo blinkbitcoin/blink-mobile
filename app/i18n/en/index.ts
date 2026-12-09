@@ -2734,6 +2734,8 @@ const en: BaseTranslation = {
       "This payment couldn't be found in any account on this device. It may belong to an account that was logged out.",
     txLoadFailed: "Couldn't load this payment. Check your connection and try again.",
     switchedForPayment: 'Switched to {identifier: string} to show this payment',
+    copy: 'Copy {entry: string}',
+    openInBrowser: 'Open {entry: string} in browser',
   },
   FeeRatesScreen: {
     title: 'Fee rates',

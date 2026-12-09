@@ -105,7 +105,12 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
               {LL.Circles.inviteFriendToBlink()}
             </Text>
             <View style={styles.cross}>
-              <BlinkIconButton name="close" size="medium" onPress={acknowledgeModal} />
+              <BlinkIconButton
+                accessibilityLabel={LL.common.close()}
+                name="close"
+                size="medium"
+                onPress={acknowledgeModal}
+              />
             </View>
           </View>
           <PressableCard onPress={handleCopyToClipboard}>

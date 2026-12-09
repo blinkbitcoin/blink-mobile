@@ -2661,7 +2661,9 @@
     "findingAccount": "Ikhangela i-akhawunti yale ntlawulo...",
     "txNotFoundInAccounts": "Le ntlawulo ayifumanekanga kuyo nayiphi na i-akhawunti kwesi sixhobo. Isenokuba yeye-akhawunti ephume ngaphandle.",
     "txLoadFailed": "Ayikwazanga ukulayisha le ntlawulo. Khangela uqhagamshelo lwakho uzame kwakhona.",
-    "switchedForPayment": "Itshintshele ku-{identifier: string} ukubonisa le ntlawulo"
+    "switchedForPayment": "Itshintshele ku-{identifier: string} ukubonisa le ntlawulo",
+    "copy": "Kopa {entry: string}",
+    "openInBrowser": "Vula {entry: string} kwisikhangeli"
   },
   "FeeRatesScreen": {
     "title": "Amazinga emirhumo",

@@ -90,6 +90,7 @@ export const PhoneSetting: React.FC = () => {
         )
       }
       rightIconAction={phoneVerified && emailVerified ? deletePhonePrompt : undefined}
+      rightIconLabel={LL.AccountScreen.removePhone()}
     />
   );
 };

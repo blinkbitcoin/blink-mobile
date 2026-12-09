@@ -2661,7 +2661,9 @@
     "findingAccount": "Bu ödemenin hesabı aranıyor...",
     "txNotFoundInAccounts": "Bu ödeme bu cihazdaki hiçbir hesapta bulunamadı. Oturumu kapatılmış bir hesaba ait olabilir.",
     "txLoadFailed": "Bu ödeme yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
-    "switchedForPayment": "Bu ödemeyi göstermek için {identifier: string} hesabına geçildi"
+    "switchedForPayment": "Bu ödemeyi göstermek için {identifier: string} hesabına geçildi",
+    "copy": "{entry: string} kopyala",
+    "openInBrowser": "{entry: string} tarayıcıda aç"
   },
   "FeeRatesScreen": {
     "title": "Ücret oranları",

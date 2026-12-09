@@ -10,7 +10,7 @@
    ```
    pnpm update-translations
    ```
-3. translate the new or changed keys in `raw-i18n/translations/<lang>.json` for each language. A key missing there falls back to English.
+3. translate the new or changed keys in `raw-i18n/translations/<lang>.json` for each language. Every language needs every key: `__tests__/i18n/locale-parity.spec.ts` fails on a key missing from any of them.
 
 ### why the folder structure?
 

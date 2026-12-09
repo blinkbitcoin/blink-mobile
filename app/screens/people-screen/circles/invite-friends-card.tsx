@@ -55,8 +55,20 @@ export const InviteFriendsCard = () => {
         <InviteModal isVisible={isInviteModalVisible} setIsVisible={setIsInviteModalVisible} />
         <Text type="p1">{LL.Circles.inviteFriends()}</Text>
         <View style={styles.iconContainer}>
-          <BlinkIconButton name="share" size="medium" iconOnly onPress={share} />
-          <BlinkIconButton name="qr-code" size="medium" iconOnly onPress={openInviteModal} />
+          <BlinkIconButton
+            accessibilityLabel={LL.common.share()}
+            name="share"
+            size="medium"
+            iconOnly
+            onPress={share}
+          />
+          <BlinkIconButton
+            accessibilityLabel={LL.Circles.inviteFriendToBlink()}
+            name="qr-code"
+            size="medium"
+            iconOnly
+            onPress={openInviteModal}
+          />
         </View>
       </View>
     </PressableCard>

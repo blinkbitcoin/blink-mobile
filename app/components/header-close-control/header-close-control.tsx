@@ -1,3 +1,4 @@
+import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -17,9 +18,11 @@ const HeaderCloseButton: React.FC<HeaderCloseControlParams> = ({ navigateTo = 'P
     theme: { colors },
   } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { LL } = useI18nContext();
 
   return (
     <BlinkIconButton
+      accessibilityLabel={LL.common.close()}
       onPress={() => navigation.navigate(navigateTo as never)}
       size="medium"
       name="close"

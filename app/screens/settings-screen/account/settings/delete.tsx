@@ -204,7 +204,12 @@ export const Delete = () => {
           <Text type="h1" bold>
             {LL.support.deleteAccount()}
           </Text>
-          <BlinkIconButton name="close" onPress={closeModal} size={'medium'} />
+          <BlinkIconButton
+            accessibilityLabel={LL.common.close()}
+            name="close"
+            onPress={closeModal}
+            size={'medium'}
+          />
         </View>
         <Text type="p1">{LL.support.typeDelete({ delete: LL.support.delete() })}</Text>
         <TextInput

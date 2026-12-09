@@ -2661,7 +2661,9 @@
     "findingAccount": "Soek tans die rekening vir hierdie betaling...",
     "txNotFoundInAccounts": "Hierdie betaling kon in geen rekening op hierdie toestel gevind word nie. Dit behoort dalk aan 'n rekening wat uitgeteken is.",
     "txLoadFailed": "Kon nie hierdie betaling laai nie. Kontroleer jou verbinding en probeer weer.",
-    "switchedForPayment": "Oorgeskakel na {identifier: string} om hierdie betaling te wys"
+    "switchedForPayment": "Oorgeskakel na {identifier: string} om hierdie betaling te wys",
+    "copy": "Kopieer {entry: string}",
+    "openInBrowser": "Maak {entry: string} in die blaaier oop"
   },
   "FeeRatesScreen": {
     "title": "Fooitariewe",

@@ -98,7 +98,12 @@ export const TotpSetting: React.FC = () => {
       }
       rightIcon={
         totpEnabled ? (
-          <BlinkIconButton name="close" size="medium" onPress={totpDelete} />
+          <BlinkIconButton
+            accessibilityLabel={LL.common.close()}
+            name="close"
+            size="medium"
+            onPress={totpDelete}
+          />
         ) : undefined
       }
     />

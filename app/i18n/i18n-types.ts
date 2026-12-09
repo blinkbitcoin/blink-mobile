@@ -8780,6 +8780,16 @@ type RootTranslation = {
 		 * @param {string} identifier
 		 */
 		switchedForPayment: RequiredParams<'identifier'>
+		/**
+		 * C​o​p​y​ ​{​e​n​t​r​y​}
+		 * @param {string} entry
+		 */
+		copy: RequiredParams<'entry'>
+		/**
+		 * O​p​e​n​ ​{​e​n​t​r​y​}​ ​i​n​ ​b​r​o​w​s​e​r
+		 * @param {string} entry
+		 */
+		openInBrowser: RequiredParams<'entry'>
 	}
 	FeeRatesScreen: {
 		/**
@@ -22342,6 +22352,14 @@ export type TranslationFunctions = {
 		 * Switched to {identifier} to show this payment
 		 */
 		switchedForPayment: (arg: { identifier: string }) => LocalizedString
+		/**
+		 * Copy {entry}
+		 */
+		copy: (arg: { entry: string }) => LocalizedString
+		/**
+		 * Open {entry} in browser
+		 */
+		openInBrowser: (arg: { entry: string }) => LocalizedString
 	}
 	FeeRatesScreen: {
 		/**

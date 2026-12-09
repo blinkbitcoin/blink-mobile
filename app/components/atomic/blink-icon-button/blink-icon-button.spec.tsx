@@ -80,7 +80,9 @@ describe('BlinkIconButton', () => {
     ] as const)(
       'maps the %s preset to a %ipx icon in a %ipx circle',
       async (size, iconSize, container) => {
-        await renderWithTheme(<BlinkIconButton name="info" size={size} />);
+        await renderWithTheme(
+          <BlinkIconButton accessibilityLabel="Info" name="info" size={size} />,
+        );
 
         expect(iconProps()).toMatchObject({
           name: 'info',
@@ -96,7 +98,7 @@ describe('BlinkIconButton', () => {
     );
 
     it('uses a numeric size for both the icon and its container', async () => {
-      await renderWithTheme(<BlinkIconButton name="info" size={40} />);
+      await renderWithTheme(<BlinkIconButton accessibilityLabel="Info" name="info" size={40} />);
 
       expect(iconProps()).toMatchObject({ size: 40, containerSize: 40 });
       expect(StyleSheet.flatten(pressableProps().style as StyleProp<ViewStyle>)).toEqual({
@@ -106,13 +108,17 @@ describe('BlinkIconButton', () => {
     });
 
     it('lets iconSize override the icon size while keeping the numeric container', async () => {
-      await renderWithTheme(<BlinkIconButton name="info" size={40} iconSize={18} />);
+      await renderWithTheme(
+        <BlinkIconButton accessibilityLabel="Info" name="info" size={40} iconSize={18} />,
+      );
 
       expect(iconProps()).toMatchObject({ size: 18, containerSize: 40 });
     });
 
     it('sizes the container from iconSize for a preset size', async () => {
-      await renderWithTheme(<BlinkIconButton name="info" size="small" iconSize={30} />);
+      await renderWithTheme(
+        <BlinkIconButton accessibilityLabel="Info" name="info" size="small" iconSize={30} />,
+      );
 
       expect(iconProps().size).toBe(30);
       expect(pressableProps().hitSlop).toBe(21);
@@ -143,9 +149,27 @@ describe('BlinkIconButton', () => {
     });
 
     it('is identified by the icon name when there is no text', async () => {
-      const view = await renderWithTheme(<BlinkIconButton name="info" size="medium" />);
+      const view = await renderWithTheme(
+        <BlinkIconButton accessibilityLabel="Info" name="info" size="medium" />,
+      );
 
       expect(view.getByTestId('info')).toBeTruthy();
+    });
+
+    it('is a button named by its accessibility label when it shows only an icon', async () => {
+      const view = await renderWithTheme(
+        <BlinkIconButton accessibilityLabel="Close" name="close" size="medium" />,
+      );
+
+      expect(view.getByRole('button', { name: 'Close' })).toBeTruthy();
+    });
+
+    it('is a button named by its text when it has text', async () => {
+      const view = await renderWithTheme(
+        <BlinkIconButton name="info" size="medium" text="Details" />,
+      );
+
+      expect(view.getByRole('button', { name: 'Details' })).toBeTruthy();
     });
 
     it('dims the label when disabled', async () => {
@@ -159,7 +183,9 @@ describe('BlinkIconButton', () => {
 
   describe('icon colours', () => {
     it('shows a grey filled icon by default', async () => {
-      await renderWithTheme(<BlinkIconButton name="info" size="medium" />);
+      await renderWithTheme(
+        <BlinkIconButton accessibilityLabel="Info" name="info" size="medium" />,
+      );
 
       expect(iconProps()).toMatchObject({
         color: light.primary,
@@ -170,14 +196,22 @@ describe('BlinkIconButton', () => {
 
     it('uses custom colours when not pressed', async () => {
       await renderWithTheme(
-        <BlinkIconButton name="info" size="medium" color="red" backgroundColor="blue" />,
+        <BlinkIconButton
+          accessibilityLabel="Info"
+          name="info"
+          size="medium"
+          color="red"
+          backgroundColor="blue"
+        />,
       );
 
       expect(iconProps()).toMatchObject({ color: 'red', backgroundColor: 'blue' });
     });
 
     it('dims a filled icon while pressed', async () => {
-      await renderWithTheme(<BlinkIconButton name="info" size="medium" testOnly_pressed />);
+      await renderWithTheme(
+        <BlinkIconButton accessibilityLabel="Info" name="info" size="medium" testOnly_pressed />,
+      );
 
       expect(iconProps()).toMatchObject({
         opacity: 0.7,
@@ -189,6 +223,7 @@ describe('BlinkIconButton', () => {
     it('keeps custom colours on a pressed filled icon', async () => {
       await renderWithTheme(
         <BlinkIconButton
+          accessibilityLabel="Info"
           name="info"
           size="medium"
           color="red"
@@ -205,7 +240,9 @@ describe('BlinkIconButton', () => {
     });
 
     it('dims a disabled filled icon and disables the pressable', async () => {
-      await renderWithTheme(<BlinkIconButton name="info" size="medium" disabled />);
+      await renderWithTheme(
+        <BlinkIconButton accessibilityLabel="Info" name="info" size="medium" disabled />,
+      );
 
       expect(iconProps()).toMatchObject({
         opacity: 0.7,
@@ -217,14 +254,23 @@ describe('BlinkIconButton', () => {
 
     it('keeps custom colours on a disabled filled icon', async () => {
       await renderWithTheme(
-        <BlinkIconButton name="info" size="medium" color="red" backgroundColor="blue" disabled />,
+        <BlinkIconButton
+          accessibilityLabel="Info"
+          name="info"
+          size="medium"
+          color="red"
+          backgroundColor="blue"
+          disabled
+        />,
       );
 
       expect(iconProps()).toMatchObject({ color: 'red', backgroundColor: 'blue' });
     });
 
     it('shows an icon-only button without a background', async () => {
-      await renderWithTheme(<BlinkIconButton name="info" size="medium" iconOnly />);
+      await renderWithTheme(
+        <BlinkIconButton accessibilityLabel="Info" name="info" size="medium" iconOnly />,
+      );
 
       expect(iconProps()).toMatchObject({
         color: light.primary,
@@ -234,14 +280,28 @@ describe('BlinkIconButton', () => {
     });
 
     it('uses a custom colour on an icon-only button', async () => {
-      await renderWithTheme(<BlinkIconButton name="info" size="medium" iconOnly color="red" />);
+      await renderWithTheme(
+        <BlinkIconButton
+          accessibilityLabel="Info"
+          name="info"
+          size="medium"
+          iconOnly
+          color="red"
+        />,
+      );
 
       expect(iconProps().color).toBe('red');
     });
 
     it('shows a background on a pressed icon-only button', async () => {
       await renderWithTheme(
-        <BlinkIconButton name="info" size="medium" iconOnly testOnly_pressed />,
+        <BlinkIconButton
+          accessibilityLabel="Info"
+          name="info"
+          size="medium"
+          iconOnly
+          testOnly_pressed
+        />,
       );
 
       expect(iconProps()).toMatchObject({
@@ -254,6 +314,7 @@ describe('BlinkIconButton', () => {
     it('uses custom colours on a pressed icon-only button', async () => {
       await renderWithTheme(
         <BlinkIconButton
+          accessibilityLabel="Info"
           name="info"
           size="medium"
           iconOnly
@@ -267,7 +328,9 @@ describe('BlinkIconButton', () => {
     });
 
     it('dims a disabled icon-only button without a background', async () => {
-      await renderWithTheme(<BlinkIconButton name="info" size="medium" iconOnly disabled />);
+      await renderWithTheme(
+        <BlinkIconButton accessibilityLabel="Info" name="info" size="medium" iconOnly disabled />,
+      );
 
       expect(iconProps()).toMatchObject({
         opacity: 0.7,
@@ -278,14 +341,23 @@ describe('BlinkIconButton', () => {
 
     it('uses a custom colour on a disabled icon-only button', async () => {
       await renderWithTheme(
-        <BlinkIconButton name="info" size="medium" iconOnly disabled color="red" />,
+        <BlinkIconButton
+          accessibilityLabel="Info"
+          name="info"
+          size="medium"
+          iconOnly
+          disabled
+          color="red"
+        />,
       );
 
       expect(iconProps().color).toBe('red');
     });
 
     it('passes the icon weight through', async () => {
-      await renderWithTheme(<BlinkIconButton name="info" size="medium" weight="bold" />);
+      await renderWithTheme(
+        <BlinkIconButton accessibilityLabel="Info" name="info" size="medium" weight="bold" />,
+      );
 
       expect(iconProps().weight).toBe('bold');
     });
@@ -294,7 +366,7 @@ describe('BlinkIconButton', () => {
   describe('loading', () => {
     it('replaces the icon with a spinner and disables the button', async () => {
       const view = await renderWithTheme(
-        <BlinkIconButton name="info" size="medium" color="red" loading />,
+        <BlinkIconButton accessibilityLabel="Info" name="info" size="medium" color="red" loading />,
       );
 
       expect(mockIconProps).not.toHaveBeenCalled();
@@ -314,7 +386,13 @@ describe('BlinkIconButton', () => {
 
     it('uses the custom background behind the spinner', async () => {
       const view = await renderWithTheme(
-        <BlinkIconButton name="info" size="medium" backgroundColor="blue" loading />,
+        <BlinkIconButton
+          accessibilityLabel="Info"
+          name="info"
+          size="medium"
+          backgroundColor="blue"
+          loading
+        />,
       );
 
       const spinner = theOnlySpinner(view);
@@ -323,7 +401,7 @@ describe('BlinkIconButton', () => {
 
     it('keeps the spinner background transparent for icon-only buttons', async () => {
       const view = await renderWithTheme(
-        <BlinkIconButton name="info" size="medium" iconOnly loading />,
+        <BlinkIconButton accessibilityLabel="Info" name="info" size="medium" iconOnly loading />,
       );
 
       const spinner = theOnlySpinner(view);
@@ -337,7 +415,7 @@ describe('BlinkIconButton', () => {
   it('forwards press handlers', async () => {
     const onPress = jest.fn();
     const view = await renderWithTheme(
-      <BlinkIconButton name="info" size="medium" onPress={onPress} />,
+      <BlinkIconButton accessibilityLabel="Info" name="info" size="medium" onPress={onPress} />,
     );
 
     await fireEvent.press(view.getByTestId('info'));
@@ -348,7 +426,13 @@ describe('BlinkIconButton', () => {
   it('does not fire press handlers while loading', async () => {
     const onPress = jest.fn();
     const view = await renderWithTheme(
-      <BlinkIconButton name="info" size="medium" onPress={onPress} loading />,
+      <BlinkIconButton
+        accessibilityLabel="Info"
+        name="info"
+        size="medium"
+        onPress={onPress}
+        loading
+      />,
     );
 
     await fireEvent.press(view.getByTestId('info'));

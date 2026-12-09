@@ -91,6 +91,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
         preimageProofOfPayment: LLText,
         paymentRequest: LLText,
         hasBeenCopiedToClipboard: LLText,
+        close: LLText,
         tryAgain: () => 'try-again',
       },
       TransactionDetailScreen: {
@@ -101,6 +102,8 @@ jest.mock('@app/i18n/i18n-react', () => ({
         receivingAccount: LLText,
         sendingAccount: LLText,
         txNotBroadcast: LLText,
+        copy: LLText,
+        openInBrowser: LLText,
         findingAccount: () => 'finding-account',
         txNotFoundInAccounts: () => 'tx-not-found',
         txLoadFailed: () => 'tx-load-failed',

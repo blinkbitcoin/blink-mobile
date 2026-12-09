@@ -146,6 +146,7 @@ export const SetDefaultAccountModalUI: React.FC<SetDefaultAccountModalUIProps> =
     >
       <View style={styles.container}>
         <BlinkIconButton
+          accessibilityLabel={LL.common.close()}
           style={styles.closeIcon}
           name="close"
           size="medium"

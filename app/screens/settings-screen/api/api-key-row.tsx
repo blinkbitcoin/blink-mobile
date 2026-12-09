@@ -51,6 +51,7 @@ export const ApiKeyRow: React.FC<Props> = ({ apiKey, onRevoke }) => {
       action={null}
       rightIcon="close"
       rightIconAction={() => onRevoke(apiKey)}
+      rightIconLabel={LL.ApiScreen.revoke()}
     />
   );
 };

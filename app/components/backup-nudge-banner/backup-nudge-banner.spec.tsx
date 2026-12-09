@@ -51,6 +51,7 @@ jest.mock('@app/utils/testProps', () => ({
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
+      common: { close: () => 'Close' },
       BackupNudge: {
         title: () => 'Your funds are at risk',
         description: () => 'Secure your wallet now. It only takes a minute.',

@@ -92,6 +92,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
         preimageProofOfPayment: () => 'Preimage',
         paymentRequest: () => 'Payment request',
         hasBeenCopiedToClipboard: ({ type }: { type: string }) => `${type} copied`,
+        close: () => 'Close',
       },
       TransactionDetailScreen: {
         received: () => 'You received',
@@ -102,6 +103,8 @@ jest.mock('@app/i18n/i18n-react', () => ({
         sendingAccount: () => 'Sending Balance',
         txNotBroadcast: ({ countdown }: { countdown: string }) => `Queued, mempool ${countdown}`,
         momentarily: () => 'momentarily',
+        copy: ({ entry }: { entry: string }) => `Copy ${entry}`,
+        openInBrowser: ({ entry }: { entry: string }) => `Open ${entry} in browser`,
       },
     },
     locale: 'en',

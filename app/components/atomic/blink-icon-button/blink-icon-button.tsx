@@ -16,17 +16,24 @@ import {
   type IconWeight,
 } from '../blink-icon/blink-icon';
 
+/**
+ * A screen reader needs a name for the button: its visible text, or, for an icon on its
+ * own, an accessibilityLabel. The type requires one of the two.
+ */
+type ButtonName =
+  | { text: string; accessibilityLabel?: string }
+  | { text?: undefined; accessibilityLabel: string };
+
 export type BlinkIconButtonProps = {
   name: IconNamesType;
   size: 'small' | 'medium' | 'large' | number;
   iconSize?: number;
-  text?: string;
   iconOnly?: boolean;
   color?: string;
   backgroundColor?: string;
   loading?: boolean;
   weight?: IconWeight;
-};
+} & ButtonName;
 
 const sizeMapping = {
   small: 16,
@@ -114,6 +121,7 @@ export const BlinkIconButton = ({
       hitSlop={text ? 0 : iconContainerSize / 2}
       style={text ? styles.pressableWithText : styles.pressableWithIcon}
       disabled={isDisabled}
+      accessibilityRole="button"
       {...testProps(testPropId)}
       {...remainingProps}
     >

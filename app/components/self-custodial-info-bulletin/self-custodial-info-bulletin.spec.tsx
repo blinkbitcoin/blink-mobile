@@ -48,6 +48,7 @@ jest.mock('@app/components/atomic/blink-primary-button', () => ({
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
+      common: { close: () => 'Close' },
       NonCustodialInfoBulletin: {
         title: () => 'This is a non-custodial account',
         body: () => 'To learn more read our blog post',

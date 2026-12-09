@@ -2661,7 +2661,9 @@
     "findingAccount": "Kay pagopaq cuentata maskachkan...",
     "txNotFoundInAccounts": "Kay pagoqa mana tarikurqachu kay aparatopi ima cuentapipas. Huk lluqsisqa cuentapa kanman.",
     "txLoadFailed": "Kay pagota mana cargayta atikurqachu. Conexionniykita qhaway, hukmanta ruwaykuy.",
-    "switchedForPayment": "{identifier: string}man tikrarqayku kay pagota rikuchinapaq"
+    "switchedForPayment": "{identifier: string}man tikrarqayku kay pagota rikuchinapaq",
+    "copy": "{entry: string} copiay",
+    "openInBrowser": "{entry: string} navegadorpi kichay"
   },
   "FeeRatesScreen": {
     "title": "Chaninkuna",

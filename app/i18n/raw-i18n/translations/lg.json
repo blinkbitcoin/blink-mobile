@@ -2661,7 +2661,9 @@
     "findingAccount": "Tunoonya akawunti y'okusasula kuno...",
     "txNotFoundInAccounts": "Okusasula kuno tekuzuuliddwa mu kawunti yonna ku kyuma kino. Kuyinza okuba nga kwa kawunti eyaggibwamu.",
     "txLoadFailed": "Tetusobodde kutikka kusasula kuno. Kebera omutimbagano gwo oddemu ogezeeko.",
-    "switchedForPayment": "Tukyusizza ku {identifier: string} okulaga okusasula kuno"
+    "switchedForPayment": "Tukyusizza ku {identifier: string} okulaga okusasula kuno",
+    "copy": "Koppa {entry: string}",
+    "openInBrowser": "Ggulawo {entry: string} mu browser"
   },
   "FeeRatesScreen": {
     "title": "Emiwendo gy'ebisale",

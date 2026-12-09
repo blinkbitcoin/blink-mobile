@@ -44,6 +44,7 @@ export const AccountId: React.FC = () => {
         title={maskId(accountId)}
         action={null}
         rightIcon={<BlinkIcon name="copy-paste" size={20} color={colors.primary} />}
+        rightIconLabel={LL.AccountScreen.copy()}
         rightIconAction={() =>
           copyToClipboard({
             content: accountId,

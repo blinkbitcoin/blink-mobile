@@ -2661,7 +2661,9 @@
     "findingAccount": "Mencari akaun untuk pembayaran ini...",
     "txNotFoundInAccounts": "Pembayaran ini tidak ditemui dalam mana-mana akaun pada peranti ini. Ia mungkin milik akaun yang telah log keluar.",
     "txLoadFailed": "Tidak dapat memuatkan pembayaran ini. Semak sambungan anda dan cuba lagi.",
-    "switchedForPayment": "Bertukar kepada {identifier: string} untuk memaparkan pembayaran ini"
+    "switchedForPayment": "Bertukar kepada {identifier: string} untuk memaparkan pembayaran ini",
+    "copy": "Salin {entry: string}",
+    "openInBrowser": "Buka {entry: string} dalam pelayar"
   },
   "FeeRatesScreen": {
     "title": "Kadar caj",

@@ -2661,7 +2661,9 @@
         "findingAccount": "Procurando a conta deste pagamento...",
         "txNotFoundInAccounts": "Este pagamento não foi encontrado em nenhuma conta neste dispositivo. Ele pode pertencer a uma conta desconectada.",
         "txLoadFailed": "Não foi possível carregar este pagamento. Verifique sua conexão e tente novamente.",
-        "switchedForPayment": "Mudou para {identifier: string} para mostrar este pagamento"
+        "switchedForPayment": "Mudou para {identifier: string} para mostrar este pagamento",
+        "copy": "Copiar {entry: string}",
+        "openInBrowser": "Abrir {entry: string} no navegador"
     },
     "FeeRatesScreen": {
         "title": "Taxas",

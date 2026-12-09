@@ -253,13 +253,20 @@ const HeaderSection: React.FC<{
   isTakingScreenshot: boolean;
   onClose: () => void;
 }> = ({ isTakingScreenshot, onClose }) => {
+  const { LL } = useI18nContext();
   const styles = useStyles();
 
   if (isTakingScreenshot) return null;
 
   return (
     <View style={styles.headerContainer}>
-      <BlinkIconButton iconOnly size="large" name="close" onPress={onClose} />
+      <BlinkIconButton
+        accessibilityLabel={LL.common.close()}
+        iconOnly
+        size="large"
+        name="close"
+        onPress={onClose}
+      />
     </View>
   );
 };

@@ -2661,7 +2661,9 @@
     "findingAccount": "Đang tìm tài khoản cho khoản thanh toán này...",
     "txNotFoundInAccounts": "Không tìm thấy khoản thanh toán này trong bất kỳ tài khoản nào trên thiết bị này. Nó có thể thuộc về một tài khoản đã đăng xuất.",
     "txLoadFailed": "Không thể tải khoản thanh toán này. Kiểm tra kết nối của bạn và thử lại.",
-    "switchedForPayment": "Đã chuyển sang {identifier: string} để hiển thị khoản thanh toán này"
+    "switchedForPayment": "Đã chuyển sang {identifier: string} để hiển thị khoản thanh toán này",
+    "copy": "Sao chép {entry: string}",
+    "openInBrowser": "Mở {entry: string} trong trình duyệt"
   },
   "FeeRatesScreen": {
     "title": "Biểu phí",

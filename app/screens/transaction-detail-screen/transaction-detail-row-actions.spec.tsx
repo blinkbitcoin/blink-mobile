@@ -91,6 +91,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
         preimageProofOfPayment: LLText,
         paymentRequest: LLText,
         hasBeenCopiedToClipboard: LLText,
+        close: LLText,
       },
       TransactionDetailScreen: {
         received: LLText,
@@ -100,6 +101,8 @@ jest.mock('@app/i18n/i18n-react', () => ({
         receivingAccount: LLText,
         sendingAccount: LLText,
         txNotBroadcast: LLText,
+        copy: LLText,
+        openInBrowser: LLText,
       },
     },
     locale: 'en',

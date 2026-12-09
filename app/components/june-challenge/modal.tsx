@@ -42,6 +42,7 @@ export const JuneChallengeModal: React.FC<Props> = ({ isVisible, setIsVisible })
       <View style={styles.modalCard}>
         <View style={styles.container}>
           <BlinkIconButton
+            accessibilityLabel={LL.common.close()}
             style={styles.cross}
             name="close"
             size="medium"

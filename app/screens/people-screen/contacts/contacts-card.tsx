@@ -47,6 +47,7 @@ const Contact = ({
   isSelfCustodial: boolean;
 }) => {
   const styles = useStyles();
+  const { LL } = useI18nContext();
   const navigation = useNavigation<NativeStackNavigationProp<PeopleStackParamList>>();
   const rootNavigation = navigation.getParent<NativeStackNavigationProp<RootStackParamList>>();
   const {
@@ -63,6 +64,7 @@ const Contact = ({
     <View style={styles.contactContainer}>
       <Text type="p1">{displayHandle}</Text>
       <BlinkIconButton
+        accessibilityLabel={LL.common.send()}
         onPress={() =>
           rootNavigation.navigate('sendBitcoinDestination', {
             username: contact.handle,

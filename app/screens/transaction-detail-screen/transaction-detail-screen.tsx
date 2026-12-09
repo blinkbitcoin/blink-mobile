@@ -43,8 +43,16 @@ import { formatTimeToMempool, timeToMempool } from './format-time';
 // gesture-handler ScrollView and the icon gets pressed-state feedback —
 // unlike the previous TouchableWithoutFeedback, whose injected responder
 // props were dropped by BlinkIcon (regressed in #3703, see #3732).
-export const IconAction = ({ name, onPress }: { name: IconNamesType; onPress: () => void }) => (
-  <BlinkIconButton name={name} size={22} iconOnly onPress={onPress} />
+export const IconAction = ({
+  name,
+  label,
+  onPress,
+}: {
+  name: IconNamesType;
+  label: string;
+  onPress: () => void;
+}) => (
+  <BlinkIconButton accessibilityLabel={label} name={name} size={22} iconOnly onPress={onPress} />
 );
 
 const Row = ({
@@ -266,6 +274,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
           <View style={[styles.amountDetailsContainer, { paddingTop: insets.top }]}>
             <View accessible={false} style={styles.closeIconContainer}>
               <BlinkIconButton
+                accessibilityLabel={LL.common.close()}
                 name="close"
                 onPress={navigation.goBack}
                 iconOnly={true}
@@ -390,6 +399,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         <View style={[styles.amountDetailsContainer, { paddingTop: insets.top }]}>
           <View accessible={false} style={styles.closeIconContainer}>
             <BlinkIconButton
+              accessibilityLabel={LL.common.close()}
               name="close"
               onPress={navigation.goBack}
               iconOnly={true}
@@ -440,6 +450,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                 icons={[
                   <IconAction
                     key="explorer"
+                    label={LL.TransactionDetailScreen.openInBrowser({ entry: 'Transaction Hash' })}
                     name="arrow-square-out"
                     onPress={() =>
                       viewInExplorer(
@@ -450,6 +461,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                   />,
                   <IconAction
                     key="copy"
+                    label={LL.TransactionDetailScreen.copy({ entry: 'Transaction Hash' })}
                     name="copy-paste"
                     onPress={() =>
                       handleCopyToClipboard({
@@ -484,6 +496,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             icons={[
               <IconAction
                 key="copy"
+                label={LL.TransactionDetailScreen.copy({ entry: LL.common.description() })}
                 name="copy-paste"
                 onPress={() =>
                   handleCopyToClipboard({
@@ -511,6 +524,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               icons={[
                 <IconAction
                   key="copy"
+                  label={LL.TransactionDetailScreen.copy({ entry: 'Hash' })}
                   name="copy-paste"
                   onPress={() =>
                     handleCopyToClipboard({
@@ -532,6 +546,9 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                 icons={[
                   <IconAction
                     key="copy"
+                    label={LL.TransactionDetailScreen.copy({
+                      entry: LL.common.preimageProofOfPayment(),
+                    })}
                     name="copy-paste"
                     onPress={() =>
                       handleCopyToClipboard({
@@ -550,11 +567,15 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               icons={[
                 <IconAction
                   key="explorer"
+                  label={LL.TransactionDetailScreen.openInBrowser({
+                    entry: LL.common.paymentRequest(),
+                  })}
                   name="arrow-square-out"
                   onPress={() => viewInLightningDecoder(initiationVia?.paymentRequest ?? '')}
                 />,
                 <IconAction
                   key="copy"
+                  label={LL.TransactionDetailScreen.copy({ entry: LL.common.paymentRequest() })}
                   name="copy-paste"
                   onPress={() =>
                     handleCopyToClipboard({
@@ -573,6 +594,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               icons={[
                 <IconAction
                   key="copy"
+                  label={LL.TransactionDetailScreen.copy({ entry: 'Blink Internal Id' })}
                   name="copy-paste"
                   onPress={() =>
                     handleCopyToClipboard({

@@ -812,6 +812,7 @@ export const HomeScreen: React.FC = () => {
       <View {...testProps('home-header')} style={styles.balanceContainer}>
         <View {...testProps('home-header-row')} style={styles.header}>
           <BlinkIconButton
+            accessibilityLabel={LL.common.bitcoinPrice()}
             onPress={() => navigation.navigate('priceHistory')}
             size={'medium'}
             name="graph"

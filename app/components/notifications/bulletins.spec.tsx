@@ -15,6 +15,10 @@ import { BulletinsCard } from '@app/components/notifications/bulletins';
 import { testBulletinsStore } from '@app/components/notifications/test-bulletins-store';
 import { BulletinsDocument, type BulletinsQuery, type Icon } from '@app/graphql/generated';
 
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({ LL: { common: { close: () => 'Close' } } }),
+}));
+
 const mockAck = jest.fn(() => Promise.resolve());
 const mockRefetchQueries = jest.fn();
 

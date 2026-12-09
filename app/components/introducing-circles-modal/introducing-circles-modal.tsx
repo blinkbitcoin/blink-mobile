@@ -49,7 +49,12 @@ export const IntroducingCirclesModal: React.FC<Props> = ({ isVisible, setIsVisib
       <View style={styles.modalCard}>
         <View style={styles.containerStyle}>
           <View style={styles.cross}>
-            <BlinkIconButton name="close" size="medium" onPress={acknowledgeModal} />
+            <BlinkIconButton
+              accessibilityLabel={LL.common.close()}
+              name="close"
+              size="medium"
+              onPress={acknowledgeModal}
+            />
           </View>
           <BlinkIcon name="people" color={colors.primary} size={50} />
           <View style={styles.cardTitleContainer}>

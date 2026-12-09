@@ -6,7 +6,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 const renderAction = async (onPress: () => void) =>
   render(
     <ThemeProvider theme={theme}>
-      <IconAction name="copy-paste" onPress={onPress} />
+      <IconAction name="copy-paste" label="Copy Hash" onPress={onPress} />
     </ThemeProvider>,
   );
 
@@ -22,5 +22,11 @@ describe('IconAction', () => {
     await fireEvent.press(getByTestId('copy-paste'));
 
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('is a button named by its label', async () => {
+    const { getByRole } = await renderAction(jest.fn());
+
+    expect(getByRole('button', { name: 'Copy Hash' })).toBeTruthy();
   });
 });

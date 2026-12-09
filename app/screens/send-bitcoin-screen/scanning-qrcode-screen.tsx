@@ -461,7 +461,11 @@ export const ScanningQRCodeScreen: React.FC = () => {
         <View style={styles.rectangleContainer}>
           <View style={styles.rectangle} />
         </View>
-        <Pressable onPress={navigation.goBack}>
+        <Pressable
+          onPress={navigation.goBack}
+          accessibilityRole="button"
+          accessibilityLabel={LL.common.close()}
+        >
           <View style={[styles.close, closeInsetStyle]}>
             <Svg viewBox="0 0 100 100">
               <Circle cx={50} cy={50} r={50} fill={colors._white} opacity={0.5} />
@@ -479,7 +483,11 @@ export const ScanningQRCodeScreen: React.FC = () => {
           >
             <BlinkIcon name="image" size={64} color={colors._lightGrey} style={galleryIconStyle} />
           </Pressable>
-          <Pressable onPress={handleInvoicePaste}>
+          <Pressable
+            onPress={handleInvoicePaste}
+            accessibilityRole="button"
+            accessibilityLabel={LL.common.paste()}
+          >
             {/* we could Paste from "FontAwesome" but as svg*/}
             <BlinkIcon
               name="clipboard"

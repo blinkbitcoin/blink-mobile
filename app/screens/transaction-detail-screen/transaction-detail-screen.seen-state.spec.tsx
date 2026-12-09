@@ -147,6 +147,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
         paymentRequest: LLText,
         hasBeenCopiedToClipboard: LLText,
         tryAgain: LLText,
+        close: LLText,
       },
       TransactionDetailScreen: {
         received: LLText,
@@ -159,6 +160,8 @@ jest.mock('@app/i18n/i18n-react', () => ({
         findingAccount: LLText,
         txNotFoundInAccounts: LLText,
         txLoadFailed: LLText,
+        copy: LLText,
+        openInBrowser: LLText,
       },
     },
     locale: 'en',

@@ -19,7 +19,13 @@ export const ShareCircles = () => {
         <View style={styles.container}>
           <Text type="p1">{LL.Circles.shareCircles()}</Text>
           <View style={styles.iconContainer}>
-            <BlinkIconButton name="share" size="medium" iconOnly onPress={share} />
+            <BlinkIconButton
+              accessibilityLabel={LL.Circles.shareCircles()}
+              name="share"
+              size="medium"
+              iconOnly
+              onPress={share}
+            />
           </View>
         </View>
       </PressableCard>

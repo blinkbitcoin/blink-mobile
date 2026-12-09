@@ -28,9 +28,25 @@ jest.mock('@app/components/atomic/blink-icon', () => ({
   ),
 }));
 
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({ LL: { common: { close: () => 'Close' } } }),
+}));
+
 jest.mock('@app/components/atomic/blink-icon-button', () => ({
-  BlinkIconButton: ({ name, onPress }: { name: string; onPress?: () => void }) => (
-    <TouchableOpacity testID={`icon-button-${name}`} onPress={onPress} />
+  BlinkIconButton: ({
+    name,
+    onPress,
+    accessibilityLabel,
+  }: {
+    name: string;
+    onPress?: () => void;
+    accessibilityLabel?: string;
+  }) => (
+    <TouchableOpacity
+      testID={`icon-button-${name}`}
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+    />
   ),
 }));
 
@@ -95,7 +111,7 @@ describe('NotificationCardUI', () => {
       <NotificationCardUI {...defaultProps} dismissAction={dismissAction} />,
     );
 
-    expect(queryByTestId('icon-button-close')).toBeTruthy();
+    expect(queryByTestId('icon-button-close')?.props.accessibilityLabel).toBe('Close');
   });
 
   it('does not render close button when dismissAction is not provided', async () => {

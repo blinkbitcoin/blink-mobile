@@ -71,6 +71,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       common: {
+        close: () => 'Close',
         cancel: () => 'Cancel',
         error: () => 'Error',
         ok: () => 'OK',

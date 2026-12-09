@@ -101,6 +101,9 @@ export const EmailSetting: React.FC = () => {
       action={email ? null : () => navigate('emailRegistrationInitiate')}
       rightIcon={RightIcon}
       rightIconAction={rightIconAction}
+      rightIconLabel={
+        emailVerified ? LL.AccountScreen.removeEmail() : LL.AccountScreen.emailUnverified()
+      }
     />
   );
 };

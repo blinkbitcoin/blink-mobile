@@ -11,7 +11,12 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
 }));
 
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({ LL: { common: { close: () => 'Close' } } }),
+}));
+
 type IconButtonProps = {
+  accessibilityLabel: string;
   onPress: () => void;
   name: string;
   size: string;
@@ -120,6 +125,7 @@ describe('headerCloseControlOptions', () => {
     const props = lastIconButtonProps();
     expect(props?.name).toBe('close');
     expect(props?.size).toBe('medium');
+    expect(props?.accessibilityLabel).toBe('Close');
     expect(props?.backgroundColor).toBe(theme.lightColors?.grey5);
     expect(StyleSheet.flatten(props?.style)).toEqual({ marginRight: 20 });
   });

@@ -2661,7 +2661,9 @@
         "findingAccount": "Ricerca dell'account per questo pagamento...",
         "txNotFoundInAccounts": "Questo pagamento non è stato trovato in nessun account su questo dispositivo. Potrebbe appartenere a un account disconnesso.",
         "txLoadFailed": "Impossibile caricare questo pagamento. Controlla la connessione e riprova.",
-        "switchedForPayment": "Passato a {identifier: string} per mostrare questo pagamento"
+        "switchedForPayment": "Passato a {identifier: string} per mostrare questo pagamento",
+        "copy": "Copia {entry: string}",
+        "openInBrowser": "Apri {entry: string} nel browser"
     },
     "FeeRatesScreen": {
         "title": "Tariffe delle commissioni",

@@ -73,7 +73,13 @@ export const ExpirationTimeModal: React.FC<ExpirationTimeModalProps> = ({
       >
         <View style={styles.headerContainer}>
           <Text type={'h1'}>{LL.common.expirationTime()}</Text>
-          <BlinkIconButton iconOnly={true} size={'medium'} name="close" onPress={close} />
+          <BlinkIconButton
+            accessibilityLabel={LL.common.close()}
+            iconOnly={true}
+            size={'medium'}
+            name="close"
+            onPress={close}
+          />
         </View>
         {expirationList.map(({ name, minutes }) => (
           <ListItem

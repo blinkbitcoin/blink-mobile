@@ -1,3 +1,4 @@
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
@@ -30,6 +31,7 @@ export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
   const {
     theme: { colors },
   } = useTheme();
+  const { LL } = useI18nContext();
 
   if (loading) {
     return (
@@ -57,7 +59,13 @@ export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
             </Text>
           </View>
           {dismissAction && (
-            <BlinkIconButton name="close" size={'small'} iconOnly={true} onPress={dismissAction} />
+            <BlinkIconButton
+              accessibilityLabel={LL.common.close()}
+              name="close"
+              size={'small'}
+              iconOnly={true}
+              onPress={dismissAction}
+            />
           )}
         </View>
       </View>

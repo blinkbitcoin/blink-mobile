@@ -183,6 +183,7 @@ export const ProfileScreen: React.FC<ProfileProps> = ({
             <ActivityIndicator size="small" color={colors.primary} />
           ) : (
             <BlinkIconButton
+              accessibilityLabel={LL.common.close()}
               name="close"
               size="small"
               onPress={openModal}

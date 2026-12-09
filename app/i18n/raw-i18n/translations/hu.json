@@ -2661,7 +2661,9 @@
     "findingAccount": "A fizetéshez tartozó fiók keresése...",
     "txNotFoundInAccounts": "Ez a fizetés nem található az eszköz egyik fiókjában sem. Lehet, hogy egy kijelentkezett fiókhoz tartozik.",
     "txLoadFailed": "Nem sikerült betölteni ezt a fizetést. Ellenőrizze a kapcsolatot, és próbálja újra.",
-    "switchedForPayment": "Átváltás erre: {identifier: string}, hogy megjelenjen ez a fizetés"
+    "switchedForPayment": "Átváltás erre: {identifier: string}, hogy megjelenjen ez a fizetés",
+    "copy": "{entry: string} másolása",
+    "openInBrowser": "{entry: string} megnyitása a böngészőben"
   },
   "FeeRatesScreen": {
     "title": "Díjszabás",

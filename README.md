@@ -53,7 +53,7 @@ When you are finished developing locally and are ready to push to github you wil
 
 ## Adding translation keys
 
-To add a new string to be used in the application navigate to [en/index.ts](app/i18n/en/index.ts) and add the phrase you need in english. Proceed to run the command `pnpm update-translations`. This command will update the translation types as well as the raw english translation file. The new phrase can now be used throughout the application, with all languages falling back to the english translation.
+To add a new string to be used in the application navigate to [en/index.ts](app/i18n/en/index.ts) and add the phrase you need in english. Proceed to run the command `pnpm update-translations`. This command will update the translation types as well as the raw english translation file. Then add the phrase to every language in [raw-i18n/translations/](/app/i18n/raw-i18n/translations/): `__tests__/i18n/locale-parity.spec.ts` fails on a key missing from any of them.
 
 **Warning**: Do not edit [raw-i18n/source/en.json](/app/i18n/raw-i18n/source/en.json): `pnpm update-translations` generates it from `en/index.ts`. Translations for the other languages live in [raw-i18n/translations/](/app/i18n/raw-i18n/translations/)`<lang>.json` and are edited directly, in the same PR as the English change.
 
