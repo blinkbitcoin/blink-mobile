@@ -13,7 +13,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps, testProps } from '@app/utils/testProps';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -171,7 +171,7 @@ const WalletOverview: React.FC<Props> = ({
   return (
     <View style={styles.container}>
       <View style={styles.myAccounts}>
-        <Text type="p1" bold {...testProps(LL.HomeScreen.myAccounts())}>
+        <Text type="p1" bold {...labelledTestProps(LL.HomeScreen.myAccounts())}>
           {LL.HomeScreen.myAccounts()}
         </Text>
         <Pressable onPress={toggleHideAmount}>

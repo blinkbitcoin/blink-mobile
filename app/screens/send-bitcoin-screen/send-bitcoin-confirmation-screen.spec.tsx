@@ -317,7 +317,7 @@ describe('SendBitcoinConfirmationScreen', () => {
   });
 
   it('Send Screen Confirmation - Intraledger Payment', async () => {
-    const { findByLabelText } = await render(
+    const { findByTestId } = await render(
       <ContextForScreen>
         <Intraledger route={route} />
       </ContextForScreen>,
@@ -332,7 +332,7 @@ describe('SendBitcoinConfirmationScreen', () => {
         }),
     );
 
-    const { children } = await findByLabelText('Successful Fee');
+    const { children } = await findByTestId('Successful Fee');
     expect(children).toEqual(['₦0 ($0.00)']);
   });
 
@@ -1339,7 +1339,7 @@ describe('hide balance', () => {
     // currency's info has loaded the fee renders the "Currency issue" fallback,
     // and under a loaded runner that first render is what findBy would return.
     await waitFor(() =>
-      expect(screen.getByLabelText('Successful Fee').children).toEqual(['₦0 ($0.00)']),
+      expect(screen.getByTestId('Successful Fee').children).toEqual(['₦0 ($0.00)']),
     );
   });
 

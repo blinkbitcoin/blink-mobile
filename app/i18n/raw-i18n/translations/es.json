@@ -2264,6 +2264,7 @@
         "redeemAmountFrom": "Canjear {amountToRedeem: string} de {domain: string}"
     },
     "ScanningQRCodeScreen": {
+        "openGallery": "Escanear un código QR de tus fotos",
         "invalidContent": "Encontramos lo siguiente:\n\n{found: string}\n\nEsto no es una dirección Bitcoin o factura Lightning válida",
         "expiredContent": "Hemos encontrado:\n\n{found: string}\n\nEsta factura ha caducado",
         "unresolvedContent": "Hemos encontrado:\n\n{found: string}\n\nNo hemos podido procesar este código. Puede que haya caducado o que el servicio no esté disponible temporalmente. Pide un código nuevo o vuelve a intentarlo más tarde.",
@@ -2563,7 +2564,8 @@
         "error": "No se pudo obtener la información de los perfiles en este momento",
         "fromThisDevice": "desde este dispositivo?",
         "switchAccount": "Cambiaste a otra cuenta",
-        "removedAccount": "Eliminaste la cuenta {identifier: string}."
+        "removedAccount": "Eliminaste la cuenta {identifier: string}.",
+        "removeAccount": "Eliminar la cuenta {identifier: string}"
     },
     "StablesatsRestriction": {
         "walletLabel": "no está disponible en tu región",

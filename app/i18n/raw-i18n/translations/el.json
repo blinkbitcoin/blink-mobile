@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Εξαργύρωση {amountToRedeem: string} από {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Σκανάρετε κωδικό QR από τις φωτογραφίες σας",
     "invalidContent": "Βρήκαμε:\n\n{found: string}\n\nΑυτή δεν είναι έγκυρη διεύθυνση Bitcoin ή τιμολόγιο Lightning",
     "expiredContent": "Βρήκαμε:\n\n{found: string}\n\nΑυτό το τιμολόγιο έχει λήξει",
     "unresolvedContent": "Βρήκαμε:\n\n{found: string}\n\nΔεν μπορέσαμε να επεξεργαστούμε αυτόν τον κωδικό. Ίσως έχει λήξει ή η υπηρεσία να μην είναι προσωρινά διαθέσιμη. Ζητήστε νέο κωδικό ή δοκιμάστε ξανά αργότερα.",
@@ -2563,7 +2564,8 @@
     "error": "Δεν είναι δυνατή η ανάκτηση προφίλ αυτή τη στιγμή",
     "fromThisDevice": "από αυτή τη συσκευή;",
     "switchAccount": "Κάνατε εναλλαγή σε άλλο λογαριασμό",
-    "removedAccount": "Αφαιρέσατε τον λογαριασμό {identifier: string}."
+    "removedAccount": "Αφαιρέσατε τον λογαριασμό {identifier: string}.",
+    "removeAccount": "Αφαίρεση λογαριασμού {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "δεν είναι διαθέσιμο στην περιοχή σου",

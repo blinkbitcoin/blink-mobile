@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Răscumpărați {amountToRedeem: string} din {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Scanează un cod QR din fotografiile tale",
     "invalidContent": "Am găsit:\n\n{found: string}\n\nAceasta nu este o adresă Bitcoin validă sau o factură Lightning",
     "expiredContent": "Am găsit:\n\n{found: string}\n\nAceastă factură a expirat",
     "unresolvedContent": "Am găsit:\n\n{found: string}\n\nNu am putut procesa acest cod. Este posibil să fi expirat sau serviciul să fie temporar indisponibil. Cere un cod nou sau încearcă din nou mai târziu.",
@@ -2563,7 +2564,8 @@
     "error": "Nu se pot obține profilurile în acest moment",
     "fromThisDevice": "de pe acest dispozitiv?",
     "switchAccount": "Ați comutat pe alt cont",
-    "removedAccount": "Ați eliminat contul {identifier: string}."
+    "removedAccount": "Ați eliminat contul {identifier: string}.",
+    "removeAccount": "Elimină contul {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "nu este disponibil în regiunea ta",

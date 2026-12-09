@@ -2264,6 +2264,7 @@
         "redeemAmountFrom": "Riscatta {amountToRedeem: string} da {domain: string}"
     },
     "ScanningQRCodeScreen": {
+        "openGallery": "Scansiona un codice QR dalle tue foto",
         "invalidContent": "Hai inserito:\n\n{found: string}\n\nQuesto non è un indirizzo Bitcoin valido o una Invoice Lightning",
         "expiredContent": "Abbiamo trovato:\n\n{found: string}\n\nQuesta fattura è scaduta",
         "unresolvedContent": "Abbiamo trovato:\n\n{found: string}\n\nNon siamo riusciti a elaborare questo codice. Potrebbe essere scaduto oppure il servizio è temporaneamente non disponibile. Chiedi un nuovo codice o riprova più tardi.",
@@ -2563,7 +2564,8 @@
         "error": "Impossibile recuperare i profili al momento",
         "fromThisDevice": "da questo dispositivo?",
         "switchAccount": "Hai cambiato account",
-        "removedAccount": "Hai rimosso l'account {identifier: string}."
+        "removedAccount": "Hai rimosso l'account {identifier: string}.",
+        "removeAccount": "Rimuovi l'account {identifier: string}"
     },
     "StablesatsRestriction": {
         "walletLabel": "non è disponibile nella tua regione",

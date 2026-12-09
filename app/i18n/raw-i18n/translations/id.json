@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Tukarkan {amountToRedeem: string} dari {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Pindai kode QR dari foto Anda",
     "invalidContent": "Kami menemukan:\n\n{found: string}\n\nIni bukan alamat Bitcoin atau faktur Lightning yang valid",
     "expiredContent": "Kami menemukan:\n\n{found: string}\n\nFaktur ini telah kedaluwarsa",
     "unresolvedContent": "Kami menemukan:\n\n{found: string}\n\nKami tidak dapat memproses kode ini. Kode mungkin sudah kedaluwarsa, atau layanan sedang tidak tersedia untuk sementara. Mintalah kode baru atau coba lagi nanti.",
@@ -2563,7 +2564,8 @@
     "error": "Tidak dapat mengambil profil saat ini",
     "fromThisDevice": "dari perangkat ini?",
     "switchAccount": "Anda beralih ke akun lain",
-    "removedAccount": "Anda menghapus akun {identifier: string}."
+    "removedAccount": "Anda menghapus akun {identifier: string}.",
+    "removeAccount": "Hapus akun {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "tidak tersedia di wilayah Anda",

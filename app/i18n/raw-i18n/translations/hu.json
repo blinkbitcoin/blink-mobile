@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Beváltás: {amountToRedeem: string} innen: {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "QR kód beolvasása a fotóidból",
     "invalidContent": "Ezt találtuk:\n\n{found: string}\n\nEz nem egy érvényes Bitcoin cím vagy Lightning fizetési kérelem",
     "expiredContent": "Ezt találtuk:\n\n{found: string}\n\nEz a fizetési kérelem lejárt",
     "unresolvedContent": "Ezt találtuk:\n\n{found: string}\n\nNem tudtuk feldolgozni ezt a kódot. Lehet, hogy lejárt, vagy a szolgáltatás átmenetileg nem érhető el. Kérj új kódot, vagy próbáld újra később.",
@@ -2563,7 +2564,8 @@
     "error": "A profilok jelenleg nem tölthetők be",
     "fromThisDevice": "erről az eszközről?",
     "switchAccount": "Másik fiókra váltottál",
-    "removedAccount": "Eltávolítottad a(z) {identifier: string} fiókot."
+    "removedAccount": "Eltávolítottad a(z) {identifier: string} fiókot.",
+    "removeAccount": "A(z) {identifier: string} fiók eltávolítása"
   },
   "StablesatsRestriction": {
     "walletLabel": "nem érhető el a régiódban",

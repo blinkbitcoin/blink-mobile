@@ -1,4 +1,5 @@
 import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
 
 import { makeStyles, useTheme } from '@rn-vui/themed';
@@ -16,6 +17,7 @@ type MigrationCloseHeaderProps = {
  */
 export const MigrationCloseHeader: React.FC<MigrationCloseHeaderProps> = ({ onClose, testID }) => {
   const styles = useStyles();
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
   } = useTheme();
@@ -29,6 +31,7 @@ export const MigrationCloseHeader: React.FC<MigrationCloseHeaderProps> = ({ onCl
           backgroundColor={colors.grey5}
           onPress={onClose}
           {...testProps(testID)}
+          accessibilityLabel={LL.common.close()}
         />
       ) : null}
     </View>

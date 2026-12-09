@@ -2,7 +2,7 @@ import { gql } from '@apollo/client';
 import { type PricePoint, useBtcPriceListQuery, WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps, testProps } from '@app/utils/testProps';
 import { Button } from '@rn-vui/base';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
@@ -177,7 +177,7 @@ export const PriceHistory = () => {
       </View>
       <View style={styles.pricesContainer}>
         <Button
-          {...testProps(LL.PriceHistoryScreen.oneDay())}
+          {...labelledTestProps(LL.PriceHistoryScreen.oneDay())}
           title={LL.PriceHistoryScreen.oneDay()}
           /* eslint @typescript-eslint/ban-ts-comment: "off" */
           buttonStyle={buttonStyleForRange(GraphRange.ONE_DAY)}
@@ -185,28 +185,28 @@ export const PriceHistory = () => {
           onPress={() => setGraphRange(GraphRange.ONE_DAY)}
         />
         <Button
-          {...testProps(LL.PriceHistoryScreen.oneWeek())}
+          {...labelledTestProps(LL.PriceHistoryScreen.oneWeek())}
           title={LL.PriceHistoryScreen.oneWeek()}
           buttonStyle={buttonStyleForRange(GraphRange.ONE_WEEK)}
           titleStyle={titleStyleForRange(GraphRange.ONE_WEEK)}
           onPress={() => setGraphRange(GraphRange.ONE_WEEK)}
         />
         <Button
-          {...testProps(LL.PriceHistoryScreen.oneMonth())}
+          {...labelledTestProps(LL.PriceHistoryScreen.oneMonth())}
           title={LL.PriceHistoryScreen.oneMonth()}
           buttonStyle={buttonStyleForRange(GraphRange.ONE_MONTH)}
           titleStyle={titleStyleForRange(GraphRange.ONE_MONTH)}
           onPress={() => setGraphRange(GraphRange.ONE_MONTH)}
         />
         <Button
-          {...testProps(LL.PriceHistoryScreen.oneYear())}
+          {...labelledTestProps(LL.PriceHistoryScreen.oneYear())}
           title={LL.PriceHistoryScreen.oneYear()}
           buttonStyle={buttonStyleForRange(GraphRange.ONE_YEAR)}
           titleStyle={titleStyleForRange(GraphRange.ONE_YEAR)}
           onPress={() => setGraphRange(GraphRange.ONE_YEAR)}
         />
         <Button
-          {...testProps(LL.PriceHistoryScreen.fiveYears())}
+          {...labelledTestProps(LL.PriceHistoryScreen.fiveYears())}
           title={LL.PriceHistoryScreen.fiveYears()}
           buttonStyle={buttonStyleForRange(GraphRange.FIVE_YEARS)}
           titleStyle={titleStyleForRange(GraphRange.FIVE_YEARS)}

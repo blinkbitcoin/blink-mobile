@@ -8,7 +8,7 @@ import useLogout from '@app/hooks/use-logout';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { AccountType, DefaultAccountId } from '@app/types/wallet';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -160,7 +160,7 @@ export const ProfileScreen: React.FC<ProfileProps> = ({
     <>
       <TouchableOpacity
         onPress={() => handleProfileSwitch()}
-        {...testProps(LL.AccountScreen.switchAccount())}
+        {...labelledTestProps(LL.AccountScreen.switchAccount())}
       >
         <ListItem
           bottomDivider

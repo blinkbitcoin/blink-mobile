@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "{amountToRedeem: string} kawsayniyta qillqata sutichinaqinmi, {domain: string}pi kaniyta rikuyta munanpi rikuchiyta sutichaq"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "QR kaniyta fotoykikunamanta",
     "invalidContent": "Ñuqaqa kaniyta rikuyta munanpi,\n\n{found: string}\n\nBitcoin kaniyta ch'usaq kayniyta rikuy munanpi, Lightning invoice kaniyta ch'usaq kayniyta rikuy munanpi chhikan",
     "expiredContent": "Ñuqaqa kaniyta rikuyta munanpi,\n\n{found: string}\n\nKaniyta rikuyta munanpi chhikan",
     "unresolvedContent": "Tarirqaniku:\n\n{found: string}\n\nKay kodigota mana llamk'apuyta atirqanikuchu. Ichapas pacharqun, otaq servicio pisi pachalla mana kanchu. Musuq kodigota mañakuy otaq qhipaman yapamanta ruway.",
@@ -2563,7 +2564,8 @@
     "error": "Kay pachapi perfilkunata mana apamuyta atiyku",
     "fromThisDevice": "¿kay aparatomanta?",
     "switchAccount": "Huk cuentaman tikrarqanki",
-    "removedAccount": "{identifier: string} cuentata qichurqanki."
+    "removedAccount": "{identifier: string} cuentata qichurqanki.",
+    "removeAccount": "{identifier: string} cuentata qichuy"
   },
   "StablesatsRestriction": {
     "walletLabel": "mana kapunchu suyuykipi",

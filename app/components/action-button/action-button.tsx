@@ -1,5 +1,5 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps } from '@app/utils/testProps';
 
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -25,7 +25,7 @@ export const ActionButton: React.FC<ActionButtonProps> = ({
 
   return (
     <Pressable
-      {...testProps(label)}
+      {...labelledTestProps(label)}
       style={({ pressed }) => [styles.container, pressed && styles.pressed]}
       onPress={onPress}
       accessibilityRole="button"

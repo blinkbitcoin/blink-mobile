@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Nnunula {amountToRedeem: string} okuva ku {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Sikaaninga QR okuva mu bifaananyi byo",
     "invalidContent": "Twazudde:\n\n{found: string}\n\nEno si ndagiriro ya Bitcoin entuufu oba yinivoyisi ya Lightning",
     "expiredContent": "Twazudde:\n\n{found: string}\n\nEno yinivoyisi eweddekko",
     "unresolvedContent": "Twazudde:\n\n{found: string}\n\nTetusobodde kukola ku koodi eno. Oboolyawo ebbanga lyayo liweddeko, oba obuweereza tebuliiwo kaseera. Saba koodi empya oba ogezaako oluvannyuma.",
@@ -2563,7 +2564,8 @@
     "error": "Tetusobola kufuna profayiro mu kiseera kino",
     "fromThisDevice": "okuva ku katambi kano?",
     "switchAccount": "Okyusizza eri akawunti endala",
-    "removedAccount": "Oggyewo akawunti {identifier: string}."
+    "removedAccount": "Oggyewo akawunti {identifier: string}.",
+    "removeAccount": "Ggyawo akawunti {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "teriiwo mu kitundu kyo",

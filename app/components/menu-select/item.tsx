@@ -1,5 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps } from '@app/utils/testProps';
 import { ListItem, type ListItemProps, makeStyles, useTheme } from '@rn-vui/themed';
 import React from 'react';
 import { ActivityIndicator, View } from 'react-native';
@@ -51,7 +51,9 @@ export const Item: React.FC<ItemProps> = ({
         {showActivityIndicator && <ActivityIndicator />}
         {selected && <BlinkIcon name="check-circle" size={18} color={colors._green} />}
       </View>
-      <ListItem.Title {...(testPropId ? testProps(testPropId) : {})}>{children}</ListItem.Title>
+      <ListItem.Title {...(testPropId ? labelledTestProps(testPropId) : {})}>
+        {children}
+      </ListItem.Title>
     </ListItem>
   );
 };

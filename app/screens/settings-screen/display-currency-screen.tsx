@@ -4,7 +4,7 @@ import { MenuSelect, MenuSelectItem } from '@app/components/menu-select';
 import { type Currency, useCurrencyListQuery } from '@app/graphql/generated';
 import { useEffectiveDisplayCurrency } from '@app/hooks/use-effective-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps } from '@app/utils/testProps';
 import { makeStyles, SearchBar, Text } from '@rn-vui/themed';
 import * as React from 'react';
 import { useCallback } from 'react';
@@ -111,7 +111,7 @@ export const DisplayCurrencyScreen: React.FC = () => {
   return (
     <Screen preset="scroll">
       <SearchBar
-        {...testProps(LL.common.search())}
+        {...labelledTestProps(LL.common.search())}
         placeholder={LL.common.search()}
         value={searchText}
         onChangeText={updateMatchingCurrency}

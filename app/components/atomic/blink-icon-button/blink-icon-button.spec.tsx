@@ -138,7 +138,8 @@ describe('BlinkIconButton', () => {
         alignItems: 'center',
       });
       expect(view.getByTestId('Details')).toBeTruthy();
-      expect(view.getByLabelText('Details')).toBeTruthy();
+      // Screen readers read the text itself, not a label copied from the test ID.
+      expect(pressableProps().accessibilityLabel).toBeUndefined();
     });
 
     it('is identified by the icon name when there is no text', async () => {

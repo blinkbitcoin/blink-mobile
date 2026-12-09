@@ -2264,6 +2264,7 @@
         "redeemAmountFrom": "Einlösen {amountToRedeem: string} von {domain: string}"
     },
     "ScanningQRCodeScreen": {
+        "openGallery": "QR-Code aus deinen Fotos scannen",
         "invalidContent": "Gefunden:\n\n{found: string}\n\nDies ist keine gültige Bitcoin Adresse oder Lightning Invoice",
         "expiredContent": "Wir haben gefunden:\n\n{found: string}\n\nDiese Invoice ist abgelaufen",
         "unresolvedContent": "Wir haben gefunden:\n\n{found: string}\n\nWir konnten diesen Code nicht verarbeiten. Möglicherweise ist er abgelaufen oder der Dienst ist vorübergehend nicht erreichbar. Frage nach einem neuen Code oder versuche es später erneut.",
@@ -2563,7 +2564,8 @@
         "error": "Profile können derzeit nicht abgerufen werden",
         "fromThisDevice": "von diesem Gerät?",
         "switchAccount": "Du hast zu einem anderen Konto gewechselt",
-        "removedAccount": "Du hast das Konto {identifier: string} entfernt."
+        "removedAccount": "Du hast das Konto {identifier: string} entfernt.",
+        "removeAccount": "Konto {identifier: string} entfernen"
     },
     "StablesatsRestriction": {
         "walletLabel": "in deiner Region nicht verfügbar",

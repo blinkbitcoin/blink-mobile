@@ -7137,6 +7137,10 @@ type RootTranslation = {
 	}
 	ScanningQRCodeScreen: {
 		/**
+		 * S​c​a​n​ ​a​ ​Q​R​ ​c​o​d​e​ ​f​r​o​m​ ​y​o​u​r​ ​p​h​o​t​o​s
+		 */
+		openGallery: string
+		/**
 		 * W​e​ ​f​o​u​n​d​:​
 	​
 	​{​f​o​u​n​d​}​
@@ -8429,6 +8433,11 @@ type RootTranslation = {
 		 * @param {string} identifier
 		 */
 		removedAccount: RequiredParams<'identifier'>
+		/**
+		 * R​e​m​o​v​e​ ​a​c​c​o​u​n​t​ ​{​i​d​e​n​t​i​f​i​e​r​}
+		 * @param {string} identifier
+		 */
+		removeAccount: RequiredParams<'identifier'>
 	}
 	TotpRegistrationInitiateScreen: {
 		/**
@@ -20738,6 +20747,10 @@ export type TranslationFunctions = {
 	}
 	ScanningQRCodeScreen: {
 		/**
+		 * Scan a QR code from your photos
+		 */
+		openGallery: () => LocalizedString
+		/**
 		 * We found:
 
 	{found}
@@ -21989,6 +22002,10 @@ export type TranslationFunctions = {
 		 * You removed account {identifier}.
 		 */
 		removedAccount: (arg: { identifier: string }) => LocalizedString
+		/**
+		 * Remove account {identifier}
+		 */
+		removeAccount: (arg: { identifier: string }) => LocalizedString
 	}
 	TotpRegistrationInitiateScreen: {
 		/**

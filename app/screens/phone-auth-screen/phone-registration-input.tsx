@@ -156,6 +156,7 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
           />
           <Input
             {...testProps('telephoneNumber')}
+            accessibilityLabel={LL.common.phoneNumber()}
             placeholder={PLACEHOLDER_PHONE_NUMBER}
             containerStyle={styles.inputComponentContainerStyle}
             inputContainerStyle={styles.inputContainerStyle}

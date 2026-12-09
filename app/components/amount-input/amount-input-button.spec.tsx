@@ -71,10 +71,10 @@ describe('AmountInputButton', () => {
 
     const primary = getByTestId('Amount Input Button Amount');
     expect(primary.props.children).toBe('$1.00');
-    expect(primary.props.accessibilityLabel).toBe('Amount Input Button Amount');
+    expect(primary.props.accessibilityLabel).toBeUndefined();
 
-    const { queryByLabelText } = await renderButton({ value: '$1.00' });
-    expect(queryByLabelText('Amount Input Button Amount')).toBeNull();
+    const { queryByTestId } = await renderButton({ value: '$1.00' });
+    expect(queryByTestId('Amount Input Button Amount')).toBeNull();
   });
 
   it('shows the secondary value under the primary one', async () => {

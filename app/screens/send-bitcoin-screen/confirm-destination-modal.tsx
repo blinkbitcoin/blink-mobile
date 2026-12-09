@@ -2,12 +2,11 @@ import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { labelledTestProps } from '@app/utils/testProps';
 import { CheckBox, makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { type Dispatch, useCallback, useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
-
-import { testProps } from '../../utils/testProps';
 import {
   DestinationState,
   SendBitcoinActions,
@@ -75,7 +74,7 @@ export const ConfirmDestinationModal: React.FC<ConfirmDestinationModalProps> = (
         >
           <View style={styles.checkBoxContainer}>
             <CheckBox
-              {...testProps(
+              {...labelledTestProps(
                 LL.SendBitcoinDestinationScreen.confirmUsernameModal.checkBox({
                   lnAddress,
                 }),

@@ -2230,6 +2230,7 @@
         "redeemAmountFrom": "Redeem {amountToRedeem: string} from {domain: string}"
     },
     "ScanningQRCodeScreen": {
+        "openGallery": "Scan a QR code from your photos",
         "invalidContent": "We found:\n\n{found: string}\n\nThis is not a valid Bitcoin address or Lightning invoice",
         "expiredContent": "We found:\n\n{found: string}\n\nThis invoice has expired",
         "unresolvedContent": "We found:\n\n{found: string}\n\nWe could not process this code. It may have expired, or the service may be temporarily unavailable. Ask for a new code or try again later.",
@@ -2563,7 +2564,8 @@
         "error": "Unable to fetch profiles at this time",
         "fromThisDevice": "from this device?",
         "switchAccount": "You switched to another account",
-        "removedAccount": "You removed account {identifier: string}."
+        "removedAccount": "You removed account {identifier: string}.",
+        "removeAccount": "Remove account {identifier: string}"
     },
     "TotpRegistrationInitiateScreen": {
         "title": "Two-factor authentication",

@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Prijať {amountToRedeem: string} z {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Naskenovať QR kód z fotiek",
     "invalidContent": "Našli sme:\n\n{found: string}\n\nToto nie je platná bitcoinová adresa alebo Lightning faktúra",
     "expiredContent": "Zistili sme:\n\n{found: string}\n\nTáto faktúra už vypršala",
     "unresolvedContent": "Našli sme:\n\n{found: string}\n\nTento kód sa nepodarilo spracovať. Mohol vypršať alebo je služba dočasne nedostupná. Vyžiadajte si nový kód alebo to skúste neskôr.",
@@ -2563,7 +2564,8 @@
     "error": "Momentálne nie je možné načítať profily",
     "fromThisDevice": "z tohto zariadenia?",
     "switchAccount": "Prepli ste sa na iný účet",
-    "removedAccount": "Odstránili ste účet {identifier: string}."
+    "removedAccount": "Odstránili ste účet {identifier: string}.",
+    "removeAccount": "Odstrániť účet {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "nie je vo vašom regióne k dispozícii",

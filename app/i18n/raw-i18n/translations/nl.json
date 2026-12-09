@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Wissel {amountToRedeem: string} van {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Scan een QR-code uit je foto's",
     "invalidContent": "We hebben gevonden:\n\n{found: string}\n\nDit is geen geldig Bitcoin-adres of Lightning-factuur",
     "expiredContent": "We hebben gevonden:\n\n{found: string}\n\nDeze factuur is verlopen",
     "unresolvedContent": "We vonden:\n\n{found: string}\n\nWe konden deze code niet verwerken. Mogelijk is hij verlopen of is de dienst tijdelijk niet beschikbaar. Vraag om een nieuwe code of probeer het later opnieuw.",
@@ -2563,7 +2564,8 @@
     "error": "Profielen kunnen op dit moment niet worden opgehaald",
     "fromThisDevice": "van dit apparaat?",
     "switchAccount": "Je bent gewisseld naar een ander account",
-    "removedAccount": "Je hebt account {identifier: string} verwijderd."
+    "removedAccount": "Je hebt account {identifier: string} verwijderd.",
+    "removeAccount": "Account {identifier: string} verwijderen"
   },
   "StablesatsRestriction": {
     "walletLabel": "niet beschikbaar in jouw regio",

@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Komboa {amountToRedeem: string} kutoka kwa {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Piga msimbo wa QR kutoka kwenye picha zako",
     "invalidContent": "Tulipata:\n\n{found: string} \n\nHii sio anwani halisi ya Bitcoin wala ankara ya Lightning.",
     "expiredContent": "Tulipata:{found: string} Ankara hii imeisha muda wake",
     "unresolvedContent": "Tumepata:\n\n{found: string}\n\nHatukuweza kuchakata msimbo huu. Huenda umeisha muda wake, au huduma haipatikani kwa muda. Omba msimbo mpya au ujaribu tena baadaye.",
@@ -2563,7 +2564,8 @@
     "error": "Haiwezi kupata wasifu kwa wakati huu",
     "fromThisDevice": "kutoka kifaa hiki?",
     "switchAccount": "Umebadilisha kwenda akaunti nyingine",
-    "removedAccount": "Umeondoa akaunti {identifier: string}."
+    "removedAccount": "Umeondoa akaunti {identifier: string}.",
+    "removeAccount": "Ondoa akaunti {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "haipatikani katika eneo lako",

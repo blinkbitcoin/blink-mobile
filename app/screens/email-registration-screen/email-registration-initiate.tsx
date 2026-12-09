@@ -6,7 +6,7 @@ import { Screen } from '@app/components/screen';
 import { useUserEmailRegistrationInitiateMutation } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps } from '@app/utils/testProps';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Input, makeStyles, Text } from '@rn-vui/themed';
@@ -162,7 +162,7 @@ export const EmailRegistrationInitiateScreen: React.FC<EmailRegistrationInitiate
 
         <View style={styles.inputContainer}>
           <Input
-            {...testProps(LL.EmailRegistrationInitiateScreen.placeholder())}
+            {...labelledTestProps(LL.EmailRegistrationInitiateScreen.placeholder())}
             placeholder={LL.EmailRegistrationInitiateScreen.placeholder()}
             autoCapitalize="none"
             inputContainerStyle={styles.inputContainerStyle}

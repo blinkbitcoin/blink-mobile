@@ -81,7 +81,7 @@ describe('Circle', () => {
 
     expect(getByText('Inner circle')).toBeTruthy();
     expect(getByTestId('Inner circle-value').props.children).toBe(7);
-    expect(getByTestId('Inner circle-value').props.accessibilityLabel).toBe('Inner circle-value');
+    expect(getByTestId('Inner circle-value').props.accessibilityLabel).toBeUndefined();
     expect(getByText('people you welcomed')).toBeTruthy();
     expect(getByText('Top 10%')).toBeTruthy();
   });

@@ -1,5 +1,5 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps, testProps } from '@app/utils/testProps';
 import { makeStyles, Skeleton, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useState } from 'react';
@@ -73,7 +73,7 @@ export const SettingsRow: React.FC<Props> = ({
       onPressIn={action ? () => setHovering(true) : () => {}}
       onPressOut={action ? () => setHovering(false) : () => {}}
       onPress={action ? action : undefined}
-      {...testProps(title)}
+      {...labelledTestProps(title)}
     >
       <View style={[styles.container, styles.spacing]}>
         <View style={[styles.container, styles.spacing, styles.internalContainer]}>

@@ -170,6 +170,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
       },
       ProfileScreen: {
         switchAccount: () => 'Switched accounts',
+        removeAccount: ({ identifier }: { identifier: string }) => `Remove account ${identifier}`,
       },
       AccountScreen: {
         pleaseWait: () => 'Please wait',

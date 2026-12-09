@@ -836,6 +836,7 @@ export const HomeScreen: React.FC = () => {
           </View>
           <BlinkIconButton
             {...testProps('home-settings-button')}
+            accessibilityLabel={LL.SettingsScreen.title()}
             onPress={() => navigation.navigate('settings')}
             size={'medium'}
             name="menu"

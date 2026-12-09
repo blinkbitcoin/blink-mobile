@@ -41,6 +41,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
 
 jest.mock('@app/utils/testProps', () => ({
   testProps: (id: string) => ({ testID: id }),
+  labelledTestProps: (label: string) => ({ testID: label }),
 }));
 
 jest.mock('victory-native', () => {

@@ -3,7 +3,7 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps } from '@app/utils/testProps';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Input, makeStyles, Text } from '@rn-vui/themed';
@@ -136,7 +136,7 @@ export const EmailLoginInitiateScreen: React.FC = () => {
 
         <View style={styles.inputContainer}>
           <Input
-            {...testProps(LL.EmailRegistrationInitiateScreen.placeholder())}
+            {...labelledTestProps(LL.EmailRegistrationInitiateScreen.placeholder())}
             placeholder={LL.EmailRegistrationInitiateScreen.placeholder()}
             autoCapitalize="none"
             inputContainerStyle={styles.inputContainerStyle}

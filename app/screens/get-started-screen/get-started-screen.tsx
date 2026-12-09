@@ -147,7 +147,6 @@ export const GetStartedScreen: React.FC = () => {
             onPress={handleSecretMenuTap}
             style={styles.logoContainer}
             {...testProps('logo-button')}
-            // After testProps, which would otherwise label the logo with its test ID.
             accessibilityLabel={LL.GetStartedScreen.logoLabel()}
           >
             <AppLogo width={'100%'} height={'100%'} />

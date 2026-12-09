@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "แลกรับ  {amountToRedeem: string}  จาก {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "สแกนคิวอาร์โค้ดจากรูปภาพของคุณ",
     "invalidContent": "เราพบว่า:\n\n{found: string}\n\nไม่ตรงกับ Bitcoin address หรือ Lightning invoice",
     "expiredContent": "เราพบว่า:\n\n{found: string}\n\nInvoice นี้หมดอายุ",
     "unresolvedContent": "เราพบ:\n\n{found: string}\n\nเราไม่สามารถประมวลผลรหัสนี้ได้ รหัสอาจหมดอายุแล้ว หรือบริการอาจไม่พร้อมใช้งานชั่วคราว ขอรหัสใหม่หรือลองอีกครั้งในภายหลัง",
@@ -2563,7 +2564,8 @@
     "error": "ไม่สามารถดึงข้อมูลโปรไฟล์ได้ในขณะนี้",
     "fromThisDevice": "จากอุปกรณ์นี้?",
     "switchAccount": "คุณได้สลับไปยังบัญชีอื่นแล้ว",
-    "removedAccount": "คุณได้ลบบัญชี {identifier: string} แล้ว"
+    "removedAccount": "คุณได้ลบบัญชี {identifier: string} แล้ว",
+    "removeAccount": "ลบบัญชี {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "ไม่พร้อมใช้งานในภูมิภาคของคุณ",

@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Tebus {jumlahUntukDitebus: string} dari {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Imbas kod QR daripada foto anda",
     "invalidContent": "Kami jumpa:\n\n{jumpa: string}\n\nIni bukan alamat Bitcoin atau invois Lightning yang betul",
     "expiredContent": "Kami jumpa:\n\n{jumpa: string}\n\nInvois telah tamat tempoh",
     "unresolvedContent": "Kami menemui:\n\n{found: string}\n\nKami tidak dapat memproses kod ini. Ia mungkin telah tamat tempoh, atau perkhidmatan tidak tersedia buat sementara waktu. Minta kod baharu atau cuba lagi nanti.",
@@ -2563,7 +2564,8 @@
     "error": "Tidak dapat mendapatkan profil pada masa ini",
     "fromThisDevice": "dari peranti ini?",
     "switchAccount": "Anda telah bertukar ke akaun lain",
-    "removedAccount": "Anda telah mengalih keluar akaun {identifier: string}."
+    "removedAccount": "Anda telah mengalih keluar akaun {identifier: string}.",
+    "removeAccount": "Alih keluar akaun {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "tidak tersedia di rantau anda",

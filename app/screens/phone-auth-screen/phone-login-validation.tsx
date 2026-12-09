@@ -418,6 +418,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
           textContentType={'oneTimeCode'}
           keyboardType="numeric"
           {...testProps('oneTimeCode')}
+          accessibilityLabel={LL.PhoneLoginValidationScreen.placeholder()}
         />
 
         <View style={styles.extraInfoContainer}>{extraInfoContent}</View>

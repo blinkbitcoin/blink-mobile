@@ -1,12 +1,8 @@
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps, testProps } from '@app/utils/testProps';
 
 describe('testProps', () => {
-  it('uses the id as both testID and accessibility label on an accessible element', () => {
-    expect(testProps('send-button')).toEqual({
-      testID: 'send-button',
-      accessible: true,
-      accessibilityLabel: 'send-button',
-    });
+  it('sets only the test ID, so screen readers never read it out', () => {
+    expect(testProps('send-button')).toEqual({ testID: 'send-button' });
   });
 
   it('returns a fresh object on every call', () => {
@@ -15,5 +11,15 @@ describe('testProps', () => {
 
     expect(first).not.toBe(second);
     expect(first).toEqual(second);
+  });
+});
+
+describe('labelledTestProps', () => {
+  it('makes translated, visible text the test ID and the accessibility label', () => {
+    expect(labelledTestProps('Send')).toEqual({
+      testID: 'Send',
+      accessible: true,
+      accessibilityLabel: 'Send',
+    });
   });
 });

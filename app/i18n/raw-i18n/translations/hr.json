@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Povuci {amountToRedeem: string} s {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Skeniraj QR kod iz svojih fotografija",
     "invalidContent": "Našli smo:\n\n{found: string}\n\nOvo nije valjana Bitcoin adresa ili Lightning faktura",
     "expiredContent": "Našli smo:\n\n{found: string}\n\nOva faktura je istekla",
     "unresolvedContent": "Pronašli smo:\n\n{found: string}\n\nNismo mogli obraditi ovaj kôd. Možda je istekao ili usluga privremeno nije dostupna. Zatražite novi kôd ili pokušajte ponovno kasnije.",
@@ -2563,7 +2564,8 @@
     "error": "Trenutno nije moguće dohvatiti profile",
     "fromThisDevice": "s ovog uređaja?",
     "switchAccount": "Prebacili ste se na drugi račun",
-    "removedAccount": "Uklonili ste račun {identifier: string}."
+    "removedAccount": "Uklonili ste račun {identifier: string}.",
+    "removeAccount": "Ukloni račun {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "nije dostupan u vašoj regiji",

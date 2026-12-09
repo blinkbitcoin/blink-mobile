@@ -470,7 +470,13 @@ export const ScanningQRCodeScreen: React.FC = () => {
           </View>
         </Pressable>
         <View style={[styles.openGallery, bottomControlsInsetStyle]}>
-          <Pressable {...testProps('open-gallery')} disabled={pending} onPress={showImagePicker}>
+          <Pressable
+            {...testProps('open-gallery')}
+            accessibilityRole="button"
+            accessibilityLabel={LL.ScanningQRCodeScreen.openGallery()}
+            disabled={pending}
+            onPress={showImagePicker}
+          >
             <BlinkIcon name="image" size={64} color={colors._lightGrey} style={galleryIconStyle} />
           </Pressable>
           <Pressable onPress={handleInvoicePaste}>

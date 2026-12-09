@@ -268,6 +268,7 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
           />
           <Input
             {...testProps('telephoneNumber')}
+            accessibilityLabel={LL.common.phoneNumber()}
             ref={phoneInputRef}
             placeholder={PLACEHOLDER_PHONE_NUMBER}
             containerStyle={styles.inputComponentContainerStyle}

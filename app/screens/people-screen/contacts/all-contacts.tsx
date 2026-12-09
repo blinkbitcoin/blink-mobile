@@ -11,7 +11,7 @@ import type { PeopleStackParamList } from '@app/navigation/stack-param-lists';
 import { unifiedContactToUserContact } from '@app/self-custodial/mappers/contact';
 import type { Contact } from '@app/types/contact';
 import { AccountType } from '@app/types/wallet';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -161,7 +161,7 @@ export const AllContactsScreen: React.FC = () => {
   if (contacts.length > 0) {
     SearchBarContent = (
       <SearchBar
-        {...testProps(LL.common.search())}
+        {...labelledTestProps(LL.common.search())}
         placeholder={LL.common.search()}
         value={searchText}
         onChangeText={updateMatchingContacts}
@@ -197,7 +197,10 @@ export const AllContactsScreen: React.FC = () => {
   } else {
     ListEmptyContent = (
       <View style={styles.emptyListNoContacts}>
-        <Text {...testProps(LL.PeopleScreen.noContactsTitle())} style={styles.emptyListTitle}>
+        <Text
+          {...labelledTestProps(LL.PeopleScreen.noContactsTitle())}
+          style={styles.emptyListTitle}
+        >
           {LL.PeopleScreen.noContactsTitle()}
         </Text>
         <Text style={styles.emptyListText}>{LL.PeopleScreen.noContactsYet()}</Text>

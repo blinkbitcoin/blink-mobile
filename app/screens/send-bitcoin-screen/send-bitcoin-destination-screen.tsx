@@ -23,6 +23,7 @@ import { logParseDestinationResult } from '@app/utils/analytics';
 import { reportError } from '@app/utils/error-logging';
 import { normalizeString } from '@app/utils/helper';
 import { isPhoneNumber, parseValidPhoneNumber, sanitizePhoneNumber } from '@app/utils/phone';
+import { labelledTestProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -35,7 +36,6 @@ import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } 
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import { isInt } from 'validator';
-import { testProps } from '../../utils/testProps';
 import { ConfirmDestinationModal } from './confirm-destination-modal';
 import { DestinationInformation } from './destination-information';
 import { toWalletBalances } from './hooks/use-send-wallets';
@@ -735,7 +735,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           onResponderRelease={() => onFocusedInput(InputType.Search)}
         >
           <SearchBar
-            {...testProps(LL.SendBitcoinScreen.placeholder())}
+            {...labelledTestProps(LL.SendBitcoinScreen.placeholder())}
             placeholder={LL.SendBitcoinScreen.placeholder()}
             value={activeInput === InputType.Search ? destinationState.unparsedDestination : ''}
             onFocus={() => onFocusedInput(InputType.Search)}

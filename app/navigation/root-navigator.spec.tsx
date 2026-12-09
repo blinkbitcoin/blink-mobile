@@ -1157,7 +1157,8 @@ describe('PrimaryNavigator', () => {
     const home = screen.getByTestId('Home');
     expect(home.props.fill).toBe('#123456');
     expect(home.props.color).toBe('#123456');
-    expect(home.props.accessibilityLabel).toBe('Home');
+    // The tab button reads its own label; the icon adds no second one.
+    expect(home.props.accessibilityLabel).toBeUndefined();
   });
 
   it('hands the People icon both the colour and the focus state', async () => {
@@ -1185,7 +1186,7 @@ describe('PrimaryNavigator', () => {
     expect(screen.getByTestId('map-icon').props.color).toBe('#111111');
     const earn = screen.getByTestId('Earn');
     expect(earn.props.color).toBe('#222222');
-    expect(earn.props.accessibilityLabel).toBe('Earn');
+    expect(earn.props.accessibilityLabel).toBeUndefined();
   });
 });
 

@@ -7,7 +7,7 @@ import { useClipboard } from '@app/hooks';
 import { useScreenSecurity } from '@app/hooks/use-screen-security';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps, testProps } from '@app/utils/testProps';
 import { getCrashlytics, recordError } from '@react-native-firebase/crashlytics';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -101,7 +101,7 @@ export const ApiKeySecretReveal: React.FC<Props> = ({ secret, name }) => {
       </TouchableOpacity>
 
       <BlinkSecondaryButton
-        {...testProps(LL.common.share())}
+        {...labelledTestProps(LL.common.share())}
         title={LL.common.share()}
         iconName="share"
         onPress={shareSecret}
@@ -109,7 +109,7 @@ export const ApiKeySecretReveal: React.FC<Props> = ({ secret, name }) => {
 
       <View style={styles.buttonsContainer}>
         <BlinkPrimaryButton
-          {...testProps(LL.ApiScreen.done())}
+          {...labelledTestProps(LL.ApiScreen.done())}
           title={LL.ApiScreen.done()}
           onPress={finish}
         />

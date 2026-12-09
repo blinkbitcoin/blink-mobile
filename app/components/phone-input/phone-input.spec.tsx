@@ -1,4 +1,6 @@
 import { PhoneInput } from '@app/components/phone-input/phone-input';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { createTheme, ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
@@ -24,10 +26,17 @@ jest.mock('@app/graphql/generated', () => ({
   useSupportedCountriesQuery: () => mockSupportedCountries(),
 }));
 
-/** Only the theme is needed: every data source PhoneInput reads is mocked above, and the
- *  full screen context would spin up providers that log act warnings for no gain here. */
+loadLocale('en');
+
+/** The theme and translations are all it needs: every data source PhoneInput reads is
+ *  mocked above, and the full screen context would spin up providers that log act
+ *  warnings for no gain here. */
 const renderInput = async (node: React.ReactElement) =>
-  render(<ThemeProvider theme={createTheme({})}>{node}</ThemeProvider>);
+  render(
+    <TypesafeI18n locale="en">
+      <ThemeProvider theme={createTheme({})}>{node}</ThemeProvider>
+    </TypesafeI18n>,
+  );
 
 /** What `disabledInput` amounts to in the stylesheet, which is all a caller can observe. */
 const DIMMED_STYLE = { opacity: 0.6 };

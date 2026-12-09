@@ -78,7 +78,8 @@ describe('PeopleTabIcon', () => {
 
     const icon = getByTestId('People');
     expect(icon.props.color).toBe('#abcdef');
-    expect(icon.props.accessibilityLabel).toBe('People');
+    // The tab button reads its own label; the icon adds no second one.
+    expect(icon.props.accessibilityLabel).toBeUndefined();
   });
 
   it('reads the circles query from the cache first', async () => {

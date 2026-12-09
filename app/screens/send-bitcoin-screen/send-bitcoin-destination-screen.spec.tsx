@@ -352,7 +352,7 @@ describe('SendBitcoinDestinationScreen', () => {
       </ContextForScreen>,
     );
 
-    await fireEvent.changeText(screen.getByLabelText('telephoneNumber'), '70000000');
+    await fireEvent.changeText(screen.getByLabelText(LL.common.phoneNumber()), '70000000');
     await flushAsync();
     await fireEvent.press(screen.getByLabelText(LL.common.next()));
     await flushAsync();
@@ -389,7 +389,7 @@ describe('SendBitcoinDestinationScreen', () => {
       </ContextForScreen>,
     );
 
-    await fireEvent.changeText(screen.getByLabelText('telephoneNumber'), '70000000');
+    await fireEvent.changeText(screen.getByLabelText(LL.common.phoneNumber()), '70000000');
     await flushAsync();
     await fireEvent.press(screen.getByLabelText(LL.common.next()));
     await flushAsync();
@@ -444,7 +444,7 @@ describe('SendBitcoinDestinationScreen', () => {
       </ContextForScreen>,
     );
 
-    await fireEvent.changeText(screen.getByLabelText('telephoneNumber'), input);
+    await fireEvent.changeText(screen.getByLabelText(LL.common.phoneNumber()), input);
     await flushAsync();
     await fireEvent.press(screen.getByLabelText(LL.common.next()));
 
@@ -683,7 +683,7 @@ describe('SendBitcoinDestinationScreen', () => {
 
     expect(parseDestinationMock).not.toHaveBeenCalled();
     // the phone input shows the national number; +503 lives in the country picker
-    expect(screen.getByLabelText('telephoneNumber').props.value).toBe('70000000');
+    expect(screen.getByLabelText(LL.common.phoneNumber()).props.value).toBe('70000000');
   });
 
   it.each([
@@ -889,7 +889,7 @@ describe('SendBitcoinDestinationScreen', () => {
   it.each([
     {
       name: 'switches focus to phone when tapping paste on the disabled phone input',
-      triggerLabel: 'telephoneNumber',
+      triggerLabel: 'phone',
       initialInputLabel: 'search',
       initialValue: 'alice',
       expectedClearedLabel: 'search',
@@ -909,7 +909,7 @@ describe('SendBitcoinDestinationScreen', () => {
     );
 
     const searchInput = screen.getByLabelText(LL.SendBitcoinScreen.placeholder());
-    const phoneInput = screen.getByLabelText('telephoneNumber');
+    const phoneInput = screen.getByLabelText(LL.common.phoneNumber());
 
     if (initialInputLabel === 'search') {
       await fireEvent.changeText(searchInput, initialValue);
@@ -921,7 +921,7 @@ describe('SendBitcoinDestinationScreen', () => {
     await flushAsync();
 
     const responderLabel =
-      triggerLabel === 'search' ? LL.SendBitcoinScreen.placeholder() : 'telephoneNumber';
+      triggerLabel === 'search' ? LL.SendBitcoinScreen.placeholder() : LL.common.phoneNumber();
     const responder = getResponderByLabel(responderLabel);
 
     await fireEvent(responder, 'onResponderRelease');
@@ -1320,7 +1320,7 @@ describe('SendBitcoinDestinationScreen paste buttons', () => {
       </ContextForScreen>,
     );
 
-    await fireEvent.changeText(screen.getByLabelText('telephoneNumber'), '70000000');
+    await fireEvent.changeText(screen.getByLabelText(LL.common.phoneNumber()), '70000000');
     await flushAsync();
 
     const searchResponder = getResponderByLabel(LL.SendBitcoinScreen.placeholder());
@@ -1352,7 +1352,7 @@ describe('SendBitcoinDestinationScreen paste buttons', () => {
     await flushAsync();
     await flushAsync();
 
-    expect(screen.getByLabelText('telephoneNumber').props.value).toBeTruthy();
+    expect(screen.getByLabelText(LL.common.phoneNumber()).props.value).toBeTruthy();
 
     await flushEffects();
   });
@@ -1556,14 +1556,16 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
   });
 
   const searchInput = () => screen.getByLabelText(LL.SendBitcoinScreen.placeholder());
-  const phoneInput = () => screen.getByLabelText('telephoneNumber');
+  const phoneInput = () => screen.getByLabelText(LL.common.phoneNumber());
   const pressNext = async () => fireEvent.press(screen.getByLabelText(LL.common.next()));
   const pressSearchPaste = async () =>
     fireEvent.press(
       within(getResponderByLabel(LL.SendBitcoinScreen.placeholder())).getByText(LL.common.paste()),
     );
   const pressPhonePaste = async () =>
-    fireEvent.press(within(getResponderByLabel('telephoneNumber')).getByText(LL.common.paste()));
+    fireEvent.press(
+      within(getResponderByLabel(LL.common.phoneNumber())).getByText(LL.common.paste()),
+    );
 
   describe('self-custodial wallet that is not ready', () => {
     it.each(['error', 'unavailable'])(
@@ -2289,7 +2291,7 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       await flushAsync();
 
       const searchResponder = getResponderByLabel(LL.SendBitcoinScreen.placeholder());
-      const phoneResponder = getResponderByLabel('telephoneNumber');
+      const phoneResponder = getResponderByLabel(LL.common.phoneNumber());
       expect(searchResponder.props.onStartShouldSetResponder()).toBe(false);
       expect(phoneResponder.props.onStartShouldSetResponder()).toBe(true);
 
@@ -2299,7 +2301,9 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       expect(
         getResponderByLabel(LL.SendBitcoinScreen.placeholder()).props.onStartShouldSetResponder(),
       ).toBe(true);
-      expect(getResponderByLabel('telephoneNumber').props.onStartShouldSetResponder()).toBe(false);
+      expect(getResponderByLabel(LL.common.phoneNumber()).props.onStartShouldSetResponder()).toBe(
+        false,
+      );
     });
   });
 });

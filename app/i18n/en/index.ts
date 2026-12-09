@@ -2240,6 +2240,7 @@ const en: BaseTranslation = {
     redeemAmountFrom: 'Redeem {amountToRedeem: string} from {domain: string}',
   },
   ScanningQRCodeScreen: {
+    openGallery: 'Scan a QR code from your photos',
     invalidContent:
       'We found:\n\n{found: string}\n\nThis is not a valid Bitcoin address or Lightning invoice',
     expiredContent: 'We found:\n\n{found: string}\n\nThis invoice has expired',
@@ -2613,6 +2614,7 @@ const en: BaseTranslation = {
     fromThisDevice: 'from this device?',
     switchAccount: 'You switched to another account',
     removedAccount: 'You removed account {identifier: string}.',
+    removeAccount: 'Remove account {identifier: string}',
   },
   TotpRegistrationInitiateScreen: {
     title: 'Two-factor authentication',

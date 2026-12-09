@@ -40,7 +40,8 @@ describe('NoteInput', () => {
     expect(input.props.placeholderTextColor).toBe(light.black);
     expect(input.props.maxLength).toBe(500);
     expect(input.props.selectTextOnFocus).toBe(true);
-    expect(input.props.accessibilityLabel).toBe('add-note');
+    // Named by its placeholder, not by the test ID.
+    expect(input.props.accessibilityLabel).toBeUndefined();
     expect(StyleSheet.flatten(input.props.style).fontSize).toBe(16);
 
     const icon = getByTestId('blink-icon-note');

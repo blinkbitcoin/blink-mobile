@@ -5,7 +5,7 @@ import { Switch } from '@app/components/atomic/switch';
 import { Screen } from '@app/components/screen';
 import { ApiKeysDocument, Scope, useApiKeyCreateMutation } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
@@ -72,7 +72,7 @@ export const ApiKeyCreateScreen: React.FC = () => {
   return (
     <Screen style={styles.container} preset="scroll" keyboardShouldPersistTaps="handled">
       <BlinkInput
-        {...testProps(LL.ApiScreen.keyName())}
+        {...labelledTestProps(LL.ApiScreen.keyName())}
         label={LL.ApiScreen.keyName()}
         placeholder={LL.ApiScreen.keyNamePlaceholder()}
         autoFocus
@@ -116,7 +116,7 @@ export const ApiKeyCreateScreen: React.FC = () => {
         {expiryOptions.map((option) => (
           <Pressable
             key={option.label}
-            {...testProps(option.label)}
+            {...labelledTestProps(option.label)}
             style={[styles.expiryPill, option.value === expireInDays && styles.expiryPillSelected]}
             onPress={() => setExpireInDays(option.value)}
           >
@@ -135,7 +135,7 @@ export const ApiKeyCreateScreen: React.FC = () => {
 
       <View style={styles.buttonsContainer}>
         <BlinkPrimaryButton
-          {...testProps(LL.ApiScreen.createKey())}
+          {...labelledTestProps(LL.ApiScreen.createKey())}
           title={LL.ApiScreen.createKey()}
           disabled={!canSubmit}
           loading={loading}

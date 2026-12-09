@@ -1,3 +1,5 @@
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { light } from '@app/rne-theme/colors';
 import theme from '@app/rne-theme/theme';
 import { MigrationCloseHeader } from '@app/screens/account-migration/migration-close-header';
@@ -21,11 +23,15 @@ jest.mock('@app/components/atomic/blink-icon-button', () => ({
   },
 }));
 
+loadLocale('en');
+
 const renderHeader = async (props: React.ComponentProps<typeof MigrationCloseHeader>) =>
   render(
-    <ThemeProvider theme={theme}>
-      <MigrationCloseHeader {...props} />
-    </ThemeProvider>,
+    <TypesafeI18n locale="en">
+      <ThemeProvider theme={theme}>
+        <MigrationCloseHeader {...props} />
+      </ThemeProvider>
+    </TypesafeI18n>,
   );
 
 describe('MigrationCloseHeader', () => {
@@ -43,12 +49,11 @@ describe('MigrationCloseHeader', () => {
         size: 'medium',
         backgroundColor: light.grey5,
         testID: 'migration-close',
-        accessible: true,
-        accessibilityLabel: 'migration-close',
+        accessibilityLabel: 'Close',
       }),
     );
 
-    await fireEvent.press(screen.getByTestId('migration-close'));
+    await fireEvent.press(screen.getByLabelText('Close'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });

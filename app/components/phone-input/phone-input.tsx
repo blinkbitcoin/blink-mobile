@@ -1,5 +1,6 @@
 import { useSupportedCountriesQuery } from '@app/graphql/generated';
 import useDeviceLocation from '@app/hooks/use-device-location';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import type { InputRef } from '@app/types/themed-input.types';
 import { testProps } from '@app/utils/testProps';
 import type { IconNode } from '@rn-vui/base';
@@ -57,6 +58,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   bgColor,
 }) => {
   const styles = useStyles({ bgColor });
+  const { LL } = useI18nContext();
 
   const { data } = useSupportedCountriesQuery();
 
@@ -164,6 +166,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
       />
       <Input
         {...testProps('telephoneNumber')}
+        accessibilityLabel={LL.common.phoneNumber()}
         ref={phoneInputRef}
         placeholder={PLACEHOLDER_PHONE_NUMBER}
         containerStyle={styles.inputComponentContainerStyle}

@@ -1,5 +1,5 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps } from '@app/utils/testProps';
 import { makeStyles, Text } from '@rn-vui/themed';
 import { Linking, View } from 'react-native';
 
@@ -46,7 +46,7 @@ export const FieldWithEvent = ({ title, value, subValue }: FieldWithEventProps) 
           )}
           {url && (
             <Text
-              {...testProps(LL.ScanningQRCodeScreen.openLinkTitle())}
+              {...labelledTestProps(LL.ScanningQRCodeScreen.openLinkTitle())}
               style={[styles.inputStyle, styles.inputUrl]}
               onPress={() => Linking.openURL(url)}
               type={'p3'}

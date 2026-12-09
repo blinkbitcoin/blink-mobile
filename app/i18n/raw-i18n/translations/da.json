@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Indløs {amountToRedeem: string} fra {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Scan en QR-kode fra dine billeder",
     "invalidContent": "Vi fandt:\n\n{found: string}\n\nDette er ikke en gyldig Bitcoin adresse eller Lightning-faktura",
     "expiredContent": "Vi fandt:\n\n{found: string}\n\nDenne faktura er udløbet",
     "unresolvedContent": "Vi fandt:\n\n{found: string}\n\nVi kunne ikke behandle denne kode. Den kan være udløbet, eller tjenesten er midlertidigt utilgængelig. Bed om en ny kode, eller prøv igen senere.",
@@ -2563,7 +2564,8 @@
     "error": "Kan ikke hente profiler på nuværende tidspunkt",
     "fromThisDevice": "fra denne enhed?",
     "switchAccount": "Du skiftede til en anden konto",
-    "removedAccount": "Du fjernede kontoen {identifier: string}."
+    "removedAccount": "Du fjernede kontoen {identifier: string}.",
+    "removeAccount": "Fjern kontoen {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "ikke tilgængelig i din region",

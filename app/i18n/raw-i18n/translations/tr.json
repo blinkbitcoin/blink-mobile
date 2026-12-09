@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "{domain: string}'den [amountToRedeem: string} kadar topla"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Fotoğraflarından bir QR kodu tara",
     "invalidContent": "Şunu bulduk:\n\n{found: string}\n\nBu geçerli bir Bitcoin adresi ya da Lightning faturası değil",
     "expiredContent": "Şunu bulduk:\n\n{found: string}\n\nBu faturanın süresi dolmuş",
     "unresolvedContent": "Şunu bulduk:\n\n{found: string}\n\nBu kodu işleyemedik. Süresi dolmuş olabilir veya hizmet geçici olarak kullanılamıyor olabilir. Yeni bir kod isteyin ya da daha sonra tekrar deneyin.",
@@ -2563,7 +2564,8 @@
     "error": "Şu anda profiller getirilemedi",
     "fromThisDevice": "bu cihazdan mı?",
     "switchAccount": "Başka bir hesaba geçiş yaptınız",
-    "removedAccount": "{identifier: string} hesabını kaldırdınız."
+    "removedAccount": "{identifier: string} hesabını kaldırdınız.",
+    "removeAccount": "{identifier: string} hesabını kaldır"
   },
   "StablesatsRestriction": {
     "walletLabel": "bölgenizde kullanılamıyor",

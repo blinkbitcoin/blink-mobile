@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Откупи {amountToRedeem: string} са {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Скенирај QR код из својих фотографија",
     "invalidContent": "Пронашли смо:\n\n{found: string}\n\nОво није важећа Биткоин адреса нити Lightning рачун",
     "expiredContent": "Пронашли смо:\n\n{found: string}\n\nОвај рачун је истекао",
     "unresolvedContent": "Пронашли смо:\n\n{found: string}\n\nНисмо могли да обрадимо овај код. Можда је истекао или услуга тренутно није доступна. Затражите нови код или покушајте поново касније.",
@@ -2563,7 +2564,8 @@
     "error": "Тренутно није могуће преузети профиле",
     "fromThisDevice": "са овог уређаја?",
     "switchAccount": "Пребацили сте се на други налог",
-    "removedAccount": "Уклонили сте налог {identifier: string}."
+    "removedAccount": "Уклонили сте налог {identifier: string}.",
+    "removeAccount": "Уклони налог {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "није доступан у вашем региону",

@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "تحرير {amountToRedeem: string} من {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "امسح رمز QR من صورك",
     "invalidContent": "وجدنا:\n\n{found: string}\nليس هذا عنوان بيتكوين صالحًا ولا فاتورة برق.",
     "expiredContent": "وجدنا:\n\n{found: string}\n\nهذه الفاتورة منتهية الصلاحية",
     "unresolvedContent": "وجدنا:\n\n{found: string}\n\nلم نتمكن من معالجة هذا الرمز. ربما انتهت صلاحيته، أو أن الخدمة غير متاحة مؤقتًا. اطلب رمزًا جديدًا أو حاول مرة أخرى لاحقًا.",
@@ -2563,7 +2564,8 @@
     "error": "تعذّر جلب الملفات الشخصية في الوقت الحالي",
     "fromThisDevice": "من هذا الجهاز؟",
     "switchAccount": "لقد انتقلت إلى حساب آخر",
-    "removedAccount": "لقد أزلت الحساب {identifier: string}."
+    "removedAccount": "لقد أزلت الحساب {identifier: string}.",
+    "removeAccount": "إزالة الحساب {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "غير متاح في منطقتك",

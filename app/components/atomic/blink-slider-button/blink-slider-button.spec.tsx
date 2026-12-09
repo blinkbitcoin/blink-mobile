@@ -134,7 +134,7 @@ describe('BlinkSliderButton', () => {
       height: 60,
     });
     expect(translateXOf(handleStyle())).toBe(0);
-    expect(screen.getByTestId('slider').props.accessibilityLabel).toBe('slider');
+    expect(screen.getByTestId('slider').props.accessibilityLabel).toBeUndefined();
     expect(screen.getByTestId('slider').props.exiting).toEqual({ fadeMs: 400 });
     expect(screen.getByTestId('blink-icon').props).toMatchObject({
       name: 'arrow-right',

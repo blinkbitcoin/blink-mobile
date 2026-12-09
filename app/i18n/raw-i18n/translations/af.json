@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Verkry {amountToRedeem: string} van {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Skandeer 'n QR-kode uit jou fotos",
     "invalidContent": "Ons kry:\n\n{found: string}\n\nHierdie is nie 'n geldige Bitcoin-adres of Lightningfaktuur nie",
     "expiredContent": "Ons het gevind: \n\n{found: string}\n\nHierdie faktuur het reeds verval",
     "unresolvedContent": "Ons het gevind:\n\n{found: string}\n\nOns kon nie hierdie kode verwerk nie. Dit het dalk verval, of die diens is tydelik onbeskikbaar. Vra vir 'n nuwe kode of probeer later weer.",
@@ -2563,7 +2564,8 @@
     "error": "Kan nie tans profiele ophaal nie",
     "fromThisDevice": "van hierdie toestel?",
     "switchAccount": "Jy het na 'n ander rekening oorgeskakel",
-    "removedAccount": "Jy het rekening {identifier: string} verwyder."
+    "removedAccount": "Jy het rekening {identifier: string} verwyder.",
+    "removeAccount": "Verwyder rekening {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "nie beskikbaar in jou streek nie",

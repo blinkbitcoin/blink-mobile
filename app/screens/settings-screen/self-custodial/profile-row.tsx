@@ -173,6 +173,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
               onPress={handleRemovePress}
               backgroundColor={colors.grey4}
               {...testProps(`delete-button-${accountId}`)}
+              accessibilityLabel={LL.ProfileScreen.removeAccount({ identifier: rowTitle })}
             />
           )}
         </ListItem>

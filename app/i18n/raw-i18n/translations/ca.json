@@ -2264,6 +2264,7 @@
     "redeemAmountFrom": "Bescanviar {amountToRedeem: string} de {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Escaneja un codi QR de les teves fotos",
     "invalidContent": "Hem trobat:\n\n{found: string}\n\nAquesta no és una adreça Bitcoin vàlida o una factura Lightning",
     "expiredContent": "Hem trobat:\n\n{found: string}\n\nAquesta factura ha caducat",
     "unresolvedContent": "Hem trobat:\n\n{found: string}\n\nNo hem pogut processar aquest codi. Pot ser que hagi caducat o que el servei no estigui disponible temporalment. Demana un codi nou o torna-ho a provar més tard.",
@@ -2563,7 +2564,8 @@
     "error": "No es poden obtenir els perfils en aquest moment",
     "fromThisDevice": "des d'aquest dispositiu?",
     "switchAccount": "Has canviat a un altre compte",
-    "removedAccount": "Has eliminat el compte {identifier: string}."
+    "removedAccount": "Has eliminat el compte {identifier: string}.",
+    "removeAccount": "Elimina el compte {identifier: string}"
   },
   "StablesatsRestriction": {
     "walletLabel": "no està disponible a la teva regió",

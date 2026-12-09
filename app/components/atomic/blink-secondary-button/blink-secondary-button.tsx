@@ -1,4 +1,4 @@
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps } from '@app/utils/testProps';
 import { TouchableHighlight } from '@app/utils/touchable-wrapper';
 import { Button, type ButtonProps, makeStyles, useTheme } from '@rn-vui/themed';
 import type { FunctionComponent, PropsWithChildren } from 'react';
@@ -34,7 +34,7 @@ export const BlinkSecondaryButton: FunctionComponent<BlinkSecondaryButtonProps> 
 
   return (
     <Button
-      {...(typeof props.title === 'string' ? testProps(props.title) : {})}
+      {...(typeof props.title === 'string' ? labelledTestProps(props.title) : {})}
       {...remainingProps}
       underlayColor={colors.transparent}
       activeOpacity={0.7}

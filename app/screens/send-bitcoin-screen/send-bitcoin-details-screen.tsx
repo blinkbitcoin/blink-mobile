@@ -29,6 +29,7 @@ import {
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 import { reportError } from '@app/utils/error-logging';
+import { labelledTestProps, testProps } from '@app/utils/testProps';
 import { decodeInvoiceString, type Network as NetworkLibBlink } from '@blinkbitcoin/blink-client';
 import { type NavigationProp, type RouteProp, useNavigation } from '@react-navigation/native';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -42,7 +43,6 @@ import type React from 'react';
 import { useState } from 'react';
 import { ActivityIndicator, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import Modal from 'react-native-modal';
-import { testProps } from '../../utils/testProps';
 import { ConfirmFeesModal } from './confirm-fees-modal';
 import { FeeTierSelector } from './fee-tier-selector';
 import { shouldWarnAboutHighFee } from './hooks/onchain-fee-alert';
@@ -582,7 +582,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
         </View>
         <View style={styles.fieldContainer}>
           <View style={styles.amountRightMaxField}>
-            <Text {...testProps(LL.SendBitcoinScreen.amount())} style={styles.amountText}>
+            <Text {...labelledTestProps(LL.SendBitcoinScreen.amount())} style={styles.amountText}>
               {LL.SendBitcoinScreen.amount()}
             </Text>
             {paymentDetail.canSendMax && !paymentDetail.isSendingMax && (
