@@ -765,6 +765,80 @@ describe('useSdkLifecycle', () => {
       expect(firstSettled).toBe(true);
       expect(secondSettled).toBe(true);
     });
+    const refreshUntilTheLoopThrows = async (
+      reportingAlsoFails: boolean,
+    ): Promise<{
+      result: { current: ReturnType<typeof useSdkLifecycle> };
+      settled: { first: boolean; queued: boolean };
+    }> => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
+      mockGetSnapshot.mockResolvedValue({ wallets: [], hasMore: false, rawTransactionCount: 0 });
+
+      const { result } = await renderHook(() => useSdkLifecycle('acct-1', 0));
+      await waitFor(() => {
+        expect(result.current.status).toBe(ActiveWalletStatus.Ready);
+      });
+
+      // runOnce handles a failed refresh itself; the loop only stops when that handling
+      // throws, here the SDK logger.
+      const { logSdkEvent } = jest.requireMock('@app/self-custodial/logging') as {
+        logSdkEvent: jest.Mock;
+      };
+      logSdkEvent.mockImplementationOnce(() => {
+        throw new Error('logger down');
+      });
+      if (reportingAlsoFails) {
+        mockRecordError.mockImplementationOnce(() => {
+          throw new Error('crashlytics down');
+        });
+      }
+      const failure = deferred<never>();
+      mockGetSnapshot.mockReturnValueOnce(failure.promise);
+
+      const settled = { first: false, queued: false };
+      await act(() => {
+        // The first call drives the loop; the second queues behind it.
+        result.current.refreshWallets().then(() => {
+          settled.first = true;
+        });
+        result.current.refreshWallets().then(() => {
+          settled.queued = true;
+        });
+      });
+
+      await act(async () => {
+        failure.reject(new Error('snapshot failed'));
+        await new Promise<void>((r) => {
+          setImmediate(r);
+        });
+      });
+      return { result, settled };
+    };
+
+    it('releases every caller and reports the loop failure when handling a failed refresh throws', async () => {
+      const { result, settled } = await refreshUntilTheLoopThrows(false);
+
+      // Neither the caller that started the refresh nor the one queued behind it hangs.
+      expect(settled).toEqual({ first: true, queued: true });
+      expect(mockRecordError).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'logger down' }),
+      );
+
+      // The loop's lock was released, so a new call fetches again instead of queueing
+      // behind a loop that is gone.
+      const fetchesBefore = mockGetSnapshot.mock.calls.length;
+      await act(async () => {
+        await result.current.refreshWallets();
+      });
+      expect(mockGetSnapshot.mock.calls.length).toBe(fetchesBefore + 1);
+    });
+
+    it('still releases every caller when reporting the loop failure throws too', async () => {
+      const { settled } = await refreshUntilTheLoopThrows(true);
+
+      expect(settled).toEqual({ first: true, queued: true });
+    });
   });
 
   describe('offline / degraded transitions', () => {

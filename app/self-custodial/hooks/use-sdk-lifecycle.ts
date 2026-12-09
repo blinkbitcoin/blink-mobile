@@ -175,24 +175,34 @@ export const useSdkLifecycle = (
         }
       };
 
-      // The drain loop runs detached (runOnce never rejects — its catch handles
-      // everything); each iteration serves the waiters registered before it
-      // started, and anyone arriving mid-iteration re-arms pendingRefreshRef to
-      // be served by the next.
+      // The drain loop runs detached; each iteration serves the waiters registered
+      // before it started, and anyone arriving mid-iteration re-arms
+      // pendingRefreshRef to be served by the next. runOnce handles its own
+      // failures, but its failure handling can still throw (the logger or the
+      // error reporter failing): the loop then stops, and every waiter it holds,
+      // the current iteration's included, is still released.
       (async () => {
+        let serving: (() => void)[] = [];
         try {
           do {
-            const waiters = refreshWaitersRef.current;
+            serving = refreshWaitersRef.current;
             refreshWaitersRef.current = [];
             pendingRefreshRef.current = false;
             await runOnce();
-            for (const resolve of waiters) resolve();
+            for (const resolve of serving) resolve();
+            serving = [];
           } while (pendingRefreshRef.current);
+        } catch (err) {
+          // Reporting may be what failed, so this must not throw in turn: the loop is
+          // detached, and a throw here would be an unhandled rejection.
+          try {
+            reportError('Refresh loop', err);
+          } catch {
+            // Nothing left to report through.
+          }
         } finally {
           refreshingRef.current = false; // eslint-disable-line require-atomic-updates
-          // Belt and braces: a waiter can only be left behind if the loop exits
-          // abnormally; never strand its caller.
-          const leftover = refreshWaitersRef.current;
+          const leftover = [...serving, ...refreshWaitersRef.current];
           refreshWaitersRef.current = []; // eslint-disable-line require-atomic-updates
           for (const resolve of leftover) resolve();
         }
