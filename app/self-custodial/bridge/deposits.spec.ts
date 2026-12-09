@@ -30,6 +30,9 @@ jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   },
   ListUnclaimedDepositsRequest: { create: (p: Record<string, unknown>) => p },
   MaxFee: {
+    create: (record: Record<string, unknown>) => ({ proportionalPpm: undefined, ...record }),
+  },
+  MaxOnchainFee: {
     Fixed: jest.fn().mockImplementation((inner: unknown) => ({ tag: 'Fixed', inner })),
   },
   RefundDepositRequest: { create: (p: Record<string, unknown>) => p },
@@ -156,7 +159,7 @@ describe('claimDeposit', () => {
     );
   });
 
-  it('calls SDK claimDeposit with MaxFee.Fixed when maxFeeSats provided', async () => {
+  it('caps the claim at a fixed on-chain fee, with no proportional share, when maxFeeSats is provided', async () => {
     mockClaimDeposit.mockResolvedValue(undefined);
 
     await claimDeposit({ sdk: mockSdk, txid: 'abc', vout: 0, maxFeeSats: 500 });
@@ -165,7 +168,10 @@ describe('claimDeposit', () => {
       expect.objectContaining({
         txid: 'abc',
         vout: 0,
-        maxFee: expect.objectContaining({ tag: 'Fixed' }),
+        maxFee: {
+          onchain: expect.objectContaining({ tag: 'Fixed', inner: { amount: 500n } }),
+          proportionalPpm: undefined,
+        },
       }),
     );
   });

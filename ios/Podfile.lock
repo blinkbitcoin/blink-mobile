@@ -35,7 +35,7 @@ PODS:
     - Yoga
   - boost (1.84.0):
     - ReactNativeDependencies
-  - BreezSdkSparkReactNative (0.22.0):
+  - BreezSdkSparkReactNative (0.29.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -3694,7 +3694,7 @@ SPEC CHECKSUMS:
   AppCheckCore: be8fce5469f68d7f6a29aa94b25f097409ff7fdc
   AsyncStorage: 57d577478754c010cedb54795731ca01ca943329
   boost: 8502bfdc46e2804408af2e163049ece181009af4
-  BreezSdkSparkReactNative: ae7ea7023e72b527eaef0dbe8ae8922e25053073
+  BreezSdkSparkReactNative: 1b18b1a3291c87131b4f6d7415fb65aaef7ba453
   BVLinearGradient: cb006ba232a1f3e4f341bb62c42d1098c284da70
   DoubleConversion: 501a575c40c0b50c89685762dd3e415e6bb26fb0
   fast_float: 7c925d1cebf8328d4018d061f49377e9f887e3b4

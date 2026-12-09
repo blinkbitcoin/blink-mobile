@@ -209,6 +209,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  uniffi-bindgen-react-native: 0.29.3-1
   cipher-base: ^1.0.6
   ejs: 3.1.9
   elliptic: ^6.6.1
@@ -242,7 +243,6 @@ overrides:
   '@react-native/jest-preset>@jest/create-cache-key-function': ^30.5.1
 
 patchedDependencies:
-  '@breeztech/breez-sdk-spark-react-native@0.22.0': f0ff53aeff12045e569198aa4eff2d0b458e6ff9c3c3a605d5d73524cb6daaac
   '@rn-vui/base@5.1.10': dea34adf6836ce6095cf44aec61c350332ee3274f78187faba8b94a94bf469c7
   '@rn-vui/themed@5.1.10': d76f19eda9b2b5c3d72d19d36252f8f97a6a705f2dae011c20c27d87dc972f88
   react-native-camera-kit@18.0.1: e6d149b7ed41f91515d327e15e394c8545c40b1f01d3c66d86c6acbd052370e1
@@ -275,8 +275,8 @@ importers:
         specifier: 0.1.2
         version: 0.1.2(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       '@breeztech/breez-sdk-spark-react-native':
-        specifier: 0.22.0
-        version: 0.22.0(patch_hash=f0ff53aeff12045e569198aa4eff2d0b458e6ff9c3c3a605d5d73524cb6daaac)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
+        specifier: 0.29.0
+        version: 0.29.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       '@formatjs/intl-getcanonicallocales':
         specifier: ^4.0.0
         version: 4.0.0
@@ -1331,8 +1331,8 @@ packages:
       react: '*'
       react-native: '*'
 
-  '@breeztech/breez-sdk-spark-react-native@0.22.0':
-    resolution: {integrity: sha512-t81chUcuJIQpdygst56JttHD/FQ9c0zAKeFeNFryxcNgQww8azBZGJiCquXkgLcu15qj7YO0cqXM9Qo6ZY43mQ==}
+  '@breeztech/breez-sdk-spark-react-native@0.29.0':
+    resolution: {integrity: sha512-TMrfry6k9Rv3f7ZIMUPHWP3CBx6b7GspOsk1xylMqU8EuXMhZ4oaTzLsTuW0ExB9bsKefB7w77X+5nTFYUAH5A==}
     peerDependencies:
       react: '*'
       react-native: '*'
@@ -5446,6 +5446,7 @@ packages:
   glob@13.0.7:
     resolution: {integrity: sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@14.0.7:
     resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
@@ -9072,7 +9073,7 @@ snapshots:
       react: 19.3.1
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
 
-  '@breeztech/breez-sdk-spark-react-native@0.22.0(patch_hash=f0ff53aeff12045e569198aa4eff2d0b458e6ff9c3c3a605d5d73524cb6daaac)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)':
+  '@breeztech/breez-sdk-spark-react-native@0.29.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)

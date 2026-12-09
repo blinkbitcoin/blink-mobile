@@ -7,6 +7,7 @@ import {
   Fee,
   ListUnclaimedDepositsRequest,
   MaxFee,
+  MaxOnchainFee,
   RefundDepositRequest,
 } from '@breeztech/breez-sdk-spark-react-native';
 
@@ -70,7 +71,9 @@ type ClaimParams = {
 };
 
 export const claimDeposit = async ({ sdk, txid, vout, maxFeeSats }: ClaimParams): Promise<void> => {
-  const maxFee = maxFeeSats ? new MaxFee.Fixed({ amount: BigInt(maxFeeSats) }) : undefined;
+  const maxFee = maxFeeSats
+    ? MaxFee.create({ onchain: new MaxOnchainFee.Fixed({ amount: BigInt(maxFeeSats) }) })
+    : undefined;
 
   await sdk.claimDeposit(ClaimDepositRequest.create({ txid, vout, maxFee }));
 };

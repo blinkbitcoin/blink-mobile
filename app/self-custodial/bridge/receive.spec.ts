@@ -29,7 +29,7 @@ describe('createReceiveOnchain', () => {
     const result = await createReceiveOnchain(sdk)();
 
     expect(result).toEqual({ address: 'bc1qaddress' });
-    expect(methodInnerOf(receivePayment)).toEqual({ newAddress: undefined });
+    expect(methodInnerOf(receivePayment)).toStrictEqual({ newAddress: undefined });
   });
 
   it('reuses the existing deposit address when rotation is not requested', async () => {
@@ -37,7 +37,7 @@ describe('createReceiveOnchain', () => {
 
     await createReceiveOnchain(sdk)({ newAddress: false });
 
-    expect(methodInnerOf(receivePayment)).toEqual({ newAddress: false });
+    expect(methodInnerOf(receivePayment)).toStrictEqual({ newAddress: false });
   });
 
   it('asks the SDK to rotate when a fresh address is requested', async () => {
@@ -46,7 +46,7 @@ describe('createReceiveOnchain', () => {
     const result = await createReceiveOnchain(sdk)({ newAddress: true });
 
     expect(result).toEqual({ address: 'bc1qrotated' });
-    expect(methodInnerOf(receivePayment)).toEqual({ newAddress: true });
+    expect(methodInnerOf(receivePayment)).toStrictEqual({ newAddress: true });
   });
 
   it('returns an error result when the SDK rejects', async () => {
@@ -86,11 +86,14 @@ describe('createReceiveLightning', () => {
     });
 
     expect(result).toEqual({ invoice: 'lnbc1invoice' });
-    expect(methodInnerOf(receivePayment)).toEqual({
+    expect(methodInnerOf(receivePayment)).toStrictEqual({
       description: 'coffee',
       amountSats: BigInt(5000),
       expirySecs: 600,
       paymentHash: undefined,
+      // The SDK makes the preimage and signs for this wallet: neither is passed in.
+      receiverIdentityPublicKey: undefined,
+      preimage: undefined,
     });
   });
 
@@ -99,11 +102,14 @@ describe('createReceiveLightning', () => {
 
     await createReceiveLightning(sdk)({});
 
-    expect(methodInnerOf(receivePayment)).toEqual({
+    expect(methodInnerOf(receivePayment)).toStrictEqual({
       description: '',
       amountSats: undefined,
       expirySecs: undefined,
       paymentHash: undefined,
+      // The SDK makes the preimage and signs for this wallet: neither is passed in.
+      receiverIdentityPublicKey: undefined,
+      preimage: undefined,
     });
   });
 

@@ -49,7 +49,13 @@ const SdkError_Tags = {
   OptimizationAlreadyRunning: 'OptimizationAlreadyRunning',
   OptimizationCancelled: 'OptimizationCancelled',
   InsufficientCpfpFunds: 'InsufficientCpfpFunds',
-  FundingUtxoConflict: 'FundingUtxoConflict',
+  DepositTooSmall: 'DepositTooSmall',
+  DepositClaimInProgress: 'DepositClaimInProgress',
+  RefundReplacementFeeTooLow: 'RefundReplacementFeeTooLow',
+  CrossChainAmountOutOfRange: 'CrossChainAmountOutOfRange',
+  CrossChainRouteUnavailable: 'CrossChainRouteUnavailable',
+  CrossChainDisabled: 'CrossChainDisabled',
+  TokenAllowance: 'TokenAllowance',
   Generic: 'Generic',
 };
 
@@ -142,6 +148,9 @@ const mockModule = {
     Unknown: 3,
     Major: 4,
   },
+  GetSparkStatusRequest: {
+    create: (record: Record<string, unknown>) => ({ proxy: undefined, ...record }),
+  },
   getSparkStatus: jest.fn().mockResolvedValue({ status: 0, lastUpdated: BigInt(0) }),
 };
 
@@ -171,6 +180,7 @@ export const {
   PaymentStatus,
   PaymentType,
   ServiceStatus,
+  GetSparkStatusRequest,
   getSparkStatus,
 } = mockModule;
 export { PaymentDetails, PaymentDetails_Tags, SdkError, SdkError_Tags, SdkEvent_Tags };

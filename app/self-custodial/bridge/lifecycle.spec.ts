@@ -42,6 +42,9 @@ jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
     Set: jest.fn().mockImplementation((args: unknown) => ({ tag: 'Set', inner: args })),
   },
   MaxFee: {
+    create: (record: Record<string, unknown>) => ({ proportionalPpm: undefined, ...record }),
+  },
+  MaxOnchainFee: {
     NetworkRecommended: jest
       .fn()
       .mockImplementation((inner: unknown) => ({ tag: 'NetworkRecommended', inner })),
@@ -155,8 +158,8 @@ describe('initSdk', () => {
       expect.objectContaining({
         config: expect.objectContaining({
           maxDepositClaimFee: {
-            tag: 'NetworkRecommended',
-            inner: { leewaySatPerVbyte: 1n },
+            onchain: { tag: 'NetworkRecommended', inner: { leewaySatPerVbyte: 1n } },
+            proportionalPpm: undefined,
           },
         }),
       }),
@@ -177,8 +180,8 @@ describe('initSdk', () => {
       expect.objectContaining({
         config: expect.objectContaining({
           maxDepositClaimFee: {
-            tag: 'NetworkRecommended',
-            inner: { leewaySatPerVbyte: 3n },
+            onchain: { tag: 'NetworkRecommended', inner: { leewaySatPerVbyte: 3n } },
+            proportionalPpm: undefined,
           },
         }),
       }),
@@ -199,8 +202,8 @@ describe('initSdk', () => {
       expect.objectContaining({
         config: expect.objectContaining({
           maxDepositClaimFee: {
-            tag: 'NetworkRecommended',
-            inner: { leewaySatPerVbyte: 2n },
+            onchain: { tag: 'NetworkRecommended', inner: { leewaySatPerVbyte: 2n } },
+            proportionalPpm: undefined,
           },
         }),
       }),
@@ -221,8 +224,8 @@ describe('initSdk', () => {
       expect.objectContaining({
         config: expect.objectContaining({
           maxDepositClaimFee: {
-            tag: 'NetworkRecommended',
-            inner: { leewaySatPerVbyte: 0n },
+            onchain: { tag: 'NetworkRecommended', inner: { leewaySatPerVbyte: 0n } },
+            proportionalPpm: undefined,
           },
         }),
       }),

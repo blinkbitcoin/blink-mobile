@@ -23,6 +23,8 @@ export const createReceiveLightning = (sdk: BreezSdkInterface): ReceiveLightning
             amountSats: amount ? BigInt(amount.amount) : undefined,
             expirySecs,
             paymentHash: undefined,
+            receiverIdentityPublicKey: undefined,
+            preimage: undefined,
           }),
         }),
       );

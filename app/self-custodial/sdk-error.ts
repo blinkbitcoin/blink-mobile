@@ -21,12 +21,16 @@ export const isSelfCustodialErrorCode = (
 const TAG_TO_CODE: Record<SdkErrorTags, SelfCustodialErrorCode> = {
   [SdkErrorTags.InsufficientFunds]: SelfCustodialErrorCode.InsufficientFunds,
   [SdkErrorTags.MaxDepositClaimFeeExceeded]: SelfCustodialErrorCode.InsufficientFunds,
+  /** A deposit whose amount cannot cover its own claim (0.27). */
+  [SdkErrorTags.DepositTooSmall]: SelfCustodialErrorCode.BelowMinimum,
   [SdkErrorTags.NetworkError]: SelfCustodialErrorCode.NetworkError,
   [SdkErrorTags.ChainServiceError]: SelfCustodialErrorCode.NetworkError,
   [SdkErrorTags.InvalidInput]: SelfCustodialErrorCode.InvalidInput,
   [SdkErrorTags.InvalidUuid]: SelfCustodialErrorCode.InvalidInput,
   [SdkErrorTags.LnurlError]: SelfCustodialErrorCode.InvalidInput,
   [SdkErrorTags.MissingUtxo]: SelfCustodialErrorCode.InvalidInput,
+  /** A refund whose replacement fee rate the user chose is below what the network accepts. */
+  [SdkErrorTags.RefundReplacementFeeTooLow]: SelfCustodialErrorCode.InvalidInput,
   [SdkErrorTags.StorageError]: SelfCustodialErrorCode.Generic,
   [SdkErrorTags.Signer]: SelfCustodialErrorCode.Generic,
   [SdkErrorTags.SparkError]: SelfCustodialErrorCode.Generic,
@@ -34,7 +38,13 @@ const TAG_TO_CODE: Record<SdkErrorTags, SelfCustodialErrorCode> = {
    *  so no user-facing refinement exists for them. */
   [SdkErrorTags.OptimizationAlreadyRunning]: SelfCustodialErrorCode.Generic,
   [SdkErrorTags.OptimizationCancelled]: SelfCustodialErrorCode.Generic,
-  [SdkErrorTags.FundingUtxoConflict]: SelfCustodialErrorCode.Generic,
+  /** A claim of the same deposit already running; the next refresh shows its outcome. */
+  [SdkErrorTags.DepositClaimInProgress]: SelfCustodialErrorCode.Generic,
+  /** Cross-chain sends and receives and token allowances: flows the app never starts. */
+  [SdkErrorTags.CrossChainAmountOutOfRange]: SelfCustodialErrorCode.Generic,
+  [SdkErrorTags.CrossChainRouteUnavailable]: SelfCustodialErrorCode.Generic,
+  [SdkErrorTags.CrossChainDisabled]: SelfCustodialErrorCode.Generic,
+  [SdkErrorTags.TokenAllowance]: SelfCustodialErrorCode.Generic,
   /** Raised when the CPFP funding of a unilateral exit cannot cover its on-chain fees.
    *  InsufficientFunds would read as an empty wallet, which is a different problem from
    *  a fee reserve the user never chose. */

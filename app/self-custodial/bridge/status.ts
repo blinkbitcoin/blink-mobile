@@ -1,7 +1,8 @@
 import {
   getSparkStatus as breezGetSparkStatus,
+  GetSparkStatusRequest,
   type SparkStatus,
 } from '@breeztech/breez-sdk-spark-react-native';
 
 export const getSparkStatus = (signal?: AbortSignal): Promise<SparkStatus> =>
-  signal ? breezGetSparkStatus({ signal }) : breezGetSparkStatus();
+  breezGetSparkStatus(GetSparkStatusRequest.create({}), signal ? { signal } : undefined);

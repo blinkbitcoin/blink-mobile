@@ -11,6 +11,9 @@ jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
     Unknown: 3,
     Major: 4,
   },
+  GetSparkStatusRequest: {
+    create: (record: Record<string, unknown>) => ({ proxy: undefined, ...record }),
+  },
   getSparkStatus: (...args: unknown[]) => mockBreezGetSparkStatus(...args),
 }));
 
@@ -46,10 +49,13 @@ describe('getSparkStatus (bridge)', () => {
 
     await getSparkStatus(controller.signal);
 
-    expect(mockBreezGetSparkStatus).toHaveBeenCalledWith({ signal: controller.signal });
+    expect(mockBreezGetSparkStatus).toHaveBeenCalledWith(
+      { proxy: undefined },
+      { signal: controller.signal },
+    );
   });
 
-  it('calls the SDK without arguments when no signal is provided', async () => {
+  it('asks without a proxy and without abort options when no signal is provided', async () => {
     mockBreezGetSparkStatus.mockResolvedValue({
       status: ServiceStatus.Operational,
       lastUpdated: BigInt(0),
@@ -57,6 +63,6 @@ describe('getSparkStatus (bridge)', () => {
 
     await getSparkStatus();
 
-    expect(mockBreezGetSparkStatus).toHaveBeenCalledWith();
+    expect(mockBreezGetSparkStatus).toHaveBeenCalledWith({ proxy: undefined }, undefined);
   });
 });

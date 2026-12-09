@@ -22,7 +22,13 @@ jest.mock('@breeztech/breez-sdk-spark-react-native', () => {
     OptimizationAlreadyRunning: 'OptimizationAlreadyRunning',
     OptimizationCancelled: 'OptimizationCancelled',
     InsufficientCpfpFunds: 'InsufficientCpfpFunds',
-    FundingUtxoConflict: 'FundingUtxoConflict',
+    DepositTooSmall: 'DepositTooSmall',
+    DepositClaimInProgress: 'DepositClaimInProgress',
+    RefundReplacementFeeTooLow: 'RefundReplacementFeeTooLow',
+    CrossChainAmountOutOfRange: 'CrossChainAmountOutOfRange',
+    CrossChainRouteUnavailable: 'CrossChainRouteUnavailable',
+    CrossChainDisabled: 'CrossChainDisabled',
+    TokenAllowance: 'TokenAllowance',
     Generic: 'Generic',
   };
   return {
@@ -62,11 +68,29 @@ describe('classifySdkError', () => {
     );
   });
 
-  it('maps the 0.22 optimization/exit state conflicts to Generic', () => {
+  it('maps the optimization/exit state conflicts to Generic', () => {
+    for (const tag of ['OptimizationAlreadyRunning', 'OptimizationCancelled']) {
+      expect(classifySdkError(sdkError(tag))).toBe(SelfCustodialErrorCode.Generic);
+    }
+  });
+
+  it('maps a deposit too small to claim (0.27) to BelowMinimum', () => {
+    expect(classifySdkError(sdkError('DepositTooSmall'))).toBe(SelfCustodialErrorCode.BelowMinimum);
+  });
+
+  it('maps a refund replacement fee below the network minimum to InvalidInput', () => {
+    expect(classifySdkError(sdkError('RefundReplacementFeeTooLow'))).toBe(
+      SelfCustodialErrorCode.InvalidInput,
+    );
+  });
+
+  it('maps a claim already in progress, and the flows the app never starts, to Generic', () => {
     for (const tag of [
-      'OptimizationAlreadyRunning',
-      'OptimizationCancelled',
-      'FundingUtxoConflict',
+      'DepositClaimInProgress',
+      'CrossChainAmountOutOfRange',
+      'CrossChainRouteUnavailable',
+      'CrossChainDisabled',
+      'TokenAllowance',
     ]) {
       expect(classifySdkError(sdkError(tag))).toBe(SelfCustodialErrorCode.Generic);
     }

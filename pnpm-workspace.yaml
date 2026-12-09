@@ -19,6 +19,11 @@ minimumReleaseAge: 1440
 
 # Security and compatibility pins, carried over from yarn's `resolutions`.
 overrides:
+  # Breez SDK 0.29 depends on its own git fork of uniffi-bindgen-react-native (0.29.3-1 plus
+  # one RustBuffer.h fix for 32-bit ARM), which pnpm refuses as an exotic subdependency.
+  # The registry release plus patches/uniffi-bindgen-react-native@0.29.3-1.patch carries
+  # the same fix: the patched RustBuffer struct matches the fork's (only its comment differs).
+  'uniffi-bindgen-react-native': '0.29.3-1'
   'cipher-base': '^1.0.6'
   'ejs': '3.1.9'
   'elliptic': '^6.6.1'
@@ -112,7 +117,6 @@ allowBuilds:
 # install fails when a patch no longer applies). Create or update one with
 # `pnpm patch <pkg>@<version>` then `pnpm patch-commit <dir>`; see docs/pr-review.md.
 patchedDependencies:
-  '@breeztech/breez-sdk-spark-react-native@0.22.0': patches/@breeztech__breez-sdk-spark-react-native@0.22.0.patch
   # Types only. makeStyles is declared against StyleSheet.NamedStyles, which React Native
   # 0.88's strict types no longer have, so every style literal widened ("row" became
   # string). The patch declares the same shape locally. 6.0 rc has the same declaration.

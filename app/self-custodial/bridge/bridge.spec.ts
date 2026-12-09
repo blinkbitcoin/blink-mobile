@@ -49,6 +49,9 @@ jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
     Set: jest.fn().mockImplementation((args) => ({ tag: 'Set', inner: args })),
   },
   MaxFee: {
+    create: (record: Record<string, unknown>) => ({ proportionalPpm: undefined, ...record }),
+  },
+  MaxOnchainFee: {
     NetworkRecommended: jest
       .fn()
       .mockImplementation((inner) => ({ tag: 'NetworkRecommended', inner })),

@@ -8,6 +8,7 @@ import {
   defaultConfig,
   initLogging,
   MaxFee,
+  MaxOnchainFee,
   type Network,
   type SdkEvent,
   Seed,
@@ -54,8 +55,10 @@ const createSdkConfig = (network: Network, leewaySatPerVbyte: number) => {
    * BigInt() throws on the fractional values an operator could set remotely.
    */
   const safeLeewaySatPerVbyte = Math.max(0, Math.trunc(leewaySatPerVbyte));
-  config.maxDepositClaimFee = new MaxFee.NetworkRecommended({
-    leewaySatPerVbyte: BigInt(safeLeewaySatPerVbyte),
+  config.maxDepositClaimFee = MaxFee.create({
+    onchain: new MaxOnchainFee.NetworkRecommended({
+      leewaySatPerVbyte: BigInt(safeLeewaySatPerVbyte),
+    }),
   });
 
   config.stableBalanceConfig = {
