@@ -51,7 +51,10 @@ jest.mock('@app/self-custodial/diagnostics/sdk-log-files', () => ({
   withSdkLogLock: <T>(step: () => Promise<T>) => step(),
 }));
 
-import { exportSdkLogs } from '@app/self-custodial/diagnostics/export-sdk-logs';
+import {
+  exportSdkLogs,
+  SDK_LOG_EXPORT_BASENAME,
+} from '@app/self-custodial/diagnostics/export-sdk-logs';
 
 const LOG_DIR = '/caches/breez-sdk-logs';
 const CURRENT = `${LOG_DIR}/sdk.log`;
@@ -96,6 +99,7 @@ describe('exportSdkLogs', () => {
     const path = await exportSdkLogs('header\n', NOW);
 
     expect(path).toBe(`${EXPORT_DIR}/blink-wallet-logs-20261028-0905.txt`);
+    expect(path).toContain(`/${SDK_LOG_EXPORT_BASENAME}-`);
     expect(exportedText(path)).toBe('header\n\n--- sdk.log ---\nline one\nline two\n');
   });
 

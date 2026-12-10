@@ -852,6 +852,46 @@ describe('generateNewOnchainAddress', () => {
     expect(mockRecordAppError).toHaveBeenCalled();
   });
 
+  it('fails a tap on an account the wallet is not connected as, without asking the SDK', async () => {
+    mockSelfCustodialWallet.mockReturnValue({
+      sdk: mockSdk,
+      connectedAccountId: 'another-account',
+      lastReceivedPaymentId: null,
+      allTransactions: [],
+    });
+
+    const { result } = await renderHook(() => usePaymentRequest());
+
+    let outcome: NewOnchainAddressResultType | undefined;
+    await act(async () => {
+      outcome = await result.current?.generateNewOnchainAddress?.();
+    });
+
+    expect(outcome).toBe(NewOnchainAddressResult.Failed);
+    expect(mockReceiveOnchain).not.toHaveBeenCalled();
+  });
+
+  it('wraps a rejection that is not an Error before reporting it', async () => {
+    mockReceiveOnchain
+      .mockResolvedValueOnce({ address: 'bc1qfirst...' })
+      .mockRejectedValueOnce('bridge exploded');
+
+    const { result } = await renderHook(() => usePaymentRequest());
+    await waitFor(() => {
+      expect(result.current?.onchainAddress).toBe('bc1qfirst...');
+    });
+
+    let outcome: NewOnchainAddressResultType | undefined;
+    await act(async () => {
+      outcome = await result.current?.generateNewOnchainAddress?.();
+    });
+
+    expect(outcome).toBe(NewOnchainAddressResult.Failed);
+    expect(mockRecordAppError).toHaveBeenCalledWith(
+      new Error('Self-custodial new onchain address failed: bridge exploded'),
+    );
+  });
+
   it('reports a failure instead of throwing when the request rejects', async () => {
     mockReceiveOnchain
       .mockResolvedValueOnce({ address: 'bc1qfirst...' })

@@ -151,4 +151,40 @@ describe('storage removal', () => {
 
     await expect(launch().finishPendingStorageRemovals()).resolves.toBeUndefined();
   });
+
+  it('marks a removal with the .removing suffix beside the storage', () => {
+    expect(launch().STORAGE_REMOVAL_SUFFIX).toBe('.removing');
+  });
+
+  it('unmarks a wallet that was never marked without touching anything', async () => {
+    makeWalletStorage(WALLET_A);
+
+    await expect(launch().unmarkStorageForRemoval(WALLET_A)).resolves.toBeUndefined();
+
+    expect(hasPath(WALLET_A)).toBe(true);
+  });
+
+  it('sweeps nothing on a network that has no storage directory yet', async () => {
+    resetDisk();
+    makeDir(REGTEST);
+    makeWalletStorage(WALLET_C);
+    await launch().markStorageForRemoval(WALLET_C);
+
+    await expect(launch().finishPendingStorageRemovals()).resolves.toBeUndefined();
+
+    expect(hasPath(WALLET_C)).toBe(false);
+    expect(mockRecordErrorOnce).not.toHaveBeenCalled();
+  });
+
+  it('records a failure that is not an Error as one', async () => {
+    makeWalletStorage(WALLET_A);
+    await launch().markStorageForRemoval(WALLET_A);
+    failNext('unlink', WALLET_A, 'busy' as unknown as Error);
+
+    await launch().finishPendingStorageRemovals();
+
+    expect(mockRecordErrorOnce).toHaveBeenCalledWith('sdk-storage-removal', new Error('busy'), {
+      expected: true,
+    });
+  });
 });

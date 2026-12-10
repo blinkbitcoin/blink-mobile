@@ -405,6 +405,19 @@ describe('useAccountModeSync', () => {
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
     });
 
+    it('does not retry on a move to the background', async () => {
+      const failure = new Error('server unreachable');
+      mockSetLnurlServerMode.mockRejectedValueOnce(failure);
+
+      await renderHook(() => useAccountModeSync());
+      await waitFor(() => {
+        expect(mockReportError).toHaveBeenCalledWith('lnurl server mode sync', failure);
+      });
+      await emitAppState('background');
+
+      expect(mockSetLnurlServerMode).toHaveBeenCalledTimes(1);
+    });
+
     it('does not send the same push again while the first is still pending', async () => {
       const pending = deferred();
       mockSetLnurlServerMode.mockReturnValue(pending.promise);

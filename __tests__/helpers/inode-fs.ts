@@ -130,6 +130,7 @@ export const rnfs = {
     return hasPath(path);
   },
   stat: async (path: string) => {
+    maybeFail('stat', path);
     const inode = disk.files.get(path);
     if (!inode) throw new Error(`${path} does not exist`);
     return { size: inode.data.length };

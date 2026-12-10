@@ -1844,6 +1844,22 @@ describe('SelfCustodialWalletProvider — stale-write safety', () => {
       await waitFor(() => expect(result.current.lightningAddress).toBe('alice@blink.sv'));
     });
 
+    it('reports a recorded address it could not read, and stays empty', async () => {
+      mockGetSelfCustodialLightningAddress.mockRejectedValue(new Error('index unreadable'));
+      mockGetLightningAddress.mockRejectedValue(new Error('lnurl server down'));
+
+      const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
+
+      await waitFor(() =>
+        expect(mockCrashlyticsRecordError).toHaveBeenCalledWith(
+          expect.objectContaining({
+            message: 'Lightning address resolve failed: index unreadable',
+          }),
+        ),
+      );
+      expect(result.current.lightningAddress).toBeNull();
+    });
+
     it('stays empty for an account that never had one', async () => {
       mockGetSelfCustodialLightningAddress.mockResolvedValue(null);
       mockGetLightningAddress.mockRejectedValue(new Error('lnurl server down'));

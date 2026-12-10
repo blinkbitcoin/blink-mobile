@@ -28,6 +28,7 @@ jest.mock('@react-native-firebase/crashlytics', () =>
 import {
   addSelfCustodialAccountId,
   findSelfCustodialAccountByMnemonic,
+  getSelfCustodialLightningAddress,
   listSelfCustodialAccounts,
   readStoredWalletPresence,
   removeSelfCustodialAccountId,
@@ -502,5 +503,38 @@ describe('self-custodial account-index edge shapes', () => {
     expect(mockGetItem).toHaveBeenCalledWith(ACCOUNT_INDEX_KEY);
     expect(mockGetItem).toHaveBeenCalledWith(LEGACY_ID_LIST_KEY);
     expect(mockSetItem).not.toHaveBeenCalled();
+  });
+});
+
+describe('getSelfCustodialLightningAddress', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('returns the address recorded for the account', async () => {
+    setIndex([
+      { id: 'a1', lightningAddress: null },
+      { id: 'a2', lightningAddress: 'alice@blink.sv' },
+    ]);
+
+    await expect(getSelfCustodialLightningAddress('a2')).resolves.toBe('alice@blink.sv');
+  });
+
+  it('returns null for an account with no address recorded', async () => {
+    setIndex([{ id: 'a1', lightningAddress: null }]);
+
+    await expect(getSelfCustodialLightningAddress('a1')).resolves.toBeNull();
+  });
+
+  it('returns null for an account the index does not hold', async () => {
+    setIndex([{ id: 'a1', lightningAddress: 'alice@blink.sv' }]);
+
+    await expect(getSelfCustodialLightningAddress('missing')).resolves.toBeNull();
+  });
+
+  it('returns null when the index cannot be read', async () => {
+    mockGetItem.mockRejectedValueOnce(new Error('disk'));
+
+    await expect(getSelfCustodialLightningAddress('a1')).resolves.toBeNull();
   });
 });

@@ -108,6 +108,18 @@ describe('waitForSdkIdle', () => {
     await expect(idle).resolves.toBe(true);
   });
 
+  it('waits with no deadline when none is given', async () => {
+    const lifecycle = loadLifecycle();
+    const connected = await connectTo(lifecycle, WALLET_A);
+
+    const idle = lifecycle.waitForSdkIdle(WALLET_A);
+    expect(await isSettled(idle)).toBe(false);
+
+    await lifecycle.disconnectSdk(connected);
+
+    await expect(idle).resolves.toBe(true);
+  });
+
   it('counts a connect that failed as gone', async () => {
     const lifecycle = loadLifecycle();
     mockConnect.mockRejectedValueOnce(new Error('InvalidInput'));

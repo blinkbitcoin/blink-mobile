@@ -932,6 +932,19 @@ describe('useDeleteAccount — persistent state, storage and odd errors', () => 
     expect(result.current.state).toBe('idle');
   });
 
+  it('logs, without failing, when a kept wallet cannot be unmarked', async () => {
+    mockDeleteMnemonicForAccount.mockResolvedValue(false);
+    mockUnmarkStorageForRemoval.mockRejectedValue(new Error('io'));
+
+    await deleteActive();
+
+    expect(mockReadmitSdkStorage).toHaveBeenCalledWith(`/tmp/${TEST_SC_ACCOUNT_ID}`);
+    expect(mockCrashlyticsLog).toHaveBeenCalledWith(
+      '[self-custodial delete] storage unmark failed (Error)',
+    );
+    expect(mockRemoveSelfCustodialAccountId).not.toHaveBeenCalled();
+  });
+
   it('wraps a non-Error failure into an Error and enters the error state', async () => {
     mockDeleteMnemonicForAccount.mockRejectedValue('backup store locked');
 

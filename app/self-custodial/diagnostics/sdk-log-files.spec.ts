@@ -248,6 +248,30 @@ describe('resetSdkLogs', () => {
     );
   });
 
+  it('reads nothing more this session when the held file cannot be measured', async () => {
+    const logs = launch();
+    await logs.startSdkLogger();
+    sdkWrites('wallet A');
+    failNext('stat', CURRENT, new Error('io error'));
+
+    await logs.resetSdkLogs();
+
+    await expect(logs.readSdkLogResetByte()).resolves.toBe(Number.POSITIVE_INFINITY);
+  });
+
+  it('records a removal failure that is not an Error as one', async () => {
+    writeText(PREVIOUS, 'wallet A older\n');
+    const logs = launch();
+    await logs.startSdkLogger();
+    failNext('unlink', PREVIOUS, 'busy' as unknown as Error);
+
+    await logs.resetSdkLogs();
+
+    expect(mockRecordErrorOnce).toHaveBeenCalledWith('sdk-log-reset', new Error('busy'), {
+      expected: true,
+    });
+  });
+
   it('removes the logs now when the flag cannot be written', async () => {
     writeText(PREVIOUS, 'wallet A older\n');
     const logs = launch();
@@ -455,5 +479,21 @@ describe('the next launch after a reset', () => {
       expect.objectContaining({ message: 'busy' }),
       { expected: true },
     );
+  });
+});
+
+describe('the log files', () => {
+  it('names the files the SDK writes and the reset flag beside them', () => {
+    const logs = launch();
+
+    expect([logs.SDK_LOG_FILE, logs.SDK_LOG_FILE_PREVIOUS, logs.SDK_LOG_RESET_FLAG]).toEqual([
+      'sdk.log',
+      'sdk.log.1',
+      'sdk.log.reset',
+    ]);
+  });
+
+  it('runs a step under the log lock and hands back its result', async () => {
+    await expect(launch().withSdkLogLock(async () => 'done')).resolves.toBe('done');
   });
 });

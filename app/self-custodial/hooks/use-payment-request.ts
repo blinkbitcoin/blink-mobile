@@ -131,6 +131,9 @@ type OnchainRequestDeadline = { signal: AbortSignal; settle: () => void };
 const unlessAborted = <T>(promise: Promise<T>, signal: AbortSignal): Promise<T> =>
   new Promise<T>((resolve, reject) => {
     const onAbort = () => reject(new Error('Self-custodial onchain address request aborted'));
+    /* istanbul ignore if -- only the deadline timer aborts, and both callers reach here with
+     * a live signal: the first right after checking it, the second right after the first,
+     * which an abort in between would already have rejected. Kept for a future caller. */
     if (signal.aborted) {
       onAbort();
       return;
@@ -527,6 +530,8 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
       const shouldRotate = forceNew || markerMoved || hasUnseenPendingDeposit;
 
       // Out of time before the call went out: nothing has changed, so nothing to undo.
+      /* istanbul ignore if -- only the deadline timer aborts, and nothing between the last
+       * read above (which an abort would have rejected) and here yields to a timer */
       if (signal.aborted) return OnchainRequestOutcome.Skipped;
       const result = await createReceiveOnchain(sdk, { signal })({
         newAddress: shouldRotate,

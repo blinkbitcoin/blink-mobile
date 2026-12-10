@@ -24,6 +24,19 @@ jest.mock('@app/self-custodial/providers/backup-state', () => ({
   useBackupState: () => ({ backupState: { status: mockBackupStatus, method: null } }),
 }));
 
+/** Set by a test to have the next failure read as a network error. */
+let mockIsNetworkFailure = false;
+jest.mock('@app/self-custodial/sdk-error', () => {
+  const actual = jest.requireActual('@app/self-custodial/sdk-error');
+  return {
+    ...actual,
+    classifySdkError: (err: unknown) =>
+      mockIsNetworkFailure
+        ? actual.SelfCustodialErrorCode.NetworkError
+        : actual.classifySdkError(err),
+  };
+});
+
 const FAKE_SDK = { id: 'sdk' };
 
 describe('useRegisterLightningAddress', () => {
@@ -34,6 +47,7 @@ describe('useRegisterLightningAddress', () => {
     mockCheckAvailable.mockResolvedValue(true);
     mockRegister.mockResolvedValue({ lightningAddress: 'alice@staging.blink.sv' });
     mockUpdateAccount.mockResolvedValue(undefined);
+    mockIsNetworkFailure = false;
   });
 
   it('registers a valid available username, refreshes the account and reports success', async () => {
@@ -125,6 +139,21 @@ describe('useRegisterLightningAddress', () => {
     expect(mockRegister).not.toHaveBeenCalled();
     expect(onRegistered).not.toHaveBeenCalled();
     expect(result.current.loading).toBe(false);
+  });
+
+  it('says the server could not be reached when registration fails on the network', async () => {
+    mockRegister.mockRejectedValue(new Error('connection reset'));
+    mockIsNetworkFailure = true;
+    const onRegistered = jest.fn();
+    const { result } = await renderHook(() => useRegisterLightningAddress(onRegistered));
+
+    await act(() => result.current.setLnAddress('alice'));
+    await act(async () => {
+      await result.current.register();
+    });
+
+    expect(result.current.error).toBe(SetUsernameError.SERVER_UNREACHABLE);
+    expect(onRegistered).not.toHaveBeenCalled();
   });
 
   it('reports an unknown error when registration throws', async () => {
