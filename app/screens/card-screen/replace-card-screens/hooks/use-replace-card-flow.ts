@@ -20,6 +20,9 @@ const VIRTUAL_STEPS: StepName[] = [Step.ReportIssue, Step.Confirm];
 
 type FlowState = {
   selectedIssue: IssueType | null;
+  /** Lost and stolen lock the card before the request goes. Only a lock the flow made is
+   *  undone, never a freeze the member made before. */
+  isLockedByFlow: boolean;
   selectedDelivery: DeliveryType;
   useKycAddress: boolean;
   customAddress: ShippingAddress;
@@ -41,6 +44,7 @@ type UseReplaceCardFlowReturn = {
   toggleUseKycAddress: () => void;
   setCustomAddress: (address: ShippingAddress) => void;
   goToNextStep: () => void;
+  setLockedByFlow: (isLocked: boolean) => void;
   completeFlow: () => void;
 };
 
@@ -57,6 +61,7 @@ export const useReplaceCardFlow = ({
 
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [selectedIssue, setSelectedIssue] = useState<IssueType | null>(null);
+  const [isLockedByFlow, setLockedByFlow] = useState(false);
   /** The courier is the only delivery offered, so it starts chosen. */
   const [selectedDelivery, setSelectedDelivery] = useState<DeliveryType>(Delivery.Courier);
   /** Unticked by default: the KYC address is a choice, never the default (D42, D123). */
@@ -103,6 +108,7 @@ export const useReplaceCardFlow = ({
     stepOrder,
     state: {
       selectedIssue,
+      isLockedByFlow,
       selectedDelivery,
       useKycAddress,
       customAddress,
@@ -112,6 +118,7 @@ export const useReplaceCardFlow = ({
     toggleUseKycAddress,
     setCustomAddress,
     goToNextStep,
+    setLockedByFlow,
     completeFlow,
   };
 };

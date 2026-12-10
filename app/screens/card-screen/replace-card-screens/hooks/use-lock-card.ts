@@ -4,15 +4,17 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import { toastShow } from '@app/utils/toast';
 import { useCallback } from 'react';
 
+/** Locks a lost or stolen card before its replacement is asked for, and unlocks it when
+ *  the member goes back and replaces it as damaged instead. */
 export const useLockCard = () => {
   const [cardUpdateMutation, { loading }] = useCardUpdateMutation();
   const { LL } = useI18nContext();
 
-  const lockCard = useCallback(
-    async (cardId: string): Promise<boolean> => {
+  const setCardStatus = useCallback(
+    async (cardId: string, status: CardStatus, failedMessage: string): Promise<boolean> => {
       try {
         const { data, error } = await cardUpdateMutation({
-          variables: { input: { cardId, status: CardStatus.Locked } },
+          variables: { input: { cardId, status } },
         });
 
         if (error) {
@@ -21,7 +23,7 @@ export const useLockCard = () => {
         }
 
         if (!data?.cardUpdate) {
-          toastShow({ message: LL.CardFlow.ReplaceCard.errors.lockFailed(), LL });
+          toastShow({ message: failedMessage, LL });
           return false;
         }
 
@@ -36,5 +38,17 @@ export const useLockCard = () => {
     [cardUpdateMutation, LL],
   );
 
-  return { lockCard, loading };
+  const lockCard = useCallback(
+    (cardId: string) =>
+      setCardStatus(cardId, CardStatus.Locked, LL.CardFlow.ReplaceCard.errors.lockFailed()),
+    [setCardStatus, LL],
+  );
+
+  const unlockCard = useCallback(
+    (cardId: string) =>
+      setCardStatus(cardId, CardStatus.Active, LL.CardFlow.CardDashboard.cardUpdateError()),
+    [setCardStatus, LL],
+  );
+
+  return { lockCard, unlockCard, loading };
 };
