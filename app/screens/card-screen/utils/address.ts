@@ -146,7 +146,6 @@ export type AddressErrors = Partial<Record<keyof ShippingAddress, string>>;
 export type AddressValidation = {
   errors: AddressErrors;
   isValid: boolean;
-  isPostalCodeRequired: boolean;
 };
 
 export const validateAddress = (
@@ -172,7 +171,6 @@ export const validateAddress = (
   return {
     errors,
     isValid: Object.keys(errors).length === 0,
-    isPostalCodeRequired: schema.fields.postalCode.required,
   };
 };
 
