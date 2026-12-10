@@ -1,6 +1,6 @@
 import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import { QRView } from '@app/screens/receive-bitcoin-screen/qr-view';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 import React from 'react';
 import { Platform } from 'react-native';
 
@@ -78,6 +78,9 @@ jest.mock('@app/i18n/i18n-react', () => ({
         pleaseWaitForConversion: () => 'Please wait for conversion',
         invoiceHasBeenPaid: () => 'Invoice has been paid',
         generatingInvoice: () => 'Generating Invoice',
+      },
+      common: {
+        tryAgain: () => 'Try Again',
       },
     },
   }),
@@ -225,6 +228,36 @@ describe('QRView', () => {
     );
 
     expect(queryByTestId('QR-Code')).toBeNull();
+  });
+
+  describe('an error the request can try again', () => {
+    it('offers to try again under the error', async () => {
+      const retry = jest.fn();
+      const { getByText, getByTestId } = await render(
+        <QRView {...defaultProps} err="Could not load the address" retry={retry} />,
+      );
+      const button = getByTestId('tertiary-button');
+
+      await fireEvent.press(button);
+
+      expect(getByText('Could not load the address')).toBeTruthy();
+      expect(within(button).getByText('Try Again')).toBeTruthy();
+      expect(retry).toHaveBeenCalledTimes(1);
+    });
+
+    it('offers no retry while a payment shows over the error', async () => {
+      const { queryByTestId } = await render(
+        <QRView {...defaultProps} err="Error" retry={jest.fn()} converting={true} />,
+      );
+
+      expect(queryByTestId('tertiary-button')).toBeNull();
+    });
+
+    it("offers nothing more when the request can't try again", async () => {
+      const { queryByTestId } = await render(<QRView {...defaultProps} err="Error" />);
+
+      expect(queryByTestId('tertiary-button')).toBeNull();
+    });
   });
 
   it('renders expired state with regenerate button', async () => {

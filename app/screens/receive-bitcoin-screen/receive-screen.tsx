@@ -333,6 +333,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
             convertingMessage={requestState.convertingMessage}
             prompt={requestState.amountPrompt}
             err={lightningError}
+            retry={requestState.retryInvoice}
             expired={requestState.state === PaymentRequestState.Expired}
             regenerateInvoiceFn={requestState.regenerateInvoice}
             copyToClipboard={handleCopy}
@@ -352,6 +353,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
             convertingMessage={requestState.convertingMessage}
             prompt={requestState.amountPrompt}
             err={onchainError}
+            retry={requestState.retryOnchainAddress}
             expired={false}
             regenerateInvoiceFn={requestState.regenerateInvoice}
             copyToClipboard={handleCopy}
