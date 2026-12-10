@@ -8,6 +8,7 @@ import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
 import {
+  type BtcMoneyAmount,
   type CardCurrency,
   DisplayCurrency,
   isNonZeroMoneyAmount,
@@ -26,6 +27,7 @@ type FormattedAmounts = { formattedPrimary: string; formattedSecondary: string }
 
 type FormatAmountsParams = {
   unitOfAccountAmount?: MoneyAmount<WalletOrDisplayCurrency>;
+  requestedSats?: BtcMoneyAmount;
   convertMoneyAmount: ConvertMoneyAmount;
   formatMoneyAmount: ReturnType<typeof useDisplayCurrency>['formatMoneyAmount'];
   getSecondaryAmountIfCurrencyIsDifferent: ReturnType<
@@ -35,6 +37,7 @@ type FormatAmountsParams = {
 
 const formatAmounts = ({
   unitOfAccountAmount,
+  requestedSats,
   convertMoneyAmount,
   formatMoneyAmount,
   getSecondaryAmountIfCurrencyIsDifferent,
@@ -43,7 +46,7 @@ const formatAmounts = ({
     return { formattedPrimary: '', formattedSecondary: '' };
 
   const displayAmount = convertMoneyAmount(unitOfAccountAmount, DisplayCurrency);
-  const btcAmount = convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc);
+  const btcAmount = requestedSats ?? convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc);
 
   const secondaryAmount = getSecondaryAmountIfCurrencyIsDifferent({
     primaryAmount: displayAmount,
@@ -59,6 +62,10 @@ const formatAmounts = ({
 
 type ReceiveAmountRowProps = {
   unitOfAccountAmount?: MoneyAmount<WalletOrDisplayCurrency>;
+  /** The sats the request asks for, when it counted them as the amount was set, as a
+   *  card deposit does: shown as they are, so a price that moves never shows other sats
+   *  than the QR asks for. Without them the sats are counted at the current price. */
+  requestedSats?: BtcMoneyAmount;
   walletCurrency: WalletCurrency;
   /** A balance other than the wallet the amount is counted in, such as the Card
    *  Balance, named by the pill in place of the wallet. */
@@ -73,6 +80,7 @@ type ReceiveAmountRowProps = {
 
 export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
   unitOfAccountAmount,
+  requestedSats,
   walletCurrency,
   destination,
   convertMoneyAmount,
@@ -94,6 +102,7 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
 
   const { formattedPrimary, formattedSecondary } = formatAmounts({
     unitOfAccountAmount,
+    requestedSats,
     convertMoneyAmount,
     formatMoneyAmount,
     getSecondaryAmountIfCurrencyIsDifferent,

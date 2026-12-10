@@ -18,7 +18,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
 import { usePaymentRequest as useSelfCustodialPaymentRequest } from '@app/self-custodial/hooks';
-import { CARD } from '@app/types/amounts';
+import { CARD, toBtcMoneyAmount } from '@app/types/amounts';
 import { ActiveWalletStatus } from '@app/types/wallet';
 import { testProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
@@ -286,6 +286,12 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
     ? onchainAmountRowCurrency
     : requestState.receivingWalletDescriptor.currency;
 
+  /** A card deposit asks for the sats it counted when its amount was set, so the row
+   *  shows those rather than counting them again at the current price. */
+  const { settlementAmount } = requestState;
+  const requestedSats =
+    isCardDeposit && settlementAmount ? toBtcMoneyAmount(settlementAmount.amount) : undefined;
+
   // Switching wallets mid-create would put the old wallet's new address on the new wallet's
   // page. Off that page the create finishes quietly and its result is dropped.
   const canToggleWallet =
@@ -387,6 +393,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
       <View style={styles.inputsContainer}>
         <ReceiveAmountRow
           unitOfAccountAmount={requestState.unitOfAccountAmount}
+          requestedSats={requestedSats}
           walletCurrency={amountRowCurrency}
           destination={destination}
           convertMoneyAmount={requestState.convertMoneyAmount}
