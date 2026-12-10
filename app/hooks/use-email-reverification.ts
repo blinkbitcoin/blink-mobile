@@ -190,6 +190,8 @@ export const useEmailReverification = () => {
         });
 
         if (isSessionSwitched()) {
+          // biome-ignore lint/suspicious/noConsole: deliberate trace that a switch cut the sequence short
+          console.warn('session switched during email re-verification');
           return null;
         }
 
