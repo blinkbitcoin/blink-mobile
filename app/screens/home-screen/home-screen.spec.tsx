@@ -3499,7 +3499,7 @@ describe('HomeScreen layout under font scaling (blink-wip#931)', () => {
   });
 
   it('caps username font scaling so the header controls stay reachable', async () => {
-    const { getByTestId } = await render(
+    const { findByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -3507,8 +3507,10 @@ describe('HomeScreen layout under font scaling (blink-wip#931)', () => {
 
     await flushEffects();
 
-    await waitFor(() => expect(getByTestId('home-username')).toBeTruthy());
-    expect(getByTestId('home-username').props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.5);
+    // The username shows once the home query settles, which can take past waitFor's
+    // default second while the full suite runs under coverage.
+    const username = await findByTestId('home-username', {}, { timeout: 10_000 });
+    expect(username.props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.5);
   });
 });
 
