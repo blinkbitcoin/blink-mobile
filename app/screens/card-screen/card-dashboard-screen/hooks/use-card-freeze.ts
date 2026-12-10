@@ -2,6 +2,7 @@ import { gql } from '@apollo/client';
 import { CardStatus, useCardUpdateMutation } from '@app/graphql/generated';
 import { getErrorMessages } from '@app/graphql/utils';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { forgetFlowLock } from '@app/screens/card-screen/replace-card-screens/hooks/use-replace-card-flow';
 import { toastShow } from '@app/utils/toast';
 import { useCallback } from 'react';
 
@@ -39,7 +40,10 @@ export const useCardFreeze = () => {
 
         if (!data?.cardUpdate) {
           toastShow({ message: LL.CardFlow.CardDashboard.cardUpdateError(), LL });
+          return;
         }
+
+        forgetFlowLock(cardId);
       } catch (err) {
         if (err instanceof Error) {
           toastShow({ message: err.message, LL });
