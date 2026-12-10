@@ -28,6 +28,7 @@ import { TouchableOpacity, View } from 'react-native';
 import { PanGestureHandler, ScrollView } from 'react-native-gesture-handler';
 import { ConversionFeeRow } from './conversion-fee-row';
 import { useCardTopUp, useCardWithdrawal, useSelfCustodialConversion } from './hooks';
+import { CardMoveOutcome } from './hooks/card-move';
 import { settlementCurrencyOf, type TransferBalance } from './transfer-balances';
 
 type Props = {
@@ -96,15 +97,19 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
 
   /** Resets to Home with the success screen on top, dropping the convert screens. A migration
    *  conversion tags the success screen so it hands off to the migration entry (as the Settings
-   *  row does) instead of ending on Home. */
-  const navigateToSuccess = () =>
+   *  row does) instead of ending on Home. A card move blink-card still has to finish is
+   *  shown on its way. */
+  const navigateToSuccess = (outcome: CardMoveOutcome = CardMoveOutcome.Done) =>
     navigation.dispatch((state) => {
+      const isOnItsWay = outcome === CardMoveOutcome.OnItsWay;
+      const params = {
+        ...(drainConversion ? { returnTo: drainConversion } : {}),
+        ...(isOnItsWay ? { isOnItsWay } : {}),
+      };
+      const hasParams = Object.keys(params).length > 0;
       const routes = [
         { name: 'Primary' },
-        {
-          name: 'conversionSuccess',
-          ...(drainConversion ? { params: { returnTo: drainConversion } } : {}),
-        },
+        { name: 'conversionSuccess', ...(hasParams ? { params } : {}) },
       ];
       return CommonActions.reset({ ...state, routes, index: routes.length - 1 });
     });

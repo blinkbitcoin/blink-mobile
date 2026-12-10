@@ -330,6 +330,10 @@ type RootTranslation = {
 		 * T​r​a​n​s​f​e​r​ ​s​u​c​c​e​s​s​f​u​l
 		 */
 		message: string
+		/**
+		 * T​r​a​n​s​f​e​r​ ​o​n​ ​i​t​s​ ​w​a​y
+		 */
+		onItsWay: string
 	}
 	EarnScreen: {
 		/**
@@ -15220,6 +15224,10 @@ export type TranslationFunctions = {
 		 * Transfer successful
 		 */
 		message: () => LocalizedString
+		/**
+		 * Transfer on its way
+		 */
+		onItsWay: () => LocalizedString
 	}
 	EarnScreen: {
 		/**
