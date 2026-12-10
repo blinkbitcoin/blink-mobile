@@ -1,7 +1,7 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { isHttpsUrl } from '@app/utils/lnurl';
 import fetch from 'cross-fetch';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { Alert } from 'react-native';
 
 import type { ReceiveDestination } from '../../send-bitcoin-screen/payment-destination/index.types';
@@ -18,10 +18,19 @@ type LnurlWithdrawablePr = {
 
 export const useLnurlWithdraw = (pr: LnurlWithdrawablePr | null | undefined) => {
   const { LL } = useI18nContext();
+  /** The NFC modal keeps the function it opened with while it waits for a card, so the
+   *  request is read when the card is: an invoice the screen stopped offering meanwhile,
+   *  as a card deposit does once a payment reached it, isn't sent. */
+  const prRef = useRef(pr);
+  prRef.current = pr;
 
   const receiveViaNFC = useCallback(
     async (destination: ReceiveDestination) => {
-      if (pr?.info?.data?.invoiceType !== Invoice.Lightning || !pr.info.data.paymentRequest) {
+      const request = prRef.current;
+      if (
+        request?.info?.data?.invoiceType !== Invoice.Lightning ||
+        !request.info.data.paymentRequest
+      ) {
         Alert.alert(LL.RedeemBitcoinScreen.error());
         return;
       }
@@ -38,7 +47,7 @@ export const useLnurlWithdraw = (pr: LnurlWithdrawablePr | null | undefined) => 
       const urlObject = new URL(callback);
       const searchParams = urlObject.searchParams;
       searchParams.set('k1', k1);
-      searchParams.set('pr', pr.info.data.paymentRequest);
+      searchParams.set('pr', request.info.data.paymentRequest);
 
       const url = urlObject.toString();
 
@@ -57,7 +66,7 @@ export const useLnurlWithdraw = (pr: LnurlWithdrawablePr | null | undefined) => 
         Alert.alert(LL.RedeemBitcoinScreen.redeemingError(), lnurlResponse.reason);
       }
     },
-    [LL.RedeemBitcoinScreen, pr],
+    [LL.RedeemBitcoinScreen],
   );
 
   return receiveViaNFC;
