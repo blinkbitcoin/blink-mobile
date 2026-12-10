@@ -46,6 +46,7 @@ import { IsAuthedContextProvider, useIsAuthed } from './is-authed-context';
 import { LevelContainer } from './level-component';
 import { MessagingContainer } from './messaging';
 import { NetworkErrorContextProvider } from './network-error-context';
+import { requestSignalLink } from './request-signal-link';
 import {
   createUnauthorizedRetryLink,
   hasIdempotencyKey,
@@ -286,6 +287,7 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
           ...circlesFixtureLinks,
           ...devScenarioLinks,
           persistedQueryLink,
+          requestSignalLink,
           httpLink,
         ]),
       );
