@@ -12,11 +12,11 @@
  * 20dp inset and grows on a tablet. Modal mounts cancel it so the inset is
  * measured from the window.
  */
-export const TOAST_EDGE_INSET = 20;
-export const TOAST_TOP_GAP = 40;
-export const TOAST_MAX_WIDTH = 480;
-export const TABLET_MIN_WIDTH = 600;
-export const MODAL_CONTENT_MARGIN_RATIO = 0.05;
+const TOAST_EDGE_INSET = 20;
+const TOAST_TOP_GAP = 40;
+const TOAST_MAX_WIDTH = 480;
+const TABLET_MIN_WIDTH = 600;
+const MODAL_CONTENT_MARGIN_RATIO = 0.05;
 
 export const toastSideInset = (
   screenWidth: number,

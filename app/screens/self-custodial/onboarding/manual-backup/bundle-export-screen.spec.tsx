@@ -107,6 +107,18 @@ describe('BundleExportScreen', () => {
       await waitFor(() => expect(mockActions.handleShare).toHaveBeenCalledTimes(1));
     });
 
+    it('closes the warning without exporting when it is dismissed', async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByTestId('bundle-download-button'));
+      await fireEvent.press(screen.getByTestId('modal-close'));
+
+      await waitFor(() =>
+        expect(screen.queryByText(LL.BackupScreen.BundleExport.sensitiveTitle())).toBeNull(),
+      );
+      expect(mockActions.handleShare).not.toHaveBeenCalled();
+    });
+
     /** The bundle alone cannot move funds: an exit also signs with the seed. */
     it('warns that the file is private and needs the backup phrase to be used', () => {
       expect(LL.BackupScreen.BundleExport.sensitiveBody()).toBe(

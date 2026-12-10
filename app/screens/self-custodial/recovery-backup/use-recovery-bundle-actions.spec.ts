@@ -401,6 +401,20 @@ describe('useRecoveryBundleActions account switch', () => {
     expect(result.current.bundleState).toEqual(otherState);
   });
 
+  it('does not read for the previous account when its reload runs after a switch', async () => {
+    const { result, rerender } = await renderHook(() => useRecoveryBundleActions());
+    const previousReload = result.current.reloadState;
+    mockReadRecoveryBundleState.mockClear();
+
+    mockUseAccountRegistry.mockReturnValue({ activeAccount: otherAccount });
+    await rerender({});
+    await act(async () => {
+      await previousReload();
+    });
+
+    expect(mockReadRecoveryBundleState).not.toHaveBeenCalled();
+  });
+
   it("reads as loading until the new account's own read lands", async () => {
     const { result, rerender } = await renderHook(() => useRecoveryBundleActions());
     await act(async () => {

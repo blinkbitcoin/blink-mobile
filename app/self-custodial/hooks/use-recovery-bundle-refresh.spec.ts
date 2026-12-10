@@ -739,6 +739,37 @@ describe('useRecoveryBundleRefresh', () => {
       expect(mockCrashlyticsLog).toHaveBeenCalledWith(expect.stringContaining('cloud sync failed'));
     });
 
+    it('does not sync when no bundle has been saved yet', async () => {
+      mockUseBackupState.mockReturnValue({
+        backupState: { status: 'completed', method: 'cloud' },
+      });
+      mockReadRecoveryBundleState.mockResolvedValue(null);
+
+      await renderHook(() => useRecoveryBundleRefresh());
+      await flushMicrotasks();
+
+      expect(mockSyncExistingBundleToCloud).not.toHaveBeenCalled();
+    });
+
+    it('drops a state read that lands after the hook unmounted', async () => {
+      mockUseBackupState.mockReturnValue({
+        backupState: { status: 'completed', method: 'cloud' },
+      });
+      let resolveRead: (value: unknown) => void = () => {};
+      mockReadRecoveryBundleState.mockReturnValue(
+        new Promise((resolve) => {
+          resolveRead = resolve;
+        }),
+      );
+
+      const { unmount } = await renderHook(() => useRecoveryBundleRefresh());
+      await unmount();
+      resolveRead(bundleState({ cloudSyncedAt: null }));
+      await flushMicrotasks();
+
+      expect(mockSyncExistingBundleToCloud).not.toHaveBeenCalled();
+    });
+
     it('does not sync when the bundle on disk is the one already uploaded', async () => {
       mockUseBackupState.mockReturnValue({
         backupState: { status: 'completed', method: 'cloud' },
