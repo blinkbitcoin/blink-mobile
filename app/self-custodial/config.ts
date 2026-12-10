@@ -159,6 +159,8 @@ export const sparkTokenIdentifier = (): string | null =>
 export const requireSparkTokenIdentifier = (): string => {
   const id = sparkTokenIdentifier();
   if (id === null) {
+    /* istanbul ignore next -- with no SDK network yet the mainnet lookup above throws
+       before a null can come back; the fallback only narrows sdkNetwork's type */
     const label = sdkNetwork === null ? 'this network' : networkLabelFor(sdkNetwork);
     throw new Error(`No Spark token is configured for ${label}`);
   }

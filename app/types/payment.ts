@@ -160,7 +160,7 @@ export const convertDirectionFromCurrency = (fromCurrency: WalletCurrency): Conv
 export const oppositeWalletCurrency = (currency: WalletCurrency): WalletCurrency =>
   currency === WalletCurrency.Btc ? WalletCurrency.Usd : WalletCurrency.Btc;
 
-export type ConvertSource = 'manual' | 'auto_convert';
+type ConvertSource = 'manual' | 'auto_convert';
 
 export type ConvertParams = {
   fromAmount: MoneyAmount<WalletCurrency>;

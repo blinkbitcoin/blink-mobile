@@ -145,6 +145,7 @@ const attemptTelemetryByHash = new Map<string, AttemptTelemetry>();
 const rememberAttemptTelemetry = (paymentHash: string, attempt: AttemptTelemetry) => {
   if (attemptTelemetryByHash.size >= ATTEMPT_TELEMETRY_CAP) {
     const oldest = attemptTelemetryByHash.keys().next().value;
+    /* istanbul ignore else -- the map is full here, so it has a first key; the check only narrows the iterator's type */
     if (oldest !== undefined) attemptTelemetryByHash.delete(oldest);
   }
   attemptTelemetryByHash.set(paymentHash, attempt);

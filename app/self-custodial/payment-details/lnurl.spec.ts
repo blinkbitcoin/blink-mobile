@@ -1795,6 +1795,27 @@ describe('createSelfCustodialLnurlPaymentDetails send telemetry', () => {
     expect(loggedEvents()).toEqual(['sc_payment_send_initiated', 'sc_payment_send_failed']);
   });
 
+  /** The attempts owed an outcome are bounded: past the cap the oldest is forgotten, and
+   *  every send still goes out and reports its start. */
+  it('keeps sending once more attempts are owed an outcome than it remembers', async () => {
+    const CAP = 100;
+    mockExecuteLnurl.mockRejectedValue({ tag: 'NetworkError' });
+    for (let index = 0; index <= CAP; index += 1) {
+      mockPrepareLnurl.mockResolvedValueOnce(quote(`hash-${index}`));
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams());
+      if (!detail.canSendPayment) throw new Error('expected canSendPayment');
+
+      const result = await detail.sendPaymentMutation({} as never);
+
+      expect(result.status).toBe(PaymentSendResult.Failure);
+    }
+
+    expect(mockExecuteLnurl).toHaveBeenCalledTimes(CAP + 1);
+    expect(loggedEvents().filter((name) => name === 'sc_payment_send_initiated')).toHaveLength(
+      CAP + 1,
+    );
+  });
+
   it('reports a found earlier attempt by its own status, not as settled', async () => {
     mockPrepareLnurl.mockResolvedValue(quote());
     mockExecuteLnurl.mockRejectedValue({ tag: 'NetworkError' });

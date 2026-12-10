@@ -276,6 +276,7 @@ const commitKey = (key: string) => {
   reservedKeys.delete(key);
   if (deliveredKeys.size >= MEASURED_ONCE_CAP) {
     const oldest = deliveredKeys.values().next().value;
+    /* istanbul ignore else -- the set is full here, so it has a first key; the check only narrows the iterator's type */
     if (oldest !== undefined) deliveredKeys.delete(oldest);
   }
   deliveredKeys.add(key);
@@ -327,6 +328,7 @@ const observedOutcomes = new Map<string, TerminalStatus>();
 const remember = <V>(map: Map<string, V>, key: string, value: V) => {
   if (map.size >= SETTLEMENT_TRACK_CAP) {
     const oldest = map.keys().next().value;
+    /* istanbul ignore else -- the map is full here, so it has a first key; the check only narrows the iterator's type */
     if (oldest !== undefined) map.delete(oldest);
   }
   map.set(key, value);

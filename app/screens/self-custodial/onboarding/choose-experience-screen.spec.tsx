@@ -53,12 +53,20 @@ jest.mock('@react-navigation/native', () => ({
   useRoute: () => ({ params: mockRouteParams }),
 }));
 
+const mockMeasureFor = jest.fn();
+jest.mock('@app/self-custodial/measurement', () => ({
+  ...jest.requireActual('@app/self-custodial/measurement'),
+  measureFor: (...args: unknown[]) => mockMeasureFor(...args),
+}));
+
 const mockSetAccountMode = jest.fn();
 const mockSetActiveAccountMode = jest.fn();
 let mockAccountMode: string | null = null;
+let mockActiveAccountId: string | undefined;
 let mockStoredModes: Record<string, string> = {};
 jest.mock('@app/self-custodial/hooks/use-self-custodial-account-mode', () => ({
   useSelfCustodialAccountMode: () => ({
+    activeAccountId: mockActiveAccountId,
     accountMode: mockAccountMode,
     getModeFor: (accountId: string) => mockStoredModes[accountId] ?? null,
     setAccountMode: mockSetAccountMode,
@@ -179,6 +187,7 @@ describe('ChooseExperienceScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockAccountMode = null;
+    mockActiveAccountId = undefined;
     mockStoredModes = {};
     mockUsdBalance = 0;
     mockHasUsdWallet = true;
@@ -377,6 +386,27 @@ describe('ChooseExperienceScreen', () => {
     expect(mockNavReplace).toHaveBeenCalledWith('selfCustodialModeSwitchSuccess', {
       mode: AccountMode.Anon,
     });
+  });
+
+  /** Measured against the mode being switched to, under the account that switches. */
+  it.each([
+    ['an Enhanced account switching to Anon', AccountMode.Enhanced, 'mode-anon', AccountMode.Anon],
+    ['an account with no mode yet choosing Enhanced', null, 'mode-enhanced', AccountMode.Enhanced],
+  ])('measures the mode change of %s', async (_label, from, testID, to) => {
+    mockRouteParams = { entry: 'settings' };
+    mockActiveAccountId = 'sc-account-1';
+    mockAccountMode = from;
+    const { getByTestId } = await renderScreen();
+
+    await fireEvent.press(getByTestId(testID));
+    await fireEvent.press(getByTestId(continueTestId));
+    await flushEffects();
+
+    expect(mockMeasureFor).toHaveBeenCalledWith(
+      { accountId: 'sc-account-1', mode: to },
+      'sc_account_mode_changed',
+      { from: from ?? 'none', to },
+    );
   });
 
   it('preselects the stored mode of the account being restored', async () => {

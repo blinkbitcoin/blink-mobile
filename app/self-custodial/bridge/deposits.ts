@@ -42,7 +42,7 @@ export type MappedDeposit = {
   earlyClaim: EarlyClaim;
 };
 
-export type EarlyClaim = 'none' | 'settling' | 'credited';
+type EarlyClaim = 'none' | 'settling' | 'credited';
 
 /**
  * Only the local history shows a claim credited, so both statuses start as settling.

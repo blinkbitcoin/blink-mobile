@@ -171,6 +171,24 @@ describe('measureOnce', () => {
 
     expect(mockLogEvent).toHaveBeenCalledTimes(1);
   });
+
+  /** The dedupe set is bounded: past its cap the oldest key goes, and an announcement
+   *  of that one counts again. */
+  it('forgets the oldest delivered key once the set is full', async () => {
+    const CAP = 1_000;
+    for (let index = 0; index <= CAP; index += 1) {
+      measureOnce(`p${index}`, ScEvent.PaymentReceived, { rail: ScRail.Spark });
+      // Each delivery commits its key once GA4 accepts it.
+      await Promise.resolve();
+      await Promise.resolve();
+    }
+    expect(mockLogEvent).toHaveBeenCalledTimes(CAP + 1);
+
+    measureOnce('p0', ScEvent.PaymentReceived, { rail: ScRail.Spark });
+    measureOnce(`p${CAP}`, ScEvent.PaymentReceived, { rail: ScRail.Spark });
+
+    expect(mockLogEvent).toHaveBeenCalledTimes(CAP + 2);
+  });
 });
 
 describe('settlement', () => {
@@ -254,6 +272,49 @@ describe('settlement', () => {
     expect(loggedEvents()).toEqual([ScEvent.SwapFailed]);
   });
 
+  /** Both trackers are bounded: past the cap the oldest entry goes and is never
+   *  reported, while the newest still is. */
+  it('drops the oldest payment awaiting its outcome once the tracker is full', () => {
+    const CAP = 200;
+    for (let index = 0; index <= CAP; index += 1) {
+      measureSettlement(
+        { id: `pay-${index}`, status: PaymentStatus.Pending },
+        swap,
+        measurementGeneration(),
+      );
+    }
+
+    measureObservedPayment({ ...sendPayment(PaymentStatus.Completed), id: 'pay-0' } as never);
+    expect(mockLogEvent).not.toHaveBeenCalled();
+
+    measureObservedPayment({ ...sendPayment(PaymentStatus.Completed), id: `pay-${CAP}` } as never);
+    expect(loggedEvents()).toEqual([ScEvent.SwapCompleted]);
+  });
+
+  it('drops the oldest outcome announced early once the tracker is full', () => {
+    const CAP = 200;
+    for (let index = 0; index <= CAP; index += 1) {
+      measureObservedPayment({
+        ...sendPayment(PaymentStatus.Completed),
+        id: `pay-${index}`,
+      } as never);
+    }
+
+    measureSettlement(
+      { id: 'pay-0', status: PaymentStatus.Pending },
+      swap,
+      measurementGeneration(),
+    );
+    expect(mockLogEvent).not.toHaveBeenCalled();
+
+    measureSettlement(
+      { id: `pay-${CAP}`, status: PaymentStatus.Pending },
+      swap,
+      measurementGeneration(),
+    );
+    expect(loggedEvents()).toEqual([ScEvent.SwapCompleted]);
+  });
+
   it('reports nothing for a payment it was never asked about', () => {
     measureObservedPayment(sendPayment(PaymentStatus.Completed) as never);
 
@@ -302,6 +363,12 @@ describe('observed receives', () => {
       network: 'mainnet',
       rail: ScRail.Lightning,
     });
+  });
+
+  it('does not count a completed receive on a method it cannot label', () => {
+    measureObservedPayment(receive(PaymentStatus.Completed, PaymentMethod.Unknown));
+
+    expect(mockLogEvent).not.toHaveBeenCalled();
   });
 
   it.each([PaymentStatus.Pending, PaymentStatus.Failed])(

@@ -184,11 +184,12 @@ const stepsFor = (domain: AnalyticsDomain, enhancedId: string | null): Step[] =>
       ];
     case AnalyticsDomain.Custodial: {
       const identity = custodialIdentity;
+      const userId = identity?.userId;
       const identitySteps: Step[] = identity
         ? [
             () => setUserProperty(ga, 'hasUsername', identity.hasUsername ? 'true' : 'false'),
             () => setUserProperty(ga, 'accountLevel', identity.accountLevel),
-            ...(identity.userId ? [() => setUserId(ga, identity.userId ?? null)] : []),
+            ...(userId ? [() => setUserId(ga, userId)] : []),
           ]
         : [];
       return [

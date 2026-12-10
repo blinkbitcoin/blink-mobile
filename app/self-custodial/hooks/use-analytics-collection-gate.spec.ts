@@ -19,7 +19,7 @@ const custodialState: PersistentState = {
   activeAccountId: 'custodial-default',
 };
 
-let mockPersistentState: PersistentState = custodialState;
+let mockPersistentState: PersistentState | undefined = custodialState;
 
 jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
@@ -66,6 +66,16 @@ describe('useAnalyticsCollectionGate', () => {
 
     expect(mockSetAnalyticsDomain).toHaveBeenCalledTimes(1);
     expect(mockSetAnalyticsDomain).toHaveBeenCalledWith(expected);
+  });
+
+  /** Before the persisted state loads no self-custodial account is known to be active,
+   *  which reads as custodial. */
+  it('reports custodial while the persisted state has not loaded', async () => {
+    mockPersistentState = undefined;
+
+    await renderHook(() => useAnalyticsCollectionGate());
+
+    expect(mockSetAnalyticsDomain).toHaveBeenCalledWith(AnalyticsDomain.Custodial);
   });
 
   it('reports again when the active account switches, and not on a plain re-render', async () => {
