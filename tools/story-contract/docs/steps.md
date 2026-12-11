@@ -92,7 +92,11 @@ the app's strings, in any case, a translation with its placeholders (`{name}`,
 `{{one|many}}`) filled in counting. A `textStartsWith(…)` or `textMatches(…)` must match one
 of the app's strings as written, placeholders included: `textStartsWith('Pay ')` and
 `textMatches('Pay .+ sats')` both match `Pay {amount} sats`, but `textMatches('Pay \\d+ sats')`
-does not, since the app's string has `{amount}` where the digits will be. A miss leaves the scenario pending with the reason "text
+does not, since the app's string has `{amount}` where the digits will be. Two more forms
+count, for text the app composes from its strings: a prefix that is one of the app's texts
+followed by punctuation (`textStartsWith('Language: ')`, as a Settings row writes its label
+before its value), and a pattern that is one of the app's texts with `.*` before or after it
+(`textMatches('.*Level ONE')`, text that ends with a filled-in `Level {level}`). A miss leaves the scenario pending with the reason "text
 not in app", listed under "Text not in the app" in `pending-steps.md`, rather than failing on
 an emulator. Typed text (`type(…)`) is data and is not checked.
 

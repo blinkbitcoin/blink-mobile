@@ -90,16 +90,42 @@ export type TextLookup = {
   readonly matches: (pattern: RegExp) => boolean;
 };
 
+/** A prefix's own words: its trailing punctuation and spaces dropped (`Language: ` → `Language`). */
+const prefixWords = (prefix: string): string => prefix.replace(/[^\p{L}\p{N}]+$/u, '');
+
+/** The literal text a pattern is apart from a leading or trailing `.*`, or null when it has more. */
+const literalOf = (pattern: string): string | null => {
+  const core = pattern.replace(/^\.\*/, '').replace(/\.\*$/, '');
+  return /(?<!\\)[.*+?^${}()|[\]]/.test(core) ? null : core.replace(/\\(.)/g, '$1');
+};
+
+/**
+ * Whether the app has the prefix: one of its strings, as written, starts with it, or it is
+ * one of the app's texts followed by punctuation (a Settings row's `Language: ` before its
+ * value).
+ */
+const hasPrefix = (prefix: string, lookup: TextLookup): boolean =>
+  lookup.matches(patternOf({ kind: 'textStartsWith', value: prefix })) ||
+  (prefixWords(prefix) !== '' && lookup.has(prefixWords(prefix)));
+
+/**
+ * Whether the app has the pattern: one of its strings, as written, matches it, or it is one
+ * of the app's texts with `.*` before or after it (`.*Level ONE`: text ending in it).
+ */
+const hasPattern = (pattern: string, lookup: TextLookup): boolean => {
+  if (lookup.matches(patternOf({ kind: 'textMatches', value: pattern }))) return true;
+  const literal = literalOf(pattern);
+  return literal !== null && literal !== '' && lookup.has(literal);
+};
+
 /** How each kind of selector is checked against the app's strings, and named when missing. */
 const TEXT_CHECKS: Partial<
   Readonly<Record<Selector['kind'], (selector: Selector, lookup: TextLookup) => string | null>>
 > = {
   text: ({ value }, lookup) => (lookup.has(value) ? null : value),
   a11yLabel: ({ value }, lookup) => (lookup.has(value) ? null : value),
-  textStartsWith: (selector, lookup) =>
-    lookup.matches(patternOf(selector)) ? null : `${selector.value}…`,
-  textMatches: (selector, lookup) =>
-    lookup.matches(patternOf(selector)) ? null : `/${selector.value}/`,
+  textStartsWith: ({ value }, lookup) => (hasPrefix(value, lookup) ? null : `${value}…`),
+  textMatches: ({ value }, lookup) => (hasPattern(value, lookup) ? null : `/${value}/`),
 };
 
 /** A pattern selector as a case-blind regular expression the whole text must match. */

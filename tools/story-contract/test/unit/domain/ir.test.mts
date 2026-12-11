@@ -75,6 +75,31 @@ describe('plan IR helpers', () => {
     assert.deepEqual(unknownTexts(actions, catalog), ['Sent', 'Paid …', '/Pay \\d+/', 'Scan']);
   });
 
+  it('takes a prefix that is an app text and punctuation, and a pattern that is an app text with .* around it', () => {
+    const catalog = i18nStringCatalog({
+      language: 'Language',
+      send: 'Send',
+      level: 'Level {level}',
+      es: 'Español',
+    });
+    const actions = [
+      tap(textStartsWith('Language: ')),
+      tap(textStartsWith('Send money to ')),
+      tap(textStartsWith(': ')),
+      expectVisible(textMatches('.*Level ONE')),
+      expectVisible(textMatches('Espa.ol.*')),
+      expectVisible(textMatches('.*Espa\\.ol')),
+      expectVisible(textMatches('Level \\d+.*')),
+      expectVisible(textMatches('.*.*')),
+    ];
+    assert.deepEqual(unknownTexts(actions, catalog), [
+      'Send money to …',
+      ': …',
+      '/.*Espa\\.ol/',
+      '/Level \\d+.*/',
+    ]);
+  });
+
   it('refuses a pattern that is no regular expression', () => {
     assert.throws(
       () => textMatches('Pay ('),
