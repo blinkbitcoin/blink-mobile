@@ -1,0 +1,30 @@
+{
+  "repo": "blinkbitcoin/blink-stories",
+  "ref": "main",
+  "sha": "3ca86b937bc1a199c851f71745bbe1203d95cf3f",
+  "path": "docs/user_stories",
+  "files": [
+    "account.md",
+    "card.md",
+    "convert.md",
+    "decisions.json",
+    "earn.md",
+    "glossary.md",
+    "home.md",
+    "map.md",
+    "no_shots.json",
+    "onboarding.md",
+    "people.md",
+    "receive.md",
+    "security.md",
+    "send.md",
+    "settings.md",
+    "transactions.md"
+  ],
+  "shots": {
+    "mode": "copy",
+    "count": 519,
+    "bytes": 7954457,
+    "limitBytes": 30000000
+  }
+}
