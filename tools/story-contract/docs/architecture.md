@@ -81,8 +81,9 @@ the LLM slot, which only `run --runtime --llm` fills) → requirements (the step
 - `compileFlows`: `Emitter.emit` over the plans → tree diff against the files the emitter
   owns inside the scope → write and delete, or under `--check` fail on any difference;
   `--strict` first fails on any pending scenario.
-- `reportStatus`: one `StatusReport` (counts by area, rows, pending patterns, unknown texts,
-  screens the map cannot reach)
+- `reportStatus`: one `StatusReport` (counts by area, rows with every pending step, pending
+  patterns, unknown texts, screens the map cannot reach, the scenarios closest to ready and
+  the patterns ranked by what they would complete)
   → every `Reporter` → the same tree sync over the reporters' files.
 - `runRuntime`: `Emitter.emit` into a scratch directory; a dry run stops there.
 
@@ -97,7 +98,7 @@ step's actions use are looked up in the `StringCatalog`; a miss leaves the scena
 ## Propose pipeline
 
 The resolve pipeline's outcomes → `pendingPatterns` (unmatched and declined steps by
-pattern, most frequent first) → `planBatches` (the top N, ten a batch) → `selectProvider`
+pattern, ranked by the scenarios they would complete, or by frequency) → `planBatches` (the top N, ten a batch) → `selectProvider`
 (each provider's sign-in check; the first subscription CLI, the API last) → the provider
 behind `budgetedProposer` (the ceiling) behind `cachedProposer` (answers on disk) → per
 batch: `batchRequest` (shared context first, then the patterns, stories and screenshots) →

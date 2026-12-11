@@ -6,8 +6,9 @@ story-contract verify --config <path>
 story-contract compile --config <path> [--check] [--strict] [--area <area>] [--id <id>]
 story-contract report --config <path> [--check]
 story-contract run --config <path> --runtime --dry-run [--area <area>] [--id <id>] [--llm …]
-story-contract propose --config <path> --llm [--top <n>] [--area <area>] [--dry-run]
-                       [--provider <name>] [--max-cost <usd>] [--max-requests <n>]
+story-contract propose --config <path> --llm [--top <n>] [--order unlock|frequency]
+                       [--area <area>] [--dry-run] [--provider <name>]
+                       [--max-cost <usd>] [--max-requests <n>]
 story-contract accept --config <path> <proposal file>
 ```
 
@@ -28,7 +29,8 @@ config's `contract` section. The LLM commands are in [llm.md](llm.md).
 | `--dry-run`          | `run`: resolve and emit into a scratch directory, but do not execute; `propose`: plan and estimate the batches, send nothing |
 | `--llm`              | `propose`, `run`: use an LLM (also `STORY_CONTRACT_LLM=1`); off by default, refused by `compile`                             |
 | `--provider <name>`  | `auto` (default) or one provider: `claude`, `codex`, `agy`, `gemini`, `kimi`, `grok`, `anthropic-api`                        |
-| `--top <n>`          | `propose`: the n most frequent pending patterns (default 20)                                                                 |
+| `--top <n>`          | `propose`: the first n pending patterns (default 20)                                                                         |
+| `--order <order>`    | `propose`: `unlock` (default: the patterns that would complete the most scenarios first) or `frequency`                      |
 | `--max-cost <usd>`   | the pay-per-token ceiling of a run (default 2)                                                                               |
 | `--max-requests <n>` | the requests a run may make, cached answers aside (default 10)                                                               |
 
@@ -110,13 +112,13 @@ step library and reports) is never touched. Re-running it on the same commit cha
 
 ## What a compile and a report write
 
-| Path                               | Content                                                                                                                              |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `<flows>/config.yaml`              | the Maestro workspace config: every flow under the area folders                                                                      |
-| `<flows>/<area>/<id>--<slug>.yaml` | one flow per scenario with a plan: `appId: ${APP_ID}`, tags `story`, the area, the id, and `device` when it needs a physical device  |
-| `<reports>/status.md`              | counts by area and status, and the device-only, blocked and ready scenarios                                                          |
-| `<reports>/pending-steps.md`       | unresolved steps grouped by pattern (quoted text as "X"), most frequent first; text not in the app; screens the app map cannot reach |
-| `<reports>/status.json`            | the counts and one row per scenario, for tools                                                                                       |
+| Path                               | Content                                                                                                                                                                                                                                                                            |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<flows>/config.yaml`              | the Maestro workspace config: every flow under the area folders                                                                                                                                                                                                                    |
+| `<flows>/<area>/<id>--<slug>.yaml` | one flow per scenario with a plan: `appId: ${APP_ID}`, tags `story`, the area, the id, and `device` when it needs a physical device                                                                                                                                                |
+| `<reports>/status.md`              | counts by area and status, and the device-only, blocked and ready scenarios                                                                                                                                                                                                        |
+| `<reports>/pending-steps.md`       | the scenarios closest to ready (one, two and three steps away, grouped by what they miss) and the patterns that would complete the most; then unresolved steps grouped by pattern (quoted text as "X"), most frequent first; text not in the app; screens the app map cannot reach |
+| `<reports>/status.json`            | the counts and one row per scenario, for tools, with every step that holds a pending one back                                                                                                                                                                                      |
 
 A flow's slug is its scenario name slugified (`scenario-<n>` for a name with no letters); two
 scenarios of a story with the same slug fail the compile. A flow runs the fixture script with

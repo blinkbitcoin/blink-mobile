@@ -56,7 +56,10 @@ API (half the price, results within 24 hours) is not used: a run is reviewed as 
 
 ## What is sent
 
-One request per batch of ten patterns, most frequent first (`pending-steps.md`'s order).
+One request per batch of ten patterns. By default (`--order unlock`) the patterns that would
+complete the most scenarios go first: a pending scenario missing n pieces (step patterns,
+texts, screens) counts 1/n for each of its patterns, the "Completes" column of
+`pending-steps.md`; `--order frequency` takes the most frequent first instead.
 Steps declined because the app map cannot reach the screen they name are not sent: they are
 the map's to grow.
 

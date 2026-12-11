@@ -142,7 +142,10 @@ catalog defaults to one with every text, the map to one with no screens.
 
 ## Growing a library
 
-`report` writes `pending-steps.md`: every unresolved step grouped by pattern, quoted text as
-"X", most frequent first, with example stories. Add definitions from the top; a definition
-that would need more than a lookup is a candidate for an override. `propose --llm` drafts
-definitions and overrides from the top of that list for review ([llm.md](llm.md)).
+`report` writes `pending-steps.md`. It opens with the scenarios closest to ready (one, two
+and three steps away, grouped by what they miss) and the patterns ranked by how many
+scenarios they would complete, then lists every unresolved step grouped by pattern, quoted
+text as "X", most frequent first, with example stories. Add definitions from the top of the
+first list; a definition that would need more than a lookup is a candidate for an override.
+`propose --llm` drafts definitions and overrides in the same order for review
+([llm.md](llm.md)); `status.json` lists every step that holds each scenario back.

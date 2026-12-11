@@ -44,6 +44,11 @@ describe('reporters', () => {
     assert.deepEqual(json.total.counts, { ready: 1, 'device-only': 1, blocked: 1, pending: 1 });
     assert.equal(json.scenarios.length, 4);
     assert.equal(json.areas[0].area, 'send');
+    assert.deepEqual(json.scenarios[3].pending, [
+      'no step matches: When I fly',
+      'text not in app: "maria" (Then I see "maria")',
+      'screen not in the app map: "Card fees" (Given I am on "Card fees")',
+    ]);
   });
 
   it('writes status.md: counts, a legend and the compiled scenarios by status', () => {
@@ -77,9 +82,41 @@ describe('reporters', () => {
     assert.doesNotMatch(pending, /not listed/);
   });
 
+  it('opens pending-steps.md with the scenarios closest to ready and what would complete them', () => {
+    const pending = files(markdownReporter())['pending-steps.md'] ?? '';
+    assert.match(
+      pending,
+      /^# Pending steps\n\n[^\n]+\n\n## Closest to ready\n[\s\S]*\| Steps missing \| Scenarios \|\n\| --- \| --- \|\n\| 1 \| 0 \|\n\| 2 \| 0 \|\n\| 3 \| 1 \|\n/,
+    );
+    assert.match(
+      pending,
+      /### Patterns by the scenarios they would complete\n\n\| # \| Completes \| Alone \| Steps \| Pattern \| Example stories \|\n\| --- \| --- \| --- \| --- \| --- \| --- \|\n\| 1 \| 0\.3 \| 0 \| 1 \| When I fly \| send-003 \|\n/,
+    );
+    assert.match(
+      pending,
+      /### 3 steps away \(1\)\n\n\| Scenarios \| Missing \| Examples \|\n\| --- \| --- \| --- \|\n\| 1 \| When I fly \+ screen not in the app map: "Card fees" \+ text not in app: maria \| send-003--pay \|\n/,
+    );
+    assert.match(pending, /### 1 step away \(0\)/);
+    assert.match(pending, /## By frequency\n/);
+  });
+
+  it('keeps each closest-to-ready list short, pointing at status.json for the rest', () => {
+    const groups = Array.from({ length: 12 }, (_, index) => ({
+      missing: `When I do ${index}`,
+      scenarios: ['a-001--s', 'a-002--s', 'a-003--s', 'a-004--s'],
+    }));
+    const report = { ...REPORT, closest: [{ steps: 1, total: 48, groups }] };
+    const pending = toText(markdownReporter().render(report)[1]?.bytes ?? new Uint8Array());
+    assert.match(pending, /\| 4 \| When I do 0 \| a-001--s, a-002--s, a-003--s, … \|/);
+    assert.doesNotMatch(pending, /When I do 10/);
+    assert.match(pending, /… and 2 more groups \(see status\.json\)\./);
+  });
+
   it('leaves out the patterns seen less often than asked, and counts them', () => {
     const report = {
       ...REPORT,
+      unlocks: [],
+      closest: [],
       patterns: [
         { text: 'When I swim', count: 3, stories: ['send-005'] },
         { text: 'When I fly', count: 1, stories: ['send-003'] },

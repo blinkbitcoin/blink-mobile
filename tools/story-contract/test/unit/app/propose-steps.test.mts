@@ -108,7 +108,7 @@ const setUp = (
   return { fs, proposer, deps, ws };
 };
 
-const batches = () => planProposals(OUTCOMES, { area: null, top: 10 });
+const batches = () => planProposals(OUTCOMES, { area: null, top: 10, order: 'frequency' });
 
 const read = (fs: MemoryFileSystem, file: string): string =>
   toText(fs.files.get(file) ?? new Uint8Array());
@@ -229,7 +229,7 @@ describe('propose', () => {
     });
     const entries = new Map([['send-001', entry('send-002', ['shots/a.svg'])]]);
     const textOnly = { ...deps, proposer: fakeProposer({ images: false }) };
-    const plan = planProposals([...OUTCOMES, odd], { area: null, top: 1 });
+    const plan = planProposals([...OUTCOMES, odd], { area: null, top: 1, order: 'frequency' });
     await runProposals(deps, { ...ws, requests: { ...ws.requests, entries } }, plan);
     assert.deepEqual(firstRequest(proposer).images, []);
     assert.match(firstRequest(proposer).prompt, /### send-002\n\n```gherkin\n\n```/);

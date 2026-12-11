@@ -1,4 +1,5 @@
 import { REPORT_FILES } from '../domain/flows.mts';
+import type { Closeness } from '../domain/readiness.mts';
 import {
   type AreaCounts,
   COMPILE_STATUSES,
@@ -86,12 +87,69 @@ const unlisted = (count: number, min: number): string[] => {
   return ['', `${count} ${what} not listed (see ${REPORT_FILES.json}).`];
 };
 
+/** How many rows each list of the "closest to ready" section shows. */
+const UNLOCK_ROWS = 25;
+const GROUP_ROWS = 10;
+
+const more = (count: number, what: string): string[] =>
+  count > 0 ? ['', `… and ${count} more ${what} (see ${REPORT_FILES.json}).`] : [];
+
+const examples = (scenarios: readonly string[]): string =>
+  [...scenarios.slice(0, 3), ...(scenarios.length > 3 ? ['…'] : [])].join(', ');
+
+const closenessSection = (close: Closeness): string[] => [
+  '',
+  `### ${close.steps} ${close.steps === 1 ? 'step' : 'steps'} away (${close.total})`,
+  '',
+  ...table(
+    ['Scenarios', 'Missing', 'Examples'],
+    close.groups
+      .slice(0, GROUP_ROWS)
+      .map((group) => [String(group.scenarios.length), group.missing, examples(group.scenarios)]),
+  ),
+  ...more(close.groups.length - GROUP_ROWS, 'groups'),
+];
+
+const renderClosest = (report: StatusReport): string[] => [
+  '## Closest to ready',
+  '',
+  'Pending scenarios by how many steps hold them back, and the patterns that would complete',
+  'the most of them: a scenario missing n pieces (patterns, texts, screens) counts 1/n for',
+  'each. Grow the library from the top of this list; `propose` does (`--order unlock`).',
+  '',
+  ...table(
+    ['Steps missing', 'Scenarios'],
+    report.closest.map((close) => [String(close.steps), String(close.total)]),
+  ),
+  '',
+  '### Patterns by the scenarios they would complete',
+  '',
+  ...table(
+    ['#', 'Completes', 'Alone', 'Steps', 'Pattern', 'Example stories'],
+    report.unlocks
+      .slice(0, UNLOCK_ROWS)
+      .map((item, index) => [
+        String(index + 1),
+        item.weighted.toFixed(1),
+        String(item.alone),
+        String(item.count),
+        item.text,
+        item.stories.join(', '),
+      ]),
+  ),
+  ...report.closest.flatMap(closenessSection),
+  '',
+];
+
 const renderPending = (report: StatusReport, min: number): string => {
   const listed = report.patterns.filter((item) => item.count >= min);
   return [
     '# Pending steps',
     '',
     GENERATED,
+    '',
+    ...renderClosest(report),
+    '## By frequency',
     '',
     'Steps no definition matches, grouped by pattern (quoted text as "X"), most frequent first:',
     'the order to grow the step library in.',

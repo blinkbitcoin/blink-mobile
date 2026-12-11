@@ -4,6 +4,7 @@ import type { Override } from '../domain/override.mts';
 import { parseProposalOutput } from '../domain/proposal.mts';
 import {
   batchScenarios,
+  type PatternOrder,
   type PendingPattern,
   type ProposalBatch,
   pendingPatterns,
@@ -27,7 +28,8 @@ import {
 } from './write-proposals.mts';
 
 /*
- * The LLM-assisted proposer: the most frequent pending patterns, in batches, each sent to the
+ * The LLM-assisted proposer: the pending patterns that would complete the most scenarios (or
+ * the most frequent), in batches, each sent to the
  * provider with the shared context, its answer checked step by step and written for review.
  * Nothing is applied: `accept` moves a reviewed proposal into the library. A dry run builds
  * every request and estimates it, and sends nothing.
@@ -52,15 +54,20 @@ export type ProposeWorkspace = {
   readonly outcomes: readonly ScenarioOutcome[];
 };
 
-export type BatchOptions = { readonly area: string | null; readonly top: number };
+export type BatchOptions = {
+  readonly area: string | null;
+  readonly top: number;
+  readonly order: PatternOrder;
+};
 
 /** Patterns per request: enough to share the context, few enough to review at once. */
 export const BATCH_SIZE = 10;
 
 export const planProposals = (
   outcomes: readonly ScenarioOutcome[],
-  { area, top }: BatchOptions,
-): ProposalBatch[] => planBatches(pendingPatterns(outcomes, area), { top, size: BATCH_SIZE });
+  { area, top, order }: BatchOptions,
+): ProposalBatch[] =>
+  planBatches(pendingPatterns(outcomes, area, order), { top, size: BATCH_SIZE });
 
 export const requestFor = (deps: ProposeDeps, ws: ProposeWorkspace, batch: ProposalBatch) =>
   batchRequest({ ...ws.requests, fs: deps.fs, withImages: deps.proposer.images }, batch);

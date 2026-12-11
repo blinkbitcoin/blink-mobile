@@ -22,7 +22,11 @@ import type { Runtime } from './runtime.mts';
 const proposeCommand = async (args: CliArgs, runtime: Runtime): Promise<void> => {
   assertLlm(args, runtime);
   const prepared = await prepare(args, runtime, { filter: args });
-  const batches = planProposals(prepared.outcomes, { area: null, top: args.top ?? DEFAULTS.top });
+  const batches = planProposals(prepared.outcomes, {
+    area: null,
+    top: args.top ?? DEFAULTS.top,
+    order: args.order,
+  });
   if (batches.length === 0) {
     runtime.logger.info('nothing pending to propose for');
     return;

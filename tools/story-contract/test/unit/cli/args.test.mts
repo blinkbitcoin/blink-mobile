@@ -24,6 +24,7 @@ describe('parseCliArgs', () => {
         llm: false,
         provider: null,
         top: null,
+        order: 'unlock',
         maxCost: null,
         maxRequests: null,
         target: null,
@@ -57,10 +58,21 @@ describe('parseCliArgs', () => {
       llm: false,
       provider: null,
       top: null,
+      order: 'unlock',
       maxCost: null,
       maxRequests: null,
       target: null,
     });
+  });
+
+  it('reads the order propose takes the patterns in, and refuses another', () => {
+    assert.equal(parseCliArgs(['propose', '--order', 'frequency']).order, 'frequency');
+    assert.throws(
+      () => parseCliArgs(['propose', '--order', 'random']),
+      (error: unknown) =>
+        isUsage(error) &&
+        (error as Error).message === '--order takes unlock or frequency, not "random"',
+    );
   });
 
   it('refuses unknown options and more than one command', () => {

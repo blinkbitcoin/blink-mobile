@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import { fail } from '../domain/errors.mts';
+import { PATTERN_ORDERS, type PatternOrder } from '../domain/proposal-batches.mts';
 
 export type CliArgs = {
   readonly command: string | null;
@@ -17,6 +18,8 @@ export type CliArgs = {
   readonly llm: boolean;
   readonly provider: string | null;
   readonly top: number | null;
+  /** The order propose takes the pending patterns in: `unlock` (default) or `frequency`. */
+  readonly order: PatternOrder;
   readonly maxCost: number | null;
   readonly maxRequests: number | null;
   /** The file `accept` takes. */
@@ -28,8 +31,9 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
        story-contract compile --config <path> [--check] [--strict] [--area <area>] [--id <id>]
        story-contract report --config <path> [--check]
        story-contract run --config <path> --runtime --dry-run [--area <area>] [--id <id>] [--llm …]
-       story-contract propose --config <path> --llm [--top <n>] [--area <area>] [--dry-run]
-                              [--provider <name>] [--max-cost <usd>] [--max-requests <n>]
+       story-contract propose --config <path> --llm [--top <n>] [--order unlock|frequency]
+                              [--area <area>] [--dry-run] [--provider <name>]
+                              [--max-cost <usd>] [--max-requests <n>]
        story-contract accept --config <path> <proposal file>
 
   import              Import the stories from their source into the config's output directory.
@@ -39,8 +43,9 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
   run                 Resolve and emit into a scratch directory (runtime mode); --dry-run stops
                       there, as executing comes with the runner. With --llm, a scenario the
                       step library leaves pending may be planned by the LLM, unreviewed.
-  propose             Ask an LLM for step definitions and overrides for the most frequent
-                      pending patterns, checked and written to proposed/ for review.
+  propose             Ask an LLM for step definitions and overrides for the pending patterns
+                      that complete the most scenarios, checked and written to proposed/ for
+                      review.
   accept              Move a reviewed proposal into the step library or overrides, then compile.
   --config <path>     The consumer's config module (story-contract.config.mts).
   --ref <ref>         A branch, tag or sha to import instead of the config's ref.
@@ -56,7 +61,9 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
   --llm               Use the LLM (also STORY_CONTRACT_LLM=1); off by default, never in compile.
   --provider <name>   auto (the default: the first signed-in subscription CLI, the API last),
                       or one of claude, codex, agy, gemini, kimi, grok, anthropic-api.
-  --top <n>           Propose for the n most frequent pending patterns (default 20).
+  --top <n>           Propose for the first n pending patterns (default 20).
+  --order <order>     unlock (the default: the patterns that would complete the most
+                      scenarios first) or frequency (the most frequent first).
   --max-cost <usd>    Pay-per-token ceiling for the run (default 2).
   --max-requests <n>  Requests a run may make, cached answers aside (default 10).
   -h, --help          Show this help.`;
@@ -74,6 +81,7 @@ const OPTIONS = {
   llm: { type: 'boolean', default: false },
   provider: { type: 'string' },
   top: { type: 'string' },
+  order: { type: 'string', default: 'unlock' },
   'max-cost': { type: 'string' },
   'max-requests': { type: 'string' },
   help: { type: 'boolean', short: 'h', default: false },
@@ -93,6 +101,11 @@ const positive = (value: string | undefined, option: string): number | null => {
   const number = Number(value);
   return number > 0 ? number : fail('usage', `--${option} takes a positive number, not "${value}"`);
 };
+
+const orderOf = (value: string): PatternOrder =>
+  (PATTERN_ORDERS as readonly string[]).includes(value)
+    ? (value as PatternOrder)
+    : fail('usage', `--order takes ${PATTERN_ORDERS.join(' or ')}, not "${value}"`);
 
 /** Commands that take one operand after their name. */
 const OPERANDS: ReadonlySet<string> = new Set(['accept']);
@@ -123,6 +136,7 @@ export const parseCliArgs = (argv: readonly string[]): CliArgs => {
     llm: values.llm,
     provider: values.provider ?? null,
     top: positive(values.top, 'top'),
+    order: orderOf(values.order),
     maxCost: positive(values['max-cost'], 'max-cost'),
     maxRequests: positive(values['max-requests'], 'max-requests'),
     target,

@@ -8,6 +8,13 @@ import {
 } from '../../../src/domain/report.mts';
 import { outcome } from '../../support/builders.mts';
 
+const pending = (storyId: string, steps: string[]) =>
+  outcome({
+    storyId,
+    status: { kind: 'pending', reason: '' },
+    pending: steps.map((step) => ({ step, kind: 'unmatched' as const, detail: '' })),
+  });
+
 describe('report model', () => {
   it('normalises quoted text', () => {
     assert.equal(
@@ -82,6 +89,36 @@ describe('report model', () => {
       status: 'ready',
       reason: '',
       by: 'library',
+      pending: [],
     });
+    assert.deepEqual(report.rows[1]?.pending, [
+      'no step matches: When I tap "A"',
+      'd has no plan for: When I tap "B"',
+      'text not in app: "maria" (Then I see "maria")',
+      'screen not in the app map: "Y" (Given I am on "Y")',
+    ]);
+    assert.deepEqual(report.unlocks, [
+      { text: 'When I tap "X"', count: 2, stories: ['send-002'], weighted: 1 / 3, alone: 0 },
+    ]);
+    assert.deepEqual(
+      report.closest.map((close) => close.total),
+      [0, 0, 0],
+    );
+  });
+
+  it('ranks patterns by the scenarios they would complete, then by frequency, then text', () => {
+    const report = buildReport([
+      pending('a-001', ['When I c', 'When I b']),
+      pending('a-002', ['When I c', 'When I b']),
+      pending('a-003', ['When I a']),
+      pending('a-004', ['When I d']),
+      pending('a-005', ['When I d']),
+      pending('a-006', ['When I e', 'When I f', 'When I g']),
+      pending('a-007', ['When I e', 'When I f', 'When I g']),
+    ]);
+    assert.deepEqual(
+      report.unlocks.map((item) => item.text),
+      ['When I d', 'When I b', 'When I c', 'When I a', 'When I e', 'When I f', 'When I g'],
+    );
   });
 });

@@ -1,6 +1,7 @@
 import { flowName } from './flows.mts';
 import type { ExecutionPlan } from './ir.mts';
-import type { PendingStep } from './resolution.mts';
+import { type Closeness, closestToReady, type Unlock, unlocks } from './readiness.mts';
+import { describePending, normalizeStep, type PendingStep } from './resolution.mts';
 import type { Status, StatusKind } from './status.mts';
 
 /** What resolving one scenario came to: its status, and its plan unless it is pending. */
@@ -29,6 +30,8 @@ export type ReportRow = {
   readonly status: StatusKind;
   readonly reason: string;
   readonly by: string | null;
+  /** Every step that holds a pending scenario back, with why; empty for any other. */
+  readonly pending: readonly string[];
 };
 
 export type AreaCounts = {
@@ -44,6 +47,9 @@ export type Tally = {
   readonly stories: readonly string[];
 };
 
+/** A pending pattern with what it would complete (`readiness.mts`) and how often it occurs. */
+export type UnlockTally = Unlock & Tally;
+
 /** The one report model every reporter renders. */
 export type StatusReport = {
   readonly rows: readonly ReportRow[];
@@ -53,12 +59,15 @@ export type StatusReport = {
   readonly unknownTexts: readonly Tally[];
   /** Navigation steps the app map could not plan, by its reason and the screen named. */
   readonly unknownScreens: readonly Tally[];
+  /** The pending scenarios one to three steps from ready, grouped by what they miss. */
+  readonly closest: readonly Closeness[];
+  /** The pending patterns by the scenarios they would complete, the most first. */
+  readonly unlocks: readonly UnlockTally[];
 };
 
 const EXAMPLES = 3;
 
-/** A step with its quoted text replaced, so `I tap "Send"` and `I tap "Back"` group together. */
-export const normalizeStep = (step: string): string => step.replace(/"[^"]*"/g, '"X"');
+export { normalizeStep };
 
 type Hit = { readonly key: string; readonly story: string };
 
@@ -96,7 +105,19 @@ const toRow = (outcome: ScenarioOutcome): ReportRow => ({
   status: outcome.status.kind,
   reason: outcome.status.reason,
   by: outcome.by,
+  pending: outcome.pending.map(describePending),
 });
+
+/** The patterns' tallies with their unlock, ranked by it; a stable sort keeps ties by count. */
+const unlockTallies = (
+  patterns: readonly Tally[],
+  outcomes: readonly ScenarioOutcome[],
+): UnlockTally[] => {
+  const scores = unlocks(outcomes);
+  return patterns
+    .map((item) => ({ ...item, ...(scores.get(item.text) as Unlock) }))
+    .toSorted((a, b) => b.weighted - a.weighted);
+};
 
 const pendingHits = (outcomes: readonly ScenarioOutcome[], kinds: readonly PendingStep['kind'][]) =>
   outcomes.flatMap((outcome) =>
@@ -109,16 +130,17 @@ export const buildReport = (outcomes: readonly ScenarioOutcome[]): StatusReport 
   const areas = [...Map.groupBy(outcomes, (outcome) => outcome.area)].map(([area, group]) =>
     countArea(area, group),
   );
+  const patterns = tally(
+    pendingHits(outcomes, ['unmatched', 'declined']).map(({ step, story }) => ({
+      key: normalizeStep(step.step),
+      story,
+    })),
+  );
   return {
     rows: outcomes.map(toRow),
     areas,
     total: countArea('all', outcomes),
-    patterns: tally(
-      pendingHits(outcomes, ['unmatched', 'declined']).map(({ step, story }) => ({
-        key: normalizeStep(step.step),
-        story,
-      })),
-    ),
+    patterns,
     unknownTexts: tally(
       pendingHits(outcomes, ['unknown-text']).map(({ step, story }) => ({
         key: step.detail,
@@ -131,5 +153,7 @@ export const buildReport = (outcomes: readonly ScenarioOutcome[]): StatusReport 
         story,
       })),
     ),
+    closest: closestToReady(outcomes),
+    unlocks: unlockTallies(patterns, outcomes),
   };
 };

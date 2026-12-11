@@ -44,3 +44,6 @@ const PENDING_REASONS: Readonly<Record<PendingKind, (step: PendingStep) => strin
 };
 
 export const describePending = (step: PendingStep): string => PENDING_REASONS[step.kind](step);
+
+/** A step with its quoted text replaced, so `I tap "Send"` and `I tap "Back"` group together. */
+export const normalizeStep = (step: string): string => step.replace(/"[^"]*"/g, '"X"');

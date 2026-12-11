@@ -1,16 +1,21 @@
 import { flowName } from './flows.mts';
 import { contentHash } from './hash.mts';
-import { normalizeStep, type ScenarioOutcome } from './report.mts';
-import type { PendingKind } from './resolution.mts';
+import { PROPOSABLE, type Unlock, unlocks } from './readiness.mts';
+import type { ScenarioOutcome } from './report.mts';
+import { normalizeStep } from './resolution.mts';
 
 /*
- * The work queue of the LLM-assisted proposer: the pending step patterns, most frequent
- * first (the order of pending-steps.md), each with a few real lines and the scenarios they
- * come from, cut into batches of a fixed size. Text the app lacks is not a step to propose,
- * so only unmatched and declined steps count.
+ * The work queue of the LLM-assisted proposer: the pending step patterns, each with a few
+ * real lines and the scenarios they come from, cut into batches of a fixed size. By default
+ * the patterns that would complete the most scenarios go first (their weighted unlock,
+ * `readiness.mts`); `frequency` puts the most frequent first instead. Text the app lacks is
+ * not a step to propose, so only unmatched and declined steps count.
  */
 
-const PROPOSABLE: ReadonlySet<PendingKind> = new Set(['unmatched', 'declined']);
+/** The order patterns are proposed in: by the scenarios they complete, or by frequency. */
+export const PATTERN_ORDERS = ['unlock', 'frequency'] as const;
+
+export type PatternOrder = (typeof PATTERN_ORDERS)[number];
 
 /** How many lines and scenarios of a pattern a batch shows the model. */
 export const EXAMPLE_LINES = 3;
@@ -28,6 +33,8 @@ export type ScenarioRef = {
 export type PendingPattern = {
   readonly pattern: string;
   readonly count: number;
+  /** The scenarios it would complete, each counted 1/n when n pieces hold it back. */
+  readonly unlock: number;
   readonly lines: readonly string[];
   readonly scenarios: readonly ScenarioRef[];
 };
@@ -57,22 +64,30 @@ const firstUnique = <T,>(items: readonly T[], key: (item: T) => string, max: num
 const byCountThenText = (a: PendingPattern, b: PendingPattern): number =>
   b.count - a.count || (a.pattern < b.pattern ? -1 : 1);
 
-/** The pending patterns of the outcomes, optionally of one area, most frequent first. */
+const ORDERS: Readonly<Record<PatternOrder, (a: PendingPattern, b: PendingPattern) => number>> = {
+  frequency: byCountThenText,
+  unlock: (a, b) => b.unlock - a.unlock || byCountThenText(a, b),
+};
+
+/** The pending patterns of the outcomes, optionally of one area, in the order asked. */
 export const pendingPatterns = (
   outcomes: readonly ScenarioOutcome[],
   area: string | null,
+  order: PatternOrder,
 ): PendingPattern[] => {
-  const hits = outcomes.filter((outcome) => area === null || outcome.area === area).flatMap(hitsOf);
-  return [...Map.groupBy(hits, (hit) => normalizeStep(hit.line))]
+  const scope = outcomes.filter((outcome) => area === null || outcome.area === area);
+  const scores = unlocks(scope);
+  return [...Map.groupBy(scope.flatMap(hitsOf), (hit) => normalizeStep(hit.line))]
     .map(([pattern, group]) => ({
       pattern,
       count: group.length,
+      unlock: (scores.get(pattern) as Unlock).weighted,
       lines: firstUnique(group, (hit) => hit.line, EXAMPLE_LINES).map((hit) => hit.line),
       scenarios: firstUnique(group, (hit) => hit.scenario.key, EXAMPLE_SCENARIOS).map(
         (hit) => hit.scenario,
       ),
     }))
-    .toSorted(byCountThenText);
+    .toSorted(ORDERS[order]);
 };
 
 /** A batch's name: stable for the same patterns, so a re-run maps to the same files. */
