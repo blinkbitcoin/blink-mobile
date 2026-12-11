@@ -1,0 +1,56 @@
+import type { Action, FixtureParams, Selector } from '../domain/ir.mts';
+import { type RequirementKind, requirementKind } from '../domain/requirements.mts';
+
+/** Builders of the plan IR (`src/domain/ir.mts`), so a step library never spells an object. */
+
+export const text = (value: string): Selector => ({ kind: 'text', value });
+/** An accessibility label (`accessibilityLabel` in React Native). */
+export const a11y = (value: string): Selector => ({ kind: 'a11yLabel', value });
+/** An id in a design export; no strategy resolves it yet (docs/roadmap.md). */
+export const designId = (value: string): Selector => ({ kind: 'designId', value });
+
+export const launch = ({ clearState = true } = {}): Action => ({ kind: 'launch', clearState });
+export const tap = (target: Selector): Action => ({ kind: 'tap', target });
+/** Types into the focused field, or into `target` after tapping it. */
+export const type = (value: string, target: Selector | null = null): Action => ({
+  kind: 'type',
+  text: value,
+  target,
+});
+export const expectVisible = (target: Selector): Action => ({ kind: 'expectVisible', target });
+export const expectNotVisible = (target: Selector): Action => ({
+  kind: 'expectNotVisible',
+  target,
+});
+export const expectEnabled = (target: Selector, enabled = true): Action => ({
+  kind: 'expectEnabled',
+  target,
+  enabled,
+});
+export const expectDisabled = (target: Selector): Action => expectEnabled(target, false);
+/** Scrolls down once, or until `until` is on screen. */
+export const scroll = (until: Selector | null = null): Action => ({ kind: 'scroll', until });
+export const back = (): Action => ({ kind: 'back' });
+export const openLink = (url: string): Action => ({ kind: 'openLink', url });
+export const background = (): Action => ({ kind: 'background' });
+export const wait = (ms: number): Action => ({ kind: 'wait', ms });
+export const runFixture = (name: string, params: FixtureParams = {}): Action => ({
+  kind: 'runFixture',
+  name,
+  params,
+});
+export const setDevSwitch = (name: string, on: boolean): Action => ({
+  kind: 'setDevSwitch',
+  name,
+  on,
+});
+
+/** Requirement kinds by category, checked as they are built. */
+export const device = (name: string): RequirementKind =>
+  requirementKind(`physical-device:${name}`, 'device()');
+export const backend = (name: string): RequirementKind =>
+  requirementKind(`backend:${name}`, 'backend()');
+export const credentials = (name: string): RequirementKind =>
+  requirementKind(`credentials:${name}`, 'credentials()');
+export const platform = (name: string): RequirementKind =>
+  requirementKind(`platform:${name}`, 'platform()');

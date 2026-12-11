@@ -1,0 +1,48 @@
+/**
+ * The step DSL: what a consumer's step library imports. See docs/steps.md.
+ *
+ *   import { step, tap, text } from '…/story-contract/src/dsl/index.mts';
+ *   export default [step('I tap {string}', (label) => [tap(text(label))])];
+ */
+
+export type { Action, FixtureParams, Selector } from '../domain/ir.mts';
+export type { RequirementKind } from '../domain/requirements.mts';
+export type {
+  FixtureRequest,
+  Keyword,
+  StepContext,
+  StepDefinition,
+} from '../domain/step-definition.mts';
+export type { StepArgument } from '../domain/story.mts';
+export {
+  a11y,
+  back,
+  backend,
+  background,
+  credentials,
+  designId,
+  device,
+  expectDisabled,
+  expectEnabled,
+  expectNotVisible,
+  expectVisible,
+  launch,
+  openLink,
+  platform,
+  runFixture,
+  scroll,
+  setDevSwitch,
+  tap,
+  text,
+  type,
+  wait,
+} from './actions.mts';
+export {
+  type Builder,
+  fixture,
+  Given,
+  type StepOptions,
+  step,
+  Then,
+  When,
+} from './steps.mts';

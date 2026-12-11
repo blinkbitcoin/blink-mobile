@@ -19,4 +19,19 @@ describe('story hashes', () => {
     assert.notEqual(scenarioHash('Pay', [{ keyword: 'Then', text: 'I pay' }]), hash);
     assert.notEqual(scenarioHash('Paid', steps), hash);
   });
+
+  it('counts a step argument only when there is one, so earlier hashes hold', () => {
+    const step = { keyword: 'Given', text: 'a table' };
+    const hash = scenarioHash('S', [step]);
+    assert.equal(hash, scenarioHash('S', [{ ...step, argument: undefined }]));
+    const table = { kind: 'dataTable' as const, rows: [['a', 'b']] };
+    const doc = { kind: 'docString' as const, content: 'x\ny', mediaType: null };
+    const withTable = scenarioHash('S', [{ ...step, argument: table }]);
+    const withDoc = scenarioHash('S', [{ ...step, argument: doc }]);
+    assert.notEqual(withTable, hash);
+    assert.notEqual(withDoc, hash);
+    assert.notEqual(withDoc, withTable);
+    const otherRows = { ...table, rows: [['a', 'c']] };
+    assert.notEqual(scenarioHash('S', [{ ...step, argument: otherRows }]), withTable);
+  });
 });

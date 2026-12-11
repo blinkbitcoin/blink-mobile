@@ -16,7 +16,14 @@ export type ErrorCode =
   | 'invalid-feature'
   | 'not-imported'
   | 'drift'
-  | 'inconsistent';
+  | 'inconsistent'
+  | 'invalid-step-library'
+  | 'ambiguous-step'
+  | 'duplicate-scenario'
+  | 'invalid-override'
+  | 'stale-override'
+  | 'pending'
+  | 'unsupported';
 
 export class StoryContractError extends Error {
   readonly code: ErrorCode;

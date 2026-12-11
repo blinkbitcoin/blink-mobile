@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { parseContractConfig } from '../../../src/domain/contract-config.mts';
+import { StoryContractError } from '../../../src/domain/errors.mts';
+
+const isConfig = (error: unknown) => error instanceof StoryContractError && error.code === 'config';
+
+describe('parseContractConfig', () => {
+  it('fills in the defaults; only the flows directory is required', () => {
+    assert.deepEqual(parseContractConfig({ flows: '../flows' }), {
+      platform: 'android',
+      steps: 'adapter/steps',
+      strings: null,
+      overrides: 'overrides',
+      reports: 'reports',
+      flows: '../flows',
+      fixtureScript: 'adapter/fixtures/run-fixture.js',
+      noShotRules: [],
+    });
+  });
+
+  it('keeps what is given', () => {
+    const raw = {
+      platform: 'ios',
+      steps: 's',
+      strings: 'strings.mts',
+      overrides: 'o',
+      reports: 'r',
+      flows: 'f',
+      fixtureScript: 'x.js',
+      noShots: [{ match: 'BREEZ_API_KEY', requires: 'credentials:breez' }],
+    };
+    const { noShots, ...rest } = raw;
+    assert.deepEqual(parseContractConfig(raw), { ...rest, noShotRules: noShots });
+  });
+
+  it('fails loudly on anything malformed', () => {
+    const bad = [
+      null,
+      {},
+      { flows: '' },
+      { flows: 'f', strings: '' },
+      { flows: 'f', noShots: 'x' },
+      { flows: 'f', noShots: [null] },
+      { flows: 'f', noShots: [{ match: 'x' }] },
+      { flows: 'f', noShots: [{ match: '', requires: 'backend:card' }] },
+    ];
+    for (const raw of bad)
+      assert.throws(() => parseContractConfig(raw), isConfig, JSON.stringify(raw));
+  });
+});

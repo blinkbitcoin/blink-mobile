@@ -1,11 +1,43 @@
 import { AstBuilder, GherkinClassicTokenMatcher, Parser } from '@cucumber/gherkin';
-import { type Scenario as GherkinScenario, IdGenerator } from '@cucumber/messages';
+import {
+  type Scenario as GherkinScenario,
+  type Step as GherkinStep,
+  IdGenerator,
+} from '@cucumber/messages';
 import { fail } from '../domain/errors.mts';
-import { type ParsedFeature, type Scenario, scenarioHash } from '../domain/story.mts';
+import {
+  type ParsedFeature,
+  type Scenario,
+  type Step,
+  type StepArgument,
+  scenarioHash,
+} from '../domain/story.mts';
 import type { FeatureParser } from '../ports/feature-parser.mts';
 
+const argumentOf = ({ docString, dataTable }: GherkinStep): StepArgument | null => {
+  if (docString)
+    return {
+      kind: 'docString',
+      content: docString.content,
+      mediaType: docString.mediaType ?? null,
+    };
+  if (dataTable)
+    return {
+      kind: 'dataTable',
+      rows: dataTable.rows.map((row) => row.cells.map((cell) => cell.value)),
+    };
+  return null;
+};
+
+/** A step as the domain keeps it: the keyword trimmed, the argument only when there is one. */
+const toStep = (step: GherkinStep): Step => {
+  const plain = { keyword: step.keyword.trim(), text: step.text };
+  const argument = argumentOf(step);
+  return argument === null ? plain : { ...plain, argument };
+};
+
 const toScenario = ({ name, steps }: GherkinScenario): Scenario => {
-  const plain = steps.map(({ keyword, text }) => ({ keyword: keyword.trim(), text }));
+  const plain = steps.map(toStep);
   return { name, steps: plain, hash: scenarioHash(name, plain) };
 };
 

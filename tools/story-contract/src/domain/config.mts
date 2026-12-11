@@ -17,28 +17,28 @@ export type ImportConfig = {
 
 export const DEFAULT_SHOTS_LIMIT_BYTES = 30_000_000;
 
-type Fields = Readonly<Record<string, unknown>>;
+export type ConfigFields = Readonly<Record<string, unknown>>;
 
-const record = (value: unknown, where: string): Fields =>
+export const configRecord = (value: unknown, where: string): ConfigFields =>
   typeof value === 'object' && value !== null
-    ? (value as Fields)
+    ? (value as ConfigFields)
     : fail('config', `${where} must be an object`);
 
-const text = (fields: Fields, key: string, fallback?: string): string => {
+export const configText = (fields: ConfigFields, key: string, fallback?: string): string => {
   const value = fields[key] ?? fallback;
   return typeof value === 'string' && value !== ''
     ? value
     : fail('config', `${key} must be a non-empty string`);
 };
 
-const positive = (fields: Fields, key: string, fallback: number): number => {
+const positive = (fields: ConfigFields, key: string, fallback: number): number => {
   const value = fields[key] ?? fallback;
   return typeof value === 'number' && value > 0
     ? value
     : fail('config', `${key} must be a positive number`);
 };
 
-const textList = (fields: Fields, key: string): readonly string[] | undefined => {
+const textList = (fields: ConfigFields, key: string): readonly string[] | undefined => {
   const value = fields[key];
   const valid =
     value === undefined ||
@@ -48,21 +48,21 @@ const textList = (fields: Fields, key: string): readonly string[] | undefined =>
     : fail('config', `${key} must be a list of strings`);
 };
 
-const sourceConfig = (fields: Fields): SourceConfig => {
+const sourceConfig = (fields: ConfigFields): SourceConfig => {
   const pages = textList(fields, 'pages');
   const base = {
-    repo: text(fields, 'repo'),
-    path: text(fields, 'path'),
-    ref: text(fields, 'ref', 'main'),
+    repo: configText(fields, 'repo'),
+    path: configText(fields, 'path'),
+    ref: configText(fields, 'ref', 'main'),
   };
   return pages === undefined ? base : { ...base, pages };
 };
 
 export const parseImportConfig = (raw: unknown): ImportConfig => {
-  const fields = record(raw, 'the config');
+  const fields = configRecord(raw, 'the config');
   return {
-    source: sourceConfig(record(fields.source, 'source')),
-    outputDir: text(fields, 'outputDir', '.'),
+    source: sourceConfig(configRecord(fields.source, 'source')),
+    outputDir: configText(fields, 'outputDir', '.'),
     shotsLimitBytes: positive(fields, 'shotsLimitBytes', DEFAULT_SHOTS_LIMIT_BYTES),
   };
 };

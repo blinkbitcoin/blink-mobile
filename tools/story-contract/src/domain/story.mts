@@ -23,7 +23,16 @@ export type AreaDocument = {
   readonly stories: readonly Story[];
 };
 
-export type Step = { readonly keyword: string; readonly text: string };
+/** A Gherkin step's argument: a doc string or a data table under the step line. */
+export type StepArgument =
+  | { readonly kind: 'docString'; readonly content: string; readonly mediaType: string | null }
+  | { readonly kind: 'dataTable'; readonly rows: readonly (readonly string[])[] };
+
+export type Step = {
+  readonly keyword: string;
+  readonly text: string;
+  readonly argument?: StepArgument;
+};
 
 export type Scenario = {
   readonly name: string;
@@ -38,8 +47,24 @@ export type ParsedFeature = {
   readonly scenarios: readonly Scenario[];
 };
 
+const DOC_STRING_FENCE = '"""';
+
+/** How an argument reads in a feature file, so a change to it changes the scenario's hash. */
+const argumentLines = (argument: StepArgument | undefined): string[] => {
+  if (argument === undefined) return [];
+  if (argument.kind === 'docString')
+    return [DOC_STRING_FENCE, ...argument.content.split('\n'), DOC_STRING_FENCE];
+  return argument.rows.map((row) => `| ${row.join(' | ')} |`);
+};
+
+const stepLines = (step: Step): string[] => [
+  `${step.keyword} ${step.text}`,
+  ...argumentLines(step.argument),
+];
+
+/** The hash of a scenario's name and steps; a step's argument counts only when it has one. */
 export const scenarioHash = (name: string, steps: readonly Step[]): string =>
-  contentHash([name, ...steps.map((step) => `${step.keyword} ${step.text}`)].join('\n'));
+  contentHash([name, ...steps.flatMap(stepLines)].join('\n'));
 
 /** The hash of what the author wrote; it ignores where the story came from and its shots. */
 export const storyHash = (story: Story): string =>

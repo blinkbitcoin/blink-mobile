@@ -45,6 +45,41 @@ describe('GherkinParser', () => {
     ]);
   });
 
+  it('passes doc strings and data tables through, and hashes them', () => {
+    const text = [
+      'Feature: F',
+      '  Scenario: S',
+      '    Given a note',
+      '      ```markdown',
+      '      Hello',
+      '      ```',
+      '    And a doc string without a media type',
+      '      """',
+      '      Bye',
+      '      """',
+      '    And a table',
+      '      | a | b |',
+      '      | 1 | 2 |',
+      '',
+    ].join('\n');
+    const [scenario] = parseFeature('f.feature', text).scenarios;
+    assert.deepEqual(
+      scenario?.steps.map((step) => step.argument),
+      [
+        { kind: 'docString', content: 'Hello', mediaType: 'markdown' },
+        { kind: 'docString', content: 'Bye', mediaType: null },
+        {
+          kind: 'dataTable',
+          rows: [
+            ['a', 'b'],
+            ['1', '2'],
+          ],
+        },
+      ],
+    );
+    assert.equal(scenario?.hash, scenarioHash('S', scenario?.steps ?? []));
+  });
+
   it('fails on text that does not parse, naming the file', () => {
     assert.throws(
       () => parseFeature('x.feature', 'Feature: A\n  Scenario: B\n    Given c\n  @tag\n'),
