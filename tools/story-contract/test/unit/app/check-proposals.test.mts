@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { openStringCatalog } from '../../../src/adapters/i18n-string-catalog.mts';
+import {
+  i18nStringCatalog,
+  openStringCatalog,
+} from '../../../src/adapters/i18n-string-catalog.mts';
 import { libraryStepResolver } from '../../../src/adapters/library-step-resolver.mts';
 import { checkOverrides } from '../../../src/app/check-overrides.mts';
 import { checkSteps, type StepCheckDeps } from '../../../src/app/check-steps.mts';
@@ -190,7 +193,7 @@ describe('checking proposed overrides', () => {
       ['send-002--pay', 'sha256:def'],
     ]),
     existing: new Set(['send-002--pay.yaml']),
-    catalog: { has: (value: string) => value === 'Send', strings: () => ['Send'] },
+    catalog: i18nStringCatalog({ send: 'Send' }),
   };
 
   it('keeps an override of a pending scenario of the batch, with the scenario hash', () => {

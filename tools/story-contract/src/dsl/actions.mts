@@ -1,9 +1,25 @@
+import { fail } from '../domain/errors.mts';
 import type { Action, FixtureParams, Selector } from '../domain/ir.mts';
 import { type RequirementKind, requirementKind } from '../domain/requirements.mts';
+import { regexError } from '../domain/text.mts';
 
 /** Builders of the plan IR (`src/domain/ir.mts`), so a step library never spells an object. */
 
 export const text = (value: string): Selector => ({ kind: 'text', value });
+/** Text that starts with the prefix, such as a label with an amount after it. */
+export const textStartsWith = (prefix: string): Selector => ({
+  kind: 'textStartsWith',
+  value: prefix,
+});
+/**
+ * Text the regular expression matches as a whole (any case), such as `Pay .+ sats`. The app
+ * must have a string it matches as written, its placeholders included: `.+` where one is.
+ */
+export const textMatches = (pattern: string): Selector => {
+  const why = regexError(pattern);
+  if (why !== null) fail('usage', `textMatches(${JSON.stringify(pattern)}): ${why}`);
+  return { kind: 'textMatches', value: pattern };
+};
 /** An accessibility label (`accessibilityLabel` in React Native). */
 export const a11y = (value: string): Selector => ({ kind: 'a11yLabel', value });
 /** An id in a design export; no strategy resolves it yet (docs/roadmap.md). */

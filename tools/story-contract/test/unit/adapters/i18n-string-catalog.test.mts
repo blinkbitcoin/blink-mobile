@@ -33,6 +33,13 @@ describe('I18nStringCatalog', () => {
       assert.ok(!catalog.has(value), value);
   });
 
+  it('matches a pattern against its strings as written, placeholders included', () => {
+    const catalog = i18nStringCatalog(LOCALE);
+    assert.ok(catalog.matches(/^you earned .+ \(1\.5%\)$/i));
+    assert.ok(catalog.matches(/^Deep/));
+    assert.ok(!catalog.matches(/^You earned \$5/));
+  });
+
   it('lists its strings once each, in order', () => {
     assert.deepEqual(i18nStringCatalog({ a: 'Send', b: 'Home', c: 'Send' }).strings(), [
       'Send',
@@ -42,6 +49,7 @@ describe('I18nStringCatalog', () => {
 
   it('opens up to everything when there is no catalog, and lists nothing', () => {
     assert.ok(openStringCatalog().has('anything'));
+    assert.ok(openStringCatalog().matches(/anything/));
     assert.deepEqual(openStringCatalog().strings(), []);
   });
 });

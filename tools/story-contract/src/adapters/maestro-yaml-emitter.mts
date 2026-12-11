@@ -2,7 +2,7 @@ import { stringify } from 'yaml';
 import { flowStem } from '../domain/flows.mts';
 import type { Action, ActionKind, ExecutionPlan, Selector } from '../domain/ir.mts';
 import { categoryOf } from '../domain/requirements.mts';
-import { toBytes } from '../domain/text.mts';
+import { escapeRegex, toBytes } from '../domain/text.mts';
 import type { OutputFile } from '../domain/tree.mts';
 import type { Emitter } from '../ports/emitter.mts';
 import type { SelectorStrategy, Target } from '../ports/selector-strategy.mts';
@@ -57,13 +57,15 @@ const COMMANDS: Commands = {
   setDevSwitch: ({ name, on }, { script }) => [script('dev-switch', { name, on })],
 };
 
-/** Maestro matches `text` as a regular expression; a story's text is meant literally. */
-const literal = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** Maestro's `text` matches visible text and accessibility labels alike. */
+/**
+ * Maestro's `text` matches visible text and accessibility labels alike, as a regular
+ * expression the whole text must match: a story's text is escaped to be meant literally, and
+ * a pattern goes as it is.
+ */
 const SELECTORS: Readonly<Record<Target['by'], (value: string) => Record<string, string>>> = {
-  text: (value) => ({ text: literal(value) }),
-  label: (value) => ({ text: literal(value) }),
+  text: (value) => ({ text: escapeRegex(value) }),
+  label: (value) => ({ text: escapeRegex(value) }),
+  pattern: (value) => ({ text: value }),
   id: (value) => ({ id: value }),
 };
 

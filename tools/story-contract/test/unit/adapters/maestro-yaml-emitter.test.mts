@@ -19,6 +19,8 @@ import {
   setDevSwitch,
   tap,
   text,
+  textMatches,
+  textStartsWith,
   type,
   wait,
 } from '../../../src/dsl/index.mts';
@@ -54,6 +56,8 @@ const SNAPSHOTS: readonly [Action, string][] = [
   [tap(text('Send')), '- tapOn:\n    text: Send\n'],
   [tap(a11y('Settings')), '- tapOn:\n    text: Settings\n'],
   [tap(text('$5.00 (1.5%)?')), '- tapOn:\n    text: \\$5\\.00 \\(1\\.5%\\)\\?\n'],
+  [tap(textStartsWith('Pay $5 ')), '- tapOn:\n    text: Pay \\$5 .*\n'],
+  [expectVisible(textMatches('Pay .+ sats')), '- assertVisible:\n    text: Pay .+ sats\n'],
   [type('maria'), '- inputText: maria\n'],
   [type('maria', text('To')), '- tapOn:\n    text: To\n- inputText: maria\n'],
   [expectVisible(text('Sent')), '- assertVisible:\n    text: Sent\n'],

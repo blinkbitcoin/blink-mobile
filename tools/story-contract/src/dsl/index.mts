@@ -40,6 +40,8 @@ export {
   setDevSwitch,
   tap,
   text,
+  textMatches,
+  textStartsWith,
   type,
   wait,
 } from './actions.mts';

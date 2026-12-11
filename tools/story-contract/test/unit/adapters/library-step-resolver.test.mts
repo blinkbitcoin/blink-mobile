@@ -32,7 +32,10 @@ const resolve = (
   steps: readonly Step[],
   has: (value: string) => boolean = () => true,
 ) =>
-  libraryStepResolver({ definitions, catalog: { has, strings: () => [] } }).resolve({
+  libraryStepResolver({
+    definitions,
+    catalog: { has, matches: (pattern) => has(pattern.source), strings: () => [] },
+  }).resolve({
     storyId: 'send-001',
     slug: 's',
     scenario: { name: 'S', steps, hash: scenarioHash('S', steps) },

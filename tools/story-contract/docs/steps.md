@@ -30,8 +30,12 @@ export default [
   `pending-steps.md`.
 - **Actions:** `launch`, `tap`, `type`, `expectVisible`, `expectNotVisible`,
   `expectEnabled`/`expectDisabled`, `scroll`, `back`, `openLink`, `background`, `wait`,
-  `runFixture`, `setDevSwitch`. **Selectors:** `text`, `a11y` (an accessibility label) and
-  `designId` (reserved; no strategy resolves it yet).
+  `runFixture`, `setDevSwitch`. **Selectors:** `text`, `a11y` (an accessibility label),
+  `textStartsWith` (a literal prefix, for a label with an amount or a name after it),
+  `textMatches` (a regular expression the whole text must match) and `designId`
+  (reserved; no strategy resolves it yet). The Maestro emitter writes every one as Maestro's
+  regex `text`: exact text and labels escaped, a prefix as `<escaped prefix>.*`, a pattern as
+  it is.
 - **Options:** `requires` (below), `fixtures` (fixtures run before the step's own actions:
   `fixtures: [fixture('account', { kind: 'custodial' })]`) and `priority`.
 
@@ -81,7 +85,10 @@ scenario pending. Order never decides: moving a definition between modules chang
 
 With `contract.strings` set, every `text(…)` and `a11y(…)` a step's actions use must be one of
 the app's strings, in any case, a translation with its placeholders (`{name}`,
-`{{one|many}}`) filled in counting. A miss leaves the scenario pending with the reason "text
+`{{one|many}}`) filled in counting. A `textStartsWith(…)` or `textMatches(…)` must match one
+of the app's strings as written, placeholders included: `textStartsWith('Pay ')` and
+`textMatches('Pay .+ sats')` both match `Pay {amount} sats`, but `textMatches('Pay \\d+ sats')`
+does not, since the app's string has `{amount}` where the digits will be. A miss leaves the scenario pending with the reason "text
 not in app", listed under "Text not in the app" in `pending-steps.md`, rather than failing on
 an emulator. Typed text (`type(…)`) is data and is not checked.
 

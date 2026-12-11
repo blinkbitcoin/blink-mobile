@@ -33,7 +33,7 @@ const checkOne = (target: OverrideTarget, proposed: ProposedOverride): Override 
     requires: proposed.requires,
     actions: JSON.parse(proposed.actions),
   });
-  const unknown = unknownTexts(override.actions, (value) => target.catalog.has(value));
+  const unknown = unknownTexts(override.actions, target.catalog);
   if (unknown.length > 0) throw new Error(`text not in app: ${unknown.join(', ')}`);
   return override;
 };

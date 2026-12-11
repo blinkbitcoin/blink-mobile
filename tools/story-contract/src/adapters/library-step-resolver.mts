@@ -133,7 +133,7 @@ const resolveStep = (library: Library, input: StepInput): StepResult => {
   const trail: Trail = { declines: [], requires: [] };
   const actions = buildStep(match, contextOf(library.appMap, trail, input));
   if (actions === null) return declined(line, match, trail);
-  const unknown = unknownTexts(actions, (value) => library.catalog.has(value));
+  const unknown = unknownTexts(actions, library.catalog);
   if (unknown.length > 0)
     return { pending: unknown.map((detail) => ({ step: line, kind: 'unknown-text', detail })) };
   const kinds = [...new Set([...match.definition.requires, ...trail.requires])];

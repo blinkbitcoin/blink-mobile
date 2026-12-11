@@ -8,6 +8,19 @@ export const toText = (bytes: Uint8Array): string => decoder.decode(bytes);
 export const sameBytes = (a: Uint8Array, b: Uint8Array): boolean =>
   a.length === b.length && a.every((byte, index) => byte === b[index]);
 
+/** Text as a regular expression that matches it literally. */
+export const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Why the text is no regular expression, or null when it is one. */
+export const regexError = (pattern: string): string | null => {
+  try {
+    void new RegExp(pattern);
+    return null;
+  } catch (error) {
+    return (error as Error).message;
+  }
+};
+
 /** Lowercase ASCII words joined by dashes: the form a tag value or a group id takes. */
 export const slugify = (text: string): string =>
   text
