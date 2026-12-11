@@ -1,7 +1,7 @@
 # The LLM-assisted proposer
 
 `propose` asks a model for step definitions (and, where no definition generalises, for
-overrides) for the most frequent pending step patterns, checks every proposal, and writes the
+overrides) for the pending step patterns that would complete the most scenarios, checks every proposal, and writes the
 valid ones to disk for a person to review. Nothing is applied: `accept` moves a reviewed
 proposal into the library. It is off by default and never runs in CI.
 
@@ -126,6 +126,31 @@ compiles. A file given relative is taken from where the command was typed (`INIT
 - **Cache:** every answer is kept in the config's `llmCache` (default `.cache/llm`, ignored
   by git), named by the hash of the provider, its model and the whole request, so a re-run
   asks nothing it has asked before.
+
+## Classifying namespaces
+
+`propose --mode classify` asks for the namespaces ([namespaces.md](namespaces.md)) of the
+scenarios no rule and no reviewed overlay entry classifies:
+
+```sh
+story-contract propose --config <path> --llm --mode classify --dry-run   # the plan
+story-contract propose --config <path> --llm --mode classify             # propose
+story-contract accept --config <path> <overlay dir>/proposed/namespaces-1a2b3c4d.json
+```
+
+- **Sent:** the rules (a scenario that starts before an account exists runs in the no-account
+  namespace; the all-kinds namespace only when nothing ties the story to one; `unsure` rather
+  than a guess) and the namespaces with what each means, shared by every request; then per
+  batch of 70 scenarios their keys and names and the stories' feature files. `--top <n>`
+  takes the first n (default all); the same providers, ceilings and cache apply.
+- **Checked:** an answer must name a scenario of its batch and a namespace the config
+  declares, once; `unsure` and anything else are left out with the reason. The hash is the
+  scenario's own, never the model's.
+- **Written:** `<overlay dir>/proposed/<batch>.json`, in the overlay's own format, and what
+  was left out in `<overlay dir>/proposed/rejected/<batch>.md`. Nothing is applied.
+- **Reviewed and accepted:** a person reads each entry against its story (and the app),
+  edits or deletes it, then `accept` merges the file into the overlay in key order, refusing
+  a key the overlay has, and compiles, which checks every entry against its scenario.
 
 ## Runtime mode
 

@@ -108,9 +108,13 @@ pattern, ranked by the scenarios they would complete, or by frequency) → `plan
 behind `budgetedProposer` (the ceiling) behind `cachedProposer` (answers on disk) → per
 batch: `batchRequest` (shared context first, then the patterns, stories and screenshots) →
 `parseProposalOutput` → `checkSteps` (static check, `TypeChecker` rounds, `ModuleLoader` and
-the step tester) and `checkOverrides` → `proposed/` and `proposed/rejected/`. A dry run stops
-at `estimateProposals`. `acceptProposal` moves one proposal into the live directory, and the
-CLI compiles. See [llm.md](llm.md).
+the step tester, each example in the namespace of a scenario it is pending in) and
+`checkOverrides` → `proposed/` and `proposed/rejected/`. A dry run stops at
+`estimateProposals`. With `--mode classify`: the unclassified scenarios' facts →
+`planClassifyBatches` → per batch `classifyRequest` → `parseClassifyOutput` →
+`checkClassifications` → a proposed overlay file beside the overlay (`estimateClassification`
+for a dry run). `acceptProposal` moves one proposal into the live directory, or merges a
+proposed overlay file into the overlay, and the CLI compiles. See [llm.md](llm.md).
 
 ## Verify pipeline
 

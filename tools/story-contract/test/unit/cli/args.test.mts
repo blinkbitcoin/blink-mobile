@@ -25,6 +25,7 @@ describe('parseCliArgs', () => {
         provider: null,
         top: null,
         order: 'unlock',
+        mode: 'steps',
         maxCost: null,
         maxRequests: null,
         target: null,
@@ -59,6 +60,7 @@ describe('parseCliArgs', () => {
       provider: null,
       top: null,
       order: 'unlock',
+      mode: 'steps',
       maxCost: null,
       maxRequests: null,
       target: null,
@@ -67,6 +69,11 @@ describe('parseCliArgs', () => {
 
   it('reads the order propose takes the patterns in, and refuses another', () => {
     assert.equal(parseCliArgs(['propose', '--order', 'frequency']).order, 'frequency');
+    assert.equal(parseCliArgs(['propose', '--mode', 'classify']).mode, 'classify');
+    assert.throws(
+      () => parseCliArgs(['propose', '--mode', 'guess']),
+      /--mode takes steps or classify/,
+    );
     assert.throws(
       () => parseCliArgs(['propose', '--order', 'random']),
       (error: unknown) =>

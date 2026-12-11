@@ -1,4 +1,5 @@
 import { fail } from '../domain/errors.mts';
+import { renderJson } from '../domain/manifest.mts';
 import { baseName, directoryOf } from '../domain/paths.mts';
 import { relocateImports } from '../domain/proposal-module.mts';
 import { toBytes, toText } from '../domain/text.mts';
@@ -9,10 +10,16 @@ import { proposedDir, testFileOf } from './write-proposals.mts';
  * `accept`: a reviewed proposal moves into the live library, as it is. A step module moves
  * with its test from `<steps>/proposed/` to `<steps>/` (their relative imports rewritten to
  * name the same files from there); an override moves from `<overrides>/proposed/` to
- * `<overrides>/`. Nothing is overwritten. The caller compiles afterwards.
+ * `<overrides>/`; a proposed overlay file's entries join the namespace overlay, in key
+ * order. Nothing is overwritten. The caller compiles afterwards, which checks every entry.
  */
 
-export type AcceptDirs = { readonly steps: string; readonly overrides: string };
+export type AcceptDirs = {
+  readonly steps: string;
+  readonly overrides: string;
+  /** The namespace overlay file, or null for a consumer without namespaces. */
+  readonly namespaces: string | null;
+};
 
 type Move = { readonly from: string; readonly to: string; readonly relocate: boolean };
 
@@ -51,12 +58,52 @@ const contentAt = (move: Move, bytes: Uint8Array, moved: ReadonlyMap<string, str
       )
     : bytes;
 
-/** Moves the proposal (and a step module's test); answers where they went. */
+type Entries = Readonly<Record<string, unknown>>;
+
+const scenariosIn = (file: string, bytes: Uint8Array | null): Entries => {
+  if (bytes === null) return {};
+  try {
+    return (JSON.parse(toText(bytes)) as { scenarios?: Entries }).scenarios ?? {};
+  } catch (error) {
+    return fail('usage', `${file}: ${(error as Error).message}; nothing accepted`);
+  }
+};
+
+/** Merges a proposed overlay file into the overlay; fails, changing nothing, on a key it has. */
+const acceptClassification = async (fs: FileSystem, overlay: string, file: string) => {
+  const proposed = scenariosIn(file, await fs.read(file));
+  const live = await fs.read(overlay);
+  const existing = scenariosIn(overlay, live);
+  const twice = Object.keys(proposed).filter((key) => key in existing);
+  if (twice.length > 0)
+    fail('usage', `${overlay} has ${twice.join(', ')} already; nothing accepted`);
+  const comment = live === null ? OVERLAY_COMMENT : (JSON.parse(toText(live)) as Entries).$comment;
+  const scenarios = Object.fromEntries(
+    Object.entries({ ...existing, ...proposed }).toSorted(([a], [b]) => (a < b ? -1 : 1)),
+  );
+  await fs.write(overlay, toBytes(renderJson({ $comment: comment, scenarios })));
+  await fs.remove(file);
+  return [overlay];
+};
+
+const OVERLAY_COMMENT =
+  'Reviewed namespaces for scenarios the rules do not classify, each pinned to the scenario hash.';
+
+const isClassification = (
+  dirs: AcceptDirs,
+  file: string,
+): dirs is AcceptDirs & { namespaces: string } =>
+  dirs.namespaces !== null &&
+  directoryOf(file) === proposedDir(directoryOf(dirs.namespaces)) &&
+  file.endsWith('.json');
+
+/** Moves the proposal (and a step module's test), or merges an overlay file; answers where. */
 export const acceptProposal = async (
   fs: FileSystem,
   dirs: AcceptDirs,
   file: string,
 ): Promise<string[]> => {
+  if (isClassification(dirs, file)) return acceptClassification(fs, dirs.namespaces, file);
   const moves = movesFor(dirs, file);
   const contents = await Promise.all(moves.map((move) => read(fs, move)));
   const moved = new Map(moves.map((move) => [move.from, move.to]));

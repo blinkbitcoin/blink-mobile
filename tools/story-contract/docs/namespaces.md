@@ -75,6 +75,10 @@ the scenario's hash, as an override is: once the scenario changes upstream, comp
 naming the entry until someone reviews it again and updates the hash. An entry for a
 scenario that no longer exists fails too. A missing file is an empty overlay.
 
+`propose --mode classify` drafts entries for the unclassified scenarios with an LLM, into
+`proposed/` beside the overlay, for a person to review; `accept` merges a reviewed file
+([llm.md](llm.md#classifying-namespaces)).
+
 ## Where a namespace shows
 
 | Where           | What                                                                             |

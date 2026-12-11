@@ -9,6 +9,7 @@ import type { CliArgs } from './args.mts';
 import { configOf } from './config.mts';
 import { compileCommand, type LlmSlot, prepare, runCommand } from './contract-commands.mts';
 import { assertLlm, chooseProvider, DEFAULTS, guarded, llmEnabled } from './llm.mts';
+import { classifyCommand } from './llm-classify.mts';
 import { reportEstimates, reportProposals, reportSpend } from './llm-report.mts';
 import { loadLibrary, proposeDeps, proposeWorkspace } from './llm-workspace.mts';
 import type { Runtime } from './runtime.mts';
@@ -22,6 +23,7 @@ import type { Runtime } from './runtime.mts';
 const proposeCommand = async (args: CliArgs, runtime: Runtime): Promise<void> => {
   assertLlm(args, runtime);
   const prepared = await prepare(args, runtime, { filter: args });
+  if (args.mode === 'classify') return classifyCommand(args, runtime, prepared);
   const batches = planProposals(prepared.outcomes, {
     area: null,
     top: args.top ?? DEFAULTS.top,
@@ -88,7 +90,11 @@ const acceptCommand = async (args: CliArgs, runtime: Runtime): Promise<void> => 
   const dirs =
     contract ?? fail('config', `${args.config} has no contract section, which accept needs`);
   const file = path.resolve(runtime.env.INIT_CWD ?? runtime.cwd, target);
-  const moved = await acceptProposal(runtime.fs, dirs, file);
+  const moved = await acceptProposal(
+    runtime.fs,
+    { ...dirs, namespaces: dirs.namespaces?.overrides ?? null },
+    file,
+  );
   for (const destination of moved) runtime.logger.info(`accepted: ${destination}`);
   await formatFiles(runtime, { command: dirs.format, cwd: base }, moved);
   await compileCommand({ ...args, area: null, id: null, check: false, strict: false }, runtime);

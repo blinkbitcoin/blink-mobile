@@ -339,7 +339,7 @@ describe('the LLM slot in runtime mode', () => {
 });
 
 describe('accept', () => {
-  const dirs = { steps: STEPS, overrides: OVERRIDES };
+  const dirs = { steps: STEPS, overrides: OVERRIDES, namespaces: null };
 
   it('moves a step module with its test into the library, its imports rewritten', async () => {
     const fs = memoryFileSystem({

@@ -6,9 +6,9 @@ story-contract verify --config <path>
 story-contract compile --config <path> [--check] [--strict] [--area <area>] [--id <id>]
 story-contract report --config <path> [--check]
 story-contract run --config <path> --runtime --dry-run [--area <area>] [--id <id>] [--llm …]
-story-contract propose --config <path> --llm [--top <n>] [--order unlock|frequency]
-                       [--area <area>] [--dry-run] [--provider <name>]
-                       [--max-cost <usd>] [--max-requests <n>]
+story-contract propose --config <path> --llm [--mode steps|classify] [--top <n>]
+                       [--order unlock|frequency] [--area <area>] [--dry-run]
+                       [--provider <name>] [--max-cost <usd>] [--max-requests <n>]
 story-contract accept --config <path> <proposal file>
 ```
 
@@ -16,23 +16,24 @@ story-contract accept --config <path> <proposal file>
 every other command is offline. `compile`, `report`, `run`, `propose` and `accept` need the
 config's `contract` section. The LLM commands are in [llm.md](llm.md).
 
-| Option               | Meaning                                                                                                                      |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `--config <path>`    | the consumer's config module, relative to the working directory                                                              |
-| `--ref <ref>`        | a branch, tag or sha to import instead of the config's `source.ref`                                                          |
-| `--check`            | re-derive everything and fail on any difference; writes nothing                                                              |
-| `--skip-unavailable` | warn and exit 0, instead of failing, when git cannot reach the source                                                        |
-| `--strict`           | `compile`: fail when any scenario is pending                                                                                 |
-| `--area <area>`      | `compile`, `run`: only the stories of one area                                                                               |
-| `--id <id>`          | `compile`, `run`: only one story                                                                                             |
-| `--runtime`          | `run`: runtime mode, nothing written to the repository                                                                       |
-| `--dry-run`          | `run`: resolve and emit into a scratch directory, but do not execute; `propose`: plan and estimate the batches, send nothing |
-| `--llm`              | `propose`, `run`: use an LLM (also `STORY_CONTRACT_LLM=1`); off by default, refused by `compile`                             |
-| `--provider <name>`  | `auto` (default) or one provider: `claude`, `codex`, `agy`, `gemini`, `kimi`, `grok`, `anthropic-api`                        |
-| `--top <n>`          | `propose`: the first n pending patterns (default 20)                                                                         |
-| `--order <order>`    | `propose`: `unlock` (default: the patterns that would complete the most scenarios first) or `frequency`                      |
-| `--max-cost <usd>`   | the pay-per-token ceiling of a run (default 2)                                                                               |
-| `--max-requests <n>` | the requests a run may make, cached answers aside (default 10)                                                               |
+| Option               | Meaning                                                                                                                                  |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `--config <path>`    | the consumer's config module, relative to the working directory                                                                          |
+| `--ref <ref>`        | a branch, tag or sha to import instead of the config's `source.ref`                                                                      |
+| `--check`            | re-derive everything and fail on any difference; writes nothing                                                                          |
+| `--skip-unavailable` | warn and exit 0, instead of failing, when git cannot reach the source                                                                    |
+| `--strict`           | `compile`: fail when any scenario is pending                                                                                             |
+| `--area <area>`      | `compile`, `run`: only the stories of one area                                                                                           |
+| `--id <id>`          | `compile`, `run`: only one story                                                                                                         |
+| `--runtime`          | `run`: runtime mode, nothing written to the repository                                                                                   |
+| `--dry-run`          | `run`: resolve and emit into a scratch directory, but do not execute; `propose`: plan and estimate the batches, send nothing             |
+| `--llm`              | `propose`, `run`: use an LLM (also `STORY_CONTRACT_LLM=1`); off by default, refused by `compile`                                         |
+| `--provider <name>`  | `auto` (default) or one provider: `claude`, `codex`, `agy`, `gemini`, `kimi`, `grok`, `anthropic-api`                                    |
+| `--mode <mode>`      | `propose`: `steps` (default) or `classify`, the namespaces of the scenarios nothing classifies ([llm.md](llm.md#classifying-namespaces)) |
+| `--top <n>`          | `propose`: the first n pending patterns (default 20), or with `--mode classify` the first n unclassified scenarios (default all)         |
+| `--order <order>`    | `propose`: `unlock` (default: the patterns that would complete the most scenarios first) or `frequency`                                  |
+| `--max-cost <usd>`   | the pay-per-token ceiling of a run (default 2)                                                                                           |
+| `--max-requests <n>` | the requests a run may make, cached answers aside (default 10)                                                                           |
 
 Without `--ref`, `--check` re-derives the commit `source.json` pins, so it passes until
 someone edits the output by hand; it also says when the config's ref has moved on.
