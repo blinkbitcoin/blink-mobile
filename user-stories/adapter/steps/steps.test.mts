@@ -16,6 +16,8 @@ import {
   setDevSwitch,
   tap,
   text,
+  textMatches,
+  textStartsWith,
   type,
 } from '../../../tools/story-contract/src/dsl/index.mts';
 import {
@@ -55,6 +57,11 @@ const SEND = appString('HomeScreen.send');
 const RECEIVE = appString('HomeScreen.receive');
 const HOME_LOADED = [expectVisible(text(SEND)), expectVisible(text(RECEIVE))];
 const SEEN = (label: string) => [expectVisible(text(label))];
+/** A row the app composes from a label and a value: found by both. */
+const LANGUAGE_ROW = [
+  expectVisible(textStartsWith(`${appString('common.language')}: `)),
+  expectVisible(textMatches(`.*${appString('SettingsScreen.setByOs')}`)),
+];
 
 /** Each step line, the actions it resolves to, and the kind of account it runs in, if one. */
 const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
@@ -96,6 +103,20 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   ['Then the row reads "Send"', SEEN(SEND)],
   ['Then the error line reads "Send"', SEEN(SEND)],
   ['Then Settings reads "Send"', SEEN(SEND)],
+  ['Then Settings still reads "Send"', SEEN(SEND)],
+  ['Then the row still reads "Send"', SEEN(SEND)],
+  ['Then the Mode row reads "Send"', SEEN(SEND)],
+  ['Then back on Settings the row reads "Send"', SEEN(SEND)],
+  ['Then the Account group starts with "Send"', SEEN(SEND)],
+  ['Then Settings reads "Language: Set by OS"', LANGUAGE_ROW],
+  [
+    'When I open Settings and tap "Default receive: Bitcoin"',
+    [
+      ...openSettings(),
+      expectVisible(textMatches('.*Bitcoin')),
+      tap(textStartsWith(`${appString('SettingsScreen.defaultWallet')}: `)),
+    ],
+  ],
   ['Then "Balance" reads "Send"', SEEN(SEND)],
   ['Then the "Send" row reads "Receive"', [...SEEN(SEND), ...SEEN(RECEIVE)]],
   ['Then "Send" is disabled', [expectDisabled(text(SEND))]],
@@ -214,7 +235,12 @@ describe("Blink's step library", () => {
   });
 
   it('leaves a step pending when it names a switch state or text the app lacks', async () => {
-    for (const line of ['Given the non-custodial feature flag is sideways', 'Then I see "maria"'])
+    for (const line of [
+      'Given the non-custodial feature flag is sideways',
+      'Then I see "maria"',
+      'Then the row reads "maria"',
+      'Then the row reads "Priority ~ 10m"',
+    ])
       assert.equal((await steps.resolve(line)).kind, 'pending', line);
   });
 

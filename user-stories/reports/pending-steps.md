@@ -10,9 +10,9 @@ each. Grow the library from the top of this list; `propose` does (`--order unloc
 
 | Steps missing | Scenarios |
 | --- | --- |
-| 1 | 124 |
-| 2 | 423 |
-| 3 | 446 |
+| 1 | 128 |
+| 2 | 422 |
+| 3 | 447 |
 
 ### Patterns by the scenarios they would complete
 
@@ -44,7 +44,7 @@ each. Grow the library from the top of this list; `propose` does (`--order unloc
 | 24 | 1.5 | 1 | 2 | Given a signed-in custodial user whose last two requests to Blink failed with no answer or a server error | earn-033, people-037 |
 | 25 | 1.5 | 1 | 2 | Given my card KYC is approved | card-016, card-103 |
 
-### 1 step away (124)
+### 1 step away (128)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
@@ -53,15 +53,15 @@ each. Grow the library from the top of this list; `propose` does (`--order unloc
 | 1 | Given "X" already belongs to someone | receive-036--taken |
 | 1 | Given "X" exists and is not in my contacts | send-012--new-recipient |
 | 1 | Given I am a level-zero user with no username | home-001--a-trial-account |
+| 1 | Given I am logged in and no notification category is disabled | settings-022--all-categories-on |
 | 1 | Given I am logged in on Staging with no card | card-009--no-card |
 | 1 | Given I am on "X" on an Android device without a credential provider | onboarding-087--no-password-manager-on-android |
 | 1 | Given I am on "X" with one box ticked | card-003--not-all-ticked |
 | 1 | Given I am on "X" with the address form empty | card-129--no-address-yet |
-| 1 | Given I am on "X" with three dropdowns chosen | card-040--missing-an-answer |
 
-… and 111 more groups (see status.json).
+… and 115 more groups (see status.json).
 
-### 2 steps away (423)
+### 2 steps away (422)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
@@ -76,9 +76,9 @@ each. Grow the library from the top of this list; `propose` does (`--order unloc
 | 1 | Given I accepted the terms and I am on "X" + Then there is no back button and no back gesture to the terms | card-043--no-way-back-to-send-again |
 | 1 | Given I accepted the terms and I am on "X" + When the issuer approves the application | card-024--approved-while-waiting |
 
-… and 413 more groups (see status.json).
+… and 412 more groups (see status.json).
 
-### 3 steps away (446)
+### 3 steps away (447)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ each. Grow the library from the top of this list; `propose` does (`--order unloc
 | 1 | Given Home shows "X" + Then "X" lists "X", "X" and "X" + Then I see "X" with "X", "X" and "X" | onboarding-031--the-introduction |
 | 1 | Given I accepted the migration terms + Then "X" is never shown + When I complete the manual backup and confirm the three words | account-033--manual-backup-during-migration |
 
-… and 435 more groups (see status.json).
+… and 436 more groups (see status.json).
 
 ## By frequency
 
@@ -239,125 +239,124 @@ the order to grow the step library in.
 | 135 | 2 | Then the "X" option is not active | onboarding-052, onboarding-053 |
 | 136 | 2 | Then the "X" prompt opens | home-062, home-022 |
 | 137 | 2 | Then the API screen shows the new key in the list | settings-108, settings-109 |
-| 138 | 2 | Then the Account group starts with "X" | settings-007, settings-052 |
-| 139 | 2 | Then the Dollar row is greyed and reads "X" | home-016, home-075 |
-| 140 | 2 | Then the Home screen opens | security-007, security-008 |
-| 141 | 2 | Then the Lightning address benefits step opens | onboarding-076, onboarding-092 |
-| 142 | 2 | Then the Transfer screen opens | send-011, send-075 |
-| 143 | 2 | Then the Type row reads "X" | send-132, send-169 |
-| 144 | 2 | Then the Unclaimed Deposits screen opens | home-056, home-028 |
-| 145 | 2 | Then the alert "X" asks me to confirm | settings-071, settings-074 |
-| 146 | 2 | Then the amount is typed in SAT | receive-054, receive-055 |
-| 147 | 2 | Then the banner reads "X" | card-016, card-102 |
-| 148 | 2 | Then the banner reads "X" over "X" | settings-003, settings-047 |
-| 149 | 2 | Then the bottom reads "X" | earn-008, earn-025 |
-| 150 | 2 | Then the box turns red | account-076, account-086 |
-| 151 | 2 | Then the button is replaced by a spinner | transactions-018, transactions-057 |
-| 152 | 2 | Then the buttons "X" and "X" | account-017, onboarding-023 |
-| 153 | 2 | Then the card is removed from the list | transactions-018, transactions-057 |
-| 154 | 2 | Then the card reads "X" with the level "X" | security-006, security-029 |
-| 155 | 2 | Then the detail of the payment is shown | transactions-015, transactions-049 |
-| 156 | 2 | Then the detail reads "X" | transactions-016, transactions-049 |
-| 157 | 2 | Then the device prompt "X" appears | security-001, security-011 |
-| 158 | 2 | Then the error line is empty | convert-024, convert-030 |
-| 159 | 2 | Then the explainer opens | account-031, account-104 |
-| 160 | 2 | Then the first box reads "X" | card-034, card-035 |
-| 161 | 2 | Then the form shows "X" | card-120 |
-| 162 | 2 | Then the full onboarding flow opens | account-004, settings-057 |
-| 163 | 2 | Then the info box reads "X" | transactions-014, transactions-047 |
-| 164 | 2 | Then the keypad "X" opens | security-031, security-044 |
-| 165 | 2 | Then the line under the amount reads "X" | send-024, send-119 |
-| 166 | 2 | Then the line under the amount reads "X" and "X" is disabled | send-103, send-104 |
-| 167 | 2 | Then the login method screen opens | onboarding-005, onboarding-039 |
-| 168 | 2 | Then the migration opens | account-037, security-063 |
-| 169 | 2 | Then the modal closes and the row still reads "X" | security-020, settings-090 |
-| 170 | 2 | Then the note reads "X" | convert-006, convert-031 |
-| 171 | 2 | Then the page shows a new address | receive-023, receive-075 |
-| 172 | 2 | Then the panel reads "X" | map-063, transactions-022 |
-| 173 | 2 | Then the paycode is shown again | receive-037, receive-039 |
-| 174 | 2 | Then the receipt opens | send-166, send-167 |
-| 175 | 2 | Then the receive screen opens | home-008, home-066 |
-| 176 | 2 | Then the secondary button reads "X" | onboarding-001, onboarding-033 |
-| 177 | 2 | Then the send destination screen opens with "X" as the destination | people-015, people-024 |
-| 178 | 2 | Then the send details screen opens for that invoice | send-005, send-088 |
-| 179 | 2 | Then the share sheet opens with "X" | people-012, people-035 |
-| 180 | 2 | Then the sheet "X" opens | security-021, security-067 |
-| 181 | 2 | Then the slider reads "X" | convert-006, convert-031 |
-| 182 | 2 | Then the success screen reads "X" over "X" | onboarding-077, onboarding-095 |
-| 183 | 2 | Then the success screen shows | account-019, account-026 |
-| 184 | 2 | Then the transaction detail opens | home-051, receive-059 |
-| 185 | 2 | Then the transaction history opens | home-033, home-107 |
-| 186 | 2 | Then the transfer screen opens | account-034, card-057 |
-| 187 | 2 | Then the wallet pill cannot be toggled | receive-041, receive-016 |
-| 188 | 2 | Then there is no "X" and no "X" button | transactions-020, transactions-025 |
-| 189 | 2 | Then there is no "X" card | account-043, settings-051 |
-| 190 | 2 | Then there is no close control | account-099, account-101 |
-| 191 | 2 | When "X" opens | account-024, security-064 |
-| 192 | 2 | When "X" shows | account-109, account-110 |
-| 193 | 2 | When Get Started opens | onboarding-003, onboarding-037 |
-| 194 | 2 | When I change "X" to "X" and leave the field | card-013, card-087 |
-| 195 | 2 | When I close it | home-085, home-093 |
-| 196 | 2 | When I confirm the closure | account-051, card-109 |
-| 197 | 2 | When I enter a PIN | security-040, security-041 |
-| 198 | 2 | When I enter a third wrong PIN after the countdown | security-038, security-047 |
-| 199 | 2 | When I enter a wrong PIN | security-035, security-012 |
-| 200 | 2 | When I hide amounts | home-058, home-077 |
-| 201 | 2 | When I open "X" from Settings and pass the security checks | security-044, security-046 |
-| 202 | 2 | When I open "X", pick "X" and tap "X" | card-021, card-130 |
-| 203 | 2 | When I open that transaction's details | card-026 |
-| 204 | 2 | When I open the "X" deep link | card-029 |
-| 205 | 2 | When I open the amount step again | send-100, send-107 |
-| 206 | 2 | When I open the app and cancel the device prompt | security-032, security-034 |
-| 207 | 2 | When I open the backup phrase screen | security-014, security-051 |
-| 208 | 2 | When I open the card details | card-074, card-075 |
-| 209 | 2 | When I open the details | card-078 |
-| 210 | 2 | When I open the transaction | card-080, card-081 |
-| 211 | 2 | When I pick "X" and tap "X" | card-126, card-127 |
-| 212 | 2 | When I press "X" with a valid number | onboarding-014, onboarding-061 |
-| 213 | 2 | When I press the system back button | account-108, security-018 |
-| 214 | 2 | When I restart the app | home-049, home-053 |
-| 215 | 2 | When I slide again | send-034, send-150 |
-| 216 | 2 | When I slide to send $5.00 to maria@blink.sv | send-048, send-156 |
-| 217 | 2 | When I slide to send again | send-042, send-157 |
-| 218 | 2 | When I swipe back or press the system back button | security-042, settings-108 |
-| 219 | 2 | When I swipe to the on-chain page | receive-010, receive-024 |
-| 220 | 2 | When I tap "X" again | card-101, receive-054 |
-| 221 | 2 | When I tap its transfer button | account-062, account-094 |
-| 222 | 2 | When I tap the card | settings-005, settings-092 |
-| 223 | 2 | When I tap the copy icon on "X" | card-076 |
-| 224 | 2 | When I tap the destination | send-095, send-134 |
-| 225 | 2 | When I tap the greyed "X" | home-022, home-087 |
-| 226 | 2 | When I tap the logo three times | onboarding-030, onboarding-101 |
-| 227 | 2 | When I tap the wallet pill | receive-007, receive-042 |
-| 228 | 2 | When I tick "X" and press "X" | receive-067, send-076 |
-| 229 | 2 | When I tick all four boxes and tap "X" | card-006, card-044 |
-| 230 | 2 | When I try to create a custodial account | onboarding-008, onboarding-044 |
-| 231 | 2 | When I type 2,000 sats | send-098, send-022 |
-| 232 | 2 | When I type a code the server rejects as wrong | security-066, security-069 |
-| 233 | 2 | When a payment lands | receive-065, receive-026 |
-| 234 | 2 | When it is scanned | send-015, send-086 |
-| 235 | 2 | When the "X" badge has settled and two seconds pass | convert-044, convert-045 |
-| 236 | 2 | When the app starts | home-024, security-009 |
-| 237 | 2 | When the approved screen opens | card-048 |
-| 238 | 2 | When the creation screen opens | account-016, account-066 |
-| 239 | 2 | When the intro shows | account-098, account-100 |
-| 240 | 2 | When the issuer approves the application | card-024, card-007 |
-| 241 | 2 | When the phone number screen opens | onboarding-012, onboarding-102 |
-| 242 | 2 | When the receipt is shown | send-037, send-174 |
-| 243 | 2 | When the receipt opens | send-169, send-170 |
-| 244 | 2 | When the user answers correctly | earn-027, earn-029 |
-| 245 | 2 | When the user opens its notification | transactions-016, transactions-049 |
-| 246 | 2 | When the user opens the search | map-015, map-049 |
-| 247 | 2 | When the user opens their detail | people-026, people-027 |
-| 248 | 2 | When the user pans the map | map-055, map-057 |
-| 249 | 2 | When the user slides the control to confirm | convert-008, convert-036 |
-| 250 | 2 | When the user taps "X" on the first card | transactions-023, transactions-059 |
-| 251 | 2 | When the user taps it | map-024, map-029 |
-| 252 | 2 | When the user taps the arrow icon on the "X" row | transactions-012, transactions-044 |
-| 253 | 2 | When the user taps the copy icon on the "X" row | transactions-011, transactions-041 |
-| 254 | 2 | When the user taps the toggle button | convert-020, convert-021 |
+| 138 | 2 | Then the Dollar row is greyed and reads "X" | home-016, home-075 |
+| 139 | 2 | Then the Home screen opens | security-007, security-008 |
+| 140 | 2 | Then the Lightning address benefits step opens | onboarding-076, onboarding-092 |
+| 141 | 2 | Then the Transfer screen opens | send-011, send-075 |
+| 142 | 2 | Then the Type row reads "X" | send-132, send-169 |
+| 143 | 2 | Then the Unclaimed Deposits screen opens | home-056, home-028 |
+| 144 | 2 | Then the alert "X" asks me to confirm | settings-071, settings-074 |
+| 145 | 2 | Then the amount is typed in SAT | receive-054, receive-055 |
+| 146 | 2 | Then the banner reads "X" | card-016, card-102 |
+| 147 | 2 | Then the banner reads "X" over "X" | settings-003, settings-047 |
+| 148 | 2 | Then the bottom reads "X" | earn-008, earn-025 |
+| 149 | 2 | Then the box turns red | account-076, account-086 |
+| 150 | 2 | Then the button is replaced by a spinner | transactions-018, transactions-057 |
+| 151 | 2 | Then the buttons "X" and "X" | account-017, onboarding-023 |
+| 152 | 2 | Then the card is removed from the list | transactions-018, transactions-057 |
+| 153 | 2 | Then the card reads "X" with the level "X" | security-006, security-029 |
+| 154 | 2 | Then the detail of the payment is shown | transactions-015, transactions-049 |
+| 155 | 2 | Then the detail reads "X" | transactions-016, transactions-049 |
+| 156 | 2 | Then the device prompt "X" appears | security-001, security-011 |
+| 157 | 2 | Then the error line is empty | convert-024, convert-030 |
+| 158 | 2 | Then the explainer opens | account-031, account-104 |
+| 159 | 2 | Then the first box reads "X" | card-034, card-035 |
+| 160 | 2 | Then the form shows "X" | card-120 |
+| 161 | 2 | Then the full onboarding flow opens | account-004, settings-057 |
+| 162 | 2 | Then the info box reads "X" | transactions-014, transactions-047 |
+| 163 | 2 | Then the keypad "X" opens | security-031, security-044 |
+| 164 | 2 | Then the line under the amount reads "X" | send-024, send-119 |
+| 165 | 2 | Then the line under the amount reads "X" and "X" is disabled | send-103, send-104 |
+| 166 | 2 | Then the login method screen opens | onboarding-005, onboarding-039 |
+| 167 | 2 | Then the migration opens | account-037, security-063 |
+| 168 | 2 | Then the modal closes and the row still reads "X" | security-020, settings-090 |
+| 169 | 2 | Then the note reads "X" | convert-006, convert-031 |
+| 170 | 2 | Then the page shows a new address | receive-023, receive-075 |
+| 171 | 2 | Then the panel reads "X" | map-063, transactions-022 |
+| 172 | 2 | Then the paycode is shown again | receive-037, receive-039 |
+| 173 | 2 | Then the receipt opens | send-166, send-167 |
+| 174 | 2 | Then the receive screen opens | home-008, home-066 |
+| 175 | 2 | Then the secondary button reads "X" | onboarding-001, onboarding-033 |
+| 176 | 2 | Then the send destination screen opens with "X" as the destination | people-015, people-024 |
+| 177 | 2 | Then the send details screen opens for that invoice | send-005, send-088 |
+| 178 | 2 | Then the share sheet opens with "X" | people-012, people-035 |
+| 179 | 2 | Then the sheet "X" opens | security-021, security-067 |
+| 180 | 2 | Then the slider reads "X" | convert-006, convert-031 |
+| 181 | 2 | Then the success screen reads "X" over "X" | onboarding-077, onboarding-095 |
+| 182 | 2 | Then the success screen shows | account-019, account-026 |
+| 183 | 2 | Then the transaction detail opens | home-051, receive-059 |
+| 184 | 2 | Then the transaction history opens | home-033, home-107 |
+| 185 | 2 | Then the transfer screen opens | account-034, card-057 |
+| 186 | 2 | Then the wallet pill cannot be toggled | receive-041, receive-016 |
+| 187 | 2 | Then there is no "X" and no "X" button | transactions-020, transactions-025 |
+| 188 | 2 | Then there is no "X" card | account-043, settings-051 |
+| 189 | 2 | Then there is no close control | account-099, account-101 |
+| 190 | 2 | When "X" opens | account-024, security-064 |
+| 191 | 2 | When "X" shows | account-109, account-110 |
+| 192 | 2 | When Get Started opens | onboarding-003, onboarding-037 |
+| 193 | 2 | When I change "X" to "X" and leave the field | card-013, card-087 |
+| 194 | 2 | When I close it | home-085, home-093 |
+| 195 | 2 | When I confirm the closure | account-051, card-109 |
+| 196 | 2 | When I enter a PIN | security-040, security-041 |
+| 197 | 2 | When I enter a third wrong PIN after the countdown | security-038, security-047 |
+| 198 | 2 | When I enter a wrong PIN | security-035, security-012 |
+| 199 | 2 | When I hide amounts | home-058, home-077 |
+| 200 | 2 | When I open "X" from Settings and pass the security checks | security-044, security-046 |
+| 201 | 2 | When I open "X", pick "X" and tap "X" | card-021, card-130 |
+| 202 | 2 | When I open that transaction's details | card-026 |
+| 203 | 2 | When I open the "X" deep link | card-029 |
+| 204 | 2 | When I open the amount step again | send-100, send-107 |
+| 205 | 2 | When I open the app and cancel the device prompt | security-032, security-034 |
+| 206 | 2 | When I open the backup phrase screen | security-014, security-051 |
+| 207 | 2 | When I open the card details | card-074, card-075 |
+| 208 | 2 | When I open the details | card-078 |
+| 209 | 2 | When I open the transaction | card-080, card-081 |
+| 210 | 2 | When I pick "X" and tap "X" | card-126, card-127 |
+| 211 | 2 | When I press "X" with a valid number | onboarding-014, onboarding-061 |
+| 212 | 2 | When I press the system back button | account-108, security-018 |
+| 213 | 2 | When I restart the app | home-049, home-053 |
+| 214 | 2 | When I slide again | send-034, send-150 |
+| 215 | 2 | When I slide to send $5.00 to maria@blink.sv | send-048, send-156 |
+| 216 | 2 | When I slide to send again | send-042, send-157 |
+| 217 | 2 | When I swipe back or press the system back button | security-042, settings-108 |
+| 218 | 2 | When I swipe to the on-chain page | receive-010, receive-024 |
+| 219 | 2 | When I tap "X" again | card-101, receive-054 |
+| 220 | 2 | When I tap its transfer button | account-062, account-094 |
+| 221 | 2 | When I tap the card | settings-005, settings-092 |
+| 222 | 2 | When I tap the copy icon on "X" | card-076 |
+| 223 | 2 | When I tap the destination | send-095, send-134 |
+| 224 | 2 | When I tap the greyed "X" | home-022, home-087 |
+| 225 | 2 | When I tap the logo three times | onboarding-030, onboarding-101 |
+| 226 | 2 | When I tap the wallet pill | receive-007, receive-042 |
+| 227 | 2 | When I tick "X" and press "X" | receive-067, send-076 |
+| 228 | 2 | When I tick all four boxes and tap "X" | card-006, card-044 |
+| 229 | 2 | When I try to create a custodial account | onboarding-008, onboarding-044 |
+| 230 | 2 | When I type 2,000 sats | send-098, send-022 |
+| 231 | 2 | When I type a code the server rejects as wrong | security-066, security-069 |
+| 232 | 2 | When a payment lands | receive-065, receive-026 |
+| 233 | 2 | When it is scanned | send-015, send-086 |
+| 234 | 2 | When the "X" badge has settled and two seconds pass | convert-044, convert-045 |
+| 235 | 2 | When the app starts | home-024, security-009 |
+| 236 | 2 | When the approved screen opens | card-048 |
+| 237 | 2 | When the creation screen opens | account-016, account-066 |
+| 238 | 2 | When the intro shows | account-098, account-100 |
+| 239 | 2 | When the issuer approves the application | card-024, card-007 |
+| 240 | 2 | When the phone number screen opens | onboarding-012, onboarding-102 |
+| 241 | 2 | When the receipt is shown | send-037, send-174 |
+| 242 | 2 | When the receipt opens | send-169, send-170 |
+| 243 | 2 | When the user answers correctly | earn-027, earn-029 |
+| 244 | 2 | When the user opens its notification | transactions-016, transactions-049 |
+| 245 | 2 | When the user opens the search | map-015, map-049 |
+| 246 | 2 | When the user opens their detail | people-026, people-027 |
+| 247 | 2 | When the user pans the map | map-055, map-057 |
+| 248 | 2 | When the user slides the control to confirm | convert-008, convert-036 |
+| 249 | 2 | When the user taps "X" on the first card | transactions-023, transactions-059 |
+| 250 | 2 | When the user taps it | map-024, map-029 |
+| 251 | 2 | When the user taps the arrow icon on the "X" row | transactions-012, transactions-044 |
+| 252 | 2 | When the user taps the copy icon on the "X" row | transactions-011, transactions-041 |
+| 253 | 2 | When the user taps the toggle button | convert-020, convert-021 |
 
-2380 one-off patterns not listed (see status.json).
+2376 one-off patterns not listed (see status.json).
 
 ## Text not in the app
 
@@ -368,48 +367,40 @@ Quoted text a definition would look for on screen that the app has no string for
 | 1 | 9 | Earn | earn-001, earn-013, earn-002 |
 | 2 | 3 | Incognito Mode | account-062, account-063, account-064 |
 | 3 | 2 | $50,000 - $74,999 | card-041 |
-| 4 | 2 | Mode: Enhanced | account-015, settings-008 |
-| 5 | 2 | maria | home-001, home-040 |
-| 6 | 2 | reload | settings-055 |
-| 7 | 1 | $10,000 for ~0.1% | card-051 |
-| 8 | 1 | +50370000000@blink.sv | settings-016 |
-| 9 | 1 | --- | card-082 |
-| 10 | 1 | 03/29 | card-077 |
-| 11 | 1 | Bitcoin adoption is a group effort. | people-009 |
-| 12 | 1 | Café Lolita | map-016 |
-| 13 | 1 | Default receive: Bitcoin | settings-023 |
-| 14 | 1 | Display currency: EUR | settings-024 |
-| 15 | 1 | EUR - Euro | settings-024 |
-| 16 | 1 | Economy ~ 24h | send-115 |
-| 17 | 1 | Español | settings-025 |
-| 18 | 1 | Invalid backup phrase. Please check if the word order is correct. Contact Support if problem persists. | account-088 |
-| 19 | 1 | Ireland | card-118 |
-| 20 | 1 | Language: Español | settings-025 |
-| 21 | 1 | Language: Set by OS | settings-083 |
-| 22 | 1 | Notifications: All | settings-022 |
-| 23 | 1 | Notifications: None | settings-076 |
-| 24 | 1 | Priority ~ 10m | send-023 |
-| 25 | 1 | Standard ~ 30m | send-116 |
-| 26 | 1 | Switched to Enhanced Non-custodial Mode | account-015 |
-| 27 | 1 | Switched to Incognito Non-custodial Mode | account-014 |
-| 28 | 1 | Thanks for lunch | transactions-040 |
-| 29 | 1 | Theme: Dark mode | settings-026 |
-| 30 | 1 | There was an error. | account-097 |
-| 31 | 1 | Transferring your funds. | account-035 |
-| 32 | 1 | United States | card-118 |
-| 33 | 1 | You can use a self-custodial account instead. | onboarding-044 |
-| 34 | 1 | Your account has been closed. | account-007 |
-| 35 | 1 | Your account: Level ONE | account-001 |
-| 36 | 1 | Your account: Non-custodial | account-012 |
-| 37 | 1 | Your device's date and time are out of sync. | account-112 |
-| 38 | 1 | Your funds are on their way to your new account. This is taking longer than usual | account-111 |
-| 39 | 1 | Your funds are safe in your new wallet. We are still closing your old account | account-113 |
-| 40 | 1 | Your onboarding status is: Declined. | onboarding-100 |
-| 41 | 1 | Your onboarding status is: Processing. | onboarding-029 |
-| 42 | 1 | hal | account-055 |
-| 43 | 1 | jose@blink.sv | people-019 |
-| 44 | 1 | maria@blink.sv | people-006 |
-| 45 | 1 | — | card-077 |
+| 4 | 2 | maria | home-001, home-040 |
+| 5 | 2 | reload | settings-055 |
+| 6 | 1 | $10,000 for ~0.1% | card-051 |
+| 7 | 1 | +50370000000@blink.sv | settings-016 |
+| 8 | 1 | --- | card-082 |
+| 9 | 1 | /.*10m/ | send-023 |
+| 10 | 1 | /.*24h/ | send-115 |
+| 11 | 1 | /.*30m/ | send-116 |
+| 12 | 1 | /.*EUR/ | settings-024 |
+| 13 | 1 | /.*Español/ | settings-025 |
+| 14 | 1 | 03/29 | card-077 |
+| 15 | 1 | Bitcoin adoption is a group effort. | people-009 |
+| 16 | 1 | Café Lolita | map-016 |
+| 17 | 1 | EUR - Euro | settings-024 |
+| 18 | 1 | Español | settings-025 |
+| 19 | 1 | Invalid backup phrase. Please check if the word order is correct. Contact Support if problem persists. | account-088 |
+| 20 | 1 | Ireland | card-118 |
+| 21 | 1 | Switched to Enhanced Non-custodial Mode | account-015 |
+| 22 | 1 | Switched to Incognito Non-custodial Mode | account-014 |
+| 23 | 1 | Thanks for lunch | transactions-040 |
+| 24 | 1 | There was an error. | account-097 |
+| 25 | 1 | Transferring your funds. | account-035 |
+| 26 | 1 | United States | card-118 |
+| 27 | 1 | You can use a self-custodial account instead. | onboarding-044 |
+| 28 | 1 | Your account has been closed. | account-007 |
+| 29 | 1 | Your device's date and time are out of sync. | account-112 |
+| 30 | 1 | Your funds are on their way to your new account. This is taking longer than usual | account-111 |
+| 31 | 1 | Your funds are safe in your new wallet. We are still closing your old account | account-113 |
+| 32 | 1 | Your onboarding status is: Declined. | onboarding-100 |
+| 33 | 1 | Your onboarding status is: Processing. | onboarding-029 |
+| 34 | 1 | hal | account-055 |
+| 35 | 1 | jose@blink.sv | people-019 |
+| 36 | 1 | maria@blink.sv | people-006 |
+| 37 | 1 | — | card-077 |
 
 ## Screens the app map cannot reach
 

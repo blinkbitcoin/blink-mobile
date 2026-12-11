@@ -8,9 +8,12 @@ import {
   Then,
   text,
 } from '../../../tools/story-contract/src/dsl/index.mts';
+import { composedText } from '../composed-text.mts';
 
 const visible = (...labels: string[]) => labels.map((label) => expectVisible(text(label)));
 const shows = (label: string) => visible(label);
+/** A row the app composes from its label and value ("Language: Español"). */
+const reads = (label: string) => composedText(label).map((selector) => expectVisible(selector));
 
 export default [
   step('I see {string}', shows),
@@ -37,10 +40,15 @@ export default [
   Then('the button reads {string}', shows),
   Then('the header reads {string}', shows),
   Then('the title reads {string}', shows),
-  Then('the row reads {string}', shows),
+  Then('the row reads {string}', reads),
+  Then('the row still reads {string}', reads),
+  Then('the Mode row reads {string}', reads),
+  Then('back on Settings the row reads {string}', reads),
+  Then('the Account group starts with {string}', reads),
   Then('the error line reads {string}', shows),
-  Then('Settings reads {string}', shows),
-  Then('{string} reads {string}', (_element, value) => visible(value)),
+  Then('Settings reads {string}', reads),
+  Then('Settings still reads {string}', reads),
+  Then('{string} reads {string}', (_element, value) => reads(value)),
   Then('the {string} row reads {string}', (row, value) => visible(row, value)),
   Then('{string} is disabled', (label) => [expectDisabled(text(label))]),
   Then('the {string} button is disabled', (label) => [expectDisabled(text(label))]),

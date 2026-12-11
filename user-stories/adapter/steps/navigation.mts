@@ -4,12 +4,14 @@ import {
   expectVisible,
   Given,
   launch,
+  type Selector,
   type StepContext,
   step,
   tap,
   text,
 } from '../../../tools/story-contract/src/dsl/index.mts';
 import { appString } from '../app-strings.mts';
+import { composedText } from '../composed-text.mts';
 
 /** Home has loaded once its two main actions are on screen. */
 const homeLoaded = () => [
@@ -38,10 +40,15 @@ const NAMED = [
 
 const OPENS = ['I open', 'they open', 'the user opens'];
 
-/** Settings, then a row of it by its text. */
+/**
+ * Settings, then a row of it by its text; a row the app composes from its label and value
+ * ("Mode: Enhanced") is checked for its value, then tapped by its label.
+ */
 const settingsRow = (label: string, { navigateTo }: StepContext) => {
   const settings = navigateTo('Settings');
-  return settings === null ? null : [...settings, tap(text(label))];
+  if (settings === null) return null;
+  const [head, ...value] = composedText(label);
+  return [...settings, ...value.map((selector) => expectVisible(selector)), tap(head as Selector)];
 };
 
 export default [
