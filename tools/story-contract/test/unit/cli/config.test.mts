@@ -31,8 +31,17 @@ describe('loadConfig', () => {
             appMap: 'adapter/app-map.mts',
           },
         },
+        '/repo/user-stories/n.mts': {
+          source: { repo: 'o/r', path: 'docs' },
+          contract: {
+            flows: 'f',
+            namespaces: { tag: 'account', values: { any: 'All.' }, overrides: 'ns.json' },
+          },
+        },
       },
     });
+    const namespaced = await loadConfig(runtime, 'user-stories/n.mts');
+    assert.equal(namespaced.contract?.namespaces?.overrides, '/repo/user-stories/ns.json');
     const { contract } = await loadConfig(runtime, 'user-stories/c.mts');
     assert.deepEqual(contract, {
       platform: 'android',
@@ -47,6 +56,7 @@ describe('loadConfig', () => {
       llmProviders: ['claude', 'codex', 'agy', 'gemini', 'kimi', 'grok'],
       llmCache: '/repo/user-stories/.cache/llm',
       format: null,
+      namespaces: null,
     });
     const none = fakeRuntime({
       modules: {

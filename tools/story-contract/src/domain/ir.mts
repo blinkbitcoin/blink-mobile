@@ -126,6 +126,8 @@ export const fixturesOf = (actions: readonly Action[]): string[] => [
 export type ExecutionPlan = {
   readonly storyId: string;
   readonly area: string;
+  /** The namespace it runs in (`namespaces.mts`), or null when the consumer has none. */
+  readonly namespace: string | null;
   readonly scenario: string;
   /** The scenario's name as a file-name slug, unique within its story. */
   readonly slug: string;

@@ -108,3 +108,49 @@ export const SCREENS = [
 ];
 
 export const APP_MAP = { navigators: NAVIGATORS, screens: SCREENS };
+
+/** A map whose paths hold for some namespaces only: a logged-out and an account-holder way in. */
+export const CONDITIONAL_MAP = {
+  navigators: [{ name: 'Root', kind: 'stack', host: null }],
+  screens: [
+    {
+      route: 'Home',
+      navigator: 'Root',
+      titles: [],
+      reach: { from: null, actions: [] },
+      landmarks: [],
+      requires: [],
+    },
+    {
+      route: 'profile',
+      navigator: 'Root',
+      titles: [],
+      reach: { from: 'Home', actions: [tap('a11yLabel', 'Profile')] },
+      landmarks: [],
+      requires: [],
+    },
+    {
+      route: 'terms',
+      navigator: 'Root',
+      titles: ['Terms'],
+      reach: [
+        { from: 'Home', actions: [tap('text', 'Log in')], namespaces: ['logged-out'] },
+        {
+          from: 'profile',
+          actions: [tap('text', 'Add account')],
+          namespaces: ['custodial', 'non-custodial'],
+        },
+      ],
+      landmarks: [],
+      requires: [],
+    },
+    {
+      route: 'wallet',
+      navigator: 'Root',
+      titles: [],
+      reach: { from: 'terms', actions: [tap('text', 'Accept')] },
+      landmarks: [],
+      requires: [],
+    },
+  ],
+};

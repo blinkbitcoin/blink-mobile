@@ -1,7 +1,7 @@
 import { fail } from './errors.mts';
 import type { Action, FixtureParams } from './ir.mts';
 import { type RequirementKind, requirementKind } from './requirements.mts';
-import type { StepArgument } from './story.mts';
+import type { Step, StepArgument } from './story.mts';
 
 /*
  * A consumer's step definition, as the DSL (`src/dsl`) builds it: a Cucumber Expression and
@@ -10,6 +10,15 @@ import type { StepArgument } from './story.mts';
  */
 
 export type Keyword = 'Given' | 'When' | 'Then';
+
+/** `And` and `But` (and `*`) continue the keyword of the step before; Given at the start. */
+const KEYWORDS: Readonly<Record<string, Keyword>> = { Given: 'Given', When: 'When', Then: 'Then' };
+
+export const effectiveKeywords = (steps: readonly Pick<Step, 'keyword'>[]): Keyword[] => {
+  const keywords: Keyword[] = [];
+  for (const step of steps) keywords.push(KEYWORDS[step.keyword] ?? keywords.at(-1) ?? 'Given');
+  return keywords;
+};
 
 /** What a builder gets after the expression's parameters. */
 export type StepContext = {

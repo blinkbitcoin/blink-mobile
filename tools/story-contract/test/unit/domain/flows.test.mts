@@ -14,8 +14,12 @@ describe('flow layout', () => {
   it('names a flow and its override after the story and the scenario slug', () => {
     assert.equal(flowName('send-001', 'pay'), 'send-001--pay');
     assert.equal(
-      flowStem({ area: 'send', storyId: 'send-001', slug: 'pay' }),
+      flowStem({ namespace: null, area: 'send', storyId: 'send-001', slug: 'pay' }),
       'send/send-001--pay',
+    );
+    assert.equal(
+      flowStem({ namespace: 'custodial', area: 'send', storyId: 'send-001', slug: 'pay' }),
+      'custodial/send/send-001--pay',
     );
     assert.equal(overrideFile('send-001', 'pay'), 'send-001--pay.yaml');
   });
@@ -53,5 +57,10 @@ describe('flow layout', () => {
       'config.yaml',
       'send/send-002--a.yaml',
     ]);
+    const namespaced = ['custodial/send/send-001--a.yaml', 'any/home/home-001--a.yaml'];
+    assert.deepEqual(
+      namespaced.filter((path) => inScope({ area: 'send', storyId: 'send-001' }, path)),
+      ['custodial/send/send-001--a.yaml'],
+    );
   });
 });

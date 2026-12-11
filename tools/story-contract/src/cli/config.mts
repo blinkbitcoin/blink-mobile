@@ -35,6 +35,10 @@ const absolute = (base: string, contract: ContractConfig): ContractConfig => {
     flows: at(contract.flows),
     fixtureScript: at(contract.fixtureScript),
     llmCache: at(contract.llmCache),
+    namespaces:
+      contract.namespaces === null
+        ? null
+        : { ...contract.namespaces, overrides: at(contract.namespaces.overrides) },
   };
 };
 

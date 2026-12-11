@@ -84,6 +84,13 @@ export default {
     fixtureScript: 'adapter/fixtures/run-fixture.js', // default: what runFixture runs
     // what upstream's no_shots.json reasons say a story needs (any case, substring)
     noShots: [{ match: 'BREEZ_API_KEY', requires: 'credentials:breez' }],
+    // optional: split the scenarios by a state the stories do not tag (namespaces.md)
+    namespaces: {
+      tag: 'account',
+      values: { custodial: 'A hosted account …', 'logged-out': 'No account yet …' },
+      overrides: 'adapter/namespaces.overrides.json',
+      rules: [{ namespace: 'custodial', given: /(?<!non-)custodial account/i }],
+    },
     // the LLM proposer (llm.md)
     llmProviders: ['claude', 'codex', 'agy', 'gemini', 'kimi', 'grok'], // default: auto's order
     llmCache: '.cache/llm', // default: answers by request hash; ignore it in git
@@ -114,9 +121,9 @@ step library and reports) is never touched. Re-running it on the same commit cha
 
 | Path                               | Content                                                                                                                                                                                                                                                                            |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<flows>/config.yaml`              | the Maestro workspace config: every flow under the area folders                                                                                                                                                                                                                    |
-| `<flows>/<area>/<id>--<slug>.yaml` | one flow per scenario with a plan: `appId: ${APP_ID}`, tags `story`, the area, the id, and `device` when it needs a physical device                                                                                                                                                |
-| `<reports>/status.md`              | counts by area and status, and the device-only, blocked and ready scenarios                                                                                                                                                                                                        |
+| `<flows>/config.yaml`              | the Maestro workspace config: every flow under the area (or namespace and area) folders                                                                                                                                                                                            |
+| `<flows>/<area>/<id>--<slug>.yaml` | one flow per scenario with a plan: `appId: ${APP_ID}`, tags `story`, the area, the id, and `device` when it needs a physical device; with namespaces, `<flows>/<namespace>/<area>/…` and a `<tag>:<namespace>` tag too ([namespaces.md](namespaces.md))                            |
+| `<reports>/status.md`              | counts by area and status (and by namespace, with what classified them), and the device-only, blocked and ready scenarios                                                                                                                                                          |
 | `<reports>/pending-steps.md`       | the scenarios closest to ready (one, two and three steps away, grouped by what they miss) and the patterns that would complete the most; then unresolved steps grouped by pattern (quoted text as "X"), most frequent first; text not in the app; screens the app map cannot reach |
 | `<reports>/status.json`            | the counts and one row per scenario, for tools, with every step that holds a pending one back                                                                                                                                                                                      |
 

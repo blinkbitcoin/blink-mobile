@@ -7,7 +7,12 @@ import { fail } from '../domain/errors.mts';
 import { type Action, unknownTexts } from '../domain/ir.mts';
 import type { Requirement, RequirementKind } from '../domain/requirements.mts';
 import type { PendingStep, Resolution } from '../domain/resolution.mts';
-import type { Keyword, StepContext, StepDefinition } from '../domain/step-definition.mts';
+import {
+  effectiveKeywords,
+  type Keyword,
+  type StepContext,
+  type StepDefinition,
+} from '../domain/step-definition.mts';
 import type { Step } from '../domain/story.mts';
 import type { AppMap } from '../ports/app-map.mts';
 import type { ScenarioInput, StepResolver } from '../ports/step-resolver.mts';
@@ -37,14 +42,7 @@ type StepResult =
   | { readonly actions: readonly Action[]; readonly requirements: readonly Requirement[] }
   | { readonly pending: readonly PendingStep[] };
 
-/** `And` and `But` (and `*`) continue the keyword of the step before. */
-const KEYWORDS: Readonly<Record<string, Keyword>> = { Given: 'Given', When: 'When', Then: 'Then' };
-
-export const effectiveKeywords = (steps: readonly Step[]): Keyword[] => {
-  const keywords: Keyword[] = [];
-  for (const step of steps) keywords.push(KEYWORDS[step.keyword] ?? keywords.at(-1) ?? 'Given');
-  return keywords;
-};
+export { effectiveKeywords };
 
 const compile = (definition: StepDefinition, registry: ParameterTypeRegistry): Compiled => {
   try {
@@ -78,7 +76,7 @@ const contextOf = (appMap: AppMap, trail: Trail, base: StepInput): StepContext =
   keyword: base.keyword,
   argument: base.step.argument ?? null,
   navigateTo: (screen) => {
-    const navigation = appMap.navigate(screen);
+    const navigation = appMap.navigate(screen, base.namespace);
     if (navigation.kind === 'none') {
       trail.declines.push(navigation.reason);
       return null;
@@ -100,7 +98,12 @@ const buildStep = (match: Match, context: StepContext): readonly Action[] | null
   return [...fixtures, ...built];
 };
 
-type StepInput = { readonly step: Step; readonly keyword: Keyword; readonly storyId: string };
+type StepInput = {
+  readonly step: Step;
+  readonly keyword: Keyword;
+  readonly storyId: string;
+  readonly namespace: string | null;
+};
 
 type Library = {
   readonly compiled: readonly Compiled[];
@@ -164,10 +167,10 @@ export const libraryStepResolver = ({
     appMap,
   };
   return {
-    resolve: async ({ storyId, scenario }: ScenarioInput) => {
+    resolve: async ({ storyId, namespace, scenario }: ScenarioInput) => {
       const keywords = effectiveKeywords(scenario.steps);
       const results = scenario.steps.map((step, index) =>
-        resolveStep(library, { step, keyword: keywords[index] as Keyword, storyId }),
+        resolveStep(library, { step, keyword: keywords[index] as Keyword, storyId, namespace }),
       );
       return combine(results);
     },

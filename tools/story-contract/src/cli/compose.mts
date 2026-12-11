@@ -11,6 +11,7 @@ import { markdownStoriesParser } from '../adapters/markdown-stories-parser.mts';
 import { yamlOverrideStore } from '../adapters/yaml-override-store.mts';
 import { chainResolver } from '../app/chain-resolver.mts';
 import type { ImportDeps } from '../app/import-stories.mts';
+import { namespaceClassifier } from '../app/namespace-setup.mts';
 import { assertOverridesUsed, overrideResolver } from '../app/override-resolver.mts';
 import type { StoryScenarios } from '../app/read-stories.mts';
 import type { ResolveDeps } from '../app/resolve-plans.mts';
@@ -52,10 +53,11 @@ export const resolveDeps = async (
     directory: contract.overrides,
   }).load();
   assertOverridesUsed(overrides, stories);
+  const appMap = await loadAppMap(runtime, contract.appMap);
   const library = libraryStepResolver({
     definitions: await loadStepLibrary(runtime, contract.steps),
     catalog: await loadStringCatalog(runtime, contract.strings),
-    appMap: await loadAppMap(runtime, contract.appMap),
+    appMap,
   });
   return {
     resolver: chainResolver({
@@ -65,6 +67,10 @@ export const resolveDeps = async (
     }),
     platform: contract.platform,
     noShotRules: contract.noShotRules,
+    classify: await namespaceClassifier(
+      { fs: runtime.fs, config: contract.namespaces, appMap },
+      stories,
+    ),
   };
 };
 
@@ -73,6 +79,7 @@ export const flowEmitter = (contract: ContractConfig): Emitter =>
   maestroYamlEmitter({
     selectors: defaultSelectorStrategy(),
     fixtureScript: path.relative(contract.flows, contract.fixtureScript).split(path.sep).join('/'),
+    namespaces: contract.namespaces === null ? null : { tag: contract.namespaces.tag },
   });
 
 /** pending-steps.md lists the patterns seen twice or more; status.json has every one. */

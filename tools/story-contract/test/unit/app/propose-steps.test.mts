@@ -296,6 +296,7 @@ describe('the LLM slot in runtime mode', () => {
   const input = {
     storyId: 'send-001',
     slug: 'pay',
+    namespace: null,
     scenario: {
       name: 'Pay',
       steps: [{ keyword: 'When', text: 'review opens' }],

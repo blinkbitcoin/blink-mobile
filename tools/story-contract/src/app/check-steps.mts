@@ -143,6 +143,7 @@ const testCase = async (resolver: StepResolver, [line, actions]: StepCase) => {
   const resolution = await resolver.resolve({
     storyId: 'proposal',
     slug: 'proposal',
+    namespace: null,
     scenario: { name: 'proposal', steps, hash: scenarioHash('proposal', steps) },
   });
   // The library resolver answers a plan or pending steps, never abstains.

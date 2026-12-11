@@ -7,6 +7,7 @@ import { maestroYamlEmitter } from '../../src/adapters/maestro-yaml-emitter.mts'
 import { planImport } from '../../src/app/import-plan.mts';
 import { readStories } from '../../src/app/read-stories.mts';
 import { type ResolveDeps, resolvePlans } from '../../src/app/resolve-plans.mts';
+import { NO_NAMESPACE } from '../../src/domain/classify.mts';
 import { stepDefinitionsOf } from '../../src/domain/step-definition.mts';
 import appMap from '../fixtures/contract/app-map.mts';
 import assertions from '../fixtures/contract/steps/assertions.mts';
@@ -37,12 +38,14 @@ export const fixtureResolveDeps = (overrides: Partial<ResolveDeps> = {}): Resolv
   }),
   platform: 'android',
   noShotRules: [{ match: 'investment flow', requires: 'backend:investments' }],
+  classify: () => NO_NAMESPACE,
   ...overrides,
 });
 
 export const emitter = maestroYamlEmitter({
   selectors: defaultSelectorStrategy(),
   fixtureScript: 'fixtures/run.js',
+  namespaces: null,
 });
 
 /** The fixture stories imported into /s and resolved against the fixture library. */

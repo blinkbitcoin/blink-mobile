@@ -15,7 +15,37 @@ const pending = (storyId: string, steps: string[]) =>
     pending: steps.map((step) => ({ step, kind: 'unmatched' as const, detail: '' })),
   });
 
+const named = (storyId: string, namespace: string, classifiedBy: string | null) =>
+  outcome({ storyId, slug: 's', namespace, classifiedBy });
+
 describe('report model', () => {
+  it('counts by namespace, and says what classified the scenarios and which nothing did', () => {
+    const report = buildReport([
+      named('send-001', 'custodial', 'rule: a'),
+      named('send-002', 'custodial', 'overlay'),
+      named('send-003', 'logged-out', 'rule: a'),
+      named('send-004', 'unclassified', null),
+    ]);
+    assert.deepEqual(
+      report.namespaces.map((item) => [item.area, item.total]),
+      [
+        ['custodial', 2],
+        ['logged-out', 1],
+        ['unclassified', 1],
+      ],
+    );
+    assert.deepEqual(report.classification, {
+      by: [
+        { by: 'rule: a', count: 2 },
+        { by: 'overlay', count: 1 },
+      ],
+      unclassified: ['send-004--s'],
+    });
+    assert.deepEqual(report.rows[1]?.namespace, 'custodial');
+    assert.deepEqual(report.rows[1]?.classifiedBy, 'overlay');
+    assert.deepEqual(buildReport([outcome()]).namespaces, []);
+  });
+
   it('normalises quoted text', () => {
     assert.equal(
       normalizeStep('When I tap "Send" and "" then "x"'),
@@ -84,6 +114,8 @@ describe('report model', () => {
     assert.deepEqual(report.rows[0], {
       id: 'send-001',
       area: 'send',
+      namespace: null,
+      classifiedBy: null,
       scenario: 'Pay',
       flow: 'send-001--pay',
       status: 'ready',

@@ -9,9 +9,12 @@ import type { FileSystem } from '../ports/file-system.mts';
 
 export type SluggedScenario = Scenario & { readonly slug: string };
 
-/** An imported story: its index entry and its scenarios, steps and arguments included. */
+/** An imported story: its index entry, Feature line, tags and scenarios, steps included. */
 export type StoryScenarios = {
   readonly entry: ManifestEntry;
+  /** The Feature line, `As a …, I want …, so that …`. */
+  readonly feature: string;
+  readonly tags: readonly string[];
   readonly scenarios: readonly SluggedScenario[];
 };
 
@@ -25,13 +28,15 @@ const readStory = async (
   const bytes =
     (await deps.fs.read(`${directory}/${entry.file}`)) ??
     fail('not-imported', `${directory}/${entry.file} is missing: run verify, then the import`);
-  const { scenarios } = deps.features.parse(entry.file, toText(bytes));
+  const { name, tags, scenarios } = deps.features.parse(entry.file, toText(bytes));
   const slugs = scenarioSlugs(
     entry.id,
     scenarios.map((scenario) => scenario.name),
   );
   return {
     entry,
+    feature: name,
+    tags,
     scenarios: scenarios.map((scenario, index) => ({ ...scenario, slug: slugs[index] as string })),
   };
 };

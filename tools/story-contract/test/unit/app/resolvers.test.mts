@@ -12,6 +12,7 @@ import type { ScenarioInput, StepResolver } from '../../../src/ports/step-resolv
 const input: ScenarioInput = {
   storyId: 'send-001',
   slug: 'pay',
+  namespace: null,
   scenario: { name: 'Pay', steps: [], hash: 'sha256:now' },
 };
 

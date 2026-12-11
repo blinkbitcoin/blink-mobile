@@ -7,10 +7,11 @@ I/O; the CLI picks adapters and wires them in one place (`src/cli/compose.mts`).
 src/
   domain/    types and pure functions: Story, Scenario, hashes, tags, manifest, tree diff,
              the plan IR (Action, Selector), the Requirement vocabulary, Status, step
-             definitions, overrides, flow names, the report model, the app map and
-             navigation over it
+             definitions, overrides, flow names, the report model and readiness, the app
+             map and navigation over it, namespaces and their classification
   ports/     interfaces only
-  app/       use-cases: importStories, verifyStories, readStories, resolvePlans,
+  app/       use-cases: importStories, verifyStories, readStories, namespaceClassifier,
+             resolvePlans,
              compileFlows, reportStatus, runRuntime, runProposals, estimateProposals,
              acceptProposal; the override, chain and LLM resolvers; provider selection,
              the answer cache and the ceiling
@@ -49,7 +50,7 @@ src/
 | `ModuleLoader`     | the CLI's runtime, loading a module past the module cache                                                                                                                               |                             |
 | `SelectorStrategy` | `defaultSelectorStrategy`: text and labels, prefixes and patterns as regular expressions; `designId` is unsupported                                                                     | `SvgDesignSelectorStrategy` |
 | `StringCatalog`    | `i18nStringCatalog` (a translation tree, and its strings for the LLM's context), `openStringCatalog`                                                                                    |                             |
-| `AppMap`           | `jsonAppMap` (the consumer's map, checked as it is read: navigation by screen name, and its text for the LLM's context), `emptyAppMap`                                                  |                             |
+| `AppMap`           | `jsonAppMap` (the consumer's map, checked as it is read: navigation by screen name and namespace, the namespaces its paths name, and its text for the LLM's context), `emptyAppMap`     |                             |
 | `Emitter`          | `maestroYamlEmitter`: plans → Maestro flows and their config.yaml                                                                                                                       |                             |
 | `OverrideStore`    | `yamlOverrideStore`: `<id>--<scenario slug>.yaml` files                                                                                                                                 |                             |
 | `Reporter`         | `jsonReporter` (status.json), `markdownReporter` (status.md, pending-steps.md)                                                                                                          |                             |
@@ -71,9 +72,12 @@ the import owns → write, or under `--check` fail on any difference.
 
 ## Resolve and compile pipeline
 
-`readStories` (index.json, then each feature through `FeatureParser`, scenarios slugged) →
-`--area`/`--id` selection and its flow scope → overrides loaded and each checked against a
-scenario → `resolvePlans`: per scenario, `chainResolver` (override, then step library, then
+`readStories` (index.json, then each feature through `FeatureParser`: its Feature line, tags
+and scenarios, slugged) → `--area`/`--id` selection and its flow scope → overrides loaded
+and each checked against a scenario → `namespaceClassifier` (the namespace overlay read and
+checked, the app map's namespaces checked against the config; none for a consumer without)
+→ `resolvePlans`: per scenario, its namespace (overlay, then rules, then unclassified), then
+`chainResolver` (override, then step library, then
 the LLM slot, which only `run --runtime --llm` fills) → requirements (the steps' or the override's, plus the consumer's
 `noShots` rules over upstream's no_shots.json) → status (`ready`, `device-only`, `blocked`,
 `pending`) and an `ExecutionPlan` starting with a clean launch. Then one of:
@@ -90,7 +94,8 @@ the LLM slot, which only `run --runtime --llm` fills) → requirements (the step
 The library resolver matches each step (its keyword after `And`/`But` resolved) against every
 definition of that keyword or none; two matches at the top priority fail naming both. A
 builder answering null declines the step. A builder's context carries `navigateTo`, which
-asks the `AppMap` for the path to a screen: its actions and requirements join the step's,
+asks the `AppMap` for the path to a screen in the scenario's namespace: its actions and
+requirements join the step's,
 and when the map cannot tell, a declined step is pending on the map's reason
 (`unknown-screen`) rather than as declined. The text and accessibility-label selectors a
 step's actions use are looked up in the `StringCatalog`; a miss leaves the scenario pending.

@@ -1,6 +1,7 @@
 import { type ConfigFields, configRecord, configText } from './config.mts';
 import { fail } from './errors.mts';
 import { DEFAULT_PROVIDER_ORDER } from './llm.mts';
+import { type NamespaceConfig, parseNamespaceConfig } from './namespaces.mts';
 import type { NoShotRule } from './no-shot-rules.mts';
 import { requirementKind } from './requirements.mts';
 
@@ -27,6 +28,11 @@ export type ContractConfig = {
   /** The script flows run to set up a fixture (the consumer's, phase 3). */
   readonly fixtureScript: string;
   readonly noShotRules: readonly NoShotRule[];
+  /**
+   * How scenarios split by a state the stories do not tag (`namespaces.mts`), such as the
+   * kind of account; null: they do not, and flows sit directly under their area.
+   */
+  readonly namespaces: NamespaceConfig | null;
   /** The order `--provider auto` tries the subscription CLIs in. */
   readonly llmProviders: readonly string[];
   /** Where LLM answers are cached, keyed by their request; meant to be ignored by git. */
@@ -85,6 +91,7 @@ export const parseContractConfig = (raw: unknown): ContractConfig => {
     flows: configText(fields, 'flows'),
     fixtureScript: configText(fields, 'fixtureScript', DEFAULTS.fixtureScript),
     noShotRules: noShotRules(fields.noShots),
+    namespaces: parseNamespaceConfig(fields.namespaces),
     llmProviders: textList(fields.llmProviders, 'llmProviders', DEFAULT_PROVIDER_ORDER),
     llmCache: configText(fields, 'llmCache', DEFAULTS.llmCache),
     format: fields.format === undefined ? null : textList(fields.format, 'format', []),

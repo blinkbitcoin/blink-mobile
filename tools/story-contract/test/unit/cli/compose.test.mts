@@ -34,6 +34,7 @@ describe('importDeps', () => {
       area: 'a',
       scenario: 'S',
       slug: 's',
+      namespace: null,
       scenarioHash: 'h',
       actions: [launch(), { kind: 'runFixture' as const, name: 'x', params: {} }],
       requirements: [],
@@ -43,6 +44,12 @@ describe('importDeps', () => {
       toText(flow?.bytes ?? new Uint8Array()),
       /file: \.\.\/\.\.\/\.\.\/user-stories\/adapter\/fixtures\/run-fixture\.js/,
     );
+    const namespaced = flowEmitter({
+      ...contract,
+      namespaces: { tag: 'account', values: new Map(), rules: [], overrides: 'o' },
+    }).emit([{ ...plan, namespace: 'any' }]);
+    assert.equal(namespaced[1]?.path, 'any/a/a-001--s.yaml');
+    assert.match(toText(namespaced[1]?.bytes ?? new Uint8Array()), /- account:any\n/);
   });
 
   it('reports as JSON and Markdown', () => {

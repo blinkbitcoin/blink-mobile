@@ -24,11 +24,15 @@ export { emptyAppMap, i18nStringCatalog, jsonAppMap, openStringCatalog };
 export const parseStep = (line: string): Step =>
   parseStepLine(line) ?? fail('usage', `not a step line: "${line}"`);
 
+/**
+ * Lines resolve as a scenario in the namespace (`namespaces.mts`) would, which picks its paths
+ * through the app map; none by default, which takes only the paths that hold for every one.
+ */
 export type StepTester = {
   /** The resolution of a scenario made of these lines, as compiling would get it. */
-  resolve(lines: string | readonly string[]): Promise<Resolution>;
+  resolve(lines: string | readonly string[], namespace?: string | null): Promise<Resolution>;
   /** The actions the lines resolve to; fails naming the steps when any is pending. */
-  actions(lines: string | readonly string[]): Promise<readonly Action[]>;
+  actions(lines: string | readonly string[], namespace?: string | null): Promise<readonly Action[]>;
 };
 
 /**
@@ -48,15 +52,15 @@ export const stepTester = (
     catalog,
     appMap,
   });
-  const resolve = (lines: string | readonly string[]) => {
+  const resolve = (lines: string | readonly string[], namespace: string | null = null) => {
     const steps = (typeof lines === 'string' ? [lines] : lines).map(parseStep);
     const scenario = { name: 'test', steps, hash: scenarioHash('test', steps) };
-    return resolver.resolve({ storyId: 'test-001', slug: 'test', scenario });
+    return resolver.resolve({ storyId: 'test-001', slug: 'test', namespace, scenario });
   };
   return {
     resolve,
-    actions: async (lines) => {
-      const resolution = await resolve(lines);
+    actions: async (lines, namespace) => {
+      const resolution = await resolve(lines, namespace);
       if (resolution.kind === 'resolved') return resolution.actions;
       const { steps } = resolution as Extract<Resolution, { kind: 'pending' }>;
       return fail('pending', steps.map(describePending).join('\n'));

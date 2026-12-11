@@ -8,6 +8,10 @@ import type { Status, StatusKind } from './status.mts';
 export type ScenarioOutcome = {
   readonly storyId: string;
   readonly area: string;
+  /** Its namespace (`unclassified` when nothing classified it), or null when there are none. */
+  readonly namespace: string | null;
+  /** What classified it: `overlay`, `rule: <name>`, or null. */
+  readonly classifiedBy: string | null;
   readonly scenario: string;
   readonly slug: string;
   readonly status: Status;
@@ -25,6 +29,8 @@ export type CompileStatus = (typeof COMPILE_STATUSES)[number];
 export type ReportRow = {
   readonly id: string;
   readonly area: string;
+  readonly namespace: string | null;
+  readonly classifiedBy: string | null;
   readonly scenario: string;
   readonly flow: string;
   readonly status: StatusKind;
@@ -47,6 +53,14 @@ export type Tally = {
   readonly stories: readonly string[];
 };
 
+/** How the scenarios came by their namespaces: by what, how many, and which none did. */
+export type ClassificationSummary = {
+  /** `overlay` and `rule: <name>`, with their counts, the most first. */
+  readonly by: readonly { readonly by: string; readonly count: number }[];
+  /** The flows of the scenarios nothing classified. */
+  readonly unclassified: readonly string[];
+};
+
 /** A pending pattern with what it would complete (`readiness.mts`) and how often it occurs. */
 export type UnlockTally = Unlock & Tally;
 
@@ -55,6 +69,9 @@ export type StatusReport = {
   readonly rows: readonly ReportRow[];
   readonly areas: readonly AreaCounts[];
   readonly total: AreaCounts;
+  /** Counts by namespace (`area` names it); empty for a consumer without namespaces. */
+  readonly namespaces: readonly AreaCounts[];
+  readonly classification: ClassificationSummary;
   readonly patterns: readonly Tally[];
   readonly unknownTexts: readonly Tally[];
   /** Navigation steps the app map could not plan, by its reason and the screen named. */
@@ -100,6 +117,8 @@ const countArea = (area: string, outcomes: readonly ScenarioOutcome[]): AreaCoun
 const toRow = (outcome: ScenarioOutcome): ReportRow => ({
   id: outcome.storyId,
   area: outcome.area,
+  namespace: outcome.namespace,
+  classifiedBy: outcome.classifiedBy,
   scenario: outcome.scenario,
   flow: flowName(outcome.storyId, outcome.slug),
   status: outcome.status.kind,
@@ -126,10 +145,27 @@ const pendingHits = (outcomes: readonly ScenarioOutcome[], kinds: readonly Pendi
       .map((step) => ({ step, story: outcome.storyId })),
   );
 
+const countBy = (
+  outcomes: readonly ScenarioOutcome[],
+  key: (outcome: ScenarioOutcome) => string,
+): AreaCounts[] => [...Map.groupBy(outcomes, key)].map(([name, group]) => countArea(name, group));
+
+const classificationOf = (outcomes: readonly ScenarioOutcome[]): ClassificationSummary => {
+  const named = outcomes.filter((outcome) => outcome.namespace !== null);
+  const by = [...Map.groupBy(named, (outcome) => outcome.classifiedBy ?? '')]
+    .filter(([name]) => name !== '')
+    .map(([name, group]) => ({ by: name, count: group.length }))
+    .toSorted((a, b) => b.count - a.count);
+  return {
+    by,
+    unclassified: named
+      .filter((outcome) => outcome.classifiedBy === null)
+      .map((outcome) => flowName(outcome.storyId, outcome.slug)),
+  };
+};
+
 export const buildReport = (outcomes: readonly ScenarioOutcome[]): StatusReport => {
-  const areas = [...Map.groupBy(outcomes, (outcome) => outcome.area)].map(([area, group]) =>
-    countArea(area, group),
-  );
+  const areas = countBy(outcomes, (outcome) => outcome.area);
   const patterns = tally(
     pendingHits(outcomes, ['unmatched', 'declined']).map(({ step, story }) => ({
       key: normalizeStep(step.step),
@@ -140,6 +176,11 @@ export const buildReport = (outcomes: readonly ScenarioOutcome[]): StatusReport 
     rows: outcomes.map(toRow),
     areas,
     total: countArea('all', outcomes),
+    namespaces: countBy(
+      outcomes.filter((outcome) => outcome.namespace !== null),
+      (outcome) => outcome.namespace as string,
+    ),
+    classification: classificationOf(outcomes),
     patterns,
     unknownTexts: tally(
       pendingHits(outcomes, ['unknown-text']).map(({ step, story }) => ({

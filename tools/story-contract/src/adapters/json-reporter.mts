@@ -14,6 +14,8 @@ export const jsonReporter = (): Reporter => ({
           formatVersion: 1,
           total: report.total,
           areas: report.areas,
+          namespaces: report.namespaces,
+          classification: report.classification,
           scenarios: report.rows,
         }),
       ),

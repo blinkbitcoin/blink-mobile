@@ -5,8 +5,9 @@ import { type RequirementKind, requirementKind } from './requirements.mts';
 
 /*
  * The app's screens, platform-neutral: the navigator each belongs to, the names a story may
- * call it by, how to reach it from the start (where a launch lands), what is on screen once
- * it is up, and what reaching it needs. A consumer generates it from its app's source; a
+ * call it by, how to reach it from the start (where a launch lands; one path, or several, each
+ * of which may hold for some namespaces only), what is on screen once it is up, and what
+ * reaching it needs. A consumer generates it from its app's source; a
  * step reaches a screen through it (`navigateTo` in a builder's context), and the proposer is
  * shown it.
  *
@@ -28,6 +29,11 @@ export type ScreenReach = {
   /** The screen the actions start on; null: the start, where a launch lands. */
   readonly from: string | null;
   readonly actions: readonly Action[];
+  /**
+   * The namespaces (`namespaces.mts`) the path holds for, such as `logged-out` for Home's
+   * "Log in" button; absent, it holds for every scenario.
+   */
+  readonly namespaces?: readonly string[];
 };
 
 export type AppScreen = {
@@ -35,8 +41,11 @@ export type AppScreen = {
   readonly navigator: string;
   /** Its title first, then any other name a story may use; may be empty. */
   readonly titles: readonly string[];
-  /** How to reach it, or null when no path to it is known. */
-  readonly reach: ScreenReach | null;
+  /**
+   * How to reach it: one path, or several (the first that holds for a scenario's namespace
+   * is taken), or null when no path to it is known.
+   */
+  readonly reach: ScreenReach | readonly ScreenReach[] | null;
   /** What is on screen once it is up; the first is checked on arrival. */
   readonly landmarks: readonly Selector[];
   /** What a scenario reaching it needs (`backend:card`), its path's included. */
@@ -88,13 +97,31 @@ const actionsOf = (value: unknown, where: string): Action[] => {
   }
 };
 
-const toReach = (value: unknown, where: string): ScreenReach | null => {
-  if (value === null) return null;
+/** A screen's paths, whichever way the map gives them. */
+export const pathsOf = (screen: Pick<AppScreen, 'reach'>): readonly ScreenReach[] => {
+  if (screen.reach === null) return [];
+  return Array.isArray(screen.reach) ? screen.reach : [screen.reach as ScreenReach];
+};
+
+const toPath = (value: unknown, where: string): ScreenReach => {
   const fields = record(value, where);
-  return {
+  const path = {
     from: nameOrNull(fields.from, `${where}.from`),
     actions: actionsOf(fields.actions, where),
   };
+  if (fields.namespaces === undefined) return path;
+  const namespaces = list(fields.namespaces, `${where}.namespaces`).map((item, at) =>
+    name(item, `${where}.namespaces[${at}]`),
+  );
+  return namespaces.length > 0 ? { ...path, namespaces } : invalid(`${where}.namespaces is empty`);
+};
+
+const toReach = (value: unknown, where: string): AppScreen['reach'] => {
+  if (value === null) return null;
+  if (!Array.isArray(value)) return toPath(value, where);
+  return value.length > 0
+    ? value.map((item, at) => toPath(item, `${where}[${at}]`))
+    : invalid(`${where} is an empty list: give null for no path`);
 };
 
 const toSelector = (value: unknown, where: string): Selector =>
@@ -124,17 +151,20 @@ const unique = (names: readonly string[], what: string): void => {
   if (twice !== undefined) invalid(`${what} "${twice}" is listed twice`);
 };
 
-/** Whether following `from` from the screen comes back to one already passed (links resolve). */
-const loops = (screens: ReadonlyMap<string, AppScreen>, start: string): boolean => {
-  const seen = new Set<string>();
-  let at: string | null = start;
-  while (at !== null) {
-    if (seen.has(at)) return true;
-    seen.add(at);
-    at = (screens.get(at) as AppScreen).reach?.from ?? null;
-  }
-  return false;
-};
+/** The screens a screen's paths start from. */
+const originsOf = (screen: AppScreen): string[] =>
+  pathsOf(screen).flatMap((path) => (path.from === null ? [] : [path.from]));
+
+/** Whether following any path's `from` from the screen comes back to one on the way (links resolve). */
+const loops = (
+  screens: ReadonlyMap<string, AppScreen>,
+  at: string,
+  passed: ReadonlySet<string> = new Set(),
+): boolean =>
+  passed.has(at) ||
+  originsOf(screens.get(at) as AppScreen).some((from) =>
+    loops(screens, from, new Set([...passed, at])),
+  );
 
 /** A screen whose path leads back on itself, or null when every path ends at the start. */
 const cycleOf = (screens: ReadonlyMap<string, AppScreen>): string | null =>
@@ -150,7 +180,7 @@ const checkLinks = (data: AppMapData): void => {
   for (const screen of data.screens) {
     if (!navigators.has(screen.navigator))
       invalid(`screen ${screen.route} names no navigator: "${screen.navigator}"`);
-    known(screen.reach?.from ?? null, `screen ${screen.route}'s reach`);
+    for (const from of originsOf(screen)) known(from, `screen ${screen.route}'s reach`);
   }
   const cycle = cycleOf(routes);
   if (cycle !== null) invalid(`the path to ${cycle} leads back to itself`);

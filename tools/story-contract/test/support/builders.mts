@@ -16,6 +16,8 @@ export const story = (overrides: Partial<Story> = {}): Story => ({
 export const outcome = (overrides: Partial<ScenarioOutcome> = {}): ScenarioOutcome => ({
   storyId: 'send-001',
   area: 'send',
+  namespace: null,
+  classifiedBy: null,
   scenario: 'Pay',
   slug: 'pay',
   status: { kind: 'ready', reason: '' },

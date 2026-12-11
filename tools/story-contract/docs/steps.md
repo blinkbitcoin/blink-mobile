@@ -64,11 +64,15 @@ but not listed, a route listed twice, or a path that leads back on itself.
 `navigateTo(name)` takes a route or a title, case, a leading "the" and a trailing
 "screen"/"tab"/"page" aside; a route match wins over a title match. It answers the reach
 of every screen on the way from the start, then a check that the screen's first landmark is
-visible; the requirements of the screens on the path become the step's. When the name
+visible; the requirements of the screens on the path become the step's. A screen's reach
+may be several paths, each holding for some namespaces only (Home's "Log in" button for a
+logged-out user, say): every hop takes the first path that holds for the scenario's
+namespace ([namespaces.md](namespaces.md#paths-that-hold-for-some-namespaces)). When the name
 matches no screen, only screens with no path, or more than one screen with a path, it
 answers null, and a builder returning that declines the step: the scenario stays pending
 with the map's reason (`screen not in the app map: "Card fees"`, `no path to the screen in
-the app map: …`, `screen name is ambiguous in the app map (a, b): …`), listed under "Screens
+the app map: …`, `no path to the screen for the custodial namespace in the app map: …`,
+`screen name is ambiguous in the app map (a, b): …`), listed under "Screens
 the app map cannot reach" in `pending-steps.md`. Such a step is the map's to grow, so the
 LLM proposer is not sent it. Without a configured map every navigation is declined.
 
@@ -135,10 +139,12 @@ import { i18nStringCatalog, jsonAppMap, stepTester } from '…/src/testing/index
 const steps = stepTester(library, i18nStringCatalog(appStrings), jsonAppMap(appMap));
 assert.deepEqual(await steps.actions('When I tap "Send"'), [tap(text('Send'))]);
 assert.equal((await steps.resolve('Then I see "maria"')).kind, 'pending');
+await steps.actions('Given I am on "Terms and Conditions"', 'logged-out'); // in a namespace
 ```
 
 `actions` fails naming every pending step; an ambiguity fails as it would in a compile. The
-catalog defaults to one with every text, the map to one with no screens.
+catalog defaults to one with every text, the map to one with no screens, and the namespace
+to none.
 
 ## Growing a library
 

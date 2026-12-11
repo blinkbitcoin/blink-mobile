@@ -1,4 +1,4 @@
-import { EMPTY_APP_MAP, parseAppMap } from '../domain/app-map.mts';
+import { EMPTY_APP_MAP, parseAppMap, pathsOf } from '../domain/app-map.mts';
 import { navigation, renderAppMap } from '../domain/navigation.mts';
 import type { AppMap } from '../ports/app-map.mts';
 
@@ -11,7 +11,10 @@ import type { AppMap } from '../ports/app-map.mts';
 export const jsonAppMap = (raw: unknown): AppMap => {
   const data = parseAppMap(raw);
   return {
-    navigate: (name) => navigation(data, name),
+    navigate: (name, namespace) => navigation(data, name, namespace),
+    namespaces: () => [
+      ...new Set(data.screens.flatMap(pathsOf).flatMap((path) => path.namespaces ?? [])),
+    ],
     describe: () => renderAppMap(data),
   };
 };

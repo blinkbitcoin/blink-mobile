@@ -69,6 +69,8 @@ app strings in `test/fixtures/contract`.
 - [CLI](docs/cli.md): commands, the consumer config, what an import and a compile write
 - [Writing steps](docs/steps.md): the step DSL, the app map and `navigateTo`, requirements,
   overrides, testing a library
+- [Namespaces](docs/namespaces.md): scenarios split by account kind (or any state the stories
+  do not tag), classified by rules and a reviewed overlay
 - [Modes](docs/modes.md): compile-time and runtime execution
 - [The LLM proposer](docs/llm.md): providers and their detection, checks, cost control
 - [Authoring an adapter](docs/adapters.md)

@@ -16,9 +16,16 @@ export const REPORT_FILES = {
 
 export const flowName = (storyId: string, slug: string): string => `${storyId}--${slug}`;
 
-/** A flow's path in the flows directory, without the emitter's extension. */
-export const flowStem = (plan: Pick<ExecutionPlan, 'area' | 'storyId' | 'slug'>): string =>
-  `${plan.area}/${flowName(plan.storyId, plan.slug)}`;
+/**
+ * A flow's path in the flows directory, without the emitter's extension: under its area, and
+ * that under its namespace when it has one.
+ */
+export const flowStem = (
+  plan: Pick<ExecutionPlan, 'namespace' | 'area' | 'storyId' | 'slug'>,
+): string =>
+  [plan.namespace, plan.area, flowName(plan.storyId, plan.slug)]
+    .filter((part) => part !== null)
+    .join('/');
 
 export const overrideFile = (storyId: string, slug: string): string =>
   `${flowName(storyId, slug)}.yaml`;
@@ -37,11 +44,16 @@ export type FlowScope = { readonly area: string | null; readonly storyId: string
 
 export const ALL_FLOWS: FlowScope = { area: null, storyId: null };
 
-const scopePrefix = ({ area, storyId }: FlowScope): string => {
-  if (area === null) return '';
-  return storyId === null ? `${area}/` : `${area}/${storyId}--`;
+/**
+ * Whether a compile in the scope owns the path: a flow of its area (the folder the flow sits
+ * in, under a namespace or not) and story. Top-level files (a config) are shared.
+ */
+export const inScope = (scope: FlowScope, path: string): boolean => {
+  const parts = path.split('/');
+  const file = parts.at(-1) as string;
+  if (parts.length === 1) return true;
+  return (
+    (scope.area === null || parts.at(-2) === scope.area) &&
+    (scope.storyId === null || file.startsWith(`${scope.storyId}--`))
+  );
 };
-
-/** Whether a compile in the scope owns the path; top-level files (a config) are shared. */
-export const inScope = (scope: FlowScope, path: string): boolean =>
-  !path.includes('/') || path.startsWith(scopePrefix(scope));

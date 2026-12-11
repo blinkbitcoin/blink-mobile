@@ -31,11 +31,13 @@ const APP_ID = ['$', '{APP_ID}'].join('');
 const emitter = maestroYamlEmitter({
   selectors: defaultSelectorStrategy(),
   fixtureScript: 'fixtures/run.js',
+  namespaces: null,
 });
 
 const plan = (overrides: Partial<ExecutionPlan> = {}): ExecutionPlan => ({
   storyId: 'send-001',
   area: 'send',
+  namespace: null,
   scenario: 'Pay: an "invoice"',
   slug: 'pay-an-invoice',
   scenarioHash: 'sha256:x',
@@ -129,14 +131,34 @@ describe('MaestroYamlEmitter', () => {
     const byId = maestroYamlEmitter({
       selectors: { target: (selector) => ({ by: 'id', value: selector.value }) },
       fixtureScript: 'f.js',
+      namespaces: null,
     });
     const [, flow] = byId.emit([plan({ actions: [tap(text('send-button'))] })]);
     assert.match(toText(flow?.bytes ?? new Uint8Array()), /- tapOn:\n {4}id: send-button\n$/);
   });
 
+  it('puts a namespaced flow under its namespace, tags it, and finds the script from there', () => {
+    const namespaced = maestroYamlEmitter({
+      selectors: defaultSelectorStrategy(),
+      fixtureScript: 'fixtures/run.js',
+      namespaces: { tag: 'account' },
+    });
+    const [config, flow] = namespaced.emit([
+      plan({ namespace: 'custodial', actions: [runFixture('account')] }),
+    ]);
+    assert.match(toText(config?.bytes ?? new Uint8Array()), /flows:\n {2}- "\*\/\*\/\*\.yaml"\n$/);
+    assert.equal(flow?.path, 'custodial/send/send-001--pay-an-invoice.yaml');
+    const written = toText(flow?.bytes ?? new Uint8Array());
+    assert.match(
+      written,
+      /tags:\n {2}- story\n {2}- send\n {2}- send-001\n {2}- account:custodial\n---/,
+    );
+    assert.match(written, /file: \.\.\/\.\.\/fixtures\/run\.js/);
+  });
+
   it('owns its config and the flows in area folders, nothing else', () => {
-    const owned = ['config.yaml', 'send/send-001--pay.yaml'];
-    const foreign = ['README.md', 'send/notes.md', 'fixtures/run.js', 'a/b/c.yaml', 'x.yaml'];
+    const owned = ['config.yaml', 'send/send-001--pay.yaml', 'custodial/send/send-001--pay.yaml'];
+    const foreign = ['README.md', 'send/notes.md', 'fixtures/run.js', 'a/b/c/d.yaml', 'x.yaml'];
     assert.deepEqual(owned.filter(emitter.owns), owned);
     assert.deepEqual(foreign.filter(emitter.owns), []);
   });

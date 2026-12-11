@@ -38,6 +38,7 @@ const resolve = (
   }).resolve({
     storyId: 'send-001',
     slug: 's',
+    namespace: null,
     scenario: { name: 'S', steps, hash: scenarioHash('S', steps) },
   });
 
@@ -165,6 +166,7 @@ describe('LibraryStepResolver', () => {
       resolver.resolve({
         storyId: 'card-001',
         slug: 's',
+        namespace: null,
         scenario: { name: 'S', steps, hash: scenarioHash('S', steps) },
       });
     const limits = await run({ keyword: 'Given', text: 'I am on "Card limits"' });

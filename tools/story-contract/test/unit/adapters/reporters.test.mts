@@ -70,6 +70,40 @@ describe('reporters', () => {
     assert.doesNotMatch(status, /send-003/);
   });
 
+  it('adds counts by namespace to status.md, with what classified them and which nothing did', () => {
+    const outcomes = Array.from({ length: 23 }, (_, index) =>
+      outcome({
+        storyId: `send-${String(index + 1).padStart(3, '0')}`,
+        slug: 's',
+        namespace: index < 2 ? 'custodial' : 'unclassified',
+        classifiedBy: index < 2 ? 'rule: custodial Given' : null,
+      }),
+    );
+    const status = toText(
+      markdownReporter().render(buildReport(outcomes))[0]?.bytes ?? new Uint8Array(),
+    );
+    assert.match(
+      status,
+      /## By namespace\n\n\| Namespace \| Scenarios \| ready \| device-only \| blocked \| pending \|\n\| --- \| --- \| --- \| --- \| --- \| --- \|\n\| custodial \| 2 \| 2 \| 0 \| 0 \| 0 \|\n\| unclassified \| 21 \| 21 \| 0 \| 0 \| 0 \|\n/,
+    );
+    assert.match(
+      status,
+      /\| Classified by \| Scenarios \|\n\| --- \| --- \|\n\| rule: custodial Given \| 2 \|\n/,
+    );
+    assert.match(
+      status,
+      /Unclassified \(21\): no rule matches them and the overlay has none of them\.\n\n- `send-003--s`\n/,
+    );
+    assert.match(status, /- `send-022--s`\n\n… and 1 more scenarios \(see status\.json\)\./);
+    assert.doesNotMatch(status, /- `send-023--s`/);
+    assert.doesNotMatch(files(markdownReporter())['status.md'] ?? '', /By namespace/);
+    const everyone = outcomes.slice(0, 2);
+    assert.doesNotMatch(
+      toText(markdownReporter().render(buildReport(everyone))[0]?.bytes ?? new Uint8Array()),
+      /Unclassified/,
+    );
+  });
+
   it('writes pending-steps.md: patterns, unknown texts and unreachable screens by frequency', () => {
     const pending = files(markdownReporter())['pending-steps.md'] ?? '';
     assert.match(pending, /\| 1 \| 1 \| When I fly \| send-003 \|/);

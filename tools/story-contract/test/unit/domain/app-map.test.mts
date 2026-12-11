@@ -33,7 +33,16 @@ describe('parseAppMap', () => {
       [withScreen({ route: 1 }), 'screens[11].route must be a name'],
       [withScreen({ titles: 'Home' }), 'screens[11].titles must be a list'],
       [withScreen({ titles: [''] }), 'screens[11].titles[0] must be a name'],
-      [withScreen({ reach: [] }), 'screens[11].reach must be a mapping'],
+      [withScreen({ reach: 'Home' }), 'screens[11].reach must be a mapping'],
+      [withScreen({ reach: [] }), 'screens[11].reach is an empty list: give null for no path'],
+      [
+        withScreen({ reach: [{ from: null, actions: [], namespaces: [] }] }),
+        'screens[11].reach[0].namespaces is empty',
+      ],
+      [
+        withScreen({ reach: { from: null, actions: [], namespaces: [''] } }),
+        'screens[11].reach.namespaces[0] must be a name',
+      ],
       [
         withScreen({ reach: { from: null, actions: [{ kind: 'fly' }] } }),
         'app map: screens[11].reach: action 1 has an unknown kind "fly"',
@@ -71,6 +80,15 @@ describe('parseAppMap', () => {
         withScreen({ reach: { from: 'gone', actions: [] } }),
         `screen extra's reach names no screen: "gone"`,
       ],
+      [
+        withScreen({
+          reach: [
+            { from: 'Home', actions: [] },
+            { from: 'gone', actions: [] },
+          ],
+        }),
+        `screen extra's reach names no screen: "gone"`,
+      ],
     ];
     for (const [raw, fragment] of cases)
       assert.throws(() => parseAppMap(raw), failsWith(fragment), fragment);
@@ -85,5 +103,21 @@ describe('parseAppMap', () => {
       ],
     };
     assert.throws(() => parseAppMap(loop), failsWith('the path to a leads back to itself'));
+    const branching = {
+      ...loop,
+      screens: [
+        { ...SCREENS[1], route: 'a', reach: { from: null, actions: [] } },
+        {
+          ...SCREENS[1],
+          route: 'b',
+          reach: [
+            { from: 'a', actions: [] },
+            { from: 'c', actions: [] },
+          ],
+        },
+        { ...SCREENS[1], route: 'c', reach: { from: 'b', actions: [] } },
+      ],
+    };
+    assert.throws(() => parseAppMap(branching), failsWith('the path to b leads back to itself'));
   });
 });

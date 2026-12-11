@@ -52,6 +52,37 @@ const statusSection = (rows: readonly ReportRow[], status: string): string[] => 
   ];
 };
 
+/** How many unclassified scenarios status.md names; status.json has every one. */
+const UNCLASSIFIED_ROWS = 20;
+
+const unclassifiedLines = ({ unclassified }: StatusReport['classification']): string[] => {
+  if (unclassified.length === 0) return [];
+  const listed = unclassified.slice(0, UNCLASSIFIED_ROWS).map((flow) => `- \`${flow}\``);
+  return [
+    '',
+    `Unclassified (${unclassified.length}): no rule matches them and the overlay has none of them.`,
+    '',
+    ...listed,
+    ...more(unclassified.length - UNCLASSIFIED_ROWS, 'scenarios'),
+  ];
+};
+
+const namespaceSection = (report: StatusReport): string[] => {
+  if (report.namespaces.length === 0) return [];
+  return [
+    '',
+    '## By namespace',
+    '',
+    ...table(['Namespace', 'Scenarios', ...COMPILE_STATUSES], report.namespaces.map(countRow)),
+    '',
+    ...table(
+      ['Classified by', 'Scenarios'],
+      report.classification.by.map((item) => [item.by, String(item.count)]),
+    ),
+    ...unclassifiedLines(report.classification),
+  ];
+};
+
 const renderStatus = (report: StatusReport): string =>
   [
     '# User story status',
@@ -62,6 +93,7 @@ const renderStatus = (report: StatusReport): string =>
       ['Area', 'Scenarios', ...COMPILE_STATUSES],
       [...report.areas, report.total].map(countRow),
     ),
+    ...namespaceSection(report),
     '',
     ...LEGEND,
     ...['device-only', 'blocked', 'ready'].flatMap((status) => statusSection(report.rows, status)),

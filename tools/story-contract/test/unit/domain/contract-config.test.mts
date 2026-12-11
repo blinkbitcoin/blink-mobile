@@ -20,6 +20,7 @@ describe('parseContractConfig', () => {
       llmProviders: ['claude', 'codex', 'agy', 'gemini', 'kimi', 'grok'],
       llmCache: '.cache/llm',
       format: null,
+      namespaces: null,
     });
   });
 
@@ -39,7 +40,11 @@ describe('parseContractConfig', () => {
       format: ['biome', 'format'],
     };
     const { noShots, ...rest } = raw;
-    assert.deepEqual(parseContractConfig(raw), { ...rest, noShotRules: noShots });
+    assert.deepEqual(parseContractConfig(raw), {
+      ...rest,
+      noShotRules: noShots,
+      namespaces: null,
+    });
   });
 
   it('fails loudly on anything malformed', () => {
