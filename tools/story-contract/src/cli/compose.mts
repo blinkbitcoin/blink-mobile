@@ -1,11 +1,26 @@
+import path from 'node:path';
+import { defaultSelectorStrategy } from '../adapters/default-selector-strategy.mts';
 import { featureFileWriter } from '../adapters/feature-file-writer.mts';
 import { gherkinParser } from '../adapters/gherkin-parser.mts';
 import { githubMarkdownSource } from '../adapters/github-markdown-source.mts';
+import { jsonReporter } from '../adapters/json-reporter.mts';
+import { libraryStepResolver } from '../adapters/library-step-resolver.mts';
+import { maestroYamlEmitter } from '../adapters/maestro-yaml-emitter.mts';
+import { markdownReporter } from '../adapters/markdown-reporter.mts';
 import { markdownStoriesParser } from '../adapters/markdown-stories-parser.mts';
+import { yamlOverrideStore } from '../adapters/yaml-override-store.mts';
+import { chainResolver } from '../app/chain-resolver.mts';
 import type { ImportDeps } from '../app/import-stories.mts';
+import { assertOverridesUsed, overrideResolver } from '../app/override-resolver.mts';
+import type { StoryScenarios } from '../app/read-stories.mts';
+import type { ResolveDeps } from '../app/resolve-plans.mts';
 import type { VerifyDeps } from '../app/verify-stories.mts';
 import type { ImportConfig } from '../domain/config.mts';
+import type { ContractConfig } from '../domain/contract-config.mts';
+import type { Emitter } from '../ports/emitter.mts';
+import type { Reporter } from '../ports/reporter.mts';
 import type { Runtime } from './runtime.mts';
+import { loadStepLibrary, loadStringCatalog } from './step-library.mts';
 
 /** The one place adapters are chosen and wired to the ports. */
 export const importDeps = (config: ImportConfig, runtime: Runtime): ImportDeps => ({
@@ -20,3 +35,38 @@ export const verifyDeps = (runtime: Runtime): VerifyDeps => ({
   fs: runtime.fs,
   features: gherkinParser(),
 });
+
+/**
+ * The resolver chain for a contract: reviewed overrides (each checked against a scenario of
+ * `stories`), then the step library with the app's strings. No LLM resolver: compiling never
+ * calls one.
+ */
+export const resolveDeps = async (
+  runtime: Runtime,
+  contract: ContractConfig,
+  stories: readonly StoryScenarios[],
+): Promise<ResolveDeps> => {
+  const overrides = await yamlOverrideStore({
+    fs: runtime.fs,
+    directory: contract.overrides,
+  }).load();
+  assertOverridesUsed(overrides, stories);
+  const library = libraryStepResolver({
+    definitions: await loadStepLibrary(runtime, contract.steps),
+    catalog: await loadStringCatalog(runtime, contract.strings),
+  });
+  return {
+    resolver: chainResolver({ override: overrideResolver(overrides), library }),
+    platform: contract.platform,
+    noShotRules: contract.noShotRules,
+  };
+};
+
+/** The emitter of a contract's flows; the fixture script's path is made relative to them. */
+export const flowEmitter = (contract: ContractConfig): Emitter =>
+  maestroYamlEmitter({
+    selectors: defaultSelectorStrategy(),
+    fixtureScript: path.relative(contract.flows, contract.fixtureScript).split(path.sep).join('/'),
+  });
+
+export const reporters = (): Reporter[] => [jsonReporter(), markdownReporter()];

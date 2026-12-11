@@ -15,9 +15,24 @@ describe('parseCliArgs', () => {
         ref: 'v1',
         check: true,
         skipUnavailable: true,
+        strict: false,
+        area: null,
+        id: null,
+        runtime: false,
+        dryRun: false,
         help: false,
       },
     );
+  });
+
+  it('reads the compile and run options', () => {
+    const args = parseCliArgs(['compile', '--strict', '--area', 'send', '--id', 'send-001']);
+    assert.deepEqual(
+      [args.command, args.strict, args.area, args.id],
+      ['compile', true, 'send', 'send-001'],
+    );
+    const run = parseCliArgs(['run', '--runtime', '--dry-run']);
+    assert.deepEqual([run.runtime, run.dryRun], [true, true]);
   });
 
   it('defaults what is left out', () => {
@@ -27,6 +42,11 @@ describe('parseCliArgs', () => {
       ref: null,
       check: false,
       skipUnavailable: false,
+      strict: false,
+      area: null,
+      id: null,
+      runtime: false,
+      dryRun: false,
       help: true,
     });
   });

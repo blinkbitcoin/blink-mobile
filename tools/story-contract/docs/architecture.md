@@ -6,11 +6,15 @@ I/O; the CLI picks adapters and wires them in one place (`src/cli/compose.mts`).
 ```
 src/
   domain/    types and pure functions: Story, Scenario, hashes, tags, manifest, tree diff,
-             and the plan IR (Action, Selector, Requirement, Status) later phases use
+             the plan IR (Action, Selector), the Requirement vocabulary, Status, step
+             definitions, overrides, flow names and the report model
   ports/     interfaces only
-  app/       use-cases: importStories (planImport, owned-tree), verifyStories
+  app/       use-cases: importStories, verifyStories, readStories, resolvePlans,
+             compileFlows, reportStatus, runRuntime; the override and chain resolvers
   adapters/  implementations of the ports
   cli/       argument parsing, config loading, composition, reporting
+  dsl/       public: the step DSL a consumer's step library is written in
+  testing/   public: helpers a consumer's step-library tests use
 ```
 
 ## Layer rules
@@ -22,24 +26,31 @@ src/
 | `app`      | `domain`, `ports`                    | none, only through ports              |
 | `adapters` | `domain`, `ports`, packages, `node:` | yes                                   |
 | `cli`      | everything above, `node:`            | yes                                   |
+| `dsl`      | `domain`                             | none                                  |
+| `testing`  | `domain`, `ports`, `adapters`, `dsl` | none                                  |
 
 `test/unit/architecture.test.mts` checks every import in `src/` against this table, and that
-`process`, `console` and `globalThis` stay out of `domain`, `ports` and `app`.
+`process`, `console` and `globalThis` stay out of every layer but `adapters` and `cli`.
 
 ## Ports
 
-| Port            | Adapter (phase 1)                                     | Later adapters (planned)        |
-| --------------- | ----------------------------------------------------- | ------------------------------- |
-| `StorySource`   | `githubMarkdownSource`: blink-stories via git + `gh`  | a directory of `.feature` files |
-| `StoryParser`   | `markdownStoriesParser`: an area file → stories       |                                 |
-| `StoryWriter`   | `featureFileWriter`: a story → a `.feature` file      |                                 |
-| `FeatureParser` | `gherkinParser`: Cucumber's official parser           |                                 |
-| `FileSystem`    | `nodeFileSystem`                                      |                                 |
-| `ProcessRunner` | `nodeProcessRunner`: no shell, 127 if it cannot start |                                 |
-| `Logger`        | `streamLogger`                                        |                                 |
+| Port               | Adapters                                                                                       | Later (planned)             |
+| ------------------ | ---------------------------------------------------------------------------------------------- | --------------------------- |
+| `StorySource`      | `githubMarkdownSource`: blink-stories via git + `gh`                                           | a directory of `.feature`s  |
+| `StoryParser`      | `markdownStoriesParser`: an area file → stories                                                |                             |
+| `StoryWriter`      | `featureFileWriter`: a story → a `.feature` file                                               |                             |
+| `FeatureParser`    | `gherkinParser`: Cucumber's official parser, step arguments included                           |                             |
+| `StepResolver`     | `libraryStepResolver` (Cucumber Expressions); `overrideResolver` and `chainResolver` in `app/` | `LlmStepResolver` (phase 6) |
+| `SelectorStrategy` | `defaultSelectorStrategy`: text and labels; `designId` is unsupported                          | `SvgDesignSelectorStrategy` |
+| `StringCatalog`    | `i18nStringCatalog` (a translation tree), `openStringCatalog`                                  |                             |
+| `Emitter`          | `maestroYamlEmitter`: plans → Maestro flows and their config.yaml                              |                             |
+| `OverrideStore`    | `yamlOverrideStore`: `<id>--<scenario slug>.yaml` files                                        |                             |
+| `Reporter`         | `jsonReporter` (status.json), `markdownReporter` (status.md, pending-steps.md)                 |                             |
+| `FileSystem`       | `nodeFileSystem`                                                                               |                             |
+| `ProcessRunner`    | `nodeProcessRunner`: no shell, 127 if it cannot start, extra env                               |                             |
+| `Logger`           | `streamLogger`                                                                                 |                             |
 
-Planned ports: `StepResolver`, `Emitter`, `Runner`, `DeviceProbe`, `FixtureProvider`,
-`CoverageStore`, `Reporter`, `SelectorStrategy`, `Clock`.
+Planned ports: `Runner`, `DeviceProbe`, `FixtureProvider`, `CoverageStore`, `Clock`.
 
 ## Import pipeline
 
@@ -47,6 +58,27 @@ Planned ports: `StepResolver`, `Emitter`, `Runner`, `DeviceProbe`, `FixtureProvi
 `StoryWriter.render`, `FeatureParser.parse` (the written file must read back with the same
 tags and at least one scenario) → manifest and source record → tree diff against the files
 the import owns → write, or under `--check` fail on any difference.
+
+## Resolve and compile pipeline
+
+`readStories` (index.json, then each feature through `FeatureParser`, scenarios slugged) →
+`--area`/`--id` selection and its flow scope → overrides loaded and each checked against a
+scenario → `resolvePlans`: per scenario, `chainResolver` (override, then step library, then
+the reserved LLM slot) → requirements (the steps' or the override's, plus the consumer's
+`noShots` rules over upstream's no_shots.json) → status (`ready`, `device-only`, `blocked`,
+`pending`) and an `ExecutionPlan` starting with a clean launch. Then one of:
+
+- `compileFlows`: `Emitter.emit` over the plans → tree diff against the files the emitter
+  owns inside the scope → write and delete, or under `--check` fail on any difference;
+  `--strict` first fails on any pending scenario.
+- `reportStatus`: one `StatusReport` (counts by area, rows, pending patterns, unknown texts)
+  → every `Reporter` → the same tree sync over the reporters' files.
+- `runRuntime`: `Emitter.emit` into a scratch directory; a dry run stops there.
+
+The library resolver matches each step (its keyword after `And`/`But` resolved) against every
+definition of that keyword or none; two matches at the top priority fail naming both. A
+builder answering null declines the step. The text and accessibility-label selectors a step's
+actions use are looked up in the `StringCatalog`; a miss leaves the scenario pending.
 
 ## Verify pipeline
 
@@ -59,4 +91,5 @@ every problem.
 
 Lint fails on cyclomatic complexity over 8 (oxlint `complexity`), cognitive complexity
 over 8 (Biome), nesting deeper than 3, more than 3 parameters, and functions over 40 lines.
-Branching gives way to lookup tables (`ROLES`, `SHOT_LINKS`, `COMMANDS`, `EXIT_CODES`).
+Branching gives way to lookup tables (`ROLES`, `SHOT_LINKS`, `COMMANDS`, `EXIT_CODES`, the
+emitter's action → commands table, `CATEGORY_STATUS`, `TARGETS`, `PENDING_REASONS`).

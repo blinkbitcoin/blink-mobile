@@ -1,11 +1,19 @@
 import path from 'node:path';
 import { type ImportConfig, parseImportConfig } from '../domain/config.mts';
+import { type ContractConfig, parseContractConfig } from '../domain/contract-config.mts';
 import { fail } from '../domain/errors.mts';
+import { type CliArgs, USAGE } from './args.mts';
 import type { Runtime } from './runtime.mts';
 
-export type LoadedConfig = { readonly config: ImportConfig; readonly outputDir: string };
+export type LoadedConfig = {
+  readonly config: ImportConfig;
+  readonly outputDir: string;
+  /** The `contract` section with its paths made absolute, or null when there is none. */
+  readonly contract: ContractConfig | null;
+};
 
-const load = async (runtime: Runtime, file: string): Promise<unknown> => {
+/** A module's default export; a module that does not load is a config error naming it. */
+export const loadDefault = async (runtime: Runtime, file: string): Promise<unknown> => {
   try {
     return ((await runtime.loadModule(file)) as { default?: unknown }).default;
   } catch (error) {
@@ -13,9 +21,36 @@ const load = async (runtime: Runtime, file: string): Promise<unknown> => {
   }
 };
 
-/** Loads the consumer's config module; its output directory is relative to the module. */
+const absolute = (base: string, contract: ContractConfig): ContractConfig => {
+  const at = (relative: string): string => path.resolve(base, relative);
+  return {
+    ...contract,
+    steps: at(contract.steps),
+    strings: contract.strings === null ? null : at(contract.strings),
+    overrides: at(contract.overrides),
+    reports: at(contract.reports),
+    flows: at(contract.flows),
+    fixtureScript: at(contract.fixtureScript),
+  };
+};
+
+/** Loads the consumer's config module; the paths in it are relative to the module. */
 export const loadConfig = async (runtime: Runtime, configPath: string): Promise<LoadedConfig> => {
   const file = path.resolve(runtime.cwd, configPath);
-  const config = parseImportConfig(await load(runtime, file));
-  return { config, outputDir: path.resolve(path.dirname(file), config.outputDir) };
+  const raw = await loadDefault(runtime, file);
+  const config = parseImportConfig(raw);
+  const base = path.dirname(file);
+  const contract = (raw as { contract?: unknown }).contract;
+  return {
+    config,
+    outputDir: path.resolve(base, config.outputDir),
+    contract: contract === undefined ? null : absolute(base, parseContractConfig(contract)),
+  };
 };
+
+/** The config `--config` names; every command but help needs one. */
+export const configOf = (args: CliArgs, runtime: Runtime): Promise<LoadedConfig> =>
+  loadConfig(
+    runtime,
+    args.config ?? fail('usage', `${args.command} needs --config <path>\n\n${USAGE}`),
+  );

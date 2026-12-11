@@ -3,17 +3,12 @@ import { verifyStories } from '../app/verify-stories.mts';
 import { type ErrorCode, fail, StoryContractError } from '../domain/errors.mts';
 import { type CliArgs, parseCliArgs, USAGE } from './args.mts';
 import { importDeps, verifyDeps } from './compose.mts';
-import { loadConfig } from './config.mts';
+import { configOf } from './config.mts';
+import { CONTRACT_COMMANDS } from './contract-commands.mts';
 import { reportImport, reportVerify } from './report.mts';
 import type { Runtime } from './runtime.mts';
 
-type Command = (args: CliArgs, runtime: Runtime) => Promise<void>;
-
-const configOf = (args: CliArgs, runtime: Runtime) =>
-  loadConfig(
-    runtime,
-    args.config ?? fail('usage', `${args.command} needs --config <path>\n\n${USAGE}`),
-  );
+export type Command = (args: CliArgs, runtime: Runtime) => Promise<void>;
 
 const importCommand: Command = async (args, runtime) => {
   const { config, outputDir } = await configOf(args, runtime);
@@ -36,6 +31,7 @@ const verifyCommand: Command = async (args, runtime) => {
 const COMMANDS: Readonly<Record<string, Command>> = {
   import: importCommand,
   verify: verifyCommand,
+  ...CONTRACT_COMMANDS,
 };
 
 const EXIT_CODES: Partial<Readonly<Record<ErrorCode, number>>> = { usage: 2 };

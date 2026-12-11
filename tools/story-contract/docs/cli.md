@@ -3,9 +3,13 @@
 ```
 story-contract import --config <path> [--ref <ref>] [--check] [--skip-unavailable]
 story-contract verify --config <path>
+story-contract compile --config <path> [--check] [--strict] [--area <area>] [--id <id>]
+story-contract report --config <path> [--check]
+story-contract run --config <path> --runtime --dry-run [--area <area>] [--id <id>]
 ```
 
-`import` reads the source (network, git); `verify` reads only the output directory.
+`import` reads the source (network, git); every other command is offline. `compile`,
+`report` and `run` need the config's `contract` section.
 
 | Option               | Meaning                                                               |
 | -------------------- | --------------------------------------------------------------------- |
@@ -13,6 +17,11 @@ story-contract verify --config <path>
 | `--ref <ref>`        | a branch, tag or sha to import instead of the config's `source.ref`   |
 | `--check`            | re-derive everything and fail on any difference; writes nothing       |
 | `--skip-unavailable` | warn and exit 0, instead of failing, when git cannot reach the source |
+| `--strict`           | `compile`: fail when any scenario is pending                          |
+| `--area <area>`      | `compile`, `run`: only the stories of one area                        |
+| `--id <id>`          | `compile`, `run`: only one story                                      |
+| `--runtime`          | `run`: runtime mode, nothing written to the repository                |
+| `--dry-run`          | `run`: resolve and emit into a scratch directory, but do not execute  |
 
 Without `--ref`, `--check` re-derives the commit `source.json` pins, so it passes until
 someone edits the output by hand; it also says when the config's ref has moved on.
@@ -22,8 +31,21 @@ parses and carries the tags and scenarios (names and hashes) the index lists, `s
 `glossary.md` and every feature and copied shot the index names are there, and no feature
 is missing from it. It cannot tell whether upstream has moved on; `import --check` does.
 
+`compile` resolves every scenario (see [steps](steps.md)) and writes one flow per scenario
+that has a plan, plus the flows directory's config. It owns only what its emitter writes in
+the flows directory (`config.yaml` and `<area>/*.yaml`): it deletes a flow no scenario
+compiles to any more, and nothing else. With `--area` or `--id` it touches only that area's
+or story's flows. `--check` writes nothing and fails when the directory differs from what it
+would write: the contract `make ci` holds.
+
+`report` always covers every story; it writes the reporters' files into the reports
+directory and leaves anything else there alone. `run --runtime --dry-run` emits the same
+flows into a scratch directory it names and leaves for inspection; executing them, and `run`
+over the committed flows, come with the runner (phase 4).
+
 Exit codes: 0 done or skipped, 1 failed (drift, an inconsistent tree, a malformed story, an
-unreachable source), 2 misused.
+unreachable source, an ambiguous step, a stale override, a pending scenario under
+`--strict`), 2 misused.
 
 ## Consumer config
 
@@ -39,6 +61,18 @@ export default {
   },
   outputDir: '.', // relative to the config module; default '.'
   shotsLimitBytes: 30_000_000, // copy the shots only below this; default 30 MB
+  contract: {
+    // what compile, report and run need; paths relative to the config module
+    flows: '../.maestro/stories', // required: the directory compile writes flows into
+    platform: 'android', // default; a `platform:<other>` requirement blocks a scenario
+    steps: 'adapter/steps', // default: the step modules (tests in it are skipped)
+    strings: '../app/i18n/en/index.ts', // optional: the app's strings, to check quoted text
+    overrides: 'overrides', // default
+    reports: 'reports', // default
+    fixtureScript: 'adapter/fixtures/run-fixture.js', // default: what runFixture runs
+    // what upstream's no_shots.json reasons say a story needs (any case, substring)
+    noShots: [{ match: 'BREEZ_API_KEY', requires: 'credentials:breez' }],
+  },
 };
 ```
 
@@ -59,6 +93,20 @@ metadata line (`_Target_` → `@target`, `_Alias: Old name_` → `@alias:old-nam
 
 The import owns only those paths: anything else in the directory (the config, later the
 step library and reports) is never touched. Re-running it on the same commit changes nothing.
+
+## What a compile and a report write
+
+| Path                               | Content                                                                                                                             |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `<flows>/config.yaml`              | the Maestro workspace config: every flow under the area folders                                                                     |
+| `<flows>/<area>/<id>--<slug>.yaml` | one flow per scenario with a plan: `appId: ${APP_ID}`, tags `story`, the area, the id, and `device` when it needs a physical device |
+| `<reports>/status.md`              | counts by area and status, and the device-only, blocked and ready scenarios                                                         |
+| `<reports>/pending-steps.md`       | unresolved steps grouped by pattern (quoted text as "X"), most frequent first, and text not in the app                              |
+| `<reports>/status.json`            | the counts and one row per scenario, for tools                                                                                      |
+
+A flow's slug is its scenario name slugified (`scenario-<n>` for a name with no letters); two
+scenarios of a story with the same slug fail the compile. A flow runs the fixture script with
+`FIXTURE` (the fixture's name) and `FIXTURE_PARAMS` (its parameters as JSON) in its env.
 
 ## The source format (blink-stories)
 

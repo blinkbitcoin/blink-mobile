@@ -59,7 +59,7 @@ describe('runCli', () => {
   });
 
   it('answers 2 for misuse', async () => {
-    for (const argv of [[], ['compile'], ['import'], ['verify'], ['import', '--bogus']]) {
+    for (const argv of [[], ['nope'], ['import'], ['verify'], ['import', '--bogus']]) {
       const runtime = fakeRuntime();
       assert.equal(await runCli(argv, runtime), 2, argv.join(' '));
       assert.equal(runtime.logger.lines[0]?.[0], 'error');

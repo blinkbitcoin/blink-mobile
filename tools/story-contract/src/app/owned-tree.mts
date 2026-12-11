@@ -2,12 +2,13 @@ import { isImportOwned } from '../domain/layout.mts';
 import type { TreeDiff } from '../domain/tree.mts';
 import type { FileSystem } from '../ports/file-system.mts';
 
-/** The files under the directory an import owns, with their bytes. */
+/** The files under the directory an operation owns (by default, the import's), with their bytes. */
 export const readOwned = async (
   fs: FileSystem,
   directory: string,
+  owns: (path: string) => boolean = isImportOwned,
 ): Promise<Map<string, Uint8Array>> => {
-  const paths = (await fs.list(directory)).filter(isImportOwned);
+  const paths = (await fs.list(directory)).filter(owns);
   const files = await Promise.all(
     paths.map(
       async (path) => [path, (await fs.read(`${directory}/${path}`)) ?? new Uint8Array()] as const,

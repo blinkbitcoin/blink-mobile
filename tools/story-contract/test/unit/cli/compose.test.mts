@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { importDeps, verifyDeps } from '../../../src/cli/compose.mts';
+import { flowEmitter, importDeps, reporters, verifyDeps } from '../../../src/cli/compose.mts';
 import { parseImportConfig } from '../../../src/domain/config.mts';
+import { parseContractConfig } from '../../../src/domain/contract-config.mts';
+import { toText } from '../../../src/domain/text.mts';
+import { launch } from '../../../src/dsl/index.mts';
 import { fakeRuntime } from '../../support/runtime.mts';
 
 describe('importDeps', () => {
@@ -19,5 +22,30 @@ describe('importDeps', () => {
     const deps = verifyDeps(runtime);
     assert.equal(deps.fs, runtime.fs);
     assert.equal(typeof deps.features.parse, 'function');
+  });
+
+  it('points the flows at the fixture script relative to them', () => {
+    const contract = {
+      ...parseContractConfig({ flows: '/repo/.maestro/stories' }),
+      fixtureScript: '/repo/user-stories/adapter/fixtures/run-fixture.js',
+    };
+    const plan = {
+      storyId: 'a-001',
+      area: 'a',
+      scenario: 'S',
+      slug: 's',
+      scenarioHash: 'h',
+      actions: [launch(), { kind: 'runFixture' as const, name: 'x', params: {} }],
+      requirements: [],
+    };
+    const [, flow] = flowEmitter(contract).emit([plan]);
+    assert.match(
+      toText(flow?.bytes ?? new Uint8Array()),
+      /file: \.\.\/\.\.\/\.\.\/user-stories\/adapter\/fixtures\/run-fixture\.js/,
+    );
+  });
+
+  it('reports as JSON and Markdown', () => {
+    assert.equal(reporters().length, 2);
   });
 });
