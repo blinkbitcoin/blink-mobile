@@ -1,9 +1,11 @@
 import type { Story } from '../domain/story.mts';
 
-/** Where a written story came from, for the header that marks it as generated. */
+/**
+ * Where a written story came from, for the header that marks it as generated. No commit:
+ * that lives in source.json alone, so a re-import only rewrites the stories that changed.
+ */
 export type WriteContext = {
   readonly repo: string;
-  readonly sha: string;
   readonly path: string;
   readonly tags: readonly string[];
 };

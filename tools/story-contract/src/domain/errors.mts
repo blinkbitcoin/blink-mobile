@@ -15,7 +15,8 @@ export type ErrorCode =
   | 'duplicate-id'
   | 'invalid-feature'
   | 'not-imported'
-  | 'drift';
+  | 'drift'
+  | 'inconsistent';
 
 export class StoryContractError extends Error {
   readonly code: ErrorCode;

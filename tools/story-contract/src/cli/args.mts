@@ -11,8 +11,10 @@ export type CliArgs = {
 };
 
 export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>] [--check] [--skip-unavailable]
+       story-contract verify --config <path>
 
   import              Import the stories from their source into the config's output directory.
+  verify              Check the imported stories against their own index.json, offline.
   --config <path>     The consumer's config module (story-contract.config.mts).
   --ref <ref>         A branch, tag or sha to import instead of the config's ref.
   --check             Re-derive everything and fail on any difference; writes nothing.

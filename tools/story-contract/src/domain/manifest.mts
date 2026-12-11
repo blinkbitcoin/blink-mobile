@@ -1,3 +1,4 @@
+import { fail } from './errors.mts';
 import { featurePath } from './layout.mts';
 import type { NoShot } from './shots.mts';
 import {
@@ -55,3 +56,11 @@ export const renderJson = (value: unknown): string => `${JSON.stringify(value, n
 
 export const renderManifest = (entries: readonly ManifestEntry[]): string =>
   renderJson({ formatVersion: 1, stories: entries });
+
+/** The entries of an index.json; only its shape is checked, its content is verify's job. */
+export const parseManifest = (text: string): readonly ManifestEntry[] => {
+  const { stories } = JSON.parse(text) as { stories?: unknown };
+  return Array.isArray(stories)
+    ? (stories as ManifestEntry[])
+    : fail('inconsistent', 'index.json has no "stories" list');
+};

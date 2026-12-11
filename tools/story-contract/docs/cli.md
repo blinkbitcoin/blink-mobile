@@ -2,7 +2,10 @@
 
 ```
 story-contract import --config <path> [--ref <ref>] [--check] [--skip-unavailable]
+story-contract verify --config <path>
 ```
+
+`import` reads the source (network, `gh`); `verify` reads only the output directory.
 
 | Option               | Meaning                                                                |
 | -------------------- | ---------------------------------------------------------------------- |
@@ -14,8 +17,13 @@ story-contract import --config <path> [--ref <ref>] [--check] [--skip-unavailabl
 Without `--ref`, `--check` re-derives the commit `source.json` pins, so it passes until
 someone edits the output by hand; it also says when the config's ref has moved on.
 
-Exit codes: 0 done or skipped, 1 failed (drift, a malformed story, an unreachable source),
-2 misused.
+`verify` checks the imported tree against its own `index.json`, offline: every feature
+parses and carries the tags and scenarios (names and hashes) the index lists, `source.json`,
+`glossary.md` and every feature and copied shot the index names are there, and no feature
+is missing from it. It cannot tell whether upstream has moved on; `import --check` does.
+
+Exit codes: 0 done or skipped, 1 failed (drift, an inconsistent tree, a malformed story, an
+unreachable source), 2 misused.
 
 ## Consumer config
 
@@ -36,14 +44,14 @@ export default {
 
 ## What an import writes
 
-| Path                  | Content                                                                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `<area>/<id>.feature` | one story: a generated-file header, tags, the prose as the Feature's description, the Gherkin verbatim                               |
-| `index.json`          | the manifest: id, area, group, title, file, metadata, scenarios with their hashes, story hash, shots, no-shot reason, `design: null` |
-| `source.json`         | repo, ref, sha, path, the files imported and the shots decision                                                                      |
-| `glossary.md`         | verbatim                                                                                                                             |
-| `upstream/*.json`     | `no_shots.json` and `decisions.json`, verbatim                                                                                       |
-| `shots/*`             | the screenshots, when their total is under `shotsLimitBytes`; otherwise the manifest links them upstream                             |
+| Path                  | Content                                                                                                                                                                    |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<area>/<id>.feature` | one story: a header naming the repo and file (no commit, so a re-import rewrites only changed stories), tags, the prose as the Feature's description, the Gherkin verbatim |
+| `index.json`          | the manifest: id, area, group, title, file, metadata, scenarios with their hashes, story hash, shots, no-shot reason, `design: null`                                       |
+| `source.json`         | repo, ref, sha, path, the files imported and the shots decision                                                                                                            |
+| `glossary.md`         | verbatim                                                                                                                                                                   |
+| `upstream/*.json`     | `no_shots.json` and `decisions.json`, verbatim                                                                                                                             |
+| `shots/*`             | the screenshots, when their total is under `shotsLimitBytes`; otherwise the manifest links them upstream                                                                   |
 
 Tags: `@id:<id> @area:<area>`, `@group:<slug>` under a `## Feature:` group, one tag per
 metadata line (`_Target_` → `@target`, `_Alias: Old name_` → `@alias:old-name`),
@@ -62,3 +70,21 @@ id all fail the import.
 
 The screenshots are Git LFS objects, so the source makes a shallow `gh repo clone` at the
 commit (git 2.49 or later, for `--revision`) rather than reading the contents API.
+
+Every top-level `.md` file other than `glossary.md` and the configured `pages` is an area.
+Blink's source has 13 today: account, card, convert, earn, home, map, onboarding, people,
+receive, security, send, settings and transactions.
+
+## Adopting in CI
+
+The library is not part of the app's install, so a CI job that runs it needs two steps of
+its own; the shared workflows do neither yet.
+
+- **Install:** `pnpm --dir tools/story-contract install --frozen-lockfile` (or
+  `make setup-stories`) before `make check-stories`. The library's `pnpm-workspace.yaml`
+  holds its own `minimumReleaseAge`, so the same release cooldown applies.
+- **Audit:** `pnpm --dir tools/story-contract audit --audit-level=high`; the app's
+  `check:audit` reads only the app's lockfile.
+- **Upstream drift:** `make check-stories-import` needs `gh` signed in with read access to
+  the story repository and the network, so it belongs in a scheduled or manual job, not in
+  `make ci`. It skips with a warning when `gh` cannot reach the repository.

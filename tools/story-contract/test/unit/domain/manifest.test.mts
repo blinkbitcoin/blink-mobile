@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { manifestEntry, renderJson, renderManifest } from '../../../src/domain/manifest.mts';
+import { StoryContractError } from '../../../src/domain/errors.mts';
+import {
+  manifestEntry,
+  parseManifest,
+  renderJson,
+  renderManifest,
+} from '../../../src/domain/manifest.mts';
 import { storyHash } from '../../../src/domain/story.mts';
 import { story } from '../../support/builders.mts';
 
@@ -36,5 +42,12 @@ describe('manifest', () => {
   it('renders JSON with two-space indent and a final newline', () => {
     assert.equal(renderJson({ a: [1] }), '{\n  "a": [\n    1\n  ]\n}\n');
     assert.equal(renderManifest([]), '{\n  "formatVersion": 1,\n  "stories": []\n}\n');
+  });
+  it('reads back the entries of an index.json, and refuses another shape', () => {
+    assert.deepEqual(parseManifest(renderManifest([])), []);
+    assert.throws(
+      () => parseManifest('{"formatVersion":1}'),
+      (error: unknown) => error instanceof StoryContractError && error.code === 'inconsistent',
+    );
   });
 });

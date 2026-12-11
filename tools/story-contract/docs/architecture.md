@@ -8,7 +8,7 @@ src/
   domain/    types and pure functions: Story, Scenario, hashes, tags, manifest, tree diff,
              and the plan IR (Action, Selector, Requirement, Status) later phases use
   ports/     interfaces only
-  app/       use-cases: importStories (planImport, owned-tree)
+  app/       use-cases: importStories (planImport, owned-tree), verifyStories
   adapters/  implementations of the ports
   cli/       argument parsing, config loading, composition, reporting
 ```
@@ -47,6 +47,13 @@ Planned ports: `StepResolver`, `Emitter`, `Runner`, `DeviceProbe`, `FixtureProvi
 `StoryWriter.render`, `FeatureParser.parse` (the written file must read back with the same
 tags and at least one scenario) → manifest and source record → tree diff against the files
 the import owns → write, or under `--check` fail on any difference.
+
+## Verify pipeline
+
+Offline, from the output directory alone: read the owned files → `index.json` → per entry,
+`FeatureParser.parse` and compare tags (re-derived from the entry) and scenario names and
+hashes → missing files, features the index does not list, ids listed twice → fail listing
+every problem.
 
 ## Complexity
 

@@ -11,14 +11,14 @@ read this directory.
 
 ## Status
 
-| Phase                                                          | State   |
-| -------------------------------------------------------------- | ------- |
-| 1. Skeleton, domain, ports, `import` (blink-stories → Gherkin) | done    |
-| 2. Step resolver, Maestro emitter, compile and runtime modes   | planned |
-| 3. Fixtures against the local backend                          | planned |
-| 4. Run loop on an emulator                                     | planned |
-| 5. End-to-end JS coverage and the gap report                   | planned |
-| 6. LLM-assisted resolver, behind a flag                        | planned |
+| Phase                                                        | State   |
+| ------------------------------------------------------------ | ------- |
+| 1. Skeleton, domain, ports, `import` and `verify`            | done    |
+| 2. Step resolver, Maestro emitter, compile and runtime modes | planned |
+| 3. Fixtures against the local backend                        | planned |
+| 4. Run loop on an emulator                                   | planned |
+| 5. End-to-end JS coverage and the gap report                 | planned |
+| 6. LLM-assisted resolver, behind a flag                      | planned |
 
 ## Use
 
@@ -28,10 +28,13 @@ Node 26 runs the TypeScript sources directly (type stripping); nothing is built.
 pnpm --dir tools/story-contract install
 pnpm --dir tools/story-contract story-contract import --config ../../user-stories/story-contract.config.mts
 pnpm --dir tools/story-contract story-contract import --config ../../user-stories/story-contract.config.mts --check
+pnpm --dir tools/story-contract story-contract verify --config ../../user-stories/story-contract.config.mts
 ```
 
-The source is read through the `gh` CLI, so `gh auth status` must pass and the account
-needs read access to the story repository. See [docs/cli.md](docs/cli.md).
+`import` reads the source through the `gh` CLI, so `gh auth status` must pass and the
+account needs read access to the story repository. `verify` is offline: it checks the
+imported tree against its own index, and is what the app's `make ci` runs. See
+[docs/cli.md](docs/cli.md), including "Adopting in CI".
 
 ## Develop
 

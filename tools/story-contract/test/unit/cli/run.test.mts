@@ -29,6 +29,21 @@ describe('runCli', () => {
     assert.match(runtime.logger.lines.at(-1)?.[1] ?? '', /^up to date with example\/stories@/);
   });
 
+  it('verifies the imported tree offline, and fails it once it is broken', async () => {
+    const runtime = await runtimeWithStories();
+    await runCli(['import', '--config', CONFIG], runtime);
+    const calls = (runtime.runner as unknown as { calls: unknown[] }).calls.length;
+    assert.equal(await runCli(['verify', '--config', CONFIG], runtime), 0);
+    assert.match(
+      runtime.logger.lines.at(-1)?.[1] ?? '',
+      /^\/repo\/user-stories is consistent: 28 stories, 32 scenarios, \d+ files$/,
+    );
+    assert.equal((runtime.runner as unknown as { calls: unknown[] }).calls.length, calls);
+    runtime.fs.files.delete('/repo/user-stories/glossary.md');
+    assert.equal(await runCli(['verify', '--config', CONFIG], runtime), 1);
+    assert.match(runtime.logger.lines.at(-1)?.[1] ?? '', /missing: glossary\.md/);
+  });
+
   it('fails a check that finds a difference, with exit code 1', async () => {
     const runtime = await runtimeWithStories();
     await runCli(['import', '--config', CONFIG], runtime);
@@ -44,7 +59,7 @@ describe('runCli', () => {
   });
 
   it('answers 2 for misuse', async () => {
-    for (const argv of [[], ['compile'], ['import'], ['import', '--bogus']]) {
+    for (const argv of [[], ['compile'], ['import'], ['verify'], ['import', '--bogus']]) {
       const runtime = fakeRuntime();
       assert.equal(await runCli(argv, runtime), 2, argv.join(' '));
       assert.equal(runtime.logger.lines[0]?.[0], 'error');

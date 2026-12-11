@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -14,13 +14,13 @@ const FAKE_GH = fileURLToPath(new URL('./fake-gh/', import.meta.url));
 const CONFIG = fileURLToPath(new URL('./story-contract.config.mts', import.meta.url));
 const SHA = 'e'.repeat(40);
 
-describe('story-contract import, end to end', () => {
+describe('story-contract import and verify, end to end', () => {
   let root = '';
   let stories = '';
   let out = '';
   let config = '';
 
-  const cli = (args: readonly string[], extraEnv: Record<string, string> = {}) => {
+  const run = (argv: readonly string[], extraEnv: Record<string, string> = {}) => {
     const env = {
       ...process.env,
       PATH: `${FAKE_GH}${path.delimiter}${process.env.PATH}`,
@@ -28,12 +28,15 @@ describe('story-contract import, end to end', () => {
       FAKE_GH_SHA: SHA,
       ...extraEnv,
     };
-    const result = spawnSync(process.execPath, [MAIN, 'import', '--config', config, ...args], {
+    const result = spawnSync(process.execPath, [MAIN, ...argv], {
       env,
       encoding: 'utf8',
     });
     return { code: result.status, stdout: result.stdout, stderr: result.stderr };
   };
+
+  const cli = (args: readonly string[], extraEnv: Record<string, string> = {}) =>
+    run(['import', '--config', config, ...args], extraEnv);
 
   const tree = async () =>
     new Map((await fixtureFiles(out)).map((file) => [file.name, file.bytes]));
@@ -80,6 +83,23 @@ describe('story-contract import, end to end', () => {
     const result = cli(['--check']);
     assert.equal(result.code, 0, result.stderr);
     assert.match(result.stdout, /^up to date with example\/stories@/);
+  });
+
+  it('verifies the imported tree offline, then fails it once a file is edited', async () => {
+    const offline = { FAKE_GH_OFFLINE: '1' };
+    const ok = run(['verify', '--config', config], offline);
+    assert.equal(ok.code, 0, ok.stderr);
+    assert.match(ok.stdout, /is consistent: 28 stories, 32 scenarios, \d+ files/);
+    const feature = path.join(out, 'send', (await readdir(path.join(out, 'send')))[0] ?? '');
+    const text = await readFile(feature, 'utf8');
+    await writeFile(feature, text.replace('Scenario:', 'Scenario: Edited by hand,'));
+    const broken = run(['verify', '--config', config], offline);
+    assert.equal(broken.code, 1);
+    assert.match(
+      broken.stderr,
+      /is not consistent with its index\.json:\n {2}send\/send-\d+\.feature: scenarios differ from index\.json/,
+    );
+    await writeFile(feature, text);
   });
 
   it('fails --check once the source changes, and writes nothing', async () => {

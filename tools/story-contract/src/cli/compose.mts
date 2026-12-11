@@ -3,6 +3,7 @@ import { gherkinParser } from '../adapters/gherkin-parser.mts';
 import { githubMarkdownSource } from '../adapters/github-markdown-source.mts';
 import { markdownStoriesParser } from '../adapters/markdown-stories-parser.mts';
 import type { ImportDeps } from '../app/import-stories.mts';
+import type { VerifyDeps } from '../app/verify-stories.mts';
 import type { ImportConfig } from '../domain/config.mts';
 import type { Runtime } from './runtime.mts';
 
@@ -13,4 +14,9 @@ export const importDeps = (config: ImportConfig, runtime: Runtime): ImportDeps =
   writer: featureFileWriter(),
   features: gherkinParser(),
   fs: runtime.fs,
+});
+
+export const verifyDeps = (runtime: Runtime): VerifyDeps => ({
+  fs: runtime.fs,
+  features: gherkinParser(),
 });

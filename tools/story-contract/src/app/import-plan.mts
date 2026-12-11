@@ -17,7 +17,7 @@ import type { SourceRecord, SourceSnapshot } from '../domain/source.mts';
 import { assertUniqueIds } from '../domain/stories.mts';
 import type { Story } from '../domain/story.mts';
 import { type StoryAnnotations, storyTags } from '../domain/tags.mts';
-import { toBytes, toText } from '../domain/text.mts';
+import { sameStrings, toBytes, toText } from '../domain/text.mts';
 import type { OutputFile } from '../domain/tree.mts';
 import type { FeatureParser } from '../ports/feature-parser.mts';
 import type { StoryParser } from '../ports/story-parser.mts';
@@ -57,9 +57,6 @@ const annotator = (snapshot: SourceSnapshot): ((id: string) => StoryAnnotations)
   return (id) => ({ shots: shots.get(id) ?? [], noShot: noShots.get(id) ?? null });
 };
 
-const sameList = (a: readonly string[], b: readonly string[]): boolean =>
-  a.length === b.length && a.every((item, index) => item === b[index]);
-
 /** Renders a story, then reads it back with the Gherkin parser to prove the file is sound. */
 const renderStory = (deps: PlanDeps, story: Story, context: StoryContext) => {
   const { snapshot, annotate, shotLink } = context;
@@ -68,12 +65,11 @@ const renderStory = (deps: PlanDeps, story: Story, context: StoryContext) => {
   const path = featurePath(story);
   const text = deps.writer.render(story, {
     repo: snapshot.repo,
-    sha: snapshot.sha,
     path: snapshot.path,
     tags,
   });
   const feature = deps.features.parse(path, text);
-  if (!sameList(feature.tags, tags) || feature.scenarios.length === 0) {
+  if (!sameStrings(feature.tags, tags) || feature.scenarios.length === 0) {
     fail(
       'invalid-feature',
       `${path}: reads back with tags ${feature.tags.join(' ')} and ${feature.scenarios.length} scenarios`,

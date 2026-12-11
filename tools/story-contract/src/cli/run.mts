@@ -1,16 +1,22 @@
 import { importStories } from '../app/import-stories.mts';
+import { verifyStories } from '../app/verify-stories.mts';
 import { type ErrorCode, fail, StoryContractError } from '../domain/errors.mts';
 import { type CliArgs, parseCliArgs, USAGE } from './args.mts';
-import { importDeps } from './compose.mts';
+import { importDeps, verifyDeps } from './compose.mts';
 import { loadConfig } from './config.mts';
-import { reportImport } from './report.mts';
+import { reportImport, reportVerify } from './report.mts';
 import type { Runtime } from './runtime.mts';
 
 type Command = (args: CliArgs, runtime: Runtime) => Promise<void>;
 
+const configOf = (args: CliArgs, runtime: Runtime) =>
+  loadConfig(
+    runtime,
+    args.config ?? fail('usage', `${args.command} needs --config <path>\n\n${USAGE}`),
+  );
+
 const importCommand: Command = async (args, runtime) => {
-  const configPath = args.config ?? fail('usage', `import needs --config <path>\n\n${USAGE}`);
-  const { config, outputDir } = await loadConfig(runtime, configPath);
+  const { config, outputDir } = await configOf(args, runtime);
   const result = await importStories(importDeps(config, runtime), {
     outputDir,
     ref: args.ref,
@@ -22,7 +28,15 @@ const importCommand: Command = async (args, runtime) => {
   reportImport(result, runtime.logger);
 };
 
-const COMMANDS: Readonly<Record<string, Command>> = { import: importCommand };
+const verifyCommand: Command = async (args, runtime) => {
+  const { outputDir } = await configOf(args, runtime);
+  reportVerify(await verifyStories(verifyDeps(runtime), outputDir), outputDir, runtime.logger);
+};
+
+const COMMANDS: Readonly<Record<string, Command>> = {
+  import: importCommand,
+  verify: verifyCommand,
+};
 
 const EXIT_CODES: Partial<Readonly<Record<ErrorCode, number>>> = { usage: 2 };
 

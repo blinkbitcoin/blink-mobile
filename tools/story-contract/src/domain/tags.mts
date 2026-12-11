@@ -18,7 +18,10 @@ const present = <T,>(value: T | null, render: (value: T) => string): string[] =>
   value === null ? [] : [render(value)];
 
 /** The Gherkin tags of a story, in a fixed order, so a story's file only changes with it. */
-export const storyTags = (story: Story, annotations: StoryAnnotations): string[] => [
+/** What tags are made of; a Story and a manifest entry both have it. */
+export type Taggable = Pick<Story, 'id' | 'area' | 'group' | 'metadata'>;
+
+export const storyTags = (story: Taggable, annotations: StoryAnnotations): string[] => [
   tag('id', story.id),
   tag('area', story.area),
   ...present(story.group, (group) => tag('group', group.slug)),

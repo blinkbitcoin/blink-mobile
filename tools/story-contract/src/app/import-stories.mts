@@ -3,7 +3,7 @@ import { LAYOUT } from '../domain/layout.mts';
 import type { ShotPlan } from '../domain/shots.mts';
 import type { SourceRecord } from '../domain/source.mts';
 import { type ImportSummary, summarize } from '../domain/stories.mts';
-import { toText } from '../domain/text.mts';
+import { listLines, toText } from '../domain/text.mts';
 import { diffTree, isEmptyDiff, type TreeDiff } from '../domain/tree.mts';
 import type { FileSystem } from '../ports/file-system.mts';
 import type { StorySource } from '../ports/story-source.mts';
@@ -43,8 +43,6 @@ export type ImportResult = ImportSkipped | ImportDone;
 
 type Target = { readonly ref: string; readonly sha: string };
 
-const MAX_LISTED = 20;
-
 const pinnedTarget = async (deps: ImportDeps, options: ImportOptions): Promise<Target> => {
   const bytes = await deps.fs.read(`${options.outputDir}/${LAYOUT.source}`);
   if (bytes === null)
@@ -72,14 +70,11 @@ const unavailable = async (deps: ImportDeps, options: ImportOptions): Promise<st
   return availability.ok ? null : availability.reason;
 };
 
-const describeDrift = (diff: TreeDiff): string => {
-  const paths = [
-    ...diff.changed.map((file) => `  differs or missing: ${file.path}`),
-    ...diff.removed.map((path) => `  not upstream: ${path}`),
-  ];
-  const more = paths.length > MAX_LISTED ? [`  … and ${paths.length - MAX_LISTED} more`] : [];
-  return [...paths.slice(0, MAX_LISTED), ...more].join('\n');
-};
+const describeDrift = (diff: TreeDiff): string =>
+  listLines([
+    ...diff.changed.map((file) => `differs or missing: ${file.path}`),
+    ...diff.removed.map((path) => `not upstream: ${path}`),
+  ]);
 
 /** Where the default ref points now, when the check ran against an older pinned commit. */
 const newerCommit = async (

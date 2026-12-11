@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { ImportDone } from '../../../src/app/import-stories.mts';
-import { reportImport } from '../../../src/cli/report.mts';
+import { reportImport, reportVerify } from '../../../src/cli/report.mts';
 import { recordingLogger } from '../../support/fakes.mts';
 
 const done = (overrides: Partial<ImportDone> = {}): ImportDone => ({
@@ -58,5 +58,12 @@ describe('reportImport', () => {
     const logger = recordingLogger();
     reportImport({ kind: 'skipped', reason: 'gh is signed out' }, logger);
     assert.deepEqual(logger.lines, [['warn', 'import skipped: gh is signed out']]);
+  });
+  it('reports a consistent tree', () => {
+    const logger = recordingLogger();
+    reportVerify({ stories: 3, scenarios: 4, files: 9 }, '/out', logger);
+    assert.deepEqual(logger.lines, [
+      ['info', '/out is consistent: 3 stories, 4 scenarios, 9 files'],
+    ]);
   });
 });

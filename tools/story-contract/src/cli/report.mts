@@ -1,4 +1,5 @@
 import type { ImportDone as Done, ImportResult } from '../app/import-stories.mts';
+import type { VerifyResult } from '../app/verify-stories.mts';
 import type { ShotPlan } from '../domain/shots.mts';
 import type { ImportSummary } from '../domain/stories.mts';
 import type { Logger } from '../ports/logger.mts';
@@ -43,3 +44,8 @@ export const reportImport = (result: ImportResult, logger: Logger): void => {
   if (result.kind === 'skipped') logger.warn(`import skipped: ${result.reason}`);
   else DONE[result.kind](result, logger);
 };
+
+export const reportVerify = (result: VerifyResult, outputDir: string, logger: Logger): void =>
+  logger.info(
+    `${outputDir} is consistent: ${result.stories} stories, ${result.scenarios} scenarios, ${result.files} files`,
+  );

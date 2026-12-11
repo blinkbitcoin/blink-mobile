@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { importDeps } from '../../../src/cli/compose.mts';
+import { importDeps, verifyDeps } from '../../../src/cli/compose.mts';
 import { parseImportConfig } from '../../../src/domain/config.mts';
 import { fakeRuntime } from '../../support/runtime.mts';
 
@@ -12,6 +12,12 @@ describe('importDeps', () => {
     assert.equal(deps.fs, runtime.fs);
     assert.equal(typeof deps.parser.parse, 'function');
     assert.equal(typeof deps.writer.render, 'function');
+    assert.equal(typeof deps.features.parse, 'function');
+  });
+  it('wires verify to the runtime file system and the Gherkin parser', () => {
+    const runtime = fakeRuntime();
+    const deps = verifyDeps(runtime);
+    assert.equal(deps.fs, runtime.fs);
     assert.equal(typeof deps.features.parse, 'function');
   });
 });
