@@ -11,7 +11,8 @@ const cli = (runtime: FakeRuntime, ...argv: string[]) =>
 const lastLines = (runtime: FakeRuntime, count: number) =>
   runtime.logger.lines.slice(-count).map(([, message]) => message);
 
-const SUMMARY = '32 scenarios: 1 ready, 1 device-only, 1 blocked, 29 pending, 0 needs-review';
+const SUMMARY =
+  '32 scenarios: 1 ready, 1 device-only, 1 blocked, 29 pending, 0 needs-review, 0 invalid';
 
 describe('contract commands', () => {
   it('compiles the flows, then checks them', async () => {
@@ -24,7 +25,7 @@ describe('contract commands', () => {
     assert.equal(await cli(runtime, 'compile', '--strict'), 1);
     assert.equal(await cli(runtime, 'compile', '--id', 'settings-044'), 0);
     assert.deepEqual(lastLines(runtime, 2), [
-      '1 scenarios: 1 ready, 0 device-only, 0 blocked, 0 pending, 0 needs-review',
+      '1 scenarios: 1 ready, 0 device-only, 0 blocked, 0 pending, 0 needs-review, 0 invalid',
       '/repo/flows: 0 files written, 0 removed',
     ]);
   });
@@ -45,7 +46,7 @@ describe('contract commands', () => {
     const { runtime } = await contractRuntime();
     assert.equal(await cli(runtime, 'run', '--runtime', '--dry-run', '--area', 'settings'), 0);
     assert.deepEqual(lastLines(runtime, 2), [
-      '2 scenarios: 1 ready, 0 device-only, 0 blocked, 1 pending, 0 needs-review',
+      '2 scenarios: 1 ready, 0 device-only, 0 blocked, 1 pending, 0 needs-review, 0 invalid',
       'dry run: 1 plans emitted as 2 files in /tmp/story-contract-run-1; nothing was executed, and the directory is left for inspection',
     ]);
     assert.ok(runtime.fs.files.has('/tmp/story-contract-run-1/config.yaml'));
@@ -69,7 +70,7 @@ describe('contract commands', () => {
     runtime.fs.files.set(override, toBytes('hash: sha256:old\nactions:\n  - { kind: back }\n'));
     assert.equal(await cli(runtime, 'compile'), 0);
     assert.deepEqual(lastLines(runtime, 3).slice(0, 2), [
-      '32 scenarios: 1 ready, 1 device-only, 1 blocked, 28 pending, 1 needs-review',
+      '32 scenarios: 1 ready, 1 device-only, 1 blocked, 28 pending, 1 needs-review, 0 invalid',
       '1 scenarios need review: a reviewed entry for each went stale (see status.md)',
     ]);
   });
@@ -79,7 +80,7 @@ describe('contract commands', () => {
     assert.equal(await cli(runtime, 'compile'), 0);
     assert.deepEqual(
       lastLines(runtime, 2)[0],
-      '32 scenarios: 1 ready, 1 device-only, 1 blocked, 29 pending, 0 needs-review',
+      '32 scenarios: 1 ready, 1 device-only, 1 blocked, 29 pending, 0 needs-review, 0 invalid',
     );
   });
 
@@ -88,7 +89,7 @@ describe('contract commands', () => {
     assert.equal(await cli(runtime, 'report'), 0);
     assert.equal(
       lastLines(runtime, 2)[0],
-      '32 scenarios: 0 ready, 0 device-only, 1 blocked, 31 pending, 0 needs-review',
+      '32 scenarios: 0 ready, 0 device-only, 1 blocked, 31 pending, 0 needs-review, 0 invalid',
     );
     const pending = toText(
       runtime.fs.files.get(`${DIR}/reports/pending-steps.md`) ?? new Uint8Array(),

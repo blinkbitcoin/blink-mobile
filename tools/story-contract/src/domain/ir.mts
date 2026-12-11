@@ -34,6 +34,8 @@ export type Action =
   | { readonly kind: 'back' }
   | { readonly kind: 'openLink'; readonly url: string }
   | { readonly kind: 'background' }
+  /** Closes the on-screen keyboard, which can cover what the next step taps. */
+  | { readonly kind: 'hideKeyboard' }
   | { readonly kind: 'wait'; readonly ms: number }
   /** Brings the app's backend or device into a state, through the consumer's fixture service. */
   | { readonly kind: 'runFixture'; readonly name: string; readonly params: FixtureParams }
@@ -53,6 +55,7 @@ export const ACTION_FIELDS: Readonly<Record<ActionKind, readonly string[]>> = {
   back: [],
   openLink: ['url'],
   background: [],
+  hideKeyboard: [],
   wait: ['ms'],
   runFixture: ['name', 'params'],
   setDevSwitch: ['name', 'on'],
@@ -167,3 +170,23 @@ export type ExecutionPlan = {
   readonly actions: readonly Action[];
   readonly requirements: readonly Requirement[];
 };
+
+/**
+ * Whether the app is still where a launch leaves it after these actions, given whether it was
+ * before: a launch puts it back at the start; a tap, typing, a scroll, Back, a link or going
+ * to the background moves it; checks, waits, fixtures and switches leave it where it is.
+ */
+const MOVES: ReadonlySet<ActionKind> = new Set([
+  'tap',
+  'type',
+  'scroll',
+  'back',
+  'openLink',
+  'background',
+]);
+
+export const stillAtStart = (atStart: boolean, actions: readonly Action[]): boolean =>
+  actions.reduce(
+    (at, action) => (action.kind === 'launch' ? true : at && !MOVES.has(action.kind)),
+    atStart,
+  );

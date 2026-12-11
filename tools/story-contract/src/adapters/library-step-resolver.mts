@@ -4,9 +4,9 @@ import {
   ParameterTypeRegistry,
 } from '@cucumber/cucumber-expressions';
 import { fail } from '../domain/errors.mts';
-import { type Action, unknownTexts } from '../domain/ir.mts';
+import { type Action, stillAtStart, unknownTexts } from '../domain/ir.mts';
 import type { Requirement, RequirementKind } from '../domain/requirements.mts';
-import type { PendingStep, Resolution } from '../domain/resolution.mts';
+import type { PendingKind, PendingStep, Resolution } from '../domain/resolution.mts';
 import {
   effectiveKeywords,
   type Keyword,
@@ -69,16 +69,26 @@ const choose = (matches: readonly Match[], where: string): Match | null => {
   return first ?? null;
 };
 
-/** What a builder's `navigateTo` calls came to: the map's reasons, and what the paths need. */
-type Trail = { readonly declines: string[]; readonly requires: RequirementKind[] };
+type Decline = { readonly kind: PendingKind; readonly detail: string };
+
+/** What a builder's `navigateTo` calls came to: why they declined, and what the paths need. */
+type Trail = { readonly declines: Decline[]; readonly requires: RequirementKind[] };
+
+const MID_SCENARIO =
+  'a path starts where a launch leaves the app, but an earlier step has already moved it';
 
 const contextOf = (appMap: AppMap, trail: Trail, base: StepInput): StepContext => ({
   keyword: base.keyword,
   argument: base.step.argument ?? null,
+  atStart: base.atStart,
   navigateTo: (screen) => {
+    if (!base.atStart) {
+      trail.declines.push({ kind: 'mid-scenario', detail: MID_SCENARIO });
+      return null;
+    }
     const navigation = appMap.navigate(screen, base.namespace);
     if (navigation.kind === 'none') {
-      trail.declines.push(navigation.reason);
+      trail.declines.push({ kind: 'unknown-screen', detail: navigation.reason });
       return null;
     }
     trail.requires.push(...navigation.requires);
@@ -103,6 +113,8 @@ type StepInput = {
   readonly keyword: Keyword;
   readonly storyId: string;
   readonly namespace: string | null;
+  /** Whether no earlier step has moved the app from where the launch left it. */
+  readonly atStart: boolean;
 };
 
 type Library = {
@@ -111,11 +123,11 @@ type Library = {
   readonly appMap: AppMap;
 };
 
-/** A declined step: pending on the app map's reason when navigation declined it. */
+/** A declined step: pending on navigation's reason when navigation declined it. */
 const declined = (line: string, match: Match, trail: Trail): StepResult => ({
   pending:
     trail.declines.length > 0
-      ? trail.declines.map((detail) => ({ step: line, kind: 'unknown-screen', detail }))
+      ? trail.declines.map(({ kind, detail }) => ({ step: line, kind, detail }))
       : [{ step: line, kind: 'declined', detail: describe(match.definition) }],
 });
 
@@ -169,9 +181,15 @@ export const libraryStepResolver = ({
   return {
     resolve: async ({ storyId, namespace, scenario }: ScenarioInput) => {
       const keywords = effectiveKeywords(scenario.steps);
-      const results = scenario.steps.map((step, index) =>
-        resolveStep(library, { step, keyword: keywords[index] as Keyword, storyId, namespace }),
-      );
+      // In order: each step is told whether the ones before it moved the app. A pending step
+      // is taken not to, so the reasons a scenario is pending stay its own steps'.
+      let atStart = true;
+      const results = scenario.steps.map((step, index) => {
+        const keyword = keywords[index] as Keyword;
+        const result = resolveStep(library, { step, keyword, storyId, namespace, atStart });
+        if ('actions' in result) atStart = stillAtStart(atStart, result.actions);
+        return result;
+      });
       return combine(results);
     },
   };

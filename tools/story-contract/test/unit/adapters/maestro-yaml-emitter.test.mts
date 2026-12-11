@@ -12,6 +12,7 @@ import {
   expectEnabled,
   expectNotVisible,
   expectVisible,
+  hideKeyboard,
   launch,
   openLink,
   runFixture,
@@ -73,6 +74,7 @@ const SNAPSHOTS: readonly [Action, string][] = [
   [back(), '- back\n'],
   [openLink('blink://send'), '- openLink: blink://send\n'],
   [background(), '- pressKey: Home\n'],
+  [hideKeyboard(), '- hideKeyboard\n'],
   [wait(500), '- waitForAnimationToEnd:\n    timeout: 500\n'],
   [
     runFixture('account', { kind: 'custodial' }),

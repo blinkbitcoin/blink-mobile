@@ -34,6 +34,14 @@ const OUTCOMES = [
 describe('readiness', () => {
   it('names what holds a scenario back once each, and counts its missing step lines', () => {
     const [, , both, many] = OUTCOMES;
+    assert.deepEqual(
+      missingPieces(
+        outcome({
+          pending: [{ step: 'When I open Settings', kind: 'mid-scenario', detail: 'moved' }],
+        }),
+      ),
+      ['moved'],
+    );
     assert.deepEqual(missingPieces(both ?? outcome()), [
       'When I tap "X"',
       'text not in app: maria',

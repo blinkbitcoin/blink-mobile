@@ -49,6 +49,8 @@ export const scroll = (until: Selector | null = null): Action => ({ kind: 'scrol
 export const back = (): Action => ({ kind: 'back' });
 export const openLink = (url: string): Action => ({ kind: 'openLink', url });
 export const background = (): Action => ({ kind: 'background' });
+
+export const hideKeyboard = (): Action => ({ kind: 'hideKeyboard' });
 export const wait = (ms: number): Action => ({ kind: 'wait', ms });
 export const runFixture = (name: string, params: FixtureParams = {}): Action => ({
   kind: 'runFixture',

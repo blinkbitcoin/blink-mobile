@@ -1,3 +1,4 @@
+import { type BackgroundConfig, parseBackgroundConfig } from './background.mts';
 import { type ConfigFields, configRecord, configText } from './config.mts';
 import { fail } from './errors.mts';
 import { DEFAULT_PROVIDER_ORDER } from './llm.mts';
@@ -39,6 +40,8 @@ export type ContractConfig = {
    * kind of account; null: they do not, and flows sit directly under their area.
    */
   readonly namespaces: NamespaceConfig | null;
+  /** What a story's Background must be; by default nothing. */
+  readonly background: BackgroundConfig;
   /** The order `--provider auto` tries the subscription CLIs in. */
   readonly llmProviders: readonly string[];
   /** Where LLM answers are cached, keyed by their request; meant to be ignored by git. */
@@ -111,6 +114,7 @@ const runConfig = (value: unknown): RunConfig => {
 
 export const parseContractConfig = (raw: unknown): ContractConfig => {
   const fields = configRecord(raw, 'contract');
+  const namespaces = parseNamespaceConfig(fields.namespaces);
   return {
     platform: configText(fields, 'platform', DEFAULTS.platform),
     steps: configText(fields, 'steps', DEFAULTS.steps),
@@ -124,7 +128,8 @@ export const parseContractConfig = (raw: unknown): ContractConfig => {
     fixtureFlows: textRecord(fields.fixtureFlows, 'fixtureFlows'),
     run: runConfig(fields.run),
     noShotRules: noShotRules(fields.noShots),
-    namespaces: parseNamespaceConfig(fields.namespaces),
+    namespaces,
+    background: parseBackgroundConfig(fields.background, namespaces),
     llmProviders: textList(fields.llmProviders, 'llmProviders', DEFAULT_PROVIDER_ORDER),
     llmCache: configText(fields, 'llmCache', DEFAULTS.llmCache),
     format: fields.format === undefined ? null : textList(fields.format, 'format', []),

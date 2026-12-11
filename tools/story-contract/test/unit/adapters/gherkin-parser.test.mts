@@ -7,6 +7,10 @@ import { scenarioHash } from '../../../src/domain/story.mts';
 const isInvalid = (error: unknown) =>
   error instanceof StoryContractError && error.code === 'invalid-feature';
 
+/** An outline paying `<amount>`, with the Examples lines given. */
+const outline = (examples: string[]) =>
+  ['Feature: F', '  Scenario Outline: O', '    When I pay "<amount>"', ...examples, ''].join('\n');
+
 describe('GherkinParser', () => {
   it('reads the tags and scenarios, Rules and Backgrounds included', () => {
     const text = [
@@ -31,18 +35,116 @@ describe('GherkinParser', () => {
     const feature = parseFeature('a/a-1.feature', text);
     assert.equal(feature.name, 'As a user');
     assert.deepEqual(feature.tags, ['@id:a-1', '@area:a']);
-    const steps = [
-      { keyword: 'Given', text: 'a' },
-      { keyword: 'When', text: 'b' },
-    ];
+    // Each scenario runs the feature's Background first; a flow without it would test another
+    // scenario than the story's.
+    const wallet = { keyword: 'Given', text: 'a wallet' };
+    const one = [wallet, { keyword: 'Given', text: 'a' }, { keyword: 'When', text: 'b' }];
+    const two = [wallet, { keyword: 'Then', text: 'c' }];
     assert.deepEqual(feature.scenarios, [
-      { name: 'One', steps, hash: scenarioHash('One', steps) },
+      { name: 'One', steps: one, hash: scenarioHash('One', one), background: 1 },
+      { name: 'Two', steps: two, hash: scenarioHash('Two', two), background: 1 },
+    ]);
+  });
+
+  it('runs the feature’s Background, then its Rule’s, before a Rule’s scenarios', () => {
+    const text = [
+      'Feature: F',
+      '  Scenario: Plain',
+      '    Then a',
+      '  Rule: R',
+      '    Background:',
+      '      Given in the rule',
+      '    Scenario: Ruled',
+      '      Then b',
+      '',
+    ].join('\n');
+    const [plain, ruled] = parseFeature('f.feature', text).scenarios;
+    assert.deepEqual(plain, {
+      name: 'Plain',
+      steps: [{ keyword: 'Then', text: 'a' }],
+      hash: scenarioHash('Plain', [{ keyword: 'Then', text: 'a' }]),
+    });
+    assert.deepEqual(
+      ruled?.steps.map((step) => step.text),
+      ['in the rule', 'b'],
+    );
+    assert.equal(ruled?.background, 1);
+  });
+
+  it('expands a Scenario Outline into one scenario per Examples row, each named by its row', () => {
+    const text = [
+      'Feature: F',
+      '  Background:',
+      '    Given I am on <screen>',
+      '  Scenario Outline: Pay <amount>',
+      '    When I pay "<amount>"',
+      '      | to   | amount   |',
+      '      | <to> | <amount> |',
+      '    Then I see',
+      '      """',
+      '      Paid <amount>',
+      '      """',
+      '    Examples:',
+      '      | screen | amount | to    |',
+      '      | Home   | 10     | alice |',
+      '    Examples: More',
+      '      | screen | amount | to  |',
+      '      | Send   | 20     | bob |',
+      '',
+    ].join('\n');
+    const scenarios = parseFeature('f.feature', text).scenarios;
+    assert.deepEqual(
+      scenarios.map((scenario) => scenario.name),
+      ['Pay 10 (screen Home, amount 10, to alice)', 'Pay 20 (screen Send, amount 20, to bob)'],
+    );
+    const [first] = scenarios;
+    assert.deepEqual(first?.steps, [
+      { keyword: 'Given', text: 'I am on Home' },
       {
-        name: 'Two',
-        steps: [{ keyword: 'Then', text: 'c' }],
-        hash: scenarioHash('Two', [{ keyword: 'Then', text: 'c' }]),
+        keyword: 'When',
+        text: 'I pay "10"',
+        argument: {
+          kind: 'dataTable',
+          rows: [
+            ['to', 'amount'],
+            ['alice', '10'],
+          ],
+        },
+      },
+      {
+        keyword: 'Then',
+        text: 'I see',
+        argument: { kind: 'docString', content: 'Paid 10', mediaType: null },
       },
     ]);
+    assert.equal(first?.background, 1);
+  });
+
+  it('leaves angle brackets in a plain Scenario alone', () => {
+    const [scenario] = parseFeature(
+      'f.feature',
+      'Feature: F\n  Scenario: S\n    Then I see "<b>"\n',
+    ).scenarios;
+    assert.equal(scenario?.steps[0]?.text, 'I see "<b>"');
+  });
+
+  it('fails an outline it cannot expand, never skipping it', () => {
+    assert.throws(
+      () => parseFeature('f.feature', outline([])),
+      (error: unknown) =>
+        isInvalid(error) &&
+        /f\.feature: "O": a Scenario Outline needs Examples/.test((error as Error).message),
+    );
+    assert.throws(
+      () => parseFeature('f.feature', outline(['    Examples:'])),
+      (error: unknown) =>
+        isInvalid(error) && /Examples without a header row/.test((error as Error).message),
+    );
+    assert.throws(
+      () => parseFeature('f.feature', outline(['    Examples:', '      | other |', '      | 1 |'])),
+      (error: unknown) =>
+        isInvalid(error) && /no Examples column fills <amount>/.test((error as Error).message),
+    );
   });
 
   it('passes doc strings and data tables through, and hashes them', () => {

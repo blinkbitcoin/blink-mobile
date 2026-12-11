@@ -13,6 +13,8 @@ const LEGEND = [
   `  [${REPORT_FILES.pending}](${REPORT_FILES.pending}).`,
   '- **needs-review**: a reviewed entry for it (its namespaces, or its override) was reviewed',
   '  against an older version of the scenario; no flow until it is reviewed again.',
+  '- **invalid**: the story breaks a rule the config sets for stories (a Background it',
+  '  requires); no flow until the story is fixed upstream.',
 ];
 
 const VARIANTS = [
@@ -160,7 +162,7 @@ export const renderStatus = (report: StatusReport): string =>
     ...reviewSection(report),
     '',
     ...LEGEND,
-    ...['needs-review', 'device-only', 'blocked', 'ready'].flatMap((status) =>
+    ...['invalid', 'needs-review', 'device-only', 'blocked', 'ready'].flatMap((status) =>
       statusSection(report, status),
     ),
     '',

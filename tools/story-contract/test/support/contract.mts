@@ -43,6 +43,7 @@ export const fixtureResolveDeps = (overrides: Partial<ResolveDeps> = {}): Resolv
   noShotRules: [{ match: 'investment flow', requires: 'backend:investments' }],
   classify: () => NO_NAMESPACE,
   variant: variantOf(null),
+  invalid: () => null,
   ...overrides,
 });
 

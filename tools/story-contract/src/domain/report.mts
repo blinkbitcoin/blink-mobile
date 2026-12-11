@@ -23,6 +23,7 @@ export const COMPILE_STATUSES = [
   'blocked',
   'pending',
   'needs-review',
+  'invalid',
 ] as const;
 
 export type CompileStatus = (typeof COMPILE_STATUSES)[number];

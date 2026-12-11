@@ -32,6 +32,13 @@ export type StepContext = {
    * builder answers to decline the step: it stays pending with the map's reason.
    */
   readonly navigateTo: (screen: string) => readonly Action[] | null;
+  /**
+   * Whether the app is still where the launch left it: no earlier step (Background steps
+   * included) has tapped, typed, scrolled or navigated. A path starts from there, so
+   * `navigateTo` declines once the app has moved: reaching the screen from the start would
+   * undo what the earlier steps set up.
+   */
+  readonly atStart: boolean;
 };
 
 /**

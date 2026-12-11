@@ -22,6 +22,8 @@ import type { SluggedScenario, StoryScenarios } from './read-stories.mts';
  */
 
 export type ResolveDeps = {
+  /** Why a scenario breaks the consumer's rules for stories, or null (`background.mts`). */
+  readonly invalid: (scenario: SluggedScenario) => string | null;
   readonly resolver: StepResolver;
   /** The platform flows run on, for `platform:` requirements. */
   readonly platform: string;
@@ -114,7 +116,20 @@ export const factsOf = (story: StoryScenarios, scenario: SluggedScenario): Scena
   };
 };
 
+/** A scenario that breaks the consumer's rules for stories: no plan, the reason said. */
+const invalidOutcome = (context: Context, reason: string): ScenarioOutcome => ({
+  ...baseOf(context),
+  classifiedBy: context.classification.by,
+  status: { kind: 'invalid', reason },
+  plan: null,
+  pending: [],
+  by: null,
+  stale: null,
+});
+
 const resolveVariant = async (deps: ResolveDeps, context: Context): Promise<ScenarioOutcome> => {
+  const invalid = deps.invalid(context.scenario);
+  if (invalid !== null) return invalidOutcome(context, invalid);
   const { stale } = context.classification;
   if (stale !== null) return heldForReview(context, stale);
   const resolution = await deps.resolver.resolve({

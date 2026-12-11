@@ -133,7 +133,7 @@ describe('story-contract refresh, end to end', () => {
     assert.equal(refreshed.code, 0, refreshed.stderr);
     assert.match(
       refreshed.stdout,
-      /\n32 scenarios: 1 ready, 0 device-only, 1 blocked, 29 pending, 1 needs-review; 33 variants: [^\n]+, 2 needs-review\n/,
+      /\n32 scenarios: 1 ready, 0 device-only, 1 blocked, 29 pending, 1 needs-review, 0 invalid; 33 variants: [^\n]+, 2 needs-review, 0 invalid\n/,
     );
     assert.match(refreshed.stderr, /1 scenarios need review/);
     const refresh = await readFile(path.join(out, 'reports/refresh.md'), 'utf8');

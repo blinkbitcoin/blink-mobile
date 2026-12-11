@@ -107,6 +107,11 @@ export default {
     // optional: how `run` runs the flows. env goes to every flow as `-e NAME=value`; passEnv
     // names variables taken from the environment the same way, each required.
     run: { command: 'maestro', env: { APP_ID: 'com.example' }, passEnv: ['STORY_FIXTURES_URL'] },
+    // optional: what a story's Background must be. required: a story without one is invalid;
+    // setsNamespace: so is one whose Background has no Given a namespaces rule's `given`
+    // recognises (the story says the kind of account it plays in). Invalid scenarios get no
+    // flow and are listed in status.md until the story is fixed upstream.
+    background: { required: true, setsNamespace: true },
     // what upstream's no_shots.json reasons say a story needs (any case, substring)
     noShots: [{ match: 'BREEZ_API_KEY', requires: 'credentials:breez' }],
     // optional: split the scenarios by a state the stories do not tag (namespaces.md)
@@ -143,16 +148,29 @@ metadata line (`_Target_` → `@target`, `_Alias: Old name_` → `@alias:old-nam
 The import owns only those paths: anything else in the directory (the config, later the
 step library and reports) is never touched. Re-running it on the same commit changes nothing.
 
+## How a feature is read
+
+Scenarios are read as Cucumber runs them, and nothing of one is left out:
+
+- **Background:** each scenario starts with the feature's Background steps, then its Rule's
+  for a scenario inside a Rule, then its own. The Background is part of the scenario's hash,
+  so changing it holds reviewed entries for review like any other change.
+- **Scenario Outline:** each Examples row becomes its own scenario. Its `<placeholders>` are
+  filled in its name, steps, doc strings and tables, and its name ends with the row
+  (`Pay 10 (amount 10, to alice)`).
+- **What fails:** an outline without Examples, Examples without a header row, or a
+  placeholder no column fills fail the feature (`invalid-feature`). None of these is skipped.
+
 ## What a compile and a report write
 
-| Path                               | Content                                                                                                                                                                                                                                                                                     |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<flows>/config.yaml`              | the Maestro workspace config: every flow under the area (or namespace and area) folders                                                                                                                                                                                                     |
-| `<flows>/<area>/<id>--<slug>.yaml` | one flow per scenario with a plan: `appId: ${APP_ID}`, tags `story`, the area, the id, and `device` when it needs a physical device; with namespaces, `<flows>/<namespace>/<area>/…` and a `<tag>:<namespace>` tag too ([namespaces.md](namespaces.md))                                     |
-| `<reports>/status.md`              | scenario counts by area and status (each scenario at its worst variant); with namespaces, variants by namespace and by area per namespace, what classified them, the scenarios whose variants differ, and what needs review; then the needs-review, device-only, blocked and ready variants |
-| `<reports>/pending-steps.md`       | the scenarios closest to ready (one, two and three steps away, grouped by what they miss) and the patterns that would complete the most; then unresolved steps grouped by pattern (quoted text as "X"), most frequent first; text not in the app; screens the app map cannot reach          |
-| `<reports>/status.json`            | `formatVersion: 2`: the scenario and variant counts, `sameBehaviour`, `classification`, `review`, and one row per variant (`id`, `kind`, `status`, `reasons`: every step that holds a pending one back, `fixture`, `stale`), for tools                                                      |
-| `<reports>/refresh.md`             | written by `refresh` alone, when the import changed something: stories and scenarios added, changed and removed by area and namespace, what needs review, and the new scenarios no rule classifies ([runbook.md](runbook.md))                                                               |
+| Path                               | Content                                                                                                                                                                                                                                                                                              |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<flows>/config.yaml`              | the Maestro workspace config: every flow under the area (or namespace and area) folders                                                                                                                                                                                                              |
+| `<flows>/<area>/<id>--<slug>.yaml` | one flow per scenario with a plan: `appId: ${APP_ID}`, tags `story`, the area, the id, and `device` when it needs a physical device; with namespaces, `<flows>/<namespace>/<area>/…` and a `<tag>:<namespace>` tag too ([namespaces.md](namespaces.md))                                              |
+| `<reports>/status.md`              | scenario counts by area and status (each scenario at its worst variant); with namespaces, variants by namespace and by area per namespace, what classified them, the scenarios whose variants differ, and what needs review; then the invalid, needs-review, device-only, blocked and ready variants |
+| `<reports>/pending-steps.md`       | the scenarios closest to ready (one, two and three steps away, grouped by what they miss) and the patterns that would complete the most; then unresolved steps grouped by pattern (quoted text as "X"), most frequent first; text not in the app; screens the app map cannot reach                   |
+| `<reports>/status.json`            | `formatVersion: 2`: the scenario and variant counts, `sameBehaviour`, `classification`, `review`, and one row per variant (`id`, `kind`, `status`, `reasons`: every step that holds a pending one back, `fixture`, `stale`), for tools                                                               |
+| `<reports>/refresh.md`             | written by `refresh` alone, when the import changed something: stories and scenarios added, changed and removed by area and namespace, what needs review, and the new scenarios no rule classifies ([runbook.md](runbook.md))                                                                        |
 
 A flow's slug is its scenario name slugified (`scenario-<n>` for a name with no letters); two
 scenarios of a story with the same slug fail the compile. A flow runs the fixture script with

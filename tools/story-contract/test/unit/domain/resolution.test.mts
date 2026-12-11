@@ -25,5 +25,9 @@ describe('describePending', () => {
       }),
       'screen not in the app map: "Card fees" (Given I am on "Card fees")',
     );
+    assert.equal(
+      describePending({ step: 'When I open Settings', kind: 'mid-scenario', detail: 'moved' }),
+      'moved (When I open Settings)',
+    );
   });
 });

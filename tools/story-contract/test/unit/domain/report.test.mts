@@ -64,6 +64,7 @@ describe('report model', () => {
       blocked: 1,
       pending: 1,
       'needs-review': 0,
+      invalid: 0,
     });
     assert.deepEqual(
       [report.total.total, report.variants.total, report.variants.counts.ready],
@@ -184,8 +185,16 @@ describe('report model', () => {
     assert.deepEqual(
       report.areas.map((area) => [area.area, area.total, area.counts]),
       [
-        ['send', 2, { ready: 1, 'device-only': 0, blocked: 0, pending: 1, 'needs-review': 0 }],
-        ['home', 1, { ready: 0, 'device-only': 1, blocked: 0, pending: 0, 'needs-review': 0 }],
+        [
+          'send',
+          2,
+          { ready: 1, 'device-only': 0, blocked: 0, pending: 1, 'needs-review': 0, invalid: 0 },
+        ],
+        [
+          'home',
+          1,
+          { ready: 0, 'device-only': 1, blocked: 0, pending: 0, 'needs-review': 0, invalid: 0 },
+        ],
       ],
     );
     assert.deepEqual(report.total.counts, {
@@ -194,6 +203,7 @@ describe('report model', () => {
       blocked: 0,
       pending: 1,
       'needs-review': 0,
+      invalid: 0,
     });
     assert.deepEqual(report.patterns, [
       { text: 'When I tap "X"', count: 2, stories: ['send-002'] },

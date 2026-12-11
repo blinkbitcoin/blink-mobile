@@ -71,6 +71,7 @@ const COMMANDS: Commands = {
   back: () => ['back'],
   openLink: ({ url }) => [{ openLink: url }],
   background: () => [{ pressKey: 'Home' }],
+  hideKeyboard: () => ['hideKeyboard'],
   wait: ({ ms }) => [{ waitForAnimationToEnd: { timeout: ms } }],
   runFixture: ({ name, params }, { script }) => script(name, params),
   // Fixture parameters are text, as the fixture service takes them.

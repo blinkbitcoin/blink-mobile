@@ -204,6 +204,81 @@ describe('LibraryStepResolver', () => {
     assert.equal(unmapped.kind === 'pending' && unmapped.steps[0]?.kind, 'unknown-screen');
   });
 
+  it('navigates only while the app is still where the launch left it, Background steps included', async () => {
+    const seen: boolean[] = [];
+    const definitions = sourced(
+      'nav.mts',
+      Given('I am logged in', () => [], { fixtures: [fixture('account', { kind: 'custodial' })] }),
+      Given('I am on {string}', (screen, { navigateTo }) => navigateTo(screen)),
+      step('I open the app', () => [{ kind: 'launch', clearState: false }]),
+      step('I tap {string}', (label) => [tap(text(label))]),
+      step('I see {string}', (label, context) => {
+        seen.push((context as { atStart: boolean }).atStart);
+        return [expectVisible(text(label))];
+      }),
+      When('I open {string}', (label, { navigateTo }) => navigateTo(label) ?? [tap(text(label))]),
+    );
+    const resolver = libraryStepResolver({
+      definitions,
+      catalog: openStringCatalog(),
+      appMap: jsonAppMap(APP_MAP),
+    });
+    const run = (...steps: Step[]) =>
+      resolver.resolve({
+        storyId: 'card-001',
+        slug: 's',
+        namespace: null,
+        scenario: { name: 'S', steps, hash: scenarioHash('S', steps), background: 1 },
+      });
+    // A fixture and a check leave the app at the start, so the path still holds.
+    const first = await run(
+      { keyword: 'Given', text: 'I am logged in' },
+      { keyword: 'Then', text: 'I see "Home"' },
+      { keyword: 'When', text: 'I open "Settings"' },
+    );
+    assert.deepEqual(first.kind === 'resolved' && first.actions.slice(-2), [
+      tap(a11y('Settings')),
+      expectVisible(text('Settings')),
+    ]);
+    // Once a step has tapped, a path from the start would undo it: the step taps instead, and
+    // one that can only navigate stays pending, saying why.
+    const later = await run(
+      { keyword: 'Given', text: 'I tap "Send"' },
+      { keyword: 'When', text: 'I open "Settings"' },
+    );
+    assert.deepEqual(later.kind === 'resolved' && later.actions, [
+      tap(text('Send')),
+      tap(text('Settings')),
+    ]);
+    assert.deepEqual(
+      await run(
+        { keyword: 'Given', text: 'I tap "Send"' },
+        { keyword: 'Given', text: 'I am on "Settings"' },
+      ),
+      {
+        kind: 'pending',
+        steps: [
+          {
+            step: 'Given I am on "Settings"',
+            kind: 'mid-scenario',
+            detail:
+              'a path starts where a launch leaves the app, but an earlier step has already moved it',
+          },
+        ],
+      },
+    );
+    // A launch puts the app back at the start; a pending step is taken not to move it.
+    const relaunched = await run(
+      { keyword: 'Given', text: 'I tap "Send"' },
+      { keyword: 'When', text: 'I open the app' },
+      { keyword: 'Then', text: 'I see "Home"' },
+      { keyword: 'Given', text: 'I do something unknown' },
+      { keyword: 'Then', text: 'I see "Home"' },
+    );
+    assert.equal(relaunched.kind, 'pending');
+    assert.deepEqual(seen.slice(-2), [true, true]);
+  });
+
   it('fails on a step two definitions match at the same priority, naming both', async () => {
     const library = [
       ...LIBRARY,

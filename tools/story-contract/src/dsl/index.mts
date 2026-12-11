@@ -32,6 +32,7 @@ export {
   expectEnabled,
   expectNotVisible,
   expectVisible,
+  hideKeyboard,
   launch,
   openLink,
   platform,

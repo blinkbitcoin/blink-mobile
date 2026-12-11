@@ -107,7 +107,7 @@ describe('story-contract namespaces, end to end', () => {
     assert.equal(result.code, 0, result.stderr);
     assert.match(
       result.stdout,
-      /^32 scenarios: 1 ready, 0 device-only, 1 blocked, 30 pending, 0 needs-review\n/,
+      /^32 scenarios: 1 ready, 0 device-only, 1 blocked, 30 pending, 0 needs-review, 0 invalid\n/,
     );
     const tree = new Map((await fixtureFiles(flows)).map((file) => [file.name, file.bytes]));
     assert.deepEqual(
@@ -137,7 +137,7 @@ describe('story-contract namespaces, end to end', () => {
     const status = await readFile(path.join(out, 'reports/status.md'), 'utf8');
     assert.match(
       status,
-      /## By namespace\n\n[\s\S]*\| custodial \| 6 \| 1 \| 0 \| 0 \| 5 \| 0 \|\n/,
+      /## By namespace\n\n[\s\S]*\| custodial \| 6 \| 1 \| 0 \| 0 \| 5 \| 0 \| 0 \|\n/,
     );
     assert.match(status, /\| rule: custodial Given \| 6 \|\n/);
     assert.match(
@@ -154,7 +154,7 @@ describe('story-contract namespaces, end to end', () => {
     assert.equal(compiled.code, 0, compiled.stderr);
     assert.match(
       compiled.stdout,
-      /^32 scenarios: 1 ready, 0 device-only, 1 blocked, 30 pending, 0 needs-review; 33 variants: 1 ready, 1 device-only, 1 blocked, 30 pending, 0 needs-review\n/,
+      /^32 scenarios: 1 ready, 0 device-only, 1 blocked, 30 pending, 0 needs-review, 0 invalid; 33 variants: 1 ready, 1 device-only, 1 blocked, 30 pending, 0 needs-review, 0 invalid\n/,
     );
     const flow = await readFile(path.join(flows, `custodial/security/${SECURITY}.yaml`), 'utf8');
     assert.match(flow, /\n {2}- account:custodial\n {2}- device\n---\n/);
@@ -207,7 +207,7 @@ describe('story-contract namespaces, end to end', () => {
     assert.equal(stale.code, 0, stale.stderr);
     assert.match(
       stale.stdout,
-      /^32 scenarios: 1 ready, 0 device-only, 1 blocked, 29 pending, 1 needs-review; 33 variants: 1 ready, 0 device-only, 1 blocked, 29 pending, 2 needs-review\n/,
+      /^32 scenarios: 1 ready, 0 device-only, 1 blocked, 29 pending, 1 needs-review, 0 invalid; 33 variants: 1 ready, 0 device-only, 1 blocked, 29 pending, 2 needs-review, 0 invalid\n/,
     );
     assert.ok(!(await fixtureFiles(flows)).some((file) => file.name.includes(SECURITY)));
     assert.equal(cli('compile', '--check').code, 0);

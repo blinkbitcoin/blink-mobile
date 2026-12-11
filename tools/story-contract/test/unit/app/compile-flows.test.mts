@@ -32,6 +32,7 @@ describe('compileFlows', () => {
       blocked: 1,
       pending: 29,
       'needs-review': 0,
+      invalid: 0,
     });
     const again = await compileFlows({ fs, emitter }, outcomes, { ...options, check: true });
     assert.equal(again.kind, 'checked');

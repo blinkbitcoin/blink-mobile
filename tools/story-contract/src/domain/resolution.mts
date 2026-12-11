@@ -5,9 +5,16 @@ import type { Stale } from './review.mts';
 /**
  * Why a step of a scenario has no plan yet: no definition matches it, the one that matches
  * declined it (its builder answered null), its actions quote text the app does not have, or
- * it declined because the app map cannot reach the screen it names.
+ * it declined because the app map cannot reach the screen it names, or because it navigates
+ * from the app's start after an earlier step has moved the app.
  */
-export type PendingKind = 'unmatched' | 'declined' | 'unknown-text' | 'unknown-screen';
+export type PendingKind =
+  | 'unmatched'
+  | 'declined'
+  | 'unknown-text'
+  | 'unknown-screen'
+  /** It navigates from the app's start after an earlier step has moved the app. */
+  | 'mid-scenario';
 
 export type PendingStep = {
   /** The step with its effective keyword (`And` resolved), as `When I tap "Send"`. */
@@ -44,6 +51,7 @@ const PENDING_REASONS: Readonly<Record<PendingKind, (step: PendingStep) => strin
   declined: (step) => `${step.detail} has no plan for: ${step.step}`,
   'unknown-text': (step) => `text not in app: "${step.detail}" (${step.step})`,
   'unknown-screen': (step) => `${step.detail} (${step.step})`,
+  'mid-scenario': (step) => `${step.detail} (${step.step})`,
 };
 
 export const describePending = (step: PendingStep): string => PENDING_REASONS[step.kind](step);

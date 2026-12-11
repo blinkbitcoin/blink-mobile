@@ -16,7 +16,8 @@ const MAIN = fileURLToPath(new URL('../../src/cli/main.mts', import.meta.url));
 const FAKE_GIT = fileURLToPath(new URL('./fake-git/', import.meta.url));
 const CONTRACT = path.join(FIXTURES, 'contract');
 const GOLDEN = path.join(FIXTURES, 'golden-flows');
-const SUMMARY = '32 scenarios: 1 ready, 1 device-only, 1 blocked, 29 pending, 0 needs-review';
+const SUMMARY =
+  '32 scenarios: 1 ready, 1 device-only, 1 blocked, 29 pending, 0 needs-review, 0 invalid';
 
 const configModule = () => `export default {
   source: { repo: 'example/stories', path: 'docs/user_stories', ref: 'main' },
@@ -116,7 +117,7 @@ describe('story-contract compile, report and run, end to end', () => {
     assert.equal(area.code, 0, area.stderr);
     assert.equal(
       area.stdout,
-      `2 scenarios: 0 ready, 1 device-only, 0 blocked, 1 pending, 0 needs-review\n${flows}: 0 files written, 0 removed\n`,
+      `2 scenarios: 0 ready, 1 device-only, 0 blocked, 1 pending, 0 needs-review, 0 invalid\n${flows}: 0 files written, 0 removed\n`,
     );
     assert.equal(cli('compile', '--id', 'settings-044', '--check').code, 0);
     assert.equal(cli('compile', '--area', 'nowhere').code, 2);
@@ -183,7 +184,7 @@ describe('story-contract compile, report and run, end to end', () => {
     assert.equal(stale.code, 0, stale.stderr);
     assert.match(
       stale.stdout,
-      /^32 scenarios: 1 ready, 1 device-only, 1 blocked, 28 pending, 1 needs-review\n/,
+      /^32 scenarios: 1 ready, 1 device-only, 1 blocked, 28 pending, 1 needs-review, 0 invalid\n/,
     );
     assert.match(stale.stdout, /: 0 files written, 1 removed\n$/);
     assert.equal(cli('compile', '--check').code, 0);

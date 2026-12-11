@@ -28,6 +28,34 @@ describe('resolvePlans', () => {
     );
   });
 
+  it('gives a scenario that breaks the rules for stories no plan, saying why', async () => {
+    const outcomes = await resolvePlans(
+      fixtureResolveDeps({
+        invalid: (scenario) => (scenario.name === 'S1' ? null : 'no Background'),
+      }),
+      await stories(),
+    );
+    const invalid = outcomes.filter((outcome) => outcome.status.kind === 'invalid');
+    assert.ok(invalid.length > 0);
+    assert.deepEqual(
+      { ...invalid[0], storyId: '', area: '', scenario: '', slug: '', classifiedBy: null },
+      {
+        storyId: '',
+        area: '',
+        namespace: null,
+        classifiedBy: null,
+        scenario: '',
+        slug: '',
+        fixture: null,
+        status: { kind: 'invalid', reason: 'no Background' },
+        plan: null,
+        pending: [],
+        by: null,
+        stale: null,
+      },
+    );
+  });
+
   it('plans a resolved scenario from a clean launch, ready when nothing holds it', async () => {
     const outcome = byFlow(
       await resolvePlans(fixtureResolveDeps(), await stories()),

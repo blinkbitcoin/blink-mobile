@@ -29,7 +29,7 @@ export default [
   app map cannot reach; a declined step leaves its scenario pending and is listed in
   `pending-steps.md`.
 - **Actions:** `launch`, `tap`, `type`, `expectVisible`, `expectNotVisible`,
-  `expectEnabled`/`expectDisabled`, `scroll`, `back`, `openLink`, `background`, `wait`,
+  `expectEnabled`/`expectDisabled`, `scroll`, `back`, `openLink`, `background`, `hideKeyboard`, `wait`,
   `runFixture`, `setDevSwitch`. **Selectors:** `text`, `a11y` (an accessibility label),
   `textStartsWith` (a literal prefix, for a label with an amount or a name after it),
   `textMatches` (a regular expression the whole text must match) and `designId`
@@ -76,8 +76,16 @@ the app map: …`, `no path to the screen for the custodial namespace in the app
 the app map cannot reach" in `pending-steps.md`. Such a step is the map's to grow, so the
 LLM proposer is not sent it. Without a configured map every navigation is declined.
 
-The path starts from the start, so `navigateTo` fits `Given` states and the first step of a
-scenario; a step that moves on from the screen a scenario is already on taps its way there.
+A path starts where a launch leaves the app, so `navigateTo` holds only while no earlier
+step of the scenario, its Background's included, has moved the app: tapped, typed,
+scrolled, gone back, opened a link or gone to the background. A fixture, a switch, a check
+or a wait leaves it where it was, and a launch puts it back. Once the app has moved,
+`navigateTo` declines, and a builder that answers that stays pending with the reason
+(`a path starts where a launch leaves the app, but an earlier step has already moved it`).
+Reaching the screen from the start would undo what the earlier steps set up, and the flow
+would pass without checking what the story means. The builder's context says which it is
+(`atStart`), so a step can tap its way on instead:
+`(label, { navigateTo }) => navigateTo(label) ?? [tap(text(label))]`.
 
 ## Matching is deterministic
 

@@ -36,8 +36,11 @@ export type Step = {
 
 export type Scenario = {
   readonly name: string;
+  /** Every step it runs: its Background's first (the feature's, then its Rule's), then its own. */
   readonly steps: readonly Step[];
   readonly hash: string;
+  /** How many of its first steps come from a Background; absent when none do. */
+  readonly background?: number;
 };
 
 /** What a Gherkin parser reads back from a feature file. */

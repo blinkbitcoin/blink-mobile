@@ -13,6 +13,7 @@ import type { StatusKind } from './status.mts';
 
 /** Statuses from worst to best: a scenario takes the first any of its variants has. */
 const RANK: readonly StatusKind[] = [
+  'invalid',
   'needs-review',
   'red',
   'pending',

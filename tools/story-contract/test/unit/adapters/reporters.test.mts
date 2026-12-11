@@ -44,7 +44,14 @@ describe('reporters', () => {
   it('writes status.json with the counts and one row per variant', () => {
     const json = JSON.parse(files(jsonReporter())['status.json'] ?? '');
     assert.equal(json.formatVersion, 2);
-    const counts = { ready: 1, 'device-only': 1, blocked: 1, pending: 1, 'needs-review': 0 };
+    const counts = {
+      ready: 1,
+      'device-only': 1,
+      blocked: 1,
+      pending: 1,
+      'needs-review': 0,
+      invalid: 0,
+    };
     assert.deepEqual([json.total.counts, json.variants.counts], [counts, counts]);
     assert.equal(json.rows.length, 4);
     assert.equal(json.areas[0].area, 'send');
@@ -65,7 +72,7 @@ describe('reporters', () => {
     );
     assert.match(
       status,
-      /\| Area \| Scenarios \| ready \| device-only \| blocked \| pending \| needs-review \|\n\| --- \| --- \| --- \| --- \| --- \| --- \| --- \|\n\| send \| 4 \| 1 \| 1 \| 1 \| 1 \| 0 \|\n\| all \| 4 \| 1 \| 1 \| 1 \| 1 \| 0 \|\n\n- \*\*ready/,
+      /\| Area \| Scenarios \| ready \| device-only \| blocked \| pending \| needs-review \| invalid \|\n\| --- \| --- \| --- \| --- \| --- \| --- \| --- \| --- \|\n\| send \| 4 \| 1 \| 1 \| 1 \| 1 \| 0 \| 0 \|\n\| all \| 4 \| 1 \| 1 \| 1 \| 1 \| 0 \| 0 \|\n\n- \*\*ready/,
     );
     assert.match(
       status,
@@ -106,7 +113,7 @@ describe('reporters', () => {
     const status = toText(markdownReporter().render(report)[0]?.bytes ?? new Uint8Array());
     assert.match(
       status,
-      /\n\nVariants: 106 \(53 ready, 0 device-only, 1 blocked, 1 pending, 51 needs-review\)\.\n/,
+      /\n\nVariants: 106 \(53 ready, 0 device-only, 1 blocked, 1 pending, 51 needs-review, 0 invalid\)\.\n/,
     );
     assert.match(
       status,
@@ -148,7 +155,7 @@ describe('reporters', () => {
     );
     assert.match(
       status,
-      /## By namespace\n\n[^|]+\| Namespace \| Variants \| ready \| device-only \| blocked \| pending \| needs-review \|\n\| --- \| --- \| --- \| --- \| --- \| --- \| --- \|\n\| custodial \| 2 \| 2 \| 0 \| 0 \| 0 \| 0 \|\n\| unclassified \| 21 \| 21 \| 0 \| 0 \| 0 \| 0 \|\n/,
+      /## By namespace\n\n[^|]+\| Namespace \| Variants \| ready \| device-only \| blocked \| pending \| needs-review \| invalid \|\n\| --- \| --- \| --- \| --- \| --- \| --- \| --- \| --- \|\n\| custodial \| 2 \| 2 \| 0 \| 0 \| 0 \| 0 \| 0 \|\n\| unclassified \| 21 \| 21 \| 0 \| 0 \| 0 \| 0 \| 0 \|\n/,
     );
     assert.match(
       status,

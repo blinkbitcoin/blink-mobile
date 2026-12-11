@@ -2,7 +2,8 @@ import { categoryOf, nameOf, type Requirement, type RequirementCategory } from '
 
 /**
  * Where a scenario variant stands. Compiling gives `ready`, `pending`, `blocked`,
- * `device-only`, or `needs-review` when a reviewed entry for it went stale (`review.mts`); a
+ * `device-only`, `invalid` when the story breaks a rule the consumer sets for stories
+ * (`background.mts`), or `needs-review` when a reviewed entry for it went stale (`review.mts`); a
  * run (later phases) gives `green`, `red` or `device-only-skipped`.
  */
 export type StatusKind =
@@ -11,6 +12,8 @@ export type StatusKind =
   | 'blocked'
   | 'device-only'
   | 'needs-review'
+  /** The story breaks a rule the consumer sets for stories (a Background it requires). */
+  | 'invalid'
   | 'green'
   | 'red'
   | 'device-only-skipped';
