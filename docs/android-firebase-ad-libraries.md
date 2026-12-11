@@ -92,11 +92,15 @@ misses it, so the check below reads the logs.
    ```bash
    aapt2 dump badging app-release.apk | grep -E "AD_ID|ADSERVICES|adservices"
    apkanalyzer dex packages --defined-only app-release.apk \
+     | grep -E '^[PC] ' \
      | grep -E "androidx.privacysandbox.ads|com.google.android.gms.ads.identifier"
    ```
 
    Both should print nothing. Use `--defined-only`: a plain search of the dex
-   finds the references R8 keeps and gives a false alarm.
+   finds the references R8 keeps and gives a false alarm. Keep only the package
+   (`P`) and class (`C`) rows too: Measurement's own methods and fields (`M`,
+   `F`) name `MeasurementManagerFutures` in their signatures, and those rows
+   match the pattern without any excluded class being shipped.
 
 4. **Runtime logs.** Install the release build on a device or emulator, then:
 
