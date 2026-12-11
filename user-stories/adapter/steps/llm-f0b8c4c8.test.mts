@@ -25,6 +25,7 @@ const CASES: readonly (readonly [string, unknown, string | null])[] = [
           value: 'Invoice or Address',
         },
       },
+      { kind: 'hideKeyboard' },
     ],
     'any',
   ],

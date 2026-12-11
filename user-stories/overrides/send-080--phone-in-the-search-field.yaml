@@ -6,5 +6,6 @@ actions:
   - { kind: tap, target: { kind: text, value: Send } }
   - { kind: expectVisible, target: { kind: text, value: Send to } }
   - { kind: type, text: '+50366667777', target: { kind: text, value: Invoice or Address } }
+  - { kind: hideKeyboard }
   - { kind: tap, target: { kind: text, value: Next } }
   - { kind: expectVisible, target: { kind: text, value: This field does not accept phone numbers } }

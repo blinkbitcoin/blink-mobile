@@ -103,6 +103,10 @@ export default {
         { name: 'card area', namespaces: ['custodial'], area: 'card' },
       ],
     },
+    // Every story sets its scene in a Background, and the kind of account in a Given of it
+    // that a namespace rule recognises; a story that does not is invalid, with no flow, until
+    // it is fixed upstream (tools/story-contract/docs/cli.md).
+    background: { required: true, setsNamespace: true },
     // What upstream's no_shots.json reasons say a story needs (any case, substring).
     noShots: [
       { match: 'BREEZ_API_KEY', requires: 'credentials:breez' },
