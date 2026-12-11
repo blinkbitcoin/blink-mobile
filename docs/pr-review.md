@@ -451,6 +451,47 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 - [ ] Refs are typed with React Native's instance types (`TextInputInstance`,
       `ScrollViewInstance`, `ViewInstance`; `InputRef` for `@rn-vui` inputs), not the
       component: under RN 0.88's strict types `useRef<TextInput>` has no `focus()`.
+- [ ] Every control, text input and meaningful icon or image has an accessible name (see
+      "Accessible names" below).
+
+### Accessible names
+
+Every control, every text input and every non-text element that means something has a name:
+what a screen reader reads out, and what a Maestro flow finds it by, since flows go by visible
+text or accessibility label, never by test ID ([E2E testing](./e2e-testing.md)). The oxlint
+rule `a11y/accessible-name` fails `make ci` when one has none. There is no baseline and no
+disable comment for it.
+
+- **A control** (`Pressable`, a `Touchable*`, `Switch`, `@rn-vui`'s `Button` and
+  `CheckBox`, and anything with `onPress` or `onLongPress`) takes its name from its visible
+  text: a `Text` child, even one that only shows a value, or a `title`, `text` or `label`
+  prop. A control with no text (an icon button, a header icon, a handle, a switch) gets a
+  translated `accessibilityLabel`. Where the test ID is the translated text,
+  `labelledTestProps(text)` sets both; `testProps(id)` is a test ID only.
+- **A row that shows a value** is named with it ("Display currency: USD"): its label is
+  its visible text, value included, so a flow or a screen reader can tell rows apart. A new
+  one takes a translation with a parameter (`LL.x.y({ value })`).
+- **A text input** has an `accessibilityLabel` (best) or a `placeholder`.
+- **An icon, image or SVG** has an `accessibilityLabel` when it says something no text beside
+  it says (a payment status on its own), and is otherwise marked decorative:
+  `accessible={false}` (`BlinkIcon` takes both). An icon inside a named control is covered by
+  the control.
+- **A touch target that is not a control for a screen reader** (a modal's backdrop, a
+  wrapper that only stops a press from passing through) is marked `accessible={false}`, so
+  it does not fold what it holds into one element.
+- Labels are English keys in `app/i18n/en/index.ts`: reuse one that fits (`common.close`,
+  `common.back`, a screen's title for the button that opens it), or add one under
+  `Accessibility`, translated in every locale.
+- A spec that relies on a label finds the control by it: `getByRole('button', { name })` or
+  `getByLabelText`.
+
+The rule's lists are in `oxlint.config.mts` (`A11Y_OPTIONS`): the app's own controls, inputs,
+images and text components, and `namedComponents`, the components that name themselves
+(`CurrencyPill`, `CloseCross`, ...), so a caller does not name them again. Add a component
+there only when its own source passes the rule. The plugin,
+`scripts/oxlint-a11y.mts`, is generic: every list is an option with React Native's defaults,
+and it is written to move to shared-workflows' app-tooling as it is, the app keeping only its
+options.
 
 ### Native / dependencies
 
