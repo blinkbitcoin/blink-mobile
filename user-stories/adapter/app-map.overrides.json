@@ -212,6 +212,14 @@
           "text": "common.account"
         }
       ]
+    },
+    "Map": {
+      "$comment": "Its search bar is drawn in the same pass as the Add to map button (map-component/index.tsx), so it shows the map's controls are up before a step checks one is absent. It shows the screen drew, not that the account's level has loaded.",
+      "landmarks": [
+        {
+          "text": "common.search"
+        }
+      ]
     }
   }
 }

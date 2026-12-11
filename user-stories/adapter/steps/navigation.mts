@@ -69,8 +69,8 @@ export default [
   step('I open {string}', open),
   step('they open {string}', open),
   step('the user opens {string}', open),
-  step('they open the {string} tab', tapText),
-  step('the user opens the {string} tab', tapText),
+  step('they open the {string} tab', open),
+  step('the user opens the {string} tab', open),
   step('I open {string} and tap {string}', (first, second, context) => [
     ...open(first, context),
     tap(text(second)),

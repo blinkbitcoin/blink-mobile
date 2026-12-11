@@ -2477,7 +2477,12 @@
           }
         ]
       },
-      "landmarks": [],
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Search"
+        }
+      ],
       "requires": []
     },
     {

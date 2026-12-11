@@ -5,3 +5,5 @@ status.json
 run.json
 # Each variant's last runs on this machine, which tell a flaky flow from a failing one.
 run-history.json
+# What the last run's red flows left: screenshots, Maestro's log and commands, per variant.
+run-artifacts/

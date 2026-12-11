@@ -147,8 +147,10 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   ['When they open "Send"', route('Send')],
   ['When the user opens "Send"', route('Send')],
   ['When I open "Cancel"', [tap(text('Cancel'))]],
-  ['When they open the "Send" tab', [tap(text(SEND))]],
-  ['When the user opens the "Send" tab', [tap(text(SEND))]],
+  // A tab the app map knows is reached, its landmark included; any other is tapped.
+  ['When they open the "Send" tab', route('Send')],
+  ['When they open the "Cancel" tab', [tap(text('Cancel'))]],
+  ['When the user opens the "Send" tab', route('Send')],
   ['When I open "Send" and tap "Receive"', [...route('Send'), tap(text(RECEIVE))]],
   ['When I open "Cancel" and tap "Receive"', [tap(text('Cancel')), tap(text(RECEIVE))]],
   ['When I open the app', [launch({ clearState: false })]],
