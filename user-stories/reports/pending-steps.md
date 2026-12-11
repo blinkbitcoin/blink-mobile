@@ -10,9 +10,9 @@ each. Grow the library from the top of this list; `propose` does (`--order unloc
 
 | Steps missing | Scenarios |
 | --- | --- |
-| 1 | 133 |
-| 2 | 416 |
-| 3 | 438 |
+| 1 | 137 |
+| 2 | 412 |
+| 3 | 440 |
 
 ### Patterns by the scenarios they would complete
 
@@ -44,7 +44,7 @@ each. Grow the library from the top of this list; `propose` does (`--order unloc
 | 24 | 1.5 | 1 | 2 | Given I am on the Lightning address benefits step | onboarding-026, onboarding-094 |
 | 25 | 1.5 | 1 | 2 | Given a signed-in custodial user whose last two requests to Blink failed with no answer or a server error | earn-033, people-037 |
 
-### 1 step away (133)
+### 1 step away (137)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
@@ -59,9 +59,9 @@ each. Grow the library from the top of this list; `propose` does (`--order unloc
 | 1 | Given I am logged in to a custodial account that has no username | settings-047--an-account-without-a-username-reads-blink-user |
 | 1 | Given I am on "X" on an Android device without a credential provider | onboarding-087--no-password-manager-on-android |
 
-… and 117 more groups (see status.json).
+… and 121 more groups (see status.json).
 
-### 2 steps away (416)
+### 2 steps away (412)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
@@ -76,9 +76,9 @@ each. Grow the library from the top of this list; `propose` does (`--order unloc
 | 1 | Given I accepted the terms and I am on "X" + When the issuer approves the application | card-024--approved-while-waiting |
 | 1 | Given I added the card to the phone's wallet + When I return to "X" | card-134--added |
 
-… and 406 more groups (see status.json).
+… and 402 more groups (see status.json).
 
-### 3 steps away (438)
+### 3 steps away (440)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ each. Grow the library from the top of this list; `propose` does (`--order unloc
 | 1 | Given Home shows "X" + Then "X" lists "X", "X" and "X" + Then I see "X" with "X", "X" and "X" | onboarding-031--the-introduction |
 | 1 | Given I accepted the migration terms + Then "X" is never shown + When I complete the manual backup and confirm the three words | account-033--manual-backup-during-migration |
 
-… and 427 more groups (see status.json).
+… and 429 more groups (see status.json).
 
 ## By frequency
 
@@ -396,35 +396,33 @@ more than one of: grow the map (or its overrides) rather than the step library.
 | # | Steps | Screen | Example stories |
 | --- | --- | --- | --- |
 | 1 | 5 | no path to the screen in the app map: "the account screen" | account-041, account-002, account-042 |
-| 2 | 4 | no path to the screen in the app map: "Card settings" | card-099, card-100, card-018 |
-| 3 | 3 | no path to the screen in the app map: "Blink Card Fee Schedule" | card-136, card-138, card-139 |
-| 4 | 3 | no path to the screen in the app map: "Final step" | card-005, card-041 |
-| 5 | 3 | screen not in the app map: "Enter new PIN" | card-111, card-114 |
-| 6 | 3 | screen not in the app map: "Processing your application" | card-045, card-046, card-007 |
-| 7 | 2 | no path to the screen for the custodial namespace in the app map: "Terms and conditions" | card-006, card-042 |
-| 8 | 2 | no path to the screen in the app map: "Confirm transfer" | convert-032, convert-033 |
-| 9 | 2 | no path to the screen in the app map: "Notifications" | settings-038, settings-114 |
-| 10 | 2 | no path to the screen in the app map: "the display currency screen" | settings-081, settings-082 |
-| 11 | 2 | screen not in the app map: "API key created" | settings-034, settings-108 |
-| 12 | 2 | screen not in the app map: "Keep your backup phrase secret!" | account-020, account-073 |
-| 13 | 2 | screen not in the app map: "Scan NFC Now" | receive-020, receive-078 |
-| 14 | 2 | screen not in the app map: "Subscribe" | card-003, card-036 |
-| 15 | 1 | no path to the screen for the logged-out namespace in the app map: "the card dashboard" | card-030 |
-| 16 | 1 | no path to the screen in the app map: "Add to mobile wallet" | card-022 |
-| 17 | 1 | no path to the screen in the app map: "Confirm backup phrase" | account-076 |
-| 18 | 1 | no path to the screen in the app map: "Restore wallet" | account-081 |
-| 19 | 1 | no path to the screen in the app map: "Unclaimed Deposits" | transactions-052 |
-| 20 | 1 | no path to the screen in the app map: "What’s included" | card-033 |
-| 21 | 1 | screen not in the app map: "Back up your key" | onboarding-089 |
-| 22 | 1 | screen not in the app map: "Choose your backup method" | account-067 |
-| 23 | 1 | screen not in the app map: "Company valuation" | card-050 |
-| 24 | 1 | screen not in the app map: "Confirm new PIN" | card-113 |
-| 25 | 1 | screen not in the app map: "Contact support" | account-115 |
-| 26 | 1 | screen not in the app map: "Download your transaction history" | account-104 |
-| 27 | 1 | screen not in the app map: "Get an authenticator app" | onboarding-085 |
-| 28 | 1 | screen not in the app map: "How much would you like to invest?" | card-051 |
-| 29 | 1 | screen not in the app map: "Insufficient balance" | card-058 |
-| 30 | 1 | screen not in the app map: "Move your balance" | account-108 |
-| 31 | 1 | screen not in the app map: "Operator unreachable" | account-090 |
-| 32 | 1 | screen not in the app map: "Report card Issue" | card-125 |
-| 33 | 1 | screen not in the app map: "Verify your identity" | card-037 |
+| 2 | 3 | no path to the screen in the app map: "Blink Card Fee Schedule" | card-136, card-138, card-139 |
+| 3 | 3 | no path to the screen in the app map: "Final step" | card-005, card-041 |
+| 4 | 3 | screen not in the app map: "Enter new PIN" | card-111, card-114 |
+| 5 | 3 | screen not in the app map: "Processing your application" | card-045, card-046, card-007 |
+| 6 | 2 | no path to the screen for the custodial namespace in the app map: "Terms and conditions" | card-006, card-042 |
+| 7 | 2 | no path to the screen in the app map: "Confirm transfer" | convert-032, convert-033 |
+| 8 | 2 | no path to the screen in the app map: "the display currency screen" | settings-081, settings-082 |
+| 9 | 2 | screen not in the app map: "API key created" | settings-034, settings-108 |
+| 10 | 2 | screen not in the app map: "Keep your backup phrase secret!" | account-020, account-073 |
+| 11 | 2 | screen not in the app map: "Scan NFC Now" | receive-020, receive-078 |
+| 12 | 2 | screen not in the app map: "Subscribe" | card-003, card-036 |
+| 13 | 1 | no path to the screen for the logged-out namespace in the app map: "the card dashboard" | card-030 |
+| 14 | 1 | no path to the screen in the app map: "Add to mobile wallet" | card-022 |
+| 15 | 1 | no path to the screen in the app map: "Confirm backup phrase" | account-076 |
+| 16 | 1 | no path to the screen in the app map: "Restore wallet" | account-081 |
+| 17 | 1 | no path to the screen in the app map: "Unclaimed Deposits" | transactions-052 |
+| 18 | 1 | no path to the screen in the app map: "What’s included" | card-033 |
+| 19 | 1 | screen not in the app map: "Back up your key" | onboarding-089 |
+| 20 | 1 | screen not in the app map: "Choose your backup method" | account-067 |
+| 21 | 1 | screen not in the app map: "Company valuation" | card-050 |
+| 22 | 1 | screen not in the app map: "Confirm new PIN" | card-113 |
+| 23 | 1 | screen not in the app map: "Contact support" | account-115 |
+| 24 | 1 | screen not in the app map: "Download your transaction history" | account-104 |
+| 25 | 1 | screen not in the app map: "Get an authenticator app" | onboarding-085 |
+| 26 | 1 | screen not in the app map: "How much would you like to invest?" | card-051 |
+| 27 | 1 | screen not in the app map: "Insufficient balance" | card-058 |
+| 28 | 1 | screen not in the app map: "Move your balance" | account-108 |
+| 29 | 1 | screen not in the app map: "Operator unreachable" | account-090 |
+| 30 | 1 | screen not in the app map: "Report card Issue" | card-125 |
+| 31 | 1 | screen not in the app map: "Verify your identity" | card-037 |

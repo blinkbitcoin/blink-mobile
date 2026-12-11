@@ -1272,7 +1272,18 @@
       "titles": [
         "Notifications"
       ],
-      "reach": null,
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "a11yLabel",
+              "value": "Notifications"
+            }
+          }
+        ]
+      },
       "landmarks": [
         {
           "kind": "text",
@@ -1409,7 +1420,25 @@
       "titles": [
         "Personal details"
       ],
-      "reach": null,
+      "reach": {
+        "from": "cardSettingsScreen",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Personal Details"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Personal Details"
+            }
+          }
+        ]
+      },
       "landmarks": [
         {
           "kind": "text",
@@ -1426,7 +1455,18 @@
       "titles": [
         "Card settings"
       ],
-      "reach": null,
+      "reach": {
+        "from": "cardDashboardScreen",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "a11yLabel",
+              "value": "Card settings"
+            }
+          }
+        ]
+      },
       "landmarks": [
         {
           "kind": "text",
@@ -1539,7 +1579,25 @@
       "titles": [
         "Change PIN"
       ],
-      "reach": null,
+      "reach": {
+        "from": "cardSettingsScreen",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Change PIN"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Change PIN"
+            }
+          }
+        ]
+      },
       "landmarks": [
         {
           "kind": "text",
@@ -1556,7 +1614,25 @@
       "titles": [
         "Order physical card"
       ],
-      "reach": null,
+      "reach": {
+        "from": "cardSettingsScreen",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Order physical card"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Order physical card"
+            }
+          }
+        ]
+      },
       "landmarks": [
         {
           "kind": "text",
@@ -1573,7 +1649,25 @@
       "titles": [
         "Replace card"
       ],
-      "reach": null,
+      "reach": {
+        "from": "cardSettingsScreen",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Replace card"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Replace card"
+            }
+          }
+        ]
+      },
       "landmarks": [
         {
           "kind": "text",
