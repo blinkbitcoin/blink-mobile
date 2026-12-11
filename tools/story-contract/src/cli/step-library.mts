@@ -8,9 +8,14 @@ import type { Runtime } from './runtime.mts';
 const STEP_MODULE = /\.(?:mts|ts|mjs|js)$/;
 const TEST_MODULE = /\.(?:test|spec)\./;
 
-const isStepModule = (file: string): boolean => STEP_MODULE.test(file) && !TEST_MODULE.test(file);
+/** A module directly in the directory: subdirectories (`proposed/`) are not the library. */
+const isStepModule = (file: string): boolean =>
+  !file.includes('/') && STEP_MODULE.test(file) && !TEST_MODULE.test(file);
 
-/** Every step module in the directory (tests aside), in name order, as one list of steps. */
+/**
+ * Every step module directly in the directory (tests and subdirectories aside, so proposals
+ * under `proposed/` stay out), in name order, as one list of steps.
+ */
 export const loadStepLibrary = async (
   runtime: Runtime,
   directory: string,

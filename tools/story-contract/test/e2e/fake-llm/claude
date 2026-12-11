@@ -1,0 +1,3 @@
+#!/bin/sh
+# A stand-in for Claude Code in the end-to-end tests; fake-claude.mts holds the behaviour.
+exec node "$(dirname "$0")/fake-claude.mts" "$@"

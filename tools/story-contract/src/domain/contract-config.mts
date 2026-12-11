@@ -1,5 +1,6 @@
 import { type ConfigFields, configRecord, configText } from './config.mts';
 import { fail } from './errors.mts';
+import { DEFAULT_PROVIDER_ORDER } from './llm.mts';
 import type { NoShotRule } from './no-shot-rules.mts';
 import { requirementKind } from './requirements.mts';
 
@@ -21,6 +22,15 @@ export type ContractConfig = {
   /** The script flows run to set up a fixture (the consumer's, phase 3). */
   readonly fixtureScript: string;
   readonly noShotRules: readonly NoShotRule[];
+  /** The order `--provider auto` tries the subscription CLIs in. */
+  readonly llmProviders: readonly string[];
+  /** Where LLM answers are cached, keyed by their request; meant to be ignored by git. */
+  readonly llmCache: string;
+  /**
+   * The consumer's formatter, as a command and its arguments, run in the config's directory
+   * with the files appended: `accept` formats what it moves into the library. Null: none.
+   */
+  readonly format: readonly string[] | null;
 };
 
 const DEFAULTS = {
@@ -29,6 +39,7 @@ const DEFAULTS = {
   overrides: 'overrides',
   reports: 'reports',
   fixtureScript: 'adapter/fixtures/run-fixture.js',
+  llmCache: '.cache/llm',
 } as const;
 
 const optionalText = (fields: ConfigFields, key: string): string | null =>
@@ -49,6 +60,14 @@ const noShotRules = (value: unknown): NoShotRule[] => {
     : fail('config', 'contract.noShots must be a list of { match, requires }');
 };
 
+const textList = (value: unknown, key: string, fallback: readonly string[]): string[] => {
+  if (value === undefined) return [...fallback];
+  const list = Array.isArray(value) ? value : [];
+  return list.length > 0 && list.every((item) => typeof item === 'string')
+    ? list
+    : fail('config', `contract.${key} must be a list of names`);
+};
+
 export const parseContractConfig = (raw: unknown): ContractConfig => {
   const fields = configRecord(raw, 'contract');
   return {
@@ -60,5 +79,8 @@ export const parseContractConfig = (raw: unknown): ContractConfig => {
     flows: configText(fields, 'flows'),
     fixtureScript: configText(fields, 'fixtureScript', DEFAULTS.fixtureScript),
     noShotRules: noShotRules(fields.noShots),
+    llmProviders: textList(fields.llmProviders, 'llmProviders', DEFAULT_PROVIDER_ORDER),
+    llmCache: configText(fields, 'llmCache', DEFAULTS.llmCache),
+    format: fields.format === undefined ? null : textList(fields.format, 'format', []),
   };
 };

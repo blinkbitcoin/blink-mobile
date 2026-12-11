@@ -62,6 +62,14 @@ const stepLines = (step: Step): string[] => [
   ...argumentLines(step.argument),
 ];
 
+const STEP_LINE = /^(Given|When|Then|And|But|\*) (.+)$/;
+
+/** A Gherkin step line (`When I tap "Send"`) as a step, or null when it is not one. */
+export const parseStepLine = (line: string): Step | null => {
+  const match = STEP_LINE.exec(line.trim());
+  return match === null ? null : { keyword: match[1] as string, text: match[2] as string };
+};
+
 /** The hash of a scenario's name and steps; a step's argument counts only when it has one. */
 export const scenarioHash = (name: string, steps: readonly Step[]): string =>
   contentHash([name, ...steps.flatMap(stepLines)].join('\n'));

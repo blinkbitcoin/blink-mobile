@@ -39,6 +39,9 @@ describe('loadConfig', () => {
       flows: '/repo/.maestro/stories',
       fixtureScript: '/repo/user-stories/adapter/fixtures/run-fixture.js',
       noShotRules: [],
+      llmProviders: ['claude', 'codex', 'agy', 'gemini', 'kimi', 'grok'],
+      llmCache: '/repo/user-stories/.cache/llm',
+      format: null,
     });
     const none = fakeRuntime({
       modules: {

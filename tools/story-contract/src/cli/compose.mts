@@ -19,6 +19,7 @@ import type { ImportConfig } from '../domain/config.mts';
 import type { ContractConfig } from '../domain/contract-config.mts';
 import type { Emitter } from '../ports/emitter.mts';
 import type { Reporter } from '../ports/reporter.mts';
+import type { StepResolver } from '../ports/step-resolver.mts';
 import type { Runtime } from './runtime.mts';
 import { loadStepLibrary, loadStringCatalog } from './step-library.mts';
 
@@ -38,13 +39,13 @@ export const verifyDeps = (runtime: Runtime): VerifyDeps => ({
 
 /**
  * The resolver chain for a contract: reviewed overrides (each checked against a scenario of
- * `stories`), then the step library with the app's strings. No LLM resolver: compiling never
- * calls one.
+ * `stories`), then the step library with the app's strings, then the LLM resolver when one is
+ * given, which only runtime mode with --llm does: compiling never calls one.
  */
 export const resolveDeps = async (
   runtime: Runtime,
   contract: ContractConfig,
-  stories: readonly StoryScenarios[],
+  { stories, llm }: { readonly stories: readonly StoryScenarios[]; readonly llm?: StepResolver },
 ): Promise<ResolveDeps> => {
   const overrides = await yamlOverrideStore({
     fs: runtime.fs,
@@ -56,7 +57,11 @@ export const resolveDeps = async (
     catalog: await loadStringCatalog(runtime, contract.strings),
   });
   return {
-    resolver: chainResolver({ override: overrideResolver(overrides), library }),
+    resolver: chainResolver({
+      override: overrideResolver(overrides),
+      library,
+      ...(llm === undefined ? {} : { llm }),
+    }),
     platform: contract.platform,
     noShotRules: contract.noShotRules,
   };

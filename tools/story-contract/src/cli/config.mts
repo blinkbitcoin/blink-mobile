@@ -10,6 +10,8 @@ export type LoadedConfig = {
   readonly outputDir: string;
   /** The `contract` section with its paths made absolute, or null when there is none. */
   readonly contract: ContractConfig | null;
+  /** The config module's directory, which its relative paths start from. */
+  readonly base: string;
 };
 
 /** A module's default export; a module that does not load is a config error naming it. */
@@ -31,6 +33,7 @@ const absolute = (base: string, contract: ContractConfig): ContractConfig => {
     reports: at(contract.reports),
     flows: at(contract.flows),
     fixtureScript: at(contract.fixtureScript),
+    llmCache: at(contract.llmCache),
   };
 };
 
@@ -43,6 +46,7 @@ export const loadConfig = async (runtime: Runtime, configPath: string): Promise<
   const contract = (raw as { contract?: unknown }).contract;
   return {
     config,
+    base,
     outputDir: path.resolve(base, config.outputDir),
     contract: contract === undefined ? null : absolute(base, parseContractConfig(contract)),
   };

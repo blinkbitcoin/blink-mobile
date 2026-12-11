@@ -19,6 +19,8 @@ const contractRuntime = async (contract: Record<string, unknown> = {}) => {
     [`${STEPS}/assertions.mts`]: '',
     [`${STEPS}/navigation.test.mts`]: '',
     [`${STEPS}/README.md`]: '',
+    // A proposal is not part of the library until accepted, so it is never loaded.
+    [`${STEPS}/proposed/llm-1.mts`]: '',
   });
   const entries = await writeImportedStories(fs, DIR);
   const runtime = fakeRuntime({

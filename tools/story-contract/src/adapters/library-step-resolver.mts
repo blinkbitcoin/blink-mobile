@@ -4,7 +4,7 @@ import {
   ParameterTypeRegistry,
 } from '@cucumber/cucumber-expressions';
 import { fail } from '../domain/errors.mts';
-import { type Action, selectorsOf } from '../domain/ir.mts';
+import { type Action, unknownTexts } from '../domain/ir.mts';
 import type { Requirement } from '../domain/requirements.mts';
 import type { PendingStep, Resolution } from '../domain/resolution.mts';
 import type { Keyword, StepContext, StepDefinition } from '../domain/step-definition.mts';
@@ -66,17 +66,6 @@ const choose = (matches: readonly Match[], where: string): Match | null => {
   return first ?? null;
 };
 
-const CHECKED_SELECTORS: ReadonlySet<string> = new Set(['text', 'a11yLabel']);
-
-const unknownTexts = (actions: readonly Action[], catalog: StringCatalog): string[] => [
-  ...new Set(
-    actions
-      .flatMap(selectorsOf)
-      .filter((selector) => CHECKED_SELECTORS.has(selector.kind) && !catalog.has(selector.value))
-      .map((selector) => selector.value),
-  ),
-];
-
 /** The step's actions after its fixtures, or null when the definition declines it. */
 const buildStep = (match: Match, context: StepContext): readonly Action[] | null => {
   const { definition, args } = match;
@@ -108,7 +97,7 @@ const resolveStep = (
   const actions = buildStep(match, { keyword, argument: step.argument ?? null });
   if (actions === null)
     return { pending: [{ step: line, kind: 'declined', detail: describe(match.definition) }] };
-  const unknown = unknownTexts(actions, catalog);
+  const unknown = unknownTexts(actions, (value) => catalog.has(value));
   if (unknown.length > 0)
     return { pending: unknown.map((detail) => ({ step: line, kind: 'unknown-text', detail })) };
   const requirements = match.definition.requires.map((kind) => ({ kind, reason: line }));

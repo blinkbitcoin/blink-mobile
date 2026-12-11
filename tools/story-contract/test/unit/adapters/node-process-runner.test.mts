@@ -23,6 +23,23 @@ describe('NodeProcessRunner', () => {
     assert.equal(result.stdout, 'set:1');
   });
 
+  it('writes the input to stdin and runs in the directory it is given', async () => {
+    const script =
+      'let t = ""; process.stdin.on("data", (c) => (t += c)); process.stdin.on("end", () => process.stdout.write(t + ":" + process.cwd()))';
+    const result = await runner.run(process.execPath, ['-e', script], {
+      input: 'prompt',
+      cwd: '/',
+    });
+    assert.equal(result.stdout, 'prompt:/');
+  });
+
+  it('survives a program that exits before reading its input', async () => {
+    const result = await runner.run(process.execPath, ['-e', 'process.exit(0)'], {
+      input: 'x'.repeat(1_000_000),
+    });
+    assert.equal(result.code, 0);
+  });
+
   it('answers 127 for a program that cannot start', async () => {
     const result = await runner.run('story-contract-no-such-program', []);
     assert.equal(result.code, 127);

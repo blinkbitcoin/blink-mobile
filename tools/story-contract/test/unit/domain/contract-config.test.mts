@@ -16,6 +16,9 @@ describe('parseContractConfig', () => {
       flows: '../flows',
       fixtureScript: 'adapter/fixtures/run-fixture.js',
       noShotRules: [],
+      llmProviders: ['claude', 'codex', 'agy', 'gemini', 'kimi', 'grok'],
+      llmCache: '.cache/llm',
+      format: null,
     });
   });
 
@@ -29,6 +32,9 @@ describe('parseContractConfig', () => {
       flows: 'f',
       fixtureScript: 'x.js',
       noShots: [{ match: 'BREEZ_API_KEY', requires: 'credentials:breez' }],
+      llmProviders: ['codex'],
+      llmCache: 'cache',
+      format: ['biome', 'format'],
     };
     const { noShots, ...rest } = raw;
     assert.deepEqual(parseContractConfig(raw), { ...rest, noShotRules: noShots });
@@ -44,6 +50,9 @@ describe('parseContractConfig', () => {
       { flows: 'f', noShots: [null] },
       { flows: 'f', noShots: [{ match: 'x' }] },
       { flows: 'f', noShots: [{ match: '', requires: 'backend:card' }] },
+      { flows: 'f', llmProviders: [] },
+      { flows: 'f', llmProviders: 'claude' },
+      { flows: 'f', format: [1] },
     ];
     for (const raw of bad)
       assert.throws(() => parseContractConfig(raw), isConfig, JSON.stringify(raw));

@@ -62,6 +62,24 @@ export const isSelector = (value: unknown): value is Selector =>
 /** Every selector an action names, in field order. */
 export const selectorsOf = (action: Action): Selector[] => Object.values(action).filter(isSelector);
 
+const CHECKED_SELECTORS: ReadonlySet<string> = new Set(['text', 'a11yLabel']);
+
+/**
+ * The texts and accessibility labels the actions look for that the app does not have, each
+ * once, in order: what `has` (the app's string catalog) does not know.
+ */
+export const unknownTexts = (
+  actions: readonly Action[],
+  has: (text: string) => boolean,
+): string[] => [
+  ...new Set(
+    actions
+      .flatMap(selectorsOf)
+      .filter((selector) => CHECKED_SELECTORS.has(selector.kind) && !has(selector.value))
+      .map((selector) => selector.value),
+  ),
+];
+
 /** The fixtures a plan's actions run, each name once, in order. */
 export const fixturesOf = (actions: readonly Action[]): string[] => [
   ...new Set(actions.flatMap((action) => (action.kind === 'runFixture' ? [action.name] : []))),

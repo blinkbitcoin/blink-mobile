@@ -33,7 +33,15 @@ describe('I18nStringCatalog', () => {
       assert.ok(!catalog.has(value), value);
   });
 
-  it('opens up to everything when there is no catalog', () => {
+  it('lists its strings once each, in order', () => {
+    assert.deepEqual(i18nStringCatalog({ a: 'Send', b: 'Home', c: 'Send' }).strings(), [
+      'Send',
+      'Home',
+    ]);
+  });
+
+  it('opens up to everything when there is no catalog, and lists nothing', () => {
     assert.ok(openStringCatalog().has('anything'));
+    assert.deepEqual(openStringCatalog().strings(), []);
   });
 });

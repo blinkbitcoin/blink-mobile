@@ -13,20 +13,35 @@ export type CliArgs = {
   readonly runtime: boolean;
   readonly dryRun: boolean;
   readonly help: boolean;
+  /** The LLM-assisted proposer and resolver, off unless asked for. */
+  readonly llm: boolean;
+  readonly provider: string | null;
+  readonly top: number | null;
+  readonly maxCost: number | null;
+  readonly maxRequests: number | null;
+  /** The file `accept` takes. */
+  readonly target: string | null;
 };
 
 export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>] [--check] [--skip-unavailable]
        story-contract verify --config <path>
        story-contract compile --config <path> [--check] [--strict] [--area <area>] [--id <id>]
        story-contract report --config <path> [--check]
-       story-contract run --config <path> --runtime --dry-run [--area <area>] [--id <id>]
+       story-contract run --config <path> --runtime --dry-run [--area <area>] [--id <id>] [--llm …]
+       story-contract propose --config <path> --llm [--top <n>] [--area <area>] [--dry-run]
+                              [--provider <name>] [--max-cost <usd>] [--max-requests <n>]
+       story-contract accept --config <path> <proposal file>
 
   import              Import the stories from their source into the config's output directory.
   verify              Check the imported stories against their own index.json, offline.
   compile             Resolve every scenario and write its flow; delete flows no longer compiled.
   report              Write the status and pending-step reports.
   run                 Resolve and emit into a scratch directory (runtime mode); --dry-run stops
-                      there, as executing comes with the runner.
+                      there, as executing comes with the runner. With --llm, a scenario the
+                      step library leaves pending may be planned by the LLM, unreviewed.
+  propose             Ask an LLM for step definitions and overrides for the most frequent
+                      pending patterns, checked and written to proposed/ for review.
+  accept              Move a reviewed proposal into the step library or overrides, then compile.
   --config <path>     The consumer's config module (story-contract.config.mts).
   --ref <ref>         A branch, tag or sha to import instead of the config's ref.
   --check             Re-derive everything and fail on any difference; writes nothing.
@@ -36,7 +51,14 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
   --area <area>       Only the stories of one area.
   --id <id>           Only one story.
   --runtime           Runtime mode: nothing is written to the repository.
-  --dry-run           Resolve and emit, but do not execute.
+  --dry-run           run: resolve and emit, but do not execute. propose: plan the batches and
+                      estimate them, but send nothing.
+  --llm               Use the LLM (also STORY_CONTRACT_LLM=1); off by default, never in compile.
+  --provider <name>   auto (the default: the first signed-in subscription CLI, the API last),
+                      or one of claude, codex, agy, gemini, kimi, grok, anthropic-api.
+  --top <n>           Propose for the n most frequent pending patterns (default 20).
+  --max-cost <usd>    Pay-per-token ceiling for the run (default 2).
+  --max-requests <n>  Requests a run may make, cached answers aside (default 10).
   -h, --help          Show this help.`;
 
 const OPTIONS = {
@@ -49,6 +71,11 @@ const OPTIONS = {
   id: { type: 'string' },
   runtime: { type: 'boolean', default: false },
   'dry-run': { type: 'boolean', default: false },
+  llm: { type: 'boolean', default: false },
+  provider: { type: 'string' },
+  top: { type: 'string' },
+  'max-cost': { type: 'string' },
+  'max-requests': { type: 'string' },
   help: { type: 'boolean', short: 'h', default: false },
 } as const;
 
@@ -60,10 +87,27 @@ const parse = (argv: readonly string[]) => {
   }
 };
 
+/** A positive number, or null when the option is not given. */
+const positive = (value: string | undefined, option: string): number | null => {
+  if (value === undefined) return null;
+  const number = Number(value);
+  return number > 0 ? number : fail('usage', `--${option} takes a positive number, not "${value}"`);
+};
+
+/** Commands that take one operand after their name. */
+const OPERANDS: ReadonlySet<string> = new Set(['accept']);
+
+const operandOf = (positionals: readonly string[]): string | null => {
+  const [command, operand, ...rest] = positionals;
+  const allowed = OPERANDS.has(command ?? '') ? 1 : 0;
+  if (rest.length > 0 || (operand !== undefined && allowed === 0))
+    fail('usage', `one command at a time, not "${positionals.join(' ')}"\n\n${USAGE}`);
+  return operand ?? null;
+};
+
 export const parseCliArgs = (argv: readonly string[]): CliArgs => {
   const { values, positionals } = parse(argv);
-  if (positionals.length > 1)
-    fail('usage', `one command at a time, not "${positionals.join(' ')}"\n\n${USAGE}`);
+  const target = operandOf(positionals);
   return {
     command: positionals[0] ?? null,
     config: values.config ?? null,
@@ -76,5 +120,11 @@ export const parseCliArgs = (argv: readonly string[]): CliArgs => {
     runtime: values.runtime,
     dryRun: values['dry-run'],
     help: values.help,
+    llm: values.llm,
+    provider: values.provider ?? null,
+    top: positive(values.top, 'top'),
+    maxCost: positive(values['max-cost'], 'max-cost'),
+    maxRequests: positive(values['max-requests'], 'max-requests'),
+    target,
   };
 };

@@ -5,6 +5,7 @@ import { type CliArgs, parseCliArgs, USAGE } from './args.mts';
 import { importDeps, verifyDeps } from './compose.mts';
 import { configOf } from './config.mts';
 import { CONTRACT_COMMANDS } from './contract-commands.mts';
+import { LLM_COMMANDS } from './llm-commands.mts';
 import { reportImport, reportVerify } from './report.mts';
 import type { Runtime } from './runtime.mts';
 
@@ -32,6 +33,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   import: importCommand,
   verify: verifyCommand,
   ...CONTRACT_COMMANDS,
+  ...LLM_COMMANDS,
 };
 
 const EXIT_CODES: Partial<Readonly<Record<ErrorCode, number>>> = { usage: 2 };

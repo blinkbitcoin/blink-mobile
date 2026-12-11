@@ -21,6 +21,12 @@ describe('parseCliArgs', () => {
         runtime: false,
         dryRun: false,
         help: false,
+        llm: false,
+        provider: null,
+        top: null,
+        maxCost: null,
+        maxRequests: null,
+        target: null,
       },
     );
   });
@@ -48,6 +54,12 @@ describe('parseCliArgs', () => {
       runtime: false,
       dryRun: false,
       help: true,
+      llm: false,
+      provider: null,
+      top: null,
+      maxCost: null,
+      maxRequests: null,
+      target: null,
     });
   });
 

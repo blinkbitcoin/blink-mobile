@@ -46,14 +46,16 @@ const toAction = (file: string, value: unknown, index: number): Action => {
   return value as Action;
 };
 
+/** A list of IR actions as an override (or a proposal) spells them; `where` names it in errors. */
+export const parseActions = (where: string, raw: unknown): Action[] =>
+  listOf(where, raw, 'actions').map((value, index) => toAction(where, value, index));
+
 export const parseOverride = (file: string, raw: unknown): Override => {
   if (!isRecord(raw)) return invalid(file, 'expected a mapping');
   const { hash } = raw;
   if (typeof hash !== 'string' || !hash.startsWith('sha256:'))
     return invalid(file, 'needs the scenario hash it was reviewed against (hash: sha256:…)');
-  const actions = listOf(file, raw.actions, 'actions').map((value, index) =>
-    toAction(file, value, index),
-  );
+  const actions = parseActions(file, raw.actions);
   if (actions.length === 0) return invalid(file, 'needs at least one action');
   const requirements = listOf(file, raw.requires, 'requires').map((kind) => ({
     kind: requirementKind(kind, file),

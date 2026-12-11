@@ -17,9 +17,12 @@ const runProcess = (
 ): Promise<ProcessResult> =>
   new Promise((resolve) => {
     const env = { ...process.env, ...options.env };
-    const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'], env });
-    const stdout = collect(child.stdout);
-    const stderr = collect(child.stderr);
+    const stdin = options.input === undefined ? 'ignore' : 'pipe';
+    const child = spawn(command, args, { stdio: [stdin, 'pipe', 'pipe'], env, cwd: options.cwd });
+    child.stdin?.on('error', () => undefined);
+    child.stdin?.end(options.input);
+    const stdout = collect(child.stdout as NodeJS.ReadableStream);
+    const stderr = collect(child.stderr as NodeJS.ReadableStream);
     child.on('error', (error) => resolve({ code: NOT_STARTED, stdout: '', stderr: error.message }));
     child.on('close', (code) => resolve({ code: code ?? 1, stdout: stdout(), stderr: stderr() }));
   });

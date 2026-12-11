@@ -22,6 +22,7 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.19.0",
     "@cucumber/cucumber-expressions": "20.2.0",
     "@cucumber/gherkin": "43.1.0",
     "@cucumber/messages": "35.0.0",

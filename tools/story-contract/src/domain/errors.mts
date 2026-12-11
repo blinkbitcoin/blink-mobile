@@ -23,7 +23,10 @@ export type ErrorCode =
   | 'invalid-override'
   | 'stale-override'
   | 'pending'
-  | 'unsupported';
+  | 'unsupported'
+  | 'llm'
+  | 'invalid-proposal'
+  | 'budget';
 
 export class StoryContractError extends Error {
   readonly code: ErrorCode;

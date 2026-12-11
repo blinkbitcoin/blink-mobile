@@ -20,6 +20,7 @@ type FakeRuntimeOptions = {
   readonly cwd?: string;
   readonly runner?: ProcessRunner;
   readonly fs?: MemoryFileSystem;
+  readonly env?: Record<string, string>;
 };
 
 export const fakeRuntime = ({
@@ -27,13 +28,20 @@ export const fakeRuntime = ({
   cwd = '/repo',
   runner,
   fs,
-}: FakeRuntimeOptions = {}): FakeRuntime => ({
-  fs: fs ?? memoryFileSystem(),
-  runner: runner ?? scriptedRunner(() => ok()),
-  logger: recordingLogger(),
-  cwd,
-  loadModule: async (file) => {
+  env = {},
+}: FakeRuntimeOptions = {}): FakeRuntime => {
+  const loadModule = async (file: string) => {
     if (!(file in modules)) throw new Error(`Cannot find module '${file}'`);
     return { default: modules[file] };
-  },
-});
+  };
+  return {
+    fs: fs ?? memoryFileSystem(),
+    runner: runner ?? scriptedRunner(() => ok()),
+    logger: recordingLogger(),
+    cwd,
+    env,
+    home: '/home',
+    loadModule,
+    loadFresh: loadModule,
+  };
+};

@@ -30,10 +30,12 @@ export const i18nStringCatalog = (tree: unknown): StringCatalog => {
   const strings = stringsOf(tree);
   const exact = new Set(strings.map((value) => value.toLowerCase()));
   const templates = strings.filter((value) => PLACEHOLDER.test(value)).map(templatePattern);
+  const unique = [...new Set(strings)];
   return {
     has: (text) => exact.has(text.toLowerCase()) || templates.some((pattern) => pattern.test(text)),
+    strings: () => unique,
   };
 };
 
 /** A catalog that has every text, for a consumer that does not check its strings. */
-export const openStringCatalog = (): StringCatalog => ({ has: () => true });
+export const openStringCatalog = (): StringCatalog => ({ has: () => true, strings: () => [] });

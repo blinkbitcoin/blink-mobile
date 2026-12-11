@@ -4,7 +4,7 @@ import { fail } from '../domain/errors.mts';
 import type { Action } from '../domain/ir.mts';
 import { describePending, type Resolution } from '../domain/resolution.mts';
 import type { StepDefinition } from '../domain/step-definition.mts';
-import { type Step, scenarioHash } from '../domain/story.mts';
+import { parseStepLine, type Step, scenarioHash } from '../domain/story.mts';
 import type { StringCatalog } from '../ports/string-catalog.mts';
 
 /*
@@ -18,13 +18,9 @@ import type { StringCatalog } from '../ports/string-catalog.mts';
 export type { StringCatalog };
 export { i18nStringCatalog, openStringCatalog };
 
-const LINE = /^(Given|When|Then|And|But|\*) (.+)$/;
-
 /** A Gherkin step line (`When I tap "Send"`) as a step. */
-export const parseStep = (line: string): Step => {
-  const [, keyword, text] = LINE.exec(line.trim()) ?? fail('usage', `not a step line: "${line}"`);
-  return { keyword: keyword as string, text: text as string };
-};
+export const parseStep = (line: string): Step =>
+  parseStepLine(line) ?? fail('usage', `not a step line: "${line}"`);
 
 export type StepTester = {
   /** The resolution of a scenario made of these lines, as compiling would get it. */
