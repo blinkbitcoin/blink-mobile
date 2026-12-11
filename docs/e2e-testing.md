@@ -26,6 +26,9 @@ repository holds only the flows.
   - `local-phone-login`: switches the app to the local backend on the developer screen (three
     taps on the logo), then logs in with a phone number and lands on the home screen.
 
+The flows generated from the user stories live in `.maestro/stories/`: `pnpm stories:compile`
+writes them, and they are separate from this smoke suite ([story-contract](../tools/story-contract/README.md)).
+
 ## Writing a flow
 
 - Add it to `flowsOrder` in `.maestro/config.yaml`; each flow starts where the previous one

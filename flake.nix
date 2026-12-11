@@ -61,6 +61,8 @@
             vendir
             jq
             ytt
+            # Screenshots of the user stories (`pnpm stories:import`) are LFS objects
+            git-lfs
 
             # Overlays
             android-sdk
