@@ -155,7 +155,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
 
   const carousel = useReceiveCarousel(requestState, openTrialModal);
 
-  const { destination, requestOnchainAddress } = requestState;
+  const { destination, onPageShown } = requestState;
   const isCardDeposit = destination !== undefined;
   const isOnchainFromRequest = isSelfCustodial || isCardDeposit;
   const onchain = useOnchainResolver(
@@ -165,8 +165,8 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
   );
 
   useEffect(() => {
-    if (carousel.isOnChainPage) requestOnchainAddress?.();
-  }, [carousel.isOnChainPage, requestOnchainAddress]);
+    onPageShown?.(carousel.isOnChainPage);
+  }, [carousel.isOnChainPage, onPageShown]);
 
   const [isGeneratingAddress, setIsGeneratingAddress] = useState(false);
   // A second tap can land before the disabled state renders; each one would burn an address.

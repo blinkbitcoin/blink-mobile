@@ -106,10 +106,16 @@ const mockCreate = jest.fn()
 let mockStatusByIntent: Record<string, CardCollateralDepositIntentStatus> = {}
 jest.mock("@app/hooks/use-card-deposit-intent", () => ({
   useCardDepositIntentCreate: () => ({ create: mockCreate }),
-  useCardDepositIntentStatus: (intentId: string | undefined) => ({
-    status: intentId ? mockStatusByIntent[intentId] : undefined,
-    creditedSats: undefined,
-  }),
+  useCardDepositIntentStatus: (intentId: string | undefined) => {
+    const status = intentId ? mockStatusByIntent[intentId] : undefined
+    const readIntentId = status ? intentId : undefined
+    const read = async () => {
+      const fresh = intentId ? mockStatusByIntent[intentId] : undefined
+      if (!intentId || !fresh) return undefined
+      return { intentId, status: fresh, creditedSats: undefined }
+    }
+    return { status, creditedSats: undefined, readIntentId, read }
+  },
 }))
 
 let mockSatsPerCent = 10
