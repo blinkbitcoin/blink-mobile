@@ -34,6 +34,7 @@ pnpm story-contract compile --config $CONFIG [--check]     # resolve and write t
 pnpm story-contract report --config $CONFIG                # status and pending-step reports
 pnpm story-contract run --config $CONFIG --runtime --dry-run  # runtime mode, emit only
 pnpm story-contract propose --config $CONFIG --llm [--dry-run] # LLM proposals, for review
+pnpm story-contract propose --config $CONFIG --llm --mode classify  # namespaces, for review
 pnpm story-contract accept --config $CONFIG <proposal file>    # move one in, then compile
 ```
 

@@ -6,7 +6,12 @@
    Expressions; ambiguity is an error), reviewed overrides pinned to a scenario hash, the
    requirement vocabulary, the app-string check, the Maestro emitter, compile-time mode and
    runtime mode's dry run, status and pending-step reports.
-3. **Fixtures** (planned): a fixture service seeding the local backend per flow.
+3. **Fixtures** (planned): a fixture service seeding the local backend per flow. Each flow
+   starts in its namespace's state ([namespaces.md](namespaces.md)): for Blink, the kind of
+   account its `account:<namespace>` tag names (custodial, non-custodial, or a clean
+   install for logged-out; `any` in the default account). The config's namespaces will
+   name the fixture each one starts with; until then a step's own fixture seeds the
+   account.
 4. **Run loop** (planned): area by area on an emulator; device-only scenarios are skipped
    loudly when no physical device is attached and never count as green.
 5. **Coverage** (planned): istanbul-instrumented dev bundle, per-story attribution, a gap
@@ -27,6 +32,18 @@
      overlay). Its first proposer run (100 patterns, 10 requests) gave 28 valid proposals, 8
      of them through `navigateTo`; 10 were accepted, and 18 held back for inventing fixture
      parameters, which phase 3's fixture contract is to define.
+
+   - **Namespaces and readiness** (done): scenarios split by a state the stories do not
+     tag (Blink: the kind of account), classified by the consumer's rules, then a reviewed
+     overlay the proposer's classify mode drafts; flows sit under their namespace, and an
+     app map path can hold for some namespaces only. Reports and the proposer rank pending
+     patterns by the scenarios they would complete. Pattern selectors (`textStartsWith`,
+     `textMatches`) find labels the app composes.
+     Blink: 7 rules classify 563 of 1,191 scenarios; the classify mode (9 requests)
+     drafted 581 more, 28 corrected at review, and 47 stay unclassified. The first
+     unlock-ordered proposer run (100 patterns, 10 requests) gave 32 valid proposals; 24
+     were accepted and 8 held back for inventing fixture parameters, taking Blink from 6 to
+     15 ready scenarios and from 28.1% to 29.2% of steps resolved.
 
 Phases 3 to 5 are still planned; phase 6 came first, at the user's request.
 
