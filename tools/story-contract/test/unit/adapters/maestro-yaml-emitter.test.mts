@@ -66,11 +66,18 @@ const SNAPSHOTS: readonly [Action, string][] = [
   [type('maria'), '- inputText: maria\n'],
   [type('maria', text('To')), '- tapOn:\n    text: To\n- inputText: maria\n'],
   [expectVisible(text('Sent')), '- assertVisible:\n    text: Sent\n'],
-  [expectNotVisible(text('Sent')), '- assertNotVisible:\n    text: Sent\n'],
+  // A check that something is absent, and a scroll, wait for the screen to settle first.
+  [
+    expectNotVisible(text('Sent')),
+    '- waitForAnimationToEnd:\n    timeout: 5000\n- assertNotVisible:\n    text: Sent\n',
+  ],
   [expectEnabled(text('Next')), '- assertVisible:\n    text: Next\n    enabled: true\n'],
   [expectDisabled(text('Next')), '- assertVisible:\n    text: Next\n    enabled: false\n'],
   [scroll(), '- scroll\n'],
-  [scroll(text('Help')), '- scrollUntilVisible:\n    element:\n      text: Help\n'],
+  [
+    scroll(text('Help')),
+    '- waitForAnimationToEnd:\n    timeout: 5000\n- scrollUntilVisible:\n    element:\n      text: Help\n',
+  ],
   [back(), '- back\n'],
   [openLink('blink://send'), '- openLink: blink://send\n'],
   [background(), '- pressKey: Home\n'],

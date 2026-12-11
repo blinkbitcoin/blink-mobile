@@ -54,6 +54,16 @@ type Commands = {
   ) => readonly Command[];
 };
 
+/**
+ * How long a flow lets the screen settle before a step that a screen still drawing would
+ * fool: a scroll (which only moves down, so it passes a row drawn after it started) and a
+ * check that something is absent (true of anything not drawn yet). It returns as soon as
+ * the screen is still.
+ */
+export const SETTLE_MS = 5000;
+
+const SETTLE: Command = { waitForAnimationToEnd: { timeout: SETTLE_MS } };
+
 const COMMANDS: Commands = {
   launch: ({ clearState }) => [{ launchApp: { clearState } }],
   tap: ({ target }, { select }) => [{ tapOn: select(target) }],
@@ -62,12 +72,12 @@ const COMMANDS: Commands = {
     { inputText: text },
   ],
   expectVisible: ({ target }, { select }) => [{ assertVisible: select(target) }],
-  expectNotVisible: ({ target }, { select }) => [{ assertNotVisible: select(target) }],
+  expectNotVisible: ({ target }, { select }) => [SETTLE, { assertNotVisible: select(target) }],
   expectEnabled: ({ target, enabled }, { select }) => [
     { assertVisible: { ...select(target), enabled } },
   ],
   scroll: ({ until }, { select }) =>
-    until === null ? ['scroll'] : [{ scrollUntilVisible: { element: select(until) } }],
+    until === null ? ['scroll'] : [SETTLE, { scrollUntilVisible: { element: select(until) } }],
   back: () => ['back'],
   openLink: ({ url }) => [{ openLink: url }],
   background: () => [{ pressKey: 'Home' }],

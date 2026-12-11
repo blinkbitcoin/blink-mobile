@@ -67,9 +67,18 @@ device-only ones otherwise, warning before and after the run that they never cou
   scratch directory; `--runtime --dry-run` stops before the device.
 - **How:** one `maestro test`, with `contract.run`'s `env` and `passEnv` as `-e` variables,
   on `--device` (or `ANDROID_SERIAL`). Its JUnit report gives each flow's verdict.
+- **Reliability:** Android animations are off for the run and restored after it. A flow
+  waits for the screen to settle before a scroll and before checking that something is
+  absent. A flow the device or Maestro's driver failed (offline, not found, the driver gone;
+  read from the report and each flow's `maestro.log`, which says what the report often calls
+  "Unknown error") runs once more. A failed assertion never runs again.
+- **Flakes:** `<reports>/run-history.json` keeps each variant's last 20 runs, by commit and
+  flow. A variant that passed and failed with the same flow at the same commit is reported
+  as flaky, with its last failure. Runs from a working tree with changes are kept but never
+  judged.
 - **Output:** a summary line and each red variant with its failure, and
   `<reports>/run.json` (`formatVersion: 1`: each variant's `id`, `status` `green` or `red`,
-  `reason`; `deviceSkipped`; `held`, the counts not run). Any red exits 1.
+  `reason`, `retried`; `flaky`; `deviceSkipped`; `held`, the counts not run). Any red exits 1.
 
 Exit codes: 0 done or skipped, 1 failed (drift, an inconsistent tree, a malformed story, an
 unreachable source, an ambiguous step, a pending variant under `--strict`, a red flow), 2

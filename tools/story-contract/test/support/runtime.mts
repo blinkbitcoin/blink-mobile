@@ -44,5 +44,6 @@ export const fakeRuntime = ({
     loadModule,
     loadFresh: loadModule,
     untilStopped: async () => {},
+    now: () => '2026-12-11T12:00:00.000Z',
   };
 };

@@ -87,8 +87,11 @@ describe('deviceWarning', () => {
 
 describe('runStatus', () => {
   it('is green for a pass, red with the message for a failure, red for no verdict', () => {
-    assert.deepEqual(runStatus({ passed: true, message: '' }), { kind: 'green', reason: '' });
-    assert.deepEqual(runStatus({ passed: false, message: 'not visible' }), {
+    assert.deepEqual(runStatus({ passed: true, message: '', infrastructure: false }), {
+      kind: 'green',
+      reason: '',
+    });
+    assert.deepEqual(runStatus({ passed: false, message: 'not visible', infrastructure: false }), {
       kind: 'red',
       reason: 'not visible',
     });

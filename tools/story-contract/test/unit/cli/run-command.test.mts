@@ -10,30 +10,55 @@ import type { FakeRuntime } from '../../support/runtime.mts';
 const EMULATOR = 'List of devices attached\nemulator-5554\tdevice\n';
 const PHONE = `${EMULATOR}35151FDH\tdevice\n`;
 
-/** adb lists the devices; maestro passes the flows `passing` names and fails the rest. */
-const deviceRunner = (state: { fs: FileSystem | null; devices: string; passing: RegExp }) =>
+type DeviceState = {
+  fs: FileSystem | null;
+  devices: string;
+  passing: RegExp;
+  /** What `git status --porcelain` prints: empty for a clean working tree. */
+  changes: string;
+};
+
+/**
+ * adb lists the devices and reads every animation scale as 1; git is at commit abc123;
+ * maestro passes the flows `passing` names and fails the rest.
+ */
+const adbAnswer = (state: DeviceState, args: readonly string[]): string => {
+  if (args.includes('devices')) return state.devices;
+  return args.includes('get') ? '1\n' : '';
+};
+
+const gitAnswer = (state: DeviceState, args: readonly string[]): string =>
+  args[0] === 'rev-parse' ? 'abc123def456\n' : state.changes;
+
+/** Writes the JUnit report maestro would, each flow passing as `passing` says. */
+const maestroAnswer = async (state: DeviceState, args: readonly string[]) => {
+  const output = args[args.indexOf('--output') + 1] ?? '';
+  const flows = args.slice(args.indexOf('--output') + 2);
+  const cases = flows.map((file) =>
+    state.passing.test(file)
+      ? `<testcase file="${file}" status="SUCCESS"/>`
+      : `<testcase file="${file}" status="ERROR"><failure>Assertion is false</failure></testcase>`,
+  );
+  await state.fs?.write(output, toBytes(`<testsuites>${cases.join('')}</testsuites>`));
+  return ok();
+};
+
+const deviceRunner = (state: DeviceState) =>
   scriptedRunner(async ({ command, args }: Call) => {
-    if (command === 'adb') return ok(state.devices);
-    const output = args[args.indexOf('--output') + 1] ?? '';
-    const flows = args.slice(args.indexOf('--output') + 2);
-    const cases = flows.map((file) =>
-      state.passing.test(file)
-        ? `<testcase file="${file}" status="SUCCESS"/>`
-        : `<testcase file="${file}" status="ERROR"><failure>Assertion is false</failure></testcase>`,
-    );
-    await state.fs?.write(output, toBytes(`<testsuites>${cases.join('')}</testsuites>`));
-    return ok();
+    if (command === 'adb') return ok(adbAnswer(state, args));
+    if (command === 'git') return ok(gitAnswer(state, args));
+    return maestroAnswer(state, args);
   });
 
 const setUp = async (contract: Record<string, unknown> = {}, devices = EMULATOR, passing = /./) => {
-  const state = { fs: null as FileSystem | null, devices, passing };
+  const state: DeviceState = { fs: null, devices, passing, changes: '' };
   const runner = deviceRunner(state);
   const { runtime } = await contractRuntime(
     { run: { env: { APP_ID: 'com.example' } }, ...contract },
     runner,
   );
   state.fs = runtime.fs;
-  return { runtime, runner };
+  return { runtime, runner, state };
 };
 
 const cli = (runtime: FakeRuntime, ...argv: string[]) =>
@@ -70,6 +95,7 @@ describe('run command', () => {
         id: 'settings-044--a-trial-account-has-no-login-methods-group',
         status: 'green',
         reason: '',
+        retried: false,
       },
     ]);
     assert.equal(report.deviceSkipped.length, 1);
@@ -80,6 +106,97 @@ describe('run command', () => {
     await cli(runtime, 'compile');
     assert.equal(await cli(runtime, 'run', '--id', 'settings-044'), 0);
     assert.equal(messages(runtime).at(-1), '1 green, 0 red');
+  });
+
+  it('turns the device’s animations off for the run and back on after', async () => {
+    const { runtime, runner } = await setUp();
+    await cli(runtime, 'compile');
+    await cli(runtime, 'run', '--device', 'emulator-5554');
+    const puts = runner.calls
+      .filter((call) => call.command === 'adb' && call.args.includes('put'))
+      .map((call) => call.args.join(' '));
+    assert.deepEqual(puts, [
+      '-s emulator-5554 shell settings put global window_animation_scale 0',
+      '-s emulator-5554 shell settings put global transition_animation_scale 0',
+      '-s emulator-5554 shell settings put global animator_duration_scale 0',
+      '-s emulator-5554 shell settings put global window_animation_scale 1',
+      '-s emulator-5554 shell settings put global transition_animation_scale 1',
+      '-s emulator-5554 shell settings put global animator_duration_scale 1',
+    ]);
+  });
+
+  it('keeps each run in the history, and calls a variant flaky that passed and failed at one commit', async () => {
+    const { runtime, state } = await setUp();
+    await cli(runtime, 'compile');
+    assert.equal(await cli(runtime, 'run'), 0);
+    state.passing = /^$/;
+    assert.equal(await cli(runtime, 'run'), 1);
+    const lines = messages(runtime);
+    assert.ok(
+      lines.some((line) =>
+        /^flaky: settings-044--.* passed 1 and failed 1 times at abc123def; last: Assertion is false$/.test(
+          line,
+        ),
+      ),
+    );
+    const history = JSON.parse(
+      toText(runtime.fs.files.get(`${DIR}/reports/run-history.json`) ?? new Uint8Array()),
+    );
+    const [entries] = Object.values(history.variants) as {
+      commit: string;
+      status: string;
+      at: string;
+    }[][];
+    assert.deepEqual(
+      entries?.map((entry) => [entry.commit, entry.status, entry.at]),
+      [
+        ['abc123def456', 'green', '2026-12-11T12:00:00.000Z'],
+        ['abc123def456', 'red', '2026-12-11T12:00:00.000Z'],
+      ],
+    );
+    const report = JSON.parse(
+      toText(runtime.fs.files.get(`${DIR}/reports/run.json`) ?? new Uint8Array()),
+    );
+    assert.equal(report.flaky.length, 1);
+    assert.equal(report.variants[0].retried, false);
+  });
+
+  it('never judges runs from a working tree with changes', async () => {
+    const { runtime, state } = await setUp();
+    state.changes = ' M app/x.ts\n';
+    await cli(runtime, 'compile');
+    await cli(runtime, 'run');
+    state.passing = /^$/;
+    await cli(runtime, 'run');
+    assert.ok(!messages(runtime).some((line) => line.startsWith('flaky:')));
+  });
+
+  it('says which flows ran again after the device failed them', async () => {
+    const { runtime, runner, state } = await setUp();
+    await cli(runtime, 'compile');
+    let first = true;
+    const original = runner.run.bind(runner);
+    runner.run = async (command, args, options) => {
+      if (command === 'maestro' && first) {
+        first = false;
+        const output = args[args.indexOf('--output') + 1] ?? '';
+        const file = args.at(-1) ?? '';
+        await state.fs?.write(
+          output,
+          toBytes(
+            `<testsuites><testcase file="${file}" status="ERROR"><failure>device offline</failure></testcase></testsuites>`,
+          ),
+        );
+        return ok();
+      }
+      return original(command, args, options);
+    };
+    assert.equal(await cli(runtime, 'run'), 0);
+    assert.ok(
+      messages(runtime).some((line) =>
+        line.startsWith('ran again after the device or runner failed: settings-044--'),
+      ),
+    );
   });
 
   it('fails on a red flow, naming it and why', async () => {

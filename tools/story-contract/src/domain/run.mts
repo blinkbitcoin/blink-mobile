@@ -11,8 +11,16 @@ import type { Status } from './status.mts';
  * as green; a variant that is pending, blocked or needs review does not run at all.
  */
 
-/** What one flow came to on the device. */
-export type FlowVerdict = { readonly passed: boolean; readonly message: string };
+/**
+ * What one flow came to on the device. A failure of the device or the runner itself (the
+ * device went offline, the runner's driver died), not of an assertion, is `infrastructure`:
+ * worth running again, where a failed assertion never is.
+ */
+export type FlowVerdict = {
+  readonly passed: boolean;
+  readonly message: string;
+  readonly infrastructure: boolean;
+};
 
 export type RunPick = {
   /** Every variant that runs, by its variant name. */

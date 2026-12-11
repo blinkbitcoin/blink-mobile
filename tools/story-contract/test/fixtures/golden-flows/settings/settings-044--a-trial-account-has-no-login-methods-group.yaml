@@ -20,5 +20,7 @@ tags:
     text: Settings
 - assertVisible:
     text: Settings
+- waitForAnimationToEnd:
+    timeout: 5000
 - assertNotVisible:
     text: Login methods

@@ -15,4 +15,8 @@ describe('nodeRuntime', () => {
     assert.deepEqual(loaded.default, { source: { repo: 'o/r', path: 'p' } });
     await runtime.fs.removeTempDir(scratch);
   });
+
+  it('tells the time as ISO 8601', () => {
+    assert.match(nodeRuntime().now(), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+  });
 });

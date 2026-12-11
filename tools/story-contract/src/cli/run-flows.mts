@@ -1,3 +1,4 @@
+import { adbDevicePreparer } from '../adapters/adb-device-preparer.mts';
 import { adbDeviceProbe } from '../adapters/adb-device-probe.mts';
 import { maestroCliRunner } from '../adapters/maestro-cli-runner.mts';
 import { type RunResult, runFlows } from '../app/run-flows.mts';
@@ -6,12 +7,14 @@ import type { ContractConfig } from '../domain/contract-config.mts';
 import { fail } from '../domain/errors.mts';
 import { flowStem } from '../domain/flows.mts';
 import type { ExecutionPlan } from '../domain/ir.mts';
-import { deviceWarning } from '../domain/run.mts';
+import { deviceWarning, type RunPick } from '../domain/run.mts';
+import type { Flaky } from '../domain/run-history.mts';
 import { toBytes, toText } from '../domain/text.mts';
 import type { Logger } from '../ports/logger.mts';
 import type { CliArgs } from './args.mts';
 import { flowEmitter } from './compose.mts';
 import type { Prepared } from './contract-commands.mts';
+import { recordHistory } from './run-history-file.mts';
 import type { Runtime } from './runtime.mts';
 
 /*
@@ -64,9 +67,16 @@ const flowEnv = (contract: ContractConfig, runtime: Runtime): Record<string, str
   ),
 });
 
-const report = (result: RunResult, logger: Logger): void => {
+const report = (result: RunResult, flaky: readonly Flaky[], logger: Logger): void => {
   const red = result.rows.filter((row) => row.status.kind === 'red');
   for (const row of red) logger.error(`red: ${row.variant.name}: ${row.status.reason}`);
+  const retried = result.rows.filter((row) => row.retried).map((row) => row.variant.name);
+  if (retried.length > 0)
+    logger.warn(`ran again after the device or runner failed: ${retried.join(', ')}`);
+  for (const item of flaky)
+    logger.warn(
+      `flaky: ${item.id} passed ${item.green} and failed ${item.red} times at ${item.commit.slice(0, 9)}; last: ${item.lastReason}`,
+    );
   const held = Object.entries(result.pick.held).map(([status, total]) => `${total} ${status}`);
   logger.info(
     `${result.rows.length - red.length} green, ${red.length} red` +
@@ -76,15 +86,17 @@ const report = (result: RunResult, logger: Logger): void => {
   if (warning !== null) logger.warn(warning);
 };
 
-const runJson = (result: RunResult): string =>
+const runJson = (result: RunResult, flaky: readonly Flaky[]): string =>
   `${JSON.stringify(
     {
       formatVersion: 1,
-      variants: result.rows.map(({ variant, status }) => ({
+      variants: result.rows.map(({ variant, status, retried }) => ({
         id: variant.name,
         status: status.kind,
         reason: status.reason,
+        retried,
       })),
+      flaky,
       deviceSkipped: result.pick.deviceSkipped.map((outcome) => outcome.storyId),
       held: result.pick.held,
     },
@@ -92,36 +104,44 @@ const runJson = (result: RunResult): string =>
     2,
   )}\n`;
 
+const announce = (runtime: Runtime) => (pick: RunPick) => {
+  runtime.logger.info(`running ${pick.run.length} flows on the device`);
+  const warning = deviceWarning(pick.deviceSkipped);
+  if (warning !== null) runtime.logger.warn(warning);
+};
+
 /** Runs the prepared variants and fails when any is red. */
 export const executeRun = async (args: CliArgs, runtime: Runtime, prepared: Prepared) => {
   const { contract } = prepared;
   const fileOf = args.runtime
     ? await scratchFlows(prepared, runtime)
     : await committedFlows(prepared, runtime);
+  const device = args.device ?? runtime.env.ANDROID_SERIAL ?? null;
   const runner = maestroCliRunner({
     runner: runtime.runner,
     fs: runtime.fs,
     command: contract.run.command,
     env: flowEnv(contract, runtime),
-    device: args.device ?? runtime.env.ANDROID_SERIAL ?? null,
+    device,
     cwd: runtime.cwd,
   });
-  const probe = adbDeviceProbe(runtime.runner);
   const result = await runFlows(
     {
       runner,
-      probe,
-      announce: (pick) => {
-        runtime.logger.info(`running ${pick.run.length} flows on the device`);
-        const warning = deviceWarning(pick.deviceSkipped);
-        if (warning !== null) runtime.logger.warn(warning);
-      },
+      probe: adbDeviceProbe(runtime.runner),
+      preparer: adbDevicePreparer(runtime.runner, device),
+      announce: announce(runtime),
     },
     prepared.outcomes,
     fileOf,
   );
-  report(result, runtime.logger);
-  await runtime.fs.write(`${contract.reports}/${RUN_FILE}`, toBytes(runJson(result)));
+  const flaky = await recordHistory(runtime, {
+    reports: contract.reports,
+    rows: result.rows,
+    fileOf: (row) => fileOf(row.variant.plan),
+  });
+  report(result, flaky, runtime.logger);
+  await runtime.fs.write(`${contract.reports}/${RUN_FILE}`, toBytes(runJson(result, flaky)));
   const red = result.rows.filter((row) => row.status.kind === 'red').length;
   if (red > 0) fail('red', `${red} flows red (${contract.reports}/${RUN_FILE})`);
 };

@@ -21,6 +21,8 @@ export type Runtime = {
   loadFresh(file: string): Promise<unknown>;
   /** Settles when the process is asked to stop (Ctrl-C, SIGTERM): what a service waits on. */
   untilStopped(): Promise<void>;
+  /** The time now, ISO 8601. */
+  now(): string;
 };
 
 const STOP_SIGNALS = ['SIGINT', 'SIGTERM'] as const;
@@ -46,4 +48,5 @@ export const nodeRuntime = (): Runtime => ({
   loadModule: (file) => import(pathToFileURL(file).href),
   loadFresh: (file) => import(`${pathToFileURL(file).href}?fresh=${++loads}`),
   untilStopped,
+  now: () => new Date().toISOString(),
 });
