@@ -13,11 +13,16 @@
    - **Blink:** `account` makes a fresh custodial account on the local backend for every
      flow, by phone login. Through the admin API it can set the level (0 to 2); it can also
      set the username and fund the Bitcoin wallet over lightning. `account.yaml` then logs
-     the app in to that account. Still to come: card (the local backend has no card
-     service), contacts, API keys and the developer switches; non-custodial (Breez
-     credentials); verified phone or email; backup state.
-4. **Run loop** (planned): area by area on an emulator; device-only scenarios are skipped
-   loudly when no physical device is attached and never count as green.
+     the app in by handing the developer screen the account's session token. `dev-switch`
+     sets a rollout flag on the developer screen. Still to come: card (the local backend has
+     no card service), contacts, API keys; non-custodial (Breez credentials); verified
+     phone or email; backup state.
+4. **Run loop** (runner done; the loop is ongoing): `story-contract run` runs the ready
+   variants on a device through Maestro and reports each green or red (`run.json`). It runs
+   device-only variants only when a physical device is attached; otherwise it skips them,
+   warning before and after that they never count as green. Each red is then a step-library
+   bug to fix, a story that conflicts with the app, or an app bug, the last two reported for
+   people to decide.
 5. **Coverage** (planned): istanbul-instrumented dev bundle, per-story attribution, a gap
    report.
 6. **LLM proposer** (done): `propose` sends the most frequent pending patterns, with the

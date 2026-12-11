@@ -73,7 +73,8 @@ const COMMANDS: Commands = {
   background: () => [{ pressKey: 'Home' }],
   wait: ({ ms }) => [{ waitForAnimationToEnd: { timeout: ms } }],
   runFixture: ({ name, params }, { script }) => script(name, params),
-  setDevSwitch: ({ name, on }, { script }) => script('dev-switch', { name, on }),
+  // Fixture parameters are text, as the fixture service takes them.
+  setDevSwitch: ({ name, on }, { script }) => script('dev-switch', { name, on: String(on) }),
 };
 
 /**

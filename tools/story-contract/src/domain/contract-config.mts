@@ -31,6 +31,8 @@ export type ContractConfig = {
   readonly fixtures: string | null;
   /** The flow each fixture's script is followed by, by fixture name (`maestro-yaml-emitter`). */
   readonly fixtureFlows: Readonly<Record<string, string>>;
+  /** How `run` runs the flows. */
+  readonly run: RunConfig;
   readonly noShotRules: readonly NoShotRule[];
   /**
    * How scenarios split by a state the stories do not tag (`namespaces.mts`), such as the
@@ -46,6 +48,15 @@ export type ContractConfig = {
    * with the files appended: `accept` formats what it moves into the library. Null: none.
    */
   readonly format: readonly string[] | null;
+};
+
+export type RunConfig = {
+  /** The Maestro CLI. */
+  readonly command: string;
+  /** Passed to every flow as `-e NAME=value`. */
+  readonly env: Readonly<Record<string, string>>;
+  /** Taken from the environment `run` runs in and passed the same way; each must be set. */
+  readonly passEnv: readonly string[];
 };
 
 const DEFAULTS = {
@@ -89,6 +100,15 @@ const textRecord = (value: unknown, key: string): Record<string, string> => {
   return Object.fromEntries(Object.keys(fields).map((name) => [name, configText(fields, name)]));
 };
 
+const runConfig = (value: unknown): RunConfig => {
+  const fields = value === undefined ? {} : configRecord(value, 'contract.run');
+  return {
+    command: configText(fields, 'command', 'maestro'),
+    env: textRecord(fields.env, 'run.env'),
+    passEnv: textList(fields.passEnv, 'run.passEnv', []),
+  };
+};
+
 export const parseContractConfig = (raw: unknown): ContractConfig => {
   const fields = configRecord(raw, 'contract');
   return {
@@ -102,6 +122,7 @@ export const parseContractConfig = (raw: unknown): ContractConfig => {
     fixtureScript: configText(fields, 'fixtureScript', DEFAULTS.fixtureScript),
     fixtures: optionalText(fields, 'fixtures'),
     fixtureFlows: textRecord(fields.fixtureFlows, 'fixtureFlows'),
+    run: runConfig(fields.run),
     noShotRules: noShotRules(fields.noShots),
     namespaces: parseNamespaceConfig(fields.namespaces),
     llmProviders: textList(fields.llmProviders, 'llmProviders', DEFAULT_PROVIDER_ORDER),

@@ -56,6 +56,7 @@ describe('loadConfig', () => {
       fixtureScript: '/repo/user-stories/adapter/fixtures/run-fixture.js',
       fixtures: '/repo/user-stories/adapter/fixtures/index.mts',
       fixtureFlows: { account: '/repo/user-stories/adapter/fixtures/account.yaml' },
+      run: { command: 'maestro', env: {}, passEnv: [] },
       noShotRules: [],
       llmProviders: ['claude', 'codex', 'agy', 'gemini', 'kimi', 'grok'],
       llmCache: '/repo/user-stories/.cache/llm',

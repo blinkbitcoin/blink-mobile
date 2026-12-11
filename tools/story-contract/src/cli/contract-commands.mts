@@ -7,7 +7,7 @@ import {
 } from '../app/read-stories.mts';
 import { reportStatus } from '../app/report-status.mts';
 import { type ResolveDeps, resolvePlans } from '../app/resolve-plans.mts';
-import { assertDryRun, runRuntime } from '../app/run-runtime.mts';
+import { runRuntime } from '../app/run-runtime.mts';
 import type { ContractConfig } from '../domain/contract-config.mts';
 import { fail } from '../domain/errors.mts';
 import type { FlowScope } from '../domain/flows.mts';
@@ -18,6 +18,7 @@ import type { CliArgs } from './args.mts';
 import { flowEmitter, reporters, resolveDeps, verifyDeps } from './compose.mts';
 import { configOf } from './config.mts';
 import { reportCompile, reportRuntime, reportStatusFiles } from './contract-report.mts';
+import { executeRun } from './run-flows.mts';
 import type { Runtime } from './runtime.mts';
 
 export type Prepared = {
@@ -92,23 +93,34 @@ const reportCommand = async (args: CliArgs, runtime: Runtime): Promise<void> => 
   reportStatusFiles(result, { directory: contract.reports, check: args.check }, runtime.logger);
 };
 
+/** --dry-run and --llm belong to runtime mode alone. */
+const assertRunOptions = (args: CliArgs): void => {
+  if (args.dryRun && !args.runtime) fail('usage', '--dry-run is for run --runtime');
+  if (args.llm && !args.runtime)
+    fail('usage', 'the committed flows never ask the LLM: --llm needs --runtime');
+};
+
 /**
- * Runtime mode. With --llm, the chain's LLM slot plans what the library leaves pending; its
- * plans are used for this run alone, never written.
+ * `run`: the committed flows on a device, or with --runtime, the plans emitted afresh into a
+ * scratch directory; `--runtime --dry-run` stops before the device. With --llm (runtime
+ * mode only), the chain's LLM slot plans what the library leaves pending; its plans are used
+ * for this run alone, never written.
  */
 export const runCommand =
   (llmSlot: (args: CliArgs, runtime: Runtime) => LlmSlot | undefined) =>
   async (args: CliArgs, runtime: Runtime): Promise<void> => {
-    if (!args.runtime)
-      fail(
-        'unsupported',
-        'run without --runtime executes the committed flows, which comes with the runner',
-      );
-    assertDryRun(args.dryRun);
-    const llm = llmSlot(args, runtime);
-    const { contract, outcomes } = await prepare(args, runtime, { filter: args, llm });
-    const result = await runRuntime({ fs: runtime.fs, emitter: flowEmitter(contract) }, outcomes);
-    reportRuntime(result, outcomes, runtime.logger);
+    assertRunOptions(args);
+    const llm = args.runtime ? llmSlot(args, runtime) : undefined;
+    const prepared = await prepare(args, runtime, {
+      filter: args,
+      ...(llm === undefined ? {} : { llm }),
+    });
+    if (!args.dryRun) return executeRun(args, runtime, prepared);
+    const result = await runRuntime(
+      { fs: runtime.fs, emitter: flowEmitter(prepared.contract) },
+      prepared.outcomes,
+    );
+    reportRuntime(result, prepared.outcomes, runtime.logger);
   };
 
 export const CONTRACT_COMMANDS = {

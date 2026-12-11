@@ -30,6 +30,7 @@ describe('parseCliArgs', () => {
         maxRequests: null,
         target: null,
         port: 4010,
+        device: null,
       },
     );
   });
@@ -66,6 +67,7 @@ describe('parseCliArgs', () => {
       maxRequests: null,
       target: null,
       port: 4010,
+      device: null,
     });
   });
 

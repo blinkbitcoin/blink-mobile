@@ -10,12 +10,14 @@ import { type ResolveDeps, resolvePlans } from '../../src/app/resolve-plans.mts'
 import { NO_NAMESPACE } from '../../src/domain/classify.mts';
 import { variantOf } from '../../src/domain/namespaces.mts';
 import { stepDefinitionsOf } from '../../src/domain/step-definition.mts';
+import type { ProcessRunner } from '../../src/ports/process-runner.mts';
 import appMap from '../fixtures/contract/app-map.mts';
 import assertions from '../fixtures/contract/steps/assertions.mts';
 import navigation from '../fixtures/contract/steps/navigation.mts';
 import strings from '../fixtures/contract/strings.mts';
 import { planDeps } from './deps.mts';
-import { fixtureSnapshot, type MemoryFileSystem } from './fakes.mts';
+import { fixtureSnapshot, type MemoryFileSystem, memoryFileSystem } from './fakes.mts';
+import { fakeRuntime } from './runtime.mts';
 
 /** Writes the imported fixture stories (shots linked, not copied) into the file system. */
 export const writeImportedStories = async (fs: MemoryFileSystem, directory: string) => {
@@ -56,4 +58,44 @@ export const resolvedFixtures = async (fs: MemoryFileSystem) => {
   await writeImportedStories(fs, '/s');
   const stories = await readStories({ fs, features: gherkinParser() }, '/s');
   return { stories, outcomes: await resolvePlans(fixtureResolveDeps(), stories) };
+};
+
+export const CLI_DIR = '/repo/user-stories';
+export const CLI_CONFIG = `${CLI_DIR}/c.mts`;
+const DIR = CLI_DIR;
+const CONFIG = CLI_CONFIG;
+const STEPS = `${DIR}/adapter/steps`;
+
+/**
+ * A CLI runtime over the imported fixture stories, with the fixture step library, strings and
+ * app map; the contract section takes `contract` on top, and `runner` answers programs.
+ */
+export const contractRuntime = async (
+  contract: Record<string, unknown> = {},
+  runner?: ProcessRunner,
+) => {
+  const fs = memoryFileSystem({
+    [`${STEPS}/navigation.mts`]: '',
+    [`${STEPS}/assertions.mts`]: '',
+    [`${STEPS}/navigation.test.mts`]: '',
+    [`${STEPS}/README.md`]: '',
+    // A proposal is not part of the library until accepted, so it is never loaded.
+    [`${STEPS}/proposed/llm-1.mts`]: '',
+  });
+  const entries = await writeImportedStories(fs, DIR);
+  const runtime = fakeRuntime({
+    fs,
+    ...(runner === undefined ? {} : { runner }),
+    modules: {
+      [CONFIG]: {
+        source: { repo: 'o/r', path: 'docs' },
+        contract: { flows: '../flows', strings: 'strings.mts', appMap: 'app-map.mts', ...contract },
+      },
+      [`${STEPS}/navigation.mts`]: navigation,
+      [`${STEPS}/assertions.mts`]: assertions,
+      [`${DIR}/strings.mts`]: strings,
+      [`${DIR}/app-map.mts`]: appMap,
+    },
+  });
+  return { runtime, entries };
 };

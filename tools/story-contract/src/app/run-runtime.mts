@@ -1,4 +1,3 @@
-import { fail } from '../domain/errors.mts';
 import type { ExecutionPlan } from '../domain/ir.mts';
 import type { ScenarioOutcome } from '../domain/report.mts';
 import type { Emitter } from '../ports/emitter.mts';
@@ -12,15 +11,6 @@ export type RuntimeResult = {
   readonly directory: string;
   readonly plans: readonly ExecutionPlan[];
   readonly files: number;
-};
-
-/** Fails unless the run is a dry run: executing flows comes with the runner (phase 4). */
-export const assertDryRun = (dryRun: boolean): void => {
-  if (!dryRun)
-    fail(
-      'unsupported',
-      'run --runtime only resolves and emits for now (--dry-run); executing the flows comes with the runner',
-    );
 };
 
 /**

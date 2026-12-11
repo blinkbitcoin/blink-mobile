@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { compileFlows } from '../../../src/app/compile-flows.mts';
 import { plansOf } from '../../../src/app/resolve-plans.mts';
-import { assertDryRun, runRuntime } from '../../../src/app/run-runtime.mts';
-import { StoryContractError } from '../../../src/domain/errors.mts';
+import { runRuntime } from '../../../src/app/run-runtime.mts';
 import { ALL_FLOWS } from '../../../src/domain/flows.mts';
 import { emitter, resolvedFixtures } from '../../support/contract.mts';
 import { memoryFileSystem } from '../../support/fakes.mts';
@@ -31,13 +30,5 @@ describe('runtime mode', () => {
     assert.deepEqual(result.plans, plansOf(outcomes));
     assert.equal(result.files, 4);
     assert.deepEqual(tree(fs.files, result.directory), tree(fs.files, '/f'));
-  });
-
-  it('only dry-runs for now', () => {
-    assert.doesNotThrow(() => assertDryRun(true));
-    assert.throws(
-      () => assertDryRun(false),
-      (error: unknown) => error instanceof StoryContractError && error.code === 'unsupported',
-    );
   });
 });

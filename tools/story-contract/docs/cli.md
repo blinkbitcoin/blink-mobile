@@ -56,12 +56,24 @@ or story's flows. `--check` writes nothing and fails when the directory differs 
 would write: the contract `make ci` holds.
 
 `report` always covers every story; it writes the reporters' files into the reports
-directory and leaves anything else there alone. `run --runtime --dry-run` emits the same
-flows into a scratch directory it names and leaves for inspection; executing them, and `run`
-over the committed flows, come with the runner (phase 4).
+directory and leaves anything else there alone.
+
+`run` runs the variants that can run on a device, through the Maestro CLI. It runs the ready
+variants, and the device-only ones too when `adb` lists a physical device. It skips the
+device-only ones otherwise, warning before and after the run that they never count as green.
+
+- **Which flows:** by default the committed flows, each first checked against what compile
+  writes (a stale one fails: compile first). With `--runtime`, flows freshly emitted into a
+  scratch directory; `--runtime --dry-run` stops before the device.
+- **How:** one `maestro test`, with `contract.run`'s `env` and `passEnv` as `-e` variables,
+  on `--device` (or `ANDROID_SERIAL`). Its JUnit report gives each flow's verdict.
+- **Output:** a summary line and each red variant with its failure, and
+  `<reports>/run.json` (`formatVersion: 1`: each variant's `id`, `status` `green` or `red`,
+  `reason`; `deviceSkipped`; `held`, the counts not run). Any red exits 1.
 
 Exit codes: 0 done or skipped, 1 failed (drift, an inconsistent tree, a malformed story, an
-unreachable source, an ambiguous step, a pending variant under `--strict`), 2 misused. A
+unreachable source, an ambiguous step, a pending variant under `--strict`, a red flow), 2
+misused. A
 stale override or overlay entry, or one for no scenario, never fails: it is listed for
 review.
 
@@ -92,6 +104,9 @@ export default {
     // the library's own is ../tools/story-contract/maestro/run-fixture.js (fixtures.md)
     fixtures: 'adapter/fixtures/index.mts', // optional: what `fixtures` serves
     fixtureFlows: { account: 'adapter/fixtures/account.yaml' }, // optional: run after a fixture
+    // optional: how `run` runs the flows. env goes to every flow as `-e NAME=value`; passEnv
+    // names variables taken from the environment the same way, each required.
+    run: { command: 'maestro', env: { APP_ID: 'com.example' }, passEnv: ['STORY_FIXTURES_URL'] },
     // what upstream's no_shots.json reasons say a story needs (any case, substring)
     noShots: [{ match: 'BREEZ_API_KEY', requires: 'credentials:breez' }],
     // optional: split the scenarios by a state the stories do not tag (namespaces.md)

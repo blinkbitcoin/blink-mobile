@@ -2,43 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { runCli } from '../../../src/cli/run.mts';
 import { toBytes, toText } from '../../../src/domain/text.mts';
-import appMap from '../../fixtures/contract/app-map.mts';
-import assertions from '../../fixtures/contract/steps/assertions.mts';
-import navigation from '../../fixtures/contract/steps/navigation.mts';
-import strings from '../../fixtures/contract/strings.mts';
-import { writeImportedStories } from '../../support/contract.mts';
-import { memoryFileSystem } from '../../support/fakes.mts';
+import { CLI_CONFIG as CONFIG, contractRuntime, CLI_DIR as DIR } from '../../support/contract.mts';
 import { type FakeRuntime, fakeRuntime } from '../../support/runtime.mts';
-
-const DIR = '/repo/user-stories';
-const CONFIG = `${DIR}/c.mts`;
-const STEPS = `${DIR}/adapter/steps`;
-
-const contractRuntime = async (contract: Record<string, unknown> = {}) => {
-  const fs = memoryFileSystem({
-    [`${STEPS}/navigation.mts`]: '',
-    [`${STEPS}/assertions.mts`]: '',
-    [`${STEPS}/navigation.test.mts`]: '',
-    [`${STEPS}/README.md`]: '',
-    // A proposal is not part of the library until accepted, so it is never loaded.
-    [`${STEPS}/proposed/llm-1.mts`]: '',
-  });
-  const entries = await writeImportedStories(fs, DIR);
-  const runtime = fakeRuntime({
-    fs,
-    modules: {
-      [CONFIG]: {
-        source: { repo: 'o/r', path: 'docs' },
-        contract: { flows: '../flows', strings: 'strings.mts', appMap: 'app-map.mts', ...contract },
-      },
-      [`${STEPS}/navigation.mts`]: navigation,
-      [`${STEPS}/assertions.mts`]: assertions,
-      [`${DIR}/strings.mts`]: strings,
-      [`${DIR}/app-map.mts`]: appMap,
-    },
-  });
-  return { runtime, entries };
-};
 
 const cli = (runtime: FakeRuntime, ...argv: string[]) =>
   runCli([...argv, '--config', 'user-stories/c.mts'], runtime);
@@ -76,7 +41,7 @@ describe('contract commands', () => {
     assert.equal(await cli(runtime, 'report', '--area', 'send'), 2);
   });
 
-  it('dry-runs runtime mode into a scratch directory, and runs nothing else yet', async () => {
+  it('dry-runs runtime mode into a scratch directory, and refuses dry-run options without it', async () => {
     const { runtime } = await contractRuntime();
     assert.equal(await cli(runtime, 'run', '--runtime', '--dry-run', '--area', 'settings'), 0);
     assert.deepEqual(lastLines(runtime, 2), [
@@ -84,13 +49,10 @@ describe('contract commands', () => {
       'dry run: 1 plans emitted as 2 files in /tmp/story-contract-run-1; nothing was executed, and the directory is left for inspection',
     ]);
     assert.ok(runtime.fs.files.has('/tmp/story-contract-run-1/config.yaml'));
-    assert.equal(await cli(runtime, 'run', '--runtime'), 1);
-    assert.match(lastLines(runtime, 1)[0] ?? '', /only resolves and emits for now/);
-    assert.equal(await cli(runtime, 'run', '--dry-run'), 1);
-    assert.match(
-      lastLines(runtime, 1)[0] ?? '',
-      /run without --runtime executes the committed flows/,
-    );
+    assert.equal(await cli(runtime, 'run', '--dry-run'), 2);
+    assert.match(lastLines(runtime, 1)[0] ?? '', /--dry-run is for run --runtime/);
+    assert.equal(await cli(runtime, 'run', '--llm'), 2);
+    assert.match(lastLines(runtime, 1)[0] ?? '', /--llm needs --runtime/);
   });
 
   it('resolves a scenario by its reviewed override, and holds a stale one for review', async () => {

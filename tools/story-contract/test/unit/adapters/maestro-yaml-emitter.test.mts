@@ -80,7 +80,7 @@ const SNAPSHOTS: readonly [Action, string][] = [
   ],
   [
     setDevSwitch('non-custodial', false),
-    '- runScript:\n    file: ../fixtures/run.js\n    env:\n      FIXTURE: dev-switch\n      FIXTURE_PARAMS: \'{"name":"non-custodial","on":false}\'\n',
+    '- runScript:\n    file: ../fixtures/run.js\n    env:\n      FIXTURE: dev-switch\n      FIXTURE_PARAMS: \'{"name":"non-custodial","on":"false"}\'\n',
   ],
 ];
 

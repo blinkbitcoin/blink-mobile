@@ -137,7 +137,8 @@ describe('story-contract compile, report and run, end to end', () => {
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
-    assert.equal(cli('run', '--runtime').code, 1);
+    // Running on a device is the unit tests' (scripted adb and maestro): this one stays offline.
+    assert.equal(cli('run', '--dry-run').code, 2);
   });
 
   it('writes the reports, then checks them', async () => {

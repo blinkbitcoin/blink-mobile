@@ -33,13 +33,16 @@ export type CliArgs = {
   readonly target: string | null;
   /** The port `fixtures` listens on. */
   readonly port: number;
+  /** The device `run` runs on; ANDROID_SERIAL, or the one Maestro picks, when unset. */
+  readonly device: string | null;
 };
 
 export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>] [--check] [--skip-unavailable]
        story-contract verify --config <path>
        story-contract compile --config <path> [--check] [--strict] [--area <area>] [--id <id>]
        story-contract report --config <path> [--check]
-       story-contract run --config <path> --runtime --dry-run [--area <area>] [--id <id>] [--llm …]
+       story-contract run --config <path> [--runtime [--dry-run] [--llm …]] [--device <serial>]
+                          [--area <area>] [--id <id>]
        story-contract propose --config <path> --llm [--mode steps|classify] [--top <n>]
                               [--order unlock|frequency] [--area <area>] [--dry-run]
                               [--provider <name>] [--max-cost <usd>] [--max-requests <n>]
@@ -51,8 +54,11 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
   verify              Check the imported stories against their own index.json, offline.
   compile             Resolve every scenario and write its flow; delete flows no longer compiled.
   report              Write the status and pending-step reports.
-  run                 Resolve and emit into a scratch directory (runtime mode); --dry-run stops
-                      there, as executing comes with the runner. With --llm, a scenario the
+  run                 Run the ready variants on a device through Maestro (contract.run), the
+                      committed flows or, with --runtime, ones emitted afresh into a scratch
+                      directory (--dry-run stops there). Device-only variants run when a
+                      physical device is attached and are skipped loudly otherwise. Writes
+                      <reports>/run.json; any red fails. With --runtime --llm, a scenario the
                       step library leaves pending may be planned by the LLM, unreviewed.
   propose             Ask an LLM for step definitions and overrides for the pending patterns
                       that complete the most scenarios, checked and written to proposed/ for
@@ -86,6 +92,7 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
                       scenarios first) or frequency (the most frequent first).
   --max-cost <usd>    Pay-per-token ceiling for the run (default 2).
   --max-requests <n>  Requests a run may make, cached answers aside (default 10).
+  --device <serial>   run: the device to run on (default ANDROID_SERIAL, else Maestro's pick).
   --port <port>       fixtures: the port to listen on (default 4010, what the fixture script
                       calls when the flow is given no STORY_FIXTURES_URL; 0 picks a free one).
   -h, --help          Show this help.`;
@@ -108,6 +115,7 @@ const OPTIONS = {
   'max-cost': { type: 'string' },
   'max-requests': { type: 'string' },
   port: { type: 'string', default: '4010' },
+  device: { type: 'string' },
   help: { type: 'boolean', short: 'h', default: false },
 } as const;
 
@@ -179,5 +187,6 @@ export const parseCliArgs = (argv: readonly string[]): CliArgs => {
     maxRequests: positive(values['max-requests'], 'max-requests'),
     target,
     port: portOf(values.port),
+    device: values.device ?? null,
   };
 };
