@@ -1,7 +1,8 @@
 // The hand-written overlay on the generated map (app-map.overrides.json): what the source
 // does not say, such as the path to a screen whose control has no translated label, the
-// names stories give a screen, its landmarks, and what reaching it needs. Every route it
-// names must be one the navigators declare, and every text a translation key the app has.
+// names stories give a screen, its landmarks, what reaching it needs, and the kinds of
+// account its path holds for (story-contract namespaces). Every route it names must be one
+// the navigators declare, and every text a translation key the app has.
 import type { Action, Selector } from '../../../tools/story-contract/src/dsl/index.mts';
 
 export type ScreenOverride = {
@@ -11,6 +12,8 @@ export type ScreenOverride = {
   /** Replaces the derived landmarks when given. */
   readonly landmarks?: readonly Selector[];
   readonly requires: readonly string[];
+  /** The namespaces (kinds of account) its path holds for; absent, every one. */
+  readonly namespaces?: readonly string[];
 };
 
 export type RequiresRule = { readonly routes: RegExp; readonly requires: readonly string[] };
@@ -96,7 +99,7 @@ const reachOf = (
 const screenOf = (value: unknown, where: string, context: OverrideContext): ScreenOverride => {
   const fields = only(
     record(value, where),
-    ['$comment', 'titles', 'reach', 'landmarks', 'requires'],
+    ['$comment', 'titles', 'reach', 'landmarks', 'requires', 'namespaces'],
     where,
   );
   const landmarks = fields.landmarks === undefined ? undefined : fields.landmarks;
@@ -112,6 +115,9 @@ const screenOf = (value: unknown, where: string, context: OverrideContext): Scre
           ).map((item, index) => selector(item, `${where}.landmarks[${index}]`, context)),
         }),
     requires: texts(fields.requires, `${where}.requires`),
+    ...(fields.namespaces === undefined
+      ? {}
+      : { namespaces: texts(fields.namespaces, `${where}.namespaces`) }),
   };
 };
 

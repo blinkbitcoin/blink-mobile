@@ -142,6 +142,12 @@ const navigatorsOf = (input: MapInput): AppNavigator[] =>
     host: hostOf(input, navigator.component),
   }));
 
+/** The screen's path, held to the namespaces the overlay gives it, if any. */
+const reachFor = (reach: ScreenReach | undefined, namespaces: readonly string[] | undefined) => {
+  if (reach === undefined) return null;
+  return namespaces === undefined ? reach : { ...reach, namespaces };
+};
+
 const screenOf = (input: MapInput, source: ScreenSource, reaches: Reaches): AppScreen => {
   const override = input.overrides.screens.get(source.route);
   const titles = [...new Set([...source.titles.map(input.string), ...(override?.titles ?? [])])];
@@ -155,7 +161,7 @@ const screenOf = (input: MapInput, source: ScreenSource, reaches: Reaches): AppS
     route: source.route,
     navigator: source.navigator,
     titles,
-    reach: reaches.get(source.route) ?? null,
+    reach: reachFor(reaches.get(source.route), override?.namespaces),
     landmarks: override?.landmarks ?? shown,
     requires: [...new Set([...ruled, ...(override?.requires ?? [])])] as AppScreen['requires'],
   };

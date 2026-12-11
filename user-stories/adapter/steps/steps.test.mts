@@ -40,9 +40,9 @@ const steps = stepTester(
   map,
 );
 
-/** The path the app map gives to a screen. */
-const route = (screen: string): readonly Action[] => {
-  const navigation = map.navigate(screen);
+/** The path the app map gives to a screen, for a scenario in the namespace (none by default). */
+const route = (screen: string, namespace: string | null = null): readonly Action[] => {
+  const navigation = map.navigate(screen, namespace);
   if (navigation.kind === 'none') throw new Error(navigation.reason);
   return navigation.actions;
 };
@@ -56,8 +56,8 @@ const RECEIVE = appString('HomeScreen.receive');
 const HOME_LOADED = [expectVisible(text(SEND)), expectVisible(text(RECEIVE))];
 const SEEN = (label: string) => [expectVisible(text(label))];
 
-/** Each step line, and the actions it resolves to. */
-const CASES: readonly [string, readonly Action[]][] = [
+/** Each step line, the actions it resolves to, and the kind of account it runs in, if one. */
+const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   // interaction
   ['When I tap "Send"', [tap(text(SEND))]],
   ['When I press "Send"', [tap(text(SEND))]],
@@ -116,7 +116,7 @@ const CASES: readonly [string, readonly Action[]][] = [
   ['When I open Send', route('sendBitcoinDestination')],
   ['When I open Receive', route('receiveBitcoin')],
   ['When they open the transaction history', route('transactionHistory')],
-  ['Given I am on the card dashboard', route('cardDashboardScreen')],
+  ['Given I am on the card dashboard', route('cardDashboardScreen', 'custodial'), 'custodial'],
   ['When I open the "Security and Privacy" screen', route('security')],
   ['When I open Settings and tap "Send"', [...openSettings(), tap(text(SEND))]],
   ['When I tap "Send" in Settings', [...openSettings(), tap(text(SEND))]],
@@ -152,7 +152,8 @@ const CASES: readonly [string, readonly Action[]][] = [
 
 describe("Blink's step library", () => {
   it('resolves every pattern to its actions, with no two definitions matching one step', async () => {
-    for (const [line, actions] of CASES) assert.deepEqual(await steps.actions(line), actions, line);
+    for (const [line, actions, namespace = null] of CASES)
+      assert.deepEqual(await steps.actions(line, namespace), actions, line);
   });
 
   it('marks what a step needs: a camera, Breez credentials', async () => {
@@ -179,7 +180,7 @@ describe("Blink's step library", () => {
 
   it('marks what reaching a screen needs: a card, a camera', async () => {
     const needs = async (line: string) => {
-      const resolution = await steps.resolve(line);
+      const resolution = await steps.resolve(line, 'custodial');
       return resolution.kind === 'resolved' ? resolution.requirements.map((item) => item.kind) : [];
     };
     assert.deepEqual(await needs('Given I am on "Card limits"'), ['backend:card']);
@@ -195,8 +196,12 @@ describe("Blink's step library", () => {
         'no path to the screen in the app map: "the account screen"',
       ],
       ['When I open Settings and tap "Send"', null],
+      [
+        'Given I am on "Card limits"',
+        'no path to the screen for the non-custodial namespace in the app map: "Card limits"',
+      ],
     ] as const) {
-      const resolution = await steps.resolve(line);
+      const resolution = await steps.resolve(line, 'non-custodial');
       const detail = resolution.kind === 'pending' ? resolution.steps[0]?.detail : null;
       assert.equal(detail ?? null, reason, line);
     }

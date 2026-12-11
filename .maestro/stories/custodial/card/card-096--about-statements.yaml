@@ -6,6 +6,7 @@ tags:
   - story
   - card
   - card-096
+  - account:custodial
 ---
 - launchApp:
     clearState: true

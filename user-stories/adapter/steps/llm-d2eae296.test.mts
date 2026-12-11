@@ -13,7 +13,7 @@ import proposed from './llm-d2eae296.mts';
 
 const steps = stepTester(proposed, i18nStringCatalog(strings), jsonAppMap(appMap));
 
-const CASES: readonly (readonly [string, unknown])[] = [
+const CASES: readonly (readonly [string, unknown, string | null])[] = [
   [
     'When I start the migration',
     [
@@ -46,9 +46,11 @@ const CASES: readonly (readonly [string, unknown])[] = [
         },
       },
     ],
+    'custodial',
   ],
 ];
 
 it('llm-d2eae296: every proposed step resolves to its actions', async () => {
-  for (const [line, actions] of CASES) assert.deepEqual(await steps.actions(line), actions, line);
+  for (const [line, actions, namespace] of CASES)
+    assert.deepEqual(await steps.actions(line, namespace), actions, line);
 });

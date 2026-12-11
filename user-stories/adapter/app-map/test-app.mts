@@ -182,11 +182,13 @@ export const Shared = () => <Row title={LL.Shared.title()} onPress={() => naviga
       card: {
         titles: ['card screen'],
         reach: { from: 'Home', via: [{ tap: { text: 'Home.card' } }] },
+        namespaces: ['custodial'],
       },
       pending: { reach: null },
       deep: { reach: { from: null, via: [{ tap: { text: 'Home.title' } }] } },
       contact: { reach: { from: 'deep', via: [] } },
       limits: { reach: { from: 'nothing', via: [] } },
+      settings: { namespaces: ['custodial', 'non-custodial'] },
     },
   }),
 };

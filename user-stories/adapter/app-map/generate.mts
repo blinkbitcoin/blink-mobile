@@ -50,11 +50,15 @@ export const generateAppMap = (read: SourceReader, string: Strings): AppMapData 
 
 export const renderAppMap = (map: AppMapData): string => `${JSON.stringify(map, null, 2)}\n`;
 
-/** How many screens there are, how many have a path, and how many of those the overlay gives. */
+/**
+ * How many screens there are, how many have a path (for some kind of account, or any), and
+ * how many of those the overlay gives.
+ */
 export const summary = (map: AppMapData, overridden: ReadonlySet<string>): string => {
   const navigable = jsonAppMap(map);
-  const reachable = map.screens.filter(
-    (screen) => navigable.navigate(screen.route).kind === 'route',
+  const namespaces = [null, ...navigable.namespaces()];
+  const reachable = map.screens.filter((screen) =>
+    namespaces.some((namespace) => navigable.navigate(screen.route, namespace).kind === 'route'),
   );
   const fromOverlay = reachable.filter((screen) => overridden.has(screen.route)).length;
   return `${map.screens.length} screens: ${reachable.length} reachable, ${reachable.length - fromOverlay} derived from the source and ${fromOverlay} from the overrides`;

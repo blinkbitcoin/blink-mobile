@@ -6,6 +6,7 @@ tags:
   - story
   - send
   - send-007
+  - account:unclassified
 ---
 - launchApp:
     clearState: true

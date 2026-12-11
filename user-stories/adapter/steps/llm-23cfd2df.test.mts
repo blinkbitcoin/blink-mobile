@@ -14,7 +14,7 @@ import proposed from './llm-23cfd2df.mts';
 
 const steps = stepTester(proposed, i18nStringCatalog(strings), jsonAppMap(appMap));
 
-const CASES: readonly (readonly [string, unknown])[] = [
+const CASES: readonly (readonly [string, unknown, string | null])[] = [
   [
     'Given I am on "New API key" with a name typed',
     [
@@ -83,11 +83,13 @@ const CASES: readonly (readonly [string, unknown])[] = [
         },
       },
     ],
+    'custodial',
   ],
 ];
 
 it('llm-23cfd2df: every proposed step resolves to its actions', async () => {
-  for (const [line, actions] of CASES) assert.deepEqual(await steps.actions(line), actions, line);
+  for (const [line, actions, namespace] of CASES)
+    assert.deepEqual(await steps.actions(line, namespace), actions, line);
 });
 
 it('llm-23cfd2df: declines without a path to the screen', async () => {

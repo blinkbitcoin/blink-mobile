@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import type { ScreenReach } from '../../../tools/story-contract/src/dsl/index.mts';
 import { jsonAppMap } from '../../../tools/story-contract/src/testing/index.mts';
 import {
   generateAppMap,
@@ -75,6 +76,7 @@ describe('generateAppMap', () => {
     assert.deepEqual(screen('settings')?.reach, {
       from: 'Home',
       actions: [{ kind: 'tap', target: { kind: 'a11yLabel', value: 'Settings' } }],
+      namespaces: ['custodial', 'non-custodial'],
     });
     const row = { kind: 'text', value: 'Security row' };
     assert.deepEqual(screen('security')?.reach, {
@@ -85,12 +87,13 @@ describe('generateAppMap', () => {
       ],
     });
     assert.deepEqual(screen('limits')?.reach, { from: 'nothing', actions: [] });
-    assert.equal(jsonAppMap(map).navigate('limits').kind, 'none', 'its from has no path');
-    assert.deepEqual(screen('deep')?.reach?.from, null);
+    assert.equal(jsonAppMap(map).navigate('limits', null).kind, 'none', 'its from has no path');
+    assert.deepEqual((screen('deep')?.reach as ScreenReach | null)?.from, null);
     assert.deepEqual(screen('contact')?.reach, { from: 'deep', actions: [] });
     assert.deepEqual(screen('card')?.reach, {
       from: 'Home',
       actions: [{ kind: 'tap', target: { kind: 'text', value: 'Card' } }],
+      namespaces: ['custodial'],
     });
     assert.equal(screen('pending')?.reach, null, 'a control with no label is no path');
     assert.equal(screen('Primary')?.reach, null);
@@ -102,7 +105,12 @@ describe('generateAppMap', () => {
   });
 
   it('is a map the library reads, rendered as JSON', () => {
-    assert.equal(jsonAppMap(map).navigate('Security').kind, 'route');
+    assert.equal(jsonAppMap(map).navigate('Security', 'custodial').kind, 'route');
+    assert.equal(
+      jsonAppMap(map).navigate('Security', null).kind,
+      'none',
+      'Settings is not for none',
+    );
     assert.equal(renderAppMap(map), `${JSON.stringify(map, null, 2)}\n`);
     assert.match(
       summary(map, new Set(['card'])),

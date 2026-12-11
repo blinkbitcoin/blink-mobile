@@ -118,6 +118,9 @@
               "value": "Set two-factor authentication"
             }
           }
+        ],
+        "namespaces": [
+          "custodial"
         ]
       },
       "landmarks": [],
@@ -951,6 +954,9 @@
               "value": "API integration"
             }
           }
+        ],
+        "namespaces": [
+          "custodial"
         ]
       },
       "landmarks": [
@@ -1017,6 +1023,9 @@
               "value": "Transaction limits"
             }
           }
+        ],
+        "namespaces": [
+          "custodial"
         ]
       },
       "landmarks": [
@@ -1050,6 +1059,9 @@
               "value": "Fee rates"
             }
           }
+        ],
+        "namespaces": [
+          "custodial"
         ]
       },
       "landmarks": [
@@ -1083,6 +1095,9 @@
               "value": "Log in / create account"
             }
           }
+        ],
+        "namespaces": [
+          "logged-out"
         ]
       },
       "landmarks": [
@@ -1283,6 +1298,9 @@
               "value": "Card"
             }
           }
+        ],
+        "namespaces": [
+          "custodial"
         ]
       },
       "landmarks": [
@@ -1741,6 +1759,9 @@
               "value": "Your funds are at risk"
             }
           }
+        ],
+        "namespaces": [
+          "non-custodial"
         ]
       },
       "landmarks": [],
@@ -1767,6 +1788,9 @@
               "value": "Update your cloud backup"
             }
           }
+        ],
+        "namespaces": [
+          "non-custodial"
         ]
       },
       "landmarks": [],
@@ -1816,6 +1840,9 @@
               "value": "Backup phrase"
             }
           }
+        ],
+        "namespaces": [
+          "non-custodial"
         ]
       },
       "landmarks": [],
@@ -1872,6 +1899,9 @@
               "value": "Emergency exit"
             }
           }
+        ],
+        "namespaces": [
+          "non-custodial"
         ]
       },
       "landmarks": [],
@@ -1950,6 +1980,9 @@
               "value": "Stable Balance"
             }
           }
+        ],
+        "namespaces": [
+          "non-custodial"
         ]
       },
       "landmarks": [
@@ -1989,6 +2022,9 @@
               "value": "Move to non-custodial"
             }
           }
+        ],
+        "namespaces": [
+          "custodial"
         ]
       },
       "landmarks": [],

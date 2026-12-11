@@ -1,5 +1,5 @@
 {
-  "$comment": "Hand-written overlay on the app map generated from the app's source (app-map/generate.mts): paths the source cannot give, names stories use, landmarks and requirements. Routes must be ones the navigators declare; texts are translation keys of app/i18n/en. Regenerate with: node user-stories/adapter/app-map/main.mts",
+  "$comment": "Hand-written overlay on the app map generated from the app's source (app-map/generate.mts): paths the source cannot give, names stories use, landmarks, requirements, and the namespaces (kinds of account) a path holds for. Routes must be ones the navigators declare; texts are translation keys of app/i18n/en. Regenerate with: node user-stories/adapter/app-map/main.mts",
   "requires": [
     {
       "routes": "^card|Card",
@@ -65,7 +65,7 @@
       }
     },
     "cardDashboardScreen": {
-      "$comment": "Home's card row opens it once the account has a card (wallet-overview.tsx); the pill reads Card.",
+      "$comment": "Home's card row opens it once the account has a card (wallet-overview.tsx); the pill reads Card. The card is for custodial accounts only.",
       "titles": [
         "card dashboard"
       ],
@@ -78,7 +78,10 @@
             }
           }
         ]
-      }
+      },
+      "namespaces": [
+        "custodial"
+      ]
     },
     "conversionConfirmation": {
       "$comment": "Review transfer stays disabled until an amount is entered, so tapping it is no path.",
@@ -120,6 +123,72 @@
           }
         ]
       }
+    },
+    "acceptTermsAndConditions": {
+      "$comment": "Home's \"Log in / create account\" is in the modal a logged-out Home shows (home-screen.tsx: AccountCreationNeededModal).",
+      "namespaces": [
+        "logged-out"
+      ]
+    },
+    "selfCustodialBackupMethod": {
+      "$comment": "Home's backup nudge shows only for a self-custodial wallet not backed up (backup-nudge-banner.tsx).",
+      "namespaces": [
+        "non-custodial"
+      ]
+    },
+    "selfCustodialCloudBackup": {
+      "$comment": "Home's cloud backup bulletin is a self-custodial wallet's.",
+      "namespaces": [
+        "non-custodial"
+      ]
+    },
+    "selfCustodialViewBackupSecurityChecks": {
+      "$comment": "The Backup phrase row returns null unless the account is self-custodial (view-backup-phrase.tsx).",
+      "namespaces": [
+        "non-custodial"
+      ]
+    },
+    "selfCustodialBackupBundleExport": {
+      "$comment": "The Emergency exit row returns null unless the account is self-custodial (emergency-bundle.tsx).",
+      "namespaces": [
+        "non-custodial"
+      ]
+    },
+    "stableBalanceSettings": {
+      "$comment": "The Stable Balance row returns null unless the account is self-custodial (stable-balance.tsx).",
+      "namespaces": [
+        "non-custodial"
+      ]
+    },
+    "transactionLimitsScreen": {
+      "$comment": "The Transaction limits row returns null for a self-custodial account (account-tx-limits.tsx).",
+      "namespaces": [
+        "custodial"
+      ]
+    },
+    "feeRatesScreen": {
+      "$comment": "The Fee rates row returns null for a self-custodial account (fee-rates.tsx).",
+      "namespaces": [
+        "custodial"
+      ]
+    },
+    "apiScreen": {
+      "$comment": "The API integration row returns null for a self-custodial account (advanced-api-access.tsx).",
+      "namespaces": [
+        "custodial"
+      ]
+    },
+    "accountMigrationEntry": {
+      "$comment": "Move to non-custodial returns null for a self-custodial account (account-move-to-noncustodial.tsx).",
+      "namespaces": [
+        "custodial"
+      ]
+    },
+    "twoFactorSetup": {
+      "$comment": "The two-factor row returns null for a self-custodial account (totp.tsx).",
+      "namespaces": [
+        "custodial"
+      ]
     }
   }
 }

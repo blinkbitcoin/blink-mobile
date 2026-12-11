@@ -6,11 +6,12 @@ tags:
   - story
   - settings
   - settings-058
+  - account:custodial
 ---
 - launchApp:
     clearState: true
 - runScript:
-    file: ../../../user-stories/adapter/fixtures/run-fixture.js
+    file: ../../../../user-stories/adapter/fixtures/run-fixture.js
     env:
       FIXTURE: account
       FIXTURE_PARAMS: '{"kind":"custodial","level":"2"}'
