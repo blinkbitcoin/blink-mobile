@@ -1,46 +1,34 @@
-import { it } from "@jest/globals"
 import { act, renderHook } from "@testing-library/react-native"
 
 import {
   CardCollateralDepositIntentStatus,
   CardCollateralDepositMethod,
-  WalletCurrency,
 } from "@app/graphql/generated"
 import { useCardDepositRequest } from "@app/screens/receive-bitcoin-screen/hooks/use-card-deposit-request"
 import {
   Invoice,
   PaymentRequestState,
-  PaymentRequestStateType,
 } from "@app/screens/receive-bitcoin-screen/payment/index.types"
 import { CARD, DisplayCurrency } from "@app/types/amounts"
 import { toastShow } from "@app/utils/toast"
 
-type Deposit = {
-  destination?: string
-  state: PaymentRequestStateType
-  status?: CardCollateralDepositIntentStatus
-  error?: { code?: string; message: string }
-  creditedSats?: number | null
-  expiresInSeconds: number | null
-  regenerate: () => void
-}
+const { Lightning, Onchain } = CardCollateralDepositMethod
 
-const mockRegenerateLightning = jest.fn()
-const idleDeposit = (regenerate = jest.fn()): Deposit => ({
-  state: PaymentRequestState.Idle,
-  expiresInSeconds: null,
-  regenerate,
-})
-
-const mockDeposits: Record<CardCollateralDepositMethod, Deposit> = {
-  [CardCollateralDepositMethod.Lightning]: idleDeposit(mockRegenerateLightning),
-  [CardCollateralDepositMethod.Onchain]: idleDeposit(),
-}
-const mockUseCardDeposit = jest.fn()
-jest.mock("@app/screens/receive-bitcoin-screen/hooks/use-card-deposit", () => ({
-  useCardDeposit: (params: { method: CardCollateralDepositMethod }) => {
-    mockUseCardDeposit(params)
-    return mockDeposits[params.method]
+/** blink-card's mint and status, by deposit: the hook and its machine are real. */
+const mockCreate = jest.fn()
+const mockRead = jest.fn()
+let mockStatuses: Record<string, string> = {}
+jest.mock("@app/hooks/use-card-deposit-intent", () => ({
+  useCardDepositIntentCreate: () => ({ create: mockCreate }),
+  useCardDepositIntentStatus: (intentId: string | undefined) => {
+    const status = intentId ? mockStatuses[intentId] : undefined
+    const readIntentId = status ? intentId : undefined
+    return {
+      status,
+      creditedSats: undefined,
+      readIntentId,
+      read: () => mockRead(intentId),
+    }
   },
 }))
 
@@ -50,21 +38,18 @@ const tenSatsPerCent = (moneyAmount: { amount: number }, toCurrency: string) => 
   currency: toCurrency,
   currencyCode: toCurrency,
 })
-const mockConvertMoneyAmount = jest.fn(tenSatsPerCent)
 let mockHasPrice = true
 jest.mock("@app/hooks/use-price-conversion", () => ({
   usePriceConversion: () => ({
-    convertMoneyAmount: mockHasPrice ? mockConvertMoneyAmount : undefined,
+    convertMoneyAmount: mockHasPrice ? tenSatsPerCent : undefined,
   }),
 }))
-
 jest.mock("@app/hooks/use-display-currency", () => ({
   useDisplayCurrency: () => ({
     formatMoneyAmount: ({ moneyAmount }: { moneyAmount: { amount: number } }) =>
       `${moneyAmount.amount} SAT`,
   }),
 }))
-
 jest.mock("@app/i18n/i18n-react", () => ({
   useI18nContext: () => ({
     LL: {
@@ -84,633 +69,345 @@ jest.mock("@app/i18n/i18n-react", () => ({
     },
   }),
 }))
-
 jest.mock("@app/utils/toast", () => ({ toastShow: jest.fn() }))
 
 const TEN_CENTS = { amount: 10, currency: DisplayCurrency, currencyCode: "USD" }
+const TWENTY_CENTS = { ...TEN_CENTS, amount: 20 }
+const inMinutes = (minutes: number) =>
+  new Date(Date.now() + minutes * 60_000).toISOString()
 
-const setDeposit = (method: CardCollateralDepositMethod, deposit: Partial<Deposit>) => {
-  mockDeposits[method] = { ...mockDeposits[method], ...deposit }
+/** blink-card mints each deposit under its own id: `LIGHTNING-1`, `ONCHAIN-2`... */
+const mintEachTime = (expiresAt = () => inMinutes(60)) => {
+  let mints = 0
+  mockCreate.mockImplementation(async (amountSats: number, method: string) => {
+    mints += 1
+    return {
+      intent: {
+        intentId: `${method}-${mints}`,
+        method,
+        amountSats,
+        destination: method === Onchain ? "tb1qcard" : `lnbc${amountSats}`,
+        expiresAt: expiresAt(),
+      },
+    }
+  })
 }
 
-const lastParamsFor = (method: CardCollateralDepositMethod) =>
-  mockUseCardDeposit.mock.calls
-    .map(([params]) => params)
-    .filter((params) => params.method === method)
-    .pop()
+const methodsMinted = () => mockCreate.mock.calls.map(([, method]) => method)
 
 const renderRequest = () => renderHook(() => useCardDepositRequest())
+
+/** Lets the mints and their answers run. */
+const settle = async () => {
+  for (let step = 0; step < 5; step += 1) {
+    await act(async () => {
+      await Promise.resolve()
+    })
+  }
+}
 
 describe("useCardDepositRequest", () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockConvertMoneyAmount.mockImplementation(tenSatsPerCent)
+    jest.useRealTimers()
     mockHasPrice = true
-    mockDeposits[CardCollateralDepositMethod.Lightning] = idleDeposit(
-      mockRegenerateLightning,
-    )
-    mockDeposits[CardCollateralDepositMethod.Onchain] = idleDeposit()
+    mockStatuses = {}
+    mockRead.mockResolvedValue(undefined)
+    mintEachTime()
   })
 
-  it("waits for the price, since an amount cannot be counted without it", () => {
+  it("waits for the price, since an amount can't be counted without it", () => {
     mockHasPrice = false
 
-    const { result } = renderRequest()
-
-    expect(result.current).toBeNull()
+    expect(renderRequest().result.current).toBeNull()
   })
 
-  it("pays into the Card Balance, with the note fixed and no wallet to switch to", () => {
+  it("pays into the Card Balance, with the note fixed and nothing minted before an amount", () => {
     const { result } = renderRequest()
 
     expect(result.current).toMatchObject({
       destination: CARD,
-      type: Invoice.Lightning,
       memoChangeText: "Card Balance Top-up",
       canSetMemo: false,
-      canSetAmount: true,
-      canUsePaycode: false,
-      canSetExpirationTime: false,
-      receivingWalletDescriptor: { currency: WalletCurrency.Btc },
+      amountPrompt: "Set an amount",
+      state: PaymentRequestState.Idle,
     })
+    expect(mockCreate).not.toHaveBeenCalled()
   })
 
-  it("asks for an amount and mints nothing until one is set", () => {
-    const { result } = renderRequest()
-
-    expect(result.current?.amountPrompt).toBe("Set an amount")
-    expect(lastParamsFor(CardCollateralDepositMethod.Lightning)).toEqual({
-      method: CardCollateralDepositMethod.Lightning,
-      amountSats: 0,
-      isRequested: true,
-    })
-  })
-
-  it("mints the Lightning invoice for the amount in sats, with no minimum", () => {
+  it("mints the invoice for the amount in sats, and shows it ready to pay", async () => {
     const { result } = renderRequest()
 
     act(() => result.current?.setAmount(TEN_CENTS))
+    await settle()
 
-    expect(mockConvertMoneyAmount).toHaveBeenCalledWith(TEN_CENTS, WalletCurrency.Btc)
-    expect(lastParamsFor(CardCollateralDepositMethod.Lightning)?.amountSats).toBe(100)
-    expect(result.current?.amountPrompt).toBeUndefined()
+    expect(mockCreate.mock.calls).toEqual([[100, Lightning]])
+    expect(result.current?.state).toBe(PaymentRequestState.Created)
+    expect(result.current?.info?.data?.paymentRequest).toBe("lnbc100")
     expect(result.current?.settlementAmount?.amount).toBe(100)
   })
 
-  it("mints the on-chain address only once its page is opened", () => {
+  it("mints the page shown first, one deposit at a time", async () => {
     const { result } = renderRequest()
+
+    act(() => result.current?.onPageShown?.(true))
     act(() => result.current?.setAmount(TEN_CENTS))
+    await settle()
 
-    expect(lastParamsFor(CardCollateralDepositMethod.Onchain)?.isRequested).toBe(false)
-
-    act(() => result.current?.requestOnchainAddress?.())
-
-    expect(lastParamsFor(CardCollateralDepositMethod.Onchain)).toEqual({
-      method: CardCollateralDepositMethod.Onchain,
-      amountSats: 100,
-      isRequested: true,
-    })
-  })
-
-  it("shows the minted invoice, ready to copy and share", () => {
-    setDeposit(CardCollateralDepositMethod.Lightning, {
-      destination: "lnbc100",
-      state: PaymentRequestState.Created,
-    })
-
-    const { result } = renderRequest()
-    const data = result.current?.info?.data
-
-    expect(result.current?.state).toBe(PaymentRequestState.Created)
-    expect(data?.invoiceType).toBe(Invoice.Lightning)
-    expect(data?.paymentRequest).toBe("lnbc100")
-    expect(data?.getFullUriFn({ uppercase: true })).toBe("LNBC100")
-    expect(data?.getCopyableInvoiceFn()).toBe("lnbc100")
-    expect(result.current?.pr?.info).toBe(result.current?.info)
-  })
-
-  it.each([PaymentRequestState.Expired, PaymentRequestState.Error])(
-    "stops handing out the invoice once it is %s",
-    (state) => {
-      setDeposit(CardCollateralDepositMethod.Lightning, { destination: "lnbc100", state })
-
-      const { result } = renderRequest()
-
-      expect(result.current?.info).toBeUndefined()
-      expect(result.current?.pr?.info).toBeUndefined()
-    },
-  )
-
-  it("shows the minted address as a bitcoin URI for the amount", () => {
-    setDeposit(CardCollateralDepositMethod.Onchain, {
-      destination: "tb1qcard",
-      state: PaymentRequestState.Created,
-    })
-
-    const { result } = renderRequest()
-    act(() => result.current?.setAmount(TEN_CENTS))
-
+    expect(methodsMinted()).toEqual([Onchain, Lightning])
     expect(result.current?.onchainAddress).toBe("tb1qcard")
-    expect(result.current?.getOnchainFullUriFn?.({})).toBe(
-      "bitcoin:tb1qcard?amount=0.000001",
-    )
-    expect(result.current?.onchainAddressFailed).toBe(false)
-  })
-
-  it("hands out the address as the bitcoin URI for the amount, so a payer gets the amount", () => {
-    const { result, rerender } = renderRequest()
-    act(() => result.current?.setAmount(TEN_CENTS))
-    setDeposit(CardCollateralDepositMethod.Onchain, {
-      destination: "tb1qcard",
-      state: PaymentRequestState.Created,
-    })
-    rerender({})
-
     expect(result.current?.getOnchainCopyableFn?.()).toBe(
       "bitcoin:tb1qcard?amount=0.000001",
     )
   })
 
-  it("has no address URI before an address is minted", () => {
+  it("mints no address for an amount set or edited after leaving its page", async () => {
     const { result } = renderRequest()
 
-    expect(result.current?.getOnchainFullUriFn).toBeUndefined()
+    act(() => result.current?.onPageShown?.(true))
+    act(() => result.current?.onPageShown?.(false))
+    act(() => result.current?.setAmount(TEN_CENTS))
+    await settle()
+    act(() => result.current?.setAmount(TWENTY_CENTS))
+    await settle()
+
+    expect(methodsMinted()).toEqual([Lightning, Lightning])
+    expect(result.current?.onchainAddress).toBeUndefined()
   })
 
-  describe("the address's own deposit", () => {
-    it("is followed apart from the invoice while no payment reached either", () => {
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        destination: "lnbc100",
-        state: PaymentRequestState.Created,
-      })
-      setDeposit(CardCollateralDepositMethod.Onchain, {
-        destination: "tb1qcard",
-        state: PaymentRequestState.Error,
-      })
+  it("drops a mint's answer that comes back after the amount changed", async () => {
+    let answerFirst: (value: unknown) => void = () => undefined
+    mockCreate.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerFirst = resolve
+        }),
+    )
+    const { result } = renderRequest()
 
+    act(() => result.current?.setAmount(TEN_CENTS))
+    await settle()
+    act(() => result.current?.setAmount(TWENTY_CENTS))
+    await settle()
+    await act(async () => {
+      answerFirst({
+        intent: {
+          intentId: "LIGHTNING-old",
+          method: Lightning,
+          destination: "lnbc-old",
+          expiresAt: inMinutes(60),
+        },
+      })
+    })
+    await settle()
+
+    expect(result.current?.info?.data?.paymentRequest).toBe("lnbc200")
+  })
+
+  describe("a wait blink-card asks for", () => {
+    beforeEach(() => jest.useFakeTimers())
+
+    it("is waited, at least a second, and the mint is tried again", async () => {
+      mockCreate.mockResolvedValueOnce({
+        error: { code: "RATE_LIMIT_EXCEEDED", message: "Wait", retryAfterSeconds: 0 },
+      })
       const { result } = renderRequest()
 
+      act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
+      expect(result.current?.state).toBe(PaymentRequestState.Loading)
+      await act(async () => {
+        jest.advanceTimersByTime(999)
+      })
+      expect(mockCreate).toHaveBeenCalledTimes(1)
+      await act(async () => {
+        jest.advanceTimersByTime(1)
+      })
+      await settle()
+
+      expect(mockCreate).toHaveBeenCalledTimes(2)
       expect(result.current?.state).toBe(PaymentRequestState.Created)
-      expect(result.current?.onchainState).toBe(PaymentRequestState.Error)
     })
 
-    it("is failed once blink-card could not credit it, even with an address minted", () => {
-      setDeposit(CardCollateralDepositMethod.Onchain, {
-        destination: "tb1qcard",
-        state: PaymentRequestState.Error,
-        status: CardCollateralDepositIntentStatus.Failed,
-      })
-
-      const { result } = renderRequest()
-
-      expect(result.current?.onchainState).toBe(PaymentRequestState.Error)
-      expect(result.current?.onchainErrorMessage).toBe("Contact support")
-    })
-
-    it("is paid with the invoice, since one payment fills the request", () => {
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        state: PaymentRequestState.Paid,
-      })
-
-      const { result } = renderRequest()
-
-      expect(result.current?.onchainState).toBe(PaymentRequestState.Paid)
-    })
-  })
-
-  describe("once a payment reached one of the deposits", () => {
-    const bothMinted = () => {
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        destination: "lnbc100",
-        state: PaymentRequestState.Created,
-      })
-      setDeposit(CardCollateralDepositMethod.Onchain, {
-        destination: "tb1qcard",
-        state: PaymentRequestState.Created,
-      })
-    }
-
-    it.each([
-      [CardCollateralDepositMethod.Lightning, PaymentRequestState.Converting],
-      [CardCollateralDepositMethod.Lightning, PaymentRequestState.Paid],
-      [CardCollateralDepositMethod.Onchain, PaymentRequestState.Converting],
-      [CardCollateralDepositMethod.Onchain, PaymentRequestState.Paid],
-    ])("a %s payment that is %s reads the same on both pages", (method, state) => {
-      bothMinted()
-      setDeposit(method, { state })
-
-      const { result } = renderRequest()
-
-      expect(result.current?.state).toBe(state)
-      expect(result.current?.onchainState).toBe(state)
-    })
-
-    it.each([CardCollateralDepositMethod.Lightning, CardCollateralDepositMethod.Onchain])(
-      "hands out neither the invoice nor the address when it came by %s",
-      (method) => {
-        bothMinted()
-        setDeposit(method, { state: PaymentRequestState.Converting })
-
-        const { result } = renderRequest()
-
-        expect(result.current?.info).toBeUndefined()
-        expect(result.current?.pr?.info).toBeUndefined()
-        expect(result.current?.onchainAddress).toBeUndefined()
-        expect(result.current?.getOnchainFullUriFn).toBeUndefined()
-        expect(result.current?.getOnchainCopyableFn).toBeUndefined()
-      },
-    )
-
-    it("reads as paid when the other deposit is still being credited", () => {
-      bothMinted()
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        state: PaymentRequestState.Converting,
-      })
-      setDeposit(CardCollateralDepositMethod.Onchain, { state: PaymentRequestState.Paid })
-
-      const { result } = renderRequest()
-
-      expect(result.current?.state).toBe(PaymentRequestState.Paid)
-      expect(result.current?.onchainState).toBe(PaymentRequestState.Paid)
-    })
-
-    it("stays closed, and failed on both pages, when blink-card can't credit it", () => {
-      bothMinted()
-      setDeposit(CardCollateralDepositMethod.Onchain, {
-        state: PaymentRequestState.Converting,
-      })
-      const { result, rerender } = renderRequest()
-
-      setDeposit(CardCollateralDepositMethod.Onchain, {
-        state: PaymentRequestState.Error,
-        status: CardCollateralDepositIntentStatus.Failed,
-      })
-      rerender({})
-
-      expect(result.current?.state).toBe(PaymentRequestState.Error)
-      expect(result.current?.onchainState).toBe(PaymentRequestState.Error)
-      expect(result.current?.errorMessage).toBe("Contact support")
-      expect(result.current?.onchainErrorMessage).toBe("Contact support")
-      expect(result.current?.info).toBeUndefined()
-      expect(result.current?.onchainAddress).toBeUndefined()
-      expect(result.current?.canSetAmount).toBe(false)
-    })
-
-    it.each([CardCollateralDepositMethod.Lightning, CardCollateralDepositMethod.Onchain])(
-      "closes both when the %s credit failed with no crediting seen between polls",
-      (method) => {
-        bothMinted()
-        setDeposit(method, {
-          state: PaymentRequestState.Error,
-          status: CardCollateralDepositIntentStatus.Failed,
-        })
-
-        const { result } = renderRequest()
-        act(() => result.current?.requestOnchainAddress?.())
-
-        expect(result.current?.state).toBe(PaymentRequestState.Error)
-        expect(result.current?.onchainState).toBe(PaymentRequestState.Error)
-        expect(result.current?.errorMessage).toBe("Contact support")
-        expect(result.current?.onchainErrorMessage).toBe("Contact support")
-        expect(result.current?.info).toBeUndefined()
-        expect(result.current?.onchainAddress).toBeUndefined()
-        expect(result.current?.canSetAmount).toBe(false)
-        expect(lastParamsFor(CardCollateralDepositMethod.Onchain)?.isRequested).toBe(
-          false,
-        )
-      },
-    )
-
-    it("mints no address once the payment came to the invoice", () => {
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        destination: "lnbc100",
-        state: PaymentRequestState.Converting,
-      })
-
-      const { result } = renderRequest()
-      act(() => result.current?.requestOnchainAddress?.())
-
-      expect(lastParamsFor(CardCollateralDepositMethod.Onchain)?.isRequested).toBe(false)
-    })
-
-    it("mints no new invoice, even if one is asked for", () => {
-      bothMinted()
-      setDeposit(CardCollateralDepositMethod.Onchain, {
-        state: PaymentRequestState.Converting,
-      })
-
-      const { result } = renderRequest()
-      result.current?.regenerateInvoice()
-
-      expect(mockRegenerateLightning).not.toHaveBeenCalled()
-    })
-  })
-
-  describe("the amount's sats", () => {
-    it("stay as counted when the amount was set, so a moving price mints nothing again", () => {
+    it("mints nothing once a payment reached the other deposit", async () => {
       const { result, rerender } = renderRequest()
       act(() => result.current?.setAmount(TEN_CENTS))
-      act(() => result.current?.requestOnchainAddress?.())
+      await settle()
+      mockCreate.mockResolvedValueOnce({
+        error: { code: "RATE_LIMIT_EXCEEDED", message: "Wait", retryAfterSeconds: 30 },
+      })
+      act(() => result.current?.onPageShown?.(true))
+      await settle()
 
-      mockConvertMoneyAmount.mockImplementation((moneyAmount, toCurrency) => ({
-        amount: moneyAmount.amount * 11,
-        currency: toCurrency,
-        currencyCode: toCurrency,
-      }))
+      mockStatuses["LIGHTNING-1"] = CardCollateralDepositIntentStatus.Processing
       rerender({})
-
-      expect(lastParamsFor(CardCollateralDepositMethod.Lightning)?.amountSats).toBe(100)
-      expect(lastParamsFor(CardCollateralDepositMethod.Onchain)?.amountSats).toBe(100)
-      expect(result.current?.settlementAmount?.amount).toBe(100)
-      expect(result.current?.unitOfAccountAmount).toEqual(TEN_CENTS)
-    })
-
-    it("are counted again at the price of the moment when the amount is edited", () => {
-      const { result } = renderRequest()
-      act(() => result.current?.setAmount(TEN_CENTS))
-
-      mockConvertMoneyAmount.mockImplementation((moneyAmount, toCurrency) => ({
-        amount: moneyAmount.amount * 11,
-        currency: toCurrency,
-        currencyCode: toCurrency,
-      }))
-      act(() => result.current?.setAmount({ ...TEN_CENTS, amount: 20 }))
-
-      expect(lastParamsFor(CardCollateralDepositMethod.Lightning)?.amountSats).toBe(220)
-    })
-
-    it.each([
-      [CardCollateralDepositMethod.Lightning, PaymentRequestState.Converting],
-      [CardCollateralDepositMethod.Lightning, PaymentRequestState.Paid],
-      [CardCollateralDepositMethod.Onchain, PaymentRequestState.Converting],
-      [CardCollateralDepositMethod.Onchain, PaymentRequestState.Paid],
-    ])(
-      "cannot be edited while the %s deposit is %s, so it is still followed",
-      (method, state) => {
-        const { result, rerender } = renderRequest()
-        act(() => result.current?.setAmount(TEN_CENTS))
-
-        setDeposit(method, { state })
-        rerender({})
-        act(() => result.current?.setAmount({ ...TEN_CENTS, amount: 20 }))
-
-        expect(result.current?.canSetAmount).toBe(false)
-        expect(lastParamsFor(CardCollateralDepositMethod.Lightning)?.amountSats).toBe(100)
-      },
-    )
-  })
-
-  it("reads a refused address as failed", () => {
-    setDeposit(CardCollateralDepositMethod.Onchain, { state: PaymentRequestState.Error })
-
-    const { result } = renderRequest()
-
-    expect(result.current?.onchainAddressFailed).toBe(true)
-  })
-
-  describe("a mint blink-card refused", () => {
-    const refused = { code: "UNEXPECTED", message: "Refused" }
-
-    it.each([
-      [CardCollateralDepositMethod.Lightning, "retryInvoice", "retryOnchainAddress"],
-      [CardCollateralDepositMethod.Onchain, "retryOnchainAddress", "retryInvoice"],
-    ] as const)(
-      "can be tried again for the %s deposit alone",
-      (method, retry, otherRetry) => {
-        const regenerate = jest.fn()
-        setDeposit(method, {
-          state: PaymentRequestState.Error,
-          error: refused,
-          regenerate,
-        })
-
-        const { result } = renderRequest()
-        result.current?.[retry]?.()
-
-        expect(regenerate).toHaveBeenCalledTimes(1)
-        expect(result.current?.[otherRetry]).toBeUndefined()
-      },
-    )
-
-    it("isn't offered while too many top-ups wait, since another try is refused the same", () => {
-      setDeposit(CardCollateralDepositMethod.Onchain, {
-        state: PaymentRequestState.Error,
-        error: { code: "TOO_MANY_PENDING_DEPOSIT_INTENTS", message: "Too many" },
+      await act(async () => {
+        jest.advanceTimersByTime(30_000)
       })
+      await settle()
 
-      const { result } = renderRequest()
-
-      expect(result.current?.retryOnchainAddress).toBeUndefined()
-    })
-
-    it("isn't offered again when blink-card couldn't credit a payment", () => {
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        destination: "lnbc100",
-        state: PaymentRequestState.Error,
-        status: CardCollateralDepositIntentStatus.Failed,
-      })
-
-      const { result } = renderRequest()
-
-      expect(result.current?.retryInvoice).toBeUndefined()
-    })
-
-    it("isn't offered once a payment reached the other deposit", () => {
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        state: PaymentRequestState.Error,
-        error: refused,
-      })
-      setDeposit(CardCollateralDepositMethod.Onchain, {
-        destination: "tb1qcard",
-        state: PaymentRequestState.Converting,
-      })
-
-      const { result } = renderRequest()
-
-      expect(result.current?.retryInvoice).toBeUndefined()
-    })
-  })
-
-  describe("an address blink-card let expire", () => {
-    const expiredAddress = {
-      destination: "tb1qcard",
-      state: PaymentRequestState.Expired,
-      status: CardCollateralDepositIntentStatus.Expired,
-    }
-
-    it("is no longer handed out, as a QR, a URI or to copy", () => {
-      setDeposit(CardCollateralDepositMethod.Onchain, expiredAddress)
-
-      const { result } = renderRequest()
-      act(() => result.current?.setAmount(TEN_CENTS))
-
-      expect(result.current?.onchainState).toBe(PaymentRequestState.Expired)
-      expect(result.current?.onchainAddress).toBeUndefined()
-      expect(result.current?.getOnchainFullUriFn).toBeUndefined()
-      expect(result.current?.getOnchainCopyableFn).toBeUndefined()
-      expect(result.current?.onchainAddressFailed).toBe(false)
-    })
-
-    it("is minted again for that deposit alone, leaving the invoice as it is", () => {
-      const regenerate = jest.fn()
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        destination: "lnbc100",
-        state: PaymentRequestState.Created,
-      })
-      setDeposit(CardCollateralDepositMethod.Onchain, { ...expiredAddress, regenerate })
-
-      const { result } = renderRequest()
-      result.current?.retryOnchainAddress?.()
-
-      expect(regenerate).toHaveBeenCalledTimes(1)
-      expect(mockRegenerateLightning).not.toHaveBeenCalled()
-      expect(result.current?.retryInvoice).toBeUndefined()
-    })
-
-    it("isn't replaced once a payment reached the invoice", () => {
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        destination: "lnbc100",
-        state: PaymentRequestState.Converting,
-      })
-      setDeposit(CardCollateralDepositMethod.Onchain, expiredAddress)
-
-      const { result } = renderRequest()
-
-      expect(result.current?.retryOnchainAddress).toBeUndefined()
+      expect(methodsMinted()).toEqual([Lightning, Onchain])
+      expect(result.current?.state).toBe(PaymentRequestState.Converting)
       expect(result.current?.onchainState).toBe(PaymentRequestState.Converting)
     })
   })
 
-  it("mints a new invoice when the expired one is regenerated", () => {
-    const { result } = renderRequest()
+  describe("an invoice whose countdown ends", () => {
+    it("reads blink-card before offering a new one, and shows a payment that landed in time", async () => {
+      mintEachTime(() => inMinutes(-1))
+      mockRead.mockResolvedValue({
+        intentId: "LIGHTNING-1",
+        status: CardCollateralDepositIntentStatus.Consumed,
+      })
+      const { result } = renderRequest()
 
-    result.current?.regenerateInvoice()
+      act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
 
-    expect(mockRegenerateLightning).toHaveBeenCalled()
-  })
-
-  it("names the wait while a payment that arrived is credited", () => {
-    setDeposit(CardCollateralDepositMethod.Lightning, {
-      state: PaymentRequestState.Converting,
+      expect(mockRead).toHaveBeenCalledWith("LIGHTNING-1")
+      expect(result.current?.state).toBe(PaymentRequestState.Paid)
+      expect(mockCreate).toHaveBeenCalledTimes(1)
     })
 
-    const { result } = renderRequest()
+    it("offers a new invoice for the same amount once blink-card still has it waiting", async () => {
+      mintEachTime(() => inMinutes(-1))
+      mockRead.mockResolvedValue({
+        intentId: "LIGHTNING-1",
+        status: CardCollateralDepositIntentStatus.Pending,
+      })
+      const { result } = renderRequest()
 
-    expect(result.current?.state).toBe(PaymentRequestState.Converting)
-    expect(result.current?.convertingMessage).toBe("Adding to your Card Balance")
+      act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
+
+      expect(result.current?.state).toBe(PaymentRequestState.Expired)
+      expect(result.current?.info).toBeUndefined()
+
+      mintEachTime()
+      act(() => result.current?.regenerateInvoice())
+      await settle()
+
+      expect(mockCreate.mock.calls.at(-1)).toEqual([100, Lightning])
+      expect(result.current?.state).toBe(PaymentRequestState.Created)
+    })
+
+    it("keeps reading while blink-card doesn't answer, offering nothing meanwhile", async () => {
+      jest.useFakeTimers()
+      mintEachTime(() => inMinutes(-1))
+      mockRead.mockResolvedValueOnce(undefined).mockResolvedValue({
+        intentId: "LIGHTNING-1",
+        status: CardCollateralDepositIntentStatus.Pending,
+      })
+      const { result } = renderRequest()
+
+      act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
+      expect(result.current?.state).toBe(PaymentRequestState.Loading)
+
+      await act(async () => {
+        jest.advanceTimersByTime(5000)
+      })
+      await settle()
+
+      expect(mockRead).toHaveBeenCalledTimes(2)
+      expect(result.current?.state).toBe(PaymentRequestState.Expired)
+    })
   })
 
-  describe("a payment credited to the Card Balance", () => {
-    it.each([CardCollateralDepositMethod.Lightning, CardCollateralDepositMethod.Onchain])(
-      "reads as paid when it came by %s, and says the sats it credited",
-      (method) => {
-        setDeposit(method, { state: PaymentRequestState.Paid, creditedSats: 98 })
+  describe("once a payment arrives", () => {
+    const renderPaid = async (status: string) => {
+      const view = renderRequest()
+      act(() => view.result.current?.setAmount(TEN_CENTS))
+      await settle()
+      mockStatuses["LIGHTNING-1"] = status
+      view.rerender({})
+      await settle()
+      return view
+    }
 
-        const { result } = renderRequest()
-
-        expect(result.current?.state).toBe(PaymentRequestState.Paid)
-        expect(toastShow).toHaveBeenCalledWith(
-          expect.objectContaining({ type: "success", message: "98 SAT added" }),
-        )
-      },
-    )
-
-    it("says it once, however often the screen draws again", () => {
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        state: PaymentRequestState.Paid,
-        creditedSats: 98,
-      })
-
-      const { rerender } = renderRequest()
+    it("announces the credit once, however often the screen draws again", async () => {
+      const { rerender } = await renderPaid(CardCollateralDepositIntentStatus.Consumed)
       rerender({})
       rerender({})
 
       expect(toastShow).toHaveBeenCalledTimes(1)
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "success", message: "100 SAT added" }),
+      )
     })
 
-    it("falls back to the amount asked for when blink-card names no credit", () => {
-      const { result, rerender } = renderRequest()
+    it("ignores an amount set by a handler from before it", async () => {
+      const { result } = renderRequest()
       act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
+      const staleSetAmount = result.current?.setAmount
+      mockStatuses["LIGHTNING-1"] = CardCollateralDepositIntentStatus.Processing
+      act(() => result.current?.onPageShown?.(false))
+      await settle()
 
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        state: PaymentRequestState.Paid,
-        creditedSats: null,
-      })
-      rerender({})
+      act(() => staleSetAmount?.(TWENTY_CENTS))
+      await settle()
 
-      expect(toastShow).toHaveBeenCalledWith(
-        expect.objectContaining({ message: "100 SAT added" }),
-      )
+      expect(result.current?.settlementAmount?.amount).toBe(100)
+      expect(mockCreate).toHaveBeenCalledTimes(1)
+      expect(result.current?.canSetAmount).toBe(false)
+    })
+
+    it("closes both pages on a status this build doesn't know", async () => {
+      const { result } = await renderPaid("SOMETHING_NEW")
+
+      expect(result.current?.state).toBe(PaymentRequestState.Error)
+      expect(result.current?.onchainState).toBe(PaymentRequestState.Error)
+      expect(result.current?.errorMessage).toBe("Contact support")
+      expect(result.current?.info).toBeUndefined()
+      expect(result.current?.retryInvoice).toBeUndefined()
     })
   })
 
-  describe("why the invoice failed", () => {
-    it("asks to contact support when blink-card could not credit the payment", () => {
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        state: PaymentRequestState.Error,
-        status: CardCollateralDepositIntentStatus.Failed,
+  describe("a refused mint", () => {
+    it("is offered again for that deposit alone", async () => {
+      mockCreate.mockResolvedValueOnce({
+        error: { code: "UNEXPECTED", message: "Refused" },
       })
-
       const { result } = renderRequest()
+      act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
 
-      expect(result.current?.errorMessage).toBe("Contact support")
+      expect(result.current?.state).toBe(PaymentRequestState.Error)
+      expect(result.current?.retryOnchainAddress).toBeUndefined()
+      act(() => result.current?.retryInvoice?.())
+      await settle()
+
+      expect(methodsMinted()).toEqual([Lightning, Lightning])
+      expect(result.current?.state).toBe(PaymentRequestState.Created)
     })
 
-    it("says too many top-ups are waiting when blink-card refuses another", () => {
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        state: PaymentRequestState.Error,
+    it("isn't offered while too many top-ups wait, and says so", async () => {
+      mockCreate.mockResolvedValueOnce({
         error: { code: "TOO_MANY_PENDING_DEPOSIT_INTENTS", message: "Too many" },
       })
-
       const { result } = renderRequest()
+      act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
 
+      expect(result.current?.retryInvoice).toBeUndefined()
       expect(result.current?.errorMessage).toBe("Too many top-ups")
     })
 
-    it("leaves any other failure to the screen's own error", () => {
-      setDeposit(CardCollateralDepositMethod.Lightning, {
-        state: PaymentRequestState.Error,
-        error: { code: "SERVICE_UNAVAILABLE", message: "Down" },
-      })
-
+    it("reads a refused address as failed, with its own message", async () => {
       const { result } = renderRequest()
+      mockCreate.mockResolvedValueOnce({ error: { code: "UNEXPECTED", message: "No" } })
+      act(() => result.current?.onPageShown?.(true))
+      act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
 
-      expect(result.current?.errorMessage).toBeUndefined()
+      expect(result.current?.onchainAddressFailed).toBe(true)
+      expect(result.current?.onchainErrorMessage).toBe("Could not load the address")
+      expect(typeof result.current?.retryOnchainAddress).toBe("function")
     })
   })
 
-  describe("why the address failed", () => {
-    it("says the address could not load, since the card has no New to retry with", () => {
-      setDeposit(CardCollateralDepositMethod.Onchain, {
-        state: PaymentRequestState.Error,
-        error: { code: "SERVICE_UNAVAILABLE", message: "Down" },
-      })
-
-      const { result } = renderRequest()
-
-      expect(result.current?.onchainErrorMessage).toBe("Could not load the address")
-    })
-
-    it("says too many top-ups are waiting when blink-card refuses another", () => {
-      setDeposit(CardCollateralDepositMethod.Onchain, {
-        state: PaymentRequestState.Error,
-        error: { code: "TOO_MANY_PENDING_DEPOSIT_INTENTS", message: "Too many" },
-      })
-
-      const { result } = renderRequest()
-
-      expect(result.current?.onchainErrorMessage).toBe("Too many top-ups")
-    })
-
-    it("asks to contact support when blink-card could not credit the payment", () => {
-      setDeposit(CardCollateralDepositMethod.Onchain, {
-        state: PaymentRequestState.Error,
-        status: CardCollateralDepositIntentStatus.Failed,
-      })
-
-      const { result } = renderRequest()
-
-      expect(result.current?.onchainErrorMessage).toBe("Contact support")
-    })
+  it("names its type as the Lightning invoice, on the screen's first page", () => {
+    expect(renderRequest().result.current?.type).toBe(Invoice.Lightning)
   })
 })
