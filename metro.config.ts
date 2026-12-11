@@ -54,6 +54,10 @@ const config: MetroConfig = {
       ...([] as RegExp[]).concat(defaultConfig.resolver?.blockList ?? []),
       new RegExp(`^${escapeRegExp(path.join(projectRoot, '.workflows'))}/.*`),
       new RegExp(`^${escapeRegExp(path.join(projectRoot, '.claude'))}/.*`),
+      // The story-contract library (its own package and node_modules) and the stories it
+      // imports: no app code, see tools/story-contract/README.md.
+      new RegExp(`^${escapeRegExp(path.join(projectRoot, 'tools/story-contract'))}/.*`),
+      new RegExp(`^${escapeRegExp(path.join(projectRoot, 'user-stories'))}/.*`),
     ],
   },
 };
