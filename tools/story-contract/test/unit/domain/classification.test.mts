@@ -25,7 +25,7 @@ const facts = (key: string): ScenarioFacts => ({
   givens: [],
 });
 
-const answer = (scenario: string, namespace: string) => ({ scenario, namespace, why: 'w' });
+const answer = (scenario: string, namespaces: string[]) => ({ scenario, namespaces, why: 'w' });
 
 describe('classification', () => {
   it('cuts the first scenarios into batches named by their keys', () => {
@@ -42,12 +42,14 @@ describe('classification', () => {
   });
 
   it('reads the answer, or nothing when it is out of shape', () => {
-    const item = { scenario: 'a-001--x', namespace: 'custodial', why: 'It says so.' };
+    const item = { scenario: 'a-001--x', namespaces: ['custodial'], why: 'It says so.' };
     assert.deepEqual(parseClassifyOutput({ classifications: [item] }), [item]);
     for (const bad of [
       null,
       {},
       { classifications: [{ scenario: 'a' }] },
+      { classifications: [{ scenario: 'a', namespaces: 'custodial', why: 'w' }] },
+      { classifications: [{ scenario: 'a', namespaces: [1], why: 'w' }] },
       { classifications: 'x' },
     ])
       assert.equal(parseClassifyOutput(bad), null, JSON.stringify(bad));
@@ -59,15 +61,20 @@ describe('classification', () => {
       size: 9,
     });
     const { valid, rejected } = checkClassifications(CONFIG, batch ?? { name: '', scenarios: [] }, [
-      answer('a-001--x', 'custodial'),
-      answer('a-001--x', 'logged-out'),
-      answer('a-002--x', 'unsure'),
-      answer('a-003--x', 'any'),
-      answer('a-009--x', 'custodial'),
+      answer('a-001--x', ['logged-out', 'custodial']),
+      answer('a-001--x', ['logged-out']),
+      answer('a-002--x', []),
+      answer('a-003--x', ['custodial', 'any']),
+      answer('a-009--x', ['custodial']),
     ]);
     assert.deepEqual(
       [...valid],
-      [['a-001--x', { namespace: 'custodial', hash: 'sha256:a-001--x', why: 'w' }]],
+      [
+        [
+          'a-001--x',
+          { namespaces: ['custodial', 'logged-out'], hash: 'sha256:a-001--x', why: 'w' },
+        ],
+      ],
     );
     assert.deepEqual(
       rejected.map((item) => item.reason),
@@ -78,14 +85,14 @@ describe('classification', () => {
         'names no scenario of the batch',
       ],
     );
-    assert.equal(rejected[0]?.proposal, 'a-001--x: logged-out (w)');
+    assert.equal(rejected[0]?.proposal, 'a-001--x: [logged-out] (w)');
   });
 
   it('writes entries as the overlay file holds them', () => {
-    const entries = new Map([['a-001--x', { namespace: 'custodial', hash: 'sha256:h', why: 'w' }]]);
-    assert.deepEqual(renderOverlay('c', entries), {
+    const entry = { namespaces: ['custodial'], hash: 'sha256:h', why: 'w' };
+    assert.deepEqual(renderOverlay('c', new Map([['a-001--x', entry]])), {
       $comment: 'c',
-      scenarios: { 'a-001--x': { namespace: 'custodial', hash: 'sha256:h', why: 'w' } },
+      scenarios: { 'a-001--x': entry },
     });
   });
 });

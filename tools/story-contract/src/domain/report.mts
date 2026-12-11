@@ -1,43 +1,46 @@
 import { flowName } from './flows.mts';
-import type { ExecutionPlan } from './ir.mts';
+import type { PlanFixture } from './ir.mts';
+import type { ScenarioOutcome } from './outcome.mts';
 import { type Closeness, closestToReady, type Unlock, unlocks } from './readiness.mts';
 import { describePending, normalizeStep, type PendingStep } from './resolution.mts';
-import type { Status, StatusKind } from './status.mts';
+import type { Orphan, Stale } from './review.mts';
+import type { StatusKind } from './status.mts';
+import {
+  type ReviewSummary,
+  reviewOf,
+  type SameBehaviour,
+  sameBehaviour,
+  scenarioStatus,
+  scenariosOf,
+} from './variants.mts';
 
-/** What resolving one scenario came to: its status, and its plan unless it is pending. */
-export type ScenarioOutcome = {
-  readonly storyId: string;
-  readonly area: string;
-  /** Its namespace (`unclassified` when nothing classified it), or null when there are none. */
-  readonly namespace: string | null;
-  /** What classified it: `overlay`, `rule: <name>`, or null. */
-  readonly classifiedBy: string | null;
-  readonly scenario: string;
-  readonly slug: string;
-  readonly status: Status;
-  readonly plan: ExecutionPlan | null;
-  readonly pending: readonly PendingStep[];
-  /** Which resolver answered (`library`, `override <file>`), or null when none did. */
-  readonly by: string | null;
-};
+export type { ScenarioOutcome };
 
 /** The statuses compiling gives, in the order reports show them. */
-export const COMPILE_STATUSES = ['ready', 'device-only', 'blocked', 'pending'] as const;
+export const COMPILE_STATUSES = [
+  'ready',
+  'device-only',
+  'blocked',
+  'pending',
+  'needs-review',
+] as const;
 
 export type CompileStatus = (typeof COMPILE_STATUSES)[number];
 
+/** One variant: a scenario in one namespace (`kind`, null for a consumer without any). */
 export type ReportRow = {
   readonly id: string;
+  readonly kind: string | null;
   readonly area: string;
-  readonly namespace: string | null;
   readonly classifiedBy: string | null;
   readonly scenario: string;
   readonly flow: string;
   readonly status: StatusKind;
-  readonly reason: string;
+  /** Why it is not ready: every pending step, the requirements, or the stale entry. */
+  readonly reasons: readonly string[];
   readonly by: string | null;
-  /** Every step that holds a pending scenario back, with why; empty for any other. */
-  readonly pending: readonly string[];
+  readonly fixture: PlanFixture;
+  readonly stale: Stale | null;
 };
 
 export type AreaCounts = {
@@ -55,7 +58,7 @@ export type Tally = {
 
 /** How the scenarios came by their namespaces: by what, how many, and which none did. */
 export type ClassificationSummary = {
-  /** `overlay` and `rule: <name>`, with their counts, the most first. */
+  /** `overlay` and `rule: <name>`, with their scenario counts, the most first. */
   readonly by: readonly { readonly by: string; readonly count: number }[];
   /** The flows of the scenarios nothing classified. */
   readonly unclassified: readonly string[];
@@ -64,21 +67,34 @@ export type ClassificationSummary = {
 /** A pending pattern with what it would complete (`readiness.mts`) and how often it occurs. */
 export type UnlockTally = Unlock & Tally;
 
+/** An area's variants counted by namespace, for per-namespace columns. */
+export type AreaNamespaces = { readonly area: string; readonly namespaces: readonly AreaCounts[] };
+
 /** The one report model every reporter renders. */
 export type StatusReport = {
+  /** One per variant. */
   readonly rows: readonly ReportRow[];
+  /** Scenarios by area, each at its worst variant's status (`variants.mts`). */
   readonly areas: readonly AreaCounts[];
   readonly total: AreaCounts;
-  /** Counts by namespace (`area` names it); empty for a consumer without namespaces. */
+  /** Every variant, by its own status. */
+  readonly variants: AreaCounts;
+  /** Variants by namespace (`area` names it); empty for a consumer without namespaces. */
   readonly namespaces: readonly AreaCounts[];
+  /** Each area's variants by namespace; empty for a consumer without namespaces. */
+  readonly areaNamespaces: readonly AreaNamespaces[];
+  /** The scenarios verified in several namespaces, and those whose variants differ. */
+  readonly sameBehaviour: SameBehaviour;
   readonly classification: ClassificationSummary;
+  /** Scenarios held for review, and reviewed entries for no scenario. */
+  readonly review: ReviewSummary;
   readonly patterns: readonly Tally[];
   readonly unknownTexts: readonly Tally[];
   /** Navigation steps the app map could not plan, by its reason and the screen named. */
   readonly unknownScreens: readonly Tally[];
-  /** The pending scenarios one to three steps from ready, grouped by what they miss. */
+  /** The pending variants one to three steps from ready, grouped by what they miss. */
   readonly closest: readonly Closeness[];
-  /** The pending patterns by the scenarios they would complete, the most first. */
+  /** The pending patterns by the variants they would complete, the most first. */
   readonly unlocks: readonly UnlockTally[];
 };
 
@@ -104,27 +120,42 @@ export const tally = (hits: readonly Hit[]): Tally[] => {
     .toSorted(byCountThenText);
 };
 
-const countArea = (area: string, outcomes: readonly ScenarioOutcome[]): AreaCounts => {
+const countKinds = (area: string, kinds: readonly StatusKind[]): AreaCounts => {
   const counts = Object.fromEntries(
-    COMPILE_STATUSES.map((status) => [
-      status,
-      outcomes.filter((outcome) => outcome.status.kind === status).length,
-    ]),
+    COMPILE_STATUSES.map((status) => [status, kinds.filter((kind) => kind === status).length]),
   ) as Record<CompileStatus, number>;
-  return { area, total: outcomes.length, counts };
+  return { area, total: kinds.length, counts };
+};
+
+const countArea = (area: string, outcomes: readonly ScenarioOutcome[]): AreaCounts =>
+  countKinds(
+    area,
+    outcomes.map((outcome) => outcome.status.kind),
+  );
+
+const countScenarios = (area: string, scenarios: readonly (readonly ScenarioOutcome[])[]) =>
+  countKinds(
+    area,
+    scenarios.map((variants) => scenarioStatus(variants.map((variant) => variant.status.kind))),
+  );
+
+const reasonsOf = (outcome: ScenarioOutcome): string[] => {
+  if (outcome.pending.length > 0) return outcome.pending.map(describePending);
+  return outcome.status.reason === '' ? [] : [outcome.status.reason];
 };
 
 const toRow = (outcome: ScenarioOutcome): ReportRow => ({
   id: outcome.storyId,
+  kind: outcome.namespace,
   area: outcome.area,
-  namespace: outcome.namespace,
   classifiedBy: outcome.classifiedBy,
   scenario: outcome.scenario,
   flow: flowName(outcome.storyId, outcome.slug),
   status: outcome.status.kind,
-  reason: outcome.status.reason,
+  reasons: reasonsOf(outcome),
   by: outcome.by,
-  pending: outcome.pending.map(describePending),
+  fixture: outcome.fixture,
+  stale: outcome.stale,
 });
 
 /** The patterns' tallies with their unlock, ranked by it; a stable sort keeps ties by count. */
@@ -138,20 +169,29 @@ const unlockTallies = (
     .toSorted((a, b) => b.weighted - a.weighted);
 };
 
-const pendingHits = (outcomes: readonly ScenarioOutcome[], kinds: readonly PendingStep['kind'][]) =>
-  outcomes.flatMap((outcome) =>
-    outcome.pending
-      .filter((step) => kinds.includes(step.kind))
-      .map((step) => ({ step, story: outcome.storyId })),
+const pendingTally = (
+  outcomes: readonly ScenarioOutcome[],
+  kinds: readonly PendingStep['kind'][],
+  key: (step: PendingStep) => string,
+) =>
+  tally(
+    outcomes.flatMap((outcome) =>
+      outcome.pending
+        .filter((step) => kinds.includes(step.kind))
+        .map((step) => ({ key: key(step), story: outcome.storyId })),
+    ),
   );
 
-const countBy = (
-  outcomes: readonly ScenarioOutcome[],
-  key: (outcome: ScenarioOutcome) => string,
-): AreaCounts[] => [...Map.groupBy(outcomes, key)].map(([name, group]) => countArea(name, group));
+const namespaced = (outcomes: readonly ScenarioOutcome[]): AreaCounts[] =>
+  [
+    ...Map.groupBy(
+      outcomes.filter((outcome) => outcome.namespace !== null),
+      (outcome) => outcome.namespace as string,
+    ),
+  ].map(([name, group]) => countArea(name, group));
 
-const classificationOf = (outcomes: readonly ScenarioOutcome[]): ClassificationSummary => {
-  const named = outcomes.filter((outcome) => outcome.namespace !== null);
+const classificationOf = (scenarios: readonly ScenarioOutcome[]): ClassificationSummary => {
+  const named = scenarios.filter((outcome) => outcome.namespace !== null);
   const by = [...Map.groupBy(named, (outcome) => outcome.classifiedBy ?? '')]
     .filter(([name]) => name !== '')
     .map(([name, group]) => ({ by: name, count: group.length }))
@@ -164,36 +204,37 @@ const classificationOf = (outcomes: readonly ScenarioOutcome[]): ClassificationS
   };
 };
 
-export const buildReport = (outcomes: readonly ScenarioOutcome[]): StatusReport => {
-  const areas = countBy(outcomes, (outcome) => outcome.area);
-  const patterns = tally(
-    pendingHits(outcomes, ['unmatched', 'declined']).map(({ step, story }) => ({
-      key: normalizeStep(step.step),
-      story,
-    })),
+const byArea = <Value,>(
+  outcomes: readonly ScenarioOutcome[],
+  each: (area: string, group: ScenarioOutcome[]) => Value,
+): Value[] =>
+  [...Map.groupBy(outcomes, (outcome) => outcome.area)].map(([area, group]) => each(area, group));
+
+/** The report over every variant, and the reviewed entries that are for no scenario. */
+export const buildReport = (
+  outcomes: readonly ScenarioOutcome[],
+  orphans: readonly Orphan[] = [],
+): StatusReport => {
+  const scenarios = scenariosOf(outcomes);
+  const patterns = pendingTally(outcomes, ['unmatched', 'declined'], (step) =>
+    normalizeStep(step.step),
   );
+  const named = outcomes.some((outcome) => outcome.namespace !== null);
   return {
     rows: outcomes.map(toRow),
-    areas,
-    total: countArea('all', outcomes),
-    namespaces: countBy(
-      outcomes.filter((outcome) => outcome.namespace !== null),
-      (outcome) => outcome.namespace as string,
-    ),
-    classification: classificationOf(outcomes),
+    areas: byArea(outcomes, (area, group) => countScenarios(area, scenariosOf(group))),
+    total: countScenarios('all', scenarios),
+    variants: countArea('all', outcomes),
+    namespaces: namespaced(outcomes),
+    areaNamespaces: named
+      ? byArea(outcomes, (area, group) => ({ area, namespaces: namespaced(group) }))
+      : [],
+    sameBehaviour: sameBehaviour(scenarios),
+    classification: classificationOf(scenarios.map((variants) => variants[0] as ScenarioOutcome)),
+    review: reviewOf(scenarios, orphans),
     patterns,
-    unknownTexts: tally(
-      pendingHits(outcomes, ['unknown-text']).map(({ step, story }) => ({
-        key: step.detail,
-        story,
-      })),
-    ),
-    unknownScreens: tally(
-      pendingHits(outcomes, ['unknown-screen']).map(({ step, story }) => ({
-        key: step.detail,
-        story,
-      })),
-    ),
+    unknownTexts: pendingTally(outcomes, ['unknown-text'], (step) => step.detail),
+    unknownScreens: pendingTally(outcomes, ['unknown-screen'], (step) => step.detail),
     closest: closestToReady(outcomes),
     unlocks: unlockTallies(patterns, outcomes),
   };

@@ -1,14 +1,16 @@
 import { categoryOf, nameOf, type Requirement, type RequirementCategory } from './requirements.mts';
 
 /**
- * Where a scenario stands. Compiling gives `ready`, `pending`, `blocked` or `device-only`;
- * a run (later phases) gives `green`, `red` or `device-only-skipped`.
+ * Where a scenario variant stands. Compiling gives `ready`, `pending`, `blocked`,
+ * `device-only`, or `needs-review` when a reviewed entry for it went stale (`review.mts`); a
+ * run (later phases) gives `green`, `red` or `device-only-skipped`.
  */
 export type StatusKind =
   | 'ready'
   | 'pending'
   | 'blocked'
   | 'device-only'
+  | 'needs-review'
   | 'green'
   | 'red'
   | 'device-only-skipped';

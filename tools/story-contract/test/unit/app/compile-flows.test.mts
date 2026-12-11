@@ -11,7 +11,7 @@ import { type MemoryFileSystem, memoryFileSystem } from '../../support/fakes.mts
 const flows = (fs: MemoryFileSystem) =>
   [...fs.files.keys()].filter((path) => path.startsWith('/f/')).toSorted();
 
-const options = { directory: '/f', scope: ALL_FLOWS, check: false, strict: false };
+const options = { directory: '/f', scope: ALL_FLOWS, check: false, strict: false, orphans: [] };
 
 describe('compileFlows', () => {
   it('writes a flow per planned scenario and the config, then nothing on a re-run', async () => {
@@ -31,6 +31,7 @@ describe('compileFlows', () => {
       'device-only': 1,
       blocked: 1,
       pending: 29,
+      'needs-review': 0,
     });
     const again = await compileFlows({ fs, emitter }, outcomes, { ...options, check: true });
     assert.equal(again.kind, 'checked');
@@ -65,7 +66,9 @@ describe('compileFlows', () => {
       (error: unknown) =>
         error instanceof StoryContractError &&
         error.code === 'pending' &&
-        /^29 scenarios are pending \(--strict\):\n {2}account-\d+ "/.test(error.message),
+        /^29 scenario variants are pending \(--strict\):\n {2}account-\d+--[a-z0-9-]+ "/.test(
+          error.message,
+        ),
     );
     assert.deepEqual(flows(fs), []);
     const ready = outcomes.filter((outcome) => outcome.plan !== null);

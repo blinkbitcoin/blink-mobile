@@ -4,7 +4,6 @@ import {
   checkClassifications,
   parseClassifyOutput,
   renderOverlay,
-  UNSURE,
 } from '../domain/classification.mts';
 import { StoryContractError } from '../domain/errors.mts';
 import type { LlmRequest } from '../domain/llm.mts';
@@ -18,8 +17,9 @@ import { cacheKey } from './cached-proposer.mts';
 import { proposedDir, rejectedFile, writeRejected } from './write-proposals.mts';
 
 /*
- * `propose --mode classify`: the unclassified scenarios, in batches, each sent with the
- * namespaces and their meanings and the stories the scenarios come from; the answers that
+ * `propose --mode classify`: the unclassified scenarios (and those whose reviewed entry went
+ * stale), in batches, each sent with the namespaces and their meanings and the stories the
+ * scenarios come from; each answered with a set of namespaces. The answers that
  * check out written as a proposed overlay file beside the overlay, for a person to review
  * and accept. Nothing is applied. A dry run builds every request and sends nothing.
  */
@@ -37,12 +37,12 @@ export type ClassifyWorkspace = {
   readonly features: ReadonlyMap<string, string>;
 };
 
-const RULES = `You classify the scenarios of a mobile app's user stories by the namespace each one runs in: the kind of account the app must be in when the scenario starts, so a test can set that account up first. You are given the namespaces with what each means, then the stories; answer for every scenario listed, by its key.
+const RULES = `You classify the scenarios of a mobile app's user stories by the namespaces each one runs in: the kinds of account the app must be in when the scenario starts, so a test can set each one up first. The scenario is verified separately in every namespace you list, as its own test. You are given the namespaces with what each means, then the stories; answer for every scenario listed, by its key, with the list of its namespaces.
 
 - Decide from the story's own words: its Feature line (the persona), its description, the scenario's Given steps and what the scenario does. Quote or name what decides it in why, in one sentence.
 - A scenario that starts before an account exists on the device (the first launch, onboarding, creating, restoring or logging in to an account) runs in the namespace for no account, whatever kind it goes on to create.
-- Use the namespace for every kind of account only when the behaviour is the same for all of them and nothing in the story ties it to one.
-- Answer "${UNSURE}" when the story does not say and you cannot tell from it: a wrong namespace is worse than none. Never invent a namespace.
+- List several namespaces only when the behaviour is the same in each of them and nothing in the story ties it to one: each is then tested on its own. A story that names, or only makes sense for, one kind gets that one alone.
+- Answer an empty list when the story does not say and you cannot tell from it: a wrong namespace is worse than none. Never invent a namespace.
 
 Answer with JSON only, in the schema given.`;
 
@@ -117,7 +117,11 @@ const writeBatch = async (
   return { batch: batch.name, valid: valid.size, rejected: rejected.length, files };
 };
 
-const OUT_OF_SHAPE: Classified = { scenario: '(the whole answer)', namespace: '', why: '' };
+const OUT_OF_SHAPE: Classified = {
+  scenario: '(the whole answer)',
+  namespaces: [],
+  why: '',
+};
 
 const classifyBatch = async (deps: ClassifyDeps, ws: ClassifyWorkspace, batch: ClassifyBatch) => {
   const answer = await deps.proposer.propose(await classifyRequest(deps, ws, batch));

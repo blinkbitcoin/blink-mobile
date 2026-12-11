@@ -3,8 +3,9 @@ import type { ScenarioInput, StepResolver } from '../ports/step-resolver.mts';
 
 /**
  * The resolvers in order: a reviewed override first, then the step library, then (from a
- * later phase, behind a flag) the LLM resolver. The first plan wins; with none, the first
- * resolver's pending steps are the answer.
+ * later phase, behind a flag) the LLM resolver. The first plan wins, and a stale override
+ * stops the chain (the scenario needs review); with neither, the first resolver's pending
+ * steps are the answer.
  */
 export type ResolverChain = {
   readonly override: StepResolver;
@@ -22,7 +23,7 @@ const firstPlan = async (
   const answers: Resolution[] = [];
   for (const resolver of order) {
     const resolution = await resolver.resolve(input);
-    if (resolution.kind === 'resolved') return resolution;
+    if (resolution.kind === 'resolved' || resolution.kind === 'stale') return resolution;
     answers.push(resolution);
   }
   return answers.find((answer) => answer.kind === 'pending') ?? NOTHING;

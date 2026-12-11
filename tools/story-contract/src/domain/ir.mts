@@ -149,11 +149,17 @@ export const fixturesOf = (actions: readonly Action[]): string[] => [
   ...new Set(actions.flatMap((action) => (action.kind === 'runFixture' ? [action.name] : []))),
 ];
 
+/** The fixture a plan's variant starts in (`namespaces.mts`); null for none. */
+export type PlanFixture = { readonly name: string; readonly params: FixtureParams } | null;
+
+/** One variant of a scenario: the scenario as it runs in one namespace. */
 export type ExecutionPlan = {
   readonly storyId: string;
   readonly area: string;
   /** The namespace it runs in (`namespaces.mts`), or null when the consumer has none. */
   readonly namespace: string | null;
+  /** The state its fixture brings the app into first (phase 3), or null. */
+  readonly fixture: PlanFixture;
   readonly scenario: string;
   /** The scenario's name as a file-name slug, unique within its story. */
   readonly slug: string;

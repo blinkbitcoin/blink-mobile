@@ -1,24 +1,25 @@
 import {
-  assertOverlayUsed,
   type Classification,
   classify,
   type NamespaceOverlay,
   NO_NAMESPACE,
+  overlayOrphans,
   parseNamespaceOverlay,
   type ScenarioFacts,
 } from '../domain/classify.mts';
 import { fail } from '../domain/errors.mts';
 import { flowName } from '../domain/flows.mts';
 import type { NamespaceConfig } from '../domain/namespaces.mts';
+import type { Orphan } from '../domain/review.mts';
 import { toText } from '../domain/text.mts';
 import type { AppMap } from '../ports/app-map.mts';
 import type { FileSystem } from '../ports/file-system.mts';
 import type { StoryScenarios } from './read-stories.mts';
 
 /*
- * A consumer's namespaces, ready to classify: the reviewed overlay read and checked against
- * the stories (no entry for a scenario that is gone), and the app map's path conditions
- * against the namespaces the config declares.
+ * A consumer's namespaces, ready to classify: the reviewed overlay read, its entries for a
+ * scenario that is gone listed for review, and the app map's path conditions checked against
+ * the namespaces the config declares.
  */
 
 const parseJson = (file: string, text: string): unknown => {
@@ -59,14 +60,22 @@ export type NamespaceSetup = {
   readonly appMap: AppMap;
 };
 
-/** How resolvePlans classifies each scenario; always none for a consumer without namespaces. */
+export type NamespaceClassifier = {
+  /** How resolvePlans classifies each scenario; always none for a consumer without namespaces. */
+  readonly classify: (facts: ScenarioFacts) => Classification;
+  /** Overlay entries for no scenario, listed for review rather than failing. */
+  readonly orphans: readonly Orphan[];
+};
+
 export const namespaceClassifier = async (
   { fs, config, appMap }: NamespaceSetup,
   stories: readonly StoryScenarios[],
-): Promise<(facts: ScenarioFacts) => Classification> => {
-  if (config === null) return () => NO_NAMESPACE;
+): Promise<NamespaceClassifier> => {
+  if (config === null) return { classify: () => NO_NAMESPACE, orphans: [] };
   assertMapNamespaces(appMap, config);
   const overlay = await readOverlay(fs, config);
-  assertOverlayUsed(overlay, scenarioKeys(stories));
-  return classify(config, overlay);
+  return {
+    classify: classify(config, overlay),
+    orphans: overlayOrphans(overlay, scenarioKeys(stories)),
+  };
 };

@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { chainResolver } from '../../../src/app/chain-resolver.mts';
-import { assertOverridesUsed, overrideResolver } from '../../../src/app/override-resolver.mts';
+import { overrideOrphans, overrideResolver } from '../../../src/app/override-resolver.mts';
 import type { StoryScenarios } from '../../../src/app/read-stories.mts';
-import { StoryContractError } from '../../../src/domain/errors.mts';
 import type { Override } from '../../../src/domain/override.mts';
 import { ABSTAIN, type Resolution } from '../../../src/domain/resolution.mts';
 import { back } from '../../../src/dsl/index.mts';
@@ -54,30 +53,29 @@ describe('OverrideResolver', () => {
     assert.deepEqual(await overrideResolver([]).resolve(input), ABSTAIN);
   });
 
-  it('fails on a stale override, naming the file', async () => {
-    await assert.rejects(
-      overrideResolver([{ ...OVERRIDE, hash: 'sha256:then' }]).resolve(input),
-      (error: unknown) =>
-        error instanceof StoryContractError &&
-        error.code === 'stale-override' &&
-        error.message.startsWith(
-          'send-001--pay.yaml was reviewed against sha256:then, but the scenario is now sha256:now',
-        ),
+  it('holds a stale override for review, naming the file and both hashes', async () => {
+    assert.deepEqual(
+      await overrideResolver([{ ...OVERRIDE, hash: 'sha256:then' }]).resolve(input),
+      {
+        kind: 'stale',
+        stale: {
+          kind: 'override',
+          entry: 'override send-001--pay.yaml',
+          was: 'sha256:then',
+          now: 'sha256:now',
+        },
+      },
     );
   });
 
-  it('fails on an override no scenario has', () => {
+  it('lists an override no scenario has', () => {
     const stories = [
       { entry: { id: 'send-001' }, scenarios: [{ slug: 'pay' }] },
     ] as unknown as StoryScenarios[];
-    assert.doesNotThrow(() => assertOverridesUsed([OVERRIDE], stories));
-    assert.throws(
-      () => assertOverridesUsed([{ ...OVERRIDE, file: 'send-001--old.yaml' }], stories),
-      (error: unknown) =>
-        error instanceof StoryContractError &&
-        error.code === 'invalid-override' &&
-        error.message.endsWith(':\n  send-001--old.yaml'),
-    );
+    assert.deepEqual(overrideOrphans([OVERRIDE], stories), []);
+    assert.deepEqual(overrideOrphans([{ ...OVERRIDE, file: 'send-001--old.yaml' }], stories), [
+      { entry: 'override send-001--old.yaml' },
+    ]);
   });
 });
 
@@ -102,6 +100,19 @@ describe('ChainResolver', () => {
       llm: answering(ABSTAIN),
     });
     assert.deepEqual(await none.resolve(input), PENDING);
+  });
+
+  it('stops at a stale override: the scenario needs review, not a library plan', async () => {
+    const stale: Resolution = {
+      kind: 'stale',
+      stale: { kind: 'override', entry: 'override x.yaml', was: 'sha256:a', now: 'sha256:b' },
+    };
+    const library = answering(PLAN);
+    assert.deepEqual(
+      await chainResolver({ override: answering(stale), library }).resolve(input),
+      stale,
+    );
+    assert.equal(library.calls, 0);
   });
 
   it('answers pending with no steps when every resolver abstains', async () => {

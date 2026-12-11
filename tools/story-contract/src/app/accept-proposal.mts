@@ -11,7 +11,8 @@ import { proposedDir, testFileOf } from './write-proposals.mts';
  * with its test from `<steps>/proposed/` to `<steps>/` (their relative imports rewritten to
  * name the same files from there); an override moves from `<overrides>/proposed/` to
  * `<overrides>/`; a proposed overlay file's entries join the namespace overlay, in key
- * order. Nothing is overwritten. The caller compiles afterwards, which checks every entry.
+ * order, replacing only stale entries. Nothing else is overwritten. The caller compiles
+ * afterwards, which checks every entry.
  */
 
 export type AcceptDirs = {
@@ -69,12 +70,20 @@ const scenariosIn = (file: string, bytes: Uint8Array | null): Entries => {
   }
 };
 
-/** Merges a proposed overlay file into the overlay; fails, changing nothing, on a key it has. */
+const hashOf = (entry: unknown): unknown => (entry as { hash?: unknown } | null)?.hash;
+
+/**
+ * Merges a proposed overlay file into the overlay. An entry replaces one reviewed against
+ * another version of the scenario (a stale one); one the overlay has for the same version
+ * fails, changing nothing.
+ */
 const acceptClassification = async (fs: FileSystem, overlay: string, file: string) => {
   const proposed = scenariosIn(file, await fs.read(file));
   const live = await fs.read(overlay);
   const existing = scenariosIn(overlay, live);
-  const twice = Object.keys(proposed).filter((key) => key in existing);
+  const twice = Object.keys(proposed).filter(
+    (key) => key in existing && hashOf(existing[key]) === hashOf(proposed[key]),
+  );
   if (twice.length > 0)
     fail('usage', `${overlay} has ${twice.join(', ')} already; nothing accepted`);
   const comment = live === null ? OVERLAY_COMMENT : (JSON.parse(toText(live)) as Entries).$comment;

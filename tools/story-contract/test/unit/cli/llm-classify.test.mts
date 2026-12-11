@@ -30,7 +30,7 @@ const claude = (sent: string[]) =>
     sent.push(...(keys as string[]));
     const classifications = keys.map((scenario, index) => ({
       scenario,
-      namespace: index === 0 ? 'unsure' : 'custodial',
+      namespaces: index === 0 ? [] : ['custodial'],
       why: 'The story says so.',
     }));
     return ok(JSON.stringify({ structured_output: { classifications }, usage: null }));
@@ -67,7 +67,28 @@ const NAMESPACES = {
   tag: 'account',
   values: { custodial: 'A hosted account.', 'logged-out': 'No account yet.' },
   overrides: 'adapter/namespaces.json',
-  rules: [{ namespace: 'custodial', given: /custodial account/i }],
+  rules: [{ namespaces: 'custodial', given: /custodial account/i }],
+};
+
+const EVERY_AREA = {
+  ...NAMESPACES,
+  rules: [
+    { namespaces: 'custodial', area: 'send' },
+    ...[
+      'account',
+      'card',
+      'convert',
+      'earn',
+      'home',
+      'map',
+      'onboarding',
+      'people',
+      'receive',
+      'security',
+      'settings',
+      'transactions',
+    ].map((area) => ({ namespaces: 'custodial', area })),
+  ],
 };
 
 const cli = (runtime: FakeRuntime, ...argv: string[]) =>
@@ -77,6 +98,15 @@ const log = (runtime: FakeRuntime) =>
   runtime.logger.lines.map(([level, line]) => `${level}: ${line}`);
 
 describe('propose --mode classify', () => {
+  it('proposes again for a scenario whose reviewed entry went stale', async () => {
+    const { runtime } = await runtimeWith(EVERY_AREA);
+    const key = 'account-001--a-level-1-account';
+    const stale = { [key]: { namespaces: ['custodial'], hash: 'sha256:old', why: 'w' } };
+    runtime.fs.files.set(OVERLAY, new TextEncoder().encode(JSON.stringify({ scenarios: stale })));
+    assert.equal(await cli(runtime, 'propose', '--mode', 'classify', '--dry-run'), 0);
+    assert.match(log(runtime).at(-1) ?? '', /: 1 scenarios, /);
+  });
+
   it('dry-runs the batches of unclassified scenarios, sending nothing', async () => {
     const { runtime, sent } = await runtimeWith(NAMESPACES);
     assert.equal(await cli(runtime, 'propose', '--mode', 'classify', '--dry-run', '--top', '3'), 0);
@@ -110,26 +140,7 @@ describe('propose --mode classify', () => {
   });
 
   it('says so when every scenario is classified, and needs namespaces to classify into', async () => {
-    const all = await runtimeWith({
-      ...NAMESPACES,
-      rules: [
-        { namespace: 'custodial', area: 'send' },
-        ...[
-          'account',
-          'card',
-          'convert',
-          'earn',
-          'home',
-          'map',
-          'onboarding',
-          'people',
-          'receive',
-          'security',
-          'settings',
-          'transactions',
-        ].map((area) => ({ namespace: 'custodial', area })),
-      ],
-    });
+    const all = await runtimeWith(EVERY_AREA);
     assert.equal(await cli(all.runtime, 'propose', '--mode', 'classify'), 0);
     assert.equal(log(all.runtime).at(-1), 'info: every scenario is classified: nothing to propose');
     const none = await runtimeWith(undefined);

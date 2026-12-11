@@ -1,19 +1,23 @@
-import type { Classification, ScenarioFacts } from '../domain/classify.mts';
+import { type Classification, type ScenarioFacts, variantNamespaces } from '../domain/classify.mts';
 import { flowName } from '../domain/flows.mts';
 import type { Action, ExecutionPlan } from '../domain/ir.mts';
+import type { Variant } from '../domain/namespaces.mts';
 import { type NoShotRule, noShotRequirements } from '../domain/no-shot-rules.mts';
-import type { ScenarioOutcome } from '../domain/report.mts';
+import type { ScenarioOutcome } from '../domain/outcome.mts';
 import { uniqueRequirements } from '../domain/requirements.mts';
 import { describePending, type PendingStep, type Resolution } from '../domain/resolution.mts';
+import { type Stale, staleReason } from '../domain/review.mts';
 import { resolvedStatus, type Status } from '../domain/status.mts';
 import { effectiveKeywords } from '../domain/step-definition.mts';
 import type { StepResolver } from '../ports/step-resolver.mts';
 import type { SluggedScenario, StoryScenarios } from './read-stories.mts';
 
 /*
- * The core both execution modes share: every scenario classified into its namespace, then
- * through the resolver chain, then its requirements (the steps' or the override's, plus what upstream's no_shots.json says) and
- * its status. Compile-time mode writes the plans as flows; runtime mode runs them.
+ * The core both execution modes share: every scenario classified into its namespaces, then
+ * one variant per namespace, each through the resolver chain in its namespace, then its
+ * requirements (the steps' or the override's, the namespace's, and what upstream's
+ * no_shots.json says) and its status. A stale reviewed entry holds every variant for review.
+ * Compile-time mode writes the plans as flows; runtime mode runs them.
  */
 
 export type ResolveDeps = {
@@ -21,8 +25,10 @@ export type ResolveDeps = {
   /** The platform flows run on, for `platform:` requirements. */
   readonly platform: string;
   readonly noShotRules: readonly NoShotRule[];
-  /** The namespace of a scenario (`classify.mts`); always none for a consumer without. */
+  /** The namespaces of a scenario (`classify.mts`); always none for a consumer without. */
   readonly classify: (facts: ScenarioFacts) => Classification;
+  /** What a variant in a namespace needs and starts in (`namespaces.mts`). */
+  readonly variant: (namespace: string | null) => Variant;
 };
 
 /** Every flow starts the app from a clean state, unless its plan starts it itself. */
@@ -42,39 +48,53 @@ type Context = {
   readonly story: StoryScenarios;
   readonly scenario: SluggedScenario;
   readonly classification: Classification;
+  readonly variant: Variant;
 };
+
+/** What the variant's plan and outcome share. */
+const baseOf = ({ story, scenario, variant }: Context) => ({
+  storyId: story.entry.id,
+  area: story.entry.area,
+  namespace: variant.namespace,
+  scenario: scenario.name,
+  slug: scenario.slug,
+  fixture: variant.fixture,
+});
+
+const heldForReview = (context: Context, stale: Stale): ScenarioOutcome => ({
+  ...baseOf(context),
+  classifiedBy: context.classification.by,
+  status: { kind: 'needs-review', reason: staleReason(stale) },
+  plan: null,
+  pending: [],
+  by: null,
+  stale,
+});
 
 const outcomeOf = (
   deps: ResolveDeps,
   context: Context,
   resolution: Resolution,
 ): ScenarioOutcome => {
-  const { entry } = context.story;
-  const { scenario, classification } = context;
-  const base = {
-    storyId: entry.id,
-    area: entry.area,
-    namespace: classification.namespace,
-    scenario: scenario.name,
-    slug: scenario.slug,
-  };
-  const classified = { ...base, classifiedBy: classification.by };
+  if (resolution.kind === 'stale') return heldForReview(context, resolution.stale);
+  const base = { ...baseOf(context), classifiedBy: context.classification.by, stale: null };
   if (resolution.kind !== 'resolved') {
     const pending = resolution.kind === 'pending' ? resolution.steps : [];
-    return { ...classified, status: pendingStatus(pending), plan: null, pending, by: null };
+    return { ...base, status: pendingStatus(pending), plan: null, pending, by: null };
   }
   const requirements = uniqueRequirements([
     ...resolution.requirements,
-    ...noShotRequirements(entry.noShot, deps.noShotRules),
+    ...context.variant.requirements,
+    ...noShotRequirements(context.story.entry.noShot, deps.noShotRules),
   ]);
   const plan: ExecutionPlan = {
-    ...base,
-    scenarioHash: scenario.hash,
+    ...baseOf(context),
+    scenarioHash: context.scenario.hash,
     actions: withLaunch(resolution.actions),
     requirements,
   };
   const status = resolvedStatus(requirements, deps.platform);
-  return { ...classified, status, plan, pending: [], by: resolution.by };
+  return { ...base, status, plan, pending: [], by: resolution.by };
 };
 
 /** What a namespace rule or reviewer reads a scenario by. */
@@ -93,27 +113,36 @@ export const factsOf = (story: StoryScenarios, scenario: SluggedScenario): Scena
   };
 };
 
-const resolveOne = async (deps: ResolveDeps, story: StoryScenarios, scenario: SluggedScenario) => {
-  const classification = deps.classify(factsOf(story, scenario));
+const resolveVariant = async (deps: ResolveDeps, context: Context): Promise<ScenarioOutcome> => {
+  const { stale } = context.classification;
+  if (stale !== null) return heldForReview(context, stale);
   const resolution = await deps.resolver.resolve({
-    storyId: story.entry.id,
-    slug: scenario.slug,
-    namespace: classification.namespace,
-    scenario,
+    storyId: context.story.entry.id,
+    slug: context.scenario.slug,
+    namespace: context.variant.namespace,
+    scenario: context.scenario,
   });
-  return outcomeOf(deps, { story, scenario, classification }, resolution);
+  return outcomeOf(deps, context, resolution);
 };
 
+const resolveOne = (deps: ResolveDeps, story: StoryScenarios, scenario: SluggedScenario) => {
+  const classification = deps.classify(factsOf(story, scenario));
+  return variantNamespaces(classification).map((namespace) =>
+    resolveVariant(deps, { story, scenario, classification, variant: deps.variant(namespace) }),
+  );
+};
+
+/** Every variant of every scenario, in order: a scenario's variants in its namespaces' order. */
 export const resolvePlans = (
   deps: ResolveDeps,
   stories: readonly StoryScenarios[],
 ): Promise<ScenarioOutcome[]> =>
   Promise.all(
     stories.flatMap((story) =>
-      story.scenarios.map((scenario) => resolveOne(deps, story, scenario)),
+      story.scenarios.flatMap((scenario) => resolveOne(deps, story, scenario)),
     ),
   );
 
-/** The plans of the scenarios that have one, in order. */
+/** The plans of the variants that have one, in order. */
 export const plansOf = (outcomes: readonly ScenarioOutcome[]): ExecutionPlan[] =>
   outcomes.flatMap((outcome) => (outcome.plan === null ? [] : [outcome.plan]));

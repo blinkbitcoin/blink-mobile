@@ -8,6 +8,7 @@ import { planImport } from '../../src/app/import-plan.mts';
 import { readStories } from '../../src/app/read-stories.mts';
 import { type ResolveDeps, resolvePlans } from '../../src/app/resolve-plans.mts';
 import { NO_NAMESPACE } from '../../src/domain/classify.mts';
+import { variantOf } from '../../src/domain/namespaces.mts';
 import { stepDefinitionsOf } from '../../src/domain/step-definition.mts';
 import appMap from '../fixtures/contract/app-map.mts';
 import assertions from '../fixtures/contract/steps/assertions.mts';
@@ -39,6 +40,7 @@ export const fixtureResolveDeps = (overrides: Partial<ResolveDeps> = {}): Resolv
   platform: 'android',
   noShotRules: [{ match: 'investment flow', requires: 'backend:investments' }],
   classify: () => NO_NAMESPACE,
+  variant: variantOf(null),
   ...overrides,
 });
 

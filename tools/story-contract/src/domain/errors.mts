@@ -21,7 +21,6 @@ export type ErrorCode =
   | 'ambiguous-step'
   | 'duplicate-scenario'
   | 'invalid-override'
-  | 'stale-override'
   | 'pending'
   | 'unsupported'
   | 'llm'

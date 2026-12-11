@@ -18,6 +18,9 @@ const pending = (storyId: string, steps: string[]) =>
 const named = (storyId: string, namespace: string, classifiedBy: string | null) =>
   outcome({ storyId, slug: 's', namespace, classifiedBy });
 
+const variant = (storyId: string, namespace: string, kind: 'ready' | 'blocked' | 'pending') =>
+  outcome({ storyId, namespace, classifiedBy: 'rule: a', status: { kind, reason: '' } });
+
 describe('report model', () => {
   it('counts by namespace, and says what classified the scenarios and which nothing did', () => {
     const report = buildReport([
@@ -41,9 +44,91 @@ describe('report model', () => {
       ],
       unclassified: ['send-004--s'],
     });
-    assert.deepEqual(report.rows[1]?.namespace, 'custodial');
+    assert.deepEqual(report.rows[1]?.kind, 'custodial');
     assert.deepEqual(report.rows[1]?.classifiedBy, 'overlay');
     assert.deepEqual(buildReport([outcome()]).namespaces, []);
+    assert.deepEqual(buildReport([outcome()]).areaNamespaces, []);
+  });
+
+  it('counts a scenario at its worst variant, variants by namespace and area, and lists the ones that differ', () => {
+    const report = buildReport([
+      variant('send-001', 'custodial', 'ready'),
+      variant('send-001', 'non-custodial', 'blocked'),
+      variant('send-002', 'custodial', 'ready'),
+      variant('send-002', 'non-custodial', 'ready'),
+      variant('send-003', 'logged-out', 'pending'),
+    ]);
+    assert.deepEqual(report.total.counts, {
+      ready: 1,
+      'device-only': 0,
+      blocked: 1,
+      pending: 1,
+      'needs-review': 0,
+    });
+    assert.deepEqual(
+      [report.total.total, report.variants.total, report.variants.counts.ready],
+      [3, 5, 3],
+    );
+    assert.deepEqual(
+      report.areaNamespaces.map((area) => area.namespaces.map((item) => [item.area, item.total])),
+      [
+        [
+          ['custodial', 2],
+          ['non-custodial', 2],
+          ['logged-out', 1],
+        ],
+      ],
+    );
+    assert.deepEqual(report.sameBehaviour, {
+      scenarios: 2,
+      namespaces: ['custodial', 'non-custodial'],
+      differ: [
+        {
+          flow: 'send-001--pay',
+          area: 'send',
+          statuses: { custodial: 'ready', 'non-custodial': 'blocked' },
+        },
+      ],
+    });
+    assert.deepEqual(report.classification.by, [{ by: 'rule: a', count: 3 }]);
+    assert.deepEqual(
+      report.rows.map((row) => [row.id, row.kind, row.status]),
+      [
+        ['send-001', 'custodial', 'ready'],
+        ['send-001', 'non-custodial', 'blocked'],
+        ['send-002', 'custodial', 'ready'],
+        ['send-002', 'non-custodial', 'ready'],
+        ['send-003', 'logged-out', 'pending'],
+      ],
+    );
+  });
+
+  it('lists the scenarios held for review once, and the reviewed entries for no scenario', () => {
+    const stale = { kind: 'classification' as const, entry: 'e', was: 'sha256:a', now: 'sha256:b' };
+    const held = (namespace: string) =>
+      outcome({ namespace, stale, status: { kind: 'needs-review', reason: 'r' } });
+    const report = buildReport(
+      [held('custodial'), held('non-custodial')],
+      [{ entry: 'override o.yaml' }],
+    );
+    assert.deepEqual(report.review, {
+      stale: [
+        {
+          flow: 'send-001--pay',
+          namespaces: ['custodial', 'non-custodial'],
+          reason:
+            'e was reviewed against sha256:a, but the scenario is now sha256:b: review it again and update its hash',
+        },
+      ],
+      orphans: [
+        'override o.yaml is for no scenario (renamed or removed upstream?): review it, then move or delete it',
+      ],
+    });
+    assert.equal(report.total.counts['needs-review'], 1);
+    assert.deepEqual(report.rows[0]?.reasons, ['r']);
+    assert.deepEqual(report.rows[0]?.stale, stale);
+    const bare = outcome({ stale, status: { kind: 'needs-review', reason: 'r' } });
+    assert.deepEqual(buildReport([bare]).review.stale[0]?.namespaces, []);
   });
 
   it('normalises quoted text', () => {
@@ -99,11 +184,17 @@ describe('report model', () => {
     assert.deepEqual(
       report.areas.map((area) => [area.area, area.total, area.counts]),
       [
-        ['send', 2, { ready: 1, 'device-only': 0, blocked: 0, pending: 1 }],
-        ['home', 1, { ready: 0, 'device-only': 1, blocked: 0, pending: 0 }],
+        ['send', 2, { ready: 1, 'device-only': 0, blocked: 0, pending: 1, 'needs-review': 0 }],
+        ['home', 1, { ready: 0, 'device-only': 1, blocked: 0, pending: 0, 'needs-review': 0 }],
       ],
     );
-    assert.deepEqual(report.total.counts, { ready: 1, 'device-only': 1, blocked: 0, pending: 1 });
+    assert.deepEqual(report.total.counts, {
+      ready: 1,
+      'device-only': 1,
+      blocked: 0,
+      pending: 1,
+      'needs-review': 0,
+    });
     assert.deepEqual(report.patterns, [
       { text: 'When I tap "X"', count: 2, stories: ['send-002'] },
     ]);
@@ -113,17 +204,19 @@ describe('report model', () => {
     ]);
     assert.deepEqual(report.rows[0], {
       id: 'send-001',
+      kind: null,
       area: 'send',
-      namespace: null,
       classifiedBy: null,
       scenario: 'Pay',
       flow: 'send-001--pay',
       status: 'ready',
-      reason: '',
+      reasons: [],
       by: 'library',
-      pending: [],
+      fixture: null,
+      stale: null,
     });
-    assert.deepEqual(report.rows[1]?.pending, [
+    assert.deepEqual(report.rows[2]?.reasons, ['r']);
+    assert.deepEqual(report.rows[1]?.reasons, [
       'no step matches: When I tap "A"',
       'd has no plan for: When I tap "B"',
       'text not in app: "maria" (Then I see "maria")',

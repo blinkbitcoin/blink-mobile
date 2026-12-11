@@ -1,14 +1,14 @@
-import { fail } from '../domain/errors.mts';
 import { overrideFile } from '../domain/flows.mts';
 import type { Override } from '../domain/override.mts';
 import { ABSTAIN, type Resolution } from '../domain/resolution.mts';
-import { listLines } from '../domain/text.mts';
+import type { Orphan } from '../domain/review.mts';
 import type { ScenarioInput, StepResolver } from '../ports/step-resolver.mts';
 import type { StoryScenarios } from './read-stories.mts';
 
 /**
  * Answers a scenario with its reviewed override, if it has one; abstains otherwise. An
- * override reviewed against another version of the scenario is an error naming the file.
+ * override reviewed against another version of the scenario is stale: the scenario is held
+ * for review (`review.mts`), naming the file and both hashes.
  */
 export const overrideResolver = (overrides: readonly Override[]): StepResolver => {
   const byFile = new Map(overrides.map((override) => [override.file, override]));
@@ -17,10 +17,15 @@ export const overrideResolver = (overrides: readonly Override[]): StepResolver =
       const override = byFile.get(overrideFile(storyId, slug));
       if (override === undefined) return ABSTAIN;
       if (override.hash !== scenario.hash)
-        fail(
-          'stale-override',
-          `${override.file} was reviewed against ${override.hash}, but the scenario is now ${scenario.hash}: review it again and update its hash`,
-        );
+        return {
+          kind: 'stale',
+          stale: {
+            kind: 'override',
+            entry: `override ${override.file}`,
+            was: override.hash,
+            now: scenario.hash,
+          },
+        };
       return {
         kind: 'resolved',
         actions: override.actions,
@@ -31,20 +36,17 @@ export const overrideResolver = (overrides: readonly Override[]): StepResolver =
   };
 };
 
-/** Fails on an override no scenario has, such as one left behind by a renamed scenario. */
-export const assertOverridesUsed = (
+/** Overrides no scenario has, such as ones left behind by a renamed or removed scenario. */
+export const overrideOrphans = (
   overrides: readonly Override[],
   stories: readonly StoryScenarios[],
-): void => {
+): Orphan[] => {
   const files = new Set(
     stories.flatMap(({ entry, scenarios }) =>
       scenarios.map((scenario) => overrideFile(entry.id, scenario.slug)),
     ),
   );
-  const orphans = overrides.filter((override) => !files.has(override.file));
-  if (orphans.length > 0)
-    fail(
-      'invalid-override',
-      `overrides for no scenario (renamed or removed?):\n${listLines(orphans.map((item) => item.file))}`,
-    );
+  return overrides
+    .filter((override) => !files.has(override.file))
+    .map((override) => ({ entry: `override ${override.file}` }));
 };

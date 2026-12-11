@@ -43,8 +43,10 @@ parses and carries the tags and scenarios (names and hashes) the index lists, `s
 `glossary.md` and every feature and copied shot the index names are there, and no feature
 is missing from it. It cannot tell whether upstream has moved on; `import --check` does.
 
-`compile` resolves every scenario (see [steps](steps.md)) and writes one flow per scenario
-that has a plan, plus the flows directory's config. It owns only what its emitter writes in
+`compile` resolves every scenario (see [steps](steps.md)), once per namespace it runs in
+([namespaces.md](namespaces.md)), and writes one flow per variant that has a plan, plus the
+flows directory's config. A variant whose reviewed entry went stale needs review: it has no
+flow, and the compile still succeeds and warns. It owns only what its emitter writes in
 the flows directory (`config.yaml` and `<area>/*.yaml`): it deletes a flow no scenario
 compiles to any more, and nothing else. With `--area` or `--id` it touches only that area's
 or story's flows. `--check` writes nothing and fails when the directory differs from what it
@@ -56,8 +58,9 @@ flows into a scratch directory it names and leaves for inspection; executing the
 over the committed flows, come with the runner (phase 4).
 
 Exit codes: 0 done or skipped, 1 failed (drift, an inconsistent tree, a malformed story, an
-unreachable source, an ambiguous step, a stale override, a pending scenario under
-`--strict`), 2 misused.
+unreachable source, an ambiguous step, a pending variant under `--strict`), 2 misused. A
+stale override or overlay entry, or one for no scenario, never fails: it is listed for
+review.
 
 ## Consumer config
 
@@ -89,8 +92,9 @@ export default {
     namespaces: {
       tag: 'account',
       values: { custodial: 'A hosted account …', 'logged-out': 'No account yet …' },
+      requires: { custodial: ['backend:accounts'] }, // optional: what each variant there needs
       overrides: 'adapter/namespaces.overrides.json',
-      rules: [{ namespace: 'custodial', given: /(?<!non-)custodial account/i }],
+      rules: [{ namespaces: ['custodial'], given: /(?<!non-)custodial account/i }],
     },
     // the LLM proposer (llm.md)
     llmProviders: ['claude', 'codex', 'agy', 'gemini', 'kimi', 'grok'], // default: auto's order
@@ -120,13 +124,13 @@ step library and reports) is never touched. Re-running it on the same commit cha
 
 ## What a compile and a report write
 
-| Path                               | Content                                                                                                                                                                                                                                                                            |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<flows>/config.yaml`              | the Maestro workspace config: every flow under the area (or namespace and area) folders                                                                                                                                                                                            |
-| `<flows>/<area>/<id>--<slug>.yaml` | one flow per scenario with a plan: `appId: ${APP_ID}`, tags `story`, the area, the id, and `device` when it needs a physical device; with namespaces, `<flows>/<namespace>/<area>/…` and a `<tag>:<namespace>` tag too ([namespaces.md](namespaces.md))                            |
-| `<reports>/status.md`              | counts by area and status (and by namespace, with what classified them), and the device-only, blocked and ready scenarios                                                                                                                                                          |
-| `<reports>/pending-steps.md`       | the scenarios closest to ready (one, two and three steps away, grouped by what they miss) and the patterns that would complete the most; then unresolved steps grouped by pattern (quoted text as "X"), most frequent first; text not in the app; screens the app map cannot reach |
-| `<reports>/status.json`            | the counts and one row per scenario, for tools, with every step that holds a pending one back                                                                                                                                                                                      |
+| Path                               | Content                                                                                                                                                                                                                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<flows>/config.yaml`              | the Maestro workspace config: every flow under the area (or namespace and area) folders                                                                                                                                                                                                     |
+| `<flows>/<area>/<id>--<slug>.yaml` | one flow per scenario with a plan: `appId: ${APP_ID}`, tags `story`, the area, the id, and `device` when it needs a physical device; with namespaces, `<flows>/<namespace>/<area>/…` and a `<tag>:<namespace>` tag too ([namespaces.md](namespaces.md))                                     |
+| `<reports>/status.md`              | scenario counts by area and status (each scenario at its worst variant); with namespaces, variants by namespace and by area per namespace, what classified them, the scenarios whose variants differ, and what needs review; then the needs-review, device-only, blocked and ready variants |
+| `<reports>/pending-steps.md`       | the scenarios closest to ready (one, two and three steps away, grouped by what they miss) and the patterns that would complete the most; then unresolved steps grouped by pattern (quoted text as "X"), most frequent first; text not in the app; screens the app map cannot reach          |
+| `<reports>/status.json`            | `formatVersion: 2`: the scenario and variant counts, `sameBehaviour`, `classification`, `review`, and one row per variant (`id`, `kind`, `status`, `reasons`: every step that holds a pending one back, `fixture`, `stale`), for tools                                                      |
 
 A flow's slug is its scenario name slugified (`scenario-<n>` for a name with no letters); two
 scenarios of a story with the same slug fail the compile. A flow runs the fixture script with

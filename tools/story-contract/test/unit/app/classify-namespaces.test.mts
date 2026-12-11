@@ -45,8 +45,8 @@ const WS = {
   features: new Map([['send-001', 'send/send-001.feature']]),
 };
 
-const classified = (scenario: string, namespace: string) =>
-  answer({ classifications: [{ scenario, namespace, why: 'The Given says so.' }] });
+const classified = (scenario: string, namespaces: string[]) =>
+  answer({ classifications: [{ scenario, namespaces, why: 'The Given says so.' }] });
 
 const read = (fs: ReturnType<typeof memoryFileSystem>, file: string) =>
   toText(fs.files.get(file) ?? new Uint8Array());
@@ -55,7 +55,7 @@ describe('runClassification', () => {
   it('sends the namespaces and the stories, and writes what checks out for review', async () => {
     const fs = memoryFileSystem({ '/s/send/send-001.feature': 'Feature: As a user\n' });
     const proposer = fakeProposer({
-      answers: [classified('send-001--pay', 'custodial'), classified('send-002--refund', 'unsure')],
+      answers: [classified('send-001--pay', ['custodial']), classified('send-002--refund', [])],
     });
     const result = await runClassification({ fs, proposer }, WS, BATCHES);
     const [first, second] = proposer.requests as [LlmRequest, LlmRequest];
@@ -73,7 +73,7 @@ describe('runClassification', () => {
     assert.equal(file, `/s/adapter/proposed/${ONE.name}.json`);
     assert.deepEqual(JSON.parse(read(fs, file)).scenarios, {
       'send-001--pay': {
-        namespace: 'custodial',
+        namespaces: ['custodial'],
         hash: 'sha256:send-001--pay',
         why: 'The Given says so.',
       },
@@ -141,12 +141,16 @@ describe('runClassification', () => {
       [true, false],
     );
     assert.equal(proposer.requests.length, 1);
-    assert.match(classifyContext(CONFIG), /Answer "unsure" when the story does not say/);
+    assert.match(classifyContext(CONFIG), /Answer an empty list when the story does not say/);
   });
 });
 
 const proposal = (scenarios: unknown) => JSON.stringify({ $comment: 'proposed', scenarios });
-const entry = (namespace: string) => ({ namespace, hash: 'sha256:h', why: 'w' });
+const entry = (namespace: string, hash = 'sha256:h') => ({
+  namespaces: [namespace],
+  hash,
+  why: 'w',
+});
 
 describe('accepting a reviewed classification', () => {
   const dirs = {
@@ -206,6 +210,20 @@ describe('accepting a reviewed classification', () => {
     await assert.rejects(
       acceptProposal(fs, dirs, '/s/adapter/proposed/notes.md'),
       /is not a proposal/,
+    );
+  });
+
+  it('replaces an entry reviewed against an older version of the scenario', async () => {
+    const fs = memoryFileSystem({
+      '/s/adapter/namespaces.json': JSON.stringify({
+        scenarios: { 'a--x': entry('custodial', 'sha256:old') },
+      }),
+      '/s/adapter/proposed/namespaces-1.json': proposal({ 'a--x': entry('logged-out') }),
+    });
+    await acceptProposal(fs, dirs, '/s/adapter/proposed/namespaces-1.json');
+    assert.deepEqual(
+      JSON.parse(read(fs, '/s/adapter/namespaces.json')).scenarios['a--x'],
+      entry('logged-out'),
     );
   });
 });

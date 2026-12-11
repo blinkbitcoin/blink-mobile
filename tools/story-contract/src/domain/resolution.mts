@@ -1,5 +1,6 @@
 import type { Action } from './ir.mts';
 import type { Requirement } from './requirements.mts';
+import type { Stale } from './review.mts';
 
 /**
  * Why a step of a scenario has no plan yet: no definition matches it, the one that matches
@@ -20,8 +21,9 @@ export type PendingStep = {
 };
 
 /**
- * What a resolver makes of a scenario: a plan, the steps it could not resolve, or nothing
- * to say (an override resolver with no override for it), so the next resolver is asked.
+ * What a resolver makes of a scenario: a plan, the steps it could not resolve, nothing to
+ * say (an override resolver with no override for it), so the next resolver is asked, or a
+ * reviewed plan gone stale, which holds the scenario for review.
  */
 export type Resolution =
   | {
@@ -32,6 +34,7 @@ export type Resolution =
       readonly by: string;
     }
   | { readonly kind: 'pending'; readonly steps: readonly PendingStep[] }
+  | { readonly kind: 'stale'; readonly stale: Stale }
   | { readonly kind: 'abstain' };
 
 export const ABSTAIN: Resolution = { kind: 'abstain' };

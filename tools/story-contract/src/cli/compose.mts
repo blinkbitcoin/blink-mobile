@@ -12,12 +12,14 @@ import { yamlOverrideStore } from '../adapters/yaml-override-store.mts';
 import { chainResolver } from '../app/chain-resolver.mts';
 import type { ImportDeps } from '../app/import-stories.mts';
 import { namespaceClassifier } from '../app/namespace-setup.mts';
-import { assertOverridesUsed, overrideResolver } from '../app/override-resolver.mts';
+import { overrideOrphans, overrideResolver } from '../app/override-resolver.mts';
 import type { StoryScenarios } from '../app/read-stories.mts';
 import type { ResolveDeps } from '../app/resolve-plans.mts';
 import type { VerifyDeps } from '../app/verify-stories.mts';
 import type { ImportConfig } from '../domain/config.mts';
 import type { ContractConfig } from '../domain/contract-config.mts';
+import { variantOf } from '../domain/namespaces.mts';
+import type { Orphan } from '../domain/review.mts';
 import type { Emitter } from '../ports/emitter.mts';
 import type { Reporter } from '../ports/reporter.mts';
 import type { StepResolver } from '../ports/step-resolver.mts';
@@ -38,39 +40,50 @@ export const verifyDeps = (runtime: Runtime): VerifyDeps => ({
   features: gherkinParser(),
 });
 
+export type ResolveSetup = {
+  readonly deps: ResolveDeps;
+  /** Reviewed entries (overrides, overlay entries) for no scenario of `stories`. */
+  readonly orphans: readonly Orphan[];
+};
+
 /**
- * The resolver chain for a contract: reviewed overrides (each checked against a scenario of
- * `stories`), then the step library with the app's strings and map, then the LLM resolver when one is
- * given, which only runtime mode with --llm does: compiling never calls one.
+ * The resolver chain for a contract: reviewed overrides, then the step library with the
+ * app's strings and map, then the LLM resolver when one is given, which only runtime mode
+ * with --llm does: compiling never calls one. Reviewed entries for no scenario of `stories`
+ * are listed, never fatal.
  */
 export const resolveDeps = async (
   runtime: Runtime,
   contract: ContractConfig,
   { stories, llm }: { readonly stories: readonly StoryScenarios[]; readonly llm?: StepResolver },
-): Promise<ResolveDeps> => {
+): Promise<ResolveSetup> => {
   const overrides = await yamlOverrideStore({
     fs: runtime.fs,
     directory: contract.overrides,
   }).load();
-  assertOverridesUsed(overrides, stories);
   const appMap = await loadAppMap(runtime, contract.appMap);
   const library = libraryStepResolver({
     definitions: await loadStepLibrary(runtime, contract.steps),
     catalog: await loadStringCatalog(runtime, contract.strings),
     appMap,
   });
+  const classifier = await namespaceClassifier(
+    { fs: runtime.fs, config: contract.namespaces, appMap },
+    stories,
+  );
   return {
-    resolver: chainResolver({
-      override: overrideResolver(overrides),
-      library,
-      ...(llm === undefined ? {} : { llm }),
-    }),
-    platform: contract.platform,
-    noShotRules: contract.noShotRules,
-    classify: await namespaceClassifier(
-      { fs: runtime.fs, config: contract.namespaces, appMap },
-      stories,
-    ),
+    deps: {
+      resolver: chainResolver({
+        override: overrideResolver(overrides),
+        library,
+        ...(llm === undefined ? {} : { llm }),
+      }),
+      platform: contract.platform,
+      noShotRules: contract.noShotRules,
+      classify: classifier.classify,
+      variant: variantOf(contract.namespaces),
+    },
+    orphans: [...overrideOrphans(overrides, stories), ...classifier.orphans],
   };
 };
 

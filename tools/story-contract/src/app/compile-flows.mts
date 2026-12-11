@@ -1,6 +1,7 @@
 import { fail } from '../domain/errors.mts';
-import { type FlowScope, inScope } from '../domain/flows.mts';
+import { type FlowScope, inScope, variantName } from '../domain/flows.mts';
 import { buildReport, type ScenarioOutcome, type StatusReport } from '../domain/report.mts';
+import type { Orphan } from '../domain/review.mts';
 import { listLines } from '../domain/text.mts';
 import type { TreeDiff } from '../domain/tree.mts';
 import type { Emitter } from '../ports/emitter.mts';
@@ -19,6 +20,8 @@ export type CompileOptions = {
   readonly check: boolean;
   /** Fail when any scenario is pending. */
   readonly strict: boolean;
+  /** Reviewed entries for no scenario, for the report. */
+  readonly orphans: readonly Orphan[];
 };
 
 export type CompileResult = {
@@ -28,21 +31,22 @@ export type CompileResult = {
 };
 
 const assertNothingPending = (outcomes: readonly ScenarioOutcome[]): void => {
-  const pending = outcomes.filter((outcome) => outcome.plan === null);
+  const pending = outcomes.filter((outcome) => outcome.status.kind === 'pending');
   if (pending.length > 0)
     fail(
       'pending',
-      `${pending.length} scenarios are pending (--strict):\n${listLines(
+      `${pending.length} scenario variants are pending (--strict):\n${listLines(
         pending.map(
-          (outcome) => `${outcome.storyId} "${outcome.scenario}": ${outcome.status.reason}`,
+          (outcome) => `${variantName(outcome)} "${outcome.scenario}": ${outcome.status.reason}`,
         ),
       )}`,
     );
 };
 
 /**
- * Compile-time mode: the plans as flow files, committed and reviewed. Writes what changed and
- * deletes flows no scenario compiles to any more, only inside the flows directory and scope.
+ * Compile-time mode: the plans as flow files (one per variant), committed and reviewed.
+ * Writes what changed and deletes flows no variant compiles to any more, only inside the
+ * flows directory and scope. A variant that needs review has no flow, and does not fail it.
  */
 export const compileFlows = async (
   deps: CompileDeps,
@@ -56,5 +60,9 @@ export const compileFlows = async (
     check: options.check,
     remedy: 'story-contract compile',
   });
-  return { kind: options.check ? 'checked' : 'written', diff, report: buildReport(outcomes) };
+  return {
+    kind: options.check ? 'checked' : 'written',
+    diff,
+    report: buildReport(outcomes, options.orphans),
+  };
 };

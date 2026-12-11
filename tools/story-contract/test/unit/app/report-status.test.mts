@@ -16,6 +16,7 @@ describe('reportStatus', () => {
     const { report, diff } = await reportStatus(deps(fs), outcomes, {
       directory: '/r',
       check: false,
+      orphans: [],
     });
     assert.equal(report.total.total, 1);
     assert.deepEqual(
@@ -23,10 +24,18 @@ describe('reportStatus', () => {
       ['status.json', 'status.md', 'pending-steps.md'],
     );
     assert.ok(fs.files.has('/r/notes.md'));
-    const checked = await reportStatus(deps(fs), outcomes, { directory: '/r', check: true });
+    const checked = await reportStatus(deps(fs), outcomes, {
+      directory: '/r',
+      check: true,
+      orphans: [],
+    });
     assert.deepEqual(checked.diff, { changed: [], removed: [] });
     await assert.rejects(
-      reportStatus(deps(fs), [outcome({ storyId: 'send-002' })], { directory: '/r', check: true }),
+      reportStatus(deps(fs), [outcome({ storyId: 'send-002' })], {
+        directory: '/r',
+        check: true,
+        orphans: [],
+      }),
       (error: unknown) => error instanceof StoryContractError && error.code === 'drift',
     );
   });

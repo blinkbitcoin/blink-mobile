@@ -16,7 +16,7 @@ const MAIN = fileURLToPath(new URL('../../src/cli/main.mts', import.meta.url));
 const FAKE_GIT = fileURLToPath(new URL('./fake-git/', import.meta.url));
 const CONTRACT = path.join(FIXTURES, 'contract');
 const GOLDEN = path.join(FIXTURES, 'golden-flows');
-const SUMMARY = '32 scenarios: 1 ready, 1 device-only, 1 blocked, 29 pending';
+const SUMMARY = '32 scenarios: 1 ready, 1 device-only, 1 blocked, 29 pending, 0 needs-review';
 
 const configModule = () => `export default {
   source: { repo: 'example/stories', path: 'docs/user_stories', ref: 'main' },
@@ -107,7 +107,7 @@ describe('story-contract compile, report and run, end to end', () => {
     assert.equal(result.code, 1);
     assert.match(
       result.stderr,
-      /^error: 29 scenarios are pending \(--strict\):\n {2}account-001 "/,
+      /^error: 29 scenario variants are pending \(--strict\):\n {2}account-001--a-level-1-account "/,
     );
   });
 
@@ -116,7 +116,7 @@ describe('story-contract compile, report and run, end to end', () => {
     assert.equal(area.code, 0, area.stderr);
     assert.equal(
       area.stdout,
-      `2 scenarios: 0 ready, 1 device-only, 0 blocked, 1 pending\n${flows}: 0 files written, 0 removed\n`,
+      `2 scenarios: 0 ready, 1 device-only, 0 blocked, 1 pending, 0 needs-review\n${flows}: 0 files written, 0 removed\n`,
     );
     assert.equal(cli('compile', '--id', 'settings-044', '--check').code, 0);
     assert.equal(cli('compile', '--area', 'nowhere').code, 2);
@@ -163,7 +163,7 @@ describe('story-contract compile, report and run, end to end', () => {
     assert.equal(cli('report', '--check').code, 0);
   });
 
-  it('resolves a scenario by its reviewed override, and fails on a stale one, naming it', async () => {
+  it('resolves a scenario by its reviewed override, and holds a stale one for review', async () => {
     const index = JSON.parse(await readFile(path.join(out, 'index.json'), 'utf8'));
     const entry = index.stories.find((story: { id: string }) => story.id === 'home-001');
     const file = path.join(out, 'overrides/home-001--custodial-with-a-username.yaml');
@@ -179,10 +179,18 @@ describe('story-contract compile, report and run, end to end', () => {
     assert.match(flow, /---\n- launchApp:\n {4}clearState: true\n- back\n$/);
     await writeFile(file, 'hash: sha256:old\nactions:\n  - { kind: back }\n');
     const stale = cli('compile');
-    assert.equal(stale.code, 1);
+    assert.equal(stale.code, 0, stale.stderr);
     assert.match(
-      stale.stderr,
-      /^error: home-001--custodial-with-a-username\.yaml was reviewed against sha256:old/,
+      stale.stdout,
+      /^32 scenarios: 1 ready, 1 device-only, 1 blocked, 28 pending, 1 needs-review\n/,
+    );
+    assert.match(stale.stdout, /: 0 files written, 1 removed\n$/);
+    assert.equal(cli('compile', '--check').code, 0);
+    assert.equal(cli('report').code, 0);
+    const status = await readFile(path.join(out, 'reports/status.md'), 'utf8');
+    assert.match(
+      status,
+      /## Needs review \(1\)\n[\s\S]*\| `home-001--custodial-with-a-username` \| {2}\| override home-001--custodial-with-a-username\.yaml was reviewed against sha256:old, but the scenario is now sha256:[0-9a-f]+: review it again and update its hash \|/,
     );
   });
 });

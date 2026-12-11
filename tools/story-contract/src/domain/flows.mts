@@ -16,6 +16,16 @@ export const REPORT_FILES = {
 
 export const flowName = (storyId: string, slug: string): string => `${storyId}--${slug}`;
 
+/** A scenario variant by name: its flow under its namespace (`custodial/send-001--pay`). */
+export const variantName = (variant: {
+  readonly namespace: string | null;
+  readonly storyId: string;
+  readonly slug: string;
+}): string => {
+  const flow = flowName(variant.storyId, variant.slug);
+  return variant.namespace === null ? flow : `${variant.namespace}/${flow}`;
+};
+
 /**
  * A flow's path in the flows directory, without the emitter's extension: under its area, and
  * that under its namespace when it has one.

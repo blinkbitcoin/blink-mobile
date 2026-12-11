@@ -24,5 +24,7 @@ export const outcome = (overrides: Partial<ScenarioOutcome> = {}): ScenarioOutco
   plan: null,
   pending: [],
   by: 'library',
+  fixture: null,
+  stale: null,
   ...overrides,
 });

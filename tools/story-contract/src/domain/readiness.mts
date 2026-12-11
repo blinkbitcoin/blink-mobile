@@ -1,16 +1,18 @@
-import { flowName } from './flows.mts';
+import { variantName } from './flows.mts';
 import { normalizeStep, type PendingKind, type PendingStep } from './resolution.mts';
 
 /*
  * What finishes scenarios, rather than what is most frequent: a pending scenario is held back
  * by a few missing pieces (a step pattern no definition has, a text the app lacks, a screen
- * the map cannot reach), and a pattern is worth what it completes. A scenario missing n
- * pieces gives each of its patterns 1/n: its weighted unlock. The proposer's work queue and
- * pending-steps.md's "closest to ready" are both ranked by it.
+ * the map cannot reach), and a pattern is worth what it completes. Each variant of a scenario
+ * (one per namespace it runs in) counts on its own: a variant missing n pieces gives each of
+ * its patterns 1/n, its weighted unlock. The proposer's work queue and pending-steps.md's
+ * "closest to ready" are both ranked by it.
  */
 
-/** A scenario as far as readiness goes: its flow name and its pending steps. */
+/** A scenario variant as far as readiness goes: its name and its pending steps. */
 type ScenarioOutcome = {
+  readonly namespace: string | null;
   readonly storyId: string;
   readonly slug: string;
   readonly pending: readonly PendingStep[];
@@ -90,7 +92,7 @@ const groupsOf = (outcomes: readonly ScenarioOutcome[]): ReadinessGroup[] =>
   [...Map.groupBy(outcomes, (outcome) => missingPieces(outcome).toSorted().join(' + '))]
     .map(([missing, group]) => ({
       missing,
-      scenarios: group.map((outcome) => flowName(outcome.storyId, outcome.slug)),
+      scenarios: group.map(variantName),
     }))
     .toSorted(byGroupSize);
 

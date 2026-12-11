@@ -129,8 +129,9 @@ compiles. A file given relative is taken from where the command was typed (`INIT
 
 ## Classifying namespaces
 
-`propose --mode classify` asks for the namespaces ([namespaces.md](namespaces.md)) of the
-scenarios no rule and no reviewed overlay entry classifies:
+`propose --mode classify` asks for the set of namespaces ([namespaces.md](namespaces.md)) of
+the scenarios no rule and no reviewed overlay entry classifies, and of those whose overlay
+entry went stale:
 
 ```sh
 story-contract propose --config <path> --llm --mode classify --dry-run   # the plan
@@ -139,18 +140,19 @@ story-contract accept --config <path> <overlay dir>/proposed/namespaces-1a2b3c4d
 ```
 
 - **Sent:** the rules (a scenario that starts before an account exists runs in the no-account
-  namespace; the all-kinds namespace only when nothing ties the story to one; `unsure` rather
-  than a guess) and the namespaces with what each means, shared by every request; then per
+  namespace; several namespaces only when the behaviour is the same in each and nothing ties
+  the story to one, each then tested on its own; an empty list rather than a guess) and the
+  namespaces with what each means, shared by every request; then per
   batch of 70 scenarios their keys and names and the stories' feature files. `--top <n>`
   takes the first n (default all); the same providers, ceilings and cache apply.
-- **Checked:** an answer must name a scenario of its batch and a namespace the config
-  declares, once; `unsure` and anything else are left out with the reason. The hash is the
-  scenario's own, never the model's.
+- **Checked:** an answer must name a scenario of its batch, once, and only namespaces the
+  config declares; an empty list (unsure) and anything else are left out with the reason.
+  The set is kept in the config's order. The hash is the scenario's own, never the model's.
 - **Written:** `<overlay dir>/proposed/<batch>.json`, in the overlay's own format, and what
   was left out in `<overlay dir>/proposed/rejected/<batch>.md`. Nothing is applied.
 - **Reviewed and accepted:** a person reads each entry against its story (and the app),
-  edits or deletes it, then `accept` merges the file into the overlay in key order, refusing
-  a key the overlay has, and compiles, which checks every entry against its scenario.
+  edits or deletes it, then `accept` merges the file into the overlay in key order, replacing
+  a stale entry and refusing a key the overlay has for the same version, and compiles.
 
 ## Runtime mode
 

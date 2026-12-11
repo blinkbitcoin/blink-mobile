@@ -1,20 +1,18 @@
 import type { OverlayEntry, ScenarioFacts } from './classify.mts';
 import { contentHash } from './hash.mts';
-import type { NamespaceConfig } from './namespaces.mts';
+import { type NamespaceConfig, namespaceSet, namespaceSetProblem } from './namespaces.mts';
 
 /*
  * The proposer's classify mode: the scenarios no rule or reviewed entry classifies, in
- * batches, each sent with the namespaces and what they mean, answered with a namespace (or
- * `unsure`) and the reason for every scenario. Every answer is checked before it is written
- * as a proposed overlay entry: the scenario is one of the batch, the namespace one the
- * config declares, the hash the scenario's own.
+ * batches, each sent with the namespaces and what they mean, answered with the set of
+ * namespaces the scenario runs in (empty when the model is unsure) and the reason, for every
+ * scenario. Every answer is checked before it is written as a proposed overlay entry: the
+ * scenario is one of the batch, every namespace one the config declares, the hash the
+ * scenario's own.
  */
 
 /** Scenarios per request: few enough to read each story whole, enough to fit the limits. */
 export const CLASSIFY_BATCH_SIZE = 70;
-
-/** What a model may answer when the story does not say: the scenario stays unclassified. */
-export const UNSURE = 'unsure';
 
 export type ClassifyBatch = {
   readonly name: string;
@@ -48,8 +46,12 @@ export const CLASSIFY_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['scenario', 'namespace', 'why'],
-        properties: { scenario: STRING, namespace: STRING, why: STRING },
+        required: ['scenario', 'namespaces', 'why'],
+        properties: {
+          scenario: STRING,
+          namespaces: { type: 'array', items: STRING },
+          why: STRING,
+        },
       },
     },
   },
@@ -57,7 +59,8 @@ export const CLASSIFY_SCHEMA = {
 
 export type Classified = {
   readonly scenario: string;
-  readonly namespace: string;
+  /** Every namespace the scenario runs in; empty when the story does not say. */
+  readonly namespaces: readonly string[];
   readonly why: string;
 };
 
@@ -65,7 +68,8 @@ const isClassified = (value: unknown): value is Classified => {
   const fields = value as Partial<Record<keyof Classified, unknown>> | null;
   return (
     typeof fields?.scenario === 'string' &&
-    typeof fields.namespace === 'string' &&
+    Array.isArray(fields.namespaces) &&
+    fields.namespaces.every((item) => typeof item === 'string') &&
     typeof fields.why === 'string'
   );
 };
@@ -88,8 +92,8 @@ const problemOf = (
   item: Classified,
 ): string | null => {
   if (!scenarios.has(item.scenario)) return 'names no scenario of the batch';
-  if (item.namespace === UNSURE) return 'the model is unsure';
-  return config.values.has(item.namespace) ? null : `names no namespace: "${item.namespace}"`;
+  if (item.namespaces.length === 0) return 'the model is unsure';
+  return namespaceSetProblem(config.values, item.namespaces);
 };
 
 /** The answers that check out, as overlay entries with the scenario's own hash, and the rest. */
@@ -106,13 +110,17 @@ export const checkClassifications = (
       problemOf(config, scenarios, item) ?? (valid.has(item.scenario) ? 'answered twice' : null);
     if (problem !== null) {
       rejected.push({
-        proposal: `${item.scenario}: ${item.namespace} (${item.why})`,
+        proposal: `${item.scenario}: [${item.namespaces.join(', ')}] (${item.why})`,
         reason: problem,
       });
       continue;
     }
     const { hash } = scenarios.get(item.scenario) as ScenarioFacts;
-    valid.set(item.scenario, { namespace: item.namespace, hash, why: item.why });
+    valid.set(item.scenario, {
+      namespaces: namespaceSet(config.values, item.namespaces),
+      hash,
+      why: item.why,
+    });
   }
   return { valid, rejected };
 };

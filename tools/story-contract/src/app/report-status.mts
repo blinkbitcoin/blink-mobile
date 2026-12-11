@@ -1,4 +1,5 @@
 import { buildReport, type ScenarioOutcome, type StatusReport } from '../domain/report.mts';
+import type { Orphan } from '../domain/review.mts';
 import type { TreeDiff } from '../domain/tree.mts';
 import type { FileSystem } from '../ports/file-system.mts';
 import type { Reporter } from '../ports/reporter.mts';
@@ -11,6 +12,8 @@ export type ReportOptions = {
   readonly directory: string;
   /** Fail when the reports on disk differ; write nothing. */
   readonly check: boolean;
+  /** Reviewed entries for no scenario, listed in the reports. */
+  readonly orphans: readonly Orphan[];
 };
 
 export type ReportResult = { readonly report: StatusReport; readonly diff: TreeDiff };
@@ -21,7 +24,7 @@ export const reportStatus = async (
   outcomes: readonly ScenarioOutcome[],
   options: ReportOptions,
 ): Promise<ReportResult> => {
-  const report = buildReport(outcomes);
+  const report = buildReport(outcomes, options.orphans);
   const files = deps.reporters.flatMap((reporter) => reporter.render(report));
   const names = new Set(files.map((file) => file.path));
   const diff = await syncTree(deps.fs, files, {

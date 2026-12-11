@@ -24,6 +24,7 @@ describe('runtime mode', () => {
       scope: ALL_FLOWS,
       check: false,
       strict: false,
+      orphans: [],
     });
     const result = await runRuntime({ fs, emitter }, outcomes);
     assert.match(result.directory, /^\/tmp\/story-contract-run-\d+$/);

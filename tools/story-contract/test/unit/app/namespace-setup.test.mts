@@ -13,7 +13,7 @@ const CONFIG = parseNamespaceConfig({
   tag: 'account',
   values: { custodial: 'Hosted.', 'non-custodial': 'Self.', 'logged-out': 'None.' },
   overrides: '/s/namespaces.json',
-  rules: [{ namespace: 'custodial', given: 'custodial' }],
+  rules: [{ namespaces: 'custodial', given: 'custodial' }],
 }) as NamespaceConfig;
 
 const STORIES = [
@@ -44,39 +44,52 @@ const setup = (fs: ReturnType<typeof memoryFileSystem>, appMap = emptyAppMap()) 
 
 describe('namespaceClassifier', () => {
   it('classifies nothing for a consumer without namespaces', async () => {
-    const classify = await namespaceClassifier(
+    const { classify, orphans } = await namespaceClassifier(
       { fs: memoryFileSystem(), config: null, appMap: emptyAppMap() },
       STORIES,
     );
-    assert.deepEqual(classify(facts('send-001--pay')), { namespace: null, by: null });
+    assert.deepEqual(classify(facts('send-001--pay')), { namespaces: [], by: null, stale: null });
+    assert.deepEqual(orphans, []);
   });
 
   it('classifies by the overlay on disk, then the rules; a missing overlay is empty', async () => {
-    const fs = overlay({ 'send-001--pay': { namespace: 'logged-out', hash: 'sha256:x' } });
-    const classify = await namespaceClassifier(
+    const fs = overlay({ 'send-001--pay': { namespaces: ['logged-out'], hash: 'sha256:x' } });
+    const { classify } = await namespaceClassifier(
       { fs, config: CONFIG, appMap: jsonAppMap(CONDITIONAL_MAP) },
       STORIES,
     );
-    assert.deepEqual(classify(facts('send-001--pay')), { namespace: 'logged-out', by: 'overlay' });
+    assert.deepEqual(classify(facts('send-001--pay')), {
+      namespaces: ['logged-out'],
+      by: 'overlay',
+      stale: null,
+    });
     assert.deepEqual(classify(facts('send-001--refund', ['a custodial account'])), {
-      namespace: 'custodial',
+      namespaces: ['custodial'],
       by: 'rule: rule 1',
+      stale: null,
     });
     const none = await namespaceClassifier(
       { fs: memoryFileSystem(), config: CONFIG, appMap: emptyAppMap() },
       STORIES,
     );
-    assert.deepEqual(none(facts('send-001--pay')), { namespace: 'unclassified', by: null });
+    assert.deepEqual(none.classify(facts('send-001--pay')), {
+      namespaces: ['unclassified'],
+      by: null,
+      stale: null,
+    });
   });
 
-  it('fails on an overlay that is no JSON, names no scenario, or a map naming no namespace', async () => {
+  it('lists overlay entries for no scenario rather than failing', async () => {
+    const { orphans } = await setup(
+      overlay({ 'send-009--gone': { namespaces: 'custodial', hash: 'sha256:x' } }),
+    );
+    assert.deepEqual(orphans, [{ entry: "the namespace overlay's send-009--gone" }]);
+  });
+
+  it('fails on an overlay that is no JSON, or a map naming no namespace', async () => {
     await assert.rejects(
       setup(memoryFileSystem({ '/s/namespaces.json': '{' })),
       failsWith('config', '/s/namespaces.json: '),
-    );
-    await assert.rejects(
-      setup(overlay({ 'send-009--gone': { namespace: 'custodial', hash: 'sha256:x' } })),
-      failsWith('invalid-override', 'send-009--gone'),
     );
     const typo = jsonAppMap({
       ...CONDITIONAL_MAP,

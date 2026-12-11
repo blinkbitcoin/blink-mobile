@@ -9,9 +9,9 @@
 3. **Fixtures** (planned): a fixture service seeding the local backend per flow. Each flow
    starts in its namespace's state ([namespaces.md](namespaces.md)): for Blink, the kind of
    account its `account:<namespace>` tag names (custodial, non-custodial, or a clean
-   install for logged-out; `any` in the default account). The config's namespaces will
-   name the fixture each one starts with; until then a step's own fixture seeds the
-   account.
+   install for logged-out). Every variant already carries its fixture request,
+   `{ name: <tag>, params: { namespace } }`; until the service exists a step's own fixture
+   seeds the account.
 4. **Run loop** (planned): area by area on an emulator; device-only scenarios are skipped
    loudly when no physical device is attached and never count as green.
 5. **Coverage** (planned): istanbul-instrumented dev bundle, per-story attribution, a gap
@@ -44,6 +44,11 @@
      unlock-ordered proposer run (100 patterns, 10 requests) gave 32 valid proposals; 24
      were accepted and 8 held back for inventing fixture parameters, taking Blink from 6 to
      15 ready scenarios and from 28.1% to 29.2% of steps resolved.
+   - **Namespace sets and variants** (done): no "any" namespace; a scenario is classified
+     into a set of namespaces and runs as one variant per namespace, each with its own flow,
+     resolution, requirements (the config's per-namespace `requires`), status and fixture
+     request; a scenario counts at its worst variant. Stale reviewed entries hold a scenario
+     for review instead of failing the compile.
 
 Phases 3 to 5 are still planned; phase 6 came first, at the user's request.
 

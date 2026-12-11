@@ -1,15 +1,21 @@
 import { fail } from './errors.mts';
-import { type NamespaceConfig, type NamespaceRule, UNCLASSIFIED } from './namespaces.mts';
-import { listLines } from './text.mts';
+import {
+  type NamespaceConfig,
+  type NamespaceRule,
+  namespaceSet,
+  namespaceSetProblem,
+  UNCLASSIFIED,
+} from './namespaces.mts';
+import type { Orphan, Stale } from './review.mts';
 
 /*
- * Which namespace a scenario is in: the reviewed overlay's entry for it, else the first rule
- * that matches it, else unclassified. An overlay entry is pinned to the scenario's hash, as
- * an override is: once the scenario changes upstream, classifying fails naming it until
- * someone reviews it again.
+ * Which namespaces a scenario runs in: the reviewed overlay's entry for it, else the first
+ * rule that matches it, else unclassified. An overlay entry is pinned to the scenario's hash,
+ * as an override is: once the scenario changes upstream, the entry is stale and the
+ * scenario's variants need review (`review.mts`) until someone reviews it again.
  */
 
-/** What a rule or a reviewer reads a scenario's namespace from. */
+/** What a rule or a reviewer reads a scenario's namespaces from. */
 export type ScenarioFacts = {
   /** `<story id>--<slug>`: the scenario's flow and override name. */
   readonly key: string;
@@ -23,14 +29,32 @@ export type ScenarioFacts = {
   readonly givens: readonly string[];
 };
 
-/** A scenario's namespace and what decided it (`overlay`, `rule: <name>`), or null for neither. */
-export type Classification = { readonly namespace: string | null; readonly by: string | null };
+/**
+ * A scenario's namespaces (one variant each) and what decided them (`overlay`,
+ * `rule: <name>`, or null). Empty for a consumer without namespaces: one variant in none.
+ * A stale overlay entry still gives its namespaces, so the variants are reported in them.
+ */
+export type Classification = {
+  readonly namespaces: readonly string[];
+  readonly by: string | null;
+  readonly stale: Stale | null;
+};
 
-/** For a consumer without namespaces: every scenario in none. */
-export const NO_NAMESPACE: Classification = { namespace: null, by: null };
+/** For a consumer without namespaces: every scenario one variant, in none. */
+export const NO_NAMESPACE: Classification = { namespaces: [], by: null, stale: null };
+
+const UNCLASSIFIED_SCENARIO: Classification = {
+  namespaces: [UNCLASSIFIED],
+  by: null,
+  stale: null,
+};
+
+/** The namespace of each variant: null alone for a consumer without namespaces. */
+export const variantNamespaces = (classification: Classification): readonly (string | null)[] =>
+  classification.namespaces.length === 0 ? [null] : classification.namespaces;
 
 export type OverlayEntry = {
-  readonly namespace: string;
+  readonly namespaces: readonly string[];
   readonly hash: string;
   /** The reviewer's reason, kept for the next one. */
   readonly why: string;
@@ -48,12 +72,16 @@ const record = (value: unknown, where: string, file: string): Fields =>
 
 const toEntry = (config: NamespaceConfig, file: string, [key, raw]: [string, unknown]) => {
   const fields = record(raw, key, file);
-  const { namespace, hash, why } = fields;
-  if (typeof namespace !== 'string' || !config.values.has(namespace))
-    fail('config', `${file}: ${key} names no namespace: "${String(namespace)}"`);
+  const { hash, why } = fields;
+  const problem = namespaceSetProblem(config.values, fields.namespaces);
+  if (problem !== null) fail('config', `${file}: ${key}.namespaces ${problem}`);
   if (typeof hash !== 'string' || !hash.startsWith('sha256:'))
     fail('config', `${file}: ${key} needs the scenario hash it was reviewed against`);
-  const entry: OverlayEntry = { namespace, hash, why: typeof why === 'string' ? why : '' };
+  const entry: OverlayEntry = {
+    namespaces: namespaceSet(config.values, fields.namespaces),
+    hash,
+    why: typeof why === 'string' ? why : '',
+  };
   return [key, entry] as const;
 };
 
@@ -88,15 +116,19 @@ const ruleMatches = (rule: NamespaceRule, facts: ScenarioFacts): boolean =>
 const fromOverlay = (overlay: NamespaceOverlay, facts: ScenarioFacts): Classification | null => {
   const entry = overlay.get(facts.key);
   if (entry === undefined) return null;
-  if (entry.hash !== facts.hash)
-    fail(
-      'stale-override',
-      `the namespace overlay's ${facts.key} was reviewed against ${entry.hash}, but the scenario is now ${facts.hash}: review it again and update its hash`,
-    );
-  return { namespace: entry.namespace, by: 'overlay' };
+  const stale: Stale | null =
+    entry.hash === facts.hash
+      ? null
+      : {
+          kind: 'classification',
+          entry: `the namespace overlay's ${facts.key}`,
+          was: entry.hash,
+          now: facts.hash,
+        };
+  return { namespaces: entry.namespaces, by: 'overlay', stale };
 };
 
-/** The scenario's namespace: the overlay's, else the first matching rule's, else unclassified. */
+/** The scenario's namespaces: the overlay's, else the first matching rule's, else unclassified. */
 export const classify =
   (config: NamespaceConfig, overlay: NamespaceOverlay) =>
   (facts: ScenarioFacts): Classification => {
@@ -104,16 +136,12 @@ export const classify =
     if (reviewed !== null) return reviewed;
     const rule = config.rules.find((item) => ruleMatches(item, facts));
     return rule === undefined
-      ? { namespace: UNCLASSIFIED, by: null }
-      : { namespace: rule.namespace, by: `rule: ${rule.name}` };
+      ? UNCLASSIFIED_SCENARIO
+      : { namespaces: rule.namespaces, by: `rule: ${rule.name}`, stale: null };
   };
 
-/** Fails on overlay entries no scenario has, such as ones left by a renamed scenario. */
-export const assertOverlayUsed = (overlay: NamespaceOverlay, keys: ReadonlySet<string>): void => {
-  const orphans = [...overlay.keys()].filter((key) => !keys.has(key));
-  if (orphans.length > 0)
-    fail(
-      'invalid-override',
-      `the namespace overlay classifies no such scenario (renamed or removed?):\n${listLines(orphans)}`,
-    );
-};
+/** Overlay entries no scenario has, such as ones left by a renamed or removed scenario. */
+export const overlayOrphans = (overlay: NamespaceOverlay, keys: ReadonlySet<string>): Orphan[] =>
+  [...overlay.keys()]
+    .filter((key) => !keys.has(key))
+    .map((key) => ({ entry: `the namespace overlay's ${key}` }));

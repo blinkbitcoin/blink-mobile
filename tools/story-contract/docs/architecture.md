@@ -8,7 +8,8 @@ src/
   domain/    types and pure functions: Story, Scenario, hashes, tags, manifest, tree diff,
              the plan IR (Action, Selector), the Requirement vocabulary, Status, step
              definitions, overrides, flow names, the report model and readiness, the app
-             map and navigation over it, namespaces and their classification
+             map and navigation over it, namespaces, their classification and variants,
+             stale and orphaned reviewed entries (review)
   ports/     interfaces only
   app/       use-cases: importStories, verifyStories, readStories, namespaceClassifier,
              resolvePlans,
@@ -76,16 +77,20 @@ the import owns → write, or under `--check` fail on any difference.
 and scenarios, slugged) → `--area`/`--id` selection and its flow scope → overrides loaded
 and each checked against a scenario → `namespaceClassifier` (the namespace overlay read and
 checked, the app map's namespaces checked against the config; none for a consumer without)
-→ `resolvePlans`: per scenario, its namespace (overlay, then rules, then unclassified), then
-`chainResolver` (override, then step library, then
-the LLM slot, which only `run --runtime --llm` fills) → requirements (the steps' or the override's, plus the consumer's
-`noShots` rules over upstream's no_shots.json) → status (`ready`, `device-only`, `blocked`,
-`pending`) and an `ExecutionPlan` starting with a clean launch. Then one of:
+→ `resolvePlans`: per scenario, its set of namespaces (overlay, then rules, then
+unclassified), then one variant per namespace: `chainResolver` in that namespace (override,
+then step library, then the LLM slot, which only `run --runtime --llm` fills; a stale
+override stops it) → requirements (the steps' or the override's, the namespace's, plus the
+consumer's `noShots` rules over upstream's no_shots.json) → status (`ready`, `device-only`,
+`blocked`, `pending`, or `needs-review` for a stale reviewed entry) and an `ExecutionPlan`
+starting with a clean launch, with its fixture request. Then one of:
 
 - `compileFlows`: `Emitter.emit` over the plans → tree diff against the files the emitter
   owns inside the scope → write and delete, or under `--check` fail on any difference;
   `--strict` first fails on any pending scenario.
-- `reportStatus`: one `StatusReport` (counts by area, rows with every pending step, pending
+- `reportStatus`: one `StatusReport` (scenarios by area at their worst variant, variants by
+  namespace, the scenarios whose variants differ, what needs review, rows per variant with
+  every pending step, pending
   patterns, unknown texts, screens the map cannot reach, the scenarios closest to ready and
   the patterns ranked by what they would complete)
   → every `Reporter` → the same tree sync over the reporters' files.

@@ -192,10 +192,14 @@ describe('LLM commands', () => {
     const bare = { ...runtime, cwd: `${DIR}/overrides` };
     assert.equal(
       await runCli(['accept', 'proposed/settings-044--x.yaml', '--config', CONFIG], bare),
-      1,
+      0,
     );
     assert.ok(runtime.fs.files.has(`${DIR}/overrides/settings-044--x.yaml`));
-    assert.match(lines(runtime).at(-1) ?? '', /overrides for no scenario/);
+    assert.ok(
+      lines(runtime).includes(
+        'warn: override settings-044--x.yaml is for no scenario (renamed or removed upstream?): review it, then move or delete it',
+      ),
+    );
     const none = fakeRuntime({ modules: { [CONFIG]: { source: { repo: 'o/r', path: 'docs' } } } });
     assert.equal(await cli(none, 'accept', 'x.mts'), 1);
     assert.match(lines(none).at(-1) ?? '', /has no contract section, which accept needs/);

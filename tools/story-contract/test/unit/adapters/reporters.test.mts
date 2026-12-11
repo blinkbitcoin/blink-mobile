@@ -37,14 +37,20 @@ const REPORT = buildReport([
 const files = (reporter: ReturnType<typeof jsonReporter>) =>
   Object.fromEntries(reporter.render(REPORT).map((file) => [file.path, toText(file.bytes)]));
 
+const variant = (storyId: string, namespace: string, kind: 'ready' | 'blocked' | 'pending') =>
+  outcome({ storyId, namespace, classifiedBy: 'overlay', status: { kind, reason: '' } });
+
 describe('reporters', () => {
-  it('writes status.json with the counts and one row per scenario', () => {
+  it('writes status.json with the counts and one row per variant', () => {
     const json = JSON.parse(files(jsonReporter())['status.json'] ?? '');
-    assert.equal(json.formatVersion, 1);
-    assert.deepEqual(json.total.counts, { ready: 1, 'device-only': 1, blocked: 1, pending: 1 });
-    assert.equal(json.scenarios.length, 4);
+    assert.equal(json.formatVersion, 2);
+    const counts = { ready: 1, 'device-only': 1, blocked: 1, pending: 1, 'needs-review': 0 };
+    assert.deepEqual([json.total.counts, json.variants.counts], [counts, counts]);
+    assert.equal(json.rows.length, 4);
     assert.equal(json.areas[0].area, 'send');
-    assert.deepEqual(json.scenarios[3].pending, [
+    assert.deepEqual(json.sameBehaviour, { scenarios: 0, namespaces: [], differ: [] });
+    assert.deepEqual(json.review, { stale: [], orphans: [] });
+    assert.deepEqual(json.rows[3].reasons, [
       'no step matches: When I fly',
       'text not in app: "maria" (Then I see "maria")',
       'screen not in the app map: "Card fees" (Given I am on "Card fees")',
@@ -59,7 +65,7 @@ describe('reporters', () => {
     );
     assert.match(
       status,
-      /\| Area \| Scenarios \| ready \| device-only \| blocked \| pending \|\n\| --- \| --- \| --- \| --- \| --- \| --- \|\n\| send \| 4 \| 1 \| 1 \| 1 \| 1 \|\n\| all \| 4 \| 1 \| 1 \| 1 \| 1 \|/,
+      /\| Area \| Scenarios \| ready \| device-only \| blocked \| pending \| needs-review \|\n\| --- \| --- \| --- \| --- \| --- \| --- \| --- \|\n\| send \| 4 \| 1 \| 1 \| 1 \| 1 \| 0 \|\n\| all \| 4 \| 1 \| 1 \| 1 \| 1 \| 0 \|\n\n- \*\*ready/,
     );
     assert.match(
       status,
@@ -68,6 +74,64 @@ describe('reporters', () => {
     assert.match(status, /## ready \(1\)/);
     assert.match(status, /\| `send-004--pay` \| Pay \| needs backend:card \| {2}\|/);
     assert.doesNotMatch(status, /send-003/);
+    assert.doesNotMatch(status, /Variants:|Same behaviour|Needs review/);
+  });
+
+  it('shows the variants of a scenario in several namespaces, the ones that differ, and what needs review', () => {
+    const stale = {
+      kind: 'override' as const,
+      entry: 'override o.yaml',
+      was: 'sha256:a',
+      now: 'sha256:b',
+    };
+    const outcomes = [
+      variant('send-001', 'custodial', 'ready'),
+      variant('send-001', 'non-custodial', 'blocked'),
+      variant('send-009', 'custodial', 'ready'),
+      variant('send-009', 'logged-out', 'pending'),
+      ...Array.from({ length: 51 }, (_, index) =>
+        ['custodial', 'non-custodial'].map((namespace) =>
+          outcome({
+            storyId: `home-${String(index + 1).padStart(3, '0')}`,
+            area: 'home',
+            namespace,
+            classifiedBy: 'overlay',
+            stale,
+            status: { kind: namespace === 'custodial' ? 'needs-review' : 'ready', reason: 'r' },
+          }),
+        ),
+      ).flat(),
+    ];
+    const report = buildReport(outcomes, [{ entry: 'override gone.yaml' }]);
+    const status = toText(markdownReporter().render(report)[0]?.bytes ?? new Uint8Array());
+    assert.match(
+      status,
+      /\n\nVariants: 106 \(53 ready, 0 device-only, 1 blocked, 1 pending, 51 needs-review\)\.\n/,
+    );
+    assert.match(
+      status,
+      /\| Area \| custodial \(ready\/variants\) \| non-custodial \(ready\/variants\) \| logged-out \(ready\/variants\) \|\n\| --- \| --- \| --- \| --- \|\n\| send \| 2\/2 \| 0\/1 \| 0\/1 \|\n\| home \| 0\/51 \| 51\/51 \| {2}\|\n/,
+    );
+    assert.match(
+      status,
+      /## Same behaviour, several namespaces\n\n53 scenarios are the same behaviour verified in more than one namespace; the variants of 53 of them differ in status:\n\n\| Flow \| custodial \| non-custodial \| logged-out \|\n\| --- \| --- \| --- \| --- \|\n\| `send-001--pay` \| ready \| blocked \| {2}\|\n\| `send-009--pay` \| ready \| {2}\| pending \|\n/,
+    );
+    assert.match(status, /… and 3 more scenarios \(see status\.json\)\./);
+    assert.match(
+      status,
+      /## Needs review \(51\)\n[\s\S]*\| `home-001--pay` \| custodial, non-custodial \| override o\.yaml was reviewed against sha256:a/,
+    );
+    assert.match(
+      status,
+      /Reviewed entries for no scenario:\n\n- override gone\.yaml is for no scenario/,
+    );
+    assert.match(
+      status,
+      /## blocked \(1\)\n\n\| Flow \| Namespace \| Scenario \| Reason \| Resolved by \|\n[^\n]+\n\| `send-001--pay` \| non-custodial \| Pay \| {2}\| library \|/,
+    );
+    const orphansOnly = buildReport([], [{ entry: 'override gone.yaml' }]);
+    const alone = toText(markdownReporter().render(orphansOnly)[0]?.bytes ?? new Uint8Array());
+    assert.match(alone, /## Needs review \(0\)\n[\s\S]*- override gone\.yaml/);
   });
 
   it('adds counts by namespace to status.md, with what classified them and which nothing did', () => {
@@ -84,7 +148,7 @@ describe('reporters', () => {
     );
     assert.match(
       status,
-      /## By namespace\n\n\| Namespace \| Scenarios \| ready \| device-only \| blocked \| pending \|\n\| --- \| --- \| --- \| --- \| --- \| --- \|\n\| custodial \| 2 \| 2 \| 0 \| 0 \| 0 \|\n\| unclassified \| 21 \| 21 \| 0 \| 0 \| 0 \|\n/,
+      /## By namespace\n\n[^|]+\| Namespace \| Variants \| ready \| device-only \| blocked \| pending \| needs-review \|\n\| --- \| --- \| --- \| --- \| --- \| --- \| --- \|\n\| custodial \| 2 \| 2 \| 0 \| 0 \| 0 \| 0 \|\n\| unclassified \| 21 \| 21 \| 0 \| 0 \| 0 \| 0 \|\n/,
     );
     assert.match(
       status,
@@ -120,11 +184,11 @@ describe('reporters', () => {
     const pending = files(markdownReporter())['pending-steps.md'] ?? '';
     assert.match(
       pending,
-      /^# Pending steps\n\n[^\n]+\n\n## Closest to ready\n[\s\S]*\| Steps missing \| Scenarios \|\n\| --- \| --- \|\n\| 1 \| 0 \|\n\| 2 \| 0 \|\n\| 3 \| 1 \|\n/,
+      /^# Pending steps\n\n[^\n]+\n\n## Closest to ready\n[\s\S]*\| Steps missing \| Variants \|\n\| --- \| --- \|\n\| 1 \| 0 \|\n\| 2 \| 0 \|\n\| 3 \| 1 \|\n/,
     );
     assert.match(
       pending,
-      /### Patterns by the scenarios they would complete\n\n\| # \| Completes \| Alone \| Steps \| Pattern \| Example stories \|\n\| --- \| --- \| --- \| --- \| --- \| --- \|\n\| 1 \| 0\.3 \| 0 \| 1 \| When I fly \| send-003 \|\n/,
+      /### Patterns by the variants they would complete\n\n\| # \| Completes \| Alone \| Steps \| Pattern \| Example stories \|\n\| --- \| --- \| --- \| --- \| --- \| --- \|\n\| 1 \| 0\.3 \| 0 \| 1 \| When I fly \| send-003 \|\n/,
     );
     assert.match(
       pending,

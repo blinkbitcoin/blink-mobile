@@ -38,6 +38,7 @@ const plan = (overrides: Partial<ExecutionPlan> = {}): ExecutionPlan => ({
   storyId: 'send-001',
   area: 'send',
   namespace: null,
+  fixture: null,
   scenario: 'Pay: an "invoice"',
   slug: 'pay-an-invoice',
   scenarioHash: 'sha256:x',

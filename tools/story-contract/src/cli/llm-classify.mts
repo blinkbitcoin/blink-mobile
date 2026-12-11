@@ -18,8 +18,9 @@ import { reportSpend } from './llm-report.mts';
 import type { Runtime } from './runtime.mts';
 
 /*
- * `propose --mode classify`: the scenarios nothing classifies, sent in batches to the LLM,
- * its checked answers written as proposed overlay files for review (namespaces.md).
+ * `propose --mode classify`: the scenarios nothing classifies, and those whose reviewed
+ * overlay entry went stale, sent in batches to the LLM, its checked answers (a set of
+ * namespaces each) written as proposed overlay files for review (namespaces.md).
  */
 
 const tokens = (count: number): string => count.toLocaleString('en-US');
@@ -44,12 +45,14 @@ export const reportClassification = (result: ClassifyResult, logger: Logger): vo
   );
 };
 
-/** The unclassified scenarios of the run, as the classifier reads them. */
+/** Whether a variant's scenario is for the classifier: unclassified, or its entry stale. */
+const toClassify = (outcome: Prepared['outcomes'][number]): boolean =>
+  outcome.namespace === UNCLASSIFIED || outcome.stale?.kind === 'classification';
+
+/** The scenarios of the run to classify, as the classifier reads them. */
 const unclassified = (prepared: Prepared) => {
   const left = new Set(
-    prepared.outcomes
-      .filter((outcome) => outcome.namespace === UNCLASSIFIED)
-      .map((outcome) => flowName(outcome.storyId, outcome.slug)),
+    prepared.outcomes.filter(toClassify).map((outcome) => flowName(outcome.storyId, outcome.slug)),
   );
   return prepared.stories
     .flatMap((story) => story.scenarios.map((scenario) => factsOf(story, scenario)))
