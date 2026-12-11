@@ -1,0 +1,10 @@
+# pnpm settings for this package alone: it is installed on its own
+# (`pnpm --dir tools/story-contract install --ignore-workspace`), apart from the
+# app it sits in, so none of the app's settings reach it.
+
+# Never be the first to install a release: a version must be a day old (in
+# minutes) before pnpm resolves it. The same guard as the app's.
+minimumReleaseAge: 1440
+
+# Dependency install scripts pnpm may run (it blocks every one not listed).
+allowBuilds: {}
