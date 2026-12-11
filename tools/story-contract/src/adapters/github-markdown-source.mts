@@ -86,8 +86,15 @@ const readAll = async (fs: FileSystem, root: string): Promise<SourceFile[]> => {
   return Promise.all((await fs.list(root)).map(read));
 };
 
+/** Asks GraphQL, as `gh repo clone` does, so an outage there reads as unavailable too. */
+const probeArgs = (repo: string): string[] => {
+  const [owner, name] = repo.split('/');
+  const query = `query=query{repository(owner:"${owner}",name:"${name}"){nameWithOwner}}`;
+  return ['api', 'graphql', '-f', query, '--jq', '.data.repository.nameWithOwner'];
+};
+
 const availability = async ({ repo, runner }: GitHubSourceOptions): Promise<Availability> => {
-  const result = await runner.run('gh', ['api', `repos/${repo}`, '--jq', '.full_name']);
+  const result = await runner.run('gh', probeArgs(repo));
   if (result.code === 0) return { ok: true };
   const why = result.code === 127 ? 'the gh CLI is not installed' : firstLine(result.stderr);
   return { ok: false, reason: `cannot read ${repo} through gh: ${why}` };

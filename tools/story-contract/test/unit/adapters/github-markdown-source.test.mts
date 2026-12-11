@@ -70,7 +70,17 @@ describe('GitHubMarkdownSource', () => {
     const runner = scriptedRunner(() => ok('o/r\n'));
     assert.deepEqual(await source(runner).availability(), { ok: true });
     assert.deepEqual(runner.calls, [
-      { command: 'gh', args: ['api', 'repos/o/r', '--jq', '.full_name'] },
+      {
+        command: 'gh',
+        args: [
+          'api',
+          'graphql',
+          '-f',
+          'query=query{repository(owner:"o",name:"r"){nameWithOwner}}',
+          '--jq',
+          '.data.repository.nameWithOwner',
+        ],
+      },
     ]);
   });
 
