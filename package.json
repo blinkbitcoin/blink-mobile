@@ -52,7 +52,8 @@
     "check:format": "biome format .",
     "fix:format": "biome format --write .",
     "check:unused": "knip",
-    "test:scripts": "test-scripts"
+    "test:scripts": "test-scripts",
+    "stories:import": "pnpm --dir tools/story-contract story-contract import --config ../../user-stories/story-contract.config.mts"
   },
   "dependencies": {
     "@apollo/client": "^4.3.9",

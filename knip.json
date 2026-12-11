@@ -14,8 +14,9 @@
     // The imported user stories and their config, which the story-contract library reads.
     "user-stories/**"
   ],
-  // System tools the scripts call, not packages.
-  "ignoreBinaries": ["watchman", "adb", "pod", "typos", "make"],
+  // System tools the scripts call, not packages; story-contract is the script of
+  // tools/story-contract that stories:import runs there.
+  "ignoreBinaries": ["watchman", "adb", "pod", "typos", "make", "story-contract"],
   "ignoreDependencies": [
     // @react-native/babel-preset's transform-runtime imports its helpers into the bundle.
     "@babel/runtime",

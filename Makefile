@@ -45,3 +45,22 @@ backend-update: ## Vendor another core release for the local backend, then re-lo
 
 emulator: ## Boot the Pixel_API_36 emulator with wiped data
 	emulator -avd Pixel_API_36 -gpu swiftshader -wipe-data -no-boot-anim
+
+# ---------- User stories (tools/story-contract, user-stories/) ----------
+
+# The library lints and tests itself, apart from the app; ci gains it here, outside the
+# block sync-tooling rewrites.
+ci: check-stories
+
+setup-stories: ## Install the story-contract library's own dependencies (tools/story-contract)
+	pnpm --dir tools/story-contract install --frozen-lockfile
+
+check-stories: check-stories-library check-stories-import ## The story-contract library's gates, then user-stories/ against blink-stories
+
+check-stories-library: setup-stories ## The story-contract library's lint, types and tests (100% coverage)
+	pnpm --dir tools/story-contract check
+
+check-stories-import: setup-stories ## user-stories/ against the blink-stories commit it pins; skips when gh cannot read the repository
+	pnpm stories:import --check --skip-unavailable
+
+.PHONY: setup-stories check-stories check-stories-library check-stories-import
