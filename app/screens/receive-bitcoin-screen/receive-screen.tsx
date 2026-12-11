@@ -76,7 +76,9 @@ const LoadingView: React.FC = () => {
 
 const ReceiveScreen = () => {
   const { params } = useRoute<RouteProp<RootStackParamList, "receiveBitcoin">>()
-  const isCardDeposit = params?.destination === CARD
+  const { isSelfCustodial } = useActiveWallet()
+  /** Only a custodial account holds a Card Balance, whatever a link asks for. */
+  const isCardDeposit = params?.destination === CARD && !isSelfCustodial
 
   if (isCardDeposit) return <CardDepositReceive />
   return <WalletReceive />

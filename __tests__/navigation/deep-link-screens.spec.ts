@@ -1,6 +1,11 @@
 import { getStateFromPath } from "@react-navigation/native"
 
-import { DEEP_LINK_SCREENS, isCardDeepLinkPath } from "@app/navigation/deep-link-screens"
+import {
+  DEEP_LINK_SCREENS,
+  isCardDeepLinkPath,
+  receiveScreenId,
+} from "@app/navigation/deep-link-screens"
+import { CARD } from "@app/types/amounts"
 
 /**
  * The webView route's `allowArbitraryUrl` param bypasses the WebView entry-origin
@@ -190,5 +195,13 @@ describe("isCardDeepLinkPath", () => {
   it("does not take a path that only starts with the same letters", () => {
     expect(isCardDeepLinkPath("cards")).toBe(false)
     expect(isCardDeepLinkPath("cardano/payment")).toBe(false)
+  })
+})
+
+describe("receiveScreenId", () => {
+  it("gives a receive into the Card Balance its own screen, apart from a wallet's", () => {
+    expect(receiveScreenId({ params: { destination: CARD } })).toBe(CARD)
+    expect(receiveScreenId({ params: undefined })).toBe("wallet")
+    expect(receiveScreenId({})).toBe("wallet")
   })
 })
