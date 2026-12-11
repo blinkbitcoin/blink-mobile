@@ -6,7 +6,7 @@ tags:
   - story
   - send
   - send-080
-  - account:any
+  - account:non-custodial
 ---
 - launchApp:
     clearState: true

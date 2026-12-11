@@ -23,8 +23,10 @@ export default {
     flows: '../.maestro/stories',
     // accept formats the step modules it moves into adapter/steps with the app's formatter.
     format: ['pnpm', 'exec', 'biome', 'format', '--write'],
-    // Every scenario runs in one kind of account (tools/story-contract/docs/namespaces.md):
-    // the reviewed overlay says, else the first rule that matches, else it is unclassified.
+    // Every scenario runs in one or more kinds of account, each verified separately as its
+    // own variant (tools/story-contract/docs/namespaces.md): the reviewed overlay says which,
+    // else the first rule that matches, else it is unclassified. There is no "any": behaviour
+    // custodial and non-custodial accounts share is listed in both, and checked in both.
     namespaces: {
       tag: 'account',
       values: {
@@ -34,8 +36,10 @@ export default {
           'A self-custodial wallet on the device (Breez SDK, Spark): Incognito or Enhanced mode, a backup phrase or cloud backup, Stable Balance, emergency exit, and the wallet created or restored.',
         'logged-out':
           'No account on the device yet: the first launch, the logged-out Home, and onboarding up to creating, restoring or logging in to an account.',
-        any: 'The same for every kind of account, custodial or non-custodial (the PIN lock, display currency, language, the map, Learn). Never a story that names, or only makes sense for, one kind.',
       },
+      // A non-custodial wallet needs the Breez SDK, so every non-custodial variant needs its
+      // API key in the build (upstream's no_shots.json says the same for the stories it names).
+      requires: { 'non-custodial': ['credentials:breez'] },
       overrides: 'adapter/namespaces.overrides.json',
       // First match wins: the narrow Given steps first, then the Feature line's persona,
       // then whole areas or groups that only one kind of account has.
@@ -45,19 +49,19 @@ export default {
           // are off"), a wallet it has not got ("no non-custodial wallet") or one it is
           // only now creating or restoring.
           name: 'non-custodial Given',
-          namespace: 'non-custodial',
+          namespaces: ['non-custodial'],
           given:
             /(?<!\bno |restore a |chose a )(non|self)-custodial (account|wallet|user|session|dollar balance|fee quote|send|deposit)\b|\baccount is non-custodial\b|\b(incognito|enhanced) mode\b|\bbackup phrase\b|\bstable balance is (on|off)\b/i,
         },
         {
           name: 'logged-out Given',
-          namespace: 'logged-out',
+          namespaces: ['logged-out'],
           given:
             /\bnot (logged|signed) in\b|\bbut logged out\b|\bfresh install\b|\brestore a non-custodial wallet\b|\bchose a non-custodial account\b|\bin create mode\b|\ballows (existing )?custodial accounts\b/i,
         },
         {
           name: 'custodial Given',
-          namespace: 'custodial',
+          namespaces: ['custodial'],
           given:
             /(?<!non-|self-)custodial (account|user|profile|session|fee quote|on-chain send)|\blevel[- ](0|1|2|zero|one|two)\b|\btrial account\b|\blogged in(to)?\b/i,
         },
@@ -65,23 +69,23 @@ export default {
         // account is on the device, so it is left to the reviewed overlay.
         {
           name: 'non-custodial persona',
-          namespace: 'non-custodial',
+          namespaces: ['non-custodial'],
           feature: /^As a non-custodial user(?! restoring)\b(?!.*\brestore)/i,
         },
         {
           name: 'custodial persona',
-          namespace: 'custodial',
+          namespaces: ['custodial'],
           feature:
             /^As an? (custodial|trial|level[- ](zero|0|1|2|one|two)|new level 1|high-level|migrating) user\b(?!.*\brestore)|^As an? (new |privacy-minded )?cardholder\b|^As a user who must migrate\b/i,
         },
         {
           name: 'logged-out persona',
-          namespace: 'logged-out',
+          namespaces: ['logged-out'],
           feature:
             /^As an? (visitor|signed-out user|logged-out user|user without a wallet|user browsing without a wallet)\b/i,
         },
         // The Blink card is only for custodial accounts.
-        { name: 'card area', namespace: 'custodial', area: 'card' },
+        { name: 'card area', namespaces: ['custodial'], area: 'card' },
       ],
     },
     // What upstream's no_shots.json reasons say a story needs (any case, substring).

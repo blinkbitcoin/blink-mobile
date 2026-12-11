@@ -6,7 +6,7 @@ tags:
   - story
   - send
   - send-007
-  - account:any
+  - account:custodial
 ---
 - launchApp:
     clearState: true
