@@ -36,6 +36,7 @@ pnpm story-contract run --config $CONFIG --runtime --dry-run  # runtime mode, em
 pnpm story-contract propose --config $CONFIG --llm [--dry-run] # LLM proposals, for review
 pnpm story-contract propose --config $CONFIG --llm --mode classify  # namespaces, for review
 pnpm story-contract accept --config $CONFIG <proposal file>    # move one in, then compile
+pnpm story-contract refresh --config $CONFIG [--llm]          # new stories: import … report
 ```
 
 `import` reads the source with plain git over HTTPS, with the `gh` CLI as git's credential
@@ -73,6 +74,8 @@ app strings in `test/fixtures/contract`.
 - [Namespaces](docs/namespaces.md): scenarios split by account kind (or any state the stories
   do not tag), classified into a set of kinds by rules and a reviewed overlay, and run as one
   variant per kind
+- [When new stories arrive](docs/runbook.md): `refresh`, `refresh.md`, and reviewing what
+  went stale
 - [Modes](docs/modes.md): compile-time and runtime execution
 - [The LLM proposer](docs/llm.md): providers and their detection, checks, cost control
 - [Authoring an adapter](docs/adapters.md)

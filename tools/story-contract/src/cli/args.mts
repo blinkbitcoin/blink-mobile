@@ -42,6 +42,7 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
                               [--order unlock|frequency] [--area <area>] [--dry-run]
                               [--provider <name>] [--max-cost <usd>] [--max-requests <n>]
        story-contract accept --config <path> <proposal file>
+       story-contract refresh --config <path> [--ref <ref>] [--skip-unavailable] [--llm …]
 
   import              Import the stories from their source into the config's output directory.
   verify              Check the imported stories against their own index.json, offline.
@@ -55,6 +56,10 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
                       review; with --mode classify, for the namespaces of the scenarios
                       nothing classifies.
   accept              Move a reviewed proposal into the step library or overrides, then compile.
+  refresh             When new stories arrive: import, verify, classify and compile, report,
+                      then write refresh.md (what changed, what needs review, what no rule
+                      classifies); nothing when upstream has not changed. With --llm, also
+                      propose namespaces and steps for the added and changed scenarios.
   --config <path>     The consumer's config module (story-contract.config.mts).
   --ref <ref>         A branch, tag or sha to import instead of the config's ref.
   --check             Re-derive everything and fail on any difference; writes nothing.

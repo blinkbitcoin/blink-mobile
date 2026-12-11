@@ -122,7 +122,7 @@ An entry for a scenario that no longer exists (renamed or removed upstream) is l
 same way, under "Reviewed entries for no scenario", and warned about. Review one by checking
 the story again and updating the hash (or the namespaces, or the override's actions);
 `propose --mode classify` drafts a fresh entry for a stale classification, and `accept`
-replaces the stale entry with it.
+replaces the stale entry with it. See [When new stories arrive](runbook.md).
 
 `propose --mode classify` drafts entries for the unclassified scenarios with an LLM, into
 `proposed/` beside the overlay, for a person to review; `accept` merges a reviewed file

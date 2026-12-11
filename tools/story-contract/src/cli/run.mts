@@ -6,6 +6,7 @@ import { importDeps, verifyDeps } from './compose.mts';
 import { configOf } from './config.mts';
 import { CONTRACT_COMMANDS } from './contract-commands.mts';
 import { LLM_COMMANDS } from './llm-commands.mts';
+import { refreshCommand } from './refresh.mts';
 import { reportImport, reportVerify } from './report.mts';
 import type { Runtime } from './runtime.mts';
 
@@ -34,6 +35,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   verify: verifyCommand,
   ...CONTRACT_COMMANDS,
   ...LLM_COMMANDS,
+  refresh: refreshCommand,
 };
 
 const EXIT_CODES: Partial<Readonly<Record<ErrorCode, number>>> = { usage: 2 };

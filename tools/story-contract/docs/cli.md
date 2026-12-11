@@ -10,11 +10,14 @@ story-contract propose --config <path> --llm [--mode steps|classify] [--top <n>]
                        [--order unlock|frequency] [--area <area>] [--dry-run]
                        [--provider <name>] [--max-cost <usd>] [--max-requests <n>]
 story-contract accept --config <path> <proposal file>
+story-contract refresh --config <path> [--ref <ref>] [--skip-unavailable] [--llm …]
 ```
 
 `import` reads the source (network, git); `propose`, and `run` with `--llm`, ask an LLM;
-every other command is offline. `compile`, `report`, `run`, `propose` and `accept` need the
-config's `contract` section. The LLM commands are in [llm.md](llm.md).
+every other command is offline; `refresh` imports, then works offline unless `--llm`.
+`compile`, `report`, `run`, `propose`, `accept` and `refresh` need the config's `contract`
+section. `refresh`, what to run when new stories arrive, is in
+[the runbook](runbook.md). The LLM commands are in [llm.md](llm.md).
 
 | Option               | Meaning                                                                                                                                  |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,8 +29,8 @@ config's `contract` section. The LLM commands are in [llm.md](llm.md).
 | `--area <area>`      | `compile`, `run`: only the stories of one area                                                                                           |
 | `--id <id>`          | `compile`, `run`: only one story                                                                                                         |
 | `--runtime`          | `run`: runtime mode, nothing written to the repository                                                                                   |
-| `--dry-run`          | `run`: resolve and emit into a scratch directory, but do not execute; `propose`: plan and estimate the batches, send nothing             |
-| `--llm`              | `propose`, `run`: use an LLM (also `STORY_CONTRACT_LLM=1`); off by default, refused by `compile`                                         |
+| `--dry-run`          | `run`: resolve and emit into a scratch directory, but do not execute; `propose` (and `refresh --llm`): plan the batches, send nothing    |
+| `--llm`              | `propose`, `run`, `refresh`: use an LLM (also `STORY_CONTRACT_LLM=1`); off by default, refused by `compile`                              |
 | `--provider <name>`  | `auto` (default) or one provider: `claude`, `codex`, `agy`, `gemini`, `kimi`, `grok`, `anthropic-api`                                    |
 | `--mode <mode>`      | `propose`: `steps` (default) or `classify`, the namespaces of the scenarios nothing classifies ([llm.md](llm.md#classifying-namespaces)) |
 | `--top <n>`          | `propose`: the first n pending patterns (default 20), or with `--mode classify` the first n unclassified scenarios (default all)         |
@@ -131,6 +134,7 @@ step library and reports) is never touched. Re-running it on the same commit cha
 | `<reports>/status.md`              | scenario counts by area and status (each scenario at its worst variant); with namespaces, variants by namespace and by area per namespace, what classified them, the scenarios whose variants differ, and what needs review; then the needs-review, device-only, blocked and ready variants |
 | `<reports>/pending-steps.md`       | the scenarios closest to ready (one, two and three steps away, grouped by what they miss) and the patterns that would complete the most; then unresolved steps grouped by pattern (quoted text as "X"), most frequent first; text not in the app; screens the app map cannot reach          |
 | `<reports>/status.json`            | `formatVersion: 2`: the scenario and variant counts, `sameBehaviour`, `classification`, `review`, and one row per variant (`id`, `kind`, `status`, `reasons`: every step that holds a pending one back, `fixture`, `stale`), for tools                                                      |
+| `<reports>/refresh.md`             | written by `refresh` alone, when the import changed something: stories and scenarios added, changed and removed by area and namespace, what needs review, and the new scenarios no rule classifies ([runbook.md](runbook.md))                                                               |
 
 A flow's slug is its scenario name slugified (`scenario-<n>` for a name with no letters); two
 scenarios of a story with the same slug fail the compile. A flow runs the fixture script with

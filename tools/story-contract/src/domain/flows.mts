@@ -12,6 +12,8 @@ export const REPORT_FILES = {
   json: 'status.json',
   status: 'status.md',
   pending: 'pending-steps.md',
+  /** Written by `refresh` alone: what the last refresh brought. */
+  refresh: 'refresh.md',
 } as const;
 
 export const flowName = (storyId: string, slug: string): string => `${storyId}--${slug}`;

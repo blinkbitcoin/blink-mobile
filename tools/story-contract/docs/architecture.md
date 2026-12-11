@@ -121,6 +121,15 @@ the step tester, each example in the namespace of a scenario it is pending in) a
 for a dry run). `acceptProposal` moves one proposal into the live directory, or merges a
 proposed overlay file into the overlay, and the CLI compiles. See [llm.md](llm.md).
 
+## Refresh pipeline
+
+The stories before, snapshotted (each scenario's hash and namespaces, `storySnapshots`) →
+`importStories` → `verifyStories` → the resolve pipeline over every story → `compileFlows`
+and `reportStatus` → when the import changed anything, `diffSnapshots` and `refreshReport`
+into `refresh.md` (`markdown-refresh`) → with `--llm`, the classify and step proposers over
+the added and changed scenarios' variants (`freshOutcomes`). With no upstream change every
+step writes nothing.
+
 ## Verify pipeline
 
 Offline, from the output directory alone: read the owned files → `index.json` → per entry,

@@ -7,7 +7,13 @@ import { planProposals, runProposals } from '../app/propose-steps.mts';
 import { fail } from '../domain/errors.mts';
 import type { CliArgs } from './args.mts';
 import { configOf } from './config.mts';
-import { compileCommand, type LlmSlot, prepare, runCommand } from './contract-commands.mts';
+import {
+  compileCommand,
+  type LlmSlot,
+  type Prepared,
+  prepare,
+  runCommand,
+} from './contract-commands.mts';
 import { assertLlm, chooseProvider, DEFAULTS, guarded, llmEnabled } from './llm.mts';
 import { classifyCommand } from './llm-classify.mts';
 import { reportEstimates, reportProposals, reportSpend } from './llm-report.mts';
@@ -24,6 +30,15 @@ const proposeCommand = async (args: CliArgs, runtime: Runtime): Promise<void> =>
   assertLlm(args, runtime);
   const prepared = await prepare(args, runtime, { filter: args });
   if (args.mode === 'classify') return classifyCommand(args, runtime, prepared);
+  return proposeSteps(args, runtime, prepared);
+};
+
+/** Step definitions and overrides for the prepared variants' pending patterns, for review. */
+export const proposeSteps = async (
+  args: CliArgs,
+  runtime: Runtime,
+  prepared: Prepared,
+): Promise<void> => {
   const batches = planProposals(prepared.outcomes, {
     area: null,
     top: args.top ?? DEFAULTS.top,
