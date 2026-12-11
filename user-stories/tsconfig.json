@@ -22,5 +22,7 @@
     "noUnusedParameters": true,
     "skipLibCheck": true
   },
-  "include": ["adapter/**/*.mts", "story-contract.config.mts"]
+  "include": ["adapter/**/*.mts", "story-contract.config.mts"],
+  // Proposals awaiting review (story-contract propose): local, and not the library yet.
+  "exclude": ["adapter/steps/proposed"]
 }

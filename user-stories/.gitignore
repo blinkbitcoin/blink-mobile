@@ -1,0 +1,6 @@
+# LLM answers, by request hash (story-contract propose): local, re-runs are free.
+.cache/
+# Proposals await review on disk and are never committed as they are: accept moves one
+# into the library (story-contract accept <file>).
+adapter/steps/proposed/
+overrides/proposed/

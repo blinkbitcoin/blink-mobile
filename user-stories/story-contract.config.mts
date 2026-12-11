@@ -18,6 +18,8 @@ export default {
     overrides: 'overrides',
     reports: 'reports',
     flows: '../.maestro/stories',
+    // accept formats the step modules it moves into adapter/steps with the app's formatter.
+    format: ['pnpm', 'exec', 'biome', 'format', '--write'],
     // What upstream's no_shots.json reasons say a story needs (any case, substring).
     noShots: [
       { match: 'BREEZ_API_KEY', requires: 'credentials:breez' },

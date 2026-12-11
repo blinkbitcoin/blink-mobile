@@ -68,6 +68,7 @@ check-stories-steps: ## Blink's step library (user-stories/adapter): types, then
 	pnpm --dir tools/story-contract exec tsc -p ../../user-stories
 	node --test --experimental-test-coverage \
 		--test-coverage-include='user-stories/adapter/**/*.mts' --test-coverage-exclude='user-stories/adapter/**/*.test.mts' \
+		--test-coverage-exclude='user-stories/adapter/steps/proposed/**' \
 		--test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 \
 		'user-stories/adapter/**/*.test.mts'
 
