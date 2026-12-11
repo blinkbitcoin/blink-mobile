@@ -50,4 +50,19 @@ describe('YamlOverrideStore', () => {
     const fs = memoryFileSystem({ '/o/a--b.yaml': text });
     assert.deepEqual(await yamlOverrideStore({ fs, directory: '/o' }).load(), [override]);
   });
+
+  it('keeps a long action on one line, so it reads back', async () => {
+    const long =
+      'This field does not accept phone numbers, so type a username or an address instead';
+    const override = {
+      file: 'a--b.yaml',
+      hash: HASH,
+      actions: [{ kind: 'expectVisible' as const, target: { kind: 'text' as const, value: long } }],
+      requirements: [],
+    };
+    const text = renderOverride(override);
+    assert.equal(text.split('\n').length, 4);
+    const fs = memoryFileSystem({ '/o/a--b.yaml': text });
+    assert.deepEqual(await yamlOverrideStore({ fs, directory: '/o' }).load(), [override]);
+  });
 });

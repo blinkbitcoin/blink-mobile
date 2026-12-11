@@ -45,7 +45,7 @@ export const renderOverride = (override: Override): string =>
       : [`requires: [${override.requirements.map((item) => item.kind).join(', ')}]`]),
     'actions:',
     ...override.actions.map(
-      (action) => `  - ${stringify(action, { collectionStyle: 'flow' }).trim()}`,
+      (action) => `  - ${stringify(action, { collectionStyle: 'flow', lineWidth: 0 }).trim()}`,
     ),
     '',
   ].join('\n');
