@@ -26,6 +26,8 @@ export type RunRow = {
   readonly status: Status;
   /** Whether the device or the runner failed it first, so it ran a second time. */
   readonly retried: boolean;
+  /** Where what the failed flow left (screenshots, logs) was kept, or null. */
+  readonly artifacts: string | null;
 };
 
 export type RunResult = {
@@ -73,6 +75,7 @@ export const runFlows = async (
         variant,
         status: runStatus(verdict(variant.name)),
         retried: retried.has(variant.name),
+        artifacts: verdict(variant.name)?.artifacts ?? null,
       })),
     };
   } finally {

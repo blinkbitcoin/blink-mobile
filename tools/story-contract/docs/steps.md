@@ -87,6 +87,14 @@ would pass without checking what the story means. The builder's context says whi
 (`atStart`), so a step can tap its way on instead:
 `(label, { navigateTo }) => navigateTo(label) ?? [tap(text(label))]`.
 
+A check that something is absent (`expectNotVisible`) only means something once the screen
+has drawn: on a screen still drawing, anything is absent. So it needs something on the same
+screen seen to show first, since the app last moved: a path from `navigateTo` (which ends
+on the screen's landmark), or a step that checks what is on it. Without one, the step stays
+pending with that reason, and no flow can pass it early. A landmark shows the screen drew;
+it cannot show that data the screen loads afterwards has come, which only the app can
+signal. The step tester (`stepTester`) checks a step on its own as if its screen had drawn.
+
 ## Matching is deterministic
 
 A step two definitions match is an error naming both (expression and module), unless their

@@ -16,12 +16,16 @@ tags:
     text: Settings
 - tapOn:
     text: Security and Privacy
-- assertVisible:
-    text: Biometric
+- extendedWaitUntil:
+    visible:
+      text: Biometric
+    timeout: 15000
 - tapOn:
     text: Biometric
-- assertVisible:
-    text: Use biometric to authenticate
+- extendedWaitUntil:
+    visible:
+      text: Use biometric to authenticate
+    timeout: 15000
 - assertVisible:
     text: Biometric
     enabled: true

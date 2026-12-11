@@ -279,6 +279,40 @@ describe('LibraryStepResolver', () => {
     assert.deepEqual(seen.slice(-2), [true, true]);
   });
 
+  it('holds an absence check to something on the screen seen to show first', async () => {
+    const definitions = sourced(
+      'checks.mts',
+      step('I tap {string}', (label) => [tap(text(label))]),
+      step('I see {string}', (label) => [expectVisible(text(label))]),
+      step('I see no {string}', (label) => [{ kind: 'expectNotVisible', target: text(label) }]),
+    );
+    const proven = await resolve(definitions, [
+      { keyword: 'When', text: 'I tap "Map"' },
+      { keyword: 'Then', text: 'I see "Search"' },
+      { keyword: 'And', text: 'I see no "Add to map"' },
+    ]);
+    assert.equal(proven.kind, 'resolved');
+    assert.deepEqual(
+      await resolve(definitions, [
+        { keyword: 'When', text: 'I tap "Map"' },
+        { keyword: 'Then', text: 'I see no "Add to map"' },
+        { keyword: 'And', text: 'I see something unknown' },
+      ]),
+      {
+        kind: 'pending',
+        steps: [
+          {
+            step: 'Then I see no "Add to map"',
+            kind: 'unproven-absence',
+            detail:
+              'it checks that something is absent before anything on the screen was seen to show, so a screen still drawing would pass it: reach the screen by the app map (its landmark) or check what is on it first',
+          },
+          { step: 'Then I see something unknown', kind: 'unmatched', detail: '' },
+        ],
+      },
+    );
+  });
+
   it('fails on a step two definitions match at the same priority, naming both', async () => {
     const library = [
       ...LIBRARY,

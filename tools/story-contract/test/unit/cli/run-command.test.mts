@@ -16,6 +16,8 @@ type DeviceState = {
   passing: RegExp;
   /** What `git status --porcelain` prints: empty for a clean working tree. */
   changes: string;
+  /** Whether a failing flow leaves debug output, as Maestro does under its testcase's name. */
+  leavesOutput: boolean;
 };
 
 /**
@@ -30,16 +32,27 @@ const adbAnswer = (state: DeviceState, args: readonly string[]): string => {
 const gitAnswer = (state: DeviceState, args: readonly string[]): string =>
   args[0] === 'rev-parse' ? 'abc123def456\n' : state.changes;
 
-/** Writes the JUnit report maestro would, each flow passing as `passing` says. */
+/** A testcase's name, which names the folder of its output: the file, without its slashes. */
+const nameOf = (file: string): string => file.split('/').join('_');
+
+/** The testcase maestro would report for the flow, as `passing` says. */
+const testcase = (state: DeviceState, file: string): string =>
+  state.passing.test(file)
+    ? `<testcase name="${nameOf(file)}" file="${file}" status="SUCCESS"/>`
+    : `<testcase name="${nameOf(file)}" file="${file}" status="ERROR"><failure>Assertion is false</failure></testcase>`;
+
+/** Writes the JUnit report maestro would, and a failing flow's screenshot when asked. */
 const maestroAnswer = async (state: DeviceState, args: readonly string[]) => {
   const output = args[args.indexOf('--output') + 1] ?? '';
-  const flows = args.slice(args.indexOf('--output') + 2);
-  const cases = flows.map((file) =>
-    state.passing.test(file)
-      ? `<testcase file="${file}" status="SUCCESS"/>`
-      : `<testcase file="${file}" status="ERROR"><failure>Assertion is false</failure></testcase>`,
+  const debug = args[args.indexOf('--test-output-dir') + 1] ?? '';
+  const flows = args.slice(args.indexOf('--test-output-dir') + 2);
+  await state.fs?.write(
+    output,
+    toBytes(`<testsuites>${flows.map((file) => testcase(state, file)).join('')}</testsuites>`),
   );
-  await state.fs?.write(output, toBytes(`<testsuites>${cases.join('')}</testsuites>`));
+  const failing = flows.filter((file) => state.leavesOutput && !state.passing.test(file));
+  for (const file of failing)
+    await state.fs?.write(`${debug}/run/${nameOf(file)}/screenshots/s.png`, new Uint8Array());
   return ok();
 };
 
@@ -51,7 +64,7 @@ const deviceRunner = (state: DeviceState) =>
   });
 
 const setUp = async (contract: Record<string, unknown> = {}, devices = EMULATOR, passing = /./) => {
-  const state: DeviceState = { fs: null, devices, passing, changes: '' };
+  const state: DeviceState = { fs: null, devices, passing, changes: '', leavesOutput: false };
   const runner = deviceRunner(state);
   const { runtime } = await contractRuntime(
     { run: { env: { APP_ID: 'com.example' } }, ...contract },
@@ -96,6 +109,7 @@ describe('run command', () => {
         status: 'green',
         reason: '',
         retried: false,
+        artifacts: null,
       },
     ]);
     assert.equal(report.deviceSkipped.length, 1);
@@ -197,6 +211,20 @@ describe('run command', () => {
         line.startsWith('ran again after the device or runner failed: settings-044--'),
       ),
     );
+  });
+
+  it('keeps what a red flow left, names where, and empties the folder on the next run', async () => {
+    const { runtime, state } = await setUp();
+    await cli(runtime, 'compile');
+    const stale = `${DIR}/reports/run-artifacts/old/logs/maestro.log`;
+    await runtime.fs.write(stale, toBytes('old'));
+    state.passing = /^$/;
+    state.leavesOutput = true;
+    assert.equal(await cli(runtime, 'run'), 1);
+    const kept = `${DIR}/reports/run-artifacts/settings-044--a-trial-account-has-no-login-methods-group`;
+    assert.ok(messages(runtime).some((line) => line.endsWith(`(screenshots and log: ${kept})`)));
+    assert.ok(runtime.fs.files.has(`${kept}/screenshots/s.png`));
+    assert.ok(!runtime.fs.files.has(stale));
   });
 
   it('fails on a red flow, naming it and why', async () => {

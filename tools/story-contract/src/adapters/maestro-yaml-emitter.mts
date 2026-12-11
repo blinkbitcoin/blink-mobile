@@ -64,6 +64,13 @@ export const SETTLE_MS = 5000;
 
 const SETTLE: Command = { waitForAnimationToEnd: { timeout: SETTLE_MS } };
 
+/**
+ * How long a flow waits for something to show: a screen that loads (an invoice made, a map
+ * drawn) can take longer than `assertVisible`'s few seconds. It returns as soon as it shows,
+ * so only a flow that fails waits this long.
+ */
+export const SHOW_MS = 15000;
+
 const COMMANDS: Commands = {
   launch: ({ clearState }) => [{ launchApp: { clearState } }],
   tap: ({ target }, { select }) => [{ tapOn: select(target) }],
@@ -71,7 +78,9 @@ const COMMANDS: Commands = {
     ...(target === null ? [] : [{ tapOn: select(target) }]),
     { inputText: text },
   ],
-  expectVisible: ({ target }, { select }) => [{ assertVisible: select(target) }],
+  expectVisible: ({ target }, { select }) => [
+    { extendedWaitUntil: { visible: select(target), timeout: SHOW_MS } },
+  ],
   expectNotVisible: ({ target }, { select }) => [SETTLE, { assertNotVisible: select(target) }],
   expectEnabled: ({ target, enabled }, { select }) => [
     { assertVisible: { ...select(target), enabled } },
@@ -105,7 +114,8 @@ const CONFIG = 'config.yaml';
 const APP_ID = '${APP_ID}';
 /** A flow under its area, or under its namespace and area: both, so a switch cleans up. */
 const FLOW = /^(?:[a-z0-9-]+\/)?[a-z0-9-]+\/[^/]+\.yaml$/;
-const DUMP = { lineWidth: 0 } as const;
+/** Every command written out in full: Maestro reads no YAML aliases (`*a1`). */
+const DUMP = { lineWidth: 0, aliasDuplicateObjects: false } as const;
 
 const commandsOf = (action: Action, context: Context): readonly Command[] =>
   (COMMANDS[action.kind] as (action: Action, context: Context) => readonly Command[])(

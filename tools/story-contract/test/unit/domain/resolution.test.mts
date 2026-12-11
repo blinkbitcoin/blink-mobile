@@ -29,5 +29,9 @@ describe('describePending', () => {
       describePending({ step: 'When I open Settings', kind: 'mid-scenario', detail: 'moved' }),
       'moved (When I open Settings)',
     );
+    assert.equal(
+      describePending({ step: 'Then no "Mode"', kind: 'unproven-absence', detail: 'unproven' }),
+      'unproven (Then no "Mode")',
+    );
   });
 });

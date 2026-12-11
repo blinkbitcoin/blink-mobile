@@ -190,3 +190,24 @@ export const stillAtStart = (atStart: boolean, actions: readonly Action[]): bool
     (at, action) => (action.kind === 'launch' ? true : at && !MOVES.has(action.kind)),
     atStart,
   );
+
+/**
+ * Whether something on the screen the app is on has been seen to show since it last moved:
+ * what makes a check that something is absent mean anything, since anything is absent from a
+ * screen still drawing. A check that something shows (or is enabled) proves it; a launch or
+ * a move takes the proof away.
+ */
+export type Proof = { readonly proven: boolean; readonly unproven: Action | null };
+
+const PROVES: ReadonlySet<ActionKind> = new Set(['expectVisible', 'expectEnabled']);
+
+const nextProof = (proof: Proof, action: Action): Proof => {
+  if (action.kind === 'launch' || MOVES.has(action.kind)) return { ...proof, proven: false };
+  if (PROVES.has(action.kind)) return { ...proof, proven: true };
+  const unproven = action.kind === 'expectNotVisible' && !proof.proven ? action : null;
+  return { proven: proof.proven, unproven: proof.unproven ?? unproven };
+};
+
+/** The proof after the actions, and the first absence check none came before. */
+export const proofAfter = (proven: boolean, actions: readonly Action[]): Proof =>
+  actions.reduce(nextProof, { proven, unproven: null });

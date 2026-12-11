@@ -27,6 +27,7 @@ const PIECES: Readonly<Record<PendingKind, (step: PendingStep) => string>> = {
   'unknown-text': (step) => `text not in app: ${step.detail}`,
   'unknown-screen': (step) => step.detail,
   'mid-scenario': (step) => step.detail,
+  'unproven-absence': (step) => step.detail,
 };
 
 /** What holds a scenario back, each once: its step patterns, missing texts and screens. */

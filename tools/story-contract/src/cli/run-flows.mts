@@ -26,6 +26,15 @@ import type { Runtime } from './runtime.mts';
 
 export const RUN_FILE = 'run.json';
 
+/** Where the last run kept what its red flows left, one folder per variant. */
+export const ARTIFACTS_DIR = 'run-artifacts';
+
+/** Empties the artifacts folder, so it holds the last run's alone. */
+const clearArtifacts = async (runtime: Runtime, directory: string): Promise<void> => {
+  for (const file of await runtime.fs.list(directory))
+    await runtime.fs.remove(`${directory}/${file}`);
+};
+
 const flowPath = (directory: string, plan: ExecutionPlan): string =>
   `${directory}/${flowStem(plan)}.yaml`;
 
@@ -69,7 +78,11 @@ const flowEnv = (contract: ContractConfig, runtime: Runtime): Record<string, str
 
 const report = (result: RunResult, flaky: readonly Flaky[], logger: Logger): void => {
   const red = result.rows.filter((row) => row.status.kind === 'red');
-  for (const row of red) logger.error(`red: ${row.variant.name}: ${row.status.reason}`);
+  for (const row of red)
+    logger.error(
+      `red: ${row.variant.name}: ${row.status.reason}` +
+        (row.artifacts === null ? '' : ` (screenshots and log: ${row.artifacts})`),
+    );
   const retried = result.rows.filter((row) => row.retried).map((row) => row.variant.name);
   if (retried.length > 0)
     logger.warn(`ran again after the device or runner failed: ${retried.join(', ')}`);
@@ -90,11 +103,12 @@ const runJson = (result: RunResult, flaky: readonly Flaky[]): string =>
   `${JSON.stringify(
     {
       formatVersion: 1,
-      variants: result.rows.map(({ variant, status, retried }) => ({
+      variants: result.rows.map(({ variant, status, retried, artifacts }) => ({
         id: variant.name,
         status: status.kind,
         reason: status.reason,
         retried,
+        artifacts,
       })),
       flaky,
       deviceSkipped: result.pick.deviceSkipped.map((outcome) => outcome.storyId),
@@ -117,6 +131,8 @@ export const executeRun = async (args: CliArgs, runtime: Runtime, prepared: Prep
     ? await scratchFlows(prepared, runtime)
     : await committedFlows(prepared, runtime);
   const device = args.device ?? runtime.env.ANDROID_SERIAL ?? null;
+  const artifacts = `${contract.reports}/${ARTIFACTS_DIR}`;
+  await clearArtifacts(runtime, artifacts);
   const runner = maestroCliRunner({
     runner: runtime.runner,
     fs: runtime.fs,
@@ -124,6 +140,7 @@ export const executeRun = async (args: CliArgs, runtime: Runtime, prepared: Prep
     env: flowEnv(contract, runtime),
     device,
     cwd: runtime.cwd,
+    artifacts,
   });
   const result = await runFlows(
     {

@@ -4,7 +4,7 @@ import {
   ParameterTypeRegistry,
 } from '@cucumber/cucumber-expressions';
 import { fail } from '../domain/errors.mts';
-import { type Action, stillAtStart, unknownTexts } from '../domain/ir.mts';
+import { type Action, proofAfter, stillAtStart, unknownTexts } from '../domain/ir.mts';
 import type { Requirement, RequirementKind } from '../domain/requirements.mts';
 import type { PendingKind, PendingStep, Resolution } from '../domain/resolution.mts';
 import {
@@ -155,6 +155,13 @@ const resolveStep = (library: Library, input: StepInput): StepResult => {
   return { actions, requirements: kinds.map((kind) => ({ kind, reason: line })) };
 };
 
+const UNPROVEN =
+  'it checks that something is absent before anything on the screen was seen to show, so a screen still drawing would pass it: reach the screen by the app map (its landmark) or check what is on it first';
+
+const unprovenAbsence = (line: string): StepResult => ({
+  pending: [{ step: line, kind: 'unproven-absence', detail: UNPROVEN }],
+});
+
 const combine = (results: readonly StepResult[]): Resolution => {
   const pending = results.flatMap((result) => ('pending' in result ? result.pending : []));
   if (pending.length > 0) return { kind: 'pending', steps: pending };
@@ -179,16 +186,21 @@ export const libraryStepResolver = ({
     appMap,
   };
   return {
-    resolve: async ({ storyId, namespace, scenario }: ScenarioInput) => {
+    resolve: async ({ storyId, namespace, scenario, drawn = false }: ScenarioInput) => {
       const keywords = effectiveKeywords(scenario.steps);
-      // In order: each step is told whether the ones before it moved the app. A pending step
-      // is taken not to, so the reasons a scenario is pending stay its own steps'.
+      // In order: each step is told whether the ones before it moved the app, and an absence
+      // check is held to a proof the screen has drawn. A pending step is taken not to move
+      // the app nor to prove anything, so the reasons stay its own steps'.
       let atStart = true;
-      const results = scenario.steps.map((step, index) => {
+      let proven = drawn;
+      const results = scenario.steps.map((step, index): StepResult => {
         const keyword = keywords[index] as Keyword;
         const result = resolveStep(library, { step, keyword, storyId, namespace, atStart });
-        if ('actions' in result) atStart = stillAtStart(atStart, result.actions);
-        return result;
+        if (!('actions' in result)) return result;
+        atStart = stillAtStart(atStart, result.actions);
+        const proof = proofAfter(proven, result.actions);
+        proven = proof.proven;
+        return proof.unproven === null ? result : unprovenAbsence(`${keyword} ${step.text}`);
       });
       return combine(results);
     },

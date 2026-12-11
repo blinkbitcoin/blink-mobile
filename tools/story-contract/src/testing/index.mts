@@ -55,7 +55,14 @@ export const stepTester = (
   const resolve = (lines: string | readonly string[], namespace: string | null = null) => {
     const steps = (typeof lines === 'string' ? [lines] : lines).map(parseStep);
     const scenario = { name: 'test', steps, hash: scenarioHash('test', steps) };
-    return resolver.resolve({ storyId: 'test-001', slug: 'test', namespace, scenario });
+    // A step tested on its own: as if a step before it had shown the screen drew.
+    return resolver.resolve({
+      storyId: 'test-001',
+      slug: 'test',
+      namespace,
+      scenario,
+      drawn: true,
+    });
   };
   return {
     resolve,

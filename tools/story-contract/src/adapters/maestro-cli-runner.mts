@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { fail } from '../domain/errors.mts';
 import type { FlowVerdict } from '../domain/run.mts';
 import { toText } from '../domain/text.mts';
 import type { FileSystem } from '../ports/file-system.mts';
@@ -22,6 +23,11 @@ export type MaestroCliOptions = {
   readonly device: string | null;
   /** Where the flows' paths are relative to, and Maestro runs. */
   readonly cwd: string;
+  /**
+   * Where a failed flow's debug output (screenshots, its log, its commands) is kept, under
+   * the flow's name; null keeps nothing. Everything else Maestro writes is scratch.
+   */
+  readonly artifacts: string | null;
 };
 
 const TESTCASE = /<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g;
@@ -80,19 +86,27 @@ const failedVerdict = (failure: string, logged: string): FlowVerdict => ({
 
 const PASSED: FlowVerdict = { passed: true, message: '', infrastructure: false };
 
-/** Each testcase's verdict, by its flow file resolved against `cwd`; logs by flow name. */
-export const parseJunit = (xml: string, cwd: string, logs: FlowLogs = new Map()) => {
-  const verdicts = new Map<string, FlowVerdict>();
+type Testcase = { readonly name: string; readonly verdict: FlowVerdict };
+
+/** Each testcase's name (the folder Maestro writes its output in) and verdict, by flow file. */
+const testcasesOf = (xml: string, cwd: string, logs: FlowLogs): Map<string, Testcase> => {
+  const testcases = new Map<string, Testcase>();
   for (const [, raw, body] of xml.matchAll(TESTCASE)) {
     const attributes = String(raw);
     const file = attribute(attributes, 'file');
     if (file === null) continue;
+    const name = String(attribute(attributes, 'name'));
     const passed = attribute(attributes, 'status') === 'SUCCESS';
-    const logged = loggedFailure(logs.get(String(attribute(attributes, 'name'))));
-    verdicts.set(path.resolve(cwd, file), passed ? PASSED : failedVerdict(failureOf(body), logged));
+    const logged = loggedFailure(logs.get(name));
+    const verdict = passed ? PASSED : failedVerdict(failureOf(body), logged);
+    testcases.set(path.resolve(cwd, file), { name, verdict });
   }
-  return verdicts;
+  return testcases;
 };
+
+/** Each testcase's verdict, by its flow file resolved against `cwd`; logs by flow name. */
+export const parseJunit = (xml: string, cwd: string, logs: FlowLogs = new Map()) =>
+  new Map([...testcasesOf(xml, cwd, logs)].map(([file, { verdict }]) => [file, verdict]));
 
 const LOG = /(?:^|\/)([^/]+)\/logs\/maestro\.log$/;
 
@@ -105,6 +119,41 @@ const readLogs = async (fs: FileSystem, directory: string): Promise<Map<string, 
   const texts = await Promise.all(files.map(({ file }) => fs.read(`${directory}/${file}`)));
   // Each was just listed, so each is there to read.
   return new Map(files.map(({ name }, index) => [name, toText(texts[index] as Uint8Array)]));
+};
+
+type Kept = {
+  /** Maestro's debug directory for the run. */
+  readonly debug: string;
+  /** The testcase's name: the folder Maestro wrote the flow's output in. */
+  readonly testcase: string;
+  /** Where to keep it. */
+  readonly to: string;
+};
+
+/** Copies a failed flow's debug output to `to`; answers where, or null when it left none. */
+const keepArtifacts = async (fs: FileSystem, { debug, testcase, to }: Kept) => {
+  const files = (await fs.list(debug)).filter((file) => file.split('/').includes(testcase));
+  for (const file of files) {
+    const parts = file.split('/');
+    const inside = parts.slice(parts.indexOf(testcase) + 1).join('/');
+    await fs.write(`${to}/${inside}`, (await fs.read(`${debug}/${file}`)) as Uint8Array);
+  }
+  return files.length === 0 ? null : to;
+};
+
+type Reported = { readonly flow: FlowFile; readonly testcase: Testcase };
+
+/** The verdict, with where its artifacts were kept when the flow failed and some are kept. */
+const withArtifacts = async (
+  options: MaestroCliOptions,
+  debug: string,
+  { flow, testcase }: Reported,
+): Promise<FlowVerdict> => {
+  const { name, verdict } = testcase;
+  if (verdict.passed || options.artifacts === null) return verdict;
+  const to = `${options.artifacts}/${flow.name}`;
+  const kept = await keepArtifacts(options.fs, { debug, testcase: name, to });
+  return kept === null ? verdict : { ...verdict, artifacts: kept };
 };
 
 const argsOf = (options: MaestroCliOptions, scratch: string, flows: readonly FlowFile[]) => [
@@ -130,16 +179,21 @@ export const maestroCliRunner = (options: MaestroCliOptions): FlowRunner => ({
       });
       const bytes = await options.fs.read(report);
       if (bytes === null)
-        throw new Error(
+        fail(
+          'runner',
           `${options.command} wrote no report (exit ${result.code}): ${result.stderr.trim()}`,
         );
-      const logs = await readLogs(options.fs, `${scratch}/debug`);
-      const byFile = parseJunit(toText(bytes), options.cwd, logs);
+      const debug = `${scratch}/debug`;
+      const byFile = testcasesOf(toText(bytes), options.cwd, await readLogs(options.fs, debug));
+      const reported = flows.flatMap((flow) => {
+        const testcase = byFile.get(path.resolve(options.cwd, flow.file));
+        return testcase === undefined ? [] : [{ flow, testcase }];
+      });
+      const verdicts = await Promise.all(
+        reported.map((item) => withArtifacts(options, debug, item)),
+      );
       return new Map(
-        flows.flatMap((flow) => {
-          const verdict = byFile.get(path.resolve(options.cwd, flow.file));
-          return verdict === undefined ? [] : [[flow.name, verdict] as const];
-        }),
+        reported.map(({ flow }, index) => [flow.name, verdicts[index] as FlowVerdict]),
       );
     } finally {
       await options.fs.removeTempDir(scratch);

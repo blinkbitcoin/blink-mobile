@@ -20,6 +20,8 @@ export type FlowVerdict = {
   readonly passed: boolean;
   readonly message: string;
   readonly infrastructure: boolean;
+  /** Where the runner kept what a failed flow left (screenshots, logs), when it kept any. */
+  readonly artifacts?: string;
 };
 
 export type RunPick = {

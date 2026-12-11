@@ -14,7 +14,9 @@ export type PendingKind =
   | 'unknown-text'
   | 'unknown-screen'
   /** It navigates from the app's start after an earlier step has moved the app. */
-  | 'mid-scenario';
+  | 'mid-scenario'
+  /** It checks that something is absent before anything showed the screen has loaded. */
+  | 'unproven-absence';
 
 export type PendingStep = {
   /** The step with its effective keyword (`And` resolved), as `When I tap "Send"`. */
@@ -52,6 +54,7 @@ const PENDING_REASONS: Readonly<Record<PendingKind, (step: PendingStep) => strin
   'unknown-text': (step) => `text not in app: "${step.detail}" (${step.step})`,
   'unknown-screen': (step) => `${step.detail} (${step.step})`,
   'mid-scenario': (step) => `${step.detail} (${step.step})`,
+  'unproven-absence': (step) => `${step.detail} (${step.step})`,
 };
 
 export const describePending = (step: PendingStep): string => PENDING_REASONS[step.kind](step);

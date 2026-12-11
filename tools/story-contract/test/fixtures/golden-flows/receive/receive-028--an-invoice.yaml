@@ -9,5 +9,7 @@ tags:
 ---
 - launchApp:
     clearState: true
-- assertVisible:
-    text: Lightning invoice
+- extendedWaitUntil:
+    visible:
+      text: Lightning invoice
+    timeout: 15000

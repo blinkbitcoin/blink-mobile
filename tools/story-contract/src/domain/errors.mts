@@ -27,7 +27,8 @@ export type ErrorCode =
   | 'invalid-proposal'
   | 'budget'
   | 'fixture'
-  | 'red';
+  | 'red'
+  | 'runner';
 
 export class StoryContractError extends Error {
   readonly code: ErrorCode;

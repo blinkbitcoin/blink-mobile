@@ -37,10 +37,13 @@ describe('readiness', () => {
     assert.deepEqual(
       missingPieces(
         outcome({
-          pending: [{ step: 'When I open Settings', kind: 'mid-scenario', detail: 'moved' }],
+          pending: [
+            { step: 'When I open Settings', kind: 'mid-scenario', detail: 'moved' },
+            { step: 'Then no "Mode"', kind: 'unproven-absence', detail: 'unproven' },
+          ],
         }),
       ),
-      ['moved'],
+      ['moved', 'unproven'],
     );
     assert.deepEqual(missingPieces(both ?? outcome()), [
       'When I tap "X"',

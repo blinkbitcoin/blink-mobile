@@ -60,6 +60,7 @@ const OPTIONS = {
   command: 'maestro',
   env: { APP_ID: 'com.example', STORY_FIXTURES_URL: 'http://127.0.0.1:9' },
   cwd: '/repo',
+  artifacts: null,
 };
 
 const UNKNOWN = (name: string, file: string) =>
@@ -157,7 +158,7 @@ describe('maestroCliRunner', () => {
     assert.deepEqual(fs.removedTempDirs, ['/tmp/story-contract-maestro-1']);
   });
 
-  it('reads the flows’ logs Maestro wrote under its debug directory', async () => {
+  it('reads the flows’ logs Maestro wrote, and keeps a failed flow’s output under its name', async () => {
     const fs = memoryFileSystem();
     const runner = scriptedRunner(async ({ args }) => {
       const report = args[args.indexOf('--output') + 1] ?? '';
@@ -175,14 +176,21 @@ describe('maestroCliRunner', () => {
       await fs.write(`${debug}/2026-12-11_195551/a-1: A/screenshots/x.png`, new Uint8Array());
       return failed('1 flow failed');
     });
-    const verdicts = await maestroCliRunner({ ...OPTIONS, runner, fs, device: null }).run([
-      { name: 'a', file: 'a.yaml' },
-    ]);
-    assert.deepEqual(verdicts.get('a'), {
+    const verdicts = await maestroCliRunner({
+      ...OPTIONS,
+      runner,
+      fs,
+      device: null,
+      artifacts: '/kept',
+    }).run([{ name: 'custodial/a', file: 'a.yaml' }]);
+    assert.deepEqual(verdicts.get('custodial/a'), {
       passed: false,
       message: 'Command failed (host:transport:emulator-5554): device offline',
       infrastructure: true,
+      artifacts: '/kept/custodial/a',
     });
+    assert.ok(fs.files.has('/kept/custodial/a/logs/maestro.log'));
+    assert.ok(fs.files.has('/kept/custodial/a/screenshots/x.png'));
   });
 
   it('lets Maestro pick the device, and fails when it writes no report', async () => {

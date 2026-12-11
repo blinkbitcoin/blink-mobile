@@ -62,10 +62,17 @@ const SNAPSHOTS: readonly [Action, string][] = [
   [tap(a11y('Settings')), '- tapOn:\n    text: Settings\n'],
   [tap(text('$5.00 (1.5%)?')), '- tapOn:\n    text: \\$5\\.00 \\(1\\.5%\\)\\?\n'],
   [tap(textStartsWith('Pay $5 ')), '- tapOn:\n    text: Pay \\$5 .*\n'],
-  [expectVisible(textMatches('Pay .+ sats')), '- assertVisible:\n    text: Pay .+ sats\n'],
+  [
+    expectVisible(textMatches('Pay .+ sats')),
+    '- extendedWaitUntil:\n    visible:\n      text: Pay .+ sats\n    timeout: 15000\n',
+  ],
   [type('maria'), '- inputText: maria\n'],
   [type('maria', text('To')), '- tapOn:\n    text: To\n- inputText: maria\n'],
-  [expectVisible(text('Sent')), '- assertVisible:\n    text: Sent\n'],
+  // Waits for it to show, up to 15s, as a screen that loads may take longer than a moment.
+  [
+    expectVisible(text('Sent')),
+    '- extendedWaitUntil:\n    visible:\n      text: Sent\n    timeout: 15000\n',
+  ],
   // A check that something is absent, and a scroll, wait for the screen to settle first.
   [
     expectNotVisible(text('Sent')),
@@ -200,6 +207,17 @@ describe('MaestroYamlEmitter', () => {
         '',
       ].join('\n'),
     );
+  });
+
+  it('writes every command out in full, never as an alias Maestro cannot read', () => {
+    const [, flow] = emitter.emit([
+      plan({
+        actions: [scroll(text('Help')), expectNotVisible(text('Sent')), scroll(text('More'))],
+      }),
+    ]);
+    const written = toText(flow?.bytes ?? new Uint8Array());
+    assert.equal(written.match(/waitForAnimationToEnd/g)?.length, 3);
+    assert.doesNotMatch(written, /[&*]a\d/);
   });
 
   it('owns its config and the flows in area folders, nothing else', () => {

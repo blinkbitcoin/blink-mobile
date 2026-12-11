@@ -18,8 +18,10 @@ tags:
     text: Home
 - tapOn:
     text: Settings
-- assertVisible:
-    text: Settings
+- extendedWaitUntil:
+    visible:
+      text: Settings
+    timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:
