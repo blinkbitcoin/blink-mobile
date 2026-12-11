@@ -845,6 +845,19 @@ describe('ReceiveScreen — Card Balance', () => {
     expect(onPageShown).toHaveBeenCalledTimes(2);
   });
 
+  it('never opens the Card Balance for a self-custodial session, whatever a link asks', async () => {
+    mockUseActiveWallet.mockReturnValue({
+      isSelfCustodial: true,
+      status: ActiveWalletStatus.Ready,
+    });
+    mockUseSelfCustodialPaymentRequest.mockReturnValue(null);
+
+    await renderScreen();
+
+    expect(mockUseCardDepositRequest).not.toHaveBeenCalled();
+    expect(mockUseSelfCustodialPaymentRequest).toHaveBeenCalled();
+  });
+
   it('offers no new address, since blink-card keeps one for the card', async () => {
     mockUseReceiveCarousel.mockReturnValue({
       isOnChainPage: true,
