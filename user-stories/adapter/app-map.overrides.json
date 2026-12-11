@@ -1,0 +1,125 @@
+{
+  "$comment": "Hand-written overlay on the app map generated from the app's source (app-map/generate.mts): paths the source cannot give, names stories use, landmarks and requirements. Routes must be ones the navigators declare; texts are translation keys of app/i18n/en. Regenerate with: node user-stories/adapter/app-map/main.mts",
+  "requires": [
+    {
+      "routes": "^card|Card",
+      "requires": [
+        "backend:card"
+      ]
+    }
+  ],
+  "screens": {
+    "Home": {
+      "$comment": "Home has no header; its two main actions show it has loaded.",
+      "landmarks": [
+        {
+          "text": "HomeScreen.send"
+        },
+        {
+          "text": "HomeScreen.receive"
+        }
+      ]
+    },
+    "scanningQRCode": {
+      "$comment": "The scanner needs a camera, which only a physical device has.",
+      "titles": [
+        "scanner"
+      ],
+      "requires": [
+        "physical-device:camera"
+      ]
+    },
+    "sendBitcoinDestination": {
+      "$comment": "Stories call it by Home's button.",
+      "titles": [
+        "Send"
+      ]
+    },
+    "receiveBitcoin": {
+      "$comment": "Stories call it by Home's button.",
+      "titles": [
+        "Receive"
+      ]
+    },
+    "getStarted": {
+      "titles": [
+        "Get Started"
+      ]
+    },
+    "profileScreen": {
+      "titles": [
+        "profile"
+      ]
+    },
+    "transactionHistory": {
+      "$comment": "Home's wallet rows open the history (wallet-overview.tsx); the handle at the bottom has no label to find it by.",
+      "reach": {
+        "from": "Home",
+        "via": [
+          {
+            "tap": {
+              "text": "common.bitcoin"
+            }
+          }
+        ]
+      }
+    },
+    "cardDashboardScreen": {
+      "$comment": "Home's card row opens it once the account has a card (wallet-overview.tsx); the pill reads Card.",
+      "titles": [
+        "card dashboard"
+      ],
+      "reach": {
+        "from": "Home",
+        "via": [
+          {
+            "tap": {
+              "text": "common.card"
+            }
+          }
+        ]
+      }
+    },
+    "conversionConfirmation": {
+      "$comment": "Review transfer stays disabled until an amount is entered, so tapping it is no path.",
+      "reach": null
+    },
+    "cardDetailsScreen": {
+      "$comment": "The dashboard's action buttons take their handlers as props (card-action-buttons.tsx), so the source gives no route for their labels.",
+      "reach": {
+        "from": "cardDashboardScreen",
+        "via": [
+          {
+            "tap": {
+              "text": "CardFlow.CardDashboard.Actions.details"
+            }
+          }
+        ]
+      }
+    },
+    "cardLimitsScreen": {
+      "reach": {
+        "from": "cardDashboardScreen",
+        "via": [
+          {
+            "tap": {
+              "text": "CardFlow.CardDashboard.Actions.setLimits"
+            }
+          }
+        ]
+      }
+    },
+    "cardStatementsScreen": {
+      "reach": {
+        "from": "cardDashboardScreen",
+        "via": [
+          {
+            "tap": {
+              "text": "CardFlow.CardDashboard.Actions.statements"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

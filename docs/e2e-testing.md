@@ -28,6 +28,10 @@ repository holds only the flows.
 
 The flows generated from the user stories live in `.maestro/stories/`: `pnpm stories:compile`
 writes them, and they are separate from this smoke suite ([story-contract](../tools/story-contract/README.md)).
+Their steps reach a screen through the app map, `user-stories/adapter/app-map.json`, which
+`pnpm stories:app-map` generates from `app/navigation/` and the English strings, with the
+hand-written `app-map.overrides.json` on top; `make ci` fails when it is stale, so a change to
+the navigators, a screen's title or a control's label means running it again.
 
 ## Writing a flow
 

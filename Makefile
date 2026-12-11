@@ -56,7 +56,7 @@ ci: check-stories
 setup-stories: ## Install the story-contract library's own dependencies (tools/story-contract)
 	pnpm --dir tools/story-contract install --frozen-lockfile
 
-check-stories: check-stories-library check-stories-verify check-stories-steps check-stories-compile ## The story-contract library's gates, then user-stories/ and .maestro/stories (offline)
+check-stories: check-stories-library check-stories-verify check-stories-steps check-stories-app-map check-stories-compile ## The story-contract library's gates, then user-stories/ and .maestro/stories (offline)
 
 check-stories-library: ## The story-contract library's lint, types and tests (100% coverage)
 	pnpm --dir tools/story-contract check
@@ -72,10 +72,13 @@ check-stories-steps: ## Blink's step library (user-stories/adapter): types, then
 		--test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 \
 		'user-stories/adapter/**/*.test.mts'
 
+check-stories-app-map: ## user-stories/adapter/app-map.json is what the app's navigators, screens and the overlay give (offline)
+	node user-stories/adapter/app-map/main.mts --check
+
 check-stories-compile: ## .maestro/stories is exactly what the step library compiles the stories to (offline)
 	pnpm stories:compile --check
 
 check-stories-import: ## user-stories/ against the blink-stories commit it pins; needs gh and the network, so not in ci
 	pnpm stories:import --check --skip-unavailable
 
-.PHONY: setup-stories check-stories check-stories-library check-stories-verify check-stories-steps check-stories-compile check-stories-import
+.PHONY: setup-stories check-stories check-stories-library check-stories-verify check-stories-steps check-stories-app-map check-stories-compile check-stories-import

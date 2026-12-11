@@ -20,7 +20,9 @@
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    // The app map (adapter/app-map.json) is imported as JSON.
+    "resolveJsonModule": true
   },
   "include": ["adapter/**/*.mts", "story-contract.config.mts"],
   // Proposals awaiting review (story-contract propose): local, and not the library yet.
