@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react"
 
+import { CardCollateralDepositMethod, WalletCurrency } from "@app/graphql/generated"
+import { useCountdown } from "@app/hooks/use-countdown"
 import {
-  CardCollateralDepositIntentStatus,
-  CardCollateralDepositMethod,
-  WalletCurrency,
-} from "@app/graphql/generated"
+  useCardDepositIntentCreate,
+  useCardDepositIntentStatus,
+} from "@app/hooks/use-card-deposit-intent"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { usePriceConversion } from "@app/hooks/use-price-conversion"
 import { useI18nContext } from "@app/i18n/i18n-react"
@@ -17,6 +18,23 @@ import {
 } from "@app/types/amounts"
 import { toastShow } from "@app/utils/toast"
 
+import {
+  ArrivedOutcome,
+  CardDepositEvent,
+  CardDepositState,
+  DepositRail,
+  RailState,
+  TOO_MANY_PENDING_DEPOSIT_INTENTS,
+  arrivedOutcome,
+  canMintAgainAfter,
+  cardDepositReducer,
+  creditedRail,
+  followedIntentId,
+  initialCardDepositState,
+  intentOf,
+  nextRailToMint,
+  payableIntent,
+} from "../payment/card-deposit-machine"
 import { getPaymentRequestFullUri } from "../payment/helpers"
 import {
   Invoice,
@@ -27,133 +45,255 @@ import type {
   ReceiveInvoiceInfo,
   ReceivePaymentRequestState,
 } from "../payment/request-state.types"
-import { useCardDeposit } from "./use-card-deposit"
-
-const TOO_MANY_PENDING_DEPOSIT_INTENTS = "TOO_MANY_PENDING_DEPOSIT_INTENTS"
 
 const noop = (): void => undefined
 
 type UriParams = { uppercase?: boolean; prefix?: boolean }
+type Dispatch = (event: CardDepositEvent) => void
 
-type DepositState = {
-  state: PaymentRequestStateType
-  status?: CardCollateralDepositIntentStatus
+const METHOD_BY_RAIL: Record<DepositRail, CardCollateralDepositMethod> = {
+  [DepositRail.Invoice]: CardCollateralDepositMethod.Lightning,
+  [DepositRail.Address]: CardCollateralDepositMethod.Onchain,
 }
 
-/** A deposit a payment has reached: blink-card is crediting it, has, or couldn't. A credit
- *  can fail between two polls, so a failed deposit counts even with no crediting seen. */
-const hasPaymentArrivedAt = ({ state, status }: DepositState): boolean =>
-  state === PaymentRequestState.Converting ||
-  state === PaymentRequestState.Paid ||
-  status === CardCollateralDepositIntentStatus.Failed
-
-/** Where the payment that reached a deposit stands: credited, being credited, or failed
- *  once blink-card couldn't credit it. */
-const arrivedPaymentState = (deposits: DepositState[]): PaymentRequestStateType => {
-  if (deposits.some(({ state }) => state === PaymentRequestState.Paid)) {
-    return PaymentRequestState.Paid
-  }
-  if (deposits.some(({ state }) => state === PaymentRequestState.Converting)) {
-    return PaymentRequestState.Converting
-  }
-  return PaymentRequestState.Error
+const STATE_BY_OUTCOME: Record<ArrivedOutcome, PaymentRequestStateType> = {
+  credited: PaymentRequestState.Paid,
+  crediting: PaymentRequestState.Converting,
+  creditFailed: PaymentRequestState.Error,
 }
 
-/** A mint blink-card refused for a reason that trying again can fix. Not the cap on
- *  waiting deposits, which holds until one of them runs out; the wait between mints is
- *  tried again on its own. */
-const canMintAgain = ({ error }: ReturnType<typeof useCardDeposit>): boolean =>
-  Boolean(error) && error?.code !== TOO_MANY_PENDING_DEPOSIT_INTENTS
+/** What a rail's page shows while no payment has reached either deposit. An expiry
+ *  waits for blink-card's read before it offers a new deposit, so a payment that landed
+ *  just in time shows instead. */
+const pageStateOf = (rail: RailState): PaymentRequestStateType => {
+  switch (rail.kind) {
+    case "idle":
+      return PaymentRequestState.Idle
+    case "queued":
+    case "minting":
+    case "waiting":
+      return PaymentRequestState.Loading
+    case "open":
+      return PaymentRequestState.Created
+    case "expired":
+      return rail.isConfirmed ? PaymentRequestState.Expired : PaymentRequestState.Loading
+    case "refused":
+      return PaymentRequestState.Error
+    case "crediting":
+      return PaymentRequestState.Converting
+    case "credited":
+      return PaymentRequestState.Paid
+    case "creditFailed":
+      return PaymentRequestState.Error
+  }
+}
 
-/** Why a deposit failed, when blink-card says more than that it failed. */
-const depositErrorMessage = (
-  deposit: ReturnType<typeof useCardDeposit>,
+/** Why a rail's mint was refused, when blink-card says more than that. */
+const refusalMessage = (
+  rail: RailState,
   LL: TranslationFunctions,
   otherwise: string | undefined,
 ): string | undefined => {
-  if (deposit.status === CardCollateralDepositIntentStatus.Failed) {
-    return LL.CardFlow.Deposit.failed()
-  }
-  if (deposit.error?.code === TOO_MANY_PENDING_DEPOSIT_INTENTS) {
-    return LL.CardFlow.CardBalanceTransfer.tooManyPending()
-  }
-  return otherwise
+  if (rail.kind !== "refused") return undefined
+  const isTooManyWaiting = rail.error.code === TOO_MANY_PENDING_DEPOSIT_INTENTS
+  return isTooManyWaiting ? LL.CardFlow.CardBalanceTransfer.tooManyPending() : otherwise
+}
+
+const isRetryableRefusal = (rail: RailState): boolean =>
+  rail.kind === "refused" && canMintAgainAfter(rail.error)
+
+/** Mints the rail the machine asks for, one at a time. Each mint has its own id, so
+ *  an answer that comes back after the request moved on is told apart and dropped. */
+const useMintRunner = (state: CardDepositState, dispatch: Dispatch) => {
+  const { create } = useCardDepositIntentCreate()
+  const mintIdRef = useRef(0)
+  const startedMintIdsRef = useRef(new Set<number>())
+  const isMountedRef = useRef(true)
+  useEffect(
+    () => () => {
+      isMountedRef.current = false
+    },
+    [],
+  )
+
+  const railToMint = nextRailToMint(state)
+  useEffect(() => {
+    if (!railToMint) return
+    mintIdRef.current += 1
+    dispatch({ type: "MINT_STARTED", rail: railToMint, mintId: mintIdRef.current })
+  }, [railToMint, dispatch])
+
+  const { amountSats } = state
+  const invoiceRail = state.rails[DepositRail.Invoice]
+  const addressRail = state.rails[DepositRail.Address]
+  useEffect(() => {
+    const mintingRails = [
+      { rail: DepositRail.Invoice, railState: invoiceRail },
+      { rail: DepositRail.Address, railState: addressRail },
+    ]
+    mintingRails.forEach(({ rail, railState }) => {
+      if (railState.kind !== "minting") return
+      const { mintId } = railState
+      if (startedMintIdsRef.current.has(mintId)) return
+      startedMintIdsRef.current.add(mintId)
+      create(amountSats, METHOD_BY_RAIL[rail]).then((result) => {
+        if (!isMountedRef.current) return
+        dispatch({
+          type: "MINT_ANSWERED",
+          rail,
+          mintId,
+          intent: result.intent,
+          error: result.error,
+        })
+      })
+    })
+  }, [invoiceRail, addressRail, amountSats, create, dispatch])
+}
+
+/** Waits the time blink-card named before a rail mints again. */
+const useRetryWait = (rail: DepositRail, railState: RailState, dispatch: Dispatch) => {
+  const retryAfterMs = railState.kind === "waiting" ? railState.retryAfterMs : undefined
+  useEffect(() => {
+    if (retryAfterMs === undefined) return undefined
+    const timer = setTimeout(() => dispatch({ type: "RETRY_DUE", rail }), retryAfterMs)
+    return () => clearTimeout(timer)
+  }, [rail, retryAfterMs, railState, dispatch])
+}
+
+/** How often an expiry is read again until blink-card answers. */
+const EXPIRY_READ_RETRY_MS = 5000
+
+/** Follows the deposit a rail holds. When its own time runs out (the invoice's
+ *  countdown, here), it reads blink-card again until it answers, so a payment that
+ *  landed just in time shows instead of a new deposit. */
+type RailStatusParams = {
+  rail: DepositRail
+  state: CardDepositState
+  dispatch: Dispatch
+  /** When the deposit's own time runs out here; none for an address. */
+  endsAt: Date | null
+}
+
+const useRailStatus = ({ rail, state, dispatch, endsAt }: RailStatusParams) => {
+  const intentId = followedIntentId(state, rail)
+  const { status, creditedSats, readIntentId, read } =
+    useCardDepositIntentStatus(intentId)
+
+  useEffect(() => {
+    if (!readIntentId || !status) return
+    dispatch({
+      type: "STATUS_READ",
+      rail,
+      intentId: readIntentId,
+      status,
+      creditedSats,
+      readAtMs: Date.now(),
+    })
+  }, [rail, readIntentId, status, creditedSats, dispatch])
+
+  const { isExpired } = useCountdown(endsAt)
+  useEffect(() => {
+    if (!isExpired || !intentId) return
+    dispatch({ type: "COUNTDOWN_ENDED", rail, intentId })
+  }, [isExpired, intentId, rail, dispatch])
+
+  /** The latest read, so a new one doesn't start the expiry's reads over. */
+  const readRef = useRef(read)
+  readRef.current = read
+  const railState = state.rails[rail]
+  const isAwaitingExpiryRead = railState.kind === "expired" && !railState.isConfirmed
+  useEffect(() => {
+    if (!isAwaitingExpiryRead) return undefined
+    let isActive = true
+    let retryTimer: ReturnType<typeof setTimeout> | undefined
+    const readExpiry = async () => {
+      const fresh = await readRef.current()
+      if (!isActive) return
+      if (!fresh) {
+        retryTimer = setTimeout(readExpiry, EXPIRY_READ_RETRY_MS)
+        return
+      }
+      dispatch({
+        type: "STATUS_READ",
+        rail,
+        intentId: fresh.intentId,
+        status: fresh.status,
+        creditedSats: fresh.creditedSats,
+        readAtMs: Date.now(),
+      })
+    }
+    readExpiry()
+    return () => {
+      isActive = false
+      clearTimeout(retryTimer)
+    }
+  }, [isAwaitingExpiryRead, rail, dispatch])
 }
 
 /**
- * Receive into the Card Balance. blink-card mints the Lightning invoice and
- * the on-chain address for the card, never the member's wallets or their
- * Lightning address, since a payment to those lands in a wallet. It mints them
- * only for an amount, and the address only once its page is opened, because
- * each one holds one of the few deposits an account may have waiting.
+ * Receive into the Card Balance. blink-card mints the Lightning invoice and the on-chain
+ * address for the card, never the member's wallets or their Lightning address, since a
+ * payment to those lands in a wallet. It mints them only for an amount, and the address
+ * only once its page is opened for that amount, because each one holds one of the few
+ * deposits an account may have waiting. The machine in `card-deposit-machine.ts`
+ * decides every move; this hook runs its effects and reads it out for the screen.
  */
 export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
   const { LL } = useI18nContext()
   const { convertMoneyAmount } = usePriceConversion()
   const { formatMoneyAmount } = useDisplayCurrency()
-  /** The amount the member set, with its sats counted when they set it: a price that
-   *  moves afterwards must not mint the deposits again under a payer using them. */
-  const [requestedAmount, setRequestedAmount] = useState<{
-    unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>
-    settlementAmount: MoneyAmount<WalletCurrency>
-  }>()
-  const [isOnchainRequested, setIsOnchainRequested] = useState(false)
+  const [state, dispatch] = useReducer(cardDepositReducer, initialCardDepositState)
 
-  const unitOfAccountAmount = requestedAmount?.unitOfAccountAmount
-  const settlementAmount = requestedAmount?.settlementAmount
-  const amountSats = settlementAmount?.amount ?? 0
+  useMintRunner(state, dispatch)
+  const invoiceRail = state.rails[DepositRail.Invoice]
+  const addressRail = state.rails[DepositRail.Address]
+  useRetryWait(DepositRail.Invoice, invoiceRail, dispatch)
+  useRetryWait(DepositRail.Address, addressRail, dispatch)
 
-  const lightning = useCardDeposit({
-    method: CardCollateralDepositMethod.Lightning,
-    amountSats,
-    isRequested: true,
-  })
-  const onchain = useCardDeposit({
-    method: CardCollateralDepositMethod.Onchain,
-    amountSats,
-    isRequested: isOnchainRequested,
-  })
-
-  const deposits = [lightning, onchain]
-  const paidDeposit = deposits.find(
-    (deposit) => deposit.state === PaymentRequestState.Paid,
+  /** Only the invoice is counted down here. An address has no countdown of its own: it
+   *  ends only when blink-card reports it expired. */
+  const invoiceIntent = intentOf(invoiceRail)
+  const isInvoiceCountingDown = invoiceRail.kind === "open"
+  const invoiceEndsAt = useMemo(
+    () =>
+      invoiceIntent && isInvoiceCountingDown ? new Date(invoiceIntent.expiresAt) : null,
+    [invoiceIntent, isInvoiceCountingDown],
   )
-  const isPaid = paidDeposit !== undefined
-  const creditedSats = paidDeposit?.creditedSats ?? amountSats
+  useRailStatus({ rail: DepositRail.Invoice, state, dispatch, endsAt: invoiceEndsAt })
+  useRailStatus({ rail: DepositRail.Address, state, dispatch, endsAt: null })
+  const { remainingSeconds } = useCountdown(invoiceEndsAt)
 
-  /** One payment fills the request, whichever deposit it reached. From then on neither
-   *  the invoice nor the address is handed out, so nothing asks for a second payment, and
-   *  a new amount, which mints new deposits and stops following these, waits too. It
-   *  stays so if blink-card then fails to credit it, since support takes it from there. */
-  const hasPaymentArrivedRef = useRef(false)
-  if (deposits.some(hasPaymentArrivedAt)) hasPaymentArrivedRef.current = true
-  const hasPaymentArrived = hasPaymentArrivedRef.current
-  const canSetAmount = !hasPaymentArrived
+  const { requestedAmount, amountSats, hasPaymentArrived } = state
   const setAmount = useCallback(
     (amount: MoneyAmount<WalletOrDisplayCurrency>) => {
       if (!convertMoneyAmount) return
-      if (!canSetAmount) return
-      setRequestedAmount({
-        unitOfAccountAmount: amount,
-        settlementAmount: convertMoneyAmount(amount, WalletCurrency.Btc),
+      dispatch({
+        type: "AMOUNT_SET",
+        amount: {
+          unitOfAccountAmount: amount,
+          settlementAmount: convertMoneyAmount(amount, WalletCurrency.Btc),
+        },
       })
     },
-    [convertMoneyAmount, canSetAmount],
+    [convertMoneyAmount],
   )
+  const onPageShown = useCallback((isOnChainPage: boolean) => {
+    const rail = isOnChainPage ? DepositRail.Address : DepositRail.Invoice
+    dispatch({ type: "PAGE_SHOWN", rail })
+  }, [])
 
+  const outcome = arrivedOutcome(state)
+  const credited = creditedRail(state)
   const hasAnnouncedCreditRef = useRef(false)
   useEffect(() => {
-    if (!isPaid || hasAnnouncedCreditRef.current) return
+    if (!credited || hasAnnouncedCreditRef.current) return
     hasAnnouncedCreditRef.current = true
-    const amount = formatMoneyAmount({ moneyAmount: toBtcMoneyAmount(creditedSats) })
+    const sats = credited.creditedSats ?? amountSats
+    const amount = formatMoneyAmount({ moneyAmount: toBtcMoneyAmount(sats) })
     toastShow({ type: "success", message: LL.CardFlow.Deposit.credited({ amount }), LL })
-  }, [isPaid, creditedSats, formatMoneyAmount, LL])
+  }, [credited, amountSats, formatMoneyAmount, LL])
 
-  /** The invoice is handed out only while it waits for a payment: one that ran out or
-   *  failed is no longer one to pay. */
-  const isInvoiceWaiting = lightning.state === PaymentRequestState.Created
-  const isInvoicePayable = isInvoiceWaiting && !hasPaymentArrived
-  const invoice = isInvoicePayable ? lightning.destination : undefined
+  const invoice = payableIntent(state, DepositRail.Invoice)?.destination
   const info = useMemo<{ data: ReceiveInvoiceInfo } | undefined>(() => {
     if (!invoice) return undefined
     return {
@@ -172,12 +312,7 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
     }
   }, [invoice])
 
-  /** An address blink-card let expire is no longer handed out. A payment that still
-   *  reaches it is credited, but this screen stops following it, so it offers a new
-   *  address for the same amount instead. */
-  const isAddressExpired = onchain.state === PaymentRequestState.Expired
-  const isAddressPayable = !hasPaymentArrived && !isAddressExpired
-  const address = isAddressPayable ? onchain.destination : undefined
+  const address = payableIntent(state, DepositRail.Address)?.destination
   const getOnchainFullUriFn = useMemo(() => {
     if (!address) return undefined
     return ({ uppercase, prefix }: UriParams) =>
@@ -194,51 +329,55 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
     return () => getOnchainFullUriFn({})
   }, [getOnchainFullUriFn])
 
-  /** No address is minted once a payment reached the invoice: it wouldn't be handed out,
-   *  and would hold one of the account's few waiting deposits for a day. */
-  const requestOnchainAddress = useCallback(() => {
-    if (hasPaymentArrived) return
-    setIsOnchainRequested(true)
-  }, [hasPaymentArrived])
+  const mintInvoiceAgain = useCallback(
+    () => dispatch({ type: "MINT_AGAIN", rail: DepositRail.Invoice }),
+    [],
+  )
+  const mintAddressAgain = useCallback(
+    () => dispatch({ type: "MINT_AGAIN", rail: DepositRail.Address }),
+    [],
+  )
 
   if (!convertMoneyAmount) return null
 
   /** Both pages say where the payment stands, whichever deposit it reached. */
-  const arrivedState = arrivedPaymentState(deposits)
-  const state = hasPaymentArrived ? arrivedState : lightning.state
-  const onchainState = hasPaymentArrived ? arrivedState : onchain.state
-  const regenerateInvoice = hasPaymentArrived ? noop : lightning.regenerate
+  const arrivedState = outcome ? STATE_BY_OUTCOME[outcome] : undefined
+  const invoicePageState = arrivedState ?? pageStateOf(invoiceRail)
+  const onchainState = arrivedState ?? pageStateOf(addressRail)
+  const canSetAmount = !hasPaymentArrived
+  const regenerateInvoice = hasPaymentArrived ? noop : mintInvoiceAgain
   /** A refused mint, or an expired address, can be minted again for the same amount
-   *  until a payment arrives. A failed credit can't: a payment reached that deposit,
-   *  and support takes it from there. */
-  const canRetryInvoice = canMintAgain(lightning) && !hasPaymentArrived
-  const canMintAddressAgain = canMintAgain(onchain) || isAddressExpired
+   *  until a payment arrives. */
+  const isAddressExpired = onchainState === PaymentRequestState.Expired
+  const canRetryInvoice = isRetryableRefusal(invoiceRail) && !hasPaymentArrived
+  const canMintAddressAgain = isRetryableRefusal(addressRail) || isAddressExpired
   const canRetryAddress = canMintAddressAgain && !hasPaymentArrived
-  const retryInvoice = canRetryInvoice ? lightning.regenerate : undefined
-  const retryOnchainAddress = canRetryAddress ? onchain.regenerate : undefined
+  const retryInvoice = canRetryInvoice ? mintInvoiceAgain : undefined
+  const retryOnchainAddress = canRetryAddress ? mintAddressAgain : undefined
   const hasAmount = amountSats > 0
   const amountPrompt = hasAmount ? undefined : LL.CardFlow.Deposit.setAmount()
-  const isOnchainFailed = onchain.state === PaymentRequestState.Error
+  const isAddressRefused = addressRail.kind === "refused"
   /** A payment blink-card couldn't credit reads as failed on both pages. */
-  const isCreditFailed = hasPaymentArrived && arrivedState === PaymentRequestState.Error
+  const isCreditFailed = outcome === "creditFailed"
   const creditFailedMessage = isCreditFailed ? LL.CardFlow.Deposit.failed() : undefined
+  const invoiceExpiresIn = isInvoiceCountingDown ? remainingSeconds : null
 
   return {
     type: Invoice.Lightning,
-    state,
+    state: invoicePageState,
     setType: noop,
     setMemo: noop,
     setAmount,
     switchReceivingWallet: noop,
     setExpirationTime: noop,
     regenerateInvoice,
-    expiresInSeconds: lightning.expiresInSeconds,
+    expiresInSeconds: invoiceExpiresIn,
     canSetExpirationTime: false,
     memoChangeText: LL.CardFlow.Deposit.note(),
     setMemoChangeText: noop,
     convertMoneyAmount,
-    settlementAmount,
-    unitOfAccountAmount,
+    settlementAmount: requestedAmount?.settlementAmount,
+    unitOfAccountAmount: requestedAmount?.unitOfAccountAmount,
     receivingWalletDescriptor: { id: CARD, currency: WalletCurrency.Btc },
     canSetAmount,
     canSetMemo: false,
@@ -247,19 +386,19 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
     feesInformation: undefined,
     info,
     onchainAddress: address,
-    onchainAddressFailed: isOnchainFailed,
+    onchainAddressFailed: isAddressRefused,
     onchainState,
     getOnchainFullUriFn,
     getOnchainCopyableFn,
-    pr: { state, info },
+    pr: { state: invoicePageState, info },
     destination: CARD,
     amountPrompt,
     convertingMessage: LL.CardFlow.Deposit.crediting(),
-    errorMessage: creditFailedMessage ?? depositErrorMessage(lightning, LL, undefined),
+    errorMessage: creditFailedMessage ?? refusalMessage(invoiceRail, LL, undefined),
     onchainErrorMessage:
       creditFailedMessage ??
-      depositErrorMessage(onchain, LL, LL.CardFlow.Deposit.addressFailed()),
-    requestOnchainAddress,
+      refusalMessage(addressRail, LL, LL.CardFlow.Deposit.addressFailed()),
+    onPageShown,
     retryInvoice,
     retryOnchainAddress,
   }

@@ -113,15 +113,25 @@ export const useCardDepositIntentCreate = () => {
   return { create, loading }
 }
 
+/** One read of a deposit's status: the deposit it is about, where it stands, and the
+ *  sats blink-card credited. */
+export type CardDepositIntentRead = {
+  intentId: string
+  status: CardCollateralDepositIntentStatus
+  creditedSats?: number | null
+}
+
 /** Follows a deposit until it is credited, expires or fails. An intent blink-card
- *  doesn't know yet reads as unknown and is asked again. */
+ *  doesn't know yet reads as unknown and is asked again. `read` asks once more now,
+ *  such as when the deposit's own time runs out, and answers with that read. */
 export const useCardDepositIntentStatus = (intentId: string | undefined) => {
   const isFollowed = intentId !== undefined
-  const { data, startPolling, stopPolling } = useCardCollateralDepositIntentQuery({
-    variables: { intentId: intentId ?? "" },
-    skip: !isFollowed,
-    fetchPolicy: "network-only",
-  })
+  const { data, startPolling, stopPolling, refetch } =
+    useCardCollateralDepositIntentQuery({
+      variables: { intentId: intentId ?? "" },
+      skip: !isFollowed,
+      fetchPolicy: "network-only",
+    })
 
   const intent = data?.cardCollateralDepositIntent
   const status = intent?.status
@@ -134,5 +144,27 @@ export const useCardDepositIntentStatus = (intentId: string | undefined) => {
     return () => stopPolling()
   }, [isWaiting, startPolling, stopPolling])
 
-  return { status, creditedSats: intent?.creditedSats, isFinal }
+  const read = useCallback(async (): Promise<CardDepositIntentRead | undefined> => {
+    if (!isFollowed) return undefined
+    try {
+      const { data: fresh } = await refetch()
+      const freshIntent = fresh?.cardCollateralDepositIntent
+      if (!freshIntent) return undefined
+      return {
+        intentId: freshIntent.id,
+        status: freshIntent.status,
+        creditedSats: freshIntent.creditedSats,
+      }
+    } catch {
+      return undefined
+    }
+  }, [isFollowed, refetch])
+
+  return {
+    status,
+    creditedSats: intent?.creditedSats,
+    isFinal,
+    readIntentId: intent?.id,
+    read,
+  }
 }

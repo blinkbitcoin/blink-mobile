@@ -295,7 +295,7 @@ const cardRequest = (overrides: Record<string, unknown> = {}) => ({
   destination: CARD,
   amountPrompt: "Set an amount",
   convertingMessage: "Adding to your Card Balance",
-  requestOnchainAddress: jest.fn(),
+  onPageShown: jest.fn(),
   ...overrides,
 })
 
@@ -434,12 +434,12 @@ describe("ReceiveScreen — Card Balance", () => {
     expect(qrPropsFor(Invoice.OnChain)?.err).toBe("Could not load the address")
   })
 
-  it("asks blink-card for the address once the on-chain page is open", () => {
-    const requestOnchainAddress = jest.fn()
-    mockUseCardDepositRequest.mockReturnValue(cardRequest({ requestOnchainAddress }))
+  it("tells the card request which page the member is on", () => {
+    const onPageShown = jest.fn()
+    mockUseCardDepositRequest.mockReturnValue(cardRequest({ onPageShown }))
 
     const { rerender } = renderScreen()
-    expect(requestOnchainAddress).not.toHaveBeenCalled()
+    expect(onPageShown).toHaveBeenLastCalledWith(false)
 
     mockUseReceiveCarousel.mockReturnValue({
       isOnChainPage: true,
@@ -453,8 +453,10 @@ describe("ReceiveScreen — Card Balance", () => {
       </ThemeProvider>,
     )
 
-    expect(requestOnchainAddress).toHaveBeenCalledTimes(1)
+    expect(onPageShown).toHaveBeenLastCalledWith(true)
+    expect(onPageShown).toHaveBeenCalledTimes(2)
   })
+
 
   it("offers no new address, since blink-card keeps one for the card", () => {
     mockUseReceiveCarousel.mockReturnValue({

@@ -99,8 +99,9 @@ export type ReceivePaymentRequestState = {
    *  is credited, or fails, apart from the invoice. Without it the on-chain page
    *  follows `state`. */
   onchainState?: PaymentRequestStateType
-  /** Card deposits only: the on-chain page was opened, so its address is minted. */
-  requestOnchainAddress?: () => void
+  /** Card deposits only: the page the member is on. The address is minted only once
+   *  its page is opened for the amount, and the page shown mints first. */
+  onPageShown?: (isOnChainPage: boolean) => void
   /** Card deposits only, once blink-card refused to mint the invoice: mints it again for
    *  the same amount, leaving the address as it is. */
   retryInvoice?: () => void
