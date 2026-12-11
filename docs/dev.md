@@ -58,6 +58,8 @@ Then run `pnpm install` (or `pnpm meawallet:install` on its own). It vendors the
 
 When the registry cannot be reached or the package fails its checksum, the install goes on without the SDK, so `pnpm install` still works offline. A release job that must ship the wallet sets `MEA_REQUIRED=1`, which turns any install that leaves the SDK out into a failure.
 
+To try the add to wallet screens without access, a signed build or the backend's card secret, a dev build has a stand-in: on the developer screen, under "Fake device wallet (add to wallet)", pick how the wallet answers (card is added, user cancels, wallet fails). The card screen then offers the button, and an add runs through the app's real wallet handling against a fake SDK that waits a moment as a wallet sheet would. It is gated to `__DEV__`, so a release build never uses it, and it is held in memory, so a relaunch turns it off (`app/config/fake-device-wallet.ts`, `app/screens/card-screen/utils/fake-meawallet-sdk.ts`).
+
 On a machine with access, `pod install` adds the `BlinkMeaConfig` and `meawallet-react-native-mpp` pods to `ios/Podfile.lock`. Never commit those lines: they belong to that machine alone, and the next contributor's `pod install` strips them again. The pre-commit hook (and `pnpm check:podfile-lock` on its own) fails when the lock staged for commit carries them.
 
 ### Android Development

@@ -8,6 +8,12 @@ import {
 import { Screen } from '@app/components/screen';
 import { BLINK_INSTANCES, possibleBlinkInstanceNames, SPARK_EXPLORER_TX_URL } from '@app/config';
 import {
+  FAKE_DEVICE_WALLET_MODES,
+  FakeDeviceWalletMode,
+  setFakeDeviceWalletMode,
+  useFakeDeviceWalletMode,
+} from '@app/config/fake-device-wallet';
+import {
   type FeatureFlagOverrides,
   FLAG_OVERRIDES,
   FlagOverride,
@@ -91,6 +97,7 @@ export const DeveloperScreen: React.FC = () => {
   const flagOverrides = useFeatureFlagOverrides();
   const sendFaultMode = useSendFaultMode();
   const canInjectSendFaults = isSendFaultInjectionAvailable(appConfig.blinkInstance.id);
+  const fakeDeviceWalletMode = useFakeDeviceWalletMode();
 
   const { data: dataLevel } = useLevelQuery({ fetchPolicy: 'cache-only' });
   const level = String(dataLevel?.me?.defaultAccount?.level);
@@ -362,6 +369,16 @@ export const DeveloperScreen: React.FC = () => {
           {canInjectSendFaults && (
             <SendFaultControls
               mode={sendFaultMode}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {__DEV__ && (
+            <FakeDeviceWalletControls
+              mode={fakeDeviceWalletMode}
               buttonStyles={{
                 selected: styles.selectedInstanceButton,
                 notSelected: styles.notSelectedInstanceButton,
@@ -716,6 +733,43 @@ const SendFaultControls: React.FC<{
           title={SEND_FAULT_MODE_LABELS[option]}
           onPress={() => setSendFaultMode(option)}
           {...testProps(`send fault ${option}`)}
+          buttonStyle={style}
+          titleStyle={style}
+          containerStyle={style}
+        />
+      );
+    })}
+  </View>
+);
+
+const FAKE_DEVICE_WALLET_MODE_LABELS: Record<FakeDeviceWalletMode, string> = {
+  [FakeDeviceWalletMode.Off]: 'Off (real SDK)',
+  [FakeDeviceWalletMode.Adds]: 'Card is added',
+  [FakeDeviceWalletMode.Cancels]: 'User cancels',
+  [FakeDeviceWalletMode.Fails]: 'Wallet fails',
+};
+
+/**
+ * Stands in for Apple Pay / Google Pay and the MeaWallet SDK, so the add-to-wallet screens
+ * can be tried without MeaWallet access, a signed build or the backend's card secret. Dev
+ * builds only; held in memory, so a relaunch turns it off.
+ */
+const FakeDeviceWalletControls: React.FC<{
+  mode: FakeDeviceWalletMode;
+  buttonStyles: OutageButtonStyles;
+  headerStyle: StyleProp<TextStyle>;
+}> = ({ mode, buttonStyles, headerStyle }) => (
+  <View>
+    <Text style={headerStyle}>Fake device wallet (add to wallet)</Text>
+    {FAKE_DEVICE_WALLET_MODES.map((option) => {
+      const isSelected = mode === option;
+      const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
+      return (
+        <Button
+          key={option}
+          title={FAKE_DEVICE_WALLET_MODE_LABELS[option]}
+          onPress={() => setFakeDeviceWalletMode(option)}
+          {...testProps(`fake device wallet ${option}`)}
           buttonStyle={style}
           titleStyle={style}
           containerStyle={style}
