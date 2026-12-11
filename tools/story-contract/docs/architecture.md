@@ -10,7 +10,9 @@ src/
              definitions, overrides, flow names and the report model
   ports/     interfaces only
   app/       use-cases: importStories, verifyStories, readStories, resolvePlans,
-             compileFlows, reportStatus, runRuntime; the override and chain resolvers
+             compileFlows, reportStatus, runRuntime, runProposals, estimateProposals,
+             acceptProposal; the override, chain and LLM resolvers; provider selection,
+             the answer cache and the ceiling
   adapters/  implementations of the ports
   cli/       argument parsing, config loading, composition, reporting
   dsl/       public: the step DSL a consumer's step library is written in
@@ -34,23 +36,29 @@ src/
 
 ## Ports
 
-| Port               | Adapters                                                                                       | Later (planned)             |
-| ------------------ | ---------------------------------------------------------------------------------------------- | --------------------------- |
-| `StorySource`      | `githubMarkdownSource`: blink-stories via git + `gh`                                           | a directory of `.feature`s  |
-| `StoryParser`      | `markdownStoriesParser`: an area file → stories                                                |                             |
-| `StoryWriter`      | `featureFileWriter`: a story → a `.feature` file                                               |                             |
-| `FeatureParser`    | `gherkinParser`: Cucumber's official parser, step arguments included                           |                             |
-| `StepResolver`     | `libraryStepResolver` (Cucumber Expressions); `overrideResolver` and `chainResolver` in `app/` | `LlmStepResolver` (phase 6) |
-| `SelectorStrategy` | `defaultSelectorStrategy`: text and labels; `designId` is unsupported                          | `SvgDesignSelectorStrategy` |
-| `StringCatalog`    | `i18nStringCatalog` (a translation tree), `openStringCatalog`                                  |                             |
-| `Emitter`          | `maestroYamlEmitter`: plans → Maestro flows and their config.yaml                              |                             |
-| `OverrideStore`    | `yamlOverrideStore`: `<id>--<scenario slug>.yaml` files                                        |                             |
-| `Reporter`         | `jsonReporter` (status.json), `markdownReporter` (status.md, pending-steps.md)                 |                             |
-| `FileSystem`       | `nodeFileSystem`                                                                               |                             |
-| `ProcessRunner`    | `nodeProcessRunner`: no shell, 127 if it cannot start, extra env                               |                             |
-| `Logger`           | `streamLogger`                                                                                 |                             |
+| Port               | Adapters                                                                                                                                                                                | Later (planned)             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `StorySource`      | `githubMarkdownSource`: blink-stories via git + `gh`                                                                                                                                    | a directory of `.feature`s  |
+| `StoryParser`      | `markdownStoriesParser`: an area file → stories                                                                                                                                         |                             |
+| `StoryWriter`      | `featureFileWriter`: a story → a `.feature` file                                                                                                                                        |                             |
+| `FeatureParser`    | `gherkinParser`: Cucumber's official parser, step arguments included                                                                                                                    |                             |
+| `StepResolver`     | `libraryStepResolver` (Cucumber Expressions); `overrideResolver`, `chainResolver` and `llmStepResolver` in `app/`                                                                       |                             |
+| `LlmProposer`      | `cliLlmProposer` (one per row of `CLI_PROVIDERS`: claude, codex, agy, gemini, kimi, grok), `anthropicApiProposer` (the SDK); `cachedProposer` and `budgetedProposer` in `app/` wrap one |                             |
+| `TypeChecker`      | `tscTypeChecker`: the library's TypeScript over generated files                                                                                                                         |                             |
+| `ModuleLoader`     | the CLI's runtime, loading a module past the module cache                                                                                                                               |                             |
+| `SelectorStrategy` | `defaultSelectorStrategy`: text and labels; `designId` is unsupported                                                                                                                   | `SvgDesignSelectorStrategy` |
+| `StringCatalog`    | `i18nStringCatalog` (a translation tree, and its strings for the LLM's context), `openStringCatalog`                                                                                    |                             |
+| `Emitter`          | `maestroYamlEmitter`: plans → Maestro flows and their config.yaml                                                                                                                       |                             |
+| `OverrideStore`    | `yamlOverrideStore`: `<id>--<scenario slug>.yaml` files                                                                                                                                 |                             |
+| `Reporter`         | `jsonReporter` (status.json), `markdownReporter` (status.md, pending-steps.md)                                                                                                          |                             |
+| `FileSystem`       | `nodeFileSystem`                                                                                                                                                                        |                             |
+| `ProcessRunner`    | `nodeProcessRunner`: no shell, 127 if it cannot start, extra env, a working directory, stdin                                                                                            |                             |
+| `Logger`           | `streamLogger`                                                                                                                                                                          |                             |
 
 Planned ports: `Runner`, `DeviceProbe`, `FixtureProvider`, `CoverageStore`, `Clock`.
+
+The `@anthropic-ai/sdk` dependency is loaded only when the API provider is used, so no other
+command pays for it.
 
 ## Import pipeline
 
@@ -64,7 +72,7 @@ the import owns → write, or under `--check` fail on any difference.
 `readStories` (index.json, then each feature through `FeatureParser`, scenarios slugged) →
 `--area`/`--id` selection and its flow scope → overrides loaded and each checked against a
 scenario → `resolvePlans`: per scenario, `chainResolver` (override, then step library, then
-the reserved LLM slot) → requirements (the steps' or the override's, plus the consumer's
+the LLM slot, which only `run --runtime --llm` fills) → requirements (the steps' or the override's, plus the consumer's
 `noShots` rules over upstream's no_shots.json) → status (`ready`, `device-only`, `blocked`,
 `pending`) and an `ExecutionPlan` starting with a clean launch. Then one of:
 
@@ -80,6 +88,18 @@ definition of that keyword or none; two matches at the top priority fail naming 
 builder answering null declines the step. The text and accessibility-label selectors a step's
 actions use are looked up in the `StringCatalog`; a miss leaves the scenario pending.
 
+## Propose pipeline
+
+The resolve pipeline's outcomes → `pendingPatterns` (unmatched and declined steps by
+pattern, most frequent first) → `planBatches` (the top N, ten a batch) → `selectProvider`
+(each provider's sign-in check; the first subscription CLI, the API last) → the provider
+behind `budgetedProposer` (the ceiling) behind `cachedProposer` (answers on disk) → per
+batch: `batchRequest` (shared context first, then the patterns, stories and screenshots) →
+`parseProposalOutput` → `checkSteps` (static check, `TypeChecker` rounds, `ModuleLoader` and
+the step tester) and `checkOverrides` → `proposed/` and `proposed/rejected/`. A dry run stops
+at `estimateProposals`. `acceptProposal` moves one proposal into the live directory, and the
+CLI compiles. See [llm.md](llm.md).
+
 ## Verify pipeline
 
 Offline, from the output directory alone: read the owned files → `index.json` → per entry,
@@ -92,4 +112,5 @@ every problem.
 Lint fails on cyclomatic complexity over 8 (oxlint `complexity`), cognitive complexity
 over 8 (Biome), nesting deeper than 3, more than 3 parameters, and functions over 40 lines.
 Branching gives way to lookup tables (`ROLES`, `SHOT_LINKS`, `COMMANDS`, `EXIT_CODES`, the
-emitter's action → commands table, `CATEGORY_STATUS`, `TARGETS`, `PENDING_REASONS`).
+emitter's action → commands table, `CATEGORY_STATUS`, `TARGETS`, `PENDING_REASONS`,
+`CLI_PROVIDERS`, `MEDIA_TYPES`, `PRICES`).

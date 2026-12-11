@@ -7,11 +7,12 @@ starting with a clean launch, plus the `Requirement`s that decide its status.
 
 - **Compile-time.** `story-contract compile` emits the plans as Maestro flows into the flows
   directory, where they are committed and reviewed; `compile --check` fails when they drift
-  from what the compiler produces, and the app's `make ci` runs it. Compiling never calls the
-  LLM resolver. Running the committed flows comes with the runner (phase 4).
+  from what the compiler produces, and the app's `make ci` runs it. Compiling never calls an
+  LLM, and refuses `--llm`. Running the committed flows comes with the runner (phase 4).
 - **Runtime.** `story-contract run --runtime` resolves and emits into a scratch directory and
   will run them at once; nothing is committed. For now only `--dry-run` exists, which stops
-  after emitting and names the directory.
+  after emitting and names the directory. With `--llm`, the chain's LLM slot plans what the
+  step library leaves pending, for that run alone and unreviewed ([llm.md](llm.md)).
 
 Only the persistence and execution differ. The library's tests hold the two together: a unit
 test asserts that runtime mode emits the very plans compile-time mode does, as the same

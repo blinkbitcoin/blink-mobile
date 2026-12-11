@@ -11,7 +11,15 @@
    loudly when no physical device is attached and never count as green.
 5. **Coverage** (planned): istanbul-instrumented dev bundle, per-story attribution, a gap
    report.
-6. **LLM resolver** (planned): proposals written for review, behind a flag, never in CI.
+6. **LLM proposer** (done): `propose` sends the most frequent pending patterns, with the
+   DSL, the step library, the app's strings, the stories and their screenshots, to a
+   subscription CLI (Claude Code, Codex, Antigravity, Gemini, Kimi, Grok) or, as a last
+   resort, the pay-per-token API; every proposal is type-checked and run through the step
+   tester before it is written for review, and `accept` moves a reviewed one in. Off unless
+   `--llm`, never in CI, never in `compile`; runtime mode may use it in the chain's LLM slot.
+   See [llm.md](llm.md).
+
+Phases 3 to 5 are still planned; phase 6 came first, at the user's request.
 
 ## Design selectors (SVG/Figma)
 
@@ -23,3 +31,14 @@ points are reserved now:
   `SelectorStrategy` port resolves: the default strategy fails on it as not supported yet,
   and a future `SvgDesignSelectorStrategy` will map design-DOM ids and classes to on-screen
   targets.
+
+## Story-authoring skill (planned)
+
+- An AI skill (e.g. a Claude Code skill) that helps product write or rewrite user stories in
+  a controlled phrasing the step library already understands, so new stories map
+  deterministically to steps and don't depend on the LLM proposer.
+- It draws on the live step library, generated as a phrase catalog from the step
+  definitions, and on the app's strings.
+- It flags phrasings no step matches, and suggests the nearest existing phrasing or a new
+  step to add.
+- Its output is plain Gherkin, which is then sent upstream to blink-stories.

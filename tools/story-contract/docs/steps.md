@@ -2,7 +2,8 @@
 
 A consumer's step library is a directory of modules (the config's `contract.steps`), each
 default-exporting a list of step definitions written with the DSL in `src/dsl/index.mts`.
-Test files in the directory (`*.test.mts`, `*.spec.*`) are not loaded as steps.
+Test files in the directory (`*.test.mts`, `*.spec.*`) and subdirectories (such as the
+LLM proposer's `proposed/`) are not loaded as steps.
 
 ```ts
 import { device, expectVisible, Given, step, tap, text, Then } from '…/src/dsl/index.mts';
@@ -102,4 +103,5 @@ assert.equal((await steps.resolve('Then I see "maria"')).kind, 'pending');
 
 `report` writes `pending-steps.md`: every unresolved step grouped by pattern, quoted text as
 "X", most frequent first, with example stories. Add definitions from the top; a definition
-that would need more than a lookup is a candidate for an override or, later, the LLM resolver.
+that would need more than a lookup is a candidate for an override. `propose --llm` drafts
+definitions and overrides from the top of that list for review ([llm.md](llm.md)).

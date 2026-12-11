@@ -5,23 +5,32 @@ story-contract import --config <path> [--ref <ref>] [--check] [--skip-unavailabl
 story-contract verify --config <path>
 story-contract compile --config <path> [--check] [--strict] [--area <area>] [--id <id>]
 story-contract report --config <path> [--check]
-story-contract run --config <path> --runtime --dry-run [--area <area>] [--id <id>]
+story-contract run --config <path> --runtime --dry-run [--area <area>] [--id <id>] [--llm …]
+story-contract propose --config <path> --llm [--top <n>] [--area <area>] [--dry-run]
+                       [--provider <name>] [--max-cost <usd>] [--max-requests <n>]
+story-contract accept --config <path> <proposal file>
 ```
 
-`import` reads the source (network, git); every other command is offline. `compile`,
-`report` and `run` need the config's `contract` section.
+`import` reads the source (network, git); `propose`, and `run` with `--llm`, ask an LLM;
+every other command is offline. `compile`, `report`, `run`, `propose` and `accept` need the
+config's `contract` section. The LLM commands are in [llm.md](llm.md).
 
-| Option               | Meaning                                                               |
-| -------------------- | --------------------------------------------------------------------- |
-| `--config <path>`    | the consumer's config module, relative to the working directory       |
-| `--ref <ref>`        | a branch, tag or sha to import instead of the config's `source.ref`   |
-| `--check`            | re-derive everything and fail on any difference; writes nothing       |
-| `--skip-unavailable` | warn and exit 0, instead of failing, when git cannot reach the source |
-| `--strict`           | `compile`: fail when any scenario is pending                          |
-| `--area <area>`      | `compile`, `run`: only the stories of one area                        |
-| `--id <id>`          | `compile`, `run`: only one story                                      |
-| `--runtime`          | `run`: runtime mode, nothing written to the repository                |
-| `--dry-run`          | `run`: resolve and emit into a scratch directory, but do not execute  |
+| Option               | Meaning                                                                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `--config <path>`    | the consumer's config module, relative to the working directory                                                              |
+| `--ref <ref>`        | a branch, tag or sha to import instead of the config's `source.ref`                                                          |
+| `--check`            | re-derive everything and fail on any difference; writes nothing                                                              |
+| `--skip-unavailable` | warn and exit 0, instead of failing, when git cannot reach the source                                                        |
+| `--strict`           | `compile`: fail when any scenario is pending                                                                                 |
+| `--area <area>`      | `compile`, `run`: only the stories of one area                                                                               |
+| `--id <id>`          | `compile`, `run`: only one story                                                                                             |
+| `--runtime`          | `run`: runtime mode, nothing written to the repository                                                                       |
+| `--dry-run`          | `run`: resolve and emit into a scratch directory, but do not execute; `propose`: plan and estimate the batches, send nothing |
+| `--llm`              | `propose`, `run`: use an LLM (also `STORY_CONTRACT_LLM=1`); off by default, refused by `compile`                             |
+| `--provider <name>`  | `auto` (default) or one provider: `claude`, `codex`, `agy`, `gemini`, `kimi`, `grok`, `anthropic-api`                        |
+| `--top <n>`          | `propose`: the n most frequent pending patterns (default 20)                                                                 |
+| `--max-cost <usd>`   | the pay-per-token ceiling of a run (default 2)                                                                               |
+| `--max-requests <n>` | the requests a run may make, cached answers aside (default 10)                                                               |
 
 Without `--ref`, `--check` re-derives the commit `source.json` pins, so it passes until
 someone edits the output by hand; it also says when the config's ref has moved on.
@@ -72,6 +81,10 @@ export default {
     fixtureScript: 'adapter/fixtures/run-fixture.js', // default: what runFixture runs
     // what upstream's no_shots.json reasons say a story needs (any case, substring)
     noShots: [{ match: 'BREEZ_API_KEY', requires: 'credentials:breez' }],
+    // the LLM proposer (llm.md)
+    llmProviders: ['claude', 'codex', 'agy', 'gemini', 'kimi', 'grok'], // default: auto's order
+    llmCache: '.cache/llm', // default: answers by request hash; ignore it in git
+    format: ['pnpm', 'exec', 'biome', 'format', '--write'], // optional: accept formats with it
   },
 };
 ```

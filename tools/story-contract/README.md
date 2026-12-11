@@ -18,7 +18,7 @@ read this directory.
 | 3. Fixtures against the local backend                        | planned |
 | 4. Run loop on an emulator                                   | planned |
 | 5. End-to-end JS coverage and the gap report                 | planned |
-| 6. LLM-assisted resolver, behind a flag                      | planned |
+| 6. LLM-assisted proposer, behind a flag                      | done    |
 
 ## Use
 
@@ -33,12 +33,15 @@ pnpm story-contract verify --config $CONFIG                # the imported tree, 
 pnpm story-contract compile --config $CONFIG [--check]     # resolve and write the flows
 pnpm story-contract report --config $CONFIG                # status and pending-step reports
 pnpm story-contract run --config $CONFIG --runtime --dry-run  # runtime mode, emit only
+pnpm story-contract propose --config $CONFIG --llm [--dry-run] # LLM proposals, for review
+pnpm story-contract accept --config $CONFIG <proposal file>    # move one in, then compile
 ```
 
 `import` reads the source with plain git over HTTPS, with the `gh` CLI as git's credential
 helper only: `gh auth status` must pass, the account needs read access to the story
 repository, and `git-lfs` must be installed for the screenshots. No GitHub API is called.
-Everything else is offline. The consumer writes its step library with the DSL
+`propose` (and `run --llm`) asks an LLM, through a signed-in subscription CLI or, as a last
+resort, the pay-per-token API ([docs/llm.md](docs/llm.md)). Everything else is offline. The consumer writes its step library with the DSL
 (`src/dsl/index.mts`) and tests it with the helpers in `src/testing/index.mts`; see
 [docs/steps.md](docs/steps.md). `verify` is offline: it checks the
 imported tree against its own index, and is what the app's `make ci` runs. See
@@ -66,5 +69,6 @@ app strings in `test/fixtures/contract`.
 - [CLI](docs/cli.md): commands, the consumer config, what an import and a compile write
 - [Writing steps](docs/steps.md): the step DSL, requirements, overrides, testing a library
 - [Modes](docs/modes.md): compile-time and runtime execution
+- [The LLM proposer](docs/llm.md): providers and their detection, checks, cost control
 - [Authoring an adapter](docs/adapters.md)
 - [Roadmap](docs/roadmap.md), including design (SVG/Figma) selectors
