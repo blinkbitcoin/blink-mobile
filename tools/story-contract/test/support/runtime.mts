@@ -1,0 +1,39 @@
+import type { Runtime } from '../../src/cli/runtime.mts';
+import type { ProcessRunner } from '../../src/ports/process-runner.mts';
+import {
+  type MemoryFileSystem,
+  memoryFileSystem,
+  ok,
+  type RecordingLogger,
+  recordingLogger,
+  scriptedRunner,
+} from './fakes.mts';
+
+export type FakeRuntime = Runtime & {
+  readonly fs: MemoryFileSystem;
+  readonly logger: RecordingLogger;
+};
+
+type FakeRuntimeOptions = {
+  /** The default export of each config module, keyed by absolute path. */
+  readonly modules?: Record<string, unknown>;
+  readonly cwd?: string;
+  readonly runner?: ProcessRunner;
+  readonly fs?: MemoryFileSystem;
+};
+
+export const fakeRuntime = ({
+  modules = {},
+  cwd = '/repo',
+  runner,
+  fs,
+}: FakeRuntimeOptions = {}): FakeRuntime => ({
+  fs: fs ?? memoryFileSystem(),
+  runner: runner ?? scriptedRunner(() => ok()),
+  logger: recordingLogger(),
+  cwd,
+  loadModule: async (file) => {
+    if (!(file in modules)) throw new Error(`Cannot find module '${file}'`);
+    return { default: modules[file] };
+  },
+});
