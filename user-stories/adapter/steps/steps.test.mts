@@ -12,14 +12,20 @@ import {
   expectVisible,
   launch,
   runFixture,
+  scroll,
   setDevSwitch,
   tap,
   text,
   type,
 } from '../../../tools/story-contract/src/dsl/index.mts';
-import { i18nStringCatalog, stepTester } from '../../../tools/story-contract/src/testing/index.mts';
+import {
+  emptyAppMap,
+  i18nStringCatalog,
+  jsonAppMap,
+  stepTester,
+} from '../../../tools/story-contract/src/testing/index.mts';
+import appMap from '../app-map.mts';
 import en, { appString } from '../app-strings.mts';
-import { openHome, openReceive, openScanner, openSend, openSettings } from '../routes.mts';
 import assertions from './assertions.mts';
 import deviceSteps from './device.mts';
 import interaction from './interaction.mts';
@@ -27,10 +33,23 @@ import navigation from './navigation.mts';
 import state from './state.mts';
 
 /** Blink's whole library, its quoted text checked against the app's English strings. */
+const map = jsonAppMap(appMap);
 const steps = stepTester(
   [...assertions, ...deviceSteps, ...interaction, ...navigation, ...state],
   i18nStringCatalog(en),
+  map,
 );
+
+/** The path the app map gives to a screen. */
+const route = (screen: string): readonly Action[] => {
+  const navigation = map.navigate(screen);
+  if (navigation.kind === 'none') throw new Error(navigation.reason);
+  return navigation.actions;
+};
+
+const HOME_TAB = tap(a11y(appString('HomeScreen.title')));
+const openHome = () => route('Home');
+const openSettings = () => route('Settings');
 
 const SEND = appString('HomeScreen.send');
 const RECEIVE = appString('HomeScreen.receive');
@@ -91,9 +110,14 @@ const CASES: readonly [string, readonly Action[]][] = [
   ['Given I am on "Settings"', openSettings()],
   ['Given I am on Home', openHome()],
   ['When I open Home', openHome()],
+  ['When they open Home', openHome()],
+  ['When the user opens Home', openHome()],
   ['When I open Settings', openSettings()],
-  ['When I open Send', openSend()],
-  ['When I open Receive', openReceive()],
+  ['When I open Send', route('sendBitcoinDestination')],
+  ['When I open Receive', route('receiveBitcoin')],
+  ['When they open the transaction history', route('transactionHistory')],
+  ['Given I am on the card dashboard', route('cardDashboardScreen')],
+  ['When I open the "Security and Privacy" screen', route('security')],
   ['When I open Settings and tap "Send"', [...openSettings(), tap(text(SEND))]],
   ['When I tap "Send" in Settings', [...openSettings(), tap(text(SEND))]],
   ['When I open "Send"', [tap(text(SEND))]],
@@ -123,7 +147,7 @@ const CASES: readonly [string, readonly Action[]][] = [
   ['Given the non-custodial feature flag is on', [setDevSwitch('non-custodial', true)]],
   ['Given the non-custodial feature flag is off', [setDevSwitch('non-custodial', false)]],
   // device
-  ['Given the scanner is open', openScanner()],
+  ['Given the scanner is open', route('scanningQRCode')],
 ];
 
 describe("Blink's step library", () => {
@@ -143,18 +167,55 @@ describe("Blink's step library", () => {
     assert.deepEqual(await needs('When I open Settings'), []);
   });
 
-  it('leaves a step pending when it names a screen with no route, a switch state or text the app lacks', async () => {
-    for (const line of [
-      'Given I am on "Card limits"',
-      'Given the non-custodial feature flag is sideways',
-      'Then I see "maria"',
-    ])
+  it('reaches Home by its tab, and the screens above it by Home', () => {
+    assert.deepEqual(openHome(), [HOME_TAB, expectVisible(text(SEND))]);
+    assert.deepEqual(openSettings(), [
+      HOME_TAB,
+      tap(a11y(appString('SettingsScreen.title'))),
+      expectVisible(text(appString('SettingsScreen.title'))),
+    ]);
+    assert.deepEqual(route('Send').slice(0, 3), [HOME_TAB, scroll(text(SEND)), tap(text(SEND))]);
+  });
+
+  it('marks what reaching a screen needs: a card, a camera', async () => {
+    const needs = async (line: string) => {
+      const resolution = await steps.resolve(line);
+      return resolution.kind === 'resolved' ? resolution.requirements.map((item) => item.kind) : [];
+    };
+    assert.deepEqual(await needs('Given I am on "Card limits"'), ['backend:card']);
+    assert.deepEqual(await needs('When I open Send'), []);
+  });
+
+  it("declines a screen the app map cannot reach, on the map's reason", async () => {
+    for (const [line, reason] of [
+      ['Given I am on "Card fees"', 'screen not in the app map: "Card fees"'],
+      ['Given I am on "Final step"', 'no path to the screen in the app map: "Final step"'],
+      [
+        'When I open the account screen',
+        'no path to the screen in the app map: "the account screen"',
+      ],
+      ['When I open Settings and tap "Send"', null],
+    ] as const) {
+      const resolution = await steps.resolve(line);
+      const detail = resolution.kind === 'pending' ? resolution.steps[0]?.detail : null;
+      assert.equal(detail ?? null, reason, line);
+    }
+  });
+
+  it('leaves a Settings row pending without a path to Settings', async () => {
+    const unmapped = stepTester(navigation, i18nStringCatalog(en), emptyAppMap());
+    const resolution = await unmapped.resolve('When I open Settings and tap "Send"');
+    assert.equal(resolution.kind === 'pending' && resolution.steps[0]?.kind, 'unknown-screen');
+  });
+
+  it('leaves a step pending when it names a switch state or text the app lacks', async () => {
+    for (const line of ['Given the non-custodial feature flag is sideways', 'Then I see "maria"'])
       assert.equal((await steps.resolve(line)).kind, 'pending', line);
   });
 
   it('names Home and Settings by the accessibility labels the app gives them', async () => {
     assert.deepEqual((await steps.actions('When I open Settings')).slice(0, 2), [
-      tap(a11y(appString('HomeScreen.title'))),
+      HOME_TAB,
       tap(a11y(appString('SettingsScreen.title'))),
     ]);
   });

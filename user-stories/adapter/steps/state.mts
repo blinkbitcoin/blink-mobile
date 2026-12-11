@@ -6,7 +6,6 @@ import {
   runFixture,
   setDevSwitch,
 } from '../../../tools/story-contract/src/dsl/index.mts';
-import { openHome } from '../routes.mts';
 
 const custodial = fixture('account', { kind: 'custodial' });
 /** A non-custodial wallet runs on the Breez SDK, which needs the build's BREEZ_API_KEY. */
@@ -17,7 +16,9 @@ const SWITCH_STATES: Readonly<Record<string, boolean>> = { on: true, off: false 
 export default [
   Given('I am logged in to a custodial account', () => [], { fixtures: [custodial] }),
   Given('my account is custodial', () => [], { fixtures: [custodial] }),
-  Given('I am logged in on Home', openHome, { fixtures: [custodial] }),
+  Given('I am logged in on Home', ({ navigateTo }) => navigateTo('Home'), {
+    fixtures: [custodial],
+  }),
   Given('I am logged in to a custodial account at Level {int}', (level) => [
     runFixture('account', { kind: 'custodial', level }),
   ]),

@@ -1,14 +1,15 @@
-// Getting around: Home's tab and buttons, Settings, and the screens a story names by title.
+// Getting around: every screen a story names is reached through the app map (app-map.json,
+// generated from the app's source), never by taps spelled out here.
 import {
   expectVisible,
   Given,
   launch,
+  type StepContext,
   step,
   tap,
   text,
 } from '../../../tools/story-contract/src/dsl/index.mts';
 import { appString } from '../app-strings.mts';
-import { openHome, openReceive, openSend, openSettings, routeTo } from '../routes.mts';
 
 /** Home has loaded once its two main actions are on screen. */
 const homeLoaded = () => [
@@ -18,15 +19,40 @@ const homeLoaded = () => [
 
 const tapText = (label: string) => [tap(text(label))];
 
+const reach = (screen: string, { navigateTo }: StepContext) => navigateTo(screen);
+
+/** The screens stories name without quotes, as they name them; the map resolves each. */
+const NAMED = [
+  'Home',
+  'Settings',
+  'Send',
+  'Receive',
+  'the card dashboard',
+  'the transaction history',
+  'the account screen',
+  'the profile screen',
+  'the display currency screen',
+  'the Get Started screen',
+  'Full onboarding',
+];
+
+const OPENS = ['I open', 'they open', 'the user opens'];
+
+/** Settings, then a row of it by its text. */
+const settingsRow = (label: string, { navigateTo }: StepContext) => {
+  const settings = navigateTo('Settings');
+  return settings === null ? null : [...settings, tap(text(label))];
+};
+
 export default [
-  Given('I am on {string}', (screen) => routeTo(screen)),
-  Given('I am on Home', openHome),
-  step('I open Home', openHome),
-  step('I open Settings', openSettings),
-  step('I open Send', openSend),
-  step('I open Receive', openReceive),
-  step('I open Settings and tap {string}', (label) => [...openSettings(), tap(text(label))]),
-  step('I tap {string} in Settings', (label) => [...openSettings(), tap(text(label))]),
+  Given('I am on {string}', reach),
+  step('I open the {string} screen', reach),
+  ...NAMED.map((screen) => Given(`I am on ${screen}`, (context) => reach(screen, context))),
+  ...OPENS.flatMap((opens) =>
+    NAMED.map((screen) => step(`${opens} ${screen}`, (context) => reach(screen, context))),
+  ),
+  step('I open Settings and tap {string}', settingsRow),
+  step('I tap {string} in Settings', settingsRow),
   step('I open {string}', tapText),
   step('they open {string}', tapText),
   step('the user opens {string}', tapText),

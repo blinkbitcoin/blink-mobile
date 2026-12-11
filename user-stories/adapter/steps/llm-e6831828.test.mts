@@ -21,25 +21,6 @@ const CASES: readonly (readonly [string, unknown])[] = [
       },
     ],
   ],
-  [
-    'Given I am on Settings',
-    [
-      {
-        kind: 'tap',
-        target: {
-          kind: 'a11yLabel',
-          value: 'Home',
-        },
-      },
-      {
-        kind: 'tap',
-        target: {
-          kind: 'a11yLabel',
-          value: 'Settings',
-        },
-      },
-    ],
-  ],
 ];
 
 it('llm-e6831828: every proposed step resolves to its actions', async () => {

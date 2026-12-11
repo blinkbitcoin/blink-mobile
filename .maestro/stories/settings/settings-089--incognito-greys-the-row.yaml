@@ -18,6 +18,8 @@ tags:
     text: Home
 - tapOn:
     text: Settings
+- assertVisible:
+    text: Settings
 - tapOn:
     text: Stable Balance
 - assertVisible:

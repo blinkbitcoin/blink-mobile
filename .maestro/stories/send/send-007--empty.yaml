@@ -11,8 +11,13 @@ tags:
     clearState: true
 - tapOn:
     text: Home
+- scrollUntilVisible:
+    element:
+      text: Send
 - tapOn:
     text: Send
+- assertVisible:
+    text: Send to
 - assertVisible:
     text: Destination required
     enabled: false

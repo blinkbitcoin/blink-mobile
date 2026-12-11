@@ -15,6 +15,9 @@ export default {
     steps: 'adapter/steps',
     // Every quoted UI string a step looks for on screen must be one of the app's.
     strings: '../app/i18n/en/index.ts',
+    // The screens a step reaches with navigateTo: generated from the app's source by
+    // adapter/app-map/main.mts (make check-stories-app-map keeps it current).
+    appMap: 'adapter/app-map.mts',
     overrides: 'overrides',
     reports: 'reports',
     flows: '../.maestro/stories',

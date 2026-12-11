@@ -18,5 +18,7 @@ tags:
     text: Home
 - tapOn:
     text: Settings
+- assertVisible:
+    text: Settings
 - assertNotVisible:
     text: Transaction limits
