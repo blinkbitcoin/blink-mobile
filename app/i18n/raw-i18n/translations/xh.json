@@ -2257,7 +2257,7 @@
     "regenerateInvoiceButtonTitle": "Velisa kwakhona iInvoyisi",
     "setUsernameButtonTitle": "Seta iGama lomsebenzisi",
     "invoiceHasExpired": "Iinvoyisi iphelelwe lixesha",
-    "addressHasExpired": "Idilesi iphelelwe lixesha",
+    "addressHasExpired": "Idilesi iphelelwe lixesha. Intlawulo esele ithunyelwe kuyo isafika.",
     "regenerateAddressButtonTitle": "Velisa kwakhona idilesi",
     "setUsernameToAcceptViaPaycode": "Seta igama lakho lomsebenzisi ukuze wamkele ngePaycode QR (LNURL) neLightning Address",
     "singleUse": "Ukusetyenziswa kanye",

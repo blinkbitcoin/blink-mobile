@@ -2257,7 +2257,7 @@
     "regenerateInvoiceButtonTitle": "Yeni bir fatura oluştur",
     "setUsernameButtonTitle": "Kullanıcı Adı Oluştur",
     "invoiceHasExpired": "Fatura zaman aşımına uğradı",
-    "addressHasExpired": "Adresin süresi doldu",
+    "addressHasExpired": "Adresin süresi doldu. Bu adrese zaten gönderilmiş bir ödeme yine de ulaşır.",
     "regenerateAddressButtonTitle": "Yeni bir adres oluştur",
     "setUsernameToAcceptViaPaycode": "Ödeme Kodu QR (LNURL) ve Lightning Adresi ile ödeme kabul etmek için kullanıcı adı belirle",
     "singleUse": "Tek Kullanımlık",

@@ -2257,7 +2257,7 @@
     "regenerateInvoiceButtonTitle": "Znova vygenerovať faktúru",
     "setUsernameButtonTitle": "Nastaviť používateľské meno",
     "invoiceHasExpired": "Platnosť faktúry vypršala",
-    "addressHasExpired": "Platnosť adresy vypršala",
+    "addressHasExpired": "Platnosť adresy vypršala. Platba, ktorá na ňu už bola odoslaná, aj tak dorazí.",
     "regenerateAddressButtonTitle": "Znova vygenerovať adresu",
     "setUsernameToAcceptViaPaycode": "Nastavenie používateľského mena na prijímanie prostredníctvom QR kódu (LNURL) a Lightning adresy",
     "singleUse": "Jednorazové použitie",

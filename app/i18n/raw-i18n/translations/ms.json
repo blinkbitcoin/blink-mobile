@@ -2257,7 +2257,7 @@
     "regenerateInvoiceButtonTitle": "Jana semula invois",
     "setUsernameButtonTitle": "Tetapkan Nama Pengguna",
     "invoiceHasExpired": "Invois telah luput",
-    "addressHasExpired": "Alamat telah luput",
+    "addressHasExpired": "Alamat telah luput. Bayaran yang sudah dihantar ke alamat ini tetap akan sampai.",
     "regenerateAddressButtonTitle": "Jana semula alamat",
     "setUsernameToAcceptViaPaycode": "Tetapkan id pengguna anda untuk terima melalui Paycode QR (LNURL) dan alamat Lightning ",
     "singleUse": "Kegunaan sekali sahaja",

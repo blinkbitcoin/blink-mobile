@@ -2267,7 +2267,7 @@ const en: BaseTranslation = {
     regenerateInvoiceButtonTitle: "Regenerate Invoice",
     setUsernameButtonTitle: "Set Username",
     invoiceHasExpired: "Invoice has expired",
-    addressHasExpired: "Address has expired",
+    addressHasExpired: "Address has expired. A payment already sent to it still arrives.",
     regenerateAddressButtonTitle: "Regenerate Address",
     setUsernameToAcceptViaPaycode:
       "Set your username to accept via Paycode QR (LNURL) and Lightning Address",

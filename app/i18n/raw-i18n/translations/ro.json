@@ -2257,7 +2257,7 @@
     "regenerateInvoiceButtonTitle": "Regenerați factura",
     "setUsernameButtonTitle": "Setați numele de utilizator",
     "invoiceHasExpired": "Factura a expirat",
-    "addressHasExpired": "Adresa a expirat",
+    "addressHasExpired": "Adresa a expirat. O plată deja trimisă la această adresă ajunge oricum.",
     "regenerateAddressButtonTitle": "Regenerați adresa",
     "setUsernameToAcceptViaPaycode": "Setați-vă numele de utilizator pentru a accepta plăți prin Paycode QR (LNURL) și Lightning Address",
     "singleUse": "Utilizare unică",

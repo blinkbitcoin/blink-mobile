@@ -2257,7 +2257,7 @@
     "regenerateInvoiceButtonTitle": "Վճարման հարցման վերաստեղծում",
     "setUsernameButtonTitle": "Սահմանել օգտանուն",
     "invoiceHasExpired": "Վճարման հարցումն անվավեր է",
-    "addressHasExpired": "Հասցեի ժամկետը լրացել է",
+    "addressHasExpired": "Հասցեի ժամկետը լրացել է։ Արդեն ուղարկված վճարումը, միևնույն է, կհասնի։",
     "regenerateAddressButtonTitle": "Հասցեի վերաստեղծում",
     "setUsernameToAcceptViaPaycode": "Սահմանել օգատնուն վճարման ծածկագրի QR (LNURL) և Lightning հասցեի միջոցով ընդունելու համար",
     "singleUse": "Միանգամյա օգտագործման",

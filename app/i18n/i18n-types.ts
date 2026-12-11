@@ -7092,7 +7092,7 @@ type RootTranslation = {
 		 */
 		invoiceHasExpired: string
 		/**
-		 * A​d​d​r​e​s​s​ ​h​a​s​ ​e​x​p​i​r​e​d
+		 * A​d​d​r​e​s​s​ ​h​a​s​ ​e​x​p​i​r​e​d​.​ ​A​ ​p​a​y​m​e​n​t​ ​a​l​r​e​a​d​y​ ​s​e​n​t​ ​t​o​ ​i​t​ ​s​t​i​l​l​ ​a​r​r​i​v​e​s​.
 		 */
 		addressHasExpired: string
 		/**
@@ -21956,7 +21956,7 @@ export type TranslationFunctions = {
 		 */
 		invoiceHasExpired: () => LocalizedString
 		/**
-		 * Address has expired
+		 * Address has expired. A payment already sent to it still arrives.
 		 */
 		addressHasExpired: () => LocalizedString
 		/**
