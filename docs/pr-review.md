@@ -485,13 +485,14 @@ disable comment for it.
 - A spec that relies on a label finds the control by it: `getByRole('button', { name })` or
   `getByLabelText`.
 
-The rule's lists are in `oxlint.config.mts` (`A11Y_OPTIONS`): the app's own controls, inputs,
-images and text components, and `namedComponents`, the components that name themselves
-(`CurrencyPill`, `CloseCross`, ...), so a caller does not name them again. Add a component
-there only when its own source passes the rule. The plugin,
-`scripts/oxlint-a11y.mts`, is generic: every list is an option with React Native's defaults,
-and it is written to move to shared-workflows' app-tooling as it is, the app keeping only its
-options.
+The rule is the shared oxlint preset's (`@blinkbitcoin/app-tooling/presets/oxlint-a11y`,
+turned on by `createOxlintConfig`; see "Accessible names" in shared-workflows'
+`docs/consumer-guide.md`). This app's lists are in `oxlint.config.mts` (`A11Y_OPTIONS`, passed
+as the preset's `a11y` option, each list added to React Native's defaults): the app's own
+inputs, images and text components, `labelledTestProps`, and `namedComponents`, the
+components that name themselves (`CurrencyPill`, `CloseCross`, ...), so a caller does not
+name them again. Add a component there only when its own source passes the rule;
+`scripts/oxlint-config.test.mts` fails on a name the app does not declare.
 
 ### Native / dependencies
 
