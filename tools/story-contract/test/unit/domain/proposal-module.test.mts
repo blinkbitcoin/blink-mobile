@@ -65,9 +65,11 @@ describe('proposal modules', () => {
       strings: '../s.ts',
       appMap: null,
       module: './llm-1.mts',
-      cases: [['When a', []]] as const,
+      cases: [['When a', [], 'custodial']] as const,
     };
     const withStrings = assembleTest(parts);
+    assert.match(withStrings, /\[\n\s+"When a",\n\s+\[\],\n\s+"custodial"\n\s+\]/);
+    assert.match(withStrings, /await steps\.actions\(line, namespace\)/);
     assert.match(withStrings, /import \{ i18nStringCatalog, stepTester \} from '\.\.\/t\.mts';/);
     assert.match(withStrings, /import strings from '\.\.\/s\.ts';/);
     assert.match(withStrings, /stepTester\(proposed, i18nStringCatalog\(strings\)\)/);

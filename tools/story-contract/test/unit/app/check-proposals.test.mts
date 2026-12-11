@@ -69,11 +69,11 @@ const run = async (steps: readonly ProposedStep[], setup: Setup = {}) => {
       header: ['Proposed.'],
       sources: SOURCES,
       live: setup.live ?? [],
-      pendingLines: new Set([
-        'When review opens',
-        'Then it is done',
-        'Then typo',
-        'When I tap "Send"',
+      pendingLines: new Map([
+        ['When review opens', null],
+        ['Then it is done', null],
+        ['Then typo', null],
+        ['When I tap "Send"', 'custodial'],
       ]),
     },
     steps,

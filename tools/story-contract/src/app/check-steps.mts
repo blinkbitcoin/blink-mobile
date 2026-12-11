@@ -41,11 +41,15 @@ export type StepModuleTarget = {
   readonly header: readonly string[];
   readonly sources: readonly ImportSource[];
   readonly live: readonly StepDefinition[];
-  /** The batch's pending lines; every example must be one of them. */
-  readonly pendingLines: ReadonlySet<string>;
+  /**
+   * The batch's pending lines, each with the namespace of the first scenario it is pending
+   * in (which picks its paths through the app map); every example must be one of them.
+   */
+  readonly pendingLines: ReadonlyMap<string, string | null>;
 };
 
-export type StepCase = readonly [string, readonly Action[]];
+/** An example line, the actions it must resolve to, and the namespace it resolves in. */
+export type StepCase = readonly [string, readonly Action[], string | null];
 
 export type CheckedStep = { readonly step: ProposedStep; readonly cases: readonly StepCase[] };
 
@@ -60,17 +64,21 @@ export type StepCheck = {
 
 const why = (error: unknown): string => (error as Error).message.split('\n', 1)[0] as string;
 
-const casesOf = (step: ProposedStep, pending: ReadonlySet<string>): StepCase[] => {
+const casesOf = (step: ProposedStep, pending: ReadonlyMap<string, string | null>): StepCase[] => {
   if (step.examples.length === 0) throw new Error('has no example lines');
   return step.examples.map(({ line, actions }) => {
     if (!pending.has(line)) throw new Error(`example "${line}" is not a pending line of the batch`);
-    return [line, parseActions(`example "${line}"`, JSON.parse(actions))];
+    return [
+      line,
+      parseActions(`example "${line}"`, JSON.parse(actions)),
+      pending.get(line) ?? null,
+    ];
   });
 };
 
 type Static = { readonly checked: CheckedStep } | { readonly reason: string };
 
-const staticCheck = (step: ProposedStep, pending: ReadonlySet<string>): Static => {
+const staticCheck = (step: ProposedStep, pending: ReadonlyMap<string, string | null>): Static => {
   const problem = definitionProblem(step.definition);
   if (problem !== null) return { reason: `the definition ${problem}` };
   try {
@@ -137,13 +145,13 @@ const canonical = (value: unknown): string =>
       : inner,
   );
 
-const testCase = async (resolver: StepResolver, [line, actions]: StepCase) => {
+const testCase = async (resolver: StepResolver, [line, actions, namespace]: StepCase) => {
   // An example is a pending line of the batch, so it always parses.
   const steps = [parseStepLine(line) as Step];
   const resolution = await resolver.resolve({
     storyId: 'proposal',
     slug: 'proposal',
-    namespace: null,
+    namespace,
     scenario: { name: 'proposal', steps, hash: scenarioHash('proposal', steps) },
   });
   // The library resolver answers a plan or pending steps, never abstains.

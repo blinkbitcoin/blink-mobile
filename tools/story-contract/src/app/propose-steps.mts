@@ -80,13 +80,14 @@ export type BatchOutcome = {
   readonly files: readonly string[];
 };
 
-const pendingLines = (ws: ProposeWorkspace, batch: ProposalBatch): Set<string> => {
+/** The batch's pending lines, each with the namespace of the first scenario it is pending in. */
+const pendingLines = (ws: ProposeWorkspace, batch: ProposalBatch): Map<string, string | null> => {
   const patterns = new Set(batch.patterns.map((item: PendingPattern) => item.pattern));
-  return new Set(
-    ws.outcomes
-      .flatMap((outcome) => outcome.pending.map((step) => step.step))
-      .filter((line) => patterns.has(normalizeStep(line))),
-  );
+  const lines = new Map<string, string | null>();
+  for (const outcome of ws.outcomes)
+    for (const { step } of outcome.pending)
+      if (patterns.has(normalizeStep(step)) && !lines.has(step)) lines.set(step, outcome.namespace);
+  return lines;
 };
 
 const header = (deps: ProposeDeps, batch: ProposalBatch): string[] => [

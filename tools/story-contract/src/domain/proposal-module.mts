@@ -71,7 +71,8 @@ export type TestParts = {
   readonly strings: string | null;
   readonly appMap: string | null;
   readonly module: string;
-  readonly cases: readonly (readonly [string, unknown])[];
+  /** Each example line, its actions, and the namespace it resolves in. */
+  readonly cases: readonly (readonly [string, unknown, string | null])[];
 };
 
 /** The tester's arguments after the steps: the catalog (open when only a map is given), the map. */
@@ -106,10 +107,11 @@ export const assembleTest = (parts: TestParts): string =>
     '',
     `const steps = ${testerCall(parts)};`,
     '',
-    `const CASES: readonly (readonly [string, unknown])[] = ${JSON.stringify(parts.cases, null, 2)};`,
+    `const CASES: readonly (readonly [string, unknown, string | null])[] = ${JSON.stringify(parts.cases, null, 2)};`,
     '',
     `it('${parts.batch}: every proposed step resolves to its actions', async () => {`,
-    '  for (const [line, actions] of CASES) assert.deepEqual(await steps.actions(line), actions, line);',
+    '  for (const [line, actions, namespace] of CASES)',
+    '    assert.deepEqual(await steps.actions(line, namespace), actions, line);',
     '});',
     '',
   ].join('\n');
