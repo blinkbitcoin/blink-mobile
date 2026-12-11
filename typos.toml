@@ -60,4 +60,12 @@ extend-exclude = [
   # they stay skipped if the .claude/ entry above ever narrows.
   ".claude/worktrees/",
   "__tests__/i18n/retired-tier-copy.json",
+  # User stories imported verbatim from blinkbitcoin/blink-stories (the glossary holds
+  # every locale), and the story-contract library's trimmed copies of them.
+  "user-stories/*/*.feature",
+  "user-stories/index.json",
+  "user-stories/glossary.md",
+  "user-stories/upstream/",
+  "user-stories/shots/",
+  "tools/story-contract/test/fixtures/",
 ]
