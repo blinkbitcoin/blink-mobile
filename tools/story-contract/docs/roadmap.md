@@ -32,6 +32,20 @@ points are reserved now:
   and a future `SvgDesignSelectorStrategy` will map design-DOM ids and classes to on-screen
   targets.
 
+## Run capture and replay player (planned)
+
+- **Capture:** every E2E run saves a snapshot of each screen its navigation reaches, with a
+  JSON metadata file per screen: story and scenario, step, route or screen name, visible
+  texts and their boxes, the action that led there, and timing.
+- **Network:** the run also records the app's network requests and responses (GraphQL
+  operations, REST and LNURL calls), redacted of tokens and secrets, linked to the step and
+  screen that made them, so backend calls can be illustrated.
+- **Player:** a static HTML page replays any run visually. The user steps through, plays or
+  scrubs it, seeing each screenshot beside its metadata and the network calls it made.
+- **Graph:** the same page shows all captured flows as one directed graph, with screens as
+  nodes and actions as edges, and lets the user select a single feature or story flow to
+  follow on its own.
+
 ## Story-authoring skill (planned)
 
 - An AI skill (e.g. a Claude Code skill) that helps product write or rewrite user stories in
