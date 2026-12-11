@@ -1,6 +1,7 @@
-// Blink's story-contract config (tools/story-contract/docs/cli.md). Everything else in
-// this directory except this file is written by `pnpm stories:import`: edit the stories in
-// blinkbitcoin/blink-stories, never here.
+// Blink's story-contract config (tools/story-contract/docs/cli.md). The imported stories in
+// this directory are written by `pnpm stories:import`: edit them in blinkbitcoin/blink-stories,
+// never here. adapter/ (the step library), overrides/ and this file are Blink's own;
+// reports/ and ../.maestro/stories are written by `pnpm stories:report` and `stories:compile`.
 export default {
   source: {
     repo: 'blinkbitcoin/blink-stories',
@@ -9,4 +10,25 @@ export default {
   },
   outputDir: '.',
   shotsLimitBytes: 30_000_000,
+  contract: {
+    platform: 'android',
+    steps: 'adapter/steps',
+    // Every quoted UI string a step looks for on screen must be one of the app's.
+    strings: '../app/i18n/en/index.ts',
+    overrides: 'overrides',
+    reports: 'reports',
+    flows: '../.maestro/stories',
+    // What upstream's no_shots.json reasons say a story needs (any case, substring).
+    noShots: [
+      { match: 'BREEZ_API_KEY', requires: 'credentials:breez' },
+      { match: 'Android-only', requires: 'platform:android' },
+      { match: 'NFC cannot be exercised', requires: 'physical-device:nfc' },
+      { match: 'Biometrics cannot be enrolled', requires: 'physical-device:biometrics' },
+      { match: 'no camera to scan with', requires: 'physical-device:camera' },
+      { match: 'card data a phone wallet needs', requires: 'backend:card' },
+      { match: 'Main instance only', requires: 'backend:main-instance' },
+      { match: 'Staging instance only', requires: 'backend:staging-instance' },
+      { match: 'btcmap.org', requires: 'backend:btcmap' },
+    ],
+  },
 };
