@@ -220,7 +220,13 @@ const QRViewBase: React.FC<Props> = ({
                 <Text style={styles.error} selectable>
                   {err}
                 </Text>
-                {retry && <BlinkTertiaryButton title={LL.common.tryAgain()} onPress={retry} />}
+                {retry && (
+                  <BlinkTertiaryButton
+                    title={LL.common.tryAgain()}
+                    onPress={retry}
+                    containerStyle={styles.retry}
+                  />
+                )}
               </>
             ) : (
               <ActivityIndicator
@@ -295,6 +301,10 @@ const useStyles = makeStyles(({ colors }) => ({
     height: '100%',
   },
   error: { color: colors.error, alignSelf: 'center' },
+  retry: {
+    marginTop: 10,
+    alignSelf: 'center',
+  },
   qr: {
     alignItems: 'center',
   },
