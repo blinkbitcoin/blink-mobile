@@ -74,8 +74,20 @@ const tallyRows = (tallies: readonly Tally[]): string[][] =>
     item.stories.join(', '),
   ]);
 
-const renderPending = (report: StatusReport): string =>
-  [
+export type MarkdownReporterOptions = {
+  /** pending-steps.md lists only patterns seen at least this often; the rest are counted. */
+  readonly minPatternCount?: number;
+};
+
+const unlisted = (count: number, min: number): string[] => {
+  if (count === 0) return [];
+  const what = min === 2 ? 'one-off patterns' : `patterns seen fewer than ${min} times`;
+  return ['', `${count} ${what} not listed (see ${REPORT_FILES.json}).`];
+};
+
+const renderPending = (report: StatusReport, min: number): string => {
+  const listed = report.patterns.filter((item) => item.count >= min);
+  return [
     '# Pending steps',
     '',
     GENERATED,
@@ -83,7 +95,8 @@ const renderPending = (report: StatusReport): string =>
     'Steps no definition matches, grouped by pattern (quoted text as "X"), most frequent first:',
     'the order to grow the step library in.',
     '',
-    ...table(['#', 'Steps', 'Pattern', 'Example stories'], tallyRows(report.patterns)),
+    ...table(['#', 'Steps', 'Pattern', 'Example stories'], tallyRows(listed)),
+    ...unlisted(report.patterns.length - listed.length, min),
     '',
     '## Text not in the app',
     '',
@@ -92,10 +105,13 @@ const renderPending = (report: StatusReport): string =>
     ...table(['#', 'Steps', 'Text', 'Example stories'], tallyRows(report.unknownTexts)),
     '',
   ].join('\n');
+};
 
-export const markdownReporter = (): Reporter => ({
+export const markdownReporter = ({
+  minPatternCount = 1,
+}: MarkdownReporterOptions = {}): Reporter => ({
   render: (report): OutputFile[] => [
     { path: REPORT_FILES.status, bytes: toBytes(renderStatus(report)) },
-    { path: REPORT_FILES.pending, bytes: toBytes(renderPending(report)) },
+    { path: REPORT_FILES.pending, bytes: toBytes(renderPending(report, minPatternCount)) },
   ],
 });

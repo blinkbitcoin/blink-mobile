@@ -64,5 +64,28 @@ describe('reporters', () => {
     const pending = files(markdownReporter())['pending-steps.md'] ?? '';
     assert.match(pending, /\| 1 \| 1 \| When I fly \| send-003 \|/);
     assert.match(pending, /## Text not in the app[\s\S]*\| 1 \| 1 \| maria \| send-003 \|/);
+    assert.doesNotMatch(pending, /not listed/);
+  });
+
+  it('leaves out the patterns seen less often than asked, and counts them', () => {
+    const report = {
+      ...REPORT,
+      patterns: [
+        { text: 'When I swim', count: 3, stories: ['send-005'] },
+        { text: 'When I fly', count: 1, stories: ['send-003'] },
+        { text: 'When I run', count: 1, stories: ['send-006'] },
+      ],
+    };
+    const render = (min: number) =>
+      toText(
+        markdownReporter({ minPatternCount: min }).render(report)[1]?.bytes ?? new Uint8Array(),
+      );
+    const twice = render(2);
+    assert.match(
+      twice,
+      /\| 1 \| 3 \| When I swim \| send-005 \|\n\n2 one-off patterns not listed \(see status\.json\)\.\n/,
+    );
+    assert.doesNotMatch(twice, /When I fly/);
+    assert.match(render(4), /3 patterns seen fewer than 4 times not listed \(see status\.json\)\./);
   });
 });

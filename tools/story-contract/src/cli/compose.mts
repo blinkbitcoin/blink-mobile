@@ -69,4 +69,8 @@ export const flowEmitter = (contract: ContractConfig): Emitter =>
     fixtureScript: path.relative(contract.flows, contract.fixtureScript).split(path.sep).join('/'),
   });
 
-export const reporters = (): Reporter[] => [jsonReporter(), markdownReporter()];
+/** pending-steps.md lists the patterns seen twice or more; status.json has every one. */
+export const reporters = (): Reporter[] => [
+  jsonReporter(),
+  markdownReporter({ minPatternCount: 2 }),
+];
