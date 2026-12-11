@@ -102,6 +102,7 @@ export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
         <View style={styles.mainContent}>
           <View style={styles.iconContainer}>
             <BlinkIcon
+              accessible={false}
               name="key-outline"
               size={28}
               color={colors.accent}

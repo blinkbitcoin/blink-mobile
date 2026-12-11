@@ -114,6 +114,9 @@ const pressableHost = (): ReactTestInstance => {
   return defined(node, 'Pressable host');
 };
 
+// What Home passes: the screen the handle opens.
+const LABEL = 'Transaction history';
+
 const flatStyle = (style: unknown) => StyleSheet.flatten(style as never) ?? {};
 
 describe('SlideUpHandle', () => {
@@ -128,7 +131,9 @@ describe('SlideUpHandle', () => {
   });
 
   it('renders the caret icon and positions the overlay 20 above the bottom by default', async () => {
-    const { toJSON } = await render(<SlideUpHandle onAction={jest.fn()} />);
+    const { toJSON } = await render(
+      <SlideUpHandle accessibilityLabel={LABEL} onAction={jest.fn()} />,
+    );
 
     const icon = screen.getByTestId('icon-caret-up');
     expect(icon.props.size).toBe(18);
@@ -146,8 +151,16 @@ describe('SlideUpHandle', () => {
     expect(panConfig().enabled).toBe(true);
   });
 
+  it('is a button named for what it opens, so a screen reader or an E2E flow can find it', async () => {
+    await render(<SlideUpHandle accessibilityLabel={LABEL} onAction={jest.fn()} />);
+
+    expect(screen.getByRole('button', { name: LABEL })).toBeTruthy();
+  });
+
   it('uses a custom bottom offset', async () => {
-    const { toJSON } = await render(<SlideUpHandle onAction={jest.fn()} bottomOffset={64} />);
+    const { toJSON } = await render(
+      <SlideUpHandle accessibilityLabel={LABEL} onAction={jest.fn()} bottomOffset={64} />,
+    );
 
     const root = toJSON() as unknown as { props: { style: unknown } };
     expect(flatStyle(root.props.style)).toMatchObject({ bottom: 64 });
@@ -155,7 +168,7 @@ describe('SlideUpHandle', () => {
 
   it('runs the action and shows a spinner for one second when pressed', async () => {
     const onAction = jest.fn();
-    await render(<SlideUpHandle onAction={onAction} />);
+    await render(<SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />);
 
     await fireEvent.press(pressableHost());
 
@@ -181,7 +194,7 @@ describe('SlideUpHandle', () => {
 
   it('ignores presses while loading', async () => {
     const onAction = jest.fn();
-    await render(<SlideUpHandle onAction={onAction} />);
+    await render(<SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />);
 
     await fireEvent.press(pressableHost());
     expect(pressable().props.disabled).toBe(true);
@@ -195,7 +208,9 @@ describe('SlideUpHandle', () => {
 
   it('clears the loading timer on unmount', async () => {
     const onAction = jest.fn();
-    const { unmount } = await render(<SlideUpHandle onAction={onAction} />);
+    const { unmount } = await render(
+      <SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />,
+    );
     // The renderer keeps timers of its own pending under fake timers, so follow the
     // component's own one-second loading timer rather than the global timer count.
     const setTimeoutSpy = jest.spyOn(global, 'setTimeout');
@@ -213,7 +228,7 @@ describe('SlideUpHandle', () => {
 
   it('does nothing on press and disables the gesture when disabled', async () => {
     const onAction = jest.fn();
-    await render(<SlideUpHandle onAction={onAction} disabled />);
+    await render(<SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} disabled />);
 
     expect(panConfig().enabled).toBe(false);
     expect(pressable().props.disabled).toBe(true);
@@ -228,7 +243,7 @@ describe('SlideUpHandle', () => {
   });
 
   it('adds the pressed background to the icon container only while pressed', async () => {
-    await render(<SlideUpHandle onAction={jest.fn()} />);
+    await render(<SlideUpHandle accessibilityLabel={LABEL} onAction={jest.fn()} />);
     const renderContent = pressable().props.children as (state: {
       pressed: boolean;
     }) => React.ReactElement<{ style: unknown }>;
@@ -258,14 +273,14 @@ describe('SlideUpHandle', () => {
       defined(screen.getByTestId('icon-caret-up').parent, 'icon container');
 
     it('starts hidden and empty', async () => {
-      await render(<SlideUpHandle onAction={jest.fn()} />);
+      await render(<SlideUpHandle accessibilityLabel={LABEL} onAction={jest.fn()} />);
 
       expect(flatStyle(fill().props.style)).toMatchObject({ height: 0, width: '100%' });
       expect(flatStyle(track().props.style)).toMatchObject({ opacity: 0, height: 64 });
     });
 
     it('fills completely while loading', async () => {
-      await render(<SlideUpHandle onAction={jest.fn()} />);
+      await render(<SlideUpHandle accessibilityLabel={LABEL} onAction={jest.fn()} />);
 
       await fireEvent.press(pressableHost());
 
@@ -274,13 +289,15 @@ describe('SlideUpHandle', () => {
 
     it('follows the drag distance and lifts and grows the icon while active', async () => {
       const onAction = jest.fn();
-      const { rerender } = await render(<SlideUpHandle onAction={onAction} />);
+      const { rerender } = await render(
+        <SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />,
+      );
 
       await act(() => {
         panConfig().onActivate();
         panConfig().onUpdate({ translationY: -40 });
       });
-      await rerender(<SlideUpHandle onAction={onAction} />);
+      await rerender(<SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />);
 
       expect(flatStyle(fill().props.style)).toMatchObject({ height: 32 });
       expect(flatStyle(track().props.style)).toMatchObject({ opacity: 1 });
@@ -292,12 +309,14 @@ describe('SlideUpHandle', () => {
 
     it('caps the drag at the full swipe distance', async () => {
       const onAction = jest.fn();
-      const { rerender } = await render(<SlideUpHandle onAction={onAction} />);
+      const { rerender } = await render(
+        <SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />,
+      );
 
       await act(() => {
         panConfig().onUpdate({ translationY: -500 });
       });
-      await rerender(<SlideUpHandle onAction={onAction} />);
+      await rerender(<SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />);
 
       expect(flatStyle(fill().props.style)).toMatchObject({ height: 64 });
       expect(flatStyle(iconContainer().props.style).transform).toEqual([
@@ -308,14 +327,16 @@ describe('SlideUpHandle', () => {
 
     it('snaps back to empty and hidden when released', async () => {
       const onAction = jest.fn();
-      const { rerender } = await render(<SlideUpHandle onAction={onAction} />);
+      const { rerender } = await render(
+        <SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />,
+      );
 
       await act(() => {
         panConfig().onActivate();
         panConfig().onUpdate({ translationY: -40 });
         panConfig().onDeactivate({ translationY: -40 });
       });
-      await rerender(<SlideUpHandle onAction={onAction} />);
+      await rerender(<SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />);
 
       expect(flatStyle(fill().props.style)).toMatchObject({ height: 0 });
       expect(flatStyle(track().props.style)).toMatchObject({ opacity: 0 });
@@ -325,7 +346,7 @@ describe('SlideUpHandle', () => {
   describe('swipe gesture', () => {
     it('runs the action after a full upward swipe', async () => {
       const onAction = jest.fn();
-      await render(<SlideUpHandle onAction={onAction} />);
+      await render(<SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />);
 
       await act(() => {
         panConfig().onActivate();
@@ -339,7 +360,7 @@ describe('SlideUpHandle', () => {
 
     it('counts a swipe within the completion tolerance as full', async () => {
       const onAction = jest.fn();
-      await render(<SlideUpHandle onAction={onAction} />);
+      await render(<SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />);
 
       await act(() => {
         panConfig().onActivate();
@@ -352,7 +373,7 @@ describe('SlideUpHandle', () => {
 
     it('does not run the action for a partial upward swipe', async () => {
       const onAction = jest.fn();
-      await render(<SlideUpHandle onAction={onAction} />);
+      await render(<SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />);
 
       await act(() => {
         panConfig().onActivate();
@@ -366,7 +387,7 @@ describe('SlideUpHandle', () => {
 
     it('resets the drag when moving downward and does not run the action', async () => {
       const onAction = jest.fn();
-      await render(<SlideUpHandle onAction={onAction} />);
+      await render(<SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />);
 
       await act(() => {
         panConfig().onActivate();
@@ -380,7 +401,7 @@ describe('SlideUpHandle', () => {
 
     it('does not run the action when released downward after a full drag', async () => {
       const onAction = jest.fn();
-      await render(<SlideUpHandle onAction={onAction} />);
+      await render(<SlideUpHandle accessibilityLabel={LABEL} onAction={onAction} />);
 
       await act(() => {
         panConfig().onUpdate({ translationY: -120 });

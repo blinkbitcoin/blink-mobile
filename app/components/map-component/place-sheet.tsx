@@ -310,6 +310,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
             {Boolean(details) && (
               <View style={styles.verification}>
                 <BlinkIcon
+                  accessible={false}
                   name={verification === VerificationState.Verified ? 'check-circle' : 'warning'}
                   size={14}
                   color={

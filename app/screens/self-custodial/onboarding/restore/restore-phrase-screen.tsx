@@ -221,7 +221,7 @@ const RestorePhraseContent: React.FC<RestorePhraseContentProps> = ({ step, resto
       <View style={styles.errorContainer}>
         {(hasInvalidWord || showInvalidPhrase) && (
           <>
-            <BlinkIcon name="warning" size={14} color={colors.error} />
+            <BlinkIcon accessible={false} name="warning" size={14} color={colors.error} />
             {hasInvalidWord ? (
               <Text style={styles.errorText} {...testProps('restore-error')}>
                 {LL.RestoreScreen.invalidWord()}

@@ -166,7 +166,7 @@ const AccountIcon: React.FC<{ size: number }> = ({ size }) => {
   const {
     theme: { colors },
   } = useTheme();
-  return <BlinkIcon name="user" size={size} backgroundColor={colors.neutral} />;
+  return <BlinkIcon accessible={false} name="user" size={size} backgroundColor={colors.neutral} />;
 };
 
 const useStyles = makeStyles((theme) => ({

@@ -76,6 +76,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
         setUsernameToAcceptViaPaycode: () => 'Set username to accept via paycode',
         setUsernameButtonTitle: () => 'Set username',
         pleaseWaitForConversion: () => 'Please wait for conversion',
+        invoiceHasBeenPaid: () => 'Invoice has been paid',
       },
     },
   }),

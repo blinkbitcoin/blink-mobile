@@ -42,7 +42,7 @@ export const PaymentOfflineNotice: React.FC = () => {
     <Screen>
       <View style={styles.container} {...testProps('payment-offline-notice')}>
         <View style={styles.iconWrapper}>
-          <BlinkIcon name="warning" size={48} color={colors.warning} />
+          <BlinkIcon accessible={false} name="warning" size={48} color={colors.warning} />
         </View>
         <Text type="h2" style={styles.title}>
           {LL.SelfCustodialOffline.title()}

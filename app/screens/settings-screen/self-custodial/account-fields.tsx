@@ -45,10 +45,12 @@ const CopyButton: React.FC<{ value: string; testID: string }> = ({ value, testID
     theme: { colors },
   } = useTheme();
   const { copyToClipboard } = useClipboard();
+  const { LL } = useI18nContext();
   return (
     <TouchableOpacity
       hitSlop={8}
       onPress={() => copyToClipboard({ content: value })}
+      accessibilityLabel={LL.Accessibility.copy()}
       {...testProps(testID)}
     >
       <BlinkIcon name="copy-paste" size={16} color={colors.accent} />

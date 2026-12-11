@@ -61,12 +61,20 @@ const SendBitcoinPendingScreen: React.FC = () => {
     <BusyStateScreen
       icon1={
         <BlinkIcon
+          accessible={false}
           name={isOnchain ? 'chain' : 'lightning'}
           size={CHIP_GLYPH_SIZE}
           color={colors.success}
         />
       }
-      icon2={<BlinkIcon name="qr-code" size={CHIP_GLYPH_SIZE} color={colors.textOnBackground} />}
+      icon2={
+        <BlinkIcon
+          accessible={false}
+          name="qr-code"
+          size={CHIP_GLYPH_SIZE}
+          color={colors.textOnBackground}
+        />
+      }
       title={LL.SendBitcoinScreen.pendingTitle()}
       body={LL.SendBitcoinScreen.pendingBody()}
       completion={{ kind: 'timed' }}

@@ -876,12 +876,18 @@ export const HomeScreen: React.FC = () => {
       <View style={styles.flex}>
         {/* React Native's Pressable: a modal is its own window on Android, outside
             the gesture-handler root app.tsx sets up. */}
-        <Pressable onPress={() => setModalVisible(false)}>
+        <Pressable onPress={() => setModalVisible(false)} accessibilityLabel={LL.common.close()}>
           <View style={styles.cover} />
         </Pressable>
       </View>
       <View style={styles.viewModal}>
-        <BlinkIcon name="minus" size={64} color={colors.textDisabled} style={styles.icon} />
+        <BlinkIcon
+          accessible={false}
+          name="minus"
+          size={64}
+          color={colors.textDisabled}
+          style={styles.icon}
+        />
         <Text type="h1">{LL.common.needWallet()}</Text>
         <View style={styles.openWalletContainer}>
           <BlinkPrimaryButton
@@ -1089,7 +1095,11 @@ export const HomeScreen: React.FC = () => {
           }}
         />
       </ScrollView>
-      <SlideUpHandle bottomOffset={15} onAction={() => navigation.navigate('transactionHistory')} />
+      <SlideUpHandle
+        bottomOffset={15}
+        onAction={() => navigation.navigate('transactionHistory')}
+        accessibilityLabel={LL.TransactionScreen.transactionHistoryTitle()}
+      />
       <BackupNudgeModal isVisible={shouldShowModal && isFocused} onClose={dismissModal} />
       <TwoFactorSessionModal
         isVisible={isTwoFactorModalVisible}

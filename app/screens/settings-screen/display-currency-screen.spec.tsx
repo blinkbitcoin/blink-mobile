@@ -34,6 +34,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
     LL: {
       common: { search: () => 'Search' },
       DisplayCurrencyScreen: { errorLoading: () => 'Error loading currencies' },
+      Accessibility: { clear: () => 'Clear' },
     },
   }),
 }));
@@ -193,7 +194,7 @@ describe('DisplayCurrencyScreen', () => {
     await typeSearch('gbp');
     expect(getByPlaceholderText('Search').props.value).toBe('gbp');
 
-    await fireEvent.press(screen.getByTestId('icon-close'));
+    await fireEvent.press(screen.getByLabelText('Clear'));
 
     expect(getByPlaceholderText('Search').props.value).toBe('');
     expect(visibleRows()).toEqual([

@@ -223,7 +223,12 @@ const WalletOverview: React.FC<Props> = ({
         <Text type="p1" {...labelledTestProps(LL.HomeScreen.myAccounts())}>
           {LL.HomeScreen.myAccounts()}
         </Text>
-        <Pressable onPress={toggleHideAmount}>
+        <Pressable
+          onPress={toggleHideAmount}
+          accessibilityLabel={
+            hideAmount ? LL.Accessibility.showBalance() : LL.Accessibility.hideBalance()
+          }
+        >
           <BlinkIcon name={hideAmount ? 'eye-slash' : 'eye'} size={24} />
         </Pressable>
       </View>
@@ -293,7 +298,10 @@ const WalletOverview: React.FC<Props> = ({
                 </View>
                 <NotificationBadge visible={showUsdNotification} />
               </View>
-              <Pressable onPress={() => setIsStablesatModalVisible(true)}>
+              <Pressable
+                onPress={() => setIsStablesatModalVisible(true)}
+                accessibilityLabel={LL.Accessibility.moreInfo()}
+              >
                 <BlinkIcon color={colors.textSecondary} name="question" size={18} />
               </Pressable>
             </View>

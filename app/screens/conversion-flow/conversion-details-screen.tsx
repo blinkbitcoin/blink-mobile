@@ -788,7 +788,12 @@ const ConversionDetailsScreenContent = ({
         </View>
 
         <View style={styles.errorRow}>
-          <BlinkIcon name="warning" size={14} color={hasError ? colors.error : 'transparent'} />
+          <BlinkIcon
+            accessible={false}
+            name="warning"
+            size={14}
+            color={hasError ? colors.error : 'transparent'}
+          />
           <Text
             type="p3"
             color={hasError ? colors.error : 'transparent'}

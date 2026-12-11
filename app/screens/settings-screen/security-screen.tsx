@@ -194,7 +194,7 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
     <Screen style={styles.container} preset="scroll">
       <View style={styles.settingContainer}>
         <ListItem containerStyle={styles.listItemContainer}>
-          <BlinkIcon name="fingerprint" size={24} />
+          <BlinkIcon accessible={false} name="fingerprint" size={24} />
           <ListItem.Content>
             <ListItem.Title>{LL.SecurityScreen.biometricTitle()}</ListItem.Title>
             <ListItem.Subtitle style={styles.textContainer}>
@@ -205,13 +205,14 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
             testID="biometrics-switch"
             value={isBiometricsEnabled}
             onValueChange={onBiometricsValueChanged}
+            accessibilityLabel={LL.SecurityScreen.biometricTitle()}
           />
         </ListItem>
       </View>
 
       <View style={styles.settingContainer}>
         <ListItem containerStyle={styles.listItemContainer}>
-          <BlinkIcon name="eye-slash" size={24} />
+          <BlinkIcon accessible={false} name="eye-slash" size={24} />
           <ListItem.Content>
             <ListItem.Title>{LL.SecurityScreen.hideBalanceTitle()}</ListItem.Title>
           </ListItem.Content>
@@ -219,20 +220,26 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
             testID="always-hide-balance-switch"
             value={alwaysHideBalance}
             onValueChange={setAlwaysHideBalance}
+            accessibilityLabel={LL.SecurityScreen.hideBalanceTitle()}
           />
         </ListItem>
       </View>
 
       <View style={styles.settingContainer}>
         <ListItem containerStyle={styles.listItemContainer}>
-          <BlinkIcon name="lock-closed" size={24} />
+          <BlinkIcon accessible={false} name="lock-closed" size={24} />
           <ListItem.Content>
             <ListItem.Title>{LL.SecurityScreen.pinTitle()}</ListItem.Title>
             <ListItem.Subtitle style={styles.textContainer}>
               {LL.SecurityScreen.pinDescription()}
             </ListItem.Subtitle>
           </ListItem.Content>
-          <Switch testID="pin-switch" value={isPinEnabled} onValueChange={onPinValueChanged} />
+          <Switch
+            testID="pin-switch"
+            value={isPinEnabled}
+            onValueChange={onPinValueChanged}
+            accessibilityLabel={LL.SecurityScreen.pinTitle()}
+          />
         </ListItem>
       </View>
 

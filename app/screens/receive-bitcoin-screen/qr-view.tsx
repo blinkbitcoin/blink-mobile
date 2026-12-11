@@ -124,7 +124,11 @@ const QRViewBase: React.FC<Props> = ({
       return (
         <View {...testProps('Success Icon')} style={[styles.container, style]}>
           <SuccessIconAnimation>
-            <BlinkIcon name="payment-success" size={128} />
+            <BlinkIcon
+              name="payment-success"
+              size={128}
+              accessibilityLabel={LL.ReceiveScreen.invoiceHasBeenPaid()}
+            />
           </SuccessIconAnimation>
         </View>
       );
@@ -158,7 +162,7 @@ const QRViewBase: React.FC<Props> = ({
             />
             <View style={styles.logoOverlay}>
               <View style={styles.logoCircle}>
-                <Image source={Logo} style={styles.logoImage} />
+                <Image accessible={false} source={Logo} style={styles.logoImage} />
               </View>
             </View>
           </View>

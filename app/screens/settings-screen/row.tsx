@@ -58,7 +58,7 @@ export const SettingsRow: React.FC<Props> = ({
     hasLeftIcon &&
     leftBlinkIcon &&
     (typeof leftBlinkIcon === 'string' ? (
-      <BlinkIcon name={leftBlinkIcon as IconNamesType} size={20} />
+      <BlinkIcon accessible={false} name={leftBlinkIcon as IconNamesType} size={20} />
     ) : (
       leftBlinkIcon
     ));
@@ -66,6 +66,7 @@ export const SettingsRow: React.FC<Props> = ({
     rightIcon !== null &&
     (typeof rightIcon === 'string' ? (
       <BlinkIcon
+        accessible={false}
         name={(rightIcon as IconNamesType) || defaultIcon}
         size={20}
         color={colors.accent}

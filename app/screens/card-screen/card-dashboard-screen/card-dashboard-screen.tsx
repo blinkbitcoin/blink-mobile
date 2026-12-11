@@ -69,12 +69,16 @@ const CardDashboardScreenContent: React.FC = () => {
   useEffect(() => {
     navigation.setOptions(
       headerRightNoGlass(() => (
-        <TouchableOpacity style={styles.headerRight} onPress={handleSettingsPress}>
+        <TouchableOpacity
+          style={styles.headerRight}
+          onPress={handleSettingsPress}
+          accessibilityLabel={LL.CardFlow.CardSettings.title()}
+        >
           <BlinkIcon name="settings" size={24} color={colors.textOnBackground} />
         </TouchableOpacity>
       )),
     );
-  }, [navigation, styles.headerRight, colors.textOnBackground, handleSettingsPress]);
+  }, [navigation, styles.headerRight, colors.textOnBackground, handleSettingsPress, LL]);
 
   useEffect(() => {
     if (isFocused) refetch();
@@ -208,7 +212,7 @@ export const CardDashboardScreen: React.FC = () => {
   return (
     <BackendFeatureGate
       featureName={LL.BackendFeatureGate.featureCard()}
-      icon={<BlinkIcon name="physical-card" size={64} />}
+      icon={<BlinkIcon accessible={false} name="physical-card" size={64} />}
     >
       <CardDashboardScreenContent />
     </BackendFeatureGate>

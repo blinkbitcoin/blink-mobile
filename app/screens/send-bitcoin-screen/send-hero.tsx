@@ -402,7 +402,7 @@ export const SendHero: React.FC<SendHeroProps> = ({
   const icon = isMorphing ? (
     <View style={styles.iconStack}>
       <Animated.View style={sendingIconStyle}>
-        <BlinkIcon name="send" size={ICON_SIZE} color={colors.accent} />
+        <BlinkIcon accessible={false} name="send" size={ICON_SIZE} color={colors.accent} />
       </Animated.View>
       {isSent && sentPlay ? (
         <View style={styles.badgeOverlay}>

@@ -146,282 +146,286 @@ export const SVGs = ({ name, width, theme }: ISVGs): React.ReactNode => {
 
   switch (name) {
     case 'whatIsBitcoin':
-      return <WhatIsBitcoinSVG width={rWidth} />;
+      return <WhatIsBitcoinSVG width={rWidth} accessible={false} />;
     case 'sat':
-      return <SatSVG width={rWidth} />;
+      return <SatSVG width={rWidth} accessible={false} />;
     case 'whereBitcoinExist':
-      return <WhereBitcoinExistSVG width={rWidth} />;
+      return <WhereBitcoinExistSVG width={rWidth} accessible={false} />;
     case 'whoControlsBitcoin':
-      return <WhoControlsBitcoinSVG width={rWidth} />;
+      return <WhoControlsBitcoinSVG width={rWidth} accessible={false} />;
     case 'copyBitcoin':
-      return <CopyBitcoinSVG width={rWidth} />;
+      return <CopyBitcoinSVG width={rWidth} accessible={false} />;
 
     case 'moneySocialAgreement':
       return theme === 'dark' ? (
-        <MoneySocialAgreementDark width={rWidth} />
+        <MoneySocialAgreementDark width={rWidth} accessible={false} />
       ) : (
-        <MoneySocialAgreement width={rWidth} />
+        <MoneySocialAgreement width={rWidth} accessible={false} />
       );
     case 'coincidenceOfWants':
-      return <CoincidenceOfWants width={rWidth} />;
+      return <CoincidenceOfWants width={rWidth} accessible={false} />;
     case 'moneyEvolution':
-      return <MoneyEvolution width={rWidth} />;
+      return <MoneyEvolution width={rWidth} accessible={false} />;
     case 'whyStonesShellGold':
       return theme === 'dark' ? (
-        <WhyStonesShellGoldDark width={rWidth} />
+        <WhyStonesShellGoldDark width={rWidth} accessible={false} />
       ) : (
-        <WhyStonesShellGold width={rWidth} />
+        <WhyStonesShellGold width={rWidth} accessible={false} />
       );
     case 'moneyIsImportant':
-      return <MoneyIsImportant width={rWidth} />;
+      return <MoneyIsImportant width={rWidth} accessible={false} />;
     case 'moneyImportantGovernement':
-      return <MoneyImportantGovernement width={rWidth} />;
+      return <MoneyImportantGovernement width={rWidth} accessible={false} />;
 
     case 'WhatIsFiat':
-      return <WhatIsFiat width={rWidth} />;
+      return <WhatIsFiat width={rWidth} accessible={false} />;
     case 'whyCareAboutFiatMoney':
-      return <WhyCareAboutFiatMoney width={rWidth} />;
+      return <WhyCareAboutFiatMoney width={rWidth} accessible={false} />;
     case 'GovernementCanPrintMoney':
       return theme === 'dark' ? (
-        <GovernementCanPrintMoneyDark width={rWidth} />
+        <GovernementCanPrintMoneyDark width={rWidth} accessible={false} />
       ) : (
-        <GovernementCanPrintMoney width={rWidth} />
+        <GovernementCanPrintMoney width={rWidth} accessible={false} />
       );
     case 'FiatLosesValueOverTime':
       return theme === 'dark' ? (
-        <FiatLosesValueOverTimeDark width={rWidth} />
+        <FiatLosesValueOverTimeDark width={rWidth} accessible={false} />
       ) : (
-        <FiatLosesValueOverTime width={rWidth} />
+        <FiatLosesValueOverTime width={rWidth} accessible={false} />
       );
     case 'OtherIssues':
-      return theme === 'dark' ? <OtherIssuesDark width={rWidth} /> : <OtherIssues width={rWidth} />;
+      return theme === 'dark' ? (
+        <OtherIssuesDark width={rWidth} accessible={false} />
+      ) : (
+        <OtherIssues accessible={false} width={rWidth} />
+      );
 
     case 'LimitedSupply':
-      return <LimitedSupply width={rWidth} />;
+      return <LimitedSupply width={rWidth} accessible={false} />;
     case 'Decentralized':
       return theme === 'dark' ? (
-        <DecentralizedDark width={rWidth} />
+        <DecentralizedDark width={rWidth} accessible={false} />
       ) : (
-        <Decentralized width={rWidth} />
+        <Decentralized width={rWidth} accessible={false} />
       );
     case 'NoCounterfeitMoney':
       return theme === 'dark' ? (
-        <NoCounterfeitMoneyDark width={rWidth} />
+        <NoCounterfeitMoneyDark width={rWidth} accessible={false} />
       ) : (
-        <NoCounterfeitMoney width={rWidth} />
+        <NoCounterfeitMoney width={rWidth} accessible={false} />
       );
     case 'HighlyDivisible':
-      return <HighlyDivisible width={rWidth} />;
+      return <HighlyDivisible width={rWidth} accessible={false} />;
     case 'securePartOne':
       return theme === 'dark' ? (
-        <SecurePartOneDark width={rWidth} />
+        <SecurePartOneDark width={rWidth} accessible={false} />
       ) : (
-        <SecurePartOne width={rWidth} />
+        <SecurePartOne width={rWidth} accessible={false} />
       );
     case 'securePartTwo':
       return theme === 'dark' ? (
-        <SecurePartTwoDark width={rWidth} />
+        <SecurePartTwoDark width={rWidth} accessible={false} />
       ) : (
-        <SecurePartTwo width={rWidth} />
+        <SecurePartTwo width={rWidth} accessible={false} />
       );
     case 'originsOfMoney':
-      return <OriginsOfMoney width={rWidth} />;
+      return <OriginsOfMoney width={rWidth} accessible={false} />;
     case 'primitiveMoney':
-      return <PrimitiveMoney width={rWidth} />;
+      return <PrimitiveMoney width={rWidth} accessible={false} />;
     case 'anticipatingDemand':
-      return <AnticipatingDemand width={rWidth} />;
+      return <AnticipatingDemand width={rWidth} accessible={false} />;
     case 'nashEquilibrium':
-      return <NashEquilibrium width={rWidth} />;
+      return <NashEquilibrium width={rWidth} accessible={false} />;
     case 'singleStoreOfValue':
-      return <SingleStoreOfValue width={rWidth} />;
+      return <SingleStoreOfValue width={rWidth} accessible={false} />;
     case 'whatIsGoodSOV':
-      return <WhatIsGoodSOV width={rWidth} />;
+      return <WhatIsGoodSOV width={rWidth} accessible={false} />;
     case 'durability':
-      return <Durability width={rWidth} />;
+      return <Durability width={rWidth} accessible={false} />;
     case 'portability':
-      return <Portability width={rWidth} />;
+      return <Portability width={rWidth} accessible={false} />;
     case 'fungibility':
-      return <Fungibility width={rWidth} />;
+      return <Fungibility width={rWidth} accessible={false} />;
     case 'verifiability':
-      return <Verifiability width={rWidth} />;
+      return <Verifiability width={rWidth} accessible={false} />;
     case 'divisibility':
-      return <Divisibility width={rWidth} />;
+      return <Divisibility width={rWidth} accessible={false} />;
     case 'scarce':
-      return <Scarce width={rWidth} />;
+      return <Scarce width={rWidth} accessible={false} />;
     case 'establishedHistory':
-      return <EstablishedHistory width={rWidth} />;
+      return <EstablishedHistory width={rWidth} accessible={false} />;
     case 'censorshipResistance':
-      return <CensorshipResistance width={rWidth} />;
+      return <CensorshipResistance width={rWidth} accessible={false} />;
     case 'evolutionMoney':
-      return <EvolutionMoney width={rWidth} />;
+      return <EvolutionMoney width={rWidth} accessible={false} />;
     case 'collectible':
-      return <Collectible width={rWidth} />;
+      return <Collectible width={rWidth} accessible={false} />;
     case 'storeOfValue':
-      return <StoreOfValue width={rWidth} />;
+      return <StoreOfValue width={rWidth} accessible={false} />;
     case 'mediumOfExchange':
-      return <MediumOfExchange width={rWidth} />;
+      return <MediumOfExchange width={rWidth} accessible={false} />;
     case 'unitOfAccount':
-      return <UnitOfAccount width={rWidth} />;
+      return <UnitOfAccount width={rWidth} accessible={false} />;
     case 'partlyMonetized':
-      return <PartlyMonetized width={rWidth} />;
+      return <PartlyMonetized width={rWidth} accessible={false} />;
     case 'monetizationStage':
-      return <MonetizationStage width={rWidth} />;
+      return <MonetizationStage width={rWidth} accessible={false} />;
     case 'notFromGovernment':
-      return <NotFromGovernment width={rWidth} />;
+      return <NotFromGovernment width={rWidth} accessible={false} />;
     case 'primaryFunction':
-      return <PrimaryFunction width={rWidth} />;
+      return <PrimaryFunction width={rWidth} accessible={false} />;
     case 'monetaryMetals':
-      return <MonetaryMetals width={rWidth} />;
+      return <MonetaryMetals width={rWidth} accessible={false} />;
     case 'stockToFlow':
-      return <StockToFlow width={rWidth} />;
+      return <StockToFlow width={rWidth} accessible={false} />;
     case 'hardMoney':
-      return <HardMoney width={rWidth} />;
+      return <HardMoney width={rWidth} accessible={false} />;
     case 'convergingOnGold':
-      return <ConvergingOnGold width={rWidth} />;
+      return <ConvergingOnGold width={rWidth} accessible={false} />;
     case 'originsOfPaperMoney':
-      return <OriginsOfPaperMoney width={rWidth} />;
+      return <OriginsOfPaperMoney width={rWidth} accessible={false} />;
     case 'fractionalReserve':
-      return <FractionalReserve width={rWidth} />;
+      return <FractionalReserve width={rWidth} accessible={false} />;
     case 'bankRun':
-      return <BankRun width={rWidth} />;
+      return <BankRun width={rWidth} accessible={false} />;
     case 'modernCentralBanking':
-      return <ModernCentralBanking width={rWidth} />;
+      return <ModernCentralBanking width={rWidth} accessible={false} />;
     case 'goldBacked':
-      return <GoldBacked width={rWidth} />;
+      return <GoldBacked width={rWidth} accessible={false} />;
     case 'brettonWoods':
-      return <BrettonWoods width={rWidth} />;
+      return <BrettonWoods width={rWidth} accessible={false} />;
     case 'globalReserve':
-      return <GlobalReserve width={rWidth} />;
+      return <GlobalReserve width={rWidth} accessible={false} />;
     case 'nixonShock':
-      return <NixonShock width={rWidth} />;
+      return <NixonShock width={rWidth} accessible={false} />;
     case 'fiatEra':
-      return <FiatEra width={rWidth} />;
+      return <FiatEra width={rWidth} accessible={false} />;
     case 'digitalFiat':
-      return <DigitalFiat width={rWidth} />;
+      return <DigitalFiat width={rWidth} accessible={false} />;
     case 'plasticCredit':
-      return <PlasticCredit width={rWidth} />;
+      return <PlasticCredit width={rWidth} accessible={false} />;
     case 'doubleSpendProblem':
-      return <DoubleSpendProblem width={rWidth} />;
+      return <DoubleSpendProblem width={rWidth} accessible={false} />;
     case 'satoshisBreakthrough':
-      return <SatoshisBreakthrough width={rWidth} />;
+      return <SatoshisBreakthrough width={rWidth} accessible={false} />;
     case 'nativelyDigital':
-      return <NativelyDigital width={rWidth} />;
+      return <NativelyDigital width={rWidth} accessible={false} />;
     case 'CBDCs':
-      return <CBDCs width={rWidth} />;
+      return <CBDCs width={rWidth} accessible={false} />;
     case 'rootProblem':
-      return <RootProblem width={rWidth} />;
+      return <RootProblem width={rWidth} accessible={false} />;
     case 'bitcoinCreator':
-      return <BitcoinCreator width={rWidth} />;
+      return <BitcoinCreator width={rWidth} accessible={false} />;
     case 'fiatRequiresTrust':
-      return <FiatRequiresTrust width={rWidth} />;
+      return <FiatRequiresTrust width={rWidth} accessible={false} />;
     case 'moneyPrinting':
-      return <MoneyPrinting width={rWidth} />;
+      return <MoneyPrinting width={rWidth} accessible={false} />;
     case 'genesisBlock':
-      return <GenesisBlock width={rWidth} />;
+      return <GenesisBlock width={rWidth} accessible={false} />;
     case 'cypherpunks':
-      return <Cypherpunks width={rWidth} />;
+      return <Cypherpunks width={rWidth} accessible={false} />;
     case 'peer2Peer':
-      return <Peer2Peer width={rWidth} />;
+      return <Peer2Peer width={rWidth} accessible={false} />;
     case 'blockchain':
-      return <Blockchain width={rWidth} />;
+      return <Blockchain width={rWidth} accessible={false} />;
     case 'privateKey':
-      return <PrivateKey width={rWidth} />;
+      return <PrivateKey width={rWidth} accessible={false} />;
     case 'publicKey':
-      return <PublicKey width={rWidth} />;
+      return <PublicKey width={rWidth} accessible={false} />;
     case 'mining':
-      return <Mining width={rWidth} />;
+      return <Mining width={rWidth} accessible={false} />;
     case 'proofOfWork':
-      return <ProofOfWork width={rWidth} />;
+      return <ProofOfWork width={rWidth} accessible={false} />;
     case 'difficultyAdjustment':
-      return <DifficultyAdjustment width={rWidth} />;
+      return <DifficultyAdjustment width={rWidth} accessible={false} />;
     case 'halving':
-      return <Halving width={rWidth} />;
+      return <Halving width={rWidth} accessible={false} />;
     case 'bitcoinDrawbacks':
-      return <BitcoinDrawbacks width={rWidth} />;
+      return <BitcoinDrawbacks width={rWidth} accessible={false} />;
     case 'blocksizeWars':
-      return <BlocksizeWars width={rWidth} />;
+      return <BlocksizeWars width={rWidth} accessible={false} />;
     case 'lightningNetwork':
-      return <LightningNetwork width={rWidth} />;
+      return <LightningNetwork width={rWidth} accessible={false} />;
     case 'instantPayments':
-      return <InstantPayments width={rWidth} />;
+      return <InstantPayments width={rWidth} accessible={false} />;
     case 'micropayments':
-      return <Micropayments width={rWidth} />;
+      return <Micropayments width={rWidth} accessible={false} />;
     case 'scalability':
-      return <Scalability width={rWidth} />;
+      return <Scalability width={rWidth} accessible={false} />;
     case 'paymentChannels':
-      return <PaymentChannels width={rWidth} />;
+      return <PaymentChannels width={rWidth} accessible={false} />;
     case 'routing':
-      return <Routing width={rWidth} />;
+      return <Routing width={rWidth} accessible={false} />;
     case 'itsaBubble':
-      return <ItsaBubble width={rWidth} />;
+      return <ItsaBubble width={rWidth} accessible={false} />;
     case 'itstooVolatile':
-      return <ItstooVolatile width={rWidth} />;
+      return <ItstooVolatile width={rWidth} accessible={false} />;
     case 'itsnotBacked':
-      return <ItsnotBacked width={rWidth} />;
+      return <ItsnotBacked width={rWidth} accessible={false} />;
     case 'willbecomeObsolete':
-      return <WillbecomeObsolete width={rWidth} />;
+      return <WillbecomeObsolete width={rWidth} accessible={false} />;
     case 'toomuchEnergy':
-      return <ToomuchEnergy width={rWidth} />;
+      return <ToomuchEnergy width={rWidth} accessible={false} />;
     case 'strandedEnergy':
-      return <StrandedEnergy width={rWidth} />;
+      return <StrandedEnergy width={rWidth} accessible={false} />;
     case 'internetDependent':
-      return <InternetDependent width={rWidth} />;
+      return <InternetDependent width={rWidth} accessible={false} />;
     case 'forcrimeOnly':
-      return <ForcrimeOnly width={rWidth} />;
+      return <ForcrimeOnly width={rWidth} accessible={false} />;
     case 'ponziScheme':
-      return <PonziScheme width={rWidth} />;
+      return <PonziScheme width={rWidth} accessible={false} />;
     case 'bitcoinisTooSlow':
-      return <BitcoinisTooSlow width={rWidth} />;
+      return <BitcoinisTooSlow width={rWidth} accessible={false} />;
     case 'supplyLimit':
-      return <SupplyLimit width={rWidth} />;
+      return <SupplyLimit width={rWidth} accessible={false} />;
     case 'governmentBan':
-      return <GovernmentBan width={rWidth} />;
+      return <GovernmentBan width={rWidth} accessible={false} />;
     case 'concentratedOwnership':
-      return <ConcentratedOwnership width={rWidth} />;
+      return <ConcentratedOwnership width={rWidth} accessible={false} />;
     case 'centralizedMining':
-      return <CentralizedMining width={rWidth} />;
+      return <CentralizedMining width={rWidth} accessible={false} />;
     case 'tooExpensive':
-      return <TooExpensive width={rWidth} />;
+      return <TooExpensive width={rWidth} accessible={false} />;
     case 'prohibitivelyHigh':
-      return <ProhibitivelyHigh width={rWidth} />;
+      return <ProhibitivelyHigh width={rWidth} accessible={false} />;
     case 'willBeHoarded':
-      return <WillBeHoarded width={rWidth} />;
+      return <WillBeHoarded width={rWidth} accessible={false} />;
     case 'canBeDuplicated':
-      return <CanBeDuplicated width={rWidth} />;
+      return <CanBeDuplicated width={rWidth} accessible={false} />;
     case 'scarcity':
-      return <Scarcity width={rWidth} />;
+      return <Scarcity width={rWidth} accessible={false} />;
     case 'monetaryPremium':
-      return <MonetaryPremium width={rWidth} />;
+      return <MonetaryPremium width={rWidth} accessible={false} />;
     case 'greshamsLaw':
-      return <GreshamsLaw width={rWidth} />;
+      return <GreshamsLaw width={rWidth} accessible={false} />;
     case 'thiersLaw':
-      return <ThiersLaw width={rWidth} />;
+      return <ThiersLaw width={rWidth} accessible={false} />;
     case 'cantillonEffect':
-      return <CantillonEffect width={rWidth} />;
+      return <CantillonEffect width={rWidth} accessible={false} />;
     case 'schellingPoint':
-      return <SchellingPoint width={rWidth} />;
+      return <SchellingPoint width={rWidth} accessible={false} />;
     case 'opportunityCost':
-      return <OpportunityCost width={rWidth} />;
+      return <OpportunityCost width={rWidth} accessible={false} />;
     case 'timePreference':
-      return <TimePreference width={rWidth} />;
+      return <TimePreference width={rWidth} accessible={false} />;
     case 'impossibleTrinity':
-      return <ImpossibleTrinity width={rWidth} />;
+      return <ImpossibleTrinity width={rWidth} accessible={false} />;
     case 'jevonsParadox':
-      return <JevonsParadox width={rWidth} />;
+      return <JevonsParadox width={rWidth} accessible={false} />;
     case 'powerLaws':
-      return <PowerLaws width={rWidth} />;
+      return <PowerLaws width={rWidth} accessible={false} />;
     case 'winnerTakeAll':
-      return <WinnerTakeAll width={rWidth} />;
+      return <WinnerTakeAll width={rWidth} accessible={false} />;
     case 'unitBias':
-      return <UnitBias width={rWidth} />;
+      return <UnitBias width={rWidth} accessible={false} />;
     case 'veblenGood':
-      return <VeblenGood width={rWidth} />;
+      return <VeblenGood width={rWidth} accessible={false} />;
     case 'malinvestment':
-      return <Malinvestment width={rWidth} />;
+      return <Malinvestment width={rWidth} accessible={false} />;
     case 'asymmetricPayoff':
-      return <AsymmetricPayoff width={rWidth} />;
+      return <AsymmetricPayoff width={rWidth} accessible={false} />;
     case 'ansoffMatrix':
-      return <AnsoffMatrix width={rWidth} />;
+      return <AnsoffMatrix width={rWidth} accessible={false} />;
 
     default:
       return <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}>{name} does not exist</Text>;

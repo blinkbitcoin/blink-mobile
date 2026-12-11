@@ -165,7 +165,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
 
     return (
       <View style={styles.notice}>
-        <BlinkIcon name="info" size={16} color={colors.textMuted} />
+        <BlinkIcon accessible={false} name="info" size={16} color={colors.textMuted} />
         <Text style={styles.noticeText}>{LL.MapScreen.nothingToShow()}</Text>
       </View>
     );

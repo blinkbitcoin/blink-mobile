@@ -378,7 +378,7 @@ export const MigrationGate: React.FC = () => {
       <Screen preset="fixed" headerShown={false}>
         <View style={styles.errorContainer}>
           <View style={styles.messageContainer}>
-            <BlinkIcon name="warning" size={64} color={colors.warning} />
+            <BlinkIcon accessible={false} name="warning" size={64} color={colors.warning} />
             <Text type="p1" style={styles.messageText}>
               {gateErrorBody}
             </Text>

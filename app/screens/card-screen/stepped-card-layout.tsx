@@ -50,6 +50,7 @@ export const SteppedCardLayout: React.FC<SteppedCardLayoutProps> = ({
 
         <View style={styles.headerSection}>
           <BlinkIcon
+            accessible={false}
             name={icon}
             size={34}
             color={resolvedIconColor}

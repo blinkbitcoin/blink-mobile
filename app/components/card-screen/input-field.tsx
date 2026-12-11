@@ -144,7 +144,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   const isError = Boolean(validationError) || error;
 
   const rightIconElement = rightIcon ? (
-    <BlinkIcon name={rightIcon} size={20} color={colors.accent} />
+    <BlinkIcon accessible={false} name={rightIcon} size={20} color={colors.accent} />
   ) : null;
 
   if (isEditable) {
@@ -183,7 +183,14 @@ export const InputField: React.FC<InputFieldProps> = ({
           <View style={[styles.helperTextContainer, styles.helperSpacing]}>
             {displayHelperText ? (
               <View style={styles.helperTextRow}>
-                {isError && <BlinkIcon name="warning-circle" size={12} color={colors.error} />}
+                {isError && (
+                  <BlinkIcon
+                    accessible={false}
+                    name="warning-circle"
+                    size={12}
+                    color={colors.error}
+                  />
+                )}
                 <Text style={[styles.helperText, isError && styles.helperTextError]}>
                   {displayHelperText}
                 </Text>

@@ -755,7 +755,11 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
             clearIcon={false}
           />
           {destinationState.unparsedDestination && activeInput === InputType.Search ? (
-            <TouchableOpacity onPress={resetInput} style={styles.iconContainer}>
+            <TouchableOpacity
+              onPress={resetInput}
+              style={styles.iconContainer}
+              accessibilityLabel={LL.Accessibility.clear()}
+            >
               <BlinkIcon name="close" size={24} color={styles.icon.color} />
             </TouchableOpacity>
           ) : (
@@ -1017,7 +1021,7 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
         <PhoneInput
           rightIcon={
             rawPhoneNumber && activeInput === InputType.Phone ? (
-              <TouchableOpacity onPress={resetInput}>
+              <TouchableOpacity onPress={resetInput} accessibilityLabel={LL.Accessibility.clear()}>
                 <BlinkIcon name="close" size={24} color={colors.accent} />
               </TouchableOpacity>
             ) : (

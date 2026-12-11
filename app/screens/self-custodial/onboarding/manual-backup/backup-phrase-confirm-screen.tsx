@@ -106,7 +106,7 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
           <View style={styles.errorContainer}>
             {anyWrong && (
               <>
-                <BlinkIcon name="warning" size={14} color={colors.error} />
+                <BlinkIcon accessible={false} name="warning" size={14} color={colors.error} />
                 <Text style={styles.errorText}>
                   {LL.BackupScreen.ManualBackup.Confirm.incorrectWord()}
                 </Text>

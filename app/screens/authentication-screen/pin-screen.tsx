@@ -354,6 +354,7 @@ export const PinScreen: React.FC<Props> = ({ route }) => {
             <Button
               titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
               testID="pinPadBackspace"
+              accessibilityLabel={LL.Accessibility.deleteKey()}
               buttonStyle={styles.pinPadButton}
               disabled={attempts.isInputDisabled}
               disabledStyle={styles.pinPadButton}

@@ -170,6 +170,7 @@ export const SettingsScreen: React.FC = () => {
         <TouchableOpacity
           style={styles.headerRight}
           onPress={() => navigation.navigate('notificationHistory')}
+          accessibilityLabel={LL.NotificationHistory.title()}
         >
           <BlinkIcon name="bell" size={24} />
           {count !== 0 && (
@@ -178,7 +179,7 @@ export const SettingsScreen: React.FC = () => {
         </TouchableOpacity>
       )),
     );
-  }, [navigation, styles, unackNotificationCount]);
+  }, [navigation, styles, unackNotificationCount, LL]);
 
   return (
     <Screen keyboardShouldPersistTaps="handled">

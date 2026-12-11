@@ -63,7 +63,10 @@ export const BalanceHeader: React.FC<Props> = ({
           <HiddenBalancePlaceholder size="large" />
         </TouchableOpacity>
       ) : (
-        <TouchableOpacity onPress={toggleHideAmount}>
+        <TouchableOpacity
+          onPress={toggleHideAmount}
+          accessibilityLabel={loading ? LL.Accessibility.loading() : undefined}
+        >
           <View style={styles.amountWrapper}>
             {loading ? (
               <Loader />

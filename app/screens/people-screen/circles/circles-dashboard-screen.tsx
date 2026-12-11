@@ -214,7 +214,7 @@ export const CirclesDashboardScreen: React.FC = () => {
   return (
     <BackendFeatureGate
       featureName={LL.BackendFeatureGate.featureCircles()}
-      icon={<BlinkIcon name="people" size={64} />}
+      icon={<BlinkIcon accessible={false} name="people" size={64} />}
     >
       <CirclesDashboardScreenContent />
     </BackendFeatureGate>

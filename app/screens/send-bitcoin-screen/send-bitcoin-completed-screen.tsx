@@ -111,9 +111,9 @@ const SuccessIconComponent: React.FC<{
   const getStatusIcon = () => {
     switch (status) {
       case 'SUCCESS':
-        return <BlinkIcon name="payment-success" size={100} />;
+        return <BlinkIcon accessible={false} name="payment-success" size={100} />;
       case 'QUEUED':
-        return <BlinkIcon name="payment-pending" size={100} />;
+        return <BlinkIcon accessible={false} name="payment-pending" size={100} />;
     }
   };
 

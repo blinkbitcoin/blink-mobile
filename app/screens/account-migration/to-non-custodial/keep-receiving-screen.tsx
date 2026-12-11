@@ -110,7 +110,7 @@ export const MigrationKeepReceivingScreen: React.FC = () => {
     return (
       <Screen preset="fixed">
         <View style={styles.messageContainer}>
-          <BlinkIcon name="warning" size={64} color={colors.warning} />
+          <BlinkIcon accessible={false} name="warning" size={64} color={colors.warning} />
           <Text type="p1" style={styles.messageText}>
             {LL.errors.generic()}
           </Text>

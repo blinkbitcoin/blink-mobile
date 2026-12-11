@@ -209,7 +209,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
           </View>
           <View style={styles.walletSeparator}>
             <View style={styles.line}></View>
-            <TouchableOpacity style={styles.switchButton} disabled>
+            <TouchableOpacity style={styles.switchButton} disabled accessible={false}>
               <BlinkIcon name="arrow-down" color={colors.textDisabled} size={25} />
             </TouchableOpacity>
           </View>

@@ -31,7 +31,9 @@ export const InfoBanner: React.FC<InfoBannerProps> = ({
     <View style={styles.container}>
       {(icon || title) && (
         <View style={styles.header}>
-          {icon && <BlinkIcon name={icon} size={20} color={String(colors[iconColor])} />}
+          {icon && (
+            <BlinkIcon accessible={false} name={icon} size={20} color={String(colors[iconColor])} />
+          )}
           {title && (
             <Text style={[styles.title, { color: String(colors[titleColor]) }]}>{title}</Text>
           )}

@@ -678,7 +678,12 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
             <RichText text={preview.networkFeeLine} style={styles.networkFee} />
 
             <View style={styles.arrowCircle}>
-              <BlinkIcon name="arrow-down" size={24} color={colors.textDisabled} />
+              <BlinkIcon
+                accessible={false}
+                name="arrow-down"
+                size={24}
+                color={colors.textDisabled}
+              />
             </View>
 
             <BalancePairCard

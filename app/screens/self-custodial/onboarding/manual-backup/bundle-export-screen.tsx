@@ -122,7 +122,7 @@ export const BundleExportScreen: React.FC = () => {
         isVisible={confirmingDownload}
         toggleModal={() => setConfirmingDownload(false)}
         showCloseIconButton={true}
-        image={<BlinkIcon name="eye-slash" size={52} color={colors.accent} />}
+        image={<BlinkIcon accessible={false} name="eye-slash" size={52} color={colors.accent} />}
         title={LL.BackupScreen.BundleExport.sensitiveTitle()}
         body={
           <Text type="p2" style={styles.modalBody}>
