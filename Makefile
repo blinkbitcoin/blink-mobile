@@ -49,18 +49,22 @@ emulator: ## Boot the Pixel_API_36 emulator with wiped data
 # ---------- User stories (tools/story-contract, user-stories/) ----------
 
 # The library lints and tests itself, apart from the app; ci gains it here, outside the
-# block sync-tooling rewrites.
+# block sync-tooling rewrites. Both checks are offline. The library's dependencies come from
+# `make setup-stories`, as the app's come from `make install`.
 ci: check-stories
 
 setup-stories: ## Install the story-contract library's own dependencies (tools/story-contract)
 	pnpm --dir tools/story-contract install --frozen-lockfile
 
-check-stories: check-stories-library check-stories-import ## The story-contract library's gates, then user-stories/ against blink-stories
+check-stories: check-stories-library check-stories-verify ## The story-contract library's gates, then user-stories/ against its own index (offline)
 
-check-stories-library: setup-stories ## The story-contract library's lint, types and tests (100% coverage)
+check-stories-library: ## The story-contract library's lint, types and tests (100% coverage)
 	pnpm --dir tools/story-contract check
 
-check-stories-import: setup-stories ## user-stories/ against the blink-stories commit it pins; skips when gh cannot read the repository
+check-stories-verify: ## Every story in user-stories/ parses and matches index.json; nothing missing or stray (offline)
+	pnpm --dir tools/story-contract story-contract verify --config ../../user-stories/story-contract.config.mts
+
+check-stories-import: ## user-stories/ against the blink-stories commit it pins; needs gh and the network, so not in ci
 	pnpm stories:import --check --skip-unavailable
 
-.PHONY: setup-stories check-stories check-stories-library check-stories-import
+.PHONY: setup-stories check-stories check-stories-library check-stories-verify check-stories-import
