@@ -11,10 +11,12 @@ tags:
 - launchApp:
     clearState: true
 - runScript:
-    file: ../../../../user-stories/adapter/fixtures/run-fixture.js
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
       FIXTURE_PARAMS: '{"kind":"custodial","level":"0"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/account.yaml
 - tapOn:
     text: Home
 - assertVisible:

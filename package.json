@@ -59,7 +59,8 @@
     "stories:propose": "pnpm --dir tools/story-contract story-contract propose --config ../../user-stories/story-contract.config.mts",
     "stories:accept": "pnpm --dir tools/story-contract story-contract accept --config ../../user-stories/story-contract.config.mts",
     "stories:refresh": "pnpm --dir tools/story-contract story-contract refresh --config ../../user-stories/story-contract.config.mts",
-    "stories:app-map": "node user-stories/adapter/app-map/main.mts"
+    "stories:app-map": "node user-stories/adapter/app-map/main.mts",
+    "stories:fixtures": "bash user-stories/adapter/fixtures/serve.sh"
   },
   "dependencies": {
     "@apollo/client": "^4.3.9",

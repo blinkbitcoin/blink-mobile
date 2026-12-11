@@ -7,6 +7,7 @@ import {
   Then,
   text,
 } from '../../../tools/story-contract/src/dsl/index.mts';
+import { trialAccount } from './state.mts';
 
 export default [
   Then('the banner reads {string}', (message) => [expectVisible(text(message))]),
@@ -15,7 +16,9 @@ export default [
     expectVisible(text(line)),
   ]),
   Then('the transaction history opens', () => [expectVisible(text('Transaction History'))]),
-  Given('I am a level-zero user with no username', () => [
-    runFixture('account', { kind: 'custodial', level: '0' }),
-  ]),
+  Given(
+    'I am a level-zero user with no username',
+    () => [runFixture('account', { kind: 'custodial', level: '0' })],
+    trialAccount,
+  ),
 ];

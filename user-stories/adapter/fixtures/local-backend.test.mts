@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { type Exec, localBackend } from './local-backend.mts';
+
+type Sent = { readonly url: string; readonly init: RequestInit };
+
+const jsonResponse = (body: unknown, status = 200) =>
+  new Response(typeof body === 'string' ? body : JSON.stringify(body), { status });
+
+const fakeFetch = (responses: Response[]) => {
+  const sent: Sent[] = [];
+  const fetch = (async (url: string, init: RequestInit) => {
+    sent.push({ url, init });
+    return responses.shift() ?? jsonResponse({ data: {} });
+  }) as unknown as typeof globalThis.fetch;
+  return { fetch, sent };
+};
+
+const hydraExec = (runs: string[][], failures = 0): Exec => {
+  let left = failures;
+  return async (file, args) => {
+    runs.push([file, ...args]);
+    if (args.includes('create')) {
+      if (left-- > 0) throw new Error('hydra down');
+      return JSON.stringify({ client_id: 'id-1', client_secret: 'secret-1' });
+    }
+    if (args.includes('perform')) return JSON.stringify({ access_token: 'admin-token' });
+    return '{"status":"SUCCEEDED"}';
+  };
+};
+
+const OPTIONS = { gateway: 'http://localhost:9', project: 'stack' };
+
+describe('localBackend', () => {
+  it('sends GraphQL to the gateway, as the user or logged out', async () => {
+    const { fetch, sent } = fakeFetch([
+      jsonResponse({ data: { a: 1 } }),
+      jsonResponse({ data: {} }),
+    ]);
+    const backend = localBackend({ ...OPTIONS, fetch, exec: hydraExec([]) });
+    assert.deepEqual(await backend.graphql('t', 'query { a }', { x: 1 }), { a: 1 });
+    await backend.graphql(null, 'query { b }');
+    assert.equal(sent[0]?.url, 'http://localhost:9/graphql');
+    assert.deepEqual(sent[0]?.init.headers, {
+      'content-type': 'application/json',
+      authorization: 'Bearer t',
+    });
+    assert.deepEqual(JSON.parse(String(sent[0]?.init.body)), {
+      query: 'query { a }',
+      variables: { x: 1 },
+    });
+    assert.deepEqual(sent[1]?.init.headers, { 'content-type': 'application/json' });
+    assert.deepEqual(JSON.parse(String(sent[1]?.init.body)).variables, {});
+  });
+
+  it('fails with the errors GraphQL reports, the HTTP status, or no data', async () => {
+    const { fetch } = fakeFetch([
+      jsonResponse({ errors: [{ message: 'nope' }, { message: 'never' }] }),
+      jsonResponse('not json', 502),
+      jsonResponse({}),
+    ]);
+    const backend = localBackend({ ...OPTIONS, fetch, exec: hydraExec([]) });
+    await assert.rejects(backend.graphql(null, 'q'), /^Error: GraphQL: nope; never$/);
+    await assert.rejects(backend.graphql(null, 'q'), /^Error: GraphQL: HTTP 502$/);
+    await assert.rejects(backend.graphql(null, 'q'), /^Error: GraphQL: HTTP 200$/);
+  });
+
+  it('takes an admin token from the stack’s Hydra once, with only the rights it uses', async () => {
+    const runs: string[][] = [];
+    const { fetch, sent } = fakeFetch([]);
+    const backend = localBackend({ ...OPTIONS, fetch, exec: hydraExec(runs) });
+    await backend.admin('query { a }', { phone: '+1' });
+    await backend.admin('query { b }');
+    assert.equal(runs.length, 2);
+    assert.deepEqual(runs[0]?.slice(0, 5), ['docker', 'exec', 'stack-hydra-1', 'hydra', 'create']);
+    assert.ok(runs[0]?.includes('VIEW_ACCOUNTS CHANGELEVEL_ACCOUNT'));
+    assert.ok(runs[1]?.includes('secret-1'));
+    assert.equal(sent[0]?.url, 'http://localhost:9/admin/graphql');
+    const headers = (sent[1]?.init.headers ?? {}) as Record<string, string>;
+    assert.equal(headers['oauth2-token'], 'admin-token');
+    assert.deepEqual(JSON.parse(String(sent[1]?.init.body)).variables, {});
+  });
+
+  it('asks Hydra again after a failed attempt, and fails on an answer without a field', async () => {
+    const runs: string[][] = [];
+    const { fetch } = fakeFetch([]);
+    const backend = localBackend({ ...OPTIONS, fetch, exec: hydraExec(runs, 1) });
+    await assert.rejects(backend.admin('q'), /hydra down/);
+    await backend.admin('q');
+    assert.equal(runs.length, 3);
+    const empty = localBackend({ ...OPTIONS, fetch, exec: async () => '{}' });
+    await assert.rejects(empty.admin('q'), /hydra answered no client_id/);
+  });
+
+  it('pays an invoice from the outside node', async () => {
+    const runs: string[][] = [];
+    const backend = localBackend({ ...OPTIONS, ...fakeFetch([]), exec: hydraExec(runs) });
+    await backend.payInvoice('lnbcrt1');
+    assert.deepEqual(runs[0]?.slice(0, 4), ['docker', 'exec', 'stack-lnd-outside-1-1', 'lncli']);
+    assert.deepEqual(runs[0]?.slice(-4), ['payinvoice', '--force', '--pay_req', 'lnbcrt1']);
+  });
+});

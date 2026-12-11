@@ -21,6 +21,12 @@ export default {
     overrides: 'overrides',
     reports: 'reports',
     flows: '../.maestro/stories',
+    // Fixtures (tools/story-contract/docs/fixtures.md): every flow runs the library's script,
+    // which asks the fixture service (`pnpm stories:fixtures`) to seed the local backend with
+    // adapter/fixtures; the account fixture's flow then logs the app in to what it made.
+    fixtureScript: '../tools/story-contract/maestro/run-fixture.js',
+    fixtures: 'adapter/fixtures/index.mts',
+    fixtureFlows: { account: 'adapter/fixtures/account.yaml' },
     // accept formats the step modules it moves into adapter/steps with the app's formatter.
     format: ['pnpm', 'exec', 'biome', 'format', '--write'],
     // Every scenario runs in one or more kinds of account, each verified separately as its
@@ -40,6 +46,9 @@ export default {
       // A non-custodial wallet needs the Breez SDK, so every non-custodial variant needs its
       // API key in the build (upstream's no_shots.json says the same for the stories it names).
       requires: { 'non-custodial': ['credentials:breez'] },
+      // Each variant starts in a fresh account of its kind: `account { kind: <namespace> }`,
+      // the parameter the step library's account requests use too.
+      fixture: { name: 'account', param: 'kind' },
       overrides: 'adapter/namespaces.overrides.json',
       // First match wins: the narrow Given steps first, then the Feature line's persona,
       // then whole areas or groups that only one kind of account has.

@@ -4,6 +4,7 @@ import {
   type Action,
   a11y,
   back,
+  backend,
   credentials,
   device,
   expectDisabled,
@@ -160,6 +161,10 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
     'Given I am logged in to a custodial account at Level 1',
     [runFixture('account', { kind: 'custodial', level: '1' })],
   ],
+  [
+    'Given I am logged in to a custodial account at Level 0',
+    [runFixture('account', { kind: 'custodial', level: '0' })],
+  ],
   ['Given my active account is non-custodial', [runFixture('account', { kind: 'non-custodial' })]],
   [
     'Given my active account is non-custodial in Incognito Mode',
@@ -177,7 +182,7 @@ describe("Blink's step library", () => {
       assert.deepEqual(await steps.actions(line, namespace), actions, line);
   });
 
-  it('marks what a step needs: a camera, Breez credentials', async () => {
+  it('marks what a step needs: a camera, Breez credentials, a device account', async () => {
     const needs = async (line: string) => {
       const resolution = await steps.resolve(line);
       return resolution.kind === 'resolved' ? resolution.requirements.map((item) => item.kind) : [];
@@ -186,6 +191,10 @@ describe("Blink's step library", () => {
     assert.deepEqual(await needs('Given my active account is non-custodial'), [
       credentials('breez'),
     ]);
+    assert.deepEqual(await needs('Given I am logged in to a custodial account at Level 0'), [
+      backend('device-account'),
+    ]);
+    assert.deepEqual(await needs('Given I am logged in to a custodial account at Level 2'), []);
     assert.deepEqual(await needs('When I open Settings'), []);
   });
 

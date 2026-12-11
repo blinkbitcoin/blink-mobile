@@ -11,12 +11,14 @@ tags:
 - launchApp:
     clearState: true
 - runScript:
-    file: ../../../../user-stories/adapter/fixtures/run-fixture.js
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
       FIXTURE_PARAMS: '{"kind":"custodial"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
-    file: ../../../../user-stories/adapter/fixtures/run-fixture.js
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
       FIXTURE_PARAMS: '{"name":"non-custodial","on":false}'

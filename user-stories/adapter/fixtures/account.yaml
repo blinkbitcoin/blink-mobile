@@ -1,0 +1,45 @@
+appId: ${APP_ID}
+---
+# The account fixture's flow (contract.fixtureFlows): logs the freshly launched app in to the
+# account the fixture just made on the local backend (account.mts), so the scenario starts in
+# it. A logged-out variant stays on the get-started screen it launched to.
+#
+# The same steps as .maestro/flows/local-phone-login.yaml, with the fixture's number typed in
+# place of the one the app fills in: on the local backend the app asks for no code (it is
+# always 000000) and lands on the home screen.
+- runFlow:
+    when:
+      true: ${output.account.kind == 'custodial'}
+    commands:
+      - tapOn:
+          text: 'Dismiss'
+          optional: true
+      - extendedWaitUntil:
+          visible: 'Create new account'
+          timeout: 180000
+      - runFlow: ../../../.maestro/flows/subflows/use-local-backend.yaml
+      - tapOn: 'Log in / Restore'
+      - tapOn: 'Custodial'
+      - tapOn: 'Choose method|Continue'
+      # The local backend's feature flags offer a choice of channel first.
+      - tapOn: '^SMS$'
+      - tapOn: 'Use SMS'
+      - extendedWaitUntil:
+          visible: 'Enter your phone number.*'
+          timeout: 30000
+      - tapOn: '\+[0-9]{1,4}'
+      - inputText: 'salv'
+      - tapOn: 'El Salvador \(\+503\)'
+      - tapOn: 'Phone Number'
+      - eraseText
+      - inputText: ${output.account.nationalNumber}
+      # The number pad covers the button.
+      - hideKeyboard
+      - tapOn: 'Send via SMS'
+      # Android asks about notifications on the first home screen.
+      - tapOn:
+          text: 'Don.t allow'
+          optional: true
+      - extendedWaitUntil:
+          visible: 'Balances'
+          timeout: 60000

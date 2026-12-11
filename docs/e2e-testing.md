@@ -33,6 +33,19 @@ Their steps reach a screen through the app map, `user-stories/adapter/app-map.js
 hand-written `app-map.overrides.json` on top; `make ci` fails when it is stale, so a change to
 the navigators, a screen's title or a control's label means running it again.
 
+Each story flow starts in a fresh account made for it on the local backend. With
+`make backend-up` and Metro running, `pnpm stories:fixtures` serves the fixtures that make
+those accounts (`user-stories/adapter/fixtures`) and prints its URL. Pass that URL to the
+flow, for example
+`maestro test -e APP_ID=com.galoyapp -e STORY_FIXTURES_URL=<url> .maestro/stories/custodial/…`.
+The account flow then logs the app in to the new account
+([fixtures](../tools/story-contract/docs/fixtures.md)).
+
+Story flows start from a clean app (`launchApp: clearState`). On Android that also erases
+where the debug app finds Metro, which `pnpm connect:android` set, so the app falls back to
+Metro's default port. Run the stack on the CI ports when running story flows locally:
+`APP_PORT_BASE=8080` for `make backend-up`, `pnpm start` and `pnpm stories:fixtures`.
+
 ## Writing a flow
 
 - Add it to `flowsOrder` in `.maestro/config.yaml`; each flow starts where the previous one

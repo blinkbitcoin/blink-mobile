@@ -10,6 +10,13 @@ tags:
 ---
 - launchApp:
     clearState: true
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: account
+      FIXTURE_PARAMS: '{"kind":"custodial"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/account.yaml
 - tapOn:
     text: People
 - scrollUntilVisible:

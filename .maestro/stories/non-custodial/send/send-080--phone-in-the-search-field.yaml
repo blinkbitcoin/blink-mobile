@@ -11,10 +11,19 @@ tags:
 - launchApp:
     clearState: true
 - runScript:
-    file: ../../../../user-stories/adapter/fixtures/run-fixture.js
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: account
+      FIXTURE_PARAMS: '{"kind":"non-custodial"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/account.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
       FIXTURE_PARAMS: '{"kind":"custodial"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/account.yaml
 - tapOn:
     text: Home
 - scrollUntilVisible:
