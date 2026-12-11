@@ -204,6 +204,14 @@
       "requires": [
         "backend:contacts"
       ]
+    },
+    "settings": {
+      "$comment": "Its header shows before its rows do: the Account group, at the top for every kind of account, shows the list has drawn, so a step after it does not run ahead of the rows.",
+      "landmarks": [
+        {
+          "text": "common.account"
+        }
+      ]
     }
   }
 }

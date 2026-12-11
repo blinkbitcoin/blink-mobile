@@ -206,7 +206,8 @@ describe("Blink's step library", () => {
     assert.deepEqual(openSettings(), [
       HOME_TAB,
       tap(a11y(appString('SettingsScreen.title'))),
-      expectVisible(text(appString('SettingsScreen.title'))),
+      // The Account group, not the header: it shows once the list has drawn.
+      expectVisible(text(appString('common.account'))),
     ]);
     assert.deepEqual(route('Send').slice(0, 3), [HOME_TAB, scroll(text(SEND)), tap(text(SEND))]);
   });

@@ -3,3 +3,5 @@
 status.json
 # The last `pnpm stories:run` on this machine: what each variant came to on the device.
 run.json
+# Each variant's last runs on this machine, which tell a flaky flow from a failing one.
+run-history.json
