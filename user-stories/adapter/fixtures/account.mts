@@ -6,7 +6,7 @@ import type { Backend } from './backend.mts';
  * no flow sees another's state. A custodial account is a phone login with a number nobody has
  * used (any number logs in on the local backend, with the code 000000), then the state the
  * scenario's Given steps ask for. The fixture answers what the flow's account flow
- * (account.yaml) needs to log the app in: the kind, and the phone number.
+ * (account.yaml) needs to log the app in: the kind, the phone number and the session token.
  *
  * Parameters (all text, as the plan has them):
  *   kind         custodial | non-custodial | logged-out (the variant's namespace)
@@ -24,6 +24,12 @@ export type AccountResult = {
   readonly phone?: string;
   /** The number without its country code, as the app's phone field takes it. */
   readonly nationalNumber?: string;
+  /**
+   * The account's session token on the local backend, which account.yaml gives the app on its
+   * developer screen: logged in without the login screens. A local backend's token is
+   * worthless anywhere else.
+   */
+  readonly token?: string;
 };
 
 export type AccountDeps = {
@@ -137,7 +143,7 @@ const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<Acco
   if (level !== undefined) await setLevel(deps.backend, phone, level);
   if (username !== 'none') await setUsername(deps.backend, token, username);
   if (bitcoinSats !== undefined) await fund(deps, token, bitcoinSats);
-  return { kind: 'custodial', phone, nationalNumber };
+  return { kind: 'custodial', phone, nationalNumber, token };
 };
 
 /** The account fixture over a backend. */

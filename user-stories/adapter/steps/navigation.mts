@@ -23,6 +23,12 @@ const tapText = (label: string) => [tap(text(label))];
 
 const reach = (screen: string, { navigateTo }: StepContext) => navigateTo(screen);
 
+/**
+ * "Open" a screen the app map knows by that name: reach it; anything else (a tab, a button on
+ * the screen the scenario is on) is tapped.
+ */
+const open = (label: string, context: StepContext) => reach(label, context) ?? tapText(label);
+
 /** The screens stories name without quotes, as they name them; the map resolves each. */
 const NAMED = [
   'Home',
@@ -60,13 +66,13 @@ export default [
   ),
   step('I open Settings and tap {string}', settingsRow),
   step('I tap {string} in Settings', settingsRow),
-  step('I open {string}', tapText),
-  step('they open {string}', tapText),
-  step('the user opens {string}', tapText),
+  step('I open {string}', open),
+  step('they open {string}', open),
+  step('the user opens {string}', open),
   step('they open the {string} tab', tapText),
   step('the user opens the {string} tab', tapText),
-  step('I open {string} and tap {string}', (first, second) => [
-    tap(text(first)),
+  step('I open {string} and tap {string}', (first, second, context) => [
+    ...open(first, context),
     tap(text(second)),
   ]),
   step('I open the app', () => [launch({ clearState: false })]),

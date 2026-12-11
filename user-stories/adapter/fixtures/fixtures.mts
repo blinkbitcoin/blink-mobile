@@ -3,6 +3,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { FixtureParams } from '../../../tools/story-contract/src/dsl/index.mts';
 import { accountFixture } from './account.mts';
 import type { Backend } from './backend.mts';
+import { devSwitchFixture } from './dev-switch.mts';
 import { type Exec, localBackend } from './local-backend.mts';
 
 /*
@@ -28,7 +29,7 @@ export const blinkFixtures = (backend: Backend, pause: () => Promise<void>) => {
     card: notYet('card', 'the local backend runs no card service'),
     'api-key': notYet('api-key', 'no fixture for API keys yet'),
     contacts: notYet('contacts', 'no fixture for contacts yet'),
-    'dev-switch': notYet('dev-switch', 'no fixture for the developer switches yet'),
+    'dev-switch': devSwitchFixture,
   };
 };
 

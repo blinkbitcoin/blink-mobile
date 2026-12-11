@@ -4,42 +4,39 @@ appId: ${APP_ID}
 # account the fixture just made on the local backend (account.mts), so the scenario starts in
 # it. A logged-out variant stays on the get-started screen it launched to.
 #
-# The same steps as .maestro/flows/local-phone-login.yaml, with the fixture's number typed in
-# place of the one the app fills in: on the local backend the app asks for no code (it is
-# always 000000) and lands on the home screen.
+# It hands the app the account's session token on the developer screen (debug builds only),
+# as a developer does, instead of typing a phone number through the login screens: a story's
+# flow tests the story, not the login, which .maestro/flows/local-phone-login.yaml covers.
+# No optional taps for dialogs that may show: each waits seconds when there is none, and
+# Maestro grants the app's permissions at launch, so Android asks about none.
 - runFlow:
     when:
       true: ${output.account.kind == 'custodial'}
     commands:
-      - tapOn:
-          text: 'Dismiss'
-          optional: true
       - extendedWaitUntil:
           visible: 'Create new account'
           timeout: 180000
-      - runFlow: ../../../.maestro/flows/subflows/use-local-backend.yaml
-      - tapOn: 'Log in / Restore'
-      - tapOn: 'Custodial'
-      - tapOn: 'Choose method|Continue'
-      # The local backend's feature flags offer a choice of channel first.
-      - tapOn: '^SMS$'
-      - tapOn: 'Use SMS'
-      - extendedWaitUntil:
-          visible: 'Enter your phone number.*'
-          timeout: 30000
-      - tapOn: '\+[0-9]{1,4}'
-      - inputText: 'salv'
-      - tapOn: 'El Salvador \(\+503\)'
-      - tapOn: 'Phone Number'
-      - eraseText
-      - inputText: ${output.account.nationalNumber}
-      # The number pad covers the button.
-      - hideKeyboard
-      - tapOn: 'Send via SMS'
-      # Android asks about notifications on the first home screen.
       - tapOn:
-          text: 'Don.t allow'
-          optional: true
+          text: 'Blink logo'
+          repeat: 3
+          delay: 200
+      - scrollUntilVisible:
+          element: '^Local$'
+          speed: 90
+      - tapOn: '^Local$'
+      - tapOn: 'Access token'
+      - inputText: ${output.account.token}
+      # Closes the keyboard (hideKeyboard presses Back on Android, which would leave the
+      # screen unsaved); a tap on a button while it is open only closes it.
+      - pressKey: Enter
+      - scrollUntilVisible:
+          element: 'Save changes'
+          direction: UP
+      - tapOn: 'Save changes'
+      # The app picks its first screen at start: restarted, with what was saved kept, it
+      # opens logged in.
+      - launchApp:
+          stopApp: true
       - extendedWaitUntil:
           visible: 'Balances'
           timeout: 60000

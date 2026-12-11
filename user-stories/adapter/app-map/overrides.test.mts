@@ -40,6 +40,7 @@ describe('parseOverrides', () => {
             landmarks: [{ text: 'Home.title' }],
             requires: ['physical-device:camera'],
             namespaces: ['custodial'],
+            startsIn: ['logged-out'],
           },
           card: { reach: { from: null, via: [] } },
           Home: { reach: null },
@@ -62,6 +63,7 @@ describe('parseOverrides', () => {
       landmarks: [{ kind: 'text', value: 'Home' }],
       requires: ['physical-device:camera'],
       namespaces: ['custodial'],
+      startsIn: ['logged-out'],
     });
     assert.deepEqual(overrides.screens.get('card'), {
       titles: [],

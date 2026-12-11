@@ -73,11 +73,14 @@ describe('generateAppMap', () => {
     const home = { kind: 'tap', target: { kind: 'a11yLabel', value: 'Home' } };
     assert.deepEqual(screen('Home')?.reach, { from: null, actions: [home] });
     assert.deepEqual(screen('peopleHome')?.reach, { from: 'PeopleTab', actions: [] });
-    assert.deepEqual(screen('settings')?.reach, {
-      from: 'Home',
-      actions: [{ kind: 'tap', target: { kind: 'a11yLabel', value: 'Settings' } }],
-      namespaces: ['custodial', 'non-custodial'],
-    });
+    assert.deepEqual(screen('settings')?.reach, [
+      { from: null, actions: [], namespaces: ['logged-out'] },
+      {
+        from: 'Home',
+        actions: [{ kind: 'tap', target: { kind: 'a11yLabel', value: 'Settings' } }],
+        namespaces: ['custodial', 'non-custodial'],
+      },
+    ]);
     const row = { kind: 'text', value: 'Security row' };
     assert.deepEqual(screen('security')?.reach, {
       from: 'settings',
@@ -95,7 +98,11 @@ describe('generateAppMap', () => {
       actions: [{ kind: 'tap', target: { kind: 'text', value: 'Card' } }],
       namespaces: ['custodial'],
     });
-    assert.equal(screen('pending')?.reach, null, 'a control with no label is no path');
+    assert.deepEqual(
+      screen('pending')?.reach,
+      { from: null, actions: [], namespaces: ['logged-out'] },
+      'a control with no label is no path; a launch lands on it logged out',
+    );
     assert.equal(screen('Primary')?.reach, null);
   });
 

@@ -1,0 +1,36 @@
+appId: ${APP_ID}
+---
+# The dev-switch fixture's flow (contract.fixtureFlows): sets a developer switch on the app's
+# developer screen (debug builds only), which the fixture named (dev-switch.mts). The screen
+# opens with three taps on the logo of the get-started screen, or, logged in, on the version
+# line at the bottom of Settings; the flow comes back to where it started.
+#
+# The app may still be starting: wait for either screen it starts on, then take one branch,
+# each decided before it moves (a later check would see the developer screen instead).
+- extendedWaitUntil:
+    visible: 'Blink logo|Balances'
+    timeout: 180000
+- runFlow:
+    when:
+      visible: 'Blink logo'
+    commands:
+      - tapOn:
+          text: 'Blink logo'
+          repeat: 3
+          delay: 200
+      - runFlow: dev-switch-set.yaml
+- runFlow:
+    when:
+      visible: 'Balances'
+    commands:
+      - tapOn: 'Home'
+      - tapOn: 'Settings'
+      - scrollUntilVisible:
+          element: '.*Registered: .*'
+      - tapOn:
+          text: '.*Registered: .*'
+          repeat: 3
+          delay: 200
+      - runFlow: dev-switch-set.yaml
+      # Settings is still open above Home.
+      - back

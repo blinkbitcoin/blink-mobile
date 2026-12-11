@@ -36,14 +36,23 @@
       ]
     },
     "receiveBitcoin": {
-      "$comment": "Stories call it by Home's button.",
+      "$comment": "Stories call it by Home's button. Its title is the route's only until it names the invoice it shows, Lightning by default, so that is its landmark.",
       "titles": [
         "Receive"
+      ],
+      "landmarks": [
+        {
+          "text": "ReceiveScreen.lightningInvoice"
+        }
       ]
     },
     "getStarted": {
+      "$comment": "A logged-out app opens on it; a logged-in one reaches it by adding an account.",
       "titles": [
         "Get Started"
+      ],
+      "startsIn": [
+        "logged-out"
       ]
     },
     "profileScreen": {
@@ -188,6 +197,12 @@
       "$comment": "The two-factor row returns null for a self-custodial account (totp.tsx).",
       "namespaces": [
         "custodial"
+      ]
+    },
+    "allContacts": {
+      "$comment": "People links to it only once the account has contacts (a fresh account shows 'No Contacts Found'), and no fixture gives an account contacts yet: backend:contacts until one does.",
+      "requires": [
+        "backend:contacts"
       ]
     }
   }

@@ -51,6 +51,7 @@ describe('account fixture', () => {
       kind: 'custodial',
       phone: '+50370001234',
       nationalNumber: '70001234',
+      token: 'token-1',
     });
     assert.deepEqual(calls[0]?.variables, { input: { phone: '+50370001234', code: '000000' } });
     assert.equal(calls.length, 1);

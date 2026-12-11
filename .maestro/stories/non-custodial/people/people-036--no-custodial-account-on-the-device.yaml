@@ -18,6 +18,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - tapOn:
+    text: People
+- scrollUntilVisible:
+    element:
+      text: View My Circles
+- tapOn:
+    text: View My Circles
+- assertVisible:
     text: My Circles
 - assertVisible:
     text: Custodial account required

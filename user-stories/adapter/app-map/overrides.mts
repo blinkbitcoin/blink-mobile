@@ -14,6 +14,11 @@ export type ScreenOverride = {
   readonly requires: readonly string[];
   /** The namespaces (kinds of account) its path holds for; absent, every one. */
   readonly namespaces?: readonly string[];
+  /**
+   * The namespaces whose launch lands on it (a logged-out app opens on Get Started): for
+   * them it needs no path, which comes before any other.
+   */
+  readonly startsIn?: readonly string[];
 };
 
 export type RequiresRule = { readonly routes: RegExp; readonly requires: readonly string[] };
@@ -99,7 +104,7 @@ const reachOf = (
 const screenOf = (value: unknown, where: string, context: OverrideContext): ScreenOverride => {
   const fields = only(
     record(value, where),
-    ['$comment', 'titles', 'reach', 'landmarks', 'requires', 'namespaces'],
+    ['$comment', 'titles', 'reach', 'landmarks', 'requires', 'namespaces', 'startsIn'],
     where,
   );
   const landmarks = fields.landmarks === undefined ? undefined : fields.landmarks;
@@ -118,6 +123,9 @@ const screenOf = (value: unknown, where: string, context: OverrideContext): Scre
     ...(fields.namespaces === undefined
       ? {}
       : { namespaces: texts(fields.namespaces, `${where}.namespaces`) }),
+    ...(fields.startsIn === undefined
+      ? {}
+      : { startsIn: texts(fields.startsIn, `${where}.startsIn`) }),
   };
 };
 

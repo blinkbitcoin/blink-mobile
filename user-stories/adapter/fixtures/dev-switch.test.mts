@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { devSwitchFixture } from './dev-switch.mts';
+
+describe('dev-switch fixture', () => {
+  it('answers the developer screen’s row and button for the state asked for', async () => {
+    assert.deepEqual(await devSwitchFixture({ name: 'non-custodial', on: 'true' }), {
+      flag: 'nonCustodialEnabled',
+      choice: 'On',
+    });
+    assert.deepEqual(await devSwitchFixture({ name: 'stable-balance', on: 'false' }), {
+      flag: 'stableBalanceEnabled',
+      choice: 'Off',
+    });
+  });
+
+  it('refuses a switch it does not know, or a state that is not true or false', async () => {
+    await assert.rejects(devSwitchFixture({ name: 'x', on: 'true' }), /no switch "x"/);
+    await assert.rejects(devSwitchFixture({ on: 'true' }), /no switch "undefined"/);
+    await assert.rejects(devSwitchFixture({ name: 'non-custodial' }), /not "undefined"/);
+    await assert.rejects(devSwitchFixture({ name: 'non-custodial', on: 'yes' }), /not "yes"/);
+  });
+});

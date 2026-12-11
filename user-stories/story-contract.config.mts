@@ -26,7 +26,13 @@ export default {
     // adapter/fixtures; the account fixture's flow then logs the app in to what it made.
     fixtureScript: '../tools/story-contract/maestro/run-fixture.js',
     fixtures: 'adapter/fixtures/index.mts',
-    fixtureFlows: { account: 'adapter/fixtures/account.yaml' },
+    // `pnpm stories:run` (tools/story-contract/docs/cli.md): the ready flows on the device,
+    // told the app and where the fixture service listens (pnpm stories:fixtures prints it).
+    run: { env: { APP_ID: 'com.galoyapp' }, passEnv: ['STORY_FIXTURES_URL'] },
+    fixtureFlows: {
+      account: 'adapter/fixtures/account.yaml',
+      'dev-switch': 'adapter/fixtures/dev-switch.yaml',
+    },
     // accept formats the step modules it moves into adapter/steps with the app's formatter.
     format: ['pnpm', 'exec', 'biome', 'format', '--write'],
     // Every scenario runs in one or more kinds of account, each verified separately as its

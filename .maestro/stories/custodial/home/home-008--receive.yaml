@@ -24,4 +24,4 @@ tags:
 - tapOn:
     text: Receive
 - assertVisible:
-    text: Receive Bitcoin
+    text: Lightning invoice|Lightning address|Bitcoin onchain

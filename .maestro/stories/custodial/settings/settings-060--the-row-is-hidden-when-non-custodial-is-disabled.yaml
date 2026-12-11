@@ -21,7 +21,9 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"non-custodial","on":false}'
+      FIXTURE_PARAMS: '{"name":"non-custodial","on":"false"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - tapOn:
     text: Home
 - tapOn:

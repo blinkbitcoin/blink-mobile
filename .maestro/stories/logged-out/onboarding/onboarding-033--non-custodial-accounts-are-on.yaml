@@ -21,20 +21,8 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"non-custodial","on":true}'
-- tapOn:
-    text: Home
-- tapOn:
-    text: Settings
-- scrollUntilVisible:
-    element:
-      text: Switch account
-- tapOn:
-    text: Switch account
-- scrollUntilVisible:
-    element:
-      text: Add account
-- tapOn:
-    text: Add account
+      FIXTURE_PARAMS: '{"name":"non-custodial","on":"true"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - assertVisible:
     text: Log in / Restore

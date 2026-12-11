@@ -256,25 +256,34 @@
       "titles": [
         "Get Started"
       ],
-      "reach": {
-        "from": "profileScreen",
-        "actions": [
-          {
-            "kind": "scroll",
-            "until": {
-              "kind": "text",
-              "value": "Add account"
+      "reach": [
+        {
+          "from": null,
+          "actions": [],
+          "namespaces": [
+            "logged-out"
+          ]
+        },
+        {
+          "from": "profileScreen",
+          "actions": [
+            {
+              "kind": "scroll",
+              "until": {
+                "kind": "text",
+                "value": "Add account"
+              }
+            },
+            {
+              "kind": "tap",
+              "target": {
+                "kind": "text",
+                "value": "Add account"
+              }
             }
-          },
-          {
-            "kind": "tap",
-            "target": {
-              "kind": "text",
-              "value": "Add account"
-            }
-          }
-        ]
-      },
+          ]
+        }
+      ],
       "landmarks": [],
       "requires": []
     },
@@ -487,7 +496,7 @@
       "landmarks": [
         {
           "kind": "text",
-          "value": "Receive Bitcoin"
+          "value": "Lightning invoice"
         }
       ],
       "requires": []
@@ -2331,7 +2340,9 @@
           "value": "All Contacts"
         }
       ],
-      "requires": []
+      "requires": [
+        "backend:contacts"
+      ]
     },
     {
       "route": "circlesDashboard",

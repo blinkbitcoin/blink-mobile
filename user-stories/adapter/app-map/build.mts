@@ -10,7 +10,7 @@ import type {
   Selector,
 } from '../../../tools/story-contract/src/dsl/index.mts';
 import type { NavigationSource, ScreenSource } from './navigators.mts';
-import type { Overrides } from './overrides.mts';
+import type { Overrides, ScreenOverride } from './overrides.mts';
 import type { Label, Trigger } from './triggers.mts';
 
 /** A control of a screen that opens another. */
@@ -143,9 +143,17 @@ const navigatorsOf = (input: MapInput): AppNavigator[] =>
   }));
 
 /** The screen's path, held to the namespaces the overlay gives it, if any. */
-const reachFor = (reach: ScreenReach | undefined, namespaces: readonly string[] | undefined) => {
+const derivedReach = (reach: ScreenReach | undefined, override: ScreenOverride | undefined) => {
   if (reach === undefined) return null;
-  return namespaces === undefined ? reach : { ...reach, namespaces };
+  return override?.namespaces === undefined ? reach : { ...reach, namespaces: override.namespaces };
+};
+
+/** Its paths: none for the namespaces a launch lands on it in, then the derived one. */
+const reachFor = (reach: ScreenReach | undefined, override: ScreenOverride | undefined) => {
+  const derived = derivedReach(reach, override);
+  if (override?.startsIn === undefined) return derived;
+  const start: ScreenReach = { from: null, actions: [], namespaces: override.startsIn };
+  return derived === null ? start : [start, derived];
 };
 
 const screenOf = (input: MapInput, source: ScreenSource, reaches: Reaches): AppScreen => {
@@ -161,7 +169,7 @@ const screenOf = (input: MapInput, source: ScreenSource, reaches: Reaches): AppS
     route: source.route,
     navigator: source.navigator,
     titles,
-    reach: reachFor(reaches.get(source.route), override?.namespaces),
+    reach: reachFor(reaches.get(source.route), override),
     landmarks: override?.landmarks ?? shown,
     requires: [...new Set([...ruled, ...(override?.requires ?? [])])] as AppScreen['requires'],
   };

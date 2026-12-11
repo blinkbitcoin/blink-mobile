@@ -18,6 +18,15 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - tapOn:
+    text: Home
+- tapOn:
+    text: Settings
+- scrollUntilVisible:
+    element:
+      text: Transaction limits
+- tapOn:
+    text: Transaction limits
+- assertVisible:
     text: Transaction limits
 - assertNotVisible:
     text: Increase your limits

@@ -114,8 +114,8 @@ const CASES: readonly (readonly [string, unknown, string | null])[] = [
       {
         kind: 'expectVisible',
         target: {
-          kind: 'text',
-          value: 'Receive Bitcoin',
+          kind: 'textMatches',
+          value: 'Lightning invoice|Lightning address|Bitcoin onchain',
         },
       },
     ],
