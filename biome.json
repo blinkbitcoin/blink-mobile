@@ -15,7 +15,9 @@
       "!dev/vendir.lock.yml",
       "!!tools/story-contract",
       "!user-stories/**/*.json",
-      "!user-stories/glossary.md"
+      "!user-stories/glossary.md",
+      "!user-stories/reports",
+      "!.maestro/stories"
     ]
   },
   "linter": {

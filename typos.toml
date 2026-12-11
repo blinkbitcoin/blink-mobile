@@ -67,5 +67,8 @@ extend-exclude = [
   "user-stories/glossary.md",
   "user-stories/upstream/",
   "user-stories/shots/",
+  # Generated from those stories: the reports and the compiled flows quote them.
+  "user-stories/reports/",
+  ".maestro/stories/",
   "tools/story-contract/test/fixtures/",
 ]
