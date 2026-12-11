@@ -279,6 +279,8 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
   const isOnchainConverting = isOnchainStateApart
     ? onchainState === PaymentRequestState.Converting
     : converting;
+  /** Only a deposit kept apart expires: a wallet's address doesn't. */
+  const isOnchainExpired = onchainState === PaymentRequestState.Expired;
 
   const onchainAmountRowCurrency = isSelfCustodial
     ? WalletCurrency.Btc
@@ -356,8 +358,8 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
             prompt={requestState.amountPrompt}
             err={onchainError}
             retry={requestState.retryOnchainAddress}
-            expired={false}
-            regenerateInvoiceFn={requestState.regenerateInvoice}
+            expired={isOnchainExpired}
+            regenerateInvoiceFn={requestState.retryOnchainAddress}
             copyToClipboard={handleCopy}
             isPayCode={false}
             canUsePayCode={false}

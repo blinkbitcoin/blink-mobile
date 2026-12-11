@@ -1,4 +1,4 @@
-import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
+import { Invoice, type InvoiceType } from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import { QRView } from '@app/screens/receive-bitcoin-screen/qr-view';
 import { fireEvent, render, within } from '@testing-library/react-native';
 import React from 'react';
@@ -73,6 +73,8 @@ jest.mock('@app/i18n/i18n-react', () => ({
       ReceiveScreen: {
         invoiceHasExpired: () => 'Invoice expired',
         regenerateInvoiceButtonTitle: () => 'Regenerate',
+        addressHasExpired: () => 'Address expired',
+        regenerateAddressButtonTitle: () => 'Regenerate address',
         setUsernameToAcceptViaPaycode: () => 'Set username to accept via paycode',
         setUsernameButtonTitle: () => 'Set username',
         pleaseWaitForConversion: () => 'Please wait for conversion',
@@ -267,6 +269,31 @@ describe('QRView', () => {
 
     expect(getByTestId('tertiary-button')).toBeTruthy();
   });
+
+  const expiredCases: Array<[InvoiceType, string, string]> = [
+    [Invoice.Lightning, 'Invoice expired', 'Regenerate'],
+    [Invoice.OnChain, 'Address expired', 'Regenerate address'],
+  ];
+  for (const [type, message, title] of expiredCases) {
+    it(`names what expired on the ${type} page, and regenerates it`, async () => {
+      const regenerate = jest.fn();
+      const { getByText, getByTestId } = await render(
+        <QRView
+          {...defaultProps}
+          type={type}
+          expired={true}
+          getFullUri={undefined}
+          regenerateInvoiceFn={regenerate}
+        />,
+      );
+      const button = getByTestId('tertiary-button');
+
+      expect(getByText(message)).toBeTruthy();
+      expect(within(button).getByText(title)).toBeTruthy();
+      await fireEvent.press(button);
+      expect(regenerate).toHaveBeenCalledTimes(1);
+    });
+  }
 
   it('renders set username prompt for paycode without username', async () => {
     const { getByTestId } = await render(
