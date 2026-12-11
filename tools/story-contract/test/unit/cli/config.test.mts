@@ -29,6 +29,8 @@ describe('loadConfig', () => {
             flows: '../.maestro/stories',
             strings: '../app/en.ts',
             appMap: 'adapter/app-map.mts',
+            fixtures: 'adapter/fixtures/index.mts',
+            fixtureFlows: { account: 'adapter/fixtures/account.yaml' },
           },
         },
         '/repo/user-stories/n.mts': {
@@ -52,6 +54,8 @@ describe('loadConfig', () => {
       reports: '/repo/user-stories/reports',
       flows: '/repo/.maestro/stories',
       fixtureScript: '/repo/user-stories/adapter/fixtures/run-fixture.js',
+      fixtures: '/repo/user-stories/adapter/fixtures/index.mts',
+      fixtureFlows: { account: '/repo/user-stories/adapter/fixtures/account.yaml' },
       noShotRules: [],
       llmProviders: ['claude', 'codex', 'agy', 'gemini', 'kimi', 'grok'],
       llmCache: '/repo/user-stories/.cache/llm',

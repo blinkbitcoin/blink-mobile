@@ -19,7 +19,20 @@ export type Runtime = {
   loadModule(file: string): Promise<unknown>;
   /** Loads a module afresh, past the module cache: a proposal is rewritten between loads. */
   loadFresh(file: string): Promise<unknown>;
+  /** Settles when the process is asked to stop (Ctrl-C, SIGTERM): what a service waits on. */
+  untilStopped(): Promise<void>;
 };
+
+const STOP_SIGNALS = ['SIGINT', 'SIGTERM'] as const;
+
+const untilStopped = (): Promise<void> =>
+  new Promise((resolve) => {
+    const stop = (): void => {
+      for (const signal of STOP_SIGNALS) process.off(signal, stop);
+      resolve();
+    };
+    for (const signal of STOP_SIGNALS) process.once(signal, stop);
+  });
 
 let loads = 0;
 
@@ -32,4 +45,5 @@ export const nodeRuntime = (): Runtime => ({
   home: homedir(),
   loadModule: (file) => import(pathToFileURL(file).href),
   loadFresh: (file) => import(`${pathToFileURL(file).href}?fresh=${++loads}`),
+  untilStopped,
 });

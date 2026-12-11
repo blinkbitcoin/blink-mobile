@@ -31,6 +31,8 @@ export type CliArgs = {
   readonly maxRequests: number | null;
   /** The file `accept` takes. */
   readonly target: string | null;
+  /** The port `fixtures` listens on. */
+  readonly port: number;
 };
 
 export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>] [--check] [--skip-unavailable]
@@ -43,6 +45,7 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
                               [--provider <name>] [--max-cost <usd>] [--max-requests <n>]
        story-contract accept --config <path> <proposal file>
        story-contract refresh --config <path> [--ref <ref>] [--skip-unavailable] [--llm …]
+       story-contract fixtures --config <path> [--port <port>]
 
   import              Import the stories from their source into the config's output directory.
   verify              Check the imported stories against their own index.json, offline.
@@ -60,6 +63,8 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
                       then write refresh.md (what changed, what needs review, what no rule
                       classifies); nothing when upstream has not changed. With --llm, also
                       propose namespaces and steps for the added and changed scenarios.
+  fixtures            Serve the consumer's fixtures (contract.fixtures) to the flows that run
+                      them, on the loopback, until stopped.
   --config <path>     The consumer's config module (story-contract.config.mts).
   --ref <ref>         A branch, tag or sha to import instead of the config's ref.
   --check             Re-derive everything and fail on any difference; writes nothing.
@@ -81,6 +86,8 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
                       scenarios first) or frequency (the most frequent first).
   --max-cost <usd>    Pay-per-token ceiling for the run (default 2).
   --max-requests <n>  Requests a run may make, cached answers aside (default 10).
+  --port <port>       fixtures: the port to listen on (default 4010, what the fixture script
+                      calls when the flow is given no STORY_FIXTURES_URL; 0 picks a free one).
   -h, --help          Show this help.`;
 
 const OPTIONS = {
@@ -100,6 +107,7 @@ const OPTIONS = {
   mode: { type: 'string', default: 'steps' },
   'max-cost': { type: 'string' },
   'max-requests': { type: 'string' },
+  port: { type: 'string', default: '4010' },
   help: { type: 'boolean', short: 'h', default: false },
 } as const;
 
@@ -116,6 +124,14 @@ const positive = (value: string | undefined, option: string): number | null => {
   if (value === undefined) return null;
   const number = Number(value);
   return number > 0 ? number : fail('usage', `--${option} takes a positive number, not "${value}"`);
+};
+
+/** A TCP port; 0 picks a free one. */
+const portOf = (value: string): number => {
+  const port = Number(value);
+  return Number.isInteger(port) && port >= 0 && port <= 65_535
+    ? port
+    : fail('usage', `--port takes a port number, not "${value}"`);
 };
 
 /** The option's value when it is one of the choices; a usage error otherwise. */
@@ -162,5 +178,6 @@ export const parseCliArgs = (argv: readonly string[]): CliArgs => {
     maxCost: positive(values['max-cost'], 'max-cost'),
     maxRequests: positive(values['max-requests'], 'max-requests'),
     target,
+    port: portOf(values.port),
   };
 };

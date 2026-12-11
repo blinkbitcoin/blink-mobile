@@ -27,6 +27,10 @@ export type ContractConfig = {
   readonly flows: string;
   /** The script flows run to set up a fixture (the consumer's, phase 3). */
   readonly fixtureScript: string;
+  /** The module whose default export is the consumer's fixtures by name; null for none. */
+  readonly fixtures: string | null;
+  /** The flow each fixture's script is followed by, by fixture name (`maestro-yaml-emitter`). */
+  readonly fixtureFlows: Readonly<Record<string, string>>;
   readonly noShotRules: readonly NoShotRule[];
   /**
    * How scenarios split by a state the stories do not tag (`namespaces.mts`), such as the
@@ -79,6 +83,12 @@ const textList = (value: unknown, key: string, fallback: readonly string[]): str
     : fail('config', `contract.${key} must be a list of names`);
 };
 
+const textRecord = (value: unknown, key: string): Record<string, string> => {
+  if (value === undefined) return {};
+  const fields = configRecord(value, `contract.${key}`);
+  return Object.fromEntries(Object.keys(fields).map((name) => [name, configText(fields, name)]));
+};
+
 export const parseContractConfig = (raw: unknown): ContractConfig => {
   const fields = configRecord(raw, 'contract');
   return {
@@ -90,6 +100,8 @@ export const parseContractConfig = (raw: unknown): ContractConfig => {
     reports: configText(fields, 'reports', DEFAULTS.reports),
     flows: configText(fields, 'flows'),
     fixtureScript: configText(fields, 'fixtureScript', DEFAULTS.fixtureScript),
+    fixtures: optionalText(fields, 'fixtures'),
+    fixtureFlows: textRecord(fields.fixtureFlows, 'fixtureFlows'),
     noShotRules: noShotRules(fields.noShots),
     namespaces: parseNamespaceConfig(fields.namespaces),
     llmProviders: textList(fields.llmProviders, 'llmProviders', DEFAULT_PROVIDER_ORDER),

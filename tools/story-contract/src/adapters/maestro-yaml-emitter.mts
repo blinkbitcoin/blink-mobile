@@ -18,6 +18,12 @@ export type MaestroOptions = {
   /** The fixture script flows run, relative to the flows directory (POSIX separators). */
   readonly fixtureScript: string;
   /**
+   * The flow a fixture's script is followed by, by fixture name, relative to the flows
+   * directory: what brings the app into the state the script made (logging in to the account
+   * it created). A fixture without one is the script alone.
+   */
+  readonly fixtureFlows: Readonly<Record<string, string>>;
+  /**
    * For a consumer with namespaces, the tag a flow names its namespace in (`account` →
    * `account:custodial`); null for one without, whose flows sit directly under their area.
    */
@@ -31,8 +37,14 @@ type Context = {
   /** The tags a flow's namespace gives it. */
   readonly namespaceTags: (plan: ExecutionPlan) => readonly string[];
   readonly select: (selector: Selector) => Readonly<Record<string, string>>;
-  /** The fixture script, told which fixture to run and its parameters as JSON. */
-  readonly script: (fixture: string, params: Readonly<Record<string, unknown>>) => Command;
+  /**
+   * The fixture script, told which fixture to run and its parameters as JSON, then the
+   * fixture's own flow if it has one.
+   */
+  readonly script: (
+    fixture: string,
+    params: Readonly<Record<string, unknown>>,
+  ) => readonly Command[];
 };
 
 type Commands = {
@@ -60,8 +72,8 @@ const COMMANDS: Commands = {
   openLink: ({ url }) => [{ openLink: url }],
   background: () => [{ pressKey: 'Home' }],
   wait: ({ ms }) => [{ waitForAnimationToEnd: { timeout: ms } }],
-  runFixture: ({ name, params }, { script }) => [script(name, params)],
-  setDevSwitch: ({ name, on }, { script }) => [script('dev-switch', { name, on })],
+  runFixture: ({ name, params }, { script }) => script(name, params),
+  setDevSwitch: ({ name, on }, { script }) => script('dev-switch', { name, on }),
 };
 
 /**
@@ -130,6 +142,7 @@ const LAYOUTS = {
 export const maestroYamlEmitter = ({
   selectors,
   fixtureScript,
+  fixtureFlows,
   namespaces,
 }: MaestroOptions): Emitter => {
   const layout = namespaces === null ? LAYOUTS.flat : LAYOUTS.namespaced;
@@ -140,12 +153,17 @@ export const maestroYamlEmitter = ({
       const target = selectors.target(selector);
       return SELECTORS[target.by](target.value);
     },
-    script: (fixture, params) => ({
-      runScript: {
-        file: `${layout.up}${fixtureScript}`,
-        env: { FIXTURE: fixture, FIXTURE_PARAMS: JSON.stringify(params) },
+    script: (fixture, params) => [
+      {
+        runScript: {
+          file: `${layout.up}${fixtureScript}`,
+          env: { FIXTURE: fixture, FIXTURE_PARAMS: JSON.stringify(params) },
+        },
       },
-    }),
+      ...(Object.hasOwn(fixtureFlows, fixture)
+        ? [{ runFlow: { file: `${layout.up}${fixtureFlows[fixture]}` } }]
+        : []),
+    ],
   };
   return {
     emit: (plans): OutputFile[] => [

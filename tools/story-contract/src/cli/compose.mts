@@ -87,11 +87,21 @@ export const resolveDeps = async (
   };
 };
 
-/** The emitter of a contract's flows; the fixture script's path is made relative to them. */
+/** A path as a flow under the flows directory names it: relative, with POSIX separators. */
+const fromFlows = (contract: ContractConfig, file: string): string =>
+  path.relative(contract.flows, file).split(path.sep).join('/');
+
+/** The emitter of a contract's flows; the fixture script's and flows' paths relative to them. */
 export const flowEmitter = (contract: ContractConfig): Emitter =>
   maestroYamlEmitter({
     selectors: defaultSelectorStrategy(),
-    fixtureScript: path.relative(contract.flows, contract.fixtureScript).split(path.sep).join('/'),
+    fixtureScript: fromFlows(contract, contract.fixtureScript),
+    fixtureFlows: Object.fromEntries(
+      Object.entries(contract.fixtureFlows).map(([name, flow]) => [
+        name,
+        fromFlows(contract, flow),
+      ]),
+    ),
     namespaces: contract.namespaces === null ? null : { tag: contract.namespaces.tag },
   });
 

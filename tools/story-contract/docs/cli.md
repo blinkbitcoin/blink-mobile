@@ -88,7 +88,10 @@ export default {
     appMap: 'adapter/app-map.mts', // optional: a module default-exporting the app map (steps.md)
     overrides: 'overrides', // default
     reports: 'reports', // default
-    fixtureScript: 'adapter/fixtures/run-fixture.js', // default: what runFixture runs
+    fixtureScript: 'adapter/fixtures/run-fixture.js', // default: what runFixture runs;
+    // the library's own is ../tools/story-contract/maestro/run-fixture.js (fixtures.md)
+    fixtures: 'adapter/fixtures/index.mts', // optional: what `fixtures` serves
+    fixtureFlows: { account: 'adapter/fixtures/account.yaml' }, // optional: run after a fixture
     // what upstream's no_shots.json reasons say a story needs (any case, substring)
     noShots: [{ match: 'BREEZ_API_KEY', requires: 'credentials:breez' }],
     // optional: split the scenarios by a state the stories do not tag (namespaces.md)
@@ -138,7 +141,9 @@ step library and reports) is never touched. Re-running it on the same commit cha
 
 A flow's slug is its scenario name slugified (`scenario-<n>` for a name with no letters); two
 scenarios of a story with the same slug fail the compile. A flow runs the fixture script with
-`FIXTURE` (the fixture's name) and `FIXTURE_PARAMS` (its parameters as JSON) in its env.
+`FIXTURE` (the fixture's name) and `FIXTURE_PARAMS` (its parameters as JSON) in its env,
+then the fixture's flow if `fixtureFlows` names one. `story-contract fixtures` serves the
+consumer's fixtures to them ([fixtures.md](fixtures.md)).
 
 ## The source format (blink-stories)
 

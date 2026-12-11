@@ -46,6 +46,11 @@ export type NamespaceConfig = {
   readonly rules: readonly NamespaceRule[];
   /** The reviewed overlay (JSON), relative to the config module. */
   readonly overrides: string;
+  /**
+   * The fixture a variant starts in, and the parameter it is told its namespace in: by
+   * default named after the tag, with `namespace` (`account { namespace: custodial }`).
+   */
+  readonly fixture: { readonly name: string; readonly param: string };
 };
 
 const NAME = /^[a-z0-9][a-z0-9-]*$/;
@@ -128,18 +133,28 @@ const requiresOf = (values: ReadonlyMap<string, string>, raw: unknown) => {
   );
 };
 
+const fixtureOf = (tag: string, raw: unknown) => {
+  const fields = raw === undefined ? {} : configRecord(raw, 'contract.namespaces.fixture');
+  return {
+    name: configText(fields, 'name', tag),
+    param: configText(fields, 'param', 'namespace'),
+  };
+};
+
 export const parseNamespaceConfig = (raw: unknown): NamespaceConfig | null => {
   if (raw === undefined) return null;
   const fields = configRecord(raw, 'contract.namespaces');
   const values = valuesOf(fields);
   const rules = fields.rules ?? [];
   if (!Array.isArray(rules)) invalid('rules must be a list');
+  const tag = configText(fields, 'tag');
   return {
-    tag: configText(fields, 'tag'),
+    tag,
     values,
     requires: requiresOf(values, fields.requires),
     rules: (rules as readonly unknown[]).map((rule, index) => toRule(values, rule, index)),
     overrides: configText(fields, 'overrides'),
+    fixture: fixtureOf(tag, fields.fixture),
   };
 };
 
@@ -165,7 +180,7 @@ export const variantOf =
         kind,
         reason: `the ${namespace} namespace`,
       })),
-      // The fixture is named after the tag (`account`) and told the namespace.
-      fixture: { name: config.tag, params: { namespace } },
+      // The config's fixture (by default named after the tag), told the namespace.
+      fixture: { name: config.fixture.name, params: { [config.fixture.param]: namespace } },
     };
   };

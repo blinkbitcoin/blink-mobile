@@ -7,6 +7,7 @@ import type { ScenarioOutcome } from '../domain/outcome.mts';
 import { uniqueRequirements } from '../domain/requirements.mts';
 import { describePending, type PendingStep, type Resolution } from '../domain/resolution.mts';
 import { type Stale, staleReason } from '../domain/review.mts';
+import { withSetup } from '../domain/setup.mts';
 import { resolvedStatus, type Status } from '../domain/status.mts';
 import { effectiveKeywords } from '../domain/step-definition.mts';
 import type { StepResolver } from '../ports/step-resolver.mts';
@@ -90,7 +91,7 @@ const outcomeOf = (
   const plan: ExecutionPlan = {
     ...baseOf(context),
     scenarioHash: context.scenario.hash,
-    actions: withLaunch(resolution.actions),
+    actions: withSetup(withLaunch(resolution.actions), context.variant.fixture),
     requirements,
   };
   const status = resolvedStatus(requirements, deps.platform);

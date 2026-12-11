@@ -34,6 +34,10 @@ const absolute = (base: string, contract: ContractConfig): ContractConfig => {
     reports: at(contract.reports),
     flows: at(contract.flows),
     fixtureScript: at(contract.fixtureScript),
+    fixtures: contract.fixtures === null ? null : at(contract.fixtures),
+    fixtureFlows: Object.fromEntries(
+      Object.entries(contract.fixtureFlows).map(([name, flow]) => [name, at(flow)]),
+    ),
     llmCache: at(contract.llmCache),
     namespaces:
       contract.namespaces === null

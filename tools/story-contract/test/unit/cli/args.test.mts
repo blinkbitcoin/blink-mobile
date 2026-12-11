@@ -29,6 +29,7 @@ describe('parseCliArgs', () => {
         maxCost: null,
         maxRequests: null,
         target: null,
+        port: 4010,
       },
     );
   });
@@ -64,6 +65,7 @@ describe('parseCliArgs', () => {
       maxCost: null,
       maxRequests: null,
       target: null,
+      port: 4010,
     });
   });
 

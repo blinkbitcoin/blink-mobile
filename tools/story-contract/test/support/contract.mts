@@ -47,6 +47,7 @@ export const fixtureResolveDeps = (overrides: Partial<ResolveDeps> = {}): Resolv
 export const emitter = maestroYamlEmitter({
   selectors: defaultSelectorStrategy(),
   fixtureScript: 'fixtures/run.js',
+  fixtureFlows: {},
   namespaces: null,
 });
 

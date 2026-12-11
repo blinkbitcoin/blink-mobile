@@ -108,4 +108,21 @@ describe('parseNamespaceConfig', () => {
     assert.deepEqual(variantOf(config)(null), { namespace: null, ...none });
     assert.deepEqual(variantOf(null)(null), { namespace: null, ...none });
   });
+
+  it('names the variant fixture and its parameter as the config says', () => {
+    const config = parseNamespaceConfig({
+      tag: 'account',
+      values: VALUES,
+      overrides: 'o',
+      fixture: { name: 'wallet', param: 'kind' },
+    });
+    assert.deepEqual(variantOf(config)('custodial').fixture, {
+      name: 'wallet',
+      params: { kind: 'custodial' },
+    });
+    assert.throws(
+      () => parseNamespaceConfig({ tag: 'a', values: VALUES, overrides: 'o', fixture: 'x' }),
+      failsWith('fixture must be an object'),
+    );
+  });
 });

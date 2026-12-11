@@ -43,5 +43,6 @@ export const fakeRuntime = ({
     home: '/home',
     loadModule,
     loadFresh: loadModule,
+    untilStopped: async () => {},
   };
 };

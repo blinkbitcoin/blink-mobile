@@ -76,6 +76,7 @@ app strings in `test/fixtures/contract`.
   variant per kind
 - [When new stories arrive](docs/runbook.md): `refresh`, `refresh.md`, and reviewing what
   went stale
+- [Fixtures](docs/fixtures.md): the state a flow starts in, the fixture service and script
 - [Modes](docs/modes.md): compile-time and runtime execution
 - [The LLM proposer](docs/llm.md): providers and their detection, checks, cost control
 - [Authoring an adapter](docs/adapters.md)

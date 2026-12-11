@@ -6,12 +6,16 @@
    Expressions; ambiguity is an error), reviewed overrides pinned to a scenario hash, the
    requirement vocabulary, the app-string check, the Maestro emitter, compile-time mode and
    runtime mode's dry run, status and pending-step reports.
-3. **Fixtures** (planned): a fixture service seeding the local backend per flow. Each flow
-   starts in its namespace's state ([namespaces.md](namespaces.md)): for Blink, the kind of
-   account its `account:<namespace>` tag names (custodial, non-custodial, or a clean
-   install for logged-out). Every variant already carries its fixture request,
-   `{ name: <tag>, params: { namespace } }`; until the service exists a step's own fixture
-   seeds the account.
+3. **Fixtures** (done): each variant's fixture runs once after the clean launch, with the
+   steps' compatible requests of it folded in. The Maestro script posts each fixture to
+   `story-contract fixtures`, which serves the consumer's handlers. The consumer's fixture
+   flow then brings the app into the state the fixture made. See [fixtures.md](fixtures.md).
+   - **Blink:** `account` makes a fresh custodial account on the local backend for every
+     flow, by phone login. Through the admin API it can set the level (0 to 2); it can also
+     set the username and fund the Bitcoin wallet over lightning. `account.yaml` then logs
+     the app in to that account. Still to come: card (the local backend has no card
+     service), contacts, API keys and the developer switches; non-custodial (Breez
+     credentials); verified phone or email; backup state.
 4. **Run loop** (planned): area by area on an emulator; device-only scenarios are skipped
    loudly when no physical device is attached and never count as green.
 5. **Coverage** (planned): istanbul-instrumented dev bundle, per-story attribution, a gap

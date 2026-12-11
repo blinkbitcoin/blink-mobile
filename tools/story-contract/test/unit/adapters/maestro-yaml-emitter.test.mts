@@ -30,6 +30,7 @@ const APP_ID = ['$', '{APP_ID}'].join('');
 
 const emitter = maestroYamlEmitter({
   selectors: defaultSelectorStrategy(),
+  fixtureFlows: {},
   fixtureScript: 'fixtures/run.js',
   namespaces: null,
 });
@@ -131,6 +132,7 @@ describe('MaestroYamlEmitter', () => {
   it('selects by id when a strategy gives one', () => {
     const byId = maestroYamlEmitter({
       selectors: { target: (selector) => ({ by: 'id', value: selector.value }) },
+      fixtureFlows: {},
       fixtureScript: 'f.js',
       namespaces: null,
     });
@@ -141,6 +143,7 @@ describe('MaestroYamlEmitter', () => {
   it('puts a namespaced flow under its namespace, tags it, and finds the script from there', () => {
     const namespaced = maestroYamlEmitter({
       selectors: defaultSelectorStrategy(),
+      fixtureFlows: {},
       fixtureScript: 'fixtures/run.js',
       namespaces: { tag: 'account' },
     });
@@ -155,6 +158,39 @@ describe('MaestroYamlEmitter', () => {
       /tags:\n {2}- story\n {2}- send\n {2}- send-001\n {2}- account:custodial\n---/,
     );
     assert.match(written, /file: \.\.\/\.\.\/fixtures\/run\.js/);
+  });
+
+  it('follows a fixture’s script with its flow, found from the flow’s folder', () => {
+    const withFlows = maestroYamlEmitter({
+      selectors: defaultSelectorStrategy(),
+      fixtureFlows: { account: 'fixtures/account.yaml' },
+      fixtureScript: 'fixtures/run.js',
+      namespaces: { tag: 'account' },
+    });
+    const [, flow] = withFlows.emit([
+      plan({
+        namespace: 'custodial',
+        actions: [runFixture('account', { kind: 'custodial' }), runFixture('card')],
+      }),
+    ]);
+    assert.equal(
+      toText(flow?.bytes ?? new Uint8Array()).split('\n---\n')[1],
+      [
+        '- runScript:',
+        '    file: ../../fixtures/run.js',
+        '    env:',
+        '      FIXTURE: account',
+        `      FIXTURE_PARAMS: '{"kind":"custodial"}'`,
+        '- runFlow:',
+        '    file: ../../fixtures/account.yaml',
+        '- runScript:',
+        '    file: ../../fixtures/run.js',
+        '    env:',
+        '      FIXTURE: card',
+        '      FIXTURE_PARAMS: "{}"',
+        '',
+      ].join('\n'),
+    );
   });
 
   it('owns its config and the flows in area folders, nothing else', () => {

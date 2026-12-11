@@ -41,7 +41,7 @@ export default [
 
 Every flow starts with `launch()` (a clean state) unless its plan starts with a launch of its
 own. `runFixture` and `setDevSwitch` run the consumer's fixture script with `FIXTURE` and
-`FIXTURE_PARAMS` (JSON); the fixture service behind it is phase 3.
+`FIXTURE_PARAMS` (JSON), which asks the fixture service ([fixtures.md](fixtures.md)).
 
 ## Reaching screens: the app map
 

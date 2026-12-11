@@ -21,8 +21,9 @@ Each namespace a scenario is in gives it a **variant**: the scenario as it runs 
   step reaching Settings can plan in one namespace and stay pending in another.
 - **Its own requirements:** the steps', plus what the config says every variant in the
   namespace needs (`requires`), so one variant can be ready while another is blocked.
-- **Its own status**, and its own fixture request, `{ name: <tag>, params: { namespace } }`
-  (for phase 3; status.json shows it).
+- **Its own status**, and its own fixture request: `{ name: <tag>, params: { namespace } }`,
+  or as `namespaces.fixture: { name, param }` names it, run once after the launch
+  ([fixtures.md](fixtures.md); status.json shows it).
 
 A **scenario's** status is its worst variant's, from worst to best: `needs-review`, `red`,
 `pending`, `blocked`, `device-only-skipped`, `device-only`, `ready`, `green`. A scenario is

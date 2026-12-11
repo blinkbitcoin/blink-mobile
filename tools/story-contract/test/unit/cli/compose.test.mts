@@ -28,6 +28,7 @@ describe('importDeps', () => {
     const contract = {
       ...parseContractConfig({ flows: '/repo/.maestro/stories' }),
       fixtureScript: '/repo/user-stories/adapter/fixtures/run-fixture.js',
+      fixtureFlows: { x: '/repo/user-stories/adapter/fixtures/x.yaml' },
     };
     const plan = {
       storyId: 'a-001',
@@ -45,6 +46,10 @@ describe('importDeps', () => {
       toText(flow?.bytes ?? new Uint8Array()),
       /file: \.\.\/\.\.\/\.\.\/user-stories\/adapter\/fixtures\/run-fixture\.js/,
     );
+    assert.match(
+      toText(flow?.bytes ?? new Uint8Array()),
+      /runFlow:\n {4}file: \.\.\/\.\.\/\.\.\/user-stories\/adapter\/fixtures\/x\.yaml/,
+    );
     const namespaced = flowEmitter({
       ...contract,
       namespaces: {
@@ -53,6 +58,7 @@ describe('importDeps', () => {
         requires: new Map(),
         rules: [],
         overrides: 'o',
+        fixture: { name: 'account', param: 'namespace' },
       },
     }).emit([{ ...plan, namespace: 'custodial' }]);
     assert.equal(namespaced[1]?.path, 'custodial/a/a-001--s.yaml');

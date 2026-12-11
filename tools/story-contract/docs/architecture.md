@@ -58,8 +58,9 @@ src/
 | `FileSystem`       | `nodeFileSystem`                                                                                                                                                                        |                             |
 | `ProcessRunner`    | `nodeProcessRunner`: no shell, 127 if it cannot start, extra env, a working directory, stdin                                                                                            |                             |
 | `Logger`           | `streamLogger`                                                                                                                                                                          |                             |
+| `FixtureHandlers`  | the consumer's `contract.fixtures` module, served by `startFixtureServer` (HTTP, loopback) ([fixtures.md](fixtures.md))                                                                 |                             |
 
-Planned ports: `Runner`, `DeviceProbe`, `FixtureProvider`, `CoverageStore`, `Clock`.
+Planned ports: `Runner`, `DeviceProbe`, `CoverageStore`, `Clock`.
 
 The `@anthropic-ai/sdk` dependency is loaded only when the API provider is used, so no other
 command pays for it.
