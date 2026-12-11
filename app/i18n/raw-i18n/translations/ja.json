@@ -2257,7 +2257,7 @@
         "regenerateInvoiceButtonTitle": "インボイスを再発行する",
         "setUsernameButtonTitle": "ユーザー名を設定する",
         "invoiceHasExpired": "インボイスの有効期限が切れました",
-        "addressHasExpired": "アドレスの有効期限が切れました",
+        "addressHasExpired": "アドレスの有効期限が切れました。すでにこのアドレスに送られた支払いは、そのまま届きます。",
         "regenerateAddressButtonTitle": "アドレスを再発行する",
         "setUsernameToAcceptViaPaycode": "ユーザー名をペイコードQR（LNURL）とライトニング・アドレスに設定する",
         "singleUse": "単回使用",

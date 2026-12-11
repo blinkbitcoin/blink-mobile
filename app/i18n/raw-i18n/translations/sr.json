@@ -2257,7 +2257,7 @@
     "regenerateInvoiceButtonTitle": "Генериши рачун поново",
     "setUsernameButtonTitle": "Set Username",
     "invoiceHasExpired": "Invoice has expired",
-    "addressHasExpired": "Адреса је истекла",
+    "addressHasExpired": "Адреса је истекла. Уплата која је већ послата на њу ипак стиже.",
     "regenerateAddressButtonTitle": "Генериши адресу поново",
     "setUsernameToAcceptViaPaycode": "Set your username to accept via Paycode QR (LNURL) and Lightning Address",
     "singleUse": "Single Use",

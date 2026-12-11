@@ -2257,7 +2257,7 @@
     "regenerateInvoiceButtonTitle": "Hasilkan Ulang Faktur",
     "setUsernameButtonTitle": "Atur Nama Pengguna",
     "invoiceHasExpired": "Faktur telah kedaluwarsa",
-    "addressHasExpired": "Alamat telah kedaluwarsa",
+    "addressHasExpired": "Alamat telah kedaluwarsa. Pembayaran yang sudah dikirim ke alamat ini tetap akan masuk.",
     "regenerateAddressButtonTitle": "Hasilkan Ulang Alamat",
     "setUsernameToAcceptViaPaycode": "Atur nama pengguna Anda untuk menerima melalui Paycode QR (LNURL) dan Alamat Lightning",
     "singleUse": "Penggunaan Tunggal",
