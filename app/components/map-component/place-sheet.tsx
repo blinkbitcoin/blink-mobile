@@ -444,6 +444,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   requiresAppLink: {
     // Restated rather than inherited: the themed Text falls back to black, not
     // to the surrounding BlinkInfo tint.
+    // oxlint-disable-next-line color-tokens/no-legacy -- blue5 has no replacement token yet (design to decide); move it over once it has one
     color: colors.blue5,
     fontFamily: fonts.bold,
     textDecorationLine: 'underline',
