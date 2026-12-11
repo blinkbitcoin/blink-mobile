@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { USAGE } from '../../../src/cli/args.mts';
 import { runCli } from '../../../src/cli/run.mts';
-import { FIXTURE_PATH, fixtureFiles, fixtureGh, memoryFileSystem } from '../../support/fakes.mts';
+import { FIXTURE_PATH, fixtureFiles, fixtureGit, memoryFileSystem } from '../../support/fakes.mts';
 import { fakeRuntime } from '../../support/runtime.mts';
 
 const CONFIG = '/repo/user-stories/story-contract.config.mts';
 
 const runtimeWithStories = async () => {
   const fs = memoryFileSystem();
-  const runner = fixtureGh(fs, await fixtureFiles());
+  const runner = fixtureGit(fs, await fixtureFiles());
   return fakeRuntime({
     modules: { [CONFIG]: { source: { repo: 'example/stories', path: FIXTURE_PATH } } },
     fs,

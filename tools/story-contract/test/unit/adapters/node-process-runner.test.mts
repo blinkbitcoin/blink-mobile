@@ -14,6 +14,15 @@ describe('NodeProcessRunner', () => {
     });
   });
 
+  it('adds the variables it is given to the environment', async () => {
+    const script =
+      'process.stdout.write(process.env.STORY_CONTRACT_TEST + ":" + (process.env.PATH ? 1 : 0))';
+    const result = await runner.run(process.execPath, ['-e', script], {
+      env: { STORY_CONTRACT_TEST: 'set' },
+    });
+    assert.equal(result.stdout, 'set:1');
+  });
+
   it('answers 127 for a program that cannot start', async () => {
     const result = await runner.run('story-contract-no-such-program', []);
     assert.equal(result.code, 127);

@@ -30,7 +30,7 @@ src/
 
 | Port            | Adapter (phase 1)                                     | Later adapters (planned)        |
 | --------------- | ----------------------------------------------------- | ------------------------------- |
-| `StorySource`   | `githubMarkdownSource`: blink-stories via `gh`        | a directory of `.feature` files |
+| `StorySource`   | `githubMarkdownSource`: blink-stories via git + `gh`  | a directory of `.feature` files |
 | `StoryParser`   | `markdownStoriesParser`: an area file → stories       |                                 |
 | `StoryWriter`   | `featureFileWriter`: a story → a `.feature` file      |                                 |
 | `FeatureParser` | `gherkinParser`: Cucumber's official parser           |                                 |

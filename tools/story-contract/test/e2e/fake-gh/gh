@@ -1,3 +1,0 @@
-#!/bin/sh
-# A stand-in for the gh CLI in the end-to-end tests; fake-gh.mts holds the behaviour.
-exec node "$(dirname "$0")/fake-gh.mts" "$@"

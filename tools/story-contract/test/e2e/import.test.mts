@@ -7,10 +7,10 @@ import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { FIXTURE_STORIES, fixtureFiles } from '../support/fakes.mts';
 
-/** The real CLI, run as a process over the fixture stories, with a fake gh on the PATH. */
+/** The real CLI, run as a process over the fixture stories, with a fake git on the PATH. */
 
 const MAIN = fileURLToPath(new URL('../../src/cli/main.mts', import.meta.url));
-const FAKE_GH = fileURLToPath(new URL('./fake-gh/', import.meta.url));
+const FAKE_GIT = fileURLToPath(new URL('./fake-git/', import.meta.url));
 const CONFIG = fileURLToPath(new URL('./story-contract.config.mts', import.meta.url));
 const SHA = 'e'.repeat(40);
 
@@ -23,9 +23,9 @@ describe('story-contract import and verify, end to end', () => {
   const run = (argv: readonly string[], extraEnv: Record<string, string> = {}) => {
     const env = {
       ...process.env,
-      PATH: `${FAKE_GH}${path.delimiter}${process.env.PATH}`,
-      FAKE_GH_STORIES: stories,
-      FAKE_GH_SHA: SHA,
+      PATH: `${FAKE_GIT}${path.delimiter}${process.env.PATH}`,
+      FAKE_GIT_STORIES: stories,
+      FAKE_GIT_SHA: SHA,
       ...extraEnv,
     };
     const result = spawnSync(process.execPath, [MAIN, ...argv], {
@@ -86,7 +86,7 @@ describe('story-contract import and verify, end to end', () => {
   });
 
   it('verifies the imported tree offline, then fails it once a file is edited', async () => {
-    const offline = { FAKE_GH_OFFLINE: '1' };
+    const offline = { FAKE_GIT_OFFLINE: '1' };
     const ok = run(['verify', '--config', config], offline);
     assert.equal(ok.code, 0, ok.stderr);
     assert.match(ok.stdout, /is consistent: 28 stories, 32 scenarios, \d+ files/);
@@ -131,21 +131,21 @@ describe('story-contract import and verify, end to end', () => {
     assert.match(result.stderr, /error: card-\d+ appears twice: card\.md:\d+ and card\.md:\d+/);
   });
 
-  it('skips with a warning when gh cannot reach the source and --skip-unavailable is set', () => {
-    const result = cli(['--check', '--skip-unavailable'], { FAKE_GH_OFFLINE: '1' });
+  it('skips with a warning when git cannot reach the source and --skip-unavailable is set', () => {
+    const result = cli(['--check', '--skip-unavailable'], { FAKE_GIT_OFFLINE: '1' });
     assert.equal(result.code, 0);
     assert.equal(
       result.stderr,
-      'warning: import skipped: cannot read example/stories through gh: HTTP 401: Bad credentials (fake gh)\n',
+      "warning: import skipped: cannot read example/stories with git: fatal: could not read Username for 'https://github.com' (fake git)\n",
     );
   });
 
-  it('fails without --skip-unavailable when gh cannot reach the source', () => {
-    const result = cli(['--ref', 'main'], { FAKE_GH_OFFLINE: '1' });
+  it('fails without --skip-unavailable when git cannot reach the source', () => {
+    const result = cli(['--ref', 'main'], { FAKE_GIT_OFFLINE: '1' });
     assert.equal(result.code, 1);
     assert.match(
       result.stderr,
-      /^error: gh api repos\/example\/stories\/commits\/main --jq \.sha failed: HTTP 401/,
+      /^error: git ls-remote https:\/\/github\.com\/example\/stories\.git main main\^\{\} failed: fatal: could not read Username/,
     );
   });
 });

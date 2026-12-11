@@ -31,8 +31,9 @@ pnpm --dir tools/story-contract story-contract import --config ../../user-storie
 pnpm --dir tools/story-contract story-contract verify --config ../../user-stories/story-contract.config.mts
 ```
 
-`import` reads the source through the `gh` CLI, so `gh auth status` must pass and the
-account needs read access to the story repository. `verify` is offline: it checks the
+`import` reads the source with plain git over HTTPS, with the `gh` CLI as git's credential
+helper only: `gh auth status` must pass, the account needs read access to the story
+repository, and `git-lfs` must be installed for the screenshots. No GitHub API is called. `verify` is offline: it checks the
 imported tree against its own index, and is what the app's `make ci` runs. See
 [docs/cli.md](docs/cli.md), including "Adopting in CI".
 
@@ -42,7 +43,7 @@ imported tree against its own index, and is what the app's `make ci` runs. See
 | ---------------- | ---------------------------------------------------------------- |
 | `pnpm test`      | unit and end-to-end tests, failing under 100% coverage of `src/` |
 | `pnpm test:unit` | `test/unit` only                                                 |
-| `pnpm test:e2e`  | `test/e2e`: the real CLI over fixture stories, with a fake `gh`  |
+| `pnpm test:e2e`  | `test/e2e`: the real CLI over fixture stories, with a fake `git` |
 | `pnpm lint`      | Biome (format, lint, imports), then oxlint (complexity and size) |
 | `pnpm typecheck` | `tsc` with `erasableSyntaxOnly`, so Node can strip every file    |
 | `pnpm check`     | all of the above; the app's `make ci` runs it                    |

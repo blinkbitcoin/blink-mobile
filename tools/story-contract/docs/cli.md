@@ -5,14 +5,14 @@ story-contract import --config <path> [--ref <ref>] [--check] [--skip-unavailabl
 story-contract verify --config <path>
 ```
 
-`import` reads the source (network, `gh`); `verify` reads only the output directory.
+`import` reads the source (network, git); `verify` reads only the output directory.
 
-| Option               | Meaning                                                                |
-| -------------------- | ---------------------------------------------------------------------- |
-| `--config <path>`    | the consumer's config module, relative to the working directory        |
-| `--ref <ref>`        | a branch, tag or sha to import instead of the config's `source.ref`    |
-| `--check`            | re-derive everything and fail on any difference; writes nothing        |
-| `--skip-unavailable` | warn and exit 0, instead of failing, when `gh` cannot reach the source |
+| Option               | Meaning                                                               |
+| -------------------- | --------------------------------------------------------------------- |
+| `--config <path>`    | the consumer's config module, relative to the working directory       |
+| `--ref <ref>`        | a branch, tag or sha to import instead of the config's `source.ref`   |
+| `--check`            | re-derive everything and fail on any difference; writes nothing       |
+| `--skip-unavailable` | warn and exit 0, instead of failing, when git cannot reach the source |
 
 Without `--ref`, `--check` re-derives the commit `source.json` pins, so it passes until
 someone edits the output by hand; it also says when the config's ref has moved on.
@@ -32,7 +32,7 @@ A module whose default export is plain data:
 ```ts
 export default {
   source: {
-    repo: 'blinkbitcoin/blink-stories', // read through gh
+    repo: 'blinkbitcoin/blink-stories', // cloned from GitHub over HTTPS
     path: 'docs/user_stories',
     ref: 'main', // default 'main'
     pages: ['structure.md'], // optional: top-level .md files that are not areas
@@ -68,8 +68,18 @@ one gherkin fence with a `Feature:` line and one or more scenarios. A missing or
 fence, text after it, a heading of any other form, an id of another area and a duplicate
 id all fail the import.
 
-The screenshots are Git LFS objects, so the source makes a shallow `gh repo clone` at the
-commit (git 2.49 or later, for `--revision`) rather than reading the contents API.
+The screenshots are Git LFS objects, so the source clones rather than reading the contents
+API, and uses plain git over HTTPS with no GitHub API call at all (`gh repo clone` asks
+GraphQL first, and fails whenever that is rate limited):
+
+- **Credentials:** every git call runs with `-c credential.helper= -c
+  'credential.helper=!gh auth git-credential'`, so the `gh` sign-in is the only credential,
+  and with `GIT_TERMINAL_PROMPT=0`, so a missing one fails instead of prompting.
+- **Availability:** `git ls-remote --exit-code <url> HEAD`, then `git lfs version`.
+- **Resolve:** `git ls-remote <url> <ref> <ref>^{}`, preferring the commit an annotated tag
+  points at, then the tag, then the branch; a 40-hex sha is taken as it is.
+- **Fetch:** a shallow `git clone --depth 1 --revision <sha>` (git 2.49 or later) with LFS
+  smudging off, then `git lfs pull` in the checkout with the same credential helper.
 
 Every top-level `.md` file other than `glossary.md` and the configured `pages` is an area.
 Blink's source has 13 today: account, card, convert, earn, home, map, onboarding, people,
@@ -85,6 +95,6 @@ its own; the shared workflows do neither yet.
   holds its own `minimumReleaseAge`, so the same release cooldown applies.
 - **Audit:** `pnpm --dir tools/story-contract audit --audit-level=high`; the app's
   `check:audit` reads only the app's lockfile.
-- **Upstream drift:** `make check-stories-import` needs `gh` signed in with read access to
-  the story repository and the network, so it belongs in a scheduled or manual job, not in
-  `make ci`. It skips with a warning when `gh` cannot reach the repository.
+- **Upstream drift:** `make check-stories-import` needs the network, `git-lfs`, and `gh`
+  signed in with read access to the story repository, so it belongs in a scheduled or manual
+  job, not in `make ci`. It skips with a warning when git cannot reach the repository.

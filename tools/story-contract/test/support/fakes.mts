@@ -6,7 +6,7 @@ import type { SourceFile, SourceSnapshot } from '../../src/domain/source.mts';
 import { toBytes } from '../../src/domain/text.mts';
 import type { FileSystem } from '../../src/ports/file-system.mts';
 import type { Logger } from '../../src/ports/logger.mts';
-import type { ProcessResult, ProcessRunner } from '../../src/ports/process-runner.mts';
+import type { ProcessResult, ProcessRunner, RunOptions } from '../../src/ports/process-runner.mts';
 
 export const FIXTURES = fileURLToPath(new URL('../fixtures/', import.meta.url));
 export const FIXTURE_STORIES = path.join(FIXTURES, 'stories');
@@ -53,7 +53,11 @@ export const memoryFileSystem = (
   };
 };
 
-export type Call = { readonly command: string; readonly args: readonly string[] };
+export type Call = {
+  readonly command: string;
+  readonly args: readonly string[];
+  readonly options?: RunOptions;
+};
 
 export const ok = (stdout = ''): ProcessResult => ({ code: 0, stdout, stderr: '' });
 
@@ -66,8 +70,8 @@ export const scriptedRunner = (
   const calls: Call[] = [];
   return {
     calls,
-    run: async (command, args) => {
-      const call = { command, args };
+    run: async (command, args, options) => {
+      const call = options === undefined ? { command, args } : { command, args, options };
       calls.push(call);
       return handler(call);
     },
@@ -108,12 +112,18 @@ export const fixtureSnapshot = async (): Promise<SourceSnapshot> => ({
   ...classifySource(await fixtureFiles(), ['structure.md']),
 });
 
-/** A gh that serves the fixture stories: the repo exists, every ref is FIXTURE_SHA, clones copy them. */
-export const fixtureGh = (fs: MemoryFileSystem, files: readonly SourceFile[]) =>
+/**
+ * A git that serves the fixture stories: every ref lists as FIXTURE_SHA, a clone copies them
+ * into the checkout (its last argument), and the LFS commands succeed.
+ */
+export const fixtureGit = (fs: MemoryFileSystem, files: readonly SourceFile[]) =>
   scriptedRunner(({ args }) => {
-    if (args[0] === 'repo') {
-      for (const file of files) fs.files.set(`${args[3]}/${FIXTURE_PATH}/${file.name}`, file.bytes);
+    if (args.includes('clone')) {
+      const checkout = args.at(-1);
+      for (const file of files)
+        fs.files.set(`${checkout}/${FIXTURE_PATH}/${file.name}`, file.bytes);
       return ok();
     }
-    return ok(args[1]?.includes('/commits/') ? `${FIXTURE_SHA}\n` : `${FIXTURE_REPO}\n`);
+    const ref = args.at(-2) ?? '';
+    return ok(args.includes('ls-remote') ? `${FIXTURE_SHA}\trefs/heads/${ref}\n` : '');
   });
