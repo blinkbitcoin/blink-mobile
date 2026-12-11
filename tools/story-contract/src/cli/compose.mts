@@ -21,7 +21,7 @@ import type { Emitter } from '../ports/emitter.mts';
 import type { Reporter } from '../ports/reporter.mts';
 import type { StepResolver } from '../ports/step-resolver.mts';
 import type { Runtime } from './runtime.mts';
-import { loadStepLibrary, loadStringCatalog } from './step-library.mts';
+import { loadAppMap, loadStepLibrary, loadStringCatalog } from './step-library.mts';
 
 /** The one place adapters are chosen and wired to the ports. */
 export const importDeps = (config: ImportConfig, runtime: Runtime): ImportDeps => ({
@@ -39,7 +39,7 @@ export const verifyDeps = (runtime: Runtime): VerifyDeps => ({
 
 /**
  * The resolver chain for a contract: reviewed overrides (each checked against a scenario of
- * `stories`), then the step library with the app's strings, then the LLM resolver when one is
+ * `stories`), then the step library with the app's strings and map, then the LLM resolver when one is
  * given, which only runtime mode with --llm does: compiling never calls one.
  */
 export const resolveDeps = async (
@@ -55,6 +55,7 @@ export const resolveDeps = async (
   const library = libraryStepResolver({
     definitions: await loadStepLibrary(runtime, contract.steps),
     catalog: await loadStringCatalog(runtime, contract.strings),
+    appMap: await loadAppMap(runtime, contract.appMap),
   });
   return {
     resolver: chainResolver({

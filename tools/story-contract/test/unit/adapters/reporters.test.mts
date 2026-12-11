@@ -24,6 +24,11 @@ const REPORT = buildReport([
     pending: [
       { step: 'When I fly', kind: 'unmatched', detail: '' },
       { step: 'Then I see "maria"', kind: 'unknown-text', detail: 'maria' },
+      {
+        step: 'Given I am on "Card fees"',
+        kind: 'unknown-screen',
+        detail: 'screen not in the app map: "Card fees"',
+      },
     ],
     by: null,
   }),
@@ -60,10 +65,15 @@ describe('reporters', () => {
     assert.doesNotMatch(status, /send-003/);
   });
 
-  it('writes pending-steps.md: patterns and unknown texts by frequency', () => {
+  it('writes pending-steps.md: patterns, unknown texts and unreachable screens by frequency', () => {
     const pending = files(markdownReporter())['pending-steps.md'] ?? '';
     assert.match(pending, /\| 1 \| 1 \| When I fly \| send-003 \|/);
     assert.match(pending, /## Text not in the app[\s\S]*\| 1 \| 1 \| maria \| send-003 \|/);
+    assert.match(
+      pending,
+      /## Screens the app map cannot reach[\s\S]*\| 1 \| 1 \| screen not in the app map: "Card fees" \| send-003 \|\n$/,
+    );
+    assert.doesNotMatch(pending, /\| Given I am on "X" \|/);
     assert.doesNotMatch(pending, /not listed/);
   });
 

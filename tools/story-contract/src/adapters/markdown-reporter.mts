@@ -32,7 +32,8 @@ const LEGEND = [
   '- **ready**: compiled, and nothing holds it back.',
   '- **device-only**: compiled; it runs only on a physical device.',
   '- **blocked**: compiled; it needs a backend, credentials or a platform the run lacks.',
-  '- **pending**: a step matches no definition, or quotes text the app does not have; see',
+  '- **pending**: a step matches no definition, quotes text the app does not have, or names a',
+  '  screen the app map cannot reach; see',
   `  [${REPORT_FILES.pending}](${REPORT_FILES.pending}).`,
 ];
 
@@ -103,6 +104,13 @@ const renderPending = (report: StatusReport, min: number): string => {
     'Quoted text a definition would look for on screen that the app has no string for.',
     '',
     ...table(['#', 'Steps', 'Text', 'Example stories'], tallyRows(report.unknownTexts)),
+    '',
+    '## Screens the app map cannot reach',
+    '',
+    'Screens a navigation step names that the app map does not have, has no path to, or has',
+    'more than one of: grow the map (or its overrides) rather than the step library.',
+    '',
+    ...table(['#', 'Steps', 'Screen', 'Example stories'], tallyRows(report.unknownScreens)),
     '',
   ].join('\n');
 };

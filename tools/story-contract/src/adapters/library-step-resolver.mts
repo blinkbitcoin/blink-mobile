@@ -5,23 +5,28 @@ import {
 } from '@cucumber/cucumber-expressions';
 import { fail } from '../domain/errors.mts';
 import { type Action, unknownTexts } from '../domain/ir.mts';
-import type { Requirement } from '../domain/requirements.mts';
+import type { Requirement, RequirementKind } from '../domain/requirements.mts';
 import type { PendingStep, Resolution } from '../domain/resolution.mts';
 import type { Keyword, StepContext, StepDefinition } from '../domain/step-definition.mts';
 import type { Step } from '../domain/story.mts';
+import type { AppMap } from '../ports/app-map.mts';
 import type { ScenarioInput, StepResolver } from '../ports/step-resolver.mts';
 import type { StringCatalog } from '../ports/string-catalog.mts';
+import { emptyAppMap } from './json-app-map.mts';
 
 /*
  * Resolves each step against the consumer's step library with Cucumber Expressions. Matching
  * is deterministic: a step two definitions match is an error naming both, unless their
  * priorities differ. A step no definition matches, that its definition declines (its builder
- * answers null), or whose actions quote text the app does not have leaves the scenario pending.
+ * answers null, as when the app map cannot reach the screen it names), or whose actions quote
+ * text the app does not have leaves the scenario pending.
  */
 
 export type LibraryOptions = {
   readonly definitions: readonly StepDefinition[];
   readonly catalog: StringCatalog;
+  /** The screens `navigateTo` reaches; without one, every navigation is declined. */
+  readonly appMap?: AppMap;
 };
 
 type Compiled = { readonly definition: StepDefinition; readonly expression: CucumberExpression };
@@ -66,6 +71,23 @@ const choose = (matches: readonly Match[], where: string): Match | null => {
   return first ?? null;
 };
 
+/** What a builder's `navigateTo` calls came to: the map's reasons, and what the paths need. */
+type Trail = { readonly declines: string[]; readonly requires: RequirementKind[] };
+
+const contextOf = (appMap: AppMap, trail: Trail, base: StepInput): StepContext => ({
+  keyword: base.keyword,
+  argument: base.step.argument ?? null,
+  navigateTo: (screen) => {
+    const navigation = appMap.navigate(screen);
+    if (navigation.kind === 'none') {
+      trail.declines.push(navigation.reason);
+      return null;
+    }
+    trail.requires.push(...navigation.requires);
+    return navigation.actions;
+  },
+});
+
 /** The step's actions after its fixtures, or null when the definition declines it. */
 const buildStep = (match: Match, context: StepContext): readonly Action[] | null => {
   const { definition, args } = match;
@@ -80,28 +102,42 @@ const buildStep = (match: Match, context: StepContext): readonly Action[] | null
 
 type StepInput = { readonly step: Step; readonly keyword: Keyword; readonly storyId: string };
 
-const resolveStep = (
-  compiled: readonly Compiled[],
-  catalog: StringCatalog,
-  input: StepInput,
-): StepResult => {
+type Library = {
+  readonly compiled: readonly Compiled[];
+  readonly catalog: StringCatalog;
+  readonly appMap: AppMap;
+};
+
+/** A declined step: pending on the app map's reason when navigation declined it. */
+const declined = (line: string, match: Match, trail: Trail): StepResult => ({
+  pending:
+    trail.declines.length > 0
+      ? trail.declines.map((detail) => ({ step: line, kind: 'unknown-screen', detail }))
+      : [{ step: line, kind: 'declined', detail: describe(match.definition) }],
+});
+
+const matchStep = (library: Library, input: StepInput, line: string): Match | null => {
   const { step, keyword } = input;
-  const line = `${keyword} ${step.text}`;
-  const matches = compiled.flatMap(({ definition, expression }): Match[] => {
+  const matches = library.compiled.flatMap(({ definition, expression }): Match[] => {
     if (definition.keyword !== null && definition.keyword !== keyword) return [];
     const args = expression.match(step.text);
     return args === null ? [] : [{ definition, args }];
   });
-  const match = choose(matches, `${input.storyId}: "${line}"`);
+  return choose(matches, `${input.storyId}: "${line}"`);
+};
+
+const resolveStep = (library: Library, input: StepInput): StepResult => {
+  const line = `${input.keyword} ${input.step.text}`;
+  const match = matchStep(library, input, line);
   if (match === null) return { pending: [{ step: line, kind: 'unmatched', detail: '' }] };
-  const actions = buildStep(match, { keyword, argument: step.argument ?? null });
-  if (actions === null)
-    return { pending: [{ step: line, kind: 'declined', detail: describe(match.definition) }] };
-  const unknown = unknownTexts(actions, (value) => catalog.has(value));
+  const trail: Trail = { declines: [], requires: [] };
+  const actions = buildStep(match, contextOf(library.appMap, trail, input));
+  if (actions === null) return declined(line, match, trail);
+  const unknown = unknownTexts(actions, (value) => library.catalog.has(value));
   if (unknown.length > 0)
     return { pending: unknown.map((detail) => ({ step: line, kind: 'unknown-text', detail })) };
-  const requirements = match.definition.requires.map((kind) => ({ kind, reason: line }));
-  return { actions, requirements };
+  const kinds = [...new Set([...match.definition.requires, ...trail.requires])];
+  return { actions, requirements: kinds.map((kind) => ({ kind, reason: line })) };
 };
 
 const combine = (results: readonly StepResult[]): Resolution => {
@@ -116,14 +152,22 @@ const combine = (results: readonly StepResult[]): Resolution => {
   };
 };
 
-export const libraryStepResolver = ({ definitions, catalog }: LibraryOptions): StepResolver => {
+export const libraryStepResolver = ({
+  definitions,
+  catalog,
+  appMap = emptyAppMap(),
+}: LibraryOptions): StepResolver => {
   const registry = new ParameterTypeRegistry();
-  const compiled = definitions.map((definition) => compile(definition, registry));
+  const library: Library = {
+    compiled: definitions.map((definition) => compile(definition, registry)),
+    catalog,
+    appMap,
+  };
   return {
     resolve: async ({ storyId, scenario }: ScenarioInput) => {
       const keywords = effectiveKeywords(scenario.steps);
       const results = scenario.steps.map((step, index) =>
-        resolveStep(compiled, catalog, { step, keyword: keywords[index] as Keyword, storyId }),
+        resolveStep(library, { step, keyword: keywords[index] as Keyword, storyId }),
       );
       return combine(results);
     },

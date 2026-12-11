@@ -58,20 +58,35 @@ describe('proposal modules', () => {
     ]);
   });
 
-  it('assembles the test, with the app strings or without', () => {
+  it('assembles the test, with the app strings and map or without', () => {
     const parts = {
       batch: 'llm-1',
       testing: '../t.mts',
       strings: '../s.ts',
+      appMap: null,
       module: './llm-1.mts',
       cases: [['When a', []]] as const,
     };
     const withStrings = assembleTest(parts);
+    assert.match(withStrings, /import \{ i18nStringCatalog, stepTester \} from '\.\.\/t\.mts';/);
     assert.match(withStrings, /import strings from '\.\.\/s\.ts';/);
     assert.match(withStrings, /stepTester\(proposed, i18nStringCatalog\(strings\)\)/);
     const open = assembleTest({ ...parts, strings: null });
     assert.match(open, /import \{ stepTester \} from '\.\.\/t\.mts';/);
     assert.match(open, /const steps = stepTester\(proposed\);/);
+    const mapped = assembleTest({ ...parts, appMap: '../m.mts' });
+    assert.match(
+      mapped,
+      /import \{ i18nStringCatalog, jsonAppMap, stepTester \} from '\.\.\/t\.mts';\nimport strings from '\.\.\/s\.ts';\nimport appMap from '\.\.\/m\.mts';/,
+    );
+    assert.match(
+      mapped,
+      /stepTester\(proposed, i18nStringCatalog\(strings\), jsonAppMap\(appMap\)\)/,
+    );
+    const mapOnly = assembleTest({ ...parts, strings: null, appMap: '../m.mts' });
+    assert.match(mapOnly, /import \{ jsonAppMap, openStringCatalog, stepTester \}/);
+    assert.match(mapOnly, /stepTester\(proposed, openStringCatalog\(\), jsonAppMap\(appMap\)\)/);
+    assert.doesNotMatch(mapOnly, /import strings/);
   });
 
   it('rewrites relative imports to name the same files from another directory', () => {

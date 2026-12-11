@@ -5,6 +5,12 @@
  *   export default [step('I tap {string}', (label) => [tap(text(label))])];
  */
 
+export type {
+  AppMapData,
+  AppNavigator,
+  AppScreen,
+  ScreenReach,
+} from '../domain/app-map.mts';
 export type { Action, FixtureParams, Selector } from '../domain/ir.mts';
 export type { RequirementKind } from '../domain/requirements.mts';
 export type {

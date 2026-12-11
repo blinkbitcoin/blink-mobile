@@ -29,6 +29,7 @@ const absolute = (base: string, contract: ContractConfig): ContractConfig => {
     ...contract,
     steps: at(contract.steps),
     strings: contract.strings === null ? null : at(contract.strings),
+    appMap: contract.appMap === null ? null : at(contract.appMap),
     overrides: at(contract.overrides),
     reports: at(contract.reports),
     flows: at(contract.flows),

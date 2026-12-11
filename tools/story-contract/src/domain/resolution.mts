@@ -3,15 +3,19 @@ import type { Requirement } from './requirements.mts';
 
 /**
  * Why a step of a scenario has no plan yet: no definition matches it, the one that matches
- * declined it (its builder answered null), or its actions quote text the app does not have.
+ * declined it (its builder answered null), its actions quote text the app does not have, or
+ * it declined because the app map cannot reach the screen it names.
  */
-export type PendingKind = 'unmatched' | 'declined' | 'unknown-text';
+export type PendingKind = 'unmatched' | 'declined' | 'unknown-text' | 'unknown-screen';
 
 export type PendingStep = {
   /** The step with its effective keyword (`And` resolved), as `When I tap "Send"`. */
   readonly step: string;
   readonly kind: PendingKind;
-  /** The text the app does not have, or the definition that declined; empty when unmatched. */
+  /**
+   * The text the app does not have, the definition that declined, or the app map's reason
+   * (`screen not in the app map: "Card limits"`); empty when unmatched.
+   */
   readonly detail: string;
 };
 
@@ -36,6 +40,7 @@ const PENDING_REASONS: Readonly<Record<PendingKind, (step: PendingStep) => strin
   unmatched: (step) => `no step matches: ${step.step}`,
   declined: (step) => `${step.detail} has no plan for: ${step.step}`,
   'unknown-text': (step) => `text not in app: "${step.detail}" (${step.step})`,
+  'unknown-screen': (step) => `${step.detail} (${step.step})`,
 };
 
 export const describePending = (step: PendingStep): string => PENDING_REASONS[step.kind](step);

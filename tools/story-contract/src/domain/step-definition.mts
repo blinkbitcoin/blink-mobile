@@ -17,6 +17,12 @@ export type StepContext = {
   readonly keyword: Keyword;
   /** The step's doc string or data table, or null. */
   readonly argument: StepArgument | null;
+  /**
+   * The actions that reach the screen a story names (by route or title, through the app
+   * map), ending on a check of its first landmark; null when the map cannot tell, which a
+   * builder answers to decline the step: it stays pending with the map's reason.
+   */
+  readonly navigateTo: (screen: string) => readonly Action[] | null;
 };
 
 /**

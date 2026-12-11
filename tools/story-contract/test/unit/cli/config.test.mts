@@ -25,7 +25,11 @@ describe('loadConfig', () => {
       modules: {
         '/repo/user-stories/c.mts': {
           source: { repo: 'o/r', path: 'docs' },
-          contract: { flows: '../.maestro/stories', strings: '../app/en.ts' },
+          contract: {
+            flows: '../.maestro/stories',
+            strings: '../app/en.ts',
+            appMap: 'adapter/app-map.mts',
+          },
         },
       },
     });
@@ -34,6 +38,7 @@ describe('loadConfig', () => {
       platform: 'android',
       steps: '/repo/user-stories/adapter/steps',
       strings: '/repo/app/en.ts',
+      appMap: '/repo/user-stories/adapter/app-map.mts',
       overrides: '/repo/user-stories/overrides',
       reports: '/repo/user-stories/reports',
       flows: '/repo/.maestro/stories',

@@ -56,14 +56,21 @@ API (half the price, results within 24 hours) is not used: a run is reviewed as 
 
 ## What is sent
 
-One request per batch of ten patterns, most frequent first (`pending-steps.md`'s order):
+One request per batch of ten patterns, most frequent first (`pending-steps.md`'s order).
+Steps declined because the app map cannot reach the screen they name are not sent: they are
+the map's to grow.
 
 - **Shared, first, the same for every request** (where a provider caches it): the rules; the
   DSL as the library documents and types it (`docs/steps.md`, `src/dsl/actions.mts`,
-  `src/dsl/steps.mts`, `src/domain/ir.mts`, `src/domain/requirements.mts`, read from the
+  `src/dsl/steps.mts`, `src/domain/step-definition.mts` (the builder's context),
+  `src/domain/ir.mts`, `src/domain/requirements.mts`, read from the
   library itself, so it never drifts); the consumer's step modules, as examples; the helper
-  modules they import (routes, app strings); and the app's strings from the `StringCatalog`
-  (those up to 120 characters: labels, not articles), so quoted text is exact.
+  modules they import (app strings); the app's strings from the `StringCatalog` (those up to
+  120 characters: labels, not articles), so quoted text is exact; and the app map as
+  `AppMap.describe` renders it, one line per navigator and per screen (route, navigator,
+  titles, path from the start, landmarks, requirements), so a proposal reaches a screen with
+  `navigateTo` instead of guessing taps. The rules say so: a screen the map lacks is the
+  map's to add, never the model's to spell out.
 - **Per batch:** each pattern with up to three real lines and the scenarios they come from,
   the stories' feature files, and up to six screenshots the manifest lists and the disk has,
   when the provider takes images (otherwise the prompt and the dry run say text only).
@@ -80,7 +87,7 @@ Nothing a model writes is trusted. A proposed step must pass, in order:
    DSL's and the helper modules', never written by the model), checked by the library's
    TypeScript with the consumer's strict options. A definition a type error points at is
    dropped and the rest checked again.
-3. **Step tester:** the live library plus the definition, with the app's strings: each
+3. **Step tester:** the live library plus the definition, with the app's strings and map: each
    example line must resolve to exactly the proposed actions, and no live definition may
    match it too (an ambiguity).
 

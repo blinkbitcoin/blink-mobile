@@ -24,6 +24,7 @@ const configModule = () => `export default {
   outputDir: '.',
   contract: {
     strings: ${JSON.stringify(path.join(CONTRACT, 'strings.mts'))},
+    appMap: ${JSON.stringify(path.join(CONTRACT, 'app-map.mts'))},
     flows: '../flows',
     llmProviders: ['claude'],
   },

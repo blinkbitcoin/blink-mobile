@@ -18,6 +18,11 @@
    tester before it is written for review, and `accept` moves a reviewed one in. Off unless
    `--llm`, never in CI, never in `compile`; runtime mode may use it in the chain's LLM slot.
    See [llm.md](llm.md).
+   - **App map** (done): the consumer's generated map of the app's screens (navigators,
+     routes, titles, reach paths, landmarks, requirements), the `AppMap` port. Steps reach a
+     screen with `navigateTo` instead of hand-written routes, an unknown screen leaves the
+     step pending on the map's reason, and the proposer is shown the map, so it can plan
+     navigation it could not before. See [steps.md](steps.md#reaching-screens-the-app-map).
 
 Phases 3 to 5 are still planned; phase 6 came first, at the user's request.
 

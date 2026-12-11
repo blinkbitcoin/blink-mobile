@@ -51,6 +51,8 @@ export type StatusReport = {
   readonly total: AreaCounts;
   readonly patterns: readonly Tally[];
   readonly unknownTexts: readonly Tally[];
+  /** Navigation steps the app map could not plan, by its reason and the screen named. */
+  readonly unknownScreens: readonly Tally[];
 };
 
 const EXAMPLES = 3;
@@ -119,6 +121,12 @@ export const buildReport = (outcomes: readonly ScenarioOutcome[]): StatusReport 
     ),
     unknownTexts: tally(
       pendingHits(outcomes, ['unknown-text']).map(({ step, story }) => ({
+        key: step.detail,
+        story,
+      })),
+    ),
+    unknownScreens: tally(
+      pendingHits(outcomes, ['unknown-screen']).map(({ step, story }) => ({
         key: step.detail,
         story,
       })),

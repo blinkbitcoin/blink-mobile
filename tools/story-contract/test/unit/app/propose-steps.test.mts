@@ -84,6 +84,7 @@ const setUp = (
       overrides: OVERRIDES,
       testing: '/lib/src/testing/index.mts',
       strings: '/app/en.ts',
+      appMap: null,
     },
     requests: {
       outputDir: '/u',
@@ -253,12 +254,24 @@ describe('propose', () => {
       helpers: [{ name: 'routes.mts', text: 'export const r = 1;' }],
       library: [{ name: 'nav.mts', text: 'export default [];' }],
       strings: ['Send', 'x'.repeat(121)],
+      appMap: '',
     });
     assert.match(
       context,
       /## The DSL\n\n### docs\/steps\.md\n\n```md\n# Steps\n```\n\n### ir\.mts\n\n```ts/,
     );
     assert.match(context, /## The app's strings\n\n\["Send"\]$/);
+    const mapped = renderContext({
+      reference: [],
+      helpers: [],
+      library: [],
+      strings: [],
+      appMap: '- Home [Tabs] "Home": start › tap a11yLabel "Home"',
+    });
+    assert.match(
+      mapped,
+      /## The app's strings\n\n\[\]\n\n## The app's screens \(the app map navigateTo reads\)\n\nEach screen: [^\n]+\n\n- Home \[Tabs\] "Home": start › tap a11yLabel "Home"$/,
+    );
     const batch = { name: 'llm-1', patterns: [] };
     assert.match(
       renderBatchPrompt({ batch, stories: [], images: [], withImages: false }),

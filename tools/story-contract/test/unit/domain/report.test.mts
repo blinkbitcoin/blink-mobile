@@ -49,6 +49,11 @@ describe('report model', () => {
           { step: 'When I tap "A"', kind: 'unmatched', detail: '' },
           { step: 'When I tap "B"', kind: 'declined', detail: 'd' },
           { step: 'Then I see "maria"', kind: 'unknown-text', detail: 'maria' },
+          {
+            step: 'Given I am on "Y"',
+            kind: 'unknown-screen',
+            detail: 'screen not in the app map: "Y"',
+          },
         ],
       }),
       outcome({ storyId: 'home-001', area: 'home', status: { kind: 'device-only', reason: 'r' } }),
@@ -66,6 +71,9 @@ describe('report model', () => {
       { text: 'When I tap "X"', count: 2, stories: ['send-002'] },
     ]);
     assert.deepEqual(report.unknownTexts, [{ text: 'maria', count: 1, stories: ['send-002'] }]);
+    assert.deepEqual(report.unknownScreens, [
+      { text: 'screen not in the app map: "Y"', count: 1, stories: ['send-002'] },
+    ]);
     assert.deepEqual(report.rows[0], {
       id: 'send-001',
       area: 'send',

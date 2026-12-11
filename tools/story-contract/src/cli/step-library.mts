@@ -1,6 +1,8 @@
 import { i18nStringCatalog, openStringCatalog } from '../adapters/i18n-string-catalog.mts';
+import { emptyAppMap, jsonAppMap } from '../adapters/json-app-map.mts';
 import { fail } from '../domain/errors.mts';
 import { type StepDefinition, stepDefinitionsOf } from '../domain/step-definition.mts';
+import type { AppMap } from '../ports/app-map.mts';
 import type { StringCatalog } from '../ports/string-catalog.mts';
 import { loadDefault } from './config.mts';
 import type { Runtime } from './runtime.mts';
@@ -34,3 +36,7 @@ export const loadStringCatalog = async (
   file: string | null,
 ): Promise<StringCatalog> =>
   file === null ? openStringCatalog() : i18nStringCatalog(await loadDefault(runtime, file));
+
+/** The app map from the configured module, or one with no screens. */
+export const loadAppMap = async (runtime: Runtime, file: string | null): Promise<AppMap> =>
+  file === null ? emptyAppMap() : jsonAppMap(await loadDefault(runtime, file));

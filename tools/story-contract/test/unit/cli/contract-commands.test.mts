@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { runCli } from '../../../src/cli/run.mts';
 import { toBytes, toText } from '../../../src/domain/text.mts';
+import appMap from '../../fixtures/contract/app-map.mts';
 import assertions from '../../fixtures/contract/steps/assertions.mts';
 import navigation from '../../fixtures/contract/steps/navigation.mts';
 import strings from '../../fixtures/contract/strings.mts';
@@ -28,11 +29,12 @@ const contractRuntime = async (contract: Record<string, unknown> = {}) => {
     modules: {
       [CONFIG]: {
         source: { repo: 'o/r', path: 'docs' },
-        contract: { flows: '../flows', strings: 'strings.mts', ...contract },
+        contract: { flows: '../flows', strings: 'strings.mts', appMap: 'app-map.mts', ...contract },
       },
       [`${STEPS}/navigation.mts`]: navigation,
       [`${STEPS}/assertions.mts`]: assertions,
       [`${DIR}/strings.mts`]: strings,
+      [`${DIR}/app-map.mts`]: appMap,
     },
   });
   return { runtime, entries };
@@ -117,6 +119,19 @@ describe('contract commands', () => {
       lastLines(runtime, 2)[0],
       '32 scenarios: 1 ready, 1 device-only, 1 blocked, 29 pending',
     );
+  });
+
+  it('declines every navigation step without an app map', async () => {
+    const { runtime } = await contractRuntime({ appMap: undefined });
+    assert.equal(await cli(runtime, 'report'), 0);
+    assert.equal(
+      lastLines(runtime, 2)[0],
+      '32 scenarios: 0 ready, 0 device-only, 1 blocked, 31 pending',
+    );
+    const pending = toText(
+      runtime.fs.files.get(`${DIR}/reports/pending-steps.md`) ?? new Uint8Array(),
+    );
+    assert.match(pending, /\| screen not in the app map: "Settings" \|/);
   });
 
   it('fails without a contract section or step modules', async () => {

@@ -13,16 +13,17 @@ import type { ImportSource } from '../domain/proposal-module.mts';
 import type { ScenarioOutcome } from '../domain/report.mts';
 import type { StepDefinition } from '../domain/step-definition.mts';
 import { toText } from '../domain/text.mts';
+import type { AppMap } from '../ports/app-map.mts';
 import type { LlmProposer } from '../ports/llm-proposer.mts';
 import type { StringCatalog } from '../ports/string-catalog.mts';
 import { LIBRARY_ROOT } from './llm.mts';
 import type { Runtime } from './runtime.mts';
-import { loadStepLibrary, loadStringCatalog } from './step-library.mts';
+import { loadAppMap, loadStepLibrary, loadStringCatalog } from './step-library.mts';
 
 /*
  * What the proposer works from, read once per run: the DSL as the library documents and types
- * it, the consumer's step library and the helper modules it imports, the app's strings, the
- * existing overrides and the scenarios' hashes; and the adapters that check a proposal.
+ * it, the consumer's step library and the helper modules it imports, the app's strings and
+ * map, the existing overrides and the scenarios' hashes; and the adapters that check a proposal.
  */
 
 const DSL = path.join(LIBRARY_ROOT, 'src/dsl/index.mts');
@@ -33,6 +34,7 @@ export const REFERENCE = [
   'docs/steps.md',
   'src/dsl/actions.mts',
   'src/dsl/steps.mts',
+  'src/domain/step-definition.mts',
   'src/domain/ir.mts',
   'src/domain/requirements.mts',
 ];
@@ -79,15 +81,17 @@ const importSource = async (
 export type Library = {
   readonly definitions: readonly StepDefinition[];
   readonly catalog: StringCatalog;
+  readonly appMap: AppMap;
   readonly context: string;
   readonly sources: readonly ImportSource[];
 };
 
-/** The step library, its strings, the shared context and what a proposal may import. */
+/** The step library, its strings and map, the shared context and what a proposal may import. */
 export const loadLibrary = async (runtime: Runtime, contract: ContractConfig): Promise<Library> => {
   const library = await stepModules(runtime, contract.steps);
   const helpers = helperFiles(contract.steps, library);
   const catalog = await loadStringCatalog(runtime, contract.strings);
+  const appMap = await loadAppMap(runtime, contract.appMap);
   const sources: ContextSources = {
     reference: await Promise.all(
       REFERENCE.map(async (name) => ({
@@ -103,11 +107,13 @@ export const loadLibrary = async (runtime: Runtime, contract: ContractConfig): P
     ),
     library,
     strings: catalog.strings(),
+    appMap: appMap.describe(),
   };
   const proposed = proposedDir(contract.steps);
   return {
     definitions: await loadStepLibrary(runtime, contract.steps),
     catalog,
+    appMap,
     context: renderContext(sources),
     sources: await Promise.all(
       [DSL, ...helpers].map((file) => importSource(runtime, proposed, file)),
@@ -136,6 +142,7 @@ export const proposeDeps = (
     libraryStepResolver({
       definitions,
       catalog: library.catalog,
+      appMap: library.appMap,
     }),
 });
 
@@ -161,6 +168,7 @@ export const proposeWorkspace = async (
       overrides: contract.overrides,
       testing: TESTING,
       strings: contract.strings,
+      appMap: contract.appMap,
     },
     requests: {
       outputDir,

@@ -24,6 +24,7 @@ const configModule = () => `export default {
   contract: {
     steps: ${JSON.stringify(path.join(CONTRACT, 'steps'))},
     strings: ${JSON.stringify(path.join(CONTRACT, 'strings.mts'))},
+    appMap: ${JSON.stringify(path.join(CONTRACT, 'app-map.mts'))},
     flows: '../flows',
     noShots: [{ match: 'investment flow', requires: 'backend:investments' }],
   },
@@ -155,6 +156,10 @@ describe('story-contract compile, report and run, end to end', () => {
       /\| # \| Steps \| Pattern \| Example stories \|\n\| --- \| --- \| --- \| --- \|\n\| 1 \| 5 \| When they open the "X" tab \| earn-001, earn-013, map-001 \|/,
     );
     assert.match(pending, /## Text not in the app[\s\S]*\| maria \|/);
+    assert.match(
+      pending,
+      /## Screens the app map cannot reach[\s\S]*\| no path to the screen in the app map: "account" \| account-041 \|/,
+    );
     assert.equal(cli('report', '--check').code, 0);
   });
 

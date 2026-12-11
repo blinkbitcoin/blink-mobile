@@ -76,6 +76,7 @@ export default {
     platform: 'android', // default; a `platform:<other>` requirement blocks a scenario
     steps: 'adapter/steps', // default: the step modules (tests in it are skipped)
     strings: '../app/i18n/en/index.ts', // optional: the app's strings, to check quoted text
+    appMap: 'adapter/app-map.mts', // optional: a module default-exporting the app map (steps.md)
     overrides: 'overrides', // default
     reports: 'reports', // default
     fixtureScript: 'adapter/fixtures/run-fixture.js', // default: what runFixture runs
@@ -109,13 +110,13 @@ step library and reports) is never touched. Re-running it on the same commit cha
 
 ## What a compile and a report write
 
-| Path                               | Content                                                                                                                             |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `<flows>/config.yaml`              | the Maestro workspace config: every flow under the area folders                                                                     |
-| `<flows>/<area>/<id>--<slug>.yaml` | one flow per scenario with a plan: `appId: ${APP_ID}`, tags `story`, the area, the id, and `device` when it needs a physical device |
-| `<reports>/status.md`              | counts by area and status, and the device-only, blocked and ready scenarios                                                         |
-| `<reports>/pending-steps.md`       | unresolved steps grouped by pattern (quoted text as "X"), most frequent first, and text not in the app                              |
-| `<reports>/status.json`            | the counts and one row per scenario, for tools                                                                                      |
+| Path                               | Content                                                                                                                              |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `<flows>/config.yaml`              | the Maestro workspace config: every flow under the area folders                                                                      |
+| `<flows>/<area>/<id>--<slug>.yaml` | one flow per scenario with a plan: `appId: ${APP_ID}`, tags `story`, the area, the id, and `device` when it needs a physical device  |
+| `<reports>/status.md`              | counts by area and status, and the device-only, blocked and ready scenarios                                                          |
+| `<reports>/pending-steps.md`       | unresolved steps grouped by pattern (quoted text as "X"), most frequent first; text not in the app; screens the app map cannot reach |
+| `<reports>/status.json`            | the counts and one row per scenario, for tools                                                                                       |
 
 A flow's slug is its scenario name slugified (`scenario-<n>` for a name with no letters); two
 scenarios of a story with the same slug fail the compile. A flow runs the fixture script with

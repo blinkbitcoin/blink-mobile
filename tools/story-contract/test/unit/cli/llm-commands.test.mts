@@ -7,6 +7,7 @@ import { runCli } from '../../../src/cli/run.mts';
 import { toText } from '../../../src/domain/text.mts';
 import * as dsl from '../../../src/dsl/index.mts';
 import { step } from '../../../src/dsl/index.mts';
+import appMap from '../../fixtures/contract/app-map.mts';
 import assertions from '../../fixtures/contract/steps/assertions.mts';
 import navigation from '../../fixtures/contract/steps/navigation.mts';
 import strings from '../../fixtures/contract/strings.mts';
@@ -59,6 +60,7 @@ const llmRuntime = async (
         contract: {
           flows: '../flows',
           strings: 'strings.mts',
+          appMap: 'app-map.mts',
           llmProviders: ['claude'],
           ...(options.format === undefined ? {} : { format: options.format }),
         },
@@ -66,6 +68,7 @@ const llmRuntime = async (
       [`${STEPS}/navigation.mts`]: navigation,
       [`${STEPS}/assertions.mts`]: assertions,
       [`${DIR}/strings.mts`]: strings,
+      [`${DIR}/app-map.mts`]: appMap,
     },
   });
   /** A proposed or accepted module loads as the step the fake proposed. */

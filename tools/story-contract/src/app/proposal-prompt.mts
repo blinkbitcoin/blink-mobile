@@ -5,7 +5,8 @@ import { REQUIREMENT_CATEGORIES } from '../domain/requirements.mts';
 /*
  * The text a proposer is sent. The context is the same for every batch of a run (the rules,
  * the DSL as the library documents and types it, the consumer's step library and helpers,
- * the app's strings), so it comes first and in a fixed order, where a provider can cache it.
+ * the app's strings and its screen map), so it comes first and in a fixed order, where a
+ * provider can cache it.
  * The batch prompt carries the patterns, their stories and the screenshots' names.
  */
 
@@ -20,6 +21,8 @@ export type ContextSources = {
   readonly library: readonly SourceText[];
   /** The app's UI strings, the only text a step may look for on screen. */
   readonly strings: readonly string[];
+  /** The app map as `AppMap.describe` renders it: the screens `navigateTo` reaches. */
+  readonly appMap: string;
 };
 
 /** Longer strings are prose (articles, quizzes), not labels a step looks for. */
@@ -31,7 +34,7 @@ Rules for a definition:
 1. It is exactly one call of step(...), Given(...), When(...) or Then(...) from the DSL below, as TypeScript. It may use only names the DSL and the helper modules below export: no imports, no other top-level names, no template literals, no loops, nothing async.
 2. Its expression is a Cucumber Expression ({string} captures quoted text, {int}, {word}). It must match the pattern's lines, and must not also match lines the existing library already resolves: two matching definitions are an error.
 3. Text it looks for on screen (text(...) and a11y(...)) must be one of the app's strings listed below (case is ignored; a translation's {placeholders} may be filled in). Never invent UI text. When the text comes from the step line, the library checks it against the app itself.
-4. Reach screens with the helpers (openHome, openSettings, routeTo, ...) as the existing library does. A builder answers null to decline a line it cannot plan, such as a screen with no route.
+4. Reach a screen through the app map below with the builder's context: (screen, { navigateTo }) => navigateTo(screen), or ({ navigateTo }) => navigateTo('Settings') for a step without parameters. navigateTo takes a route or a title from the map and answers the whole path from the start plus a check of the screen's first landmark, or null for a screen the map cannot reach, which declines the step. Never spell out taps to reach a screen the map has; a screen it lacks is the map's to add, not yours. A builder answers null to decline a line it cannot plan.
 5. Declare what a step needs with requires: physical-device:camera (scanner, camera), physical-device:biometrics, physical-device:nfc, credentials:breez (a non-custodial wallet), backend:card (anything about the card), and so on, through device(...), backend(...), credentials(...) and platform(...). Categories: ${REQUIREMENT_CATEGORIES.join(', ')}.
 6. State the app cannot reach by tapping (an account, a balance) comes from fixtures, as the existing library seeds an account.
 7. Give each definition one to three examples: lines copied exactly from the batch, with the JSON array of IR actions each resolves to (fixture actions first, then the builder's), in the shapes of ir.mts, such as [{"kind":"tap","target":{"kind":"text","value":"Send"}}].
@@ -64,6 +67,14 @@ export const renderContext = (sources: ContextSources): string => {
       sources.library.map((source) => fenced(source, 'ts')),
     ),
     section("The app's strings", [JSON.stringify(strings)]),
+    ...(sources.appMap === ''
+      ? []
+      : [
+          section("The app's screens (the app map navigateTo reads)", [
+            'Each screen: its route [navigator], its titles, then its path from the start (› between actions), what it shows and what it needs.',
+            sources.appMap,
+          ]),
+        ]),
   ].join('\n\n');
 };
 

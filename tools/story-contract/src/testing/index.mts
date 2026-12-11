@@ -1,10 +1,12 @@
 import { i18nStringCatalog, openStringCatalog } from '../adapters/i18n-string-catalog.mts';
+import { emptyAppMap, jsonAppMap } from '../adapters/json-app-map.mts';
 import { libraryStepResolver } from '../adapters/library-step-resolver.mts';
 import { fail } from '../domain/errors.mts';
 import type { Action } from '../domain/ir.mts';
 import { describePending, type Resolution } from '../domain/resolution.mts';
 import type { StepDefinition } from '../domain/step-definition.mts';
 import { parseStepLine, type Step, scenarioHash } from '../domain/story.mts';
+import type { AppMap } from '../ports/app-map.mts';
 import type { StringCatalog } from '../ports/string-catalog.mts';
 
 /*
@@ -15,8 +17,8 @@ import type { StringCatalog } from '../ports/string-catalog.mts';
  *   assert.deepEqual(await steps.actions('When I tap "Send"'), [tap(text('Send'))]);
  */
 
-export type { StringCatalog };
-export { i18nStringCatalog, openStringCatalog };
+export type { AppMap, StringCatalog };
+export { emptyAppMap, i18nStringCatalog, jsonAppMap, openStringCatalog };
 
 /** A Gherkin step line (`When I tap "Send"`) as a step. */
 export const parseStep = (line: string): Step =>
@@ -29,10 +31,14 @@ export type StepTester = {
   actions(lines: string | readonly string[]): Promise<readonly Action[]>;
 };
 
-/** A tester over the definitions; the catalog defaults to one that has every text. */
+/**
+ * A tester over the definitions; the catalog defaults to one that has every text, the app map
+ * to one with no screens.
+ */
 export const stepTester = (
   definitions: readonly StepDefinition[],
   catalog: StringCatalog = openStringCatalog(),
+  appMap: AppMap = emptyAppMap(),
 ): StepTester => {
   const resolver = libraryStepResolver({
     definitions: definitions.map((definition) => ({
@@ -40,6 +46,7 @@ export const stepTester = (
       source: definition.source || 'test',
     })),
     catalog,
+    appMap,
   });
   const resolve = (lines: string | readonly string[]) => {
     const steps = (typeof lines === 'string' ? [lines] : lines).map(parseStep);

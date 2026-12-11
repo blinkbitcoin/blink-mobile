@@ -66,20 +66,33 @@ export const assembleModule = ({ header, sources, definitions }: ModuleParts): A
 
 export type TestParts = {
   readonly batch: string;
-  /** Specifiers from the test's directory: the testing helpers, the app strings, the module. */
+  /** Specifiers from the test's directory: the testing helpers, the app strings and map, the module. */
   readonly testing: string;
   readonly strings: string | null;
+  readonly appMap: string | null;
   readonly module: string;
   readonly cases: readonly (readonly [string, unknown])[];
 };
 
-const testerLines = ({ testing, strings }: TestParts): string[] =>
-  strings === null
-    ? [importOf('{ stepTester }', testing)]
-    : [importOf('{ i18nStringCatalog, stepTester }', testing), importOf('strings', strings)];
+/** The tester's arguments after the steps: the catalog (open when only a map is given), the map. */
+const testerArgs = ({ strings, appMap }: TestParts): string[] => {
+  if (appMap === null) return strings === null ? [] : ['i18nStringCatalog(strings)'];
+  const catalog = strings === null ? 'openStringCatalog()' : 'i18nStringCatalog(strings)';
+  return [catalog, 'jsonAppMap(appMap)'];
+};
 
-const testerCall = ({ strings }: TestParts): string =>
-  strings === null ? 'stepTester(proposed)' : 'stepTester(proposed, i18nStringCatalog(strings))';
+const testerLines = (parts: TestParts): string[] => {
+  const args = testerArgs(parts);
+  const helpers = ['stepTester', ...args.map((arg) => arg.slice(0, arg.indexOf('(')))].toSorted();
+  return [
+    importOf(`{ ${helpers.join(', ')} }`, parts.testing),
+    ...(parts.strings === null ? [] : [importOf('strings', parts.strings)]),
+    ...(parts.appMap === null ? [] : [importOf('appMap', parts.appMap)]),
+  ];
+};
+
+const testerCall = (parts: TestParts): string =>
+  `stepTester(${['proposed', ...testerArgs(parts)].join(', ')})`;
 
 /** The test: every example line resolves, through the step tester, to its actions. */
 export const assembleTest = (parts: TestParts): string =>

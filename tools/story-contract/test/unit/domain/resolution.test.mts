@@ -17,5 +17,13 @@ describe('describePending', () => {
       describePending({ step, kind: 'unknown-text', detail: 'Send' }),
       `text not in app: "Send" (${step})`,
     );
+    assert.equal(
+      describePending({
+        step: 'Given I am on "Card fees"',
+        kind: 'unknown-screen',
+        detail: 'screen not in the app map: "Card fees"',
+      }),
+      'screen not in the app map: "Card fees" (Given I am on "Card fees")',
+    );
   });
 });

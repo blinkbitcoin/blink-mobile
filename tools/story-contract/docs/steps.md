@@ -23,10 +23,11 @@ export default [
 - **Keywords.** `step(…)` matches a step of any keyword; `Given(…)`, `When(…)` and `Then(…)`
   match only theirs (capitalised as in cucumber-js: a module exporting `then` would be
   awaitable). `And`, `But` and `*` take the keyword of the step before.
-- **Builders** get the parameters, then a context: the effective keyword and the step's
-  argument (a doc string or a data table, or null). They answer IR actions, or **null to
-  decline** the step, such as a navigation step naming a screen with no known route; a
-  declined step leaves its scenario pending and is listed in `pending-steps.md`.
+- **Builders** get the parameters, then a context: the effective keyword, the step's
+  argument (a doc string or a data table, or null) and `navigateTo` (below). They answer IR
+  actions, or **null to decline** the step, such as a navigation step naming a screen the
+  app map cannot reach; a declined step leaves its scenario pending and is listed in
+  `pending-steps.md`.
 - **Actions:** `launch`, `tap`, `type`, `expectVisible`, `expectNotVisible`,
   `expectEnabled`/`expectDisabled`, `scroll`, `back`, `openLink`, `background`, `wait`,
   `runFixture`, `setDevSwitch`. **Selectors:** `text`, `a11y` (an accessibility label) and
@@ -37,6 +38,38 @@ export default [
 Every flow starts with `launch()` (a clean state) unless its plan starts with a launch of its
 own. `runFixture` and `setDevSwitch` run the consumer's fixture script with `FIXTURE` and
 `FIXTURE_PARAMS` (JSON); the fixture service behind it is phase 3.
+
+## Reaching screens: the app map
+
+A step never spells out the taps to reach a screen. It names the screen, and the app map
+(the config's `contract.appMap`: a module whose default export is the map, which the
+consumer generates from its app's source) supplies the path:
+
+```ts
+Given('I am on {string}', (screen, { navigateTo }) => navigateTo(screen)),
+step('I open Settings', ({ navigateTo }) => navigateTo('Settings')),
+```
+
+The map (`src/domain/app-map.mts`) lists the navigators (stack, tabs, the route each sits in)
+and every screen: its route, its navigator, its titles (any other name a story uses
+included), how to reach it (`reach`: the screen it starts from, null for the start where a
+launch lands, and the IR actions from there), its landmarks (title text, key buttons) and
+what reaching it needs (`backend:card`). Reading it fails on a screen or navigator linked
+but not listed, a route listed twice, or a path that leads back on itself.
+
+`navigateTo(name)` takes a route or a title, case, a leading "the" and a trailing
+"screen"/"tab"/"page" aside; a route match wins over a title match. It answers the reach
+of every screen on the way from the start, then a check that the screen's first landmark is
+visible; the requirements of the screens on the path become the step's. When the name
+matches no screen, only screens with no path, or more than one screen with a path, it
+answers null, and a builder returning that declines the step: the scenario stays pending
+with the map's reason (`screen not in the app map: "Card fees"`, `no path to the screen in
+the app map: …`, `screen name is ambiguous in the app map (a, b): …`), listed under "Screens
+the app map cannot reach" in `pending-steps.md`. Such a step is the map's to grow, so the
+LLM proposer is not sent it. Without a configured map every navigation is declined.
+
+The path starts from the start, so `navigateTo` fits `Given` states and the first step of a
+scenario; a step that moves on from the screen a scenario is already on taps its way there.
 
 ## Matching is deterministic
 
@@ -90,14 +123,15 @@ the hash. An override no scenario has (a renamed one) fails too.
 `src/testing/index.mts` resolves step lines against a library exactly as `compile` does:
 
 ```ts
-import { i18nStringCatalog, stepTester } from '…/src/testing/index.mts';
+import { i18nStringCatalog, jsonAppMap, stepTester } from '…/src/testing/index.mts';
 
-const steps = stepTester(library, i18nStringCatalog(appStrings));
+const steps = stepTester(library, i18nStringCatalog(appStrings), jsonAppMap(appMap));
 assert.deepEqual(await steps.actions('When I tap "Send"'), [tap(text('Send'))]);
 assert.equal((await steps.resolve('Then I see "maria"')).kind, 'pending');
 ```
 
-`actions` fails naming every pending step; an ambiguity fails as it would in a compile.
+`actions` fails naming every pending step; an ambiguity fails as it would in a compile. The
+catalog defaults to one with every text, the map to one with no screens.
 
 ## Growing a library
 

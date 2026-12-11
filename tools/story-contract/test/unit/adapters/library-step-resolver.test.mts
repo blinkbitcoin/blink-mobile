@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { openStringCatalog } from '../../../src/adapters/i18n-string-catalog.mts';
+import { jsonAppMap } from '../../../src/adapters/json-app-map.mts';
 import {
   effectiveKeywords,
   libraryStepResolver,
@@ -21,6 +22,7 @@ import {
   type,
   When,
 } from '../../../src/dsl/index.mts';
+import { APP_MAP } from '../../support/app-map.mts';
 
 const sourced = (source: string, ...definitions: StepDefinition[]) =>
   definitions.map((definition) => ({ ...definition, source }));
@@ -139,6 +141,62 @@ describe('LibraryStepResolver', () => {
         { step: 'Then I see "maria"', kind: 'unknown-text', detail: 'maria' },
       ],
     });
+  });
+
+  it("reaches a screen through the app map, with what its path needs, or declines on the map's reason", async () => {
+    const definitions = sourced(
+      'nav.mts',
+      Given('I am on {string}', (screen, { navigateTo }) => navigateTo(screen)),
+      When('I open Settings', ({ navigateTo }) => navigateTo('Settings')),
+      When('I glance at {string}', (screen, { navigateTo }) => {
+        navigateTo(screen);
+        return [];
+      }),
+    );
+    const resolver = libraryStepResolver({
+      definitions,
+      catalog: openStringCatalog(),
+      appMap: jsonAppMap(APP_MAP),
+    });
+    const run = (...steps: Step[]) =>
+      resolver.resolve({
+        storyId: 'card-001',
+        slug: 's',
+        scenario: { name: 'S', steps, hash: scenarioHash('S', steps) },
+      });
+    const limits = await run({ keyword: 'Given', text: 'I am on "Card limits"' });
+    assert.equal(limits.kind, 'resolved');
+    assert.deepEqual(limits.kind === 'resolved' && limits.actions.slice(0, 2), [
+      tap(a11y('Home')),
+      tap(text('Card')),
+    ]);
+    assert.deepEqual(limits.kind === 'resolved' && limits.requirements, [
+      { kind: 'backend:card', reason: 'Given I am on "Card limits"' },
+    ]);
+    const settings = await run({ keyword: 'When', text: 'I open Settings' });
+    assert.deepEqual(settings.kind === 'resolved' && settings.actions, [
+      tap(a11y('Home')),
+      tap(a11y('Settings')),
+      expectVisible(text('Settings')),
+    ]);
+    assert.deepEqual(
+      await run(
+        { keyword: 'Given', text: 'I am on "Card fees"' },
+        { keyword: 'When', text: 'I glance at "Nowhere"' },
+      ),
+      {
+        kind: 'pending',
+        steps: [
+          {
+            step: 'Given I am on "Card fees"',
+            kind: 'unknown-screen',
+            detail: 'screen not in the app map: "Card fees"',
+          },
+        ],
+      },
+    );
+    const unmapped = await resolve(definitions, [{ keyword: 'When', text: 'I open Settings' }]);
+    assert.equal(unmapped.kind === 'pending' && unmapped.steps[0]?.kind, 'unknown-screen');
   });
 
   it('fails on a step two definitions match at the same priority, naming both', async () => {

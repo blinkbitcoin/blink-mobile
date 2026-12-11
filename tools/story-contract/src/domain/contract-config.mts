@@ -15,6 +15,11 @@ export type ContractConfig = {
   readonly steps: string;
   /** A module whose default export holds the app's UI strings; null skips the text check. */
   readonly strings: string | null;
+  /**
+   * A module whose default export is the app map (`src/domain/app-map.mts`): the screens a
+   * step's `navigateTo` reaches. Null: none, and every navigation step is declined.
+   */
+  readonly appMap: string | null;
   readonly overrides: string;
   readonly reports: string;
   /** Where `compile` writes the flows; the directory is the compiler's alone. */
@@ -74,6 +79,7 @@ export const parseContractConfig = (raw: unknown): ContractConfig => {
     platform: configText(fields, 'platform', DEFAULTS.platform),
     steps: configText(fields, 'steps', DEFAULTS.steps),
     strings: optionalText(fields, 'strings'),
+    appMap: optionalText(fields, 'appMap'),
     overrides: configText(fields, 'overrides', DEFAULTS.overrides),
     reports: configText(fields, 'reports', DEFAULTS.reports),
     flows: configText(fields, 'flows'),

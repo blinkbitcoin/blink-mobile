@@ -16,6 +16,8 @@ tags:
     text: Settings
 - tapOn:
     text: Security and Privacy
+- assertVisible:
+    text: Biometric
 - tapOn:
     text: Biometric
 - assertVisible:

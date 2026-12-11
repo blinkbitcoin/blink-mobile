@@ -1,18 +1,13 @@
-import { a11y, Given, runFixture, step, tap, text } from '../../../../src/dsl/index.mts';
-
-const openHome = () => [tap(a11y('Home'))];
-const SCREENS: Readonly<Record<string, readonly string[]>> = {
-  'Security and Privacy': ['Settings', 'Security and Privacy'],
-};
+import { Given, runFixture, step } from '../../../../src/dsl/index.mts';
 
 export default [
-  step('I open Home', openHome),
-  step('I open Settings', () => [...openHome(), tap(a11y('Settings'))]),
+  step('I open Home', ({ navigateTo }) => navigateTo('Home')),
+  step('I open Settings', ({ navigateTo }) => navigateTo('Settings')),
   Given('I am logged in to a custodial account at Level {int}', (level) => [
     runFixture('account', { level }),
   ]),
-  Given('I am on {string} with {string} off', (screen) => {
-    const route = SCREENS[screen];
-    return route === undefined ? null : [...openHome(), ...route.map((label) => tap(text(label)))];
-  }),
+  Given('I am on {string} with {string} off', (screen, _label, { navigateTo }) =>
+    navigateTo(screen),
+  ),
+  Given('I am on the {word} screen', (screen, { navigateTo }) => navigateTo(screen)),
 ];
