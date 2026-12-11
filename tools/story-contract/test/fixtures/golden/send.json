@@ -1,0 +1,59 @@
+{
+  "area": "send",
+  "title": "Send",
+  "stories": [
+    {
+      "id": "send-001",
+      "area": "send",
+      "title": "The scanner needs the camera",
+      "group": {
+        "name": "Scanning",
+        "slug": "scanning"
+      },
+      "metadata": {},
+      "prose": [
+        "The **Scan QR** screen shows the back camera with a square viewfinder, a close button, and a",
+        "gallery and a clipboard button at the bottom."
+      ],
+      "gherkin": [
+        "Feature: As a Blink user, I want to scan a code with my camera, so that I do not type a long invoice.",
+        "",
+        "  Scenario: Permission granted",
+        "    Given camera permission is granted",
+        "    When I press \"Scan\"",
+        "    Then the camera preview fills the screen with a square viewfinder"
+      ],
+      "origin": {
+        "file": "send.md",
+        "line": 9
+      }
+    },
+    {
+      "id": "send-052",
+      "area": "send",
+      "title": "A refused camera points to Settings",
+      "group": {
+        "name": "Scanning",
+        "slug": "scanning"
+      },
+      "metadata": {},
+      "prose": [
+        "Without camera permission the scanner reads \"We need permission to use your camera\" with \"Open",
+        "Settings\"."
+      ],
+      "gherkin": [
+        "Feature: As a Blink user who refused the camera, I want to be shown how to allow it, so that I can scan after all.",
+        "",
+        "  Scenario: Permission denied",
+        "    Given I denied camera permission",
+        "    When I press \"Scan\"",
+        "    Then I see \"We need permission to use your camera\"",
+        "    And \"Open Settings\" opens the system settings"
+      ],
+      "origin": {
+        "file": "send.md",
+        "line": 23
+      }
+    }
+  ]
+}

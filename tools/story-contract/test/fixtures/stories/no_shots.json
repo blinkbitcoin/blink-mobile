@@ -1,0 +1,61 @@
+{
+  "formatVersion": 1,
+  "stories": {
+    "account-041": {
+      "kind": "none",
+      "reason": "same screen as account-001, whose frame shows it; not photographed on its own"
+    },
+    "card-028": {
+      "kind": "none",
+      "reason": "same screen as card-001, whose frame shows it; not photographed on its own"
+    },
+    "card-029": {
+      "kind": "none",
+      "reason": "same screen as card-001, whose frame shows it; not photographed on its own"
+    },
+    "card-049": {
+      "kind": "unbuilt",
+      "reason": "the investment screens are built, but nothing in the app opens the investment flow yet"
+    },
+    "convert-017": {
+      "kind": "none",
+      "reason": "same screen as convert-001, whose frame shows it; not photographed on its own"
+    },
+    "earn-013": {
+      "kind": "none",
+      "reason": "same screen as earn-001, whose frame shows it; not photographed on its own"
+    },
+    "home-040": {
+      "kind": "none",
+      "reason": "same screen as home-001, whose frame shows it; not photographed on its own"
+    },
+    "map-021": {
+      "kind": "none",
+      "reason": "same screen as map-001, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-033": {
+      "kind": "none",
+      "reason": "same screen as onboarding-001, whose frame shows it; not photographed on its own"
+    },
+    "receive-028": {
+      "kind": "none",
+      "reason": "same screen as receive-001, whose frame shows it; not photographed on its own"
+    },
+    "security-023": {
+      "kind": "none",
+      "reason": "same screen as security-001, whose frame shows it; not photographed on its own"
+    },
+    "send-052": {
+      "kind": "none",
+      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+    },
+    "settings-044": {
+      "kind": "none",
+      "reason": "same screen as settings-001, whose frame shows it; not photographed on its own"
+    },
+    "transactions-026": {
+      "kind": "none",
+      "reason": "same screen as transactions-001, whose frame shows it; not photographed on its own"
+    }
+  }
+}

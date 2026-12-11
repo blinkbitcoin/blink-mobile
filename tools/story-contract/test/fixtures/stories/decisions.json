@@ -1,0 +1,54 @@
+{
+  "decisions": [],
+  "design": [
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "color",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "color",
+        "code": "DS001",
+        "count": 1,
+        "detail": "1 place writes #e4e9ee where light._lighterGrey (#e6ebef) is the token; 1 of them is a near-twin that reads as the same hue and drifts on its own. A palette change would miss every one.",
+        "hash": "d50f92868bceb7bd2b4b0cda6d3fc1ae724b218d",
+        "key": "DS001:light._lighterGrey",
+        "options": [
+          "Use light._lighterGrey in their place (recommended)",
+          "Add the near-twins as tokens of their own",
+          "Keep as-is"
+        ],
+        "title": "1 literal within reach of light._lighterGrey",
+        "viz": {
+          "items": [
+            {
+              "label": "light._lighterGrey",
+              "token": true,
+              "value": "#e6ebef"
+            },
+            {
+              "count": 1,
+              "label": "#e4e9ee (3 off)",
+              "value": "#e4e9ee"
+            }
+          ],
+          "kind": "swatches"
+        },
+        "where": [
+          {
+            "file": "app/components/atomic/galoy-slider-button/galoy-slider-button.tsx",
+            "line": 172
+          }
+        ]
+      },
+      "hash": "d50f92868bceb7bd2b4b0cda6d3fc1ae724b218d",
+      "id": "dd-mu82q79l-plpfz4",
+      "key": "DS001:light._lighterGrey",
+      "note": null
+    }
+  ],
+  "formatVersion": 1
+}
