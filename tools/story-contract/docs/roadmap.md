@@ -23,6 +23,10 @@
      screen with `navigateTo` instead of hand-written routes, an unknown screen leaves the
      step pending on the map's reason, and the proposer is shown the map, so it can plan
      navigation it could not before. See [steps.md](steps.md#reaching-screens-the-app-map).
+     Blink's map has 142 screens, 39 with a path (34 derived from the source, 5 from its
+     overlay). Its first proposer run (100 patterns, 10 requests) gave 28 valid proposals, 8
+     of them through `navigateTo`; 10 were accepted, and 18 held back for inventing fixture
+     parameters, which phase 3's fixture contract is to define.
 
 Phases 3 to 5 are still planned; phase 6 came first, at the user's request.
 
