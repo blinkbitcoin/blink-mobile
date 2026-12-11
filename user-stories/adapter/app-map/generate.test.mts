@@ -157,3 +157,9 @@ describe('main.mts', () => {
     assert.ok(Object.keys(FILES).length > 0);
   });
 });
+
+describe('the test app', () => {
+  it('has no string for a key it lacks', () => {
+    assert.throws(() => testString('Home.nope'), /no string at Home\.nope/);
+  });
+});
