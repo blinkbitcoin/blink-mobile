@@ -13,8 +13,9 @@ export default {
   contract: {
     platform: 'android',
     steps: 'adapter/steps',
-    // Every quoted UI string a step looks for on screen must be one of the app's.
-    strings: '../app/i18n/en/index.ts',
+    // Every quoted UI string a step looks for on screen must be one of the app's: its English
+    // locale, and the few texts it draws untranslated, such as the PIN keypad's digits.
+    strings: 'adapter/app-strings.mts',
     // The screens a step reaches with navigateTo: generated from the app's source by
     // adapter/app-map/main.mts (make check-stories-app-map keeps it current).
     appMap: 'adapter/app-map.mts',

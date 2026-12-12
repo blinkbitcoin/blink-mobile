@@ -70,6 +70,14 @@ const LANGUAGE_ROW = [
   expectVisible(textMatches(`.*${appString('SettingsScreen.setByOs')}`)),
 ];
 
+const PIN_DIGITS = [...'1234'].map((digit) => tap(text(digit)));
+const PIN_SET = [
+  expectVisible(text(appString('PinScreen.setPin'))),
+  ...PIN_DIGITS,
+  expectVisible(text(appString('PinScreen.verifyPin'))),
+  ...PIN_DIGITS,
+];
+
 /** Each step line, the actions it resolves to, and the kind of account it runs in, if one. */
 const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   // interaction
@@ -202,10 +210,13 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
     'Given I am on "Settings" with "Biometric" off',
     [...openSettings(), setSwitch(a11y('Biometric'), false)],
   ],
+  // Turning the PIN on asks for a new PIN, twice, before the switch shows on.
   [
     'Given I am on "Settings" with "PIN code" on',
-    [...openSettings(), setSwitch(a11y('PIN code'), true)],
+    [...openSettings(), setSwitch(a11y('PIN code'), true, PIN_SET)],
   ],
+  ['When I switch "PIN code" on', [setSwitch(a11y('PIN code'), true, PIN_SET)]],
+  ['When I switch "PIN code" off', [setSwitch(a11y('PIN code'), false)]],
   ['Given no connection', [setNetwork(false)]],
   ['When the connection drops', [setNetwork(false)]],
   ['When the connection returns', [setNetwork(true)]],
