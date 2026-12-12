@@ -11,9 +11,14 @@ import { sameStrings } from './text.mts';
 
 const LINK = /^[a-z][a-z0-9+.-]*:\/\//;
 
-/** The tags an entry's feature file must carry, derived as the import derives them. */
-export const entryTags = (entry: ManifestEntry): string[] =>
-  storyTags(entry, { shots: entry.shots, noShot: entry.noShot });
+/**
+ * The tags an entry's feature file must carry: the import's, derived as the import derives
+ * them, then the story's own.
+ */
+export const entryTags = (entry: ManifestEntry): string[] => [
+  ...storyTags(entry, { shots: entry.shots, noShot: entry.noShot }),
+  ...entry.tags,
+];
 
 const scenarioKeys = (scenarios: readonly Pick<Scenario, 'name' | 'hash'>[]): string[] =>
   scenarios.map(({ name, hash }) => `${name} ${hash}`);

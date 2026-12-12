@@ -105,6 +105,25 @@ describe('planImport', async () => {
     }
   });
 
+  it("keeps the story's own Feature tags after the import's", () => {
+    const area = {
+      name: 'send.md',
+      bytes: toBytes(
+        '# Send\n\n## send-001: One\n\nProse.\n\n```gherkin\n@custodial\nFeature: F\n\n  @any\n  Scenario: S\n    When I go\n```\n',
+      ),
+    };
+    const plan = planImport(
+      planDeps(),
+      { ...snapshot, areas: [area] },
+      { ref: 'main', shotsLimitBytes: LIMIT },
+    );
+    const text = fileText(plan, 'send/send-001.feature');
+    const feature = gherkinParser().parse('send-001.feature', text);
+    assert.equal(feature.tags.at(-1), '@custodial');
+    assert.equal(feature.tags[0], '@id:send-001');
+    assert.match(text, /\n {2}@any\n {2}Scenario: S\n/);
+  });
+
   it('writes the text the writer renders', () => {
     const plan = planImport(
       planDeps(),

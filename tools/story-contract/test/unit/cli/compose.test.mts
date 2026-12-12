@@ -57,6 +57,7 @@ describe('importDeps', () => {
         values: new Map(),
         requires: new Map(),
         rules: [],
+        required: false,
         overrides: 'o',
         fixture: { name: 'account', param: 'namespace' },
       },

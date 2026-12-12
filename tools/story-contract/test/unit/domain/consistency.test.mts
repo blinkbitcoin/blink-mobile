@@ -10,6 +10,7 @@ const entry = (overrides: Partial<ManifestEntry> = {}): ManifestEntry => ({
   title: 'Paying',
   file: 'send/send-001.feature',
   metadata: { target: true },
+  tags: [],
   scenarios: [{ name: 'Pay', hash: 'sha256:1' }],
   hash: 'sha256:0',
   shots: ['shots/send-001-1.webp'],
@@ -40,6 +41,12 @@ describe('entryTags', () => {
       ),
       ['@id:send-001', '@area:send', '@no-shot:failed'],
     );
+    // The story's own Feature tags follow the import's.
+    assert.deepEqual(entryTags(entry({ group: null, metadata: {}, shots: [], tags: ['@any'] })), [
+      '@id:send-001',
+      '@area:send',
+      '@any',
+    ]);
   });
 });
 

@@ -41,6 +41,8 @@ export type Scenario = {
   readonly hash: string;
   /** How many of its first steps come from a Background; absent when none do. */
   readonly background?: number;
+  /** The tags of its Rule, then its own and its Examples', with their `@`; absent when none. */
+  readonly tags?: readonly string[];
 };
 
 /** What a Gherkin parser reads back from a feature file. */

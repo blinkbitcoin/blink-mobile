@@ -21,6 +21,7 @@ export type ScenarioFacts = {
   readonly key: string;
   readonly hash: string;
   readonly area: string;
+  /** The story's tags, then the scenario's own (its Rule's, its own and its Examples'). */
   readonly tags: readonly string[];
   /** The Feature line, `As a …, I want …, so that …`. */
   readonly feature: string;
@@ -151,6 +152,18 @@ export const classify =
       reviewed.stale !== null && byRule !== null && sameSet(byRule.namespaces, reviewed.namespaces);
     return confirmed ? { ...byRule, by: `${byRule.by}, as the overlay said` } : reviewed;
   };
+
+/**
+ * Why the scenario is invalid under the consumer's namespace rules (`required`: nothing
+ * classifies it), or null when it is not.
+ */
+export const namespaceProblem = (
+  classification: Classification,
+  config: NamespaceConfig | null,
+): string | null =>
+  config?.required === true && classification.namespaces.includes(UNCLASSIFIED)
+    ? `nothing says its kind of ${config.tag}: no namespace rule or overlay entry classifies it (contract.namespaces.required)`
+    : null;
 
 /** Overlay entries no scenario has, such as ones left by a renamed or removed scenario. */
 export const overlayOrphans = (overlay: NamespaceOverlay, keys: ReadonlySet<string>): Orphan[] =>

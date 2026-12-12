@@ -5,12 +5,13 @@ import { type Requirement, type RequirementKind, requirementKind } from './requi
 import { escapeRegex } from './text.mts';
 
 /*
- * Namespaces split a consumer's scenarios by a state the app starts in that the stories do
- * not tag, such as the kind of account (custodial, non-custodial, logged out). Nothing
- * upstream names it, so it is inferred: first from a reviewed overlay (one entry per
- * scenario, pinned to its hash), then from the consumer's rules, matched against the
- * scenario's Given steps, its Feature line, its name, its tags and its area. A scenario
- * neither classifies is unclassified, reported and never guessed.
+ * Namespaces split a consumer's scenarios by a state the app starts in, such as the kind of
+ * account (custodial, non-custodial, logged out). It is read first from a reviewed overlay
+ * (one entry per scenario, pinned to its hash), then from the consumer's rules, matched
+ * against the scenario's Given steps, its Feature line, its name, its tags (the story's and
+ * the scenario's own: where upstream tags the kind, a rule per tag reads it) and its area. A
+ * scenario neither classifies is unclassified, reported and never guessed; with `required`,
+ * it is invalid, with no flow, until the story says.
  *
  * A scenario is classified into a set of namespaces, not one: the same behaviour in two kinds
  * of account is verified in each of them, as one variant per namespace with its own flow,
@@ -31,7 +32,7 @@ export type NamespaceRule = {
   /** Matches the Feature line (`As a non-custodial user, I want …`). */
   readonly feature: RegExp | null;
   readonly scenario: RegExp | null;
-  /** Matches any tag of the story, with its `@`. */
+  /** Matches any tag of the story or the scenario, with its `@`. */
   readonly tag: RegExp | null;
   readonly area: string | null;
 };
@@ -44,6 +45,8 @@ export type NamespaceConfig = {
   /** What every variant in a namespace needs, such as a non-custodial wallet's credentials. */
   readonly requires: ReadonlyMap<string, readonly RequirementKind[]>;
   readonly rules: readonly NamespaceRule[];
+  /** Whether a scenario nothing classifies is invalid, rather than one variant unclassified. */
+  readonly required: boolean;
   /** The reviewed overlay (JSON), relative to the config module. */
   readonly overrides: string;
   /**
@@ -148,11 +151,14 @@ export const parseNamespaceConfig = (raw: unknown): NamespaceConfig | null => {
   const rules = fields.rules ?? [];
   if (!Array.isArray(rules)) invalid('rules must be a list');
   const tag = configText(fields, 'tag');
+  const required = fields.required ?? false;
+  if (typeof required !== 'boolean') invalid('required must be true or false');
   return {
     tag,
     values,
     requires: requiresOf(values, fields.requires),
     rules: (rules as readonly unknown[]).map((rule, index) => toRule(values, rule, index)),
+    required: required as boolean,
     overrides: configText(fields, 'overrides'),
     fixture: fixtureOf(tag, fields.fixture),
   };

@@ -23,6 +23,7 @@ describe('manifest', () => {
       feature,
       annotations: { shots: ['send-001-1.webp'], noShot: { kind: 'failed', reason: 'why' } },
       shotLink: (name) => `shots/${name}`,
+      tags: ['@custodial'],
     });
     assert.deepEqual(entry, {
       id: 'send-001',
@@ -31,6 +32,7 @@ describe('manifest', () => {
       title: 'Paying an invoice',
       file: 'send/send-001.feature',
       metadata: { target: true },
+      tags: ['@custodial'],
       scenarios: [{ name: 'Pay', hash: 'sha256:1' }],
       hash: storyHash(story()),
       shots: ['shots/send-001-1.webp'],

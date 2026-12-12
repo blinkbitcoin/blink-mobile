@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   classify,
   NO_NAMESPACE,
+  namespaceProblem,
   overlayOrphans,
   parseNamespaceOverlay,
   type ScenarioFacts,
@@ -64,6 +65,37 @@ describe('classify', () => {
         { namespaces, by, stale: null },
         JSON.stringify(overrides),
       );
+  });
+
+  it('makes a scenario nothing classifies invalid when the config requires a namespace', () => {
+    const required = parseNamespaceConfig({
+      tag: 'account',
+      values: { custodial: 'Hosted.', 'non-custodial': 'Self-hosted.' },
+      overrides: 'o.json',
+      required: true,
+      rules: [
+        { name: 'custodial tag', namespaces: 'custodial', tag: /^@custodial$/ },
+        { name: 'any tag', namespaces: ['custodial', 'non-custodial'], tag: /^@any$/ },
+      ],
+    }) as NamespaceConfig;
+    const byTags = classify(required, new Map());
+    // A scenario's own tag classifies it, as a story's does.
+    const tagged = byTags(facts({ tags: ['@id:send-001', '@any'] }));
+    assert.deepEqual(tagged.namespaces, ['custodial', 'non-custodial']);
+    assert.equal(namespaceProblem(tagged, required), null);
+    const untagged = byTags(facts());
+    assert.match(
+      String(namespaceProblem(untagged, required)),
+      /nothing says its kind of account: .*\(contract\.namespaces\.required\)/,
+    );
+    // Not required, or no namespaces at all: an unclassified scenario is reported, not invalid.
+    assert.equal(namespaceProblem(untagged, CONFIG), null);
+    assert.equal(namespaceProblem(NO_NAMESPACE, null), null);
+    assert.throws(
+      () =>
+        parseNamespaceConfig({ tag: 'a', values: { x: 'X.' }, overrides: 'o', required: 'yes' }),
+      failsWith('config', 'required must be true or false'),
+    );
   });
 
   it('gives a variant per namespace, or one in none for a consumer without namespaces', () => {

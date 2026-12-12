@@ -17,6 +17,8 @@ export type ManifestEntry = {
   readonly title: string;
   readonly file: string;
   readonly metadata: StoryMetadata;
+  /** The story's own tags, those its Feature carries upstream, after the import's own. */
+  readonly tags: readonly string[];
   readonly scenarios: readonly { readonly name: string; readonly hash: string }[];
   readonly hash: string;
   readonly shots: readonly string[];
@@ -30,6 +32,8 @@ export type ManifestInput = {
   readonly feature: ParsedFeature;
   readonly annotations: StoryAnnotations;
   readonly shotLink: (name: string) => string;
+  /** The story's own Feature tags. */
+  readonly tags: readonly string[];
 };
 
 export const manifestEntry = ({
@@ -37,6 +41,7 @@ export const manifestEntry = ({
   feature,
   annotations,
   shotLink,
+  tags,
 }: ManifestInput): ManifestEntry => ({
   id: story.id,
   area: story.area,
@@ -44,6 +49,7 @@ export const manifestEntry = ({
   title: story.title,
   file: featurePath(story),
   metadata: story.metadata,
+  tags,
   scenarios: feature.scenarios.map(({ name, hash }) => ({ name, hash })),
   hash: storyHash(story),
   shots: annotations.shots.map(shotLink),

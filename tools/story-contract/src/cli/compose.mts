@@ -17,6 +17,7 @@ import type { StoryScenarios } from '../app/read-stories.mts';
 import type { ResolveDeps } from '../app/resolve-plans.mts';
 import type { VerifyDeps } from '../app/verify-stories.mts';
 import { backgroundProblem } from '../domain/background.mts';
+import { namespaceProblem } from '../domain/classify.mts';
 import type { ImportConfig } from '../domain/config.mts';
 import type { ContractConfig } from '../domain/contract-config.mts';
 import { variantOf } from '../domain/namespaces.mts';
@@ -83,7 +84,9 @@ export const resolveDeps = async (
       noShotRules: contract.noShotRules,
       classify: classifier.classify,
       variant: variantOf(contract.namespaces),
-      invalid: (scenario) => backgroundProblem(scenario, contract.background, contract.namespaces),
+      invalid: (scenario, classification) =>
+        backgroundProblem(scenario, contract.background, contract.namespaces) ??
+        namespaceProblem(classification, contract.namespaces),
     },
     orphans: [...overrideOrphans(overrides, stories), ...classifier.orphans],
   };

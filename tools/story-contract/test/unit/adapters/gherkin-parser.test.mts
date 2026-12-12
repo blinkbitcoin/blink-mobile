@@ -46,6 +46,42 @@ describe('GherkinParser', () => {
     ]);
   });
 
+  it('gives each scenario its Rule’s tags, then its own and its Examples’, not the Feature’s', () => {
+    const text = [
+      '@custodial',
+      'Feature: F',
+      '',
+      '  @any',
+      '  Scenario: Own',
+      '    Given a',
+      '',
+      '  Scenario: None',
+      '    Given b',
+      '',
+      '  @r',
+      '  Rule: R',
+      '    @s',
+      '    Scenario Outline: Row <n>',
+      '      Given <n>',
+      '',
+      '      @e',
+      '      Examples:',
+      '        | n |',
+      '        | 1 |',
+      '',
+    ].join('\n');
+    const feature = parseFeature('f.feature', text);
+    assert.deepEqual(feature.tags, ['@custodial']);
+    assert.deepEqual(
+      feature.scenarios.map((scenario) => [scenario.name, scenario.tags]),
+      [
+        ['Own', ['@any']],
+        ['None', undefined],
+        ['Row 1 (n 1)', ['@r', '@s', '@e']],
+      ],
+    );
+  });
+
   it('runs the feature’s Background, then its Rule’s, before a Rule’s scenarios', () => {
     const text = [
       'Feature: F',

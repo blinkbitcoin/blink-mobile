@@ -1,7 +1,6 @@
 # Namespaces
 
-A consumer's scenarios can split by a state the app starts in that the stories do not tag,
-such as the kind of account: custodial, non-custodial, logged out. That split is a
+A consumer's scenarios can split by a state the app starts in, such as the kind of account: custodial, non-custodial, logged out. That split is a
 namespace. It decides where a scenario's flow goes, which tag the flow carries, which paths
 through the app map its steps may take, what the run needs, and (phase 3) which account its
 fixture starts it in. A consumer without a `namespaces` section has none: flows sit directly
@@ -31,11 +30,27 @@ ready only when every variant is ready, and green only when every variant is gre
 
 ## How a scenario is classified
 
-Upstream has no such field, so the set is inferred, in this order:
+In this order:
 
 1. **The reviewed overlay**: an entry for the scenario, pinned to its hash.
 2. **The rules**: the first one whose every field matches the scenario.
 3. **Unclassified**: neither says. One variant, in `unclassified`. Reported, never guessed.
+   With `required: true`, the scenario is `invalid` instead, with no flow, until the story
+   says (`nothing says its kind of <tag>`).
+
+Where upstream tags each story with its namespace (`@custodial`, `@any`, …), a rule per tag
+reads it, and `required` makes a missing tag an error rather than a gap:
+
+```ts
+required: true,
+rules: [
+  { name: 'custodial tag', namespaces: ['custodial'], tag: /^@custodial$/ },
+  { name: 'any tag', namespaces: ['custodial', 'non-custodial'], tag: /^@any$/ },
+],
+```
+
+Keep no overlay then: it is checked before the rules, and a tag added above `Feature:` does
+not change the scenario's hash, so an older entry would still hold and outrank the tag.
 
 The imported stories are not touched: the namespaces are the consumer's, so a re-import
 stays byte-identical.
@@ -69,13 +84,13 @@ A namespace name is lower-case words joined by dashes; `unclassified` is taken. 
 order in the reports and flows is the order of `values`. A rule has `namespaces` (a name, or
 a list of them) and at least one field, all of which must match:
 
-| Field      | Matches                                                                     |
-| ---------- | --------------------------------------------------------------------------- |
-| `given`    | any step whose effective keyword is Given (an `And` after a Given included) |
-| `feature`  | the Feature line, `As a non-custodial user, I want …, so that …`            |
-| `scenario` | the scenario's name                                                         |
-| `tag`      | any of the story's tags, with its `@` (`@group:the-non-custodial-account`)  |
-| `area`     | the story's area, exactly                                                   |
+| Field      | Matches                                                                                 |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `given`    | any step whose effective keyword is Given (an `And` after a Given included)             |
+| `feature`  | the Feature line, `As a non-custodial user, I want …, so that …`                        |
+| `scenario` | the scenario's name                                                                     |
+| `tag`      | any tag of the story or the scenario (its Rule's, its own, its Examples'), with its `@` |
+| `area`     | the story's area, exactly                                                               |
 
 Text matches as a case-blind substring; a `RegExp` matches as it is. Rules are tried in
 order and the first that matches wins, so put the narrow ones first (a Given saying

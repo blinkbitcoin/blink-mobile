@@ -48,8 +48,19 @@ type Background = { readonly steps: readonly GherkinStep[] };
 type Child = {
   readonly background?: Background;
   readonly scenario?: GherkinScenario;
-  readonly rule?: { readonly name: string; readonly children: readonly Child[] };
+  readonly rule?: {
+    readonly name: string;
+    readonly tags: readonly Tag[];
+    readonly children: readonly Child[];
+  };
 };
+
+type Tag = { readonly name: string };
+
+const names = (tags: readonly Tag[]): string[] => tags.map((tag) => tag.name);
+
+/** What a scenario takes from the feature and Rule it is in: their Background steps and tags. */
+type Inherited = { readonly before: readonly Step[]; readonly tags: readonly string[] };
 
 type Row = ReadonlyMap<string, string>;
 
@@ -77,62 +88,86 @@ const filledStep = (step: Step, row: Row, where: string): Step => {
     : { ...step, text, argument: filledArgument(step.argument, row, where) };
 };
 
-const scenarioOf = (name: string, steps: readonly Step[], background: number): Scenario => ({
+const scenarioOf = (
+  name: string,
+  steps: readonly Step[],
+  { before, tags }: Inherited,
+): Scenario => ({
   name,
   steps,
   hash: scenarioHash(name, steps),
-  ...(background === 0 ? {} : { background }),
+  ...(before.length === 0 ? {} : { background: before.length }),
+  ...(tags.length === 0 ? {} : { tags }),
 });
 
-/** Each Examples row as its column values, by column name. */
-const rowsOf = (outline: GherkinScenario, where: string): Row[] => {
+/** Each Examples row as its column values, by column name, with its Examples' tags. */
+const rowsOf = (
+  outline: GherkinScenario,
+  where: string,
+): { readonly row: Row; readonly tags: string[] }[] => {
   if (outline.examples.length === 0)
     fail('invalid-feature', `${where}: a Scenario Outline needs Examples`);
   return outline.examples.flatMap((examples) => {
     const header = examples.tableHeader?.cells.map((cell) => cell.value);
     if (header === undefined)
       return fail('invalid-feature', `${where}: Examples without a header row`);
-    return examples.tableBody.map(
-      (row) => new Map(row.cells.map((cell, index) => [String(header[index]), cell.value])),
-    );
+    return examples.tableBody.map((row) => ({
+      row: new Map(row.cells.map((cell, index) => [String(header[index]), cell.value])),
+      tags: names(examples.tags),
+    }));
   });
 };
 
 /** One scenario per row: the outline's name with the row's values, so each slug is its own. */
-const expandOutline = (outline: GherkinScenario, before: readonly Step[], path: string) => {
+const expandOutline = (outline: GherkinScenario, inherited: Inherited, path: string) => {
   const where = `${path}: "${outline.name}"`;
-  return rowsOf(outline, where).map((row) => {
+  return rowsOf(outline, where).map(({ row, tags }) => {
     const values = [...row].map(([column, value]) => `${column} ${value}`).join(', ');
-    const steps = [...before, ...outline.steps.map(toStep)].map((step) =>
+    const steps = [...inherited.before, ...outline.steps.map(toStep)].map((step) =>
       filledStep(step, row, where),
     );
-    return scenarioOf(`${fill(outline.name, row, where)} (${values})`, steps, before.length);
+    return scenarioOf(`${fill(outline.name, row, where)} (${values})`, steps, {
+      ...inherited,
+      tags: [...inherited.tags, ...tags],
+    });
   });
 };
 
 /** A Scenario Outline (or Template) expands by its Examples; a plain Scenario is as it is. */
 const OUTLINE = /^Scenario (?:Outline|Template)$/;
 
-const toScenarios = (scenario: GherkinScenario, before: readonly Step[], path: string) =>
-  OUTLINE.test(scenario.keyword.trim())
-    ? expandOutline(scenario, before, path)
-    : [scenarioOf(scenario.name, [...before, ...scenario.steps.map(toStep)], before.length)];
+const toScenarios = (scenario: GherkinScenario, inherited: Inherited, path: string) => {
+  const own = { ...inherited, tags: [...inherited.tags, ...names(scenario.tags)] };
+  return OUTLINE.test(scenario.keyword.trim())
+    ? expandOutline(scenario, own, path)
+    : [scenarioOf(scenario.name, [...inherited.before, ...scenario.steps.map(toStep)], own)];
+};
 
 /** The Background steps among the children, before every scenario's own. */
 const backgroundOf = (children: readonly Child[]): Step[] =>
   children.flatMap((child) => (child.background ? child.background.steps.map(toStep) : []));
 
-/** The scenarios of a feature or Rule, in file order, each with the Backgrounds before it. */
+/**
+ * The scenarios of a feature or Rule, in file order, each with the Backgrounds before it and
+ * the tags of the Rule it is in, then its own (and its Examples'); the Feature's tags are the
+ * feature's, not repeated on each scenario.
+ */
 const scenariosOf = (
   children: readonly Child[],
-  inherited: readonly Step[],
+  inherited: Inherited,
   path: string,
 ): Scenario[] => {
-  const before = [...inherited, ...backgroundOf(children)];
+  const here = { ...inherited, before: [...inherited.before, ...backgroundOf(children)] };
   // A child is a Background (taken above), a Scenario or a Rule: Gherkin has no other.
   return children.flatMap((child) => {
-    if (child.scenario) return toScenarios(child.scenario, before, path);
-    return child.rule ? scenariosOf(child.rule.children, before, path) : [];
+    if (child.scenario) return toScenarios(child.scenario, here, path);
+    return child.rule
+      ? scenariosOf(
+          child.rule.children,
+          { ...here, tags: [...here.tags, ...names(child.rule.tags)] },
+          path,
+        )
+      : [];
   });
 };
 
@@ -155,7 +190,7 @@ export const parseFeature = (path: string, text: string): ParsedFeature => {
   return {
     name: feature.name,
     tags: feature.tags.map((tag) => tag.name),
-    scenarios: scenariosOf(feature.children, [], path),
+    scenarios: scenariosOf(feature.children, { before: [], tags: [] }, path),
   };
 };
 
