@@ -85,6 +85,8 @@ export const localBackend = ({ gateway, project, fetch, exec }: LocalBackendOpti
     return field(token, 'access_token');
   };
 
+  // One token for every admin call while it lasts: Hydra's expire (an hour, by default), and
+  // a fixture service runs for as long as a person tests, so an expired one is taken again.
   let token: Promise<string> | null = null;
   const adminTokenOnce = (): Promise<string> => {
     token ??= adminToken().catch((error: unknown) => {
@@ -103,15 +105,16 @@ export const localBackend = ({ gateway, project, fetch, exec }: LocalBackendOpti
         }),
         'GraphQL',
       ),
-    admin: async (query, variables: Variables = {}) =>
-      answerOf(
-        await post(
-          '/admin/graphql',
-          { 'oauth2-token': await adminTokenOnce() },
-          { query, variables },
-        ),
-        'admin GraphQL',
-      ),
+    admin: async (query, variables: Variables = {}) => {
+      const send = async () =>
+        post('/admin/graphql', { 'oauth2-token': await adminTokenOnce() }, { query, variables });
+      let response = await send();
+      if (response.status === 401) {
+        token = null;
+        response = await send();
+      }
+      return answerOf(response, 'admin GraphQL');
+    },
     payInvoice: async (paymentRequest) => {
       await exec('docker', [
         'exec',

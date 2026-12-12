@@ -81,6 +81,22 @@ describe('localBackend', () => {
     assert.deepEqual(JSON.parse(String(sent[1]?.init.body)).variables, {});
   });
 
+  it('takes a new admin token when the one it has expired, and asks once more', async () => {
+    const runs: string[][] = [];
+    const { fetch, sent } = fakeFetch([
+      jsonResponse({}, 401),
+      jsonResponse({ data: { a: 1 } }),
+      jsonResponse({}, 401),
+      jsonResponse({}, 401),
+    ]);
+    const backend = localBackend({ ...OPTIONS, fetch, exec: hydraExec(runs) });
+    assert.deepEqual(await backend.admin('q'), { a: 1 });
+    assert.equal(sent.length, 2);
+    // Hydra is asked twice: for the first token, and for the one after it expired.
+    assert.equal(runs.filter((run) => run.includes('perform')).length, 2);
+    await assert.rejects(backend.admin('q'), /^Error: admin GraphQL: HTTP 401$/);
+  });
+
   it('asks Hydra again after a failed attempt, and fails on an answer without a field', async () => {
     const runs: string[][] = [];
     const { fetch } = fakeFetch([]);
