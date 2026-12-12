@@ -31,6 +31,7 @@ describe('parseCliArgs', () => {
         target: null,
         port: 4010,
         device: null,
+        coverage: false,
       },
     );
   });
@@ -41,8 +42,8 @@ describe('parseCliArgs', () => {
       [args.command, args.strict, args.area, args.id],
       ['compile', true, 'send', 'send-001'],
     );
-    const run = parseCliArgs(['run', '--runtime', '--dry-run']);
-    assert.deepEqual([run.runtime, run.dryRun], [true, true]);
+    const run = parseCliArgs(['run', '--runtime', '--dry-run', '--coverage']);
+    assert.deepEqual([run.runtime, run.dryRun, run.coverage], [true, true, true]);
   });
 
   it('defaults what is left out', () => {
@@ -68,6 +69,7 @@ describe('parseCliArgs', () => {
       target: null,
       port: 4010,
       device: null,
+      coverage: false,
     });
   });
 

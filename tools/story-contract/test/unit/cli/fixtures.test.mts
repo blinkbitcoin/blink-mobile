@@ -51,6 +51,56 @@ describe('fixtures command', () => {
     assert.deepEqual(runtime.logger.lines.at(-1), ['info', 'fixtures: stopped']);
   });
 
+  it('collects the coverage the app sends, with --coverage', async () => {
+    const { runtime, stop, listening } = stoppable({
+      [CONFIG]: configWith({
+        fixtures: 'adapter/fixtures/index.mts',
+        coverage: { root: '..', include: ['app/**'], storyScript: 's.js' },
+      }),
+      [FIXTURES]: { account: async () => ({}) },
+    });
+    runtime.fs.files.set('/repo/user-stories/.cache/coverage/sessions/old.json', new Uint8Array());
+    const exit = runCli(['fixtures', '--config', CONFIG, '--port', '0', '--coverage'], runtime);
+    await listening;
+    const url = /on (http:\/\/\S+)$/.exec(runtime.logger.lines.at(-1)?.[1] ?? '')?.[1] ?? '';
+    assert.ok(
+      runtime.logger.lines.some(
+        ([, line]) =>
+          line === 'fixtures: collecting coverage into /repo/user-stories/.cache/coverage',
+      ),
+    );
+    const story = await fetch(`${url}/story`, {
+      method: 'POST',
+      body: JSON.stringify({ story: 'custodial/a/a-001--x', phase: 'steps' }),
+    });
+    assert.deepEqual(await story.json(), { story: 'custodial/a/a-001--x', phase: 'steps' });
+    const sent = await fetch(`${url}/coverage`, {
+      method: 'POST',
+      body: JSON.stringify({ session: 's1', files: { h1: { s: {}, f: {}, b: {} } } }),
+    });
+    assert.deepEqual(await sent.json(), { need: ['h1'] });
+    assert.deepEqual(
+      [...runtime.fs.files.keys()],
+      ['/repo/user-stories/.cache/coverage/sessions/s1.json'],
+    );
+    stop();
+    assert.equal(await exit, 0);
+  });
+
+  it('needs contract.coverage to collect coverage', async () => {
+    const runtime = fakeRuntime({
+      modules: {
+        [CONFIG]: configWith({ fixtures: 'adapter/fixtures/index.mts' }),
+        [FIXTURES]: { account: async () => ({}) },
+      },
+    });
+    assert.equal(await runCli(['fixtures', '--config', CONFIG, '--coverage'], runtime), 1);
+    assert.match(
+      runtime.logger.lines.at(-1)?.[1] ?? '',
+      /fixtures --coverage needs contract\.coverage/,
+    );
+  });
+
   it('needs the config to name the fixtures module', async () => {
     const runtime = fakeRuntime({ modules: { [CONFIG]: configWith({}) } });
     assert.equal(await runCli(['fixtures', '--config', CONFIG], runtime), 1);

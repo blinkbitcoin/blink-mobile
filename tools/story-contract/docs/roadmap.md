@@ -23,8 +23,12 @@
    warning before and after that they never count as green. Each red is then a step-library
    bug to fix, a story that conflicts with the app, or an app bug, the last two reported for
    people to decide.
-5. **Coverage** (planned): istanbul-instrumented dev bundle, per-story attribution, a gap
-   report.
+5. **Coverage** (done): Metro started with `STORY_COVERAGE=1` instruments the files in
+   scope with istanbul; the app sends its counters to `fixtures --coverage`; `run --coverage`
+   has each flow say which story it is and where its setup ends, so a test's shortcuts (a
+   developer-screen login) count for no story and each story counts what its own steps ran;
+   `coverage` writes istanbul's reports, `stories.json` and `e2e-gaps.md`, beside Jest's
+   coverage, knip's findings and the product owner's verdicts. See [coverage.md](coverage.md).
 6. **LLM proposer** (done): `propose` sends the most frequent pending patterns, with the
    DSL, the step library, the app's strings, the stories and their screenshots, to a
    subscription CLI (Claude Code, Codex, Antigravity, Gemini, Kimi, Grok) or, as a last
@@ -68,7 +72,7 @@
    Until then they only hold their scenarios at `needs-review` and are listed in
    `status.md` and `refresh.md`; nothing fails on them.
 
-Phases 3 to 5 are still planned; phase 6 came first, at the user's request.
+Phase 6 came before phases 3 to 5, at the user's request.
 
 ## Design selectors (SVG/Figma)
 

@@ -56,6 +56,8 @@ story-contract fixtures --config <config> [--port <port>]   # 0 picks a free por
   a flow must never pass against the wrong state.
 - **Responses.** An unknown fixture or a malformed request answers 400. A handler that
   throws answers 500. Both are logged.
+- **Coverage.** With `--coverage` it also collects E2E coverage: `POST /story` takes the
+  flows' story markers and `POST /coverage` the app's counters ([coverage.md](coverage.md)).
 
 ## Config
 

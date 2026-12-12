@@ -11,11 +11,14 @@ describe('startFixtureServer', () => {
   it('answers a fixture’s result, a refused request and a failed fixture', async () => {
     const logger = recordingLogger();
     const server = await startFixtureServer(
-      async (body) => {
-        const { name } = (body ?? {}) as { name?: string };
-        if (name === 'refused') fail('fixture', 'no such fixture');
-        if (name === 'broken') throw new Error('backend down');
-        return { phone: '+50370000001', body };
+      {
+        '/fixture': async (body) => {
+          const { name } = (body ?? {}) as { name?: string };
+          if (name === 'refused') fail('fixture', 'no such fixture');
+          if (name === 'broken') throw new Error('backend down');
+          return { phone: '+50370000001', body };
+        },
+        '/story': async () => ({ story: 'x' }),
       },
       logger,
       0,
@@ -41,22 +44,24 @@ describe('startFixtureServer', () => {
 
       const wrong = await post(server.url, '', 'GET');
       assert.equal(wrong.status, 404);
-      assert.deepEqual(await wrong.json(), { error: 'only POST /fixture' });
+      assert.deepEqual(await wrong.json(), { error: 'only POST /fixture, /story' });
+
+      const story = await fetch(`${server.url}/story`, { method: 'POST', body: '{}' });
+      assert.deepEqual(await story.json(), { story: 'x' });
+      const elsewhere = await fetch(`${server.url}/toString`, { method: 'POST', body: '{}' });
+      assert.equal(elsewhere.status, 404);
     } finally {
       await server.close();
     }
   });
 
   it('fails to start on a port that is taken', async () => {
-    const first = await startFixtureServer(async () => ({}), recordingLogger(), 0);
+    const first = await startFixtureServer({}, recordingLogger(), 0);
     try {
       const port = Number(new URL(first.url).port);
-      await assert.rejects(
-        startFixtureServer(async () => ({}), recordingLogger(), port),
-        {
-          code: 'EADDRINUSE',
-        },
-      );
+      await assert.rejects(startFixtureServer({}, recordingLogger(), port), {
+        code: 'EADDRINUSE',
+      });
     } finally {
       await first.close();
     }

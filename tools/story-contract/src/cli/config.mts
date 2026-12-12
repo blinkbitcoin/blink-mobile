@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { type ImportConfig, parseImportConfig } from '../domain/config.mts';
 import { type ContractConfig, parseContractConfig } from '../domain/contract-config.mts';
+import type { CoverageConfig } from '../domain/coverage-config.mts';
 import { fail } from '../domain/errors.mts';
 import { type CliArgs, USAGE } from './args.mts';
 import type { Runtime } from './runtime.mts';
@@ -23,6 +24,20 @@ export const loadDefault = async (runtime: Runtime, file: string): Promise<unkno
   }
 };
 
+const absoluteCoverage = (at: (relative: string) => string, coverage: CoverageConfig) => {
+  const optional = (relative: string | null) => (relative === null ? null : at(relative));
+  return {
+    ...coverage,
+    root: at(coverage.root),
+    storyScript: at(coverage.storyScript),
+    raw: at(coverage.raw),
+    out: at(coverage.out),
+    decisions: at(coverage.decisions),
+    jest: optional(coverage.jest),
+    knip: optional(coverage.knip),
+  };
+};
+
 const absolute = (base: string, contract: ContractConfig): ContractConfig => {
   const at = (relative: string): string => path.resolve(base, relative);
   return {
@@ -39,6 +54,7 @@ const absolute = (base: string, contract: ContractConfig): ContractConfig => {
       Object.entries(contract.fixtureFlows).map(([name, flow]) => [name, at(flow)]),
     ),
     llmCache: at(contract.llmCache),
+    coverage: contract.coverage === null ? null : absoluteCoverage(at, contract.coverage),
     namespaces:
       contract.namespaces === null
         ? null

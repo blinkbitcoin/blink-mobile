@@ -5,15 +5,18 @@ import type { FixtureResult } from '../ports/fixture-handlers.mts';
 import type { Logger } from '../ports/logger.mts';
 
 /*
- * The fixture service flows call: `POST /fixture` with `{ name, params }` answers the
- * fixture's result as JSON (200), a request it refuses (400), or a fixture that failed (500),
- * each with `{ error }`. It listens on the loopback only: it seeds a local backend for tests.
+ * The fixture service flows call, one POST route per endpoint: `POST /fixture` with
+ * `{ name, params }` answers the fixture's result as JSON (200), a request it refuses (400),
+ * or a fixture that failed (500), each with `{ error }`; a coverage run adds the coverage
+ * routes the same way. It listens on the loopback only: it seeds a local backend for tests.
  */
 
-/** Runs the fixture a request body asks for; a `fixture` error refuses the request. */
+/** Answers a request body; a `fixture` error refuses the request. */
 export type FixtureEndpoint = (body: unknown) => Promise<FixtureResult>;
 
-const ROUTE = '/fixture';
+/** The endpoints by route (`/fixture`). */
+export type FixtureRoutes = Readonly<Record<string, FixtureEndpoint>>;
+
 const HOST = '127.0.0.1';
 
 const readBody = async (request: IncomingMessage): Promise<unknown> => {
@@ -35,18 +38,26 @@ const send = (response: ServerResponse, status: number, body: unknown): void => 
 const statusOf = (error: unknown): number =>
   error instanceof StoryContractError && error.code === 'fixture' ? 400 : 500;
 
+const endpointOf = (routes: FixtureRoutes, request: IncomingMessage) => {
+  const route = String(request.url);
+  return request.method === 'POST' && Object.hasOwn(routes, route)
+    ? { route, endpoint: routes[route] as FixtureEndpoint }
+    : null;
+};
+
 const handle =
-  (endpoint: FixtureEndpoint, logger: Logger) =>
+  (routes: FixtureRoutes, logger: Logger) =>
   async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
-    if (request.method !== 'POST' || request.url !== ROUTE) {
-      send(response, 404, { error: `only POST ${ROUTE}` });
+    const found = endpointOf(routes, request);
+    if (found === null) {
+      send(response, 404, { error: `only POST ${Object.keys(routes).join(', ')}` });
       return;
     }
     try {
-      send(response, 200, await endpoint(await readBody(request)));
+      send(response, 200, await found.endpoint(await readBody(request)));
     } catch (error) {
       const message = (error as Error).message;
-      logger.error(`fixture failed: ${message}`);
+      logger.error(`${found.route.slice(1)} failed: ${message}`);
       send(response, statusOf(error), { error: message });
     }
   };
@@ -64,11 +75,11 @@ const closing = (server: Server) => (): Promise<void> =>
 
 /** Starts the service on the port (0 picks a free one). */
 export const startFixtureServer = (
-  endpoint: FixtureEndpoint,
+  routes: FixtureRoutes,
   logger: Logger,
   port: number,
 ): Promise<FixtureServer> => {
-  const server = createServer(handle(endpoint, logger));
+  const server = createServer(handle(routes, logger));
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, HOST, () => {

@@ -20,6 +20,10 @@ src/
   cli/       argument parsing, config loading, composition, reporting
   dsl/       public: the step DSL a consumer's step library is written in
   testing/   public: helpers a consumer's step-library tests use
+  runtime/   what runs in the consumer's bundler for a coverage run: the Metro config
+             helper and the instrumenting transformer (coverage.md)
+runtime/     (outside src) the coverage module the app of a coverage run sends its
+             counters from, bundled by Metro as it is
 ```
 
 ## Layer rules
@@ -33,9 +37,11 @@ src/
 | `cli`      | everything above, `node:`            | yes                                   |
 | `dsl`      | `domain`                             | none                                  |
 | `testing`  | `domain`, `ports`, `adapters`, `dsl` | none                                  |
+| `runtime`  | `domain`, packages, `node:`          | yes (inside the consumer's Metro)     |
 
 `test/unit/architecture.test.mts` checks every import in `src/` against this table, and that
-`process`, `console` and `globalThis` stay out of every layer but `adapters` and `cli`.
+`process`, `console` and `globalThis` stay out of every layer but `adapters`, `cli` and
+`runtime`.
 
 ## Ports
 
@@ -59,8 +65,11 @@ src/
 | `ProcessRunner`    | `nodeProcessRunner`: no shell, 127 if it cannot start, extra env, a working directory, stdin                                                                                            |                             |
 | `Logger`           | `streamLogger`                                                                                                                                                                          |                             |
 | `FixtureHandlers`  | the consumer's `contract.fixtures` module, served by `startFixtureServer` (HTTP, loopback) ([fixtures.md](fixtures.md))                                                                 |                             |
+| `CoverageReporter` | `istanbulCoverageReporter` (html, lcov, json-summary, json); `markdownCoverageGaps` renders e2e-gaps.md ([coverage.md](coverage.md))                                                    |                             |
 
-Planned ports: `Runner`, `DeviceProbe`, `CoverageStore`, `Clock`.
+The run's ports (`FlowRunner`, `DeviceProbe`, `DevicePreparer`) are in [cli.md](cli.md)'s
+`run`; the coverage service keeps what the app sends through `coverageStore` in `app/`, over
+the `FileSystem` port.
 
 The `@anthropic-ai/sdk` dependency is loaded only when the API provider is used, so no other
 command pays for it.

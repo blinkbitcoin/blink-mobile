@@ -52,6 +52,7 @@ export const emitter = maestroYamlEmitter({
   fixtureScript: 'fixtures/run.js',
   fixtureFlows: {},
   namespaces: null,
+  storyScript: null,
 });
 
 /** The fixture stories imported into /s and resolved against the fixture library. */

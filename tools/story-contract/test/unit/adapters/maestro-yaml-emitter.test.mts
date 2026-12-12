@@ -34,6 +34,7 @@ const emitter = maestroYamlEmitter({
   fixtureFlows: {},
   fixtureScript: 'fixtures/run.js',
   namespaces: null,
+  storyScript: null,
 });
 
 const plan = (overrides: Partial<ExecutionPlan> = {}): ExecutionPlan => ({
@@ -100,6 +101,15 @@ const SNAPSHOTS: readonly [Action, string][] = [
   ],
 ];
 
+/** The story marker for a part of the send flow, as the emitter writes it. */
+const marker = (phase: string) => [
+  '- runScript:',
+  '    file: ../../scripts/story-start.js',
+  '    env:',
+  '      STORY: custodial/send/send-001--pay-an-invoice',
+  `      PHASE: ${phase}`,
+];
+
 describe('MaestroYamlEmitter', () => {
   it('emits each action as its Maestro commands', () => {
     for (const [action, expected] of SNAPSHOTS)
@@ -151,6 +161,7 @@ describe('MaestroYamlEmitter', () => {
       fixtureFlows: {},
       fixtureScript: 'f.js',
       namespaces: null,
+      storyScript: null,
     });
     const [, flow] = byId.emit([plan({ actions: [tap(text('send-button'))] })]);
     assert.match(toText(flow?.bytes ?? new Uint8Array()), /- tapOn:\n {4}id: send-button\n$/);
@@ -162,6 +173,7 @@ describe('MaestroYamlEmitter', () => {
       fixtureFlows: {},
       fixtureScript: 'fixtures/run.js',
       namespaces: { tag: 'account' },
+      storyScript: null,
     });
     const [config, flow] = namespaced.emit([
       plan({ namespace: 'custodial', actions: [runFixture('account')] }),
@@ -176,12 +188,60 @@ describe('MaestroYamlEmitter', () => {
     assert.match(written, /file: \.\.\/\.\.\/fixtures\/run\.js/);
   });
 
+  it('marks where a flow’s setup and its steps begin, when coverage is collected', () => {
+    const marked = maestroYamlEmitter({
+      selectors: defaultSelectorStrategy(),
+      fixtureFlows: {},
+      fixtureScript: 'fixtures/run.js',
+      namespaces: { tag: 'account' },
+      storyScript: 'scripts/story-start.js',
+    });
+    const flowCommands = (actions: ExecutionPlan['actions']) =>
+      toText(
+        marked.emit([plan({ namespace: 'custodial', actions })])[1]?.bytes ?? new Uint8Array(),
+      ).split('\n---\n')[1];
+    const fixture = [
+      '- runScript:',
+      '    file: ../../fixtures/run.js',
+      '    env:',
+      '      FIXTURE: account',
+      '      FIXTURE_PARAMS: "{}"',
+    ];
+    const LAUNCH = ['- launchApp:', '    clearState: true'];
+    const TAP = ['- tapOn:', '    text: Send'];
+    assert.equal(
+      flowCommands([launch(), runFixture('account'), tap(text('Send')), runFixture('account')]),
+      [
+        ...LAUNCH,
+        ...marker('setup'),
+        ...fixture,
+        ...marker('steps'),
+        ...TAP,
+        ...fixture,
+        ...marker('end'),
+        '',
+      ].join('\n'),
+    );
+    assert.equal(
+      flowCommands([launch(), tap(text('Send'))]),
+      [...LAUNCH, ...marker('setup'), ...marker('steps'), ...TAP, ...marker('end'), ''].join('\n'),
+    );
+    assert.equal(
+      flowCommands([launch(), runFixture('account')]),
+      [...LAUNCH, ...marker('setup'), ...fixture, ...marker('steps'), ...marker('end'), ''].join(
+        '\n',
+      ),
+    );
+    assert.equal(flowCommands([tap(text('Send'))]), [...TAP, ''].join('\n'));
+  });
+
   it('follows a fixture’s script with its flow, found from the flow’s folder', () => {
     const withFlows = maestroYamlEmitter({
       selectors: defaultSelectorStrategy(),
       fixtureFlows: { account: 'fixtures/account.yaml' },
       fixtureScript: 'fixtures/run.js',
       namespaces: { tag: 'account' },
+      storyScript: null,
     });
     const [, flow] = withFlows.emit([
       plan({

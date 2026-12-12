@@ -65,6 +65,41 @@ describe('importDeps', () => {
     assert.match(toText(namespaced[1]?.bytes ?? new Uint8Array()), /- account:custodial\n/);
   });
 
+  it('points the flows at the story marker relative to them, when coverage is collected', () => {
+    const contract = {
+      ...parseContractConfig({ flows: '/repo/.maestro/stories' }),
+      coverage: {
+        root: '/repo',
+        include: ['app/**'],
+        exclude: [],
+        storyScript: '/repo/tools/story-contract/maestro/story-start.js',
+        raw: '/r',
+        out: '/o',
+        decisions: '/d.json',
+        jest: null,
+        knip: null,
+      },
+    };
+    const plan = {
+      storyId: 'a-001',
+      area: 'a',
+      scenario: 'S',
+      slug: 's',
+      namespace: null,
+      fixture: null,
+      scenarioHash: 'h',
+      actions: [launch()],
+      requirements: [],
+    };
+    const [, flow] = flowEmitter(contract).emit([plan]);
+    assert.match(
+      toText(flow?.bytes ?? new Uint8Array()),
+      /file: \.\.\/\.\.\/\.\.\/tools\/story-contract\/maestro\/story-start\.js/,
+    );
+    const [, unmarked] = flowEmitter({ ...contract, coverage: null }).emit([plan]);
+    assert.doesNotMatch(toText(unmarked?.bytes ?? new Uint8Array()), /story-start/);
+  });
+
   it('reports as JSON and Markdown', () => {
     assert.equal(reporters().length, 2);
   });

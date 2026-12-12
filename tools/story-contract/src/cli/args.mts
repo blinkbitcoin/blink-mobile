@@ -35,6 +35,8 @@ export type CliArgs = {
   readonly port: number;
   /** The device `run` runs on; ANDROID_SERIAL, or the one Maestro picks, when unset. */
   readonly device: string | null;
+  /** fixtures: collect the app's coverage; run: have the flows say which story they are. */
+  readonly coverage: boolean;
 };
 
 export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>] [--check] [--skip-unavailable]
@@ -42,13 +44,14 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
        story-contract compile --config <path> [--check] [--strict] [--area <area>] [--id <id>]
        story-contract report --config <path> [--check]
        story-contract run --config <path> [--runtime [--dry-run] [--llm …]] [--device <serial>]
-                          [--area <area>] [--id <id>]
+                          [--area <area>] [--id <id>] [--coverage]
        story-contract propose --config <path> --llm [--mode steps|classify] [--top <n>]
                               [--order unlock|frequency] [--area <area>] [--dry-run]
                               [--provider <name>] [--max-cost <usd>] [--max-requests <n>]
        story-contract accept --config <path> <proposal file>
        story-contract refresh --config <path> [--ref <ref>] [--skip-unavailable] [--llm …]
-       story-contract fixtures --config <path> [--port <port>]
+       story-contract fixtures --config <path> [--port <port>] [--coverage]
+       story-contract coverage --config <path>
 
   import              Import the stories from their source into the config's output directory.
   verify              Check the imported stories against their own index.json, offline.
@@ -70,7 +73,10 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
                       classifies); nothing when upstream has not changed. With --llm, also
                       propose namespaces and steps for the added and changed scenarios.
   fixtures            Serve the consumer's fixtures (contract.fixtures) to the flows that run
-                      them, on the loopback, until stopped.
+                      them, on the loopback, until stopped; with --coverage, also collect
+                      the coverage the app sends (contract.coverage), cleared first.
+  coverage            Merge the coverage a run collected into reports, overall and by story,
+                      and write e2e-gaps.md: what no story reaches, with the verdicts on it.
   --config <path>     The consumer's config module (story-contract.config.mts).
   --ref <ref>         A branch, tag or sha to import instead of the config's ref.
   --check             Re-derive everything and fail on any difference; writes nothing.
@@ -93,6 +99,8 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
   --max-cost <usd>    Pay-per-token ceiling for the run (default 2).
   --max-requests <n>  Requests a run may make, cached answers aside (default 10).
   --device <serial>   run: the device to run on (default ANDROID_SERIAL, else Maestro's pick).
+  --coverage          fixtures: collect the app's coverage. run: have each flow say which
+                      story it is, so its coverage counts for that story (STORY_COVERAGE=1).
   --port <port>       fixtures: the port to listen on (default 4010, what the fixture script
                       calls when the flow is given no STORY_FIXTURES_URL; 0 picks a free one).
   -h, --help          Show this help.`;
@@ -116,6 +124,7 @@ const OPTIONS = {
   'max-requests': { type: 'string' },
   port: { type: 'string', default: '4010' },
   device: { type: 'string' },
+  coverage: { type: 'boolean', default: false },
   help: { type: 'boolean', short: 'h', default: false },
 } as const;
 
@@ -188,5 +197,6 @@ export const parseCliArgs = (argv: readonly string[]): CliArgs => {
     target,
     port: portOf(values.port),
     device: values.device ?? null,
+    coverage: values.coverage,
   };
 };

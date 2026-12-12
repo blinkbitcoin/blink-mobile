@@ -14,7 +14,7 @@
   "packageManager": "pnpm@12.23.0",
   "scripts": {
     "story-contract": "node src/cli/main.mts",
-    "test": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 'test/unit/**/*.test.mts' 'test/e2e/**/*.test.mts'",
+    "test": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-include='runtime/**' --test-coverage-exclude='runtime/coverage-entry.cjs' --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 'test/unit/**/*.test.mts' 'test/e2e/**/*.test.mts'",
     "test:unit": "node --test 'test/unit/**/*.test.mts'",
     "test:e2e": "node --test 'test/e2e/**/*.test.mts'",
     "lint": "biome check . && oxlint --deny-warnings .",
@@ -22,14 +22,23 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "dependencies": {
+    "@babel/core": "7.29.0",
     "@anthropic-ai/sdk": "1.19.0",
     "@cucumber/cucumber-expressions": "20.2.0",
     "@cucumber/gherkin": "43.1.0",
     "@cucumber/messages": "35.0.0",
+    "babel-plugin-istanbul": "8.0.0",
+    "istanbul-lib-coverage": "3.2.2",
+    "istanbul-lib-report": "3.0.1",
+    "istanbul-reports": "3.2.0",
     "yaml": "2.9.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
+    "@types/babel__core": "^7.20.5",
+    "@types/istanbul-lib-coverage": "^2.0.6",
+    "@types/istanbul-lib-report": "^3.0.3",
+    "@types/istanbul-reports": "^3.0.4",
     "@types/node": "^26.0.0",
     "oxlint": "1.95.0",
     "typescript": "7.1.0-beta"

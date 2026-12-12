@@ -105,6 +105,8 @@ export const flowEmitter = (contract: ContractConfig): Emitter =>
       ]),
     ),
     namespaces: contract.namespaces === null ? null : { tag: contract.namespaces.tag },
+    storyScript:
+      contract.coverage === null ? null : fromFlows(contract, contract.coverage.storyScript),
   });
 
 /** pending-steps.md lists the patterns seen twice or more; status.json has every one. */

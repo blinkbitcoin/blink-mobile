@@ -42,6 +42,33 @@ describe('loadConfig', () => {
         },
       },
     });
+    const covered = fakeRuntime({
+      modules: {
+        '/repo/user-stories/v.mts': {
+          source: { repo: 'o/r', path: 'docs' },
+          contract: {
+            flows: 'f',
+            coverage: {
+              root: '..',
+              include: ['app/**'],
+              storyScript: 's.js',
+              jest: '../coverage/coverage-final.json',
+            },
+          },
+        },
+      },
+    });
+    assert.deepEqual((await loadConfig(covered, 'user-stories/v.mts')).contract?.coverage, {
+      root: '/repo',
+      include: ['app/**'],
+      exclude: [],
+      storyScript: '/repo/user-stories/s.js',
+      raw: '/repo/user-stories/.cache/coverage',
+      out: '/repo/user-stories/coverage-e2e',
+      decisions: '/repo/user-stories/coverage-decisions.json',
+      jest: '/repo/coverage/coverage-final.json',
+      knip: null,
+    });
     const namespaced = await loadConfig(runtime, 'user-stories/n.mts');
     assert.equal(namespaced.contract?.namespaces?.overrides, '/repo/user-stories/ns.json');
     const { contract } = await loadConfig(runtime, 'user-stories/c.mts');
@@ -57,6 +84,7 @@ describe('loadConfig', () => {
       fixtures: '/repo/user-stories/adapter/fixtures/index.mts',
       fixtureFlows: { account: '/repo/user-stories/adapter/fixtures/account.yaml' },
       background: { required: false, setsNamespace: false },
+      coverage: null,
       run: { command: 'maestro', env: {}, passEnv: [] },
       noShotRules: [],
       llmProviders: ['claude', 'codex', 'agy', 'gemini', 'kimi', 'grok'],

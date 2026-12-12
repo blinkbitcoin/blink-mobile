@@ -11,14 +11,14 @@ read this directory.
 
 ## Status
 
-| Phase                                                        | State   |
-| ------------------------------------------------------------ | ------- |
-| 1. Skeleton, domain, ports, `import` and `verify`            | done    |
-| 2. Step resolver, Maestro emitter, compile and runtime modes | done    |
-| 3. Fixtures against the local backend                        | planned |
-| 4. Run loop on an emulator                                   | planned |
-| 5. End-to-end JS coverage and the gap report                 | planned |
-| 6. LLM-assisted proposer, behind a flag                      | done    |
+| Phase                                                        | State |
+| ------------------------------------------------------------ | ----- |
+| 1. Skeleton, domain, ports, `import` and `verify`            | done  |
+| 2. Step resolver, Maestro emitter, compile and runtime modes | done  |
+| 3. Fixtures against the local backend                        | done  |
+| 4. Run loop on an emulator                                   | done  |
+| 5. End-to-end JS coverage and the gap report                 | done  |
+| 6. LLM-assisted proposer, behind a flag                      | done  |
 
 ## Use
 
@@ -37,6 +37,9 @@ pnpm story-contract propose --config $CONFIG --llm [--dry-run] # LLM proposals, 
 pnpm story-contract propose --config $CONFIG --llm --mode classify  # namespaces, for review
 pnpm story-contract accept --config $CONFIG <proposal file>    # move one in, then compile
 pnpm story-contract refresh --config $CONFIG [--llm]          # new stories: import … report
+pnpm story-contract fixtures --config $CONFIG [--coverage]     # the fixture service
+pnpm story-contract run --config $CONFIG [--coverage]          # the ready flows on a device
+pnpm story-contract coverage --config $CONFIG                  # E2E coverage and its gaps
 ```
 
 `import` reads the source with plain git over HTTPS, with the `gh` CLI as git's credential
@@ -77,6 +80,7 @@ app strings in `test/fixtures/contract`.
 - [When new stories arrive](docs/runbook.md): `refresh`, `refresh.md`, and reviewing what
   went stale
 - [Fixtures](docs/fixtures.md): the state a flow starts in, the fixture service and script
+- [E2E coverage](docs/coverage.md): what the stories reach, by story, and the gap report
 - [Modes](docs/modes.md): compile-time and runtime execution
 - [The LLM proposer](docs/llm.md): providers and their detection, checks, cost control
 - [Authoring an adapter](docs/adapters.md)

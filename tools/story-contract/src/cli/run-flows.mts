@@ -64,9 +64,13 @@ const scratchFlows = async (prepared: Prepared, runtime: Runtime) => {
   return (plan: ExecutionPlan) => flowPath(directory, plan);
 };
 
-/** The config's env, then each name it passes on from the environment, which must be set. */
-const flowEnv = (contract: ContractConfig, runtime: Runtime): Record<string, string> => ({
+/**
+ * The config's env, then each name it passes on from the environment, which must be set;
+ * with --coverage, STORY_COVERAGE=1, which the story marker each flow runs waits for.
+ */
+const flowEnv = (args: CliArgs, contract: ContractConfig, runtime: Runtime) => ({
   ...contract.run.env,
+  ...(args.coverage ? { STORY_COVERAGE: '1' } : {}),
   ...Object.fromEntries(
     contract.run.passEnv.map((name) => [
       name,
@@ -137,7 +141,7 @@ export const executeRun = async (args: CliArgs, runtime: Runtime, prepared: Prep
     runner: runtime.runner,
     fs: runtime.fs,
     command: contract.run.command,
-    env: flowEnv(contract, runtime),
+    env: flowEnv(args, contract, runtime),
     device,
     cwd: runtime.cwd,
     artifacts,

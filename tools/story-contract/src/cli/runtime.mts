@@ -23,6 +23,8 @@ export type Runtime = {
   untilStopped(): Promise<void>;
   /** The time now, ISO 8601. */
   now(): string;
+  /** Settles after the given milliseconds. */
+  wait(ms: number): Promise<void>;
 };
 
 const STOP_SIGNALS = ['SIGINT', 'SIGTERM'] as const;
@@ -49,4 +51,5 @@ export const nodeRuntime = (): Runtime => ({
   loadFresh: (file) => import(`${pathToFileURL(file).href}?fresh=${++loads}`),
   untilStopped,
   now: () => new Date().toISOString(),
+  wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 });

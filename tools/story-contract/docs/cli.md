@@ -124,6 +124,12 @@ export default {
     // recognises (the story says the kind of account it plays in). Invalid scenarios get no
     // flow and are listed in status.md until the story is fixed upstream.
     background: { required: true, setsNamespace: true },
+    // optional: E2E coverage, what it counts and where its reports go (coverage.md)
+    coverage: {
+      root: '..',
+      include: ['app/**/*.{ts,tsx}'],
+      storyScript: '../tools/story-contract/maestro/story-start.js',
+    },
     // what upstream's no_shots.json reasons say a story needs (any case, substring)
     noShots: [{ match: 'BREEZ_API_KEY', requires: 'credentials:breez' }],
     // optional: split the scenarios by a state the stories do not tag (namespaces.md)
@@ -188,7 +194,10 @@ A flow's slug is its scenario name slugified (`scenario-<n>` for a name with no 
 scenarios of a story with the same slug fail the compile. A flow runs the fixture script with
 `FIXTURE` (the fixture's name) and `FIXTURE_PARAMS` (its parameters as JSON) in its env,
 then the fixture's flow if `fixtureFlows` names one. `story-contract fixtures` serves the
-consumer's fixtures to them ([fixtures.md](fixtures.md)).
+consumer's fixtures to them ([fixtures.md](fixtures.md)). With `contract.coverage`, a flow
+also runs the story marker with `STORY` (the flow's name) and `PHASE`: `setup` right after
+its launch, `steps` once the fixtures and switches after it are done; it does nothing unless
+the run collects coverage ([coverage.md](coverage.md)).
 
 ## The source format (blink-stories)
 

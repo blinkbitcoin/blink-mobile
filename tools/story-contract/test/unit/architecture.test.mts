@@ -8,11 +8,12 @@ import { fileURLToPath } from 'node:url';
  * The layer rules, checked on every import in src/: domain depends on nothing, ports on the
  * domain, the app on both, adapters implement ports, and the CLI wires it all together.
  * The DSL and the testing helpers are the consumer's API, on the domain (and, for testing,
- * the resolver). Only adapters and the CLI may touch I/O: Node's built-ins, packages and the
+ * the resolver); the runtime is what runs inside the consumer's bundler. Only adapters, the
+ * CLI and the runtime may touch I/O: Node's built-ins, packages and the
  * process globals.
  */
 
-type Layer = 'domain' | 'ports' | 'app' | 'adapters' | 'cli' | 'dsl' | 'testing';
+type Layer = 'domain' | 'ports' | 'app' | 'adapters' | 'cli' | 'dsl' | 'testing' | 'runtime';
 
 type Rule = {
   readonly imports: readonly Layer[];
@@ -42,6 +43,9 @@ const RULES: Readonly<Record<Layer, Rule>> = {
   // The public step DSL: plain builders over the domain, nothing a consumer's step module
   // could not run anywhere.
   dsl: { imports: ['domain', 'dsl'], builtins: NONE, packages: false, globals: false },
+  // What runs inside the consumer's bundler (Metro): its config helper and transformer,
+  // on the domain, with Node, packages (istanbul's plugin) and the process's environment.
+  runtime: { imports: ['domain', 'runtime'], builtins: /^node:/, packages: true, globals: true },
   // The public helpers for a consumer's step tests: the real resolver, no I/O.
   testing: {
     imports: ['domain', 'ports', 'adapters', 'dsl', 'testing'],

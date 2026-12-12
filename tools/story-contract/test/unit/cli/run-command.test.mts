@@ -275,6 +275,13 @@ describe('run command', () => {
     ]);
   });
 
+  it('has the flows say which story they are when the run collects coverage', async () => {
+    const { runtime, runner } = await setUp();
+    await cli(runtime, 'compile');
+    assert.equal(await cli(runtime, 'run', '--coverage'), 0);
+    assert.ok(maestroCall(runner)?.args.includes('STORY_COVERAGE=1'));
+  });
+
   it('runs freshly emitted flows in runtime mode', async () => {
     const { runtime, runner } = await setUp();
     assert.equal(await cli(runtime, 'run', '--runtime'), 0);

@@ -28,7 +28,8 @@ export type ErrorCode =
   | 'budget'
   | 'fixture'
   | 'red'
-  | 'runner';
+  | 'runner'
+  | 'coverage';
 
 export class StoryContractError extends Error {
   readonly code: ErrorCode;

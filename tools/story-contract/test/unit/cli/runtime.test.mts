@@ -16,6 +16,12 @@ describe('nodeRuntime', () => {
     await runtime.fs.removeTempDir(scratch);
   });
 
+  it('waits as long as it is told', async () => {
+    const started = performance.now();
+    await nodeRuntime().wait(20);
+    assert.ok(performance.now() - started >= 15);
+  });
+
   it('tells the time as ISO 8601', () => {
     assert.match(nodeRuntime().now(), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
   });
