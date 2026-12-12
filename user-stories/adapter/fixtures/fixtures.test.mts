@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { blinkFixtures, fixturesFromEnv, settlePause } from './fixtures.mts';
 
-const NAMES = ['account', 'card', 'api-key', 'contacts', 'dev-switch'];
+const NAMES = ['account', 'user', 'card', 'api-key', 'dev-switch'];
 
 const noBackend = {
   graphql: async () => ({ userLogin: { authToken: 't', errors: [] } }),
   admin: async () => ({}),
   payInvoice: async () => {},
+  releaseUsername: async () => {},
 };
 
 describe('blinkFixtures', () => {

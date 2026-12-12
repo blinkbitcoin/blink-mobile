@@ -21,6 +21,9 @@ const fakeBackend = (answers: Record<string, unknown[]>) => {
     payInvoice: async (request) => {
       paid.push(request);
     },
+    releaseUsername: async (accountId) => {
+      calls.push({ api: 'release', query: accountId });
+    },
   };
   return { backend, calls, paid };
 };
@@ -31,6 +34,17 @@ const wallets = (balance: number) => ({
       wallets: [
         { id: 'usd-1', walletCurrency: 'USD', balance: 0 },
         { id: 'btc-1', walletCurrency: 'BTC', balance },
+      ],
+    },
+  },
+});
+
+const dollars = (balance: number) => ({
+  me: {
+    defaultAccount: {
+      wallets: [
+        { id: 'usd-1', walletCurrency: 'USD', balance },
+        { id: 'btc-1', walletCurrency: 'BTC', balance: 0 },
       ],
     },
   },
@@ -62,6 +76,7 @@ describe('account fixture', () => {
       login: [LOGGED_IN],
       account: [{ accountDetailsByUserPhone: { id: 'account-1' } }],
       level: [{ accountUpdateLevel: { errors: [] } }],
+      available: [{ usernameAvailable: true }],
       username: [{ userUpdateUsername: { errors: [] } }],
       invoice: [{ lnInvoiceCreate: { invoice: { paymentRequest: 'lnbcrt1' }, errors: [] } }],
       wallets: [wallets(0), wallets(0), wallets(10_000)],
@@ -92,15 +107,79 @@ describe('account fixture', () => {
     assert.equal(calls.length, 1);
   });
 
-  it('fails when the sats never arrive', async () => {
+  it('fails when the sats or cents never arrive', async () => {
     const { backend } = fakeBackend({
       login: [LOGGED_IN],
       invoice: [{ lnInvoiceCreate: { invoice: { paymentRequest: 'lnbcrt1' }, errors: [] } }],
+      usdInvoice: [{ lnUsdInvoiceCreate: { invoice: { paymentRequest: 'lnbcrt2' }, errors: [] } }],
       wallets: [wallets(0)],
     });
     await assert.rejects(
       accountFixture(depsWith(backend))({ kind: 'custodial', bitcoinSats: '5' }),
       /account: 5 sats did not arrive/,
+    );
+    await assert.rejects(
+      accountFixture(depsWith(backend))({ kind: 'custodial', usdCents: '200' }),
+      /account: 200 cents did not arrive/,
+    );
+  });
+
+  it('pays cents into the Dollar wallet, and waits for them', async () => {
+    const { backend, calls, paid } = fakeBackend({
+      login: [LOGGED_IN],
+      usdInvoice: [{ lnUsdInvoiceCreate: { invoice: { paymentRequest: 'lnbcrt2' }, errors: [] } }],
+      wallets: [dollars(0), dollars(0), dollars(500)],
+    });
+    await accountFixture(depsWith(backend))({ kind: 'custodial', usdCents: '500' });
+    assert.deepEqual(paid, ['lnbcrt2']);
+    const invoice = calls.find((call) => call.query.includes('lnUsdInvoiceCreate'));
+    assert.deepEqual(invoice?.variables, { input: { walletId: 'usd-1', amount: 500 } });
+  });
+
+  it('makes contacts by paying each a sat, the sats paid in first', async () => {
+    const { backend, calls, paid } = fakeBackend({
+      login: [LOGGED_IN],
+      invoice: [{ lnInvoiceCreate: { invoice: { paymentRequest: 'lnbcrt3' }, errors: [] } }],
+      wallets: [wallets(0), wallets(1002)],
+      // maria is free; an earlier test's jose is deleted first. Each is then made afresh.
+      available: [{ usernameAvailable: true }, { usernameAvailable: false }],
+      holder: [{ accountDetailsByUsername: { id: 'old-jose', status: 'ACTIVE' } }],
+      remove: [{ accountForceDelete: { success: true, errors: [] } }],
+      username: [{ userUpdateUsername: { errors: [] } }],
+      wallet: [
+        { accountDefaultWallet: { id: 'maria-btc' } },
+        { accountDefaultWallet: { id: 'jose-btc' } },
+      ],
+      pay: [{ intraLedgerPaymentSend: { status: 'SUCCESS', errors: [] } }],
+    });
+    await accountFixture(depsWith(backend))({
+      kind: 'custodial',
+      bitcoinSats: '1000',
+      contacts: 'maria, jose',
+    });
+    assert.deepEqual(paid, ['lnbcrt3']);
+    const invoice = calls.find((call) => call.query.includes('lnInvoiceCreate'));
+    assert.deepEqual(invoice?.variables, { input: { walletId: 'btc-1', amount: 1002 } });
+    const payments = calls.filter((call) => call.query.includes('intraLedgerPaymentSend'));
+    assert.deepEqual(
+      payments.map((call) => call.variables),
+      [
+        { input: { walletId: 'btc-1', recipientWalletId: 'maria-btc', amount: 1 } },
+        { input: { walletId: 'btc-1', recipientWalletId: 'jose-btc', amount: 1 } },
+      ],
+    );
+    const named = calls.filter((call) => call.query.includes('userUpdateUsername'));
+    assert.deepEqual(
+      named.map((call) => call.variables),
+      [{ input: { username: 'maria' } }, { input: { username: 'jose' } }],
+    );
+    const removed = calls.filter((call) => call.query.includes('accountForceDelete'));
+    assert.deepEqual(removed[0]?.variables, {
+      input: { accountId: 'old-jose', cancelIfPositiveBalance: false },
+    });
+    assert.deepEqual(
+      calls.filter((call) => call.api === 'release').map((call) => call.query),
+      ['old-jose'],
     );
   });
 
@@ -113,10 +192,13 @@ describe('account fixture', () => {
     const fixture = accountFixture(depsWith(backend));
     await assert.rejects(
       fixture({ kind: 'custodial', bitcoinSats: '1.5' }),
-      /whole number of sats/,
+      /bitcoinSats must be a whole number above zero, not "1.5"/,
     );
-    await assert.rejects(fixture({ kind: 'custodial', bitcoinSats: '0' }), /whole number of sats/);
-    await assert.rejects(fixture({ kind: 'custodial', bitcoinSats: '3' }), /has no Bitcoin wallet/);
+    await assert.rejects(
+      fixture({ kind: 'custodial', usdCents: '0' }),
+      /usdCents must be a whole number above zero/,
+    );
+    await assert.rejects(fixture({ kind: 'custodial', bitcoinSats: '3' }), /has no BTC wallet/);
     await assert.rejects(fixture({ kind: 'custodial', level: '3' }), /no level 3 \(1 or 2\)/);
     await assert.rejects(
       fixture({ kind: 'custodial', level: '0' }),

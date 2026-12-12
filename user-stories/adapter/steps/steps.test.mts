@@ -38,13 +38,14 @@ import assertions from './assertions.mts';
 import deviceSteps from './device.mts';
 import gestures from './gestures.mts';
 import interaction from './interaction.mts';
+import money from './money.mts';
 import navigation from './navigation.mts';
 import state from './state.mts';
 
 /** Blink's whole library, its quoted text checked against the app's English strings. */
 const map = jsonAppMap(appMap);
 const steps = stepTester(
-  [...assertions, ...deviceSteps, ...gestures, ...interaction, ...navigation, ...state],
+  [...assertions, ...deviceSteps, ...gestures, ...interaction, ...money, ...navigation, ...state],
   i18nStringCatalog(en),
   map,
 );
@@ -194,6 +195,19 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   ['Given the non-custodial feature flag is off', [setDevSwitch('non-custodial', false)]],
   // device
   ['Given the scanner is open', route('scanningQRCode')],
+  // money and people
+  [
+    'Given my Bitcoin Balance holds 10000 sats',
+    // Folded into the account the variant starts in, which says its kind.
+    [runFixture('account', { bitcoinSats: '10000' })],
+  ],
+  ['Given my Bitcoin Balance holds 10,000 sats', [runFixture('account', { bitcoinSats: '10000' })]],
+  [
+    'Given I am logged in to a custodial account with transactions',
+    [runFixture('account', { kind: 'custodial', bitcoinSats: '1000' })],
+  ],
+  ['Given I have contacts "maria" and "jose"', [runFixture('account', { contacts: 'maria,jose' })]],
+  ['Given "maria" exists and is not in my contacts', [runFixture('user', { username: 'maria' })]],
   // gestures, switches and the network
   [
     'When I slide to send',
@@ -304,6 +318,8 @@ describe("Blink's step library", () => {
       'Then the row reads "maria"',
       'Then the row reads "Priority ~ 10m"',
       'When I switch "Teleport" on',
+      'Given my Bitcoin Balance holds 10.5 sats',
+      'Given my Bitcoin Balance holds 1,00 sats',
     ])
       assert.equal((await steps.resolve(line)).kind, 'pending', line);
   });

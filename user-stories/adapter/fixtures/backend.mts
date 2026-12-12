@@ -1,7 +1,7 @@
 /*
  * What Blink's fixtures need from the local backend (docs/local-backend.md): its public
- * GraphQL as a user, its admin GraphQL, and the outside lightning node that pays a user's
- * invoice. local-backend.mts is the real one; the tests hand the fixtures a fake.
+ * GraphQL as a user, its admin GraphQL, the outside lightning node that pays a user's
+ * invoice, and its database, where a closed test account gives its username back. local-backend.mts is the real one; the tests hand the fixtures a fake.
  */
 
 export type Variables = Readonly<Record<string, unknown>>;
@@ -13,4 +13,9 @@ export type Backend = {
   admin(query: string, variables?: Variables): Promise<unknown>;
   /** Pays a BOLT11 invoice from the node outside Blink, as someone else would. */
   payInvoice(paymentRequest: string): Promise<void>;
+  /**
+   * Clears the username of the closed account with the id, so a fresh test account can take
+   * it: Blink's API keeps a closed account's username for good.
+   */
+  releaseUsername(accountId: string): Promise<void>;
 };

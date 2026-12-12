@@ -1,5 +1,7 @@
 import type { FixtureParams } from '../../../tools/story-contract/src/dsl/index.mts';
 import type { Backend } from './backend.mts';
+import { COUNTRY_CODE, login, payload, setUsername } from './blink-api.mts';
+import { claimUsername, payContacts, usernamesOf } from './people.mts';
 
 /*
  * `account`: the account a flow starts in, made fresh on the local backend for every flow, so
@@ -12,8 +14,13 @@ import type { Backend } from './backend.mts';
  *   kind         custodial | non-custodial | logged-out (the variant's namespace)
  *   level        1 | 2 (a phone login starts at 1). Not 0: a trial account is a device
  *                account the app makes itself, with no phone login, which this cannot be.
- *   username     a username to set, or `none` (the default: a new account has none)
- *   bitcoinSats  sats to pay into the Bitcoin wallet, over lightning
+ *   username     a username to set, or `none` (the default: a new account has none); an
+ *                earlier test account holding it is deleted first (people.mts)
+ *   bitcoinSats  sats to pay into the Bitcoin wallet, over lightning (a received transaction)
+ *   usdCents     cents to pay into the Dollar wallet, over lightning
+ *   contacts     usernames, comma-separated, the account has paid a sat each, so they are
+ *                its contacts; each is a fresh account (people.mts). The sats
+ *                they take are paid in first, so the balance is still `bitcoinSats`.
  * Anything else fails the flow, naming it: a step that asks for state the fixture cannot make
  * yet must not pass against the wrong state.
  */
@@ -40,36 +47,26 @@ export type AccountDeps = {
   readonly pause: () => Promise<void>;
 };
 
-const COUNTRY_CODE = '+503';
 const SETTLE_CHECKS = 30;
 const LEVELS: Readonly<Record<string, string>> = { '1': 'ONE', '2': 'TWO' };
-const KNOWN = new Set(['kind', 'level', 'username', 'bitcoinSats']);
-
-const LOGIN = `mutation login($input: UserLoginInput!) {
-  userLogin(input: $input) { authToken errors { message } }
-}`;
+const KNOWN = new Set(['kind', 'level', 'username', 'bitcoinSats', 'usdCents', 'contacts']);
 const WALLETS = '{ me { defaultAccount { wallets { id walletCurrency balance } } } }';
-const SET_USERNAME = `mutation username($input: UserUpdateUsernameInput!) {
-  userUpdateUsername(input: $input) { errors { message } }
-}`;
-const INVOICE = `mutation invoice($input: LnInvoiceCreateInput!) {
+const INVOICES = {
+  BTC: `mutation invoice($input: LnInvoiceCreateInput!) {
   lnInvoiceCreate(input: $input) { invoice { paymentRequest } errors { message } }
-}`;
+}`,
+  USD: `mutation usdInvoice($input: LnUsdInvoiceCreateInput!) {
+  lnUsdInvoiceCreate(input: $input) { invoice { paymentRequest } errors { message } }
+}`,
+} as const;
+
+type Currency = keyof typeof INVOICES;
 const ACCOUNT_ID = `query account($phone: Phone!) { accountDetailsByUserPhone(phone: $phone) { id } }`;
 const SET_LEVEL = `mutation level($input: AccountUpdateLevelInput!) {
   accountUpdateLevel(input: $input) { errors { message } }
 }`;
 
 type Wallet = { readonly id: string; readonly walletCurrency: string; readonly balance: number };
-
-/** The mutation's payload, failing on the errors it reports. */
-const payload = <T,>(data: unknown, key: string): T => {
-  const value = (data as Record<string, { errors?: { message: string }[] } & T>)[key];
-  const errors = value?.errors ?? [];
-  if (value === undefined || errors.length > 0)
-    throw new Error(`${key}: ${errors.map((error) => error.message).join('; ') || 'no answer'}`);
-  return value;
-};
 
 const unsupported = (params: FixtureParams): void => {
   const unknown = Object.keys(params).filter((key) => !KNOWN.has(key));
@@ -79,18 +76,12 @@ const unsupported = (params: FixtureParams): void => {
     );
 };
 
-const login = async (backend: Backend, phone: string): Promise<string> =>
-  payload<{ authToken: string }>(
-    await backend.graphql(null, LOGIN, { input: { phone, code: '000000' } }),
-    'userLogin',
-  ).authToken;
-
-const btcWallet = async (backend: Backend, token: string): Promise<Wallet> => {
+const walletOf = async (backend: Backend, token: string, currency: Currency): Promise<Wallet> => {
   const data = (await backend.graphql(token, WALLETS)) as {
     me: { defaultAccount: { wallets: Wallet[] } };
   };
-  const wallet = data.me.defaultAccount.wallets.find((item) => item.walletCurrency === 'BTC');
-  if (wallet === undefined) throw new Error('account: the new account has no Bitcoin wallet');
+  const wallet = data.me.defaultAccount.wallets.find((item) => item.walletCurrency === currency);
+  if (wallet === undefined) throw new Error(`account: the new account has no ${currency} wallet`);
   return wallet;
 };
 
@@ -111,38 +102,66 @@ const setLevel = async (backend: Backend, phone: string, level: string): Promise
   );
 };
 
-const setUsername = async (backend: Backend, token: string, username: string): Promise<void> => {
-  payload(
-    await backend.graphql(token, SET_USERNAME, { input: { username } }),
-    'userUpdateUsername',
-  );
+/** A whole, positive amount of the parameter, or none when it is absent. */
+const amountOf = (params: FixtureParams, key: string): number => {
+  const raw = params[key];
+  if (raw === undefined) return 0;
+  const amount = Number(raw);
+  if (!Number.isInteger(amount) || amount <= 0)
+    throw new Error(`account: ${key} must be a whole number above zero, not "${raw}"`);
+  return amount;
 };
 
-const fund = async (deps: AccountDeps, token: string, sats: string): Promise<void> => {
-  const amount = Number(sats);
-  if (!Number.isInteger(amount) || amount <= 0)
-    throw new Error(`account: bitcoinSats must be a whole number of sats, not "${sats}"`);
-  const wallet = await btcWallet(deps.backend, token);
+const MUTATIONS: Readonly<Record<Currency, string>> = {
+  BTC: 'lnInvoiceCreate',
+  USD: 'lnUsdInvoiceCreate',
+};
+
+/** Pays the amount (sats, or cents) into the wallet over lightning, and waits for it. */
+const fund = async (
+  deps: AccountDeps,
+  token: string,
+  { currency, amount }: { readonly currency: Currency; readonly amount: number },
+): Promise<void> => {
+  const wallet = await walletOf(deps.backend, token, currency);
   const { invoice } = payload<{ invoice: { paymentRequest: string } }>(
-    await deps.backend.graphql(token, INVOICE, { input: { walletId: wallet.id, amount } }),
-    'lnInvoiceCreate',
+    await deps.backend.graphql(token, INVOICES[currency], {
+      input: { walletId: wallet.id, amount },
+    }),
+    MUTATIONS[currency],
   );
   await deps.backend.payInvoice(invoice.paymentRequest);
   for (let check = 0; check < SETTLE_CHECKS; check++) {
-    if ((await btcWallet(deps.backend, token)).balance >= amount) return;
+    if ((await walletOf(deps.backend, token, currency)).balance >= wallet.balance + amount) return;
     await deps.pause();
   }
-  throw new Error(`account: ${amount} sats did not arrive`);
+  throw new Error(`account: ${amount} ${currency === 'BTC' ? 'sats' : 'cents'} did not arrive`);
+};
+
+/** The money and contacts the parameters ask for: the contacts' sats paid in with the rest. */
+const fill = async (deps: AccountDeps, token: string, params: FixtureParams): Promise<void> => {
+  const contacts = usernamesOf(params.contacts ?? '');
+  const sats = amountOf(params, 'bitcoinSats') + contacts.length;
+  const cents = amountOf(params, 'usdCents');
+  if (sats > 0) await fund(deps, token, { currency: 'BTC', amount: sats });
+  if (cents > 0) await fund(deps, token, { currency: 'USD', amount: cents });
+  if (contacts.length > 0) {
+    const walletId = (await walletOf(deps.backend, token, 'BTC')).id;
+    await payContacts(deps, { token, walletId }, contacts);
+  }
 };
 
 const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<AccountResult> => {
   const nationalNumber = deps.newNationalNumber();
   const phone = `${COUNTRY_CODE}${nationalNumber}`;
   const token = await login(deps.backend, phone);
-  const { level, username = 'none', bitcoinSats } = params;
+  const { level, username = 'none' } = params;
   if (level !== undefined) await setLevel(deps.backend, phone, level);
-  if (username !== 'none') await setUsername(deps.backend, token, username);
-  if (bitcoinSats !== undefined) await fund(deps, token, bitcoinSats);
+  if (username !== 'none') {
+    await claimUsername(deps.backend, username);
+    await setUsername(deps.backend, token, username);
+  }
+  await fill(deps, token, params);
   return { kind: 'custodial', phone, nationalNumber, token };
 };
 

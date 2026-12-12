@@ -73,7 +73,7 @@ describe('localBackend', () => {
     await backend.admin('query { b }');
     assert.equal(runs.length, 2);
     assert.deepEqual(runs[0]?.slice(0, 5), ['docker', 'exec', 'stack-hydra-1', 'hydra', 'create']);
-    assert.ok(runs[0]?.includes('VIEW_ACCOUNTS CHANGELEVEL_ACCOUNT'));
+    assert.ok(runs[0]?.includes('VIEW_ACCOUNTS CHANGELEVEL_ACCOUNT DELETE_ACCOUNTS'));
     assert.ok(runs[1]?.includes('secret-1'));
     assert.equal(sent[0]?.url, 'http://localhost:9/admin/graphql');
     const headers = (sent[1]?.init.headers ?? {}) as Record<string, string>;
@@ -106,6 +106,34 @@ describe('localBackend', () => {
     assert.equal(runs.length, 3);
     const empty = localBackend({ ...OPTIONS, fetch, exec: async () => '{}' });
     await assert.rejects(empty.admin('q'), /hydra answered no client_id/);
+  });
+
+  it('clears a closed account’s username in the database, for that account alone', async () => {
+    const runs: string[][] = [];
+    const exec: Exec = async (file, args) => {
+      runs.push([file, ...args]);
+      return JSON.stringify({ modifiedCount: runs.length === 1 ? 1 : 0 });
+    };
+    const backend = localBackend({ ...OPTIONS, ...fakeFetch([]), exec });
+    const id = '975b6716-9eb7-487b-a199-472ca36ac4fa';
+    await backend.releaseUsername(id);
+    assert.deepEqual(runs[0]?.slice(0, 5), [
+      'docker',
+      'exec',
+      'stack-mongodb-1',
+      'mongosh',
+      '--quiet',
+    ]);
+    assert.match(
+      String(runs[0]?.at(-1)),
+      new RegExp(`"id":"${id}","username":\\{"\\$exists":true\\}`),
+    );
+    await assert.rejects(backend.releaseUsername(id), /had no username to release/);
+    await assert.rejects(
+      backend.releaseUsername('x"});db.dropDatabase();({"'),
+      /is not an account id/,
+    );
+    assert.equal(runs.length, 2);
   });
 
   it('pays an invoice from the outside node', async () => {

@@ -20,8 +20,13 @@ export type LocalBackendOptions = {
   readonly exec: Exec;
 };
 
-/** What the fixtures do through the admin API, and nothing more. */
-const ADMIN_SCOPE = 'VIEW_ACCOUNTS CHANGELEVEL_ACCOUNT';
+/**
+ * What the fixtures do through the admin API, and nothing more: find accounts, set their
+ * level, and delete the earlier test account that holds a username a story needs (people.mts).
+ */
+const ADMIN_SCOPE = 'VIEW_ACCOUNTS CHANGELEVEL_ACCOUNT DELETE_ACCOUNTS';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const LNCLI_AUTH = [
   '--macaroonpath',
@@ -114,6 +119,23 @@ export const localBackend = ({ gateway, project, fetch, exec }: LocalBackendOpti
         response = await send();
       }
       return answerOf(response, 'admin GraphQL');
+    },
+    releaseUsername: async (accountId) => {
+      if (!UUID.test(accountId))
+        throw new Error(`releaseUsername: "${accountId}" is not an account id`);
+      const filter = JSON.stringify({ id: accountId, username: { $exists: true } });
+      const answer = await exec('docker', [
+        'exec',
+        `${project}-mongodb-1`,
+        'mongosh',
+        '--quiet',
+        'galoy',
+        '--eval',
+        `JSON.stringify(db.accounts.updateOne(${filter}, { $unset: { username: '' } }))`,
+      ]);
+      const { modifiedCount } = JSON.parse(answer) as { modifiedCount: number };
+      if (modifiedCount !== 1)
+        throw new Error(`releaseUsername: account ${accountId} had no username to release`);
     },
     payInvoice: async (paymentRequest) => {
       await exec('docker', [

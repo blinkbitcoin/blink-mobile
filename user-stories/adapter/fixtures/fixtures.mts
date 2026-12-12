@@ -5,6 +5,7 @@ import { accountFixture } from './account.mts';
 import type { Backend } from './backend.mts';
 import { devSwitchFixture } from './dev-switch.mts';
 import { type Exec, localBackend } from './local-backend.mts';
+import { userFixture } from './people.mts';
 
 /*
  * Blink's fixtures, as `story-contract fixtures` serves them (contract.fixtures): what each
@@ -19,16 +20,13 @@ export const blinkFixtures = (backend: Backend, pause: () => Promise<void>) => {
   const notYet = (name: string, why: string) => async (params: FixtureParams) => {
     throw new Error(`${name} ${JSON.stringify(params)}: not available yet (${why})`);
   };
+  // An El Salvador mobile number, as the app's local-backend login picks that country.
+  const newNationalNumber = () => `7${String(randomInt(0, 10_000_000)).padStart(7, '0')}`;
   return {
-    account: accountFixture({
-      backend,
-      // An El Salvador mobile number, as the app's local-backend login picks that country.
-      newNationalNumber: () => `7${String(randomInt(0, 10_000_000)).padStart(7, '0')}`,
-      pause,
-    }),
+    account: accountFixture({ backend, newNationalNumber, pause }),
+    user: userFixture({ backend, newNationalNumber }),
     card: notYet('card', 'the local backend runs no card service'),
     'api-key': notYet('api-key', 'no fixture for API keys yet'),
-    contacts: notYet('contacts', 'no fixture for contacts yet'),
     'dev-switch': devSwitchFixture,
   };
 };
