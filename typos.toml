@@ -1,6 +1,7 @@
 [default]
 # Breez's regional host, named in the backend-independence doc: a hostname, not a word.
-extend-ignore-re = ["nd1\\.breez\\.technology"]
+# The story step library's accepted LLM proposals are named by a hash (llm-6ba02885): hex, not words.
+extend-ignore-re = ["nd1\\.breez\\.technology", "llm-[0-9a-f]{8}"]
 
 [default.extend-identifiers]
 youreConverting = "youreConverting"
