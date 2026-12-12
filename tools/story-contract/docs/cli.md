@@ -214,21 +214,28 @@ the run collects coverage ([coverage.md](coverage.md)).
 
 ## Drafting Backgrounds
 
-`backgrounds` drafts, for each story without a valid Background whose scenarios all run in
-one namespace, a Background with that namespace's Given (`contract.background.givens`), into
-its area file as the source has it at the imported commit (`source.json`; network, git):
+`backgrounds` drafts the Background each story without a valid one lacks, with its
+namespace's Given (`contract.background.givens`), into its area file as the source has it at
+the imported commit (`source.json`; network, git):
 
-- **Checked.** Every draft is parsed with the story, and each scenario must pass the
-  Background rules; a draft that does not is rejected, with why.
+- **One namespace.** A story whose scenarios all run in one namespace gets one Background.
+- **Several.** A story whose scenarios run in more than one gets a `Rule:` per namespace,
+  each with its own Background, and its scenarios under the Rules of the namespaces they run
+  in; one that runs in two is under both, its name saying which (`Empty (custodial)`), since
+  a story's scenario names must differ.
+- **Checked.** Every draft is parsed with the story; each scenario must pass the Background
+  rules; and, resolved as an import would read it, each scenario of a Rule must run in that
+  Rule's namespace (its own Given could put it in another). A story that already has Rules,
+  or an outline whose rows run in different namespaces or that has no rows, is not drafted
+  either. Each is rejected, with why.
 - **Written.** The drafted area files go to `<outputDir>/.cache/backgrounds/`, under their
   names in the source, for the stories' author to review and take upstream; the next import
   brings them in. Nothing upstream changes.
 - **Reported.** `<reports>/backgrounds.md` counts the stories by what was done; gives the
   variants by status now and as an import with the drafts in would resolve them; lists the
-  drafted stories by Given; and lists what is left to the author: stories whose scenarios run
-  in more than one namespace (one Background cannot set two: split the story, or give each
-  namespace a `Rule:` with its own Background), stories with an unclassified scenario, and
-  namespaces with no Given configured.
+  drafted stories by Given and those drafted as Rules; and lists what is left to the author:
+  stories with an unclassified scenario, namespaces with no Given configured, and the
+  rejected drafts.
 
 ## The source format (blink-stories)
 

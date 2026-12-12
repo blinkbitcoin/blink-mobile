@@ -22,7 +22,7 @@ export type BackgroundsReport = DraftResult & {
 const LABELS: Readonly<Record<DraftKind, string>> = {
   valid: 'Valid already',
   drafted: 'Drafted',
-  several: 'Scenarios in more than one kind of account',
+  rules: 'Drafted as a Rule per kind of account',
   unclassified: 'A scenario nothing classifies',
   'no-given': 'No Given configured for its kind of account',
 };
@@ -49,31 +49,40 @@ const impact = (result: DraftResult): string[] =>
     }),
   );
 
-/** The drafted stories by the Given they got. */
+/** The drafts of a kind the check kept. */
+const kept = (result: DraftResult, kind: DraftKind): Draft[] =>
+  ofKind(result, kind).filter((draft) => !result.rejected.some((one) => one.id === draft.id));
+
+/** The stories drafted one Background, by the Given they got. */
 const drafted = (result: DraftResult): string[] => {
-  const rejected = new Set(result.rejected.map((one) => one.id));
   const byGiven = new Map<string, string[]>();
-  for (const draft of ofKind(result, 'drafted'))
-    if (!rejected.has(draft.id))
-      byGiven.set(String(draft.given), [...(byGiven.get(String(draft.given)) ?? []), draft.id]);
-  return [...byGiven].flatMap(([given, ids]) => [
+  for (const draft of kept(result, 'drafted'))
+    byGiven.set(String(draft.given), [...(byGiven.get(String(draft.given)) ?? []), draft.id]);
+  return [
     '',
-    `### Given ${given} (${ids.length})`,
-    '',
-    ids.join(', '),
-  ]);
+    `## Drafted (${kept(result, 'drafted').length})`,
+    ...[...byGiven].flatMap(([given, ids]) => [
+      '',
+      `### Given ${given} (${ids.length})`,
+      '',
+      ids.join(', '),
+    ]),
+  ];
 };
 
 const section = (title: string, intro: string, lines: readonly string[]): string[] =>
   lines.length === 0 ? [] : ['', `## ${title} (${lines.length})`, '', intro, '', ...lines];
 
+/** The stories drafted a Rule per namespace. */
+const ruled = (report: BackgroundsReport): string[] =>
+  section(
+    LABELS.rules,
+    'Their scenarios run in more than one kind of account, which one Background cannot set: each kind is a `Rule:` with its own Background, and a scenario that runs in two is under both, its name saying which.',
+    kept(report, 'rules').map((draft) => `- ${draft.id}: ${draft.namespaces.join(', ')}`),
+  );
+
 /** The stories left to their author, each kind with what to do. */
 const leftToAuthor = (report: BackgroundsReport): string[] => [
-  ...section(
-    LABELS.several,
-    'One Background cannot set two kinds of account: its author splits the story, or gives each kind a `Rule:` with its own Background.',
-    ofKind(report, 'several').map((draft) => `- ${draft.id}: ${draft.namespaces.join(', ')}`),
-  ),
   ...section(
     LABELS.unclassified,
     'Classify the scenario first (`propose --mode classify`, then review), and draft again.',
@@ -86,7 +95,7 @@ const leftToAuthor = (report: BackgroundsReport): string[] => [
   ),
   ...section(
     'Rejected',
-    'Drafted, but the story with it does not parse or still fails the Background rules.',
+    'Drafted, but the check failed: the story with it does not parse, still fails the Background rules, or would run a scenario of a Rule in another kind of account.',
     report.rejected.map((one) => `- ${one.id}: ${one.reason}`),
   ),
 ];
@@ -112,8 +121,8 @@ export const markdownBackgrounds = (report: BackgroundsReport): string =>
     '',
     ...impact(report),
     '',
-    `## Drafted (${ofKind(report, 'drafted').length - report.rejected.length})`,
-    ...drafted(report),
+    ...drafted(report).slice(1),
+    ...ruled(report),
     ...leftToAuthor(report),
     '',
   ].join('\n');

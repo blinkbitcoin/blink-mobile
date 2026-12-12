@@ -54,7 +54,9 @@ export const backgroundsCommand: Command = async (args, runtime) => {
     report,
     toBytes(markdownBackgrounds({ ...result, repo: config.source.repo, sha, out })),
   );
-  const drafted = result.drafts.filter((draft) => draft.kind === 'drafted').length;
+  const drafted = result.drafts.filter(
+    (draft) => draft.kind === 'drafted' || draft.kind === 'rules',
+  ).length;
   runtime.logger.info(
     `backgrounds: ${drafted - result.rejected.length} drafted into ${result.written.length} area files in ${out}; ${result.rejected.length} rejected; see ${report}`,
   );

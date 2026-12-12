@@ -6,12 +6,15 @@ import {
   type Patch,
   patchArea,
   type Rejected,
+  scenarioBlocks,
   withBackground,
+  withRules,
 } from '../domain/background-draft.mts';
+import { scenarioSlugs } from '../domain/flows.mts';
 import type { NamespaceConfig } from '../domain/namespaces.mts';
 import type { ScenarioOutcome } from '../domain/outcome.mts';
 import type { StatusKind } from '../domain/status.mts';
-import { type Story, scenarioHash } from '../domain/story.mts';
+import type { Story } from '../domain/story.mts';
 import { toBytes, toText } from '../domain/text.mts';
 import type { FeatureParser } from '../ports/feature-parser.mts';
 import type { FileSystem } from '../ports/file-system.mts';
@@ -21,12 +24,13 @@ import type { StoryScenarios } from './read-stories.mts';
 
 /*
  * Drafted Backgrounds, for upstream (`story-contract backgrounds`). Each story without a
- * valid Background whose scenarios all run in one namespace gets one, drafted into its area
- * file as upstream has it at the imported commit. Every draft is checked: the story's
- * Gherkin with it parses, and every scenario of it passes the consumer's Background rules;
- * one that does not is rejected, saying why. Then the stories are resolved again as they
- * would be imported with the drafts in, so the report says what the drafts would unblock,
- * and what they would hold for review (a reviewed entry is pinned to a scenario's text).
+ * valid Background gets one drafted into its area file as upstream has it at the imported
+ * commit: one Background for a story in one namespace, a Rule per namespace for a story in
+ * several. Every draft is checked three ways: the story's Gherkin with it parses; every
+ * scenario of it passes the consumer's Background rules; and, resolved as an import would
+ * read it, every scenario of a Rule is in that Rule's namespace (a scenario's own Given could
+ * put it in another). A draft that fails is rejected, saying why, and left out. The report
+ * then says what the drafts would unblock, and hold for review.
  */
 
 export type DraftDeps = {
@@ -49,70 +53,181 @@ export type DraftRequest = {
   readonly out: string;
 };
 
-const draftsOf = (request: DraftRequest): Draft[] =>
-  request.stories.map((story) =>
-    draftFor(
-      {
-        id: story.entry.id,
-        scenarios: story.scenarios.map((scenario) => {
-          const variants = request.outcomes.filter(
-            (outcome) => outcome.storyId === story.entry.id && outcome.slug === scenario.slug,
-          );
-          return {
-            namespaces: variants.flatMap((outcome) => outcome.namespace ?? []),
-            invalid: variants.some((outcome) => outcome.status.kind === 'invalid'),
-          };
-        }),
-      },
-      request.background.givens,
+/** Each scenario's namespaces, and whether it is invalid, in the story's order. */
+const scenariosOf = (story: StoryScenarios, outcomes: readonly ScenarioOutcome[]) =>
+  story.scenarios.map((scenario) => {
+    const variants = outcomes.filter(
+      (outcome) => outcome.storyId === story.entry.id && outcome.slug === scenario.slug,
+    );
+    return {
+      namespaces: variants.flatMap((outcome) => outcome.namespace ?? []),
+      invalid: variants.some((outcome) => outcome.status.kind === 'invalid'),
+    };
+  });
+
+/** A drafted story: its Gherkin as drafted, and what each scenario of it is meant to run in. */
+type Drafted = {
+  readonly draft: Draft;
+  readonly story: Story;
+  readonly gherkin: readonly string[];
+  /** By scenario name, the namespace its Rule sets; empty for a single Background. */
+  readonly meant: ReadonlyMap<string, string>;
+};
+
+const parse = (deps: DraftDeps, id: string, lines: readonly string[]) =>
+  deps.features.parse(`${id}.feature`, lines.join('\n')).scenarios;
+
+type Block = { readonly namespaces: readonly string[]; readonly count: number };
+
+/** Each scenario block's namespaces (those of the scenarios it expands to, which must agree). */
+const blocksOf = (
+  deps: DraftDeps,
+  blocks: readonly string[][],
+  each: readonly (readonly string[])[],
+): Block[] => {
+  let next = 0;
+  return blocks.map((lines) => {
+    const count = parse(deps, 'block', ['Feature: block', ...lines]).length;
+    const expanded = each.slice(next, next + count);
+    next += count;
+    const [first, ...rest] = expanded;
+    // A Rule holds a scenario that runs somewhere: one that expands to none would be lost.
+    if (first === undefined) throw new Error('a Scenario Outline with no Examples rows');
+    if (rest.some((names) => names.join() !== first.join()))
+      throw new Error('an outline whose rows run in different namespaces');
+    return { namespaces: first, count };
+  });
+};
+
+/** The namespace each scenario of the drafted Gherkin is under, in its order: its Rule's. */
+const ruleOrder = (draft: Draft, blocks: readonly Block[]): string[] =>
+  draft.rules.flatMap(({ namespace }) =>
+    blocks.flatMap((block) =>
+      block.namespaces.includes(namespace)
+        ? Array.from({ length: block.count }, () => namespace)
+        : [],
     ),
   );
 
-/** Why the story's Gherkin with the draft fails, or null when it parses and passes. */
-const draftProblem = (
+/** The story's Gherkin as drafted, or why it cannot be. */
+const draftGherkin = (
   deps: DraftDeps,
-  request: DraftRequest,
-  { story, given }: { readonly story: Story; readonly given: string },
+  draft: Draft,
+  { story, each }: { readonly story: Story; readonly each: readonly (readonly string[])[] },
 ) => {
-  try {
-    const { scenarios } = deps.features.parse(
-      `${story.id}.feature`,
-      withBackground(story.gherkin, given).join('\n'),
-    );
-    const problems = scenarios.flatMap(
-      (scenario) => backgroundProblem(scenario, request.background, request.namespaces) ?? [],
-    );
-    return problems[0] ?? null;
-  } catch (error) {
-    return (error as Error).message;
-  }
+  if (draft.kind === 'drafted')
+    return { gherkin: withBackground(story.gherkin, String(draft.given)), meant: new Map() };
+  const blocks = scenarioBlocks(story.gherkin);
+  if (blocks === null) throw new Error('it has Rules already');
+  const parts = blocksOf(deps, blocks.scenarios, each);
+  const gherkin = withRules(
+    blocks,
+    parts.map((part) => part.namespaces),
+    draft.rules,
+  );
+  const order = ruleOrder(draft, parts);
+  const meant = new Map(
+    parse(deps, story.id, gherkin).map(({ name }, index) => [name, String(order[index])]),
+  );
+  return { gherkin, meant };
 };
 
-/** The source's stories by id, each with the area file it is in. */
+/** Why the drafted Gherkin fails the Background rules, or null when it passes. */
+const ruleProblem = (deps: DraftDeps, request: DraftRequest, drafted: Drafted) =>
+  parse(deps, drafted.story.id, drafted.gherkin)
+    .map((scenario) => backgroundProblem(scenario, request.background, request.namespaces))
+    .find((problem) => problem !== null) ?? null;
+
+/** The source's stories by id, each with the area file it is in, and the files' text. */
 const upstreamStories = async (deps: DraftDeps, sha: string) => {
   const snapshot = await deps.source.fetch(sha);
-  const areas = new Map(snapshot.areas.map((file) => [file.name, toText(file.bytes)]));
-  const stories = new Map(
-    snapshot.areas.flatMap((file) =>
-      deps.parser.parse(file).stories.map((story) => [story.id, story]),
+  return {
+    areas: new Map(snapshot.areas.map((file) => [file.name, toText(file.bytes)])),
+    stories: new Map(
+      snapshot.areas.flatMap((file) =>
+        deps.parser.parse(file).stories.map((story) => [story.id, story] as const),
+      ),
     ),
-  );
-  return { areas, stories };
+  };
 };
 
-/** The scenarios as an import of the drafted story would read them. */
-const drafted = (story: StoryScenarios, given: string): StoryScenarios => ({
-  ...story,
-  scenarios: story.scenarios.map((scenario) => {
-    const steps = [{ keyword: 'Given', text: given }, ...scenario.steps];
-    return {
-      ...scenario,
-      steps,
-      background: (scenario.background ?? 0) + 1,
-      hash: scenarioHash(scenario.name, steps),
-    };
-  }),
-});
+/** One draft made and checked against its upstream story; throws why it cannot be. */
+const makeDraft = (
+  deps: DraftDeps,
+  request: DraftRequest,
+  { draft, upstream }: { readonly draft: Draft; readonly upstream: ReadonlyMap<string, Story> },
+): Drafted => {
+  const story = upstream.get(draft.id);
+  if (story === undefined) throw new Error(`${draft.id} is not in the source at ${request.sha}`);
+  const imported = request.stories.find((one) => one.entry.id === draft.id) as StoryScenarios;
+  const each = scenariosOf(imported, request.outcomes).map((scenario) => scenario.namespaces);
+  const made = { draft, story, ...draftGherkin(deps, draft, { story, each }) };
+  const problem = ruleProblem(deps, request, made);
+  if (problem !== null) throw new Error(problem);
+  return made;
+};
+
+type Checked = { readonly drafted: Drafted[]; readonly rejected: Rejected[] };
+
+const checkDrafts = (
+  deps: DraftDeps,
+  request: DraftRequest,
+  {
+    drafts,
+    upstream,
+  }: { readonly drafts: readonly Draft[]; readonly upstream: ReadonlyMap<string, Story> },
+): Checked => {
+  const checked: Checked = { drafted: [], rejected: [] };
+  for (const draft of drafts)
+    try {
+      checked.drafted.push(makeDraft(deps, request, { draft, upstream }));
+    } catch (error) {
+      checked.rejected.push({ id: draft.id, reason: (error as Error).message });
+    }
+  return checked;
+};
+
+/** The story as an import of its drafted Gherkin would read it. */
+const asImported = (deps: DraftDeps, story: StoryScenarios, drafted: Drafted): StoryScenarios => {
+  const scenarios = parse(deps, story.entry.id, drafted.gherkin);
+  const slugs = scenarioSlugs(
+    story.entry.id,
+    scenarios.map((scenario) => scenario.name),
+  );
+  return {
+    ...story,
+    scenarios: scenarios.map((scenario, index) => ({ ...scenario, slug: String(slugs[index]) })),
+  };
+};
+
+const resolveWith = (deps: DraftDeps, request: DraftRequest, drafted: readonly Drafted[]) => {
+  const byId = new Map(drafted.map((one) => [one.draft.id, one]));
+  return deps.resolve(
+    request.stories.map((story) => {
+      const one = byId.get(story.entry.id);
+      return one === undefined ? story : asImported(deps, story, one);
+    }),
+  );
+};
+
+/** The drafts a scenario of which an import would put in another namespace than its Rule's. */
+const misplaced = (drafted: readonly Drafted[], outcomes: readonly ScenarioOutcome[]): Rejected[] =>
+  drafted.flatMap(({ draft, meant }) => {
+    const wrong = outcomes.find(
+      (outcome) =>
+        outcome.storyId === draft.id &&
+        meant.has(outcome.scenario) &&
+        outcome.namespace !== meant.get(outcome.scenario),
+    );
+    return wrong === undefined
+      ? []
+      : [
+          {
+            id: draft.id,
+            reason: `"${wrong.scenario}" would run in ${wrong.namespace}, not its Rule's namespace`,
+          },
+        ];
+  });
 
 const countByStatus = (outcomes: readonly ScenarioOutcome[]) => {
   const counts: Partial<Record<StatusKind, number>> = {};
@@ -120,63 +235,49 @@ const countByStatus = (outcomes: readonly ScenarioOutcome[]) => {
   return counts;
 };
 
-type Checked = { readonly patches: Map<string, Patch[]>; readonly rejected: Rejected[] };
-
-/** Each draft checked against its upstream story; the good ones as patches by area file. */
-const checkDrafts = (
+const writeAreas = async (
   deps: DraftDeps,
   request: DraftRequest,
-  { drafts, upstream }: { drafts: readonly Draft[]; upstream: ReadonlyMap<string, Story> },
-): Checked => {
+  {
+    drafted,
+    areas,
+  }: { readonly drafted: readonly Drafted[]; readonly areas: ReadonlyMap<string, string> },
+) => {
   const patches = new Map<string, Patch[]>();
-  const rejected: Rejected[] = [];
-  for (const { id, given } of drafts) {
-    const story = upstream.get(id);
-    const problem =
-      story === undefined
-        ? `${id} is not in the source at ${request.sha}`
-        : draftProblem(deps, request, { story, given: String(given) });
-    if (problem !== null || story === undefined) rejected.push({ id, reason: String(problem) });
-    else
-      patches.set(story.origin.file, [
-        ...(patches.get(story.origin.file) ?? []),
-        { line: story.origin.line, given: String(given) },
-      ]);
-  }
-  return { patches, rejected };
+  for (const { story, gherkin } of drafted)
+    patches.set(story.origin.file, [
+      ...(patches.get(story.origin.file) ?? []),
+      { line: story.origin.line, gherkin },
+    ]);
+  for (const [file, list] of patches)
+    await deps.fs.write(
+      `${request.out}/${file}`,
+      toBytes(patchArea(String(areas.get(file)), list)),
+    );
+  return [...patches.keys()].toSorted();
 };
 
 export const draftBackgrounds = async (
   deps: DraftDeps,
   request: DraftRequest,
 ): Promise<DraftResult> => {
-  const drafts = draftsOf(request);
-  const toDraft = drafts.filter((draft) => draft.kind === 'drafted');
+  const drafts = request.stories.map((story) =>
+    draftFor(
+      { id: story.entry.id, scenarios: scenariosOf(story, request.outcomes) },
+      request.background.givens,
+    ),
+  );
   const upstream = await upstreamStories(deps, request.sha);
-  const { patches, rejected } = checkDrafts(deps, request, {
-    drafts: toDraft,
-    upstream: upstream.stories,
-  });
-  for (const [file, list] of patches)
-    await deps.fs.write(
-      `${request.out}/${file}`,
-      toBytes(patchArea(String(upstream.areas.get(file)), list)),
-    );
-  const accepted = new Map(
-    toDraft
-      .filter((draft) => !rejected.some((one) => one.id === draft.id))
-      .map((draft) => [draft.id, String(draft.given)]),
-  );
-  const after = await deps.resolve(
-    request.stories.map((story) => {
-      const given = accepted.get(story.entry.id);
-      return given === undefined ? story : drafted(story, given);
-    }),
-  );
+  const toDraft = drafts.filter((draft) => draft.kind === 'drafted' || draft.kind === 'rules');
+  const checked = checkDrafts(deps, request, { drafts: toDraft, upstream: upstream.stories });
+  const first = await resolveWith(deps, request, checked.drafted);
+  const wrong = misplaced(checked.drafted, first);
+  const kept = checked.drafted.filter((one) => !wrong.some((bad) => bad.id === one.draft.id));
+  const after = wrong.length === 0 ? first : await resolveWith(deps, request, kept);
   return {
     drafts,
-    rejected,
-    written: [...patches.keys()].toSorted(),
+    rejected: [...checked.rejected, ...wrong],
+    written: await writeAreas(deps, request, { drafted: kept, areas: upstream.areas }),
     before: countByStatus(request.outcomes),
     after: countByStatus(after),
   };

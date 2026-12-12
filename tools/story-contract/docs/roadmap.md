@@ -67,12 +67,13 @@
      command and writes `refresh.md`, what changed since the last import; with `--llm` it
      drafts namespaces and steps for the new and changed scenarios. See the
      [runbook](runbook.md).
-   - **Background drafting** (done): `backgrounds` drafts the Background each story whose
-     scenarios run in one namespace lacks, checked and written into its area file for
-     upstream, and says what the drafts would unblock (cli.md, "Drafting Backgrounds").
-     Blink: 797 of 1,152 stories drafted, none rejected; 308 run in more than one kind of
-     account and 47 hold an unclassified scenario, left to the author. With the drafts in,
-     833 of 1,500 variants would stop being invalid.
+   - **Background drafting** (done): `backgrounds` drafts the Background each story lacks,
+     one for a story in one namespace and a `Rule:` per namespace for a story in several,
+     each checked and written into its area file for upstream, and says what the drafts would
+     unblock (cli.md, "Drafting Backgrounds"). Blink: 1,105 of 1,152 stories drafted (797 with
+     one Background, 308 as Rules), none rejected; 47 hold an unclassified scenario. With the
+     drafts in, 1,453 of 1,500 variants would stop being invalid: 12 ready, 1,426 pending,
+     15 blocked.
 7. **Review gate** (planned): in a pull-request workflow, stale or new classifications and
    overrides become a required review step on the pull request that brings in a refresh.
    Until then they only hold their scenarios at `needs-review` and are listed in
