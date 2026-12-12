@@ -13,9 +13,21 @@ import type { Scenario } from './story.mts';
  * upstream.
  */
 
-export type BackgroundConfig = { readonly required: boolean; readonly setsNamespace: boolean };
+export type BackgroundConfig = {
+  readonly required: boolean;
+  readonly setsNamespace: boolean;
+  /**
+   * The Given a drafted Background sets each namespace with (`story-contract backgrounds`):
+   * text the namespace's own `given` rule recognises, and the step library resolves.
+   */
+  readonly givens: ReadonlyMap<string, string>;
+};
 
-export const NO_BACKGROUND_RULES: BackgroundConfig = { required: false, setsNamespace: false };
+export const NO_BACKGROUND_RULES: BackgroundConfig = {
+  required: false,
+  setsNamespace: false,
+  givens: new Map(),
+};
 
 const flag = (fields: ConfigFields, key: string): boolean => {
   const value = fields[key] ?? false;
@@ -23,6 +35,32 @@ const flag = (fields: ConfigFields, key: string): boolean => {
     ? value
     : fail('config', `contract.background.${key} must be true or false`);
 };
+
+/** The namespaces the first `given` rule a text matches puts a scenario in; none when none. */
+export const givenNamespaces = (text: string, namespaces: NamespaceConfig): readonly string[] =>
+  namespaces.rules.find((rule) => rule.given?.test(text) === true)?.namespaces ?? [];
+
+const givenFor = (name: string, value: unknown, namespaces: NamespaceConfig | null): string => {
+  const where = `contract.background.givens.${name}`;
+  if (namespaces === null || !namespaces.values.has(name))
+    fail('config', `${where}: "${name}" is not a namespace of contract.namespaces`);
+  if (typeof value !== 'string' || value === '')
+    fail('config', `${where} must be the Given's text`);
+  const set = givenNamespaces(value as string, namespaces as NamespaceConfig);
+  return set.length === 1 && set[0] === name
+    ? (value as string)
+    : fail('config', `${where}: "${value}" is not what a given rule puts in ${name} alone`);
+};
+
+const givensOf = (raw: unknown, namespaces: NamespaceConfig | null): Map<string, string> =>
+  raw === undefined
+    ? new Map()
+    : new Map(
+        Object.entries(configRecord(raw, 'contract.background.givens')).map(([name, value]) => [
+          name,
+          givenFor(name, value, namespaces),
+        ]),
+      );
 
 export const parseBackgroundConfig = (
   raw: unknown,
@@ -33,6 +71,7 @@ export const parseBackgroundConfig = (
   const config = {
     required: flag(fields, 'required'),
     setsNamespace: flag(fields, 'setsNamespace'),
+    givens: givensOf(fields.givens, namespaces),
   };
   if (config.setsNamespace && namespaces === null)
     fail('config', 'contract.background.setsNamespace needs contract.namespaces');
@@ -50,9 +89,7 @@ const backgroundGivens = (scenario: Scenario): string[] => {
 };
 
 const setsNamespace = (givens: readonly string[], namespaces: NamespaceConfig): boolean =>
-  namespaces.rules
-    .flatMap((rule) => (rule.given === null ? [] : [rule.given]))
-    .some((given) => givens.some((text) => given.test(text)));
+  givens.some((text) => givenNamespaces(text, namespaces).length > 0);
 
 /** Why the scenario is invalid under the consumer's Background rules, or null when it is not. */
 export const backgroundProblem = (

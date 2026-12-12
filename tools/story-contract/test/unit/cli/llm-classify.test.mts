@@ -98,13 +98,21 @@ const log = (runtime: FakeRuntime) =>
   runtime.logger.lines.map(([level, line]) => `${level}: ${line}`);
 
 describe('propose --mode classify', () => {
-  it('proposes again for a scenario whose reviewed entry went stale', async () => {
-    const { runtime } = await runtimeWith(EVERY_AREA);
+  it('proposes again for a scenario whose reviewed entry went stale, unless a rule agrees', async () => {
     const key = 'account-001--a-level-1-account';
-    const stale = { [key]: { namespaces: ['custodial'], hash: 'sha256:old', why: 'w' } };
-    runtime.fs.files.set(OVERLAY, new TextEncoder().encode(JSON.stringify({ scenarios: stale })));
+    const overlayOf = (namespaces: string[]) =>
+      new TextEncoder().encode(
+        JSON.stringify({ scenarios: { [key]: { namespaces, hash: 'sha256:old', why: 'w' } } }),
+      );
+    const { runtime } = await runtimeWith(EVERY_AREA);
+    runtime.fs.files.set(OVERLAY, overlayOf(['logged-out']));
     assert.equal(await cli(runtime, 'propose', '--mode', 'classify', '--dry-run'), 0);
     assert.match(log(runtime).at(-1) ?? '', /: 1 scenarios, /);
+    // The account area's rule puts it in custodial too: the review still holds.
+    const { runtime: agreed } = await runtimeWith(EVERY_AREA);
+    agreed.fs.files.set(OVERLAY, overlayOf(['custodial']));
+    assert.equal(await cli(agreed, 'propose', '--mode', 'classify', '--dry-run'), 0);
+    assert.equal(log(agreed).at(-1), 'info: every scenario is classified: nothing to propose');
   });
 
   it('dry-runs the batches of unclassified scenarios, sending nothing', async () => {

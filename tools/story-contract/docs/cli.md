@@ -11,7 +11,14 @@ story-contract propose --config <path> --llm [--mode steps|classify] [--top <n>]
                        [--provider <name>] [--max-cost <usd>] [--max-requests <n>]
 story-contract accept --config <path> <proposal file>
 story-contract refresh --config <path> [--ref <ref>] [--skip-unavailable] [--llm …]
+story-contract fixtures --config <path> [--port <port>] [--coverage]
+story-contract coverage --config <path>
+story-contract backgrounds --config <path> [--area <area>] [--id <id>]
 ```
+
+`backgrounds` drafts the Background a story lacks, for upstream: see "Drafting Backgrounds"
+below. `fixtures` and `coverage` are in [fixtures.md](fixtures.md) and
+[coverage.md](coverage.md).
 
 `import` reads the source (network, git); `propose`, and `run` with `--llm`, ask an LLM;
 every other command is offline; `refresh` imports, then works offline unless `--llm`.
@@ -123,7 +130,13 @@ export default {
     // setsNamespace: so is one whose Background has no Given a namespaces rule's `given`
     // recognises (the story says the kind of account it plays in). Invalid scenarios get no
     // flow and are listed in status.md until the story is fixed upstream.
-    background: { required: true, setsNamespace: true },
+    background: {
+      required: true,
+      setsNamespace: true,
+      // optional: the Given `backgrounds` drafts each namespace's Background with: text that
+      // namespace's own `given` rule recognises (checked), and the step library resolves
+      givens: { custodial: 'I am logged in to a custodial account' },
+    },
     // optional: E2E coverage, what it counts and where its reports go (coverage.md)
     coverage: {
       root: '..',
@@ -198,6 +211,24 @@ consumer's fixtures to them ([fixtures.md](fixtures.md)). With `contract.coverag
 also runs the story marker with `STORY` (the flow's name) and `PHASE`: `setup` right after
 its launch, `steps` once the fixtures and switches after it are done; it does nothing unless
 the run collects coverage ([coverage.md](coverage.md)).
+
+## Drafting Backgrounds
+
+`backgrounds` drafts, for each story without a valid Background whose scenarios all run in
+one namespace, a Background with that namespace's Given (`contract.background.givens`), into
+its area file as the source has it at the imported commit (`source.json`; network, git):
+
+- **Checked.** Every draft is parsed with the story, and each scenario must pass the
+  Background rules; a draft that does not is rejected, with why.
+- **Written.** The drafted area files go to `<outputDir>/.cache/backgrounds/`, under their
+  names in the source, for the stories' author to review and take upstream; the next import
+  brings them in. Nothing upstream changes.
+- **Reported.** `<reports>/backgrounds.md` counts the stories by what was done; gives the
+  variants by status now and as an import with the drafts in would resolve them; lists the
+  drafted stories by Given; and lists what is left to the author: stories whose scenarios run
+  in more than one namespace (one Background cannot set two: split the story, or give each
+  namespace a `Rule:` with its own Background), stories with an unclassified scenario, and
+  namespaces with no Given configured.
 
 ## The source format (blink-stories)
 

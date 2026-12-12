@@ -52,6 +52,7 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
        story-contract refresh --config <path> [--ref <ref>] [--skip-unavailable] [--llm …]
        story-contract fixtures --config <path> [--port <port>] [--coverage]
        story-contract coverage --config <path>
+       story-contract backgrounds --config <path> [--area <area>] [--id <id>]
 
   import              Import the stories from their source into the config's output directory.
   verify              Check the imported stories against their own index.json, offline.
@@ -77,6 +78,9 @@ export const USAGE = `Usage: story-contract import --config <path> [--ref <ref>]
                       the coverage the app sends (contract.coverage), cleared first.
   coverage            Merge the coverage a run collected into reports, overall and by story,
                       and write e2e-gaps.md: what no story reaches, with the verdicts on it.
+  backgrounds         Draft the Background each story in one namespace lacks
+                      (contract.background.givens), into its area file at the imported
+                      commit, for upstream; write backgrounds.md, what it would unblock.
   --config <path>     The consumer's config module (story-contract.config.mts).
   --ref <ref>         A branch, tag or sha to import instead of the config's ref.
   --check             Re-derive everything and fail on any difference; writes nothing.

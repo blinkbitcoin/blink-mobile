@@ -26,7 +26,7 @@ const scenario = (steps: Step[], background = 0) => ({
   ...(background === 0 ? {} : { background }),
 });
 
-const ALL = { required: true, setsNamespace: true };
+const ALL = { required: true, setsNamespace: true, givens: new Map() };
 const failsWith = (fragment: string) => (error: unknown) =>
   error instanceof StoryContractError &&
   error.code === 'config' &&
@@ -37,6 +37,29 @@ describe('parseBackgroundConfig', () => {
     assert.deepEqual(parseBackgroundConfig(undefined, null), NO_BACKGROUND_RULES);
     assert.deepEqual(parseBackgroundConfig({}, null), NO_BACKGROUND_RULES);
     assert.deepEqual(parseBackgroundConfig(ALL, NAMESPACES), ALL);
+    assert.deepEqual(
+      parseBackgroundConfig({ givens: { custodial: 'I have a custodial account' } }, NAMESPACES)
+        .givens,
+      new Map([['custodial', 'I have a custodial account']]),
+    );
+  });
+
+  it('fails on a drafted Given its namespace’s given rule does not put there', () => {
+    const cases: [unknown, string][] = [
+      [{ custodial: 'I like apples' }, 'is not what a given rule puts in custodial alone'],
+      [{ custodial: '' }, "givens.custodial must be the Given's text"],
+      [
+        { 'logged-out': 'I have a custodial account' },
+        'is not what a given rule puts in logged-out',
+      ],
+      [{ other: 'x' }, '"other" is not a namespace of contract.namespaces'],
+    ];
+    for (const [givens, fragment] of cases)
+      assert.throws(() => parseBackgroundConfig({ givens }, NAMESPACES), failsWith(fragment));
+    assert.throws(
+      () => parseBackgroundConfig({ givens: { custodial: 'x' } }, null),
+      failsWith('is not a namespace'),
+    );
   });
 
   it('fails on a flag that is not a boolean, or setsNamespace without namespaces', () => {
@@ -64,7 +87,7 @@ describe('backgroundProblem', () => {
     assert.match(
       backgroundProblem(
         scenario([custodial, tap]),
-        { required: true, setsNamespace: false },
+        { required: true, setsNamespace: false, givens: new Map() },
         null,
       ) ?? '',
       /^the story has no Background, which every story needs/,
@@ -74,7 +97,11 @@ describe('backgroundProblem', () => {
   it('fails a Background with no Given a namespace rule recognises, wherever else the account is set', () => {
     const elsewhere = scenario([{ keyword: 'Given', text: 'a wallet' }, custodial], 1);
     assert.match(
-      backgroundProblem(elsewhere, { required: false, setsNamespace: true }, NAMESPACES) ?? '',
+      backgroundProblem(
+        elsewhere,
+        { required: false, setsNamespace: true, givens: new Map() },
+        NAMESPACES,
+      ) ?? '',
       /^its Background has no Given that sets the kind of account/,
     );
     const andGiven = scenario(
@@ -88,13 +115,17 @@ describe('backgroundProblem', () => {
     const whenInBackground = scenario([{ keyword: 'When', text: 'a custodial account opens' }], 1);
     assert.notEqual(backgroundProblem(whenInBackground, ALL, NAMESPACES), null);
     assert.equal(
-      backgroundProblem(scenario([tap]), { required: false, setsNamespace: true }, null),
+      backgroundProblem(
+        scenario([tap]),
+        { required: false, setsNamespace: true, givens: new Map() },
+        null,
+      ),
       null,
     );
     assert.notEqual(
       backgroundProblem(
         scenario([custodial]),
-        { required: false, setsNamespace: true },
+        { required: false, setsNamespace: true, givens: new Map() },
         NAMESPACES,
       ),
       null,

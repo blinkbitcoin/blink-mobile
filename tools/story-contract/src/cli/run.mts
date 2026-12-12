@@ -2,6 +2,7 @@ import { importStories } from '../app/import-stories.mts';
 import { verifyStories } from '../app/verify-stories.mts';
 import { type ErrorCode, fail, StoryContractError } from '../domain/errors.mts';
 import { type CliArgs, parseCliArgs, USAGE } from './args.mts';
+import { backgroundsCommand } from './backgrounds.mts';
 import { importDeps, verifyDeps } from './compose.mts';
 import { configOf } from './config.mts';
 import { CONTRACT_COMMANDS } from './contract-commands.mts';
@@ -40,6 +41,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   refresh: refreshCommand,
   fixtures: fixturesCommand,
   coverage: coverageCommand,
+  backgrounds: backgroundsCommand,
 };
 
 const EXIT_CODES: Partial<Readonly<Record<ErrorCode, number>>> = { usage: 2 };

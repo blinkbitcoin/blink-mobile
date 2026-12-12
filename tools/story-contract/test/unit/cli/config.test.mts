@@ -83,7 +83,7 @@ describe('loadConfig', () => {
       fixtureScript: '/repo/user-stories/adapter/fixtures/run-fixture.js',
       fixtures: '/repo/user-stories/adapter/fixtures/index.mts',
       fixtureFlows: { account: '/repo/user-stories/adapter/fixtures/account.yaml' },
-      background: { required: false, setsNamespace: false },
+      background: { required: false, setsNamespace: false, givens: new Map() },
       coverage: null,
       run: { command: 'maestro', env: {}, passEnv: [] },
       noShotRules: [],

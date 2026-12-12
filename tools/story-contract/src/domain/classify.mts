@@ -128,16 +128,28 @@ const fromOverlay = (overlay: NamespaceOverlay, facts: ScenarioFacts): Classific
   return { namespaces: entry.namespaces, by: 'overlay', stale };
 };
 
-/** The scenario's namespaces: the overlay's, else the first matching rule's, else unclassified. */
+const sameSet = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length === b.length && a.every((name) => b.includes(name));
+
+/**
+ * The scenario's namespaces: the overlay's, else the first matching rule's, else
+ * unclassified. A stale overlay entry holds the scenario for review, unless a rule now puts
+ * it in the same namespaces (a Background added to the story names them): the review it had
+ * still holds, and the rule says so.
+ */
 export const classify =
   (config: NamespaceConfig, overlay: NamespaceOverlay) =>
   (facts: ScenarioFacts): Classification => {
     const reviewed = fromOverlay(overlay, facts);
-    if (reviewed !== null) return reviewed;
     const rule = config.rules.find((item) => ruleMatches(item, facts));
-    return rule === undefined
-      ? UNCLASSIFIED_SCENARIO
-      : { namespaces: rule.namespaces, by: `rule: ${rule.name}`, stale: null };
+    const byRule: Classification | null =
+      rule === undefined
+        ? null
+        : { namespaces: rule.namespaces, by: `rule: ${rule.name}`, stale: null };
+    if (reviewed === null) return byRule ?? UNCLASSIFIED_SCENARIO;
+    const confirmed =
+      reviewed.stale !== null && byRule !== null && sameSet(byRule.namespaces, reviewed.namespaces);
+    return confirmed ? { ...byRule, by: `${byRule.by}, as the overlay said` } : reviewed;
   };
 
 /** Overlay entries no scenario has, such as ones left by a renamed or removed scenario. */

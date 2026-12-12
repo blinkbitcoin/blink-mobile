@@ -119,6 +119,10 @@ version of its scenario is **stale**:
   inputs, so CI stays deterministic.
 
 A stale overlay entry keeps its namespaces, so the variants are still counted per namespace.
+It holds nothing for review when a rule now puts the scenario in the same namespaces (the
+story gained a Background whose Given names them): the review it had still holds, and the
+rule says so (`rule: <name>, as the overlay said`). Only an overlay entry: a stale override
+is the scenario's plan, which a person reviews again.
 An entry for a scenario that no longer exists (renamed or removed upstream) is listed the
 same way, under "Reviewed entries for no scenario", and warned about. Review one by checking
 the story again and updating the hash (or the namespaces, or the override's actions);
