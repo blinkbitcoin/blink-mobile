@@ -10,16 +10,21 @@ import {
   expectDisabled,
   expectEnabled,
   expectNotVisible,
+  expectSwitch,
   expectVisible,
   launch,
   runFixture,
   scroll,
   setDevSwitch,
+  setNetwork,
+  setSwitch,
+  swipe,
   tap,
   text,
   textMatches,
   textStartsWith,
   type,
+  wait,
 } from '../../../tools/story-contract/src/dsl/index.mts';
 import {
   emptyAppMap,
@@ -31,6 +36,7 @@ import appMap from '../app-map.mts';
 import en, { appString } from '../app-strings.mts';
 import assertions from './assertions.mts';
 import deviceSteps from './device.mts';
+import gestures from './gestures.mts';
 import interaction from './interaction.mts';
 import navigation from './navigation.mts';
 import state from './state.mts';
@@ -38,7 +44,7 @@ import state from './state.mts';
 /** Blink's whole library, its quoted text checked against the app's English strings. */
 const map = jsonAppMap(appMap);
 const steps = stepTester(
-  [...assertions, ...deviceSteps, ...interaction, ...navigation, ...state],
+  [...assertions, ...deviceSteps, ...gestures, ...interaction, ...navigation, ...state],
   i18nStringCatalog(en),
   map,
 );
@@ -180,6 +186,30 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   ['Given the non-custodial feature flag is off', [setDevSwitch('non-custodial', false)]],
   // device
   ['Given the scanner is open', route('scanningQRCode')],
+  // gestures, switches and the network
+  [
+    'When I slide to send',
+    [swipe('right', a11y(appString('SendBitcoinConfirmationScreen.slideToSend')))],
+  ],
+  ['When I pull the list down', [swipe('down')]],
+  ['When I switch "Biometric" off', [setSwitch(a11y('Biometric'), false)]],
+  ['When I switch "Biometric" on', [setSwitch(a11y('Biometric'), true)]],
+  ['Then "Biometric" is on', [expectSwitch(a11y('Biometric'), true)]],
+  ['Then "Biometric" is off', [expectSwitch(a11y('Biometric'), false)]],
+  ['Then "Biometric" stays off', [wait(5000), expectSwitch(a11y('Biometric'), false)]],
+  ['Then "Biometric" stays on', [wait(5000), expectSwitch(a11y('Biometric'), true)]],
+  [
+    'Given I am on "Settings" with "Biometric" off',
+    [...openSettings(), setSwitch(a11y('Biometric'), false)],
+  ],
+  [
+    'Given I am on "Settings" with "PIN code" on',
+    [...openSettings(), setSwitch(a11y('PIN code'), true)],
+  ],
+  ['Given no connection', [setNetwork(false)]],
+  ['When the connection drops', [setNetwork(false)]],
+  ['When the connection returns', [setNetwork(true)]],
+  ['When the connection returns and the user taps "Send"', [setNetwork(true), tap(text(SEND))]],
 ];
 
 describe("Blink's step library", () => {
@@ -244,6 +274,12 @@ describe("Blink's step library", () => {
     }
   });
 
+  it('leaves a screen with a switch set pending without a path to the screen', async () => {
+    const unmapped = stepTester(gestures, i18nStringCatalog(en), emptyAppMap());
+    const resolution = await unmapped.resolve('Given I am on "Settings" with "Biometric" off');
+    assert.equal(resolution.kind === 'pending' && resolution.steps[0]?.kind, 'unknown-screen');
+  });
+
   it('leaves a Settings row pending without a path to Settings', async () => {
     const unmapped = stepTester(navigation, i18nStringCatalog(en), emptyAppMap());
     const resolution = await unmapped.resolve('When I open Settings and tap "Send"');
@@ -256,6 +292,7 @@ describe("Blink's step library", () => {
       'Then I see "maria"',
       'Then the row reads "maria"',
       'Then the row reads "Priority ~ 10m"',
+      'When I switch "Teleport" on',
     ])
       assert.equal((await steps.resolve(line)).kind, 'pending', line);
   });
