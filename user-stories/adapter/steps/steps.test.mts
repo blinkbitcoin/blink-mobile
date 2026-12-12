@@ -160,6 +160,7 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   ['When Home renders', HOME_LOADED],
   // state
   ['Given I am logged in to a custodial account', [runFixture('account', { kind: 'custodial' })]],
+  ['Given I am not logged in', [runFixture('account', { kind: 'logged-out' })]],
   ['Given my account is custodial', [runFixture('account', { kind: 'custodial' })]],
   ['Given I am logged in on Home', [runFixture('account', { kind: 'custodial' }), ...openHome()]],
   [

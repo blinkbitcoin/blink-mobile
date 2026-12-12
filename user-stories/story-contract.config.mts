@@ -106,7 +106,17 @@ export default {
     // Every story sets its scene in a Background, and the kind of account in a Given of it
     // that a namespace rule recognises; a story that does not is invalid, with no flow, until
     // it is fixed upstream (tools/story-contract/docs/cli.md).
-    background: { required: true, setsNamespace: true },
+    // `pnpm stories:backgrounds` drafts the Background a story lacks with its namespace's
+    // Given below, for upstream (tools/story-contract/docs/cli.md); each is the step library's.
+    background: {
+      required: true,
+      setsNamespace: true,
+      givens: {
+        custodial: 'I am logged in to a custodial account',
+        'non-custodial': 'my active account is non-custodial',
+        'logged-out': 'I am not logged in',
+      },
+    },
     // E2E coverage (tools/story-contract/docs/coverage.md): Metro started with
     // STORY_COVERAGE=1 instruments these files, the app sends its counters to
     // `pnpm stories:fixtures --coverage`, and `pnpm stories:coverage` reports what no story

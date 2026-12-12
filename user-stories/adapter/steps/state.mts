@@ -25,6 +25,9 @@ const SWITCH_STATES: Readonly<Record<string, boolean>> = { on: true, off: false 
 
 export default [
   Given('I am logged in to a custodial account', () => [], { fixtures: [custodial] }),
+  // No account on the device: the logged-out namespace's own Given, which a drafted
+  // Background sets it with (contract.background.givens).
+  Given('I am not logged in', () => [], { fixtures: [fixture('account', { kind: 'logged-out' })] }),
   Given('my account is custodial', () => [], { fixtures: [custodial] }),
   Given('I am logged in on Home', ({ navigateTo }) => navigateTo('Home'), {
     fixtures: [custodial],
