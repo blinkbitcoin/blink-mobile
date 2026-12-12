@@ -61,7 +61,8 @@
     "stories:refresh": "pnpm --dir tools/story-contract story-contract refresh --config ../../user-stories/story-contract.config.mts",
     "stories:app-map": "node user-stories/adapter/app-map/main.mts",
     "stories:fixtures": "bash user-stories/adapter/fixtures/serve.sh",
-    "stories:run": "pnpm --dir tools/story-contract story-contract run --config ../../user-stories/story-contract.config.mts"
+    "stories:run": "pnpm --dir tools/story-contract story-contract run --config ../../user-stories/story-contract.config.mts",
+    "stories:coverage": "mkdir -p user-stories/.cache && knip --reporter json --no-exit-code > user-stories/.cache/knip.json && pnpm --dir tools/story-contract story-contract coverage --config ../../user-stories/story-contract.config.mts"
   },
   "dependencies": {
     "@apollo/client": "^4.3.9",

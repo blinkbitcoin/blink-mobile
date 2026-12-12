@@ -107,6 +107,34 @@ export default {
     // that a namespace rule recognises; a story that does not is invalid, with no flow, until
     // it is fixed upstream (tools/story-contract/docs/cli.md).
     background: { required: true, setsNamespace: true },
+    // E2E coverage (tools/story-contract/docs/coverage.md): Metro started with
+    // STORY_COVERAGE=1 instruments these files, the app sends its counters to
+    // `pnpm stories:fixtures --coverage`, and `pnpm stories:coverage` reports what no story
+    // reaches, beside Jest's coverage and knip's findings. The scope is Jest's own
+    // (jest.config.ts, collectCoverageFrom), so the two compare file for file.
+    coverage: {
+      root: '..',
+      include: ['app/**/*.{ts,tsx}'],
+      exclude: [
+        'app/graphql/generated.*',
+        'app/graphql/generated-schema.ts',
+        'app/i18n/i18n-*',
+        'app/i18n/raw-i18n/**',
+        'app/**/index.ts',
+        'app/**/__mocks__/**',
+        '**/*.d.ts',
+        '**/types.ts',
+        '**/*.types.ts',
+        '**/*.props.ts',
+        '**/*.spec.{ts,tsx}',
+      ],
+      storyScript: '../tools/story-contract/maestro/story-start.js',
+      raw: '.cache/coverage',
+      out: '../coverage-e2e',
+      decisions: 'coverage-decisions.json',
+      jest: '../coverage/coverage-final.json',
+      knip: '.cache/knip.json',
+    },
     // What upstream's no_shots.json reasons say a story needs (any case, substring).
     noShots: [
       { match: 'BREEZ_API_KEY', requires: 'credentials:breez' },

@@ -7,3 +7,5 @@ run.json
 run-history.json
 # What the last run's red flows left: screenshots, Maestro's log and commands, per variant.
 run-artifacts/
+# What the last `pnpm stories:coverage` on this machine found no story reaches (tools/story-contract/docs/coverage.md).
+e2e-gaps.md

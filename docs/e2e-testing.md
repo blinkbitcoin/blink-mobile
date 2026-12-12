@@ -46,6 +46,25 @@ where the debug app finds Metro, which `pnpm connect:android` set, so the app fa
 Metro's default port. Run the stack on the CI ports when running story flows locally:
 `APP_PORT_BASE=8080` for `make backend-up`, `pnpm start` and `pnpm stories:fixtures`.
 
+### E2E coverage of the stories
+
+What app code the story flows reach, and what none does
+([tools/story-contract/docs/coverage.md](../tools/story-contract/docs/coverage.md)):
+
+1. `STORY_COVERAGE=1 APP_PORT_BASE=8080 pnpm start --reset-cache`: Metro instruments the files
+   Jest's coverage counts, and the app sends its counters to the fixture service. No other
+   bundle has any of it.
+2. `APP_PORT_BASE=8080 pnpm stories:fixtures --coverage`: the fixtures, and the coverage
+   service, which clears what an earlier run collected.
+3. `STORY_FIXTURES_URL=<url> pnpm stories:run --coverage`: the flows say which story runs, and
+   where their setup (the developer-screen login) and their steps begin and end, so only
+   what each story's own steps run counts; what only setup ran is marked "setup only".
+4. `pnpm test:coverage` (Jest's report, to compare with), then `pnpm stories:coverage`: the
+   reports in `coverage-e2e/` (`stories.json` by story) and
+   `user-stories/reports/e2e-gaps.md`, what no story reaches, beside Jest's coverage and
+   knip's findings. The product owner records a verdict on each gap in
+   `user-stories/coverage-decisions.json`: `needs-story`, `delete` or `keep: <reason>`.
+
 ## Writing a flow
 
 - Add it to `flowsOrder` in `.maestro/config.yaml`; each flow starts where the previous one

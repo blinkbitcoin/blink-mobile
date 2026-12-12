@@ -5,6 +5,7 @@
 # It listens on this checkout's port block, four above the base (Metro +1, the backend +2,
 # the web preview +3), so worktrees never clash; give flows the URL it prints:
 #   maestro test -e STORY_FIXTURES_URL=http://127.0.0.1:<port> …
+# Arguments are passed on: `pnpm stories:fixtures --coverage` also collects E2E coverage.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -14,4 +15,4 @@ export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-blink-mobile-backend-$APP_P
 port="${STORY_FIXTURES_PORT:-$((APP_PORT_BASE + 4))}"
 
 exec pnpm --dir "$repo/tools/story-contract" story-contract fixtures \
-  --config ../../user-stories/story-contract.config.mts --port "$port"
+  --config ../../user-stories/story-contract.config.mts --port "$port" "$@"
