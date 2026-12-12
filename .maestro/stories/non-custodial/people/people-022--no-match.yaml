@@ -27,26 +27,112 @@ tags:
     env:
       STORY: non-custodial/people/people-022--no-match
       PHASE: steps
-- tapOn:
-    text: People
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)People
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)People
+- runFlow:
+    label: 'story-contract: case differs: "People"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: People
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: View all contacts
-- tapOn:
-    text: View all contacts
+      text: (?-i)View all contacts
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "View all contacts"'
+    when:
+      notVisible:
+        text: (?-i)View all contacts
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: View all contacts
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)View all contacts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)View all contacts
+- runFlow:
+    label: 'story-contract: case differs: "View all contacts"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: View all contacts
 - extendedWaitUntil:
     visible:
       text: All Contacts
     timeout: 15000
-- tapOn:
-    text: Search
+- runFlow:
+    label: 'story-contract: case differs: "All Contacts"'
+    when:
+      notVisible:
+        text: (?-i)All Contacts
+    commands:
+      - assertVisible:
+          text: All Contacts
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Search
+- runFlow:
+    label: 'story-contract: case differs: "Search"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Search
 - inputText: zzz
 - extendedWaitUntil:
     visible:
       text: No contacts matching your search were found\.
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "No contacts matching your search were found."'
+    when:
+      notVisible:
+        text: (?-i)No contacts matching your search were found\.
+    commands:
+      - assertVisible:
+          text: No contacts matching your search were found\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

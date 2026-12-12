@@ -30,16 +30,52 @@ onFlowComplete:
       STORY: non-custodial/send/send-017--offline
       PHASE: steps
 - setAirplaneMode: enabled
-- tapOn:
-    text: Send
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Send
+- runFlow:
+    label: 'story-contract: case differs: "Send"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Send
 - extendedWaitUntil:
     visible:
       text: Wallet is offline
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Wallet is offline"'
+    when:
+      notVisible:
+        text: (?-i)Wallet is offline
+    commands:
+      - assertVisible:
+          text: Wallet is offline
 - extendedWaitUntil:
     visible:
       text: Try again
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Try again"'
+    when:
+      notVisible:
+        text: (?-i)Try again
+    commands:
+      - assertVisible:
+          text: Try again
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

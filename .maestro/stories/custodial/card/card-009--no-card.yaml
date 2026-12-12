@@ -27,18 +27,74 @@ tags:
     env:
       STORY: custodial/card/card-009--no-card
       PHASE: steps
-- tapOn:
-    text: Home
-- tapOn:
-    text: Card
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Home
+- runFlow:
+    label: 'story-contract: case differs: "Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Card
+- runFlow:
+    label: 'story-contract: case differs: "Card"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Card
 - extendedWaitUntil:
     visible:
       text: Blink Card
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Blink Card"'
+    when:
+      notVisible:
+        text: (?-i)Blink Card
+    commands:
+      - assertVisible:
+          text: Blink Card
 - extendedWaitUntil:
     visible:
       text: No cards available
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "No cards available"'
+    when:
+      notVisible:
+        text: (?-i)No cards available
+    commands:
+      - assertVisible:
+          text: No cards available
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

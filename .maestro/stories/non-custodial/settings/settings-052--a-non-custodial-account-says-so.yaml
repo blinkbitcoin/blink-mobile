@@ -27,14 +27,62 @@ tags:
     env:
       STORY: non-custodial/settings/settings-052--a-non-custodial-account-says-so
       PHASE: steps
-- tapOn:
-    text: Home
-- tapOn:
-    text: Settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Home
+- runFlow:
+    label: 'story-contract: case differs: "Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Settings
+- runFlow:
+    label: 'story-contract: case differs: "Settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Settings
 - extendedWaitUntil:
     visible:
       text: Account
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Account"'
+    when:
+      notVisible:
+        text: (?-i)Account
+    commands:
+      - assertVisible:
+          text: Account
 - extendedWaitUntil:
     visible:
       text: "Your account: .*"

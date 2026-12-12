@@ -27,12 +27,40 @@ tags:
     env:
       STORY: non-custodial/home/home-062--incognito-mode
       PHASE: steps
-- tapOn:
-    text: Transfer
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Transfer
+- runFlow:
+    label: 'story-contract: case differs: "Transfer"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Transfer
 - extendedWaitUntil:
     visible:
       text: This feature requires Enhanced Mode
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "This feature requires Enhanced Mode"'
+    when:
+      notVisible:
+        text: (?-i)This feature requires Enhanced Mode
+    commands:
+      - assertVisible:
+          text: This feature requires Enhanced Mode
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -38,6 +38,14 @@ tags:
     visible:
       text: Log in / Restore
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Log in / Restore"'
+    when:
+      notVisible:
+        text: (?-i)Log in / Restore
+    commands:
+      - assertVisible:
+          text: Log in / Restore
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

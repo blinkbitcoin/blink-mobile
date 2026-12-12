@@ -27,21 +27,99 @@ tags:
     env:
       STORY: non-custodial/security/security-004--turning-the-pin-off
       PHASE: steps
-- tapOn:
-    text: Home
-- tapOn:
-    text: Settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Home
+- runFlow:
+    label: 'story-contract: case differs: "Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Settings
+- runFlow:
+    label: 'story-contract: case differs: "Settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Settings
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: Security and privacy
-- tapOn:
-    text: Security and privacy
+      text: (?-i)Security and privacy
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Security and privacy"'
+    when:
+      notVisible:
+        text: (?-i)Security and privacy
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Security and privacy
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Security and privacy
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Security and privacy
+- runFlow:
+    label: 'story-contract: case differs: "Security and privacy"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Security and privacy
 - extendedWaitUntil:
     visible:
       text: Security and Privacy
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Security and Privacy"'
+    when:
+      notVisible:
+        text: (?-i)Security and Privacy
+    commands:
+      - assertVisible:
+          text: Security and Privacy
 - waitForAnimationToEnd:
     timeout: 5000
 - runFlow:
@@ -99,10 +177,26 @@ tags:
     visible:
       text: Send
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Send"'
+    when:
+      notVisible:
+        text: (?-i)Send
+    commands:
+      - assertVisible:
+          text: Send
 - extendedWaitUntil:
     visible:
       text: Receive
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Receive"'
+    when:
+      notVisible:
+        text: (?-i)Receive
+    commands:
+      - assertVisible:
+          text: Receive
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

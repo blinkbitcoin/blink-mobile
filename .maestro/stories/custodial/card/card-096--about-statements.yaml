@@ -27,20 +27,96 @@ tags:
     env:
       STORY: custodial/card/card-096--about-statements
       PHASE: steps
-- tapOn:
-    text: Home
-- tapOn:
-    text: Card
-- tapOn:
-    text: Statements
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Home
+- runFlow:
+    label: 'story-contract: case differs: "Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Card
+- runFlow:
+    label: 'story-contract: case differs: "Card"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Card
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Statements
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Statements
+- runFlow:
+    label: 'story-contract: case differs: "Statements"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Statements
 - extendedWaitUntil:
     visible:
       text: Statements
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Statements"'
+    when:
+      notVisible:
+        text: (?-i)Statements
+    commands:
+      - assertVisible:
+          text: Statements
 - extendedWaitUntil:
     visible:
       text: Monthly statements are generated on the last day of each month
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Monthly statements are generated on the last day of each month"'
+    when:
+      notVisible:
+        text: (?-i)Monthly statements are generated on the last day of each month
+    commands:
+      - assertVisible:
+          text: Monthly statements are generated on the last day of each month
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

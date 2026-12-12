@@ -27,12 +27,40 @@ tags:
     env:
       STORY: non-custodial/settings/settings-113--incognito-greys-the-row
       PHASE: steps
-- tapOn:
-    text: Need help\? Contact us\.
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Need help\? Contact us\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Need help\? Contact us\.
+- runFlow:
+    label: 'story-contract: case differs: "Need help? Contact us."'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Need help\? Contact us\.
 - extendedWaitUntil:
     visible:
       text: This feature requires Enhanced Mode
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "This feature requires Enhanced Mode"'
+    when:
+      notVisible:
+        text: (?-i)This feature requires Enhanced Mode
+    commands:
+      - assertVisible:
+          text: This feature requires Enhanced Mode
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

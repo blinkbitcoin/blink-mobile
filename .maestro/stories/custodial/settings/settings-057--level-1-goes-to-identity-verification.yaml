@@ -27,27 +27,133 @@ tags:
     env:
       STORY: custodial/settings/settings-057--level-1-goes-to-identity-verification
       PHASE: steps
-- tapOn:
-    text: Home
-- tapOn:
-    text: Settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Home
+- runFlow:
+    label: 'story-contract: case differs: "Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Settings
+- runFlow:
+    label: 'story-contract: case differs: "Settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Settings
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: Transaction limits
-- tapOn:
-    text: Transaction limits
+      text: (?-i)Transaction limits
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Transaction limits"'
+    when:
+      notVisible:
+        text: (?-i)Transaction limits
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Transaction limits
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transaction limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Transaction limits
+- runFlow:
+    label: 'story-contract: case differs: "Transaction limits"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Transaction limits
 - extendedWaitUntil:
     visible:
       text: Transaction limits
     timeout: 15000
-- tapOn:
-    text: Increase your limits
+- runFlow:
+    label: 'story-contract: case differs: "Transaction limits"'
+    when:
+      notVisible:
+        text: (?-i)Transaction limits
+    commands:
+      - assertVisible:
+          text: Transaction limits
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Increase your limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Increase your limits
+- runFlow:
+    label: 'story-contract: case differs: "Increase your limits"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Increase your limits
 - extendedWaitUntil:
     visible:
       text: Full onboarding
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Full onboarding"'
+    when:
+      notVisible:
+        text: (?-i)Full onboarding
+    commands:
+      - assertVisible:
+          text: Full onboarding
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -27,12 +27,40 @@ tags:
     env:
       STORY: custodial/map/map-053--level-one-account
       PHASE: steps
-- tapOn:
-    text: Map
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Map
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Map
+- runFlow:
+    label: 'story-contract: case differs: "Map"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Map
 - extendedWaitUntil:
     visible:
       text: Search
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Search"'
+    when:
+      notVisible:
+        text: (?-i)Search
+    commands:
+      - assertVisible:
+          text: Search
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

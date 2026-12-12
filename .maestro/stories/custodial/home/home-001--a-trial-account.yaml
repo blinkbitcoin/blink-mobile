@@ -27,16 +27,52 @@ tags:
     env:
       STORY: custodial/home/home-001--a-trial-account
       PHASE: steps
-- tapOn:
-    text: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Home
+- runFlow:
+    label: 'story-contract: case differs: "Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Home
 - extendedWaitUntil:
     visible:
       text: Send
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Send"'
+    when:
+      notVisible:
+        text: (?-i)Send
+    commands:
+      - assertVisible:
+          text: Send
 - extendedWaitUntil:
     visible:
       text: Blink User
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Blink User"'
+    when:
+      notVisible:
+        text: (?-i)Blink User
+    commands:
+      - assertVisible:
+          text: Blink User
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

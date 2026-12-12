@@ -27,20 +27,96 @@ tags:
     env:
       STORY: non-custodial/settings/settings-089--incognito-greys-the-row
       PHASE: steps
-- tapOn:
-    text: Home
-- tapOn:
-    text: Settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Home
+- runFlow:
+    label: 'story-contract: case differs: "Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Settings
+- runFlow:
+    label: 'story-contract: case differs: "Settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Settings
 - extendedWaitUntil:
     visible:
       text: Account
     timeout: 15000
-- tapOn:
-    text: Stable Balance
+- runFlow:
+    label: 'story-contract: case differs: "Account"'
+    when:
+      notVisible:
+        text: (?-i)Account
+    commands:
+      - assertVisible:
+          text: Account
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Stable Balance
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Stable Balance
+- runFlow:
+    label: 'story-contract: case differs: "Stable Balance"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Stable Balance
 - extendedWaitUntil:
     visible:
       text: This feature requires Enhanced Mode
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "This feature requires Enhanced Mode"'
+    when:
+      notVisible:
+        text: (?-i)This feature requires Enhanced Mode
+    commands:
+      - assertVisible:
+          text: This feature requires Enhanced Mode
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

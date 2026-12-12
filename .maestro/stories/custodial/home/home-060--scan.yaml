@@ -28,18 +28,74 @@ tags:
     env:
       STORY: custodial/home/home-060--scan
       PHASE: steps
-- tapOn:
-    text: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Home
+- runFlow:
+    label: 'story-contract: case differs: "Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Home
 - extendedWaitUntil:
     visible:
       text: Send
     timeout: 15000
-- tapOn:
-    text: Scan
+- runFlow:
+    label: 'story-contract: case differs: "Send"'
+    when:
+      notVisible:
+        text: (?-i)Send
+    commands:
+      - assertVisible:
+          text: Send
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Scan
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Scan
+- runFlow:
+    label: 'story-contract: case differs: "Scan"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Scan
 - extendedWaitUntil:
     visible:
       text: Scan QR
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Scan QR"'
+    when:
+      notVisible:
+        text: (?-i)Scan QR
+    commands:
+      - assertVisible:
+          text: Scan QR
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

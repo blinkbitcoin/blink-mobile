@@ -34,14 +34,62 @@ tags:
     env:
       STORY: non-custodial/home/home-008--receive
       PHASE: steps
-- tapOn:
-    text: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Home
+- runFlow:
+    label: 'story-contract: case differs: "Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Home
 - extendedWaitUntil:
     visible:
       text: Send
     timeout: 15000
-- tapOn:
-    text: Receive
+- runFlow:
+    label: 'story-contract: case differs: "Send"'
+    when:
+      notVisible:
+        text: (?-i)Send
+    commands:
+      - assertVisible:
+          text: Send
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Receive
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Receive
+- runFlow:
+    label: 'story-contract: case differs: "Receive"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Receive
 - extendedWaitUntil:
     visible:
       text: Lightning invoice|Lightning address|Bitcoin onchain
