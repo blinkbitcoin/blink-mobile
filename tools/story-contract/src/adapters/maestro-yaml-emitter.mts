@@ -69,6 +69,8 @@ type Context = {
   ) => readonly Command[];
   /** The story marker for a part of the flow, if any. */
   readonly story: (plan: ExecutionPlan, phase: Phase) => readonly Command[];
+  /** Whether the action comes right after a launch, when the app may still be starting. */
+  readonly afterLaunch: boolean;
 };
 
 type Commands = {
@@ -84,6 +86,12 @@ type Commands = {
  * so only a flow that fails waits this long.
  */
 export const SHOW_MS = 15000;
+
+/**
+ * How long a check right after a launch waits: a cold start (a debug build loading its bundle,
+ * an instrumented one most of all) can take minutes. It too returns as soon as it shows.
+ */
+export const START_MS = 180000;
 
 /**
  * A switch as Maestro finds it: its label, in the state given, to the right of the label's own
@@ -107,7 +115,12 @@ const COMMANDS: Commands = {
     { inputText: text },
   ],
   expectVisible: ({ target }, context) => [
-    { extendedWaitUntil: { visible: context.select(target), timeout: SHOW_MS } },
+    {
+      extendedWaitUntil: {
+        visible: context.select(target),
+        timeout: context.afterLaunch ? START_MS : SHOW_MS,
+      },
+    },
     ...caseCheck(target, context),
   ],
   expectNotVisible: ({ target }, { select }) => [SETTLE, { assertNotVisible: select(target) }],
@@ -124,15 +137,18 @@ const COMMANDS: Commands = {
     },
   ],
   // Taps only a switch in the other state, so setting one already set changes nothing.
-  setSwitch: ({ target, on }, { select }) => [
+  setSwitch: ({ target, on, after = [] }, context) => [
     SETTLE,
     {
       runFlow: {
-        when: { visible: switchIn(select(target), !on) },
-        commands: [{ tapOn: switchIn(select(target), !on) }],
+        when: { visible: switchIn(context.select(target), !on) },
+        commands: [
+          { tapOn: switchIn(context.select(target), !on) },
+          ...after.flatMap((action) => commandsOf(action, context)),
+        ],
       },
     },
-    { extendedWaitUntil: { visible: switchIn(select(target), on), timeout: SHOW_MS } },
+    { extendedWaitUntil: { visible: switchIn(context.select(target), on), timeout: SHOW_MS } },
   ],
   expectSwitch: ({ target, on }, { select }) => [
     { extendedWaitUntil: { visible: switchIn(select(target), on), timeout: SHOW_MS } },
@@ -207,7 +223,7 @@ const commandsOfFlow = (plan: ExecutionPlan, context: Context): Command[] => {
   const steps = stepsAt(plan.actions);
   const marked = plan.actions.flatMap((action, index) => [
     ...(index === steps ? context.story(plan, 'steps') : []),
-    ...commandsOf(action, context),
+    ...commandsOf(action, { ...context, afterLaunch: plan.actions[index - 1]?.kind === 'launch' }),
     ...(index === 0 && steps !== -1 ? context.story(plan, 'setup') : []),
   ]);
   if (steps === -1) return marked;
@@ -245,6 +261,7 @@ const contextOf = (
   { selectors, fixtureScript, fixtureFlows, namespaces, storyScript }: MaestroOptions,
   layout: Layout,
 ): Context => ({
+  afterLaunch: false,
   namespaceTags: (plan) =>
     namespaces === null ? [] : [`${namespaces.tag}:${String(plan.namespace)}`],
   select: (selector) => {

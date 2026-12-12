@@ -30,7 +30,9 @@ export default [
   `pending-steps.md`.
 - **Actions:** `launch`, `tap`, `type`, `expectVisible`, `expectNotVisible`,
   `expectEnabled`/`expectDisabled`, `scroll`, `swipe` (from an element, such as a slider's
-  handle, or across the screen), `setSwitch` (turns a switch on or off unless it already is, then checks it; a
+  handle, or across the screen), `setSwitch` (turns a switch on or off unless it already is, then checks it;
+  `after`, what the app asks for after the tap before the switch shows its new state, such as
+  a PIN to set; a
   switch is found by its label to the right of the label's own text, so its row's title,
   which reads the same and is never checked, cannot stand in for it), `expectSwitch`, `setNetwork` (airplane mode off or
   on; a flow that uses it is put back online when it ends), `back`, `openLink`, `background`,

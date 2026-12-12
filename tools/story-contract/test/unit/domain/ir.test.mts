@@ -12,10 +12,12 @@ import {
 } from '../../../src/domain/ir.mts';
 import {
   a11y,
+  back,
   designId,
   expectVisible,
   runFixture,
   scroll,
+  setSwitch,
   tap,
   text,
   textMatches,
@@ -35,6 +37,11 @@ describe('plan IR helpers', () => {
   it('lists the selectors an action names', () => {
     assert.deepEqual(selectorsOf(type('maria', text('To'))), [text('To')]);
     assert.deepEqual(selectorsOf(scroll()), []);
+    // A switch's follow-up names texts too: checked like any step's.
+    assert.deepEqual(selectorsOf(setSwitch(a11y('PIN code'), true, [tap(text('1')), back()])), [
+      a11y('PIN code'),
+      text('1'),
+    ]);
     assert.deepEqual(selectorsOf(tap(text('Send'))), [text('Send')]);
   });
 

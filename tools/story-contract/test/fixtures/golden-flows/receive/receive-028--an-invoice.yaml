@@ -12,7 +12,7 @@ tags:
 - extendedWaitUntil:
     visible:
       text: Lightning invoice
-    timeout: 15000
+    timeout: 180000
 - runFlow:
     label: 'story-contract: case differs: "Lightning invoice"'
     when:

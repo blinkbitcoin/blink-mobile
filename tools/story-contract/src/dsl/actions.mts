@@ -52,11 +52,19 @@ export const swipe = (direction: SwipeDirection, from: Selector | null = null): 
   from,
   direction,
 });
-/** Turns a switch on or off (a no-op when it already is), then checks it. */
-export const setSwitch = (target: Selector, on: boolean): Action => ({
+/**
+ * Turns a switch on or off (a no-op when it already is), then checks it; `after`, what the app
+ * asks for after the tap before the switch shows its new state (a PIN to set).
+ */
+export const setSwitch = (
+  target: Selector,
+  on: boolean,
+  after: readonly Action[] = [],
+): Action => ({
   kind: 'setSwitch',
   target,
   on,
+  ...(after.length === 0 ? {} : { after }),
 });
 export const expectSwitch = (target: Selector, on: boolean): Action => ({
   kind: 'expectSwitch',

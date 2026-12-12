@@ -36,8 +36,17 @@ export type Action =
   | { readonly kind: 'scroll'; readonly until: Selector | null }
   /** Swipes from `from` (a slider's handle), or across the screen (a list pulled down). */
   | { readonly kind: 'swipe'; readonly from: Selector | null; readonly direction: SwipeDirection }
-  /** Turns the switch `target` names on or off, unless it is already, then checks it is. */
-  | { readonly kind: 'setSwitch'; readonly target: Selector; readonly on: boolean }
+  /**
+   * Turns the switch `target` names on or off, unless it is already, then checks it is. `after`
+   * is what the app asks for after the tap and before the switch shows its new state, such as
+   * a PIN to set; absent when it asks nothing.
+   */
+  | {
+      readonly kind: 'setSwitch';
+      readonly target: Selector;
+      readonly on: boolean;
+      readonly after?: readonly Action[];
+    }
   /** Checks the switch `target` names is on, or off. */
   | { readonly kind: 'expectSwitch'; readonly target: Selector; readonly on: boolean }
   /** Takes the device off the network (airplane mode), or back on it. */
@@ -91,7 +100,11 @@ export const isSelector = (value: unknown): value is Selector =>
   typeof (value as { value?: unknown }).value === 'string';
 
 /** Every selector an action names, in field order. */
-export const selectorsOf = (action: Action): Selector[] => Object.values(action).filter(isSelector);
+export const selectorsOf = (action: Action): Selector[] => [
+  ...Object.values(action).filter(isSelector),
+  // What a switch asks for after its tap names texts of its own, checked as any step's are.
+  ...(action.kind === 'setSwitch' ? (action.after ?? []).flatMap(selectorsOf) : []),
+];
 
 /**
  * The regular expression (its source) a pattern selector stands for, which the whole text must
