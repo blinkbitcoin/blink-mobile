@@ -3,6 +3,7 @@
 #
 # convert-021: Swapping clears a selected percentage
 @id:convert-021 @area:convert @group:the-transfer-form @no-shot:none
+@any
 Feature: As a Blink user, I want no stale preset after a swap, so that the highlight never lies.
 
   Any highlighted percentage chip is cleared by a swap, since it was a share of the other wallet.

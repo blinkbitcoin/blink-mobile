@@ -3,6 +3,7 @@
 #
 # settings-053: A restricted region greys the Mode row
 @id:settings-053 @area:settings @group:the-account-group @no-shot:none
+@non-custodial
 Feature: As a Blink user in a restricted region, I want to know why mode is locked, so that I understand.
 
   While the region is restricted the row is greyed out and a tap opens the restricted-region notice.

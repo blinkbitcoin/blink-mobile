@@ -3,6 +3,7 @@
 #
 # security-044: Cancelling a PIN challenge goes back
 @id:security-044 @area:security @group:the-app-lock @no-shot:none
+@non-custodial
 Feature: As a Blink user, I want to back out of a secret, so that nothing is shown.
 
   Cancelling the PIN challenge silently returns to the previous screen.

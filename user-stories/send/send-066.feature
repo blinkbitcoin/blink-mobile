@@ -3,6 +3,7 @@
 #
 # send-066: Next shows a spinner while validating
 @id:send-066 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want to see the check running, so that I do not press twice.
 
   Next shows a spinner while the destination is validated and is disabled while it is invalid.

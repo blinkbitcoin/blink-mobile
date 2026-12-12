@@ -3,6 +3,7 @@
 #
 # account-048: Cancelling the logout keeps me logged in
 @id:account-048 @area:account @group:levels-and-upgrades @no-shot:none
+@custodial
 Feature: As a Blink user, I want to back out, so that I do not log out by accident.
 
   Cancelling the alert leaves the account screen logged in.

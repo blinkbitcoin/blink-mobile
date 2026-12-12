@@ -3,6 +3,7 @@
 #
 # account-107: A lost connection offers Try again
 @id:account-107 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want to retry, so that a dropped connection does not stop me.
 
   A lost connection shows "Connection issue." with "Try again" in place of Approve; a failure that

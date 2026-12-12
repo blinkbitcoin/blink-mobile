@@ -3,6 +3,7 @@
 #
 # send-146: A non-custodial failure names its cause
 @id:send-146 @area:send @group:confirmation @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want the real cause, so that I fix it.
 
   A non-custodial failure with a known cause names it.

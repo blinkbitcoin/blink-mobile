@@ -3,6 +3,7 @@
 #
 # card-088: A failed save is reported
 @id:card-088 @area:card @group:limits @no-shot:none
+@custodial
 Feature: As a cardholder, I want to know a limit did not change, so that I do not rely on it.
 
   A limit save that fails shows "Failed to update limit", and the current limit stays as it was.

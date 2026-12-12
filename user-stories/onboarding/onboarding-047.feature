@@ -3,6 +3,7 @@
 #
 # onboarding-047: Accepting in the trial flow creates a trial account
 @id:onboarding-047 @area:onboarding @group:terms-and-conditions @no-shot:none
+@logged-out
 Feature: As a new user, I want to start at once, so that I try Blink without a phone number.
 
   In the trial flow "Accept" creates a trial account on the spot, with a spinner on the button, and

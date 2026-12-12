@@ -3,6 +3,7 @@
 #
 # home-065: The login sheet closes with a swipe or a tap outside
 @id:home-065 @area:home @group:action-row @no-shot:none
+@logged-out
 Feature: As a user browsing without a wallet, I want to dismiss the prompt, so that I keep looking around.
 
   Swiping the sheet down, or tapping the dimmed area above it, closes it and leaves Home as it was.

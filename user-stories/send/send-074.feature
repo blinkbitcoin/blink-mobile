@@ -3,6 +3,7 @@
 #
 # send-074: An unreachable Lightning address is reported
 @id:send-074 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want an outage told apart from a typo, so that I try again later.
 
   An address whose service does not answer reads "We can't reach this Lightning address. If you are

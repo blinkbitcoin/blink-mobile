@@ -3,6 +3,7 @@
 #
 # account-104: Skip leaves the history behind
 @id:account-104 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want to skip the download, so that I move on.
 
   "Skip" opens the explainer.

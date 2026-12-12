@@ -3,6 +3,7 @@
 #
 # account-008: The profile screen lists every account
 @id:account-008 @area:account @group:switching-accounts @shot:account-008
+@any
 Feature: As a Blink user, I want to see all my accounts, so that I can pick the one to use.
 
   The **profile screen** lists saved custodial profiles (address or phone, labelled "Custodial") and

@@ -3,6 +3,7 @@
 #
 # card-019: A physical card's PIN is created after ordering
 @id:card-019 @area:card @group:pin @shot:card-019
+@custodial
 Feature: As a cardholder, I want to set my physical card's PIN before it arrives, so that it works on day one.
 
   The status screen after an order offers **Create PIN**, which asks "Enter your PIN" ("Please enter a

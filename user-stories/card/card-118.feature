@@ -3,6 +3,7 @@
 #
 # card-118: The address fields follow the country
 @id:card-118 @area:card @group:physical-card @no-shot:none
+@custodial
 Feature: As a cardholder abroad, I want my country's address form, so that the courier can deliver.
 
   The country is chosen from a list; the region field is a list where the country has regions and its

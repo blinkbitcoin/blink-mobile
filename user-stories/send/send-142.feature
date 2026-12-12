@@ -3,6 +3,7 @@
 #
 # send-142: A fixed invoice over the balance starts over
 @id:send-142 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want a way out of a fixed invoice I cannot cover, so that I am not stuck on review.
 
   For an invoice with its own amount the sheet offers "Try again", which starts the send over.

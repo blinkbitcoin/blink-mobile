@@ -3,6 +3,7 @@
 #
 # earn-012: A logged-out user is asked to sign in
 @id:earn-012 @area:earn @group:gates @no-shot:failed
+@logged-out
 Feature: As a logged-out user, I want to know why Learn is unavailable, so that I sign in.
 
   A logged-out user opening the **Earn** tab sees "Sign in required" with "Sign in to your custodial

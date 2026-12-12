@@ -3,6 +3,7 @@
 #
 # onboarding-008: A closed region refuses account creation
 @id:onboarding-008 @area:onboarding @group:account-type-and-region @shot:onboarding-008
+@logged-out
 Feature: As a new user in a restricted region, I want to be told plainly why I cannot create an account, so that I do not keep retrying.
 
   The **Unsupported region** screen explains a closed region with "Unfortunately we can not serve

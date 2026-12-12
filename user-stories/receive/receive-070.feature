@@ -3,6 +3,7 @@
 #
 # receive-070: Small payments get no splash
 @id:receive-070 @area:receive @group:incoming-payments @no-shot:none
+@any
 Feature: As a Blink user, I want tiny payments to pass quietly, so that zaps do not cover my screen.
 
   A payment below the minimum, 100 SAT unless remote configuration or the user's own "Minimum amount

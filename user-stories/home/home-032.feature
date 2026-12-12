@@ -3,6 +3,7 @@
 #
 # home-032: An older build is offered an update
 @id:home-032 @area:home @group:banners-and-bulletins @shot:home-032
+@custodial
 Feature: As a Blink user, I want to know when my app is out of date, so that I keep working features and security fixes.
 
   When the build is older than the **current supported** build, "An update is available. Tap to update

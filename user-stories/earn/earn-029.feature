@@ -3,6 +3,7 @@
 #
 # earn-029: Another claim error returns to the section
 @id:earn-029 @area:earn @group:lessons-and-quizzes @no-shot:none
+@custodial
 Feature: As a Blink user, I want a failed claim reported, so that I can try again.
 
   Any other claim error goes back to the section with the error as a toast.

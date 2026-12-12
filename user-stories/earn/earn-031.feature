@@ -3,6 +3,7 @@
 #
 # earn-031: Learn needs an account to exist
 @id:earn-031 @area:earn @group:gates @no-shot:none
+@logged-out
 Feature: As a visitor without an account, I want to know Learn needs one, so that I create it.
 
   With no custodial or non-custodial account, it reads "Custodial account required" with "Learn

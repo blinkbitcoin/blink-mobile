@@ -3,6 +3,7 @@
 #
 # card-089: Emptying an ATM limit lifts it
 @id:card-089 @area:card @group:limits @no-shot:none
+@custodial
 Feature: As a cardholder, I want to lift a cap, so that I can withdraw what I need on a trip.
 
   Emptying an ATM limit's input and leaving it removes the limit; the field then reads "No limit".

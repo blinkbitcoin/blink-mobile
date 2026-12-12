@@ -3,6 +3,7 @@
 #
 # settings-069: Without an address there are no merchant tools
 @id:settings-069 @area:settings @group:ways-to-get-paid @no-shot:none
+@custodial
 Feature: As a Blink user without an address, I want no tool that needs one, so that I set the address first.
 
   Without a Lightning address the merchant rows are not listed.

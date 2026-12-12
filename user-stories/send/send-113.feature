@@ -3,6 +3,7 @@
 #
 # send-113: Try again reads the daily limit again
 @id:send-113 @area:send @group:details @no-shot:none
+@custodial
 Feature: As a Blink user, I want to retry the limit check, so that I can go on once it works.
 
   "Try again" on the sheet reads the limit again.

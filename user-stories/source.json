@@ -1,7 +1,7 @@
 {
   "repo": "blinkbitcoin/blink-stories",
   "ref": "main",
-  "sha": "3ca86b937bc1a199c851f71745bbe1203d95cf3f",
+  "sha": "b6641930ac665b6b411274915dfd70c1000cb181",
   "path": "docs/user_stories",
   "files": [
     "account.md",

@@ -3,6 +3,7 @@
 #
 # home-095: A backed-up wallet gets no backup reminder
 @id:home-095 @area:home @group:banners-and-bulletins @no-shot:none
+@non-custodial
 Feature: As a non-custodial user who backed up, I want the reminders gone, so that Home trusts what I did.
 
   Once the backup is complete, neither the modal nor the banner is shown.

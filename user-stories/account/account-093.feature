@@ -3,6 +3,7 @@
 #
 # account-093: Funds on their way keep the entry waiting
 @id:account-093 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want to know my funds are coming, so that I keep the app open.
 
   Once the server has paid out and the new wallet has yet to show the funds, the entry toasts "Your

@@ -3,6 +3,7 @@
 #
 # home-074: Incognito mode greys the Dollar row
 @id:home-074 @area:home @group:balances @no-shot:none
+@non-custodial
 Feature: As a non-custodial user in Incognito mode, I want the reason named, so that I know a mode switch brings dollars back.
 
   In Incognito mode the empty Dollar row reads "not available in Incognito mode".

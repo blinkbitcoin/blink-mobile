@@ -3,6 +3,7 @@
 #
 # onboarding-076: Not now skips the email step
 @id:onboarding-076 @area:onboarding @group:two-factor-authentication @no-shot:none
+@custodial
 Feature: As a new user, I want to skip email for now, so that onboarding is not forced.
 
   "Not now" appears only during onboarding and goes on to the Lightning address benefits step.

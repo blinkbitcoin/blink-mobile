@@ -3,6 +3,7 @@
 #
 # card-017: An empty card can be closed for good
 @id:card-017 @area:card @group:closing-the-card @shot:card-017
+@custodial
 Feature: As a cardholder, I want to close my card for good, so that it can never be charged again.
 
   **Close card account**, in the Danger zone, opens a modal that asks to type "close" (in any case);

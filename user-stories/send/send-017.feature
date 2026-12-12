@@ -3,6 +3,7 @@
 #
 # send-017: Send is blocked while a non-custodial wallet is offline
 @id:send-017 @area:send @group:destination @shot:send-017
+@non-custodial
 Feature: As a non-custodial user, I want to know my wallet is offline before I build a payment, so that I do not lose the work.
 
   When the **non-custodial** wallet is offline, in error or unavailable, the send screens show

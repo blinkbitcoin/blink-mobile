@@ -3,6 +3,7 @@
 #
 # receive-019: An NFC button appears where NFC exists
 @id:receive-019 @area:receive @group:nfc @no-shot:failed
+@any
 Feature: As a merchant, I want the NFC button only where it works, so that I do not offer a tap the phone cannot read.
 
   On a device with **NFC**, an NFC button appears in the header once a Lightning or paycode request is

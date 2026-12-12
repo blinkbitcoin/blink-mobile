@@ -3,6 +3,7 @@
 #
 # account-098: A forced migration states the reason
 @id:account-098 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a user who must migrate, I want the reason, so that I know it is required.
 
   Before the deadline the forced copy adds "It's required for regulatory reasons." and the close

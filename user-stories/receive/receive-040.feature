@@ -3,6 +3,7 @@
 #
 # receive-040: A note holds up to 500 characters
 @id:receive-040 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user, I want a long enough note, so that an invoice can carry an order's details.
 
   The note field takes up to 500 characters.

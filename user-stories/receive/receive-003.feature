@@ -3,6 +3,7 @@
 #
 # receive-003: Without a username the paycode page offers to set one
 @id:receive-003 @area:receive @group:the-request @no-shot:failed
+@custodial
 Feature: As a Blink user without a username, I want to be told how to get a paycode, so that I can set one up from the receive screen.
 
   When the account has no **username**, the paycode page shows "Set your username to accept via Paycode

@@ -3,6 +3,7 @@
 #
 # convert-035: Success returns Home without the transfer screens
 @id:convert-035 @area:convert @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want to land on my new balances, so that I see the result.
 
   Two seconds after the badge settles the app returns to Home with the transfer screens removed from

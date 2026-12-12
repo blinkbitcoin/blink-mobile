@@ -3,6 +3,7 @@
 #
 # home-040: The header names a non-custodial account by its address
 @id:home-040 @area:home @group:header-and-balance @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want my wallet named in the header, so that I tell my accounts apart.
 
   A non-custodial account shows the local part of its Lightning address, or "Anon user" when several

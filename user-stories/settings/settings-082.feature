@@ -3,6 +3,7 @@
 #
 # settings-082: A non-custodial wallet lists currencies offline from Blink
 @id:settings-082 @area:settings @group:preferences @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want currencies while Blink is down, so that my display still works.
 
   A non-custodial account reads the currencies from its wallet, so the list still loads while Blink's

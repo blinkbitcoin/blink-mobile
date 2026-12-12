@@ -3,6 +3,7 @@
 #
 # settings-028: 2FA: Disabled opens the setup
 @id:settings-028 @area:settings @group:security-and-privacy-rows @shot:settings-028
+@custodial
 Feature: As a Blink user, I want a second factor on my login, so that a stolen code alone cannot get in.
 
   A custodial account has a two-factor row in Security and Privacy reading **2FA: Disabled** or **2FA:

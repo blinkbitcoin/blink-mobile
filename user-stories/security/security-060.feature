@@ -3,6 +3,7 @@
 #
 # security-060: I don't want to offers non-custodial
 @id:security-060 @area:security @group:two-factor-enforcement @no-shot:none
+@custodial
 Feature: As a Blink user who refuses 2FA, I want the alternative, so that I can still use Blink.
 
   "I don't want to", offered while non-custodial accounts are on, opens the non-custodial alternative

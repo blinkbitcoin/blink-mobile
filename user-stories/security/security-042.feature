@@ -3,6 +3,7 @@
 #
 # security-042: A quick hop away does not lock
 @id:security-042 @area:security @group:the-app-lock @no-shot:none
+@any
 Feature: As a Blink user, I want to copy an address from another app, so that I am not asked to unlock each time.
 
   Coming back within the grace period does not lock.

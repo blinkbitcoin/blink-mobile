@@ -3,6 +3,7 @@
 #
 # send-121: Another fee quote failure offers Change amount
 @id:send-121 @area:send @group:details @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a way forward after a failed quote, so that I try another amount.
 
   Any other failure opens "A small problem" with the reason and "Change amount".

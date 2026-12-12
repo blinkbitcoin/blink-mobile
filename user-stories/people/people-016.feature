@@ -3,6 +3,7 @@
 #
 # people-016: The contacts card says when there are none
 @id:people-016 @area:people @group:contacts @no-shot:none
+@custodial
 Feature: As a new Blink user, I want an empty card explained, so that I do not look for missing people.
 
   With no contacts the card reads **No Contacts Found** and has no View all button.

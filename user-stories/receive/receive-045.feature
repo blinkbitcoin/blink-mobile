@@ -3,6 +3,7 @@
 #
 # receive-045: Copying the on-chain address
 @id:receive-045 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user, I want to paste my address, so that I can send it to an exchange.
 
   Tapping the address copies it, with "Bitcoin address has been copied in the clipboard".

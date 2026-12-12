@@ -3,6 +3,7 @@
 #
 # earn-006: A level-zero user must register for rewards
 @id:earn-006 @area:earn @group:lessons-and-quizzes @shot:earn-006
+@custodial
 Feature: As a level-zero user, I want to be told how to unlock rewards, so that I can register before answering.
 
   A level-zero custodial user who taps a lesson sees the alert **Need to upgrade your account** with

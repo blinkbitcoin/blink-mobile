@@ -3,6 +3,7 @@
 #
 # earn-001: Learn draws the sections as a path
 @id:earn-001 @area:earn @group:the-learn-path @shot:earn-001
+@custodial
 Feature: As a Blink user, I want to see my progress through the lessons, so that I know where to continue.
 
   The **Earn** tab, titled **Learn**, draws the lessons as a winding path of sections from the bottom

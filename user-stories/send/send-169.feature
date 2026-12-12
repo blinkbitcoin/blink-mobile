@@ -3,6 +3,7 @@
 #
 # send-169: A payment between Blink accounts says so
 @id:send-169 @area:send @group:result @no-shot:none
+@custodial
 Feature: As a Blink user, I want to see it stayed inside Blink, so that I know why there was no fee.
 
   The Type row reads "Blink to Blink" for a payment between Blink accounts.

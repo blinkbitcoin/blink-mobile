@@ -3,6 +3,7 @@
 #
 # settings-004: The non-custodial banner copies the address
 @id:settings-004 @area:settings @group:settings-home @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want my address at the top of Settings, so that I can copy it quickly.
 
   For a non-custodial account the banner shows the Lightning address over "Non-custodial account" with

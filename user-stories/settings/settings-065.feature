@@ -3,6 +3,7 @@
 #
 # settings-065: An unreachable address server is not a taken name
 @id:settings-065 @area:settings @group:ways-to-get-paid @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want an outage told apart, so that I do not abandon a free name.
 
   When the address server does not answer, the modal says so instead of calling the name taken.

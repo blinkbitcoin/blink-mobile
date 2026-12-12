@@ -3,6 +3,7 @@
 #
 # onboarding-064: Send Again appears with another channel suggested
 @id:onboarding-064 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a Blink user without a code, I want another try and another way, so that I get in.
 
   When the countdown reaches zero, or as soon as a code is rejected, a "Send Again" button appears

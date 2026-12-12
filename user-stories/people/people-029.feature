@@ -3,6 +3,7 @@
 #
 # people-029: The circles card opens My Circles
 @id:people-029 @area:people @group:circles-and-invites @no-shot:none
+@custodial
 Feature: As a Blink user, I want the full picture from the card, so that I see my circles.
 
   Tapping the card or "View My Circles" opens the dashboard.

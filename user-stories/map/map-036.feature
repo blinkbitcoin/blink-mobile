@@ -3,6 +3,7 @@
 #
 # map-036: The opening badge updates every minute
 @id:map-036 @area:map @group:a-place @no-shot:none
+@any
 Feature: As a Blink user, I want the badge current, so that a place that just closed says so.
 
   The badge is re-evaluated every minute while the sheet is open.

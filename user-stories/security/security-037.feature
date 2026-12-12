@@ -3,6 +3,7 @@
 #
 # security-037: A third wrong PIN logs out
 @id:security-037 @area:security @group:the-app-lock @no-shot:none
+@custodial
 Feature: As a Blink user, I want my account closed off after three tries, so that a thief cannot keep guessing.
 
   The third failure spends the budget and logs the user out with "Too many failed attempts. Logging

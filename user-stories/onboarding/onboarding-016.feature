@@ -3,6 +3,7 @@
 #
 # onboarding-016: A countdown runs before Send Again
 @id:onboarding-016 @area:onboarding @group:phone-login @shot:onboarding-016
+@logged-out
 Feature: As a Blink user, I want to ask for another code when mine does not arrive, so that I am not stuck waiting.
 
   Under the code field a **countdown** reads "Send Again 2:30" and counts down for two and a half

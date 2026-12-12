@@ -3,6 +3,7 @@
 #
 # home-030: A wind-down reminder names both dates
 @id:home-030 @area:home @group:banners-and-bulletins @shot:home-030
+@custodial
 Feature: As a custodial user in a region winding down, I want the dates on my home screen, so that I do not miss the cutoff.
 
   During a **wind-down** a non-dismissable "Important" card asks to migrate or withdraw before the

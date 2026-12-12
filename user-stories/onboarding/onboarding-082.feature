@@ -3,6 +3,7 @@
 #
 # onboarding-082: From the onboarding the setup has no Learn how
 @id:onboarding-082 @area:onboarding @group:two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user who has learned already, I want no loop back, so that I go on.
 
   Reached from the authenticator onboarding, the key screen has no "Learn how".

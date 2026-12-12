@@ -3,6 +3,7 @@
 #
 # receive-020: A card without a withdraw link is refused
 @id:receive-020 @area:receive @group:nfc @no-shot:failed
+@any
 Feature: As a merchant, I want a clear message when a tap does not work, so that I can ask the customer to pay another way.
 
   A card that carries no lnurl-withdraw link reads "The information fetch from the card is not a

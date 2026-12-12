@@ -3,6 +3,7 @@
 #
 # account-022: Three right words complete the backup
 @id:account-022 @area:account @group:backup @shot:account-022
+@non-custodial
 Feature: As a non-custodial user, I want a quick check of my notes, so that I know the phrase I saved is right.
 
   **Confirm backup phrase** asks for three words of the phrase by number; each correct word turns

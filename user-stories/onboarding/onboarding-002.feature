@@ -3,6 +3,7 @@
 #
 # onboarding-002: A returning user skips Get Started
 @id:onboarding-002 @area:onboarding @group:get-started @shot:onboarding-002
+@any
 Feature: As a Blink user, I want the app to open on my wallet rather than the welcome screen, so that I do not have to log in every time.
 
   The **Get Started** screen is only the first screen when no account is on the device. A returning

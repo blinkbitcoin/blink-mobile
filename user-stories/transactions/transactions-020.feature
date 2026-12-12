@@ -3,6 +3,7 @@
 #
 # transactions-020: A deposit waiting for confirmations
 @id:transactions-020 @area:transactions @group:unclaimed-deposits @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to see a deposit that is still confirming, so that I do not try to claim it too early.
 
   An **immature** deposit shows "Waiting for confirmations..." and no Claim or Refund buttons.

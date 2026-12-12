@@ -3,6 +3,7 @@
 #
 # onboarding-031: The authenticator onboarding explains the app
 @id:onboarding-031 @area:onboarding @group:two-factor-authentication @shot:onboarding-031
+@custodial
 Feature: As a Blink user new to authenticator apps, I want to be shown what one is and which to get, so that I can set one up without help.
 
   Every two-factor prompt, the Home reminder, the high-balance modal and blocking screen, and the

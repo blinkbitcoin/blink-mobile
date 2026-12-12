@@ -3,6 +3,7 @@
 #
 # send-006: Paste a destination on the scanner
 @id:send-006 @area:send @group:scanning @shot:send-006
+@any
 Feature: As a Blink user, I want to paste an invoice I copied, so that I can pay without scanning.
 
   The **clipboard** button reads the clipboard and processes it like a scanned code.

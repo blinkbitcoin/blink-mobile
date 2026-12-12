@@ -3,6 +3,7 @@
 #
 # send-162: A custodial Lightning send-all gives up after two quotes
 @id:send-162 @area:send @group:confirmation @no-shot:none
+@custodial
 Feature: As a custodial user, I want a send-all that cannot settle stopped, so that it does not loop.
 
   A custodial Lightning send-all is quoted again at most twice, then reads "Your balance kept

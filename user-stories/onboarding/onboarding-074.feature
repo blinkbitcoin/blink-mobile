@@ -3,6 +3,7 @@
 #
 # onboarding-074: The email code logs in at six digits
 @id:onboarding-074 @area:onboarding @group:email @no-shot:none
+@logged-out
 Feature: As a Blink user, I want the code to submit itself, so that login is quick.
 
   Typing the six digits from the email lands on Home logged in.

@@ -3,6 +3,7 @@
 #
 # home-056: A non-custodial pending deposit opens the unclaimed deposits
 @id:home-056 @area:home @group:header-and-balance @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to follow a confirming deposit, so that I know when I can claim it.
 
   For a non-custodial account with a deposit still confirming, or one claimed early whose transfer has

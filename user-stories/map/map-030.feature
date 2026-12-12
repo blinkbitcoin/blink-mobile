@@ -3,6 +3,7 @@
 #
 # map-030: Dragging the place sheet down closes it
 @id:map-030 @area:map @group:a-place @no-shot:none
+@any
 Feature: As a Blink user, I want the map back quickly, so that I keep browsing.
 
   Dragging down past the rest point, or tapping the map, closes the sheet.

@@ -3,6 +3,7 @@
 #
 # home-049: The denomination choice is remembered
 @id:home-049 @area:home @group:header-and-balance @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want my unit remembered, so that I do not switch it every time.
 
   The sats-or-dollars choice is kept on the device and survives an app restart.

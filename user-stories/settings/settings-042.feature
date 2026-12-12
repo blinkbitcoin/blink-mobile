@@ -3,6 +3,7 @@
 #
 # settings-042: Download logs explains before sharing
 @id:settings-042 @area:settings @group:advanced @shot:settings-042
+@non-custodial
 Feature: As a non-custodial user, I want to send my wallet logs to support, so that they can find what went wrong.
 
   A non-custodial account has **Download logs** in the Advanced group. A tap first explains what the

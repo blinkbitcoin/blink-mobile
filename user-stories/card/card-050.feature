@@ -3,6 +3,7 @@
 #
 # card-050: The valuation is stated before any amount
 @id:card-050 @area:card @group:investment @target @no-shot:unbuilt
+@custodial
 Feature: As an invited member, I want the valuation first, so that I judge the price before I choose an amount.
 
   **Company valuation** reads "In this investment round the pre-money valuation of Blink is $10

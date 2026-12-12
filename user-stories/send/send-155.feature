@@ -3,6 +3,7 @@
 #
 # send-155: Send anyway after checking history
 @id:send-155 @area:send @group:confirmation @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to send after checking, so that a payment that truly failed still goes.
 
   When the history is what can tell, "I checked my history, send anyway" sends it.

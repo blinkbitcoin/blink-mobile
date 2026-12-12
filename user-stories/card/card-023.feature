@@ -3,6 +3,7 @@
 #
 # card-023: The identity check lists what it needs
 @id:card-023 @area:card @group:onboarding @shot:card-023
+@custodial
 Feature: As a Blink user, I want to know what the identity check needs, so that I have my documents ready.
 
   **Verify your identity** says "To activate your Blink Card, the card issuer must verify who you

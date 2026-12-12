@@ -3,6 +3,7 @@
 #
 # people-003: All Contacts lists every contact
 @id:people-003 @area:people @group:contacts @shot:people-003
+@custodial
 Feature: As a Blink user, I want the full list of my contacts, so that I can find someone I do not pay often.
 
   **All Contacts** lists every contact with a user icon and the handle as **handle@domain**.

@@ -3,6 +3,7 @@
 #
 # convert-032: The slider waits for the fee quote
 @id:convert-032 @area:convert @group:confirmation @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want no confirmation before the fee is known, so that I never convert blind.
 
   While the quote loads, the fee card shows a spinner and the slider is disabled.

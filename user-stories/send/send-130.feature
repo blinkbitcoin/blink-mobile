@@ -3,6 +3,7 @@
 #
 # send-130: A high Lightning fee is caught on review
 @id:send-130 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want the same guard on Lightning, so that a costly route is not paid blindly.
 
   A Lightning fee is judged on review, once it is quoted.

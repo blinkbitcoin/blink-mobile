@@ -3,6 +3,7 @@
 #
 # card-129: The replacement's address starts empty
 @id:card-129 @area:card @group:replacement @no-shot:none
+@custodial
 Feature: As a cardholder, I want to choose where the replacement goes, so that a stolen card's address is not reused.
 
   Below the delivery are the "Privacy tip" and a new address with no name fields, never prefilled from

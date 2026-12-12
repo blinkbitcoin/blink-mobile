@@ -3,6 +3,7 @@
 #
 # account-086: A misspelt phrase word turns red
 @id:account-086 @area:account @group:restore @no-shot:none
+@logged-out
 Feature: As a returning user, I want a typo caught at once, so that I fix it.
 
   A word that no backup word starts with turns red with "Invalid word, please check the spelling" at

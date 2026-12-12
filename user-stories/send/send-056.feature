@@ -3,6 +3,7 @@
 #
 # send-056: A code is read once while the scanner stays open
 @id:send-056 @area:send @group:scanning @no-shot:none
+@any
 Feature: As a Blink user, I want one scan to count once, so that a code held in view does not open two payments.
 
   The same code is not processed twice while the scanner stays on it.

@@ -3,6 +3,7 @@
 #
 # onboarding-026: The address step explains Lightning addresses
 @id:onboarding-026 @area:onboarding @group:welcome-steps @shot:onboarding-026
+@custodial
 Feature: As a new user, I want to pick a Lightning address as part of onboarding, so that I can be paid at a memorable name from day one.
 
   "Lightning Address benefits:" lists a static address, easy sharing and the Blink commerce tools;

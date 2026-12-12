@@ -3,6 +3,7 @@
 #
 # send-042: A non-custodial send whose outcome is unknown
 @id:send-042 @area:send @group:confirmation @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want a retry after a lost answer to never pay twice, so that a bad connection does not cost me the amount again.
 
   When a **non-custodial** send was dispatched but its outcome cannot be read back, nothing is sent

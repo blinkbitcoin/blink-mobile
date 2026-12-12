@@ -3,6 +3,7 @@
 #
 # earn-011: Without rewards the buttons say Continue
 @id:earn-011 @area:earn @group:lessons-and-quizzes @shot:earn-011
+@non-custodial
 Feature: As a non-custodial user, I want the lessons without the reward mechanics, so that I can learn even though no backend pays sats.
 
   On a non-custodial account, or when a section was opened without rewards, the buttons read

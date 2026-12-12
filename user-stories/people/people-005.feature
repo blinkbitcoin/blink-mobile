@@ -3,6 +3,7 @@
 #
 # people-005: An empty contact list explains contacts
 @id:people-005 @area:people @group:contacts @shot:people-005
+@custodial
 Feature: As a Blink user, I want to learn how contacts appear, so that I know they are made by paying, not by adding.
 
   With no contacts the screen has no search bar and reads **No Contacts Found** with the explanation

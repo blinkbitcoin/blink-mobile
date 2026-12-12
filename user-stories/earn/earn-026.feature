@@ -3,6 +3,7 @@
 #
 # earn-026: A restricted phone or network is explained
 @id:earn-026 @area:earn @group:lessons-and-quizzes @no-shot:none
+@custodial
 Feature: As a Blink user in a restricted place, I want the reason named, so that I know it is not my answer.
 
   A refusal for the user's carrier or network reads **Telco restricted** or **IP restricted**;

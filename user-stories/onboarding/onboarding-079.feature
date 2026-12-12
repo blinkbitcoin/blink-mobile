@@ -3,6 +3,7 @@
 #
 # onboarding-079: A correct authenticator code logs in
 @id:onboarding-079 @area:onboarding @group:two-factor-authentication @no-shot:none
+@logged-out
 Feature: As a Blink user with 2FA, I want my code to finish the login, so that I reach my wallet.
 
   A correct code opens Home.

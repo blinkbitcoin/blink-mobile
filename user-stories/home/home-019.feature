@@ -3,6 +3,7 @@
 #
 # home-019: The trial limits modal nudges a level-zero user to upgrade
 @id:home-019 @area:home @group:modals @shot:home-019
+@custodial
 Feature: As a level-zero user holding real money, I want to be reminded that a trial account has no backup, so that I secure my funds.
 
   For a **level-zero user** whose balance exceeds the configured threshold (2100 sats by default), the

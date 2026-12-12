@@ -3,6 +3,7 @@
 #
 # card-080: Card information names the card and how it was used
 @id:card-080 @area:card @group:transaction-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want to know which card and method paid, so that I spot a card used where I was not.
 
   "Card information" shows the amount, the time, the transaction ID, "Card used" as "Blink Card ••••"

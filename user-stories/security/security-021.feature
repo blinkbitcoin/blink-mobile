@@ -3,6 +3,7 @@
 #
 # security-021: The highest tier cannot remove 2FA in the app
 @id:security-021 @area:security @group:changing-two-factor-authentication @shot:security-021
+@custodial
 Feature: As a Blink operator, I want 2FA on a large balance removed only by support, so that a takeover cannot strip it in the app.
 
   An account that has reached the third threshold ([[security-017]]) cannot turn its authenticator off

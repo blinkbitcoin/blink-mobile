@@ -3,6 +3,7 @@
 #
 # send-110: An amount over the daily limit offers an upgrade
 @id:send-110 @area:send @group:details @no-shot:none
+@custodial
 Feature: As a Blink user, I want to know my remaining limit and how to raise it, so that I can send more.
 
   One above the remaining **daily limit** reads "Exceeds your daily limit" and opens "A small

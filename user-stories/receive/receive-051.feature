@@ -3,6 +3,7 @@
 #
 # receive-051: Too many new addresses are refused for a while
 @id:receive-051 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user, I want to know why New stopped, so that I wait instead of tapping again.
 
   Too many requests read "Too many new addresses. Please wait a while and try again." and the address on

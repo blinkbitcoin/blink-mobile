@@ -3,6 +3,7 @@
 #
 # card-054: A failed invoice can be tried again
 @id:card-054 @area:card @group:investment @target @no-shot:unbuilt
+@custodial
 Feature: As an investor, I want a failed invoice explained, so that I know to try again.
 
   When the invoice cannot be made, the screen reads "Failed to generate invoice. Please contact

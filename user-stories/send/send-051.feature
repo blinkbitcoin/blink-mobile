@@ -3,6 +3,7 @@
 #
 # send-051: Review turns into Sent
 @id:send-051 @area:send @group:result @shot:send-051
+@any
 Feature: As a Blink user, I want an unmistakable sign that my payment went through, so that I know at a glance it is done.
 
   When the payment lands, **review** turns into Sent in place: the details and the slider fade, the

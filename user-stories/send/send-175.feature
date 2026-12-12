@@ -3,6 +3,7 @@
 #
 # send-175: A short trip away keeps the receipt
 @id:send-175 @area:send @group:result @no-shot:none
+@any
 Feature: As a Blink user, I want the receipt kept for a quick switch, so that I can copy from it.
 
   A trip shorter than 30 seconds keeps the **receipt**.

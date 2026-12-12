@@ -3,6 +3,7 @@
 #
 # home-054: A restored wallet announces none of its history
 @id:home-054 @area:home @group:header-and-balance @no-shot:none
+@non-custodial
 Feature: As a user restoring a wallet, I want no flood of old payments, so that restoring is quiet.
 
   A non-custodial account announces only payments newer than the moment its record on the device

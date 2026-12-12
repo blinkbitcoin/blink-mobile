@@ -3,6 +3,7 @@
 #
 # onboarding-092: Not now on the email step goes to the address step
 @id:onboarding-092 @area:onboarding @group:welcome-steps @no-shot:none
+@custodial
 Feature: As a new user, I want to skip email, so that I set an address instead.
 
   Without a username "Not now" goes to the Lightning address step.

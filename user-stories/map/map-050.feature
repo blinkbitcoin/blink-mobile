@@ -3,6 +3,7 @@
 #
 # map-050: The location button asks for permission
 @id:map-050 @area:map @group:location @no-shot:none
+@any
 Feature: As a Blink user, I want to grant location when I need it, so that I am not asked up front.
 
   Without permission the button asks for it; once allowed the map centres on the user.

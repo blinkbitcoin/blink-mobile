@@ -3,6 +3,7 @@
 #
 # send-128: Accept fee goes on to review
 @id:send-128 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want to accept a high fee knowingly, so that an urgent payment still goes.
 
   "Accept fee" closes the alert and goes on.

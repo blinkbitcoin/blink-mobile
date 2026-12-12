@@ -3,6 +3,7 @@
 #
 # earn-020: Cancel on the upgrade alert stays on the section
 @id:earn-020 @area:earn @group:lessons-and-quizzes @no-shot:none
+@custodial
 Feature: As a level-zero user, I want to decline registering, so that I stay where I was.
 
   **Cancel** closes the alert and leaves the section unchanged.

@@ -3,6 +3,7 @@
 #
 # convert-020: Swapping recalculates a typed amount
 @id:convert-020 @area:convert @group:the-transfer-form @no-shot:none
+@any
 Feature: As a Blink user, I want my amount kept when I swap, so that I do not type it again.
 
   With an amount already typed, the amount is recalculated in the other currency and the toggle shows

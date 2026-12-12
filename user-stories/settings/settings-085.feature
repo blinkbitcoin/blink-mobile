@@ -3,6 +3,7 @@
 #
 # settings-085: A changed phone language is sent again
 @id:settings-085 @area:settings @group:preferences @no-shot:none
+@custodial
 Feature: As a custodial user who changed my phone's language, I want pushes to follow, so that they match the app.
 
   The phone's language is sent again whenever the app comes back to the foreground; the row still

@@ -3,6 +3,7 @@
 #
 # account-091: A committed migration resumes at the balances
 @id:account-091 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want to resume, so that I do not start over.
 
   A migration already at its commit point opens "Move your balance" directly.

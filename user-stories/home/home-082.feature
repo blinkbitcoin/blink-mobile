@@ -3,6 +3,7 @@
 #
 # home-082: A failed forced conversion comes back next visit
 @id:home-082 @area:home @group:modals @no-shot:none
+@any
 Feature: As a Blink user, I want a failed conversion to be retried, so that my dollars do not stay stuck.
 
   When the conversion request fails, an error box shows in the modal, and the modal returns on the next

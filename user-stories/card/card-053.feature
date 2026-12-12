@@ -3,6 +3,7 @@
 #
 # card-053: The transfer pays from one wallet with Bitcoin
 @id:card-053 @area:card @group:investment @target @no-shot:unbuilt
+@custodial
 Feature: As an investor, I want to pay from the app, so that the investment settles without a bank.
 
   **Transfer your investment** reads "You have signed the subscription agreement for 25,000 units in

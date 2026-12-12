@@ -3,6 +3,7 @@
 #
 # onboarding-093: With a username, Not now goes to All set
 @id:onboarding-093 @area:onboarding @group:welcome-steps @no-shot:none
+@custodial
 Feature: As a new user with an address already, I want no redundant step, so that onboarding ends.
 
   With a username "Not now" goes to the final step.

@@ -3,6 +3,7 @@
 #
 # home-020: Forced conversion moves a restricted Dollar Balance
 @id:home-020 @area:home @group:modals @shot:home-020
+@custodial
 Feature: As a Blink user whose region stopped allowing dollars, I want a one-tap way to move them to bitcoin, so that my funds are usable again.
 
   When the **Dollar Balance is restricted** by region and holds at least the conversion minimum, a

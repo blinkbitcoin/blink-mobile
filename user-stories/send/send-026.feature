@@ -3,6 +3,7 @@
 #
 # send-026: An LNURL invoice is fetched on Next
 @id:send-026 @area:send @group:details @shot:send-026
+@any
 Feature: As a Blink user, I want the app to fetch the invoice behind a Lightning address, so that I only enter an amount.
 
   For a **Lightning address or LNURL** destination, Next fetches the invoice for the amount (with the

@@ -3,6 +3,7 @@
 #
 # onboarding-009: The terms can be read before accepting
 @id:onboarding-009 @area:onboarding @group:terms-and-conditions @shot:onboarding-009
+@logged-out
 Feature: As a new user, I want to read the terms before I accept them, so that I know what I am agreeing to.
 
   The **Terms and Conditions** screen states that accepting means agreeing to the terms and not being

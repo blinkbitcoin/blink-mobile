@@ -3,6 +3,7 @@
 #
 # card-074: The details stay hidden without screenshot protection
 @id:card-074 @area:card @group:card-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want my card number never in a screenshot, so that it cannot leak through my photos.
 
   The details show only once screenshot protection is on; a screen whose protection cannot be

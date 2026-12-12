@@ -3,6 +3,7 @@
 #
 # transactions-054: A deposit too small to claim says so
 @id:transactions-054 @area:transactions @group:unclaimed-deposits @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a tiny deposit explained, so that I wait for lower fees.
 
   A **dust** deposit reads "This deposit is too small to claim after fees. Wait for lower fees or

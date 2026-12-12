@@ -3,6 +3,7 @@
 #
 # account-003: The upgrade modal leads to a phone account
 @id:account-003 @area:account @group:levels-and-upgrades @shot:account-003
+@custodial
 Feature: As a level-zero user, I want to upgrade in one tap, so that my funds become recoverable.
 
   The **Upgrade for more benefits** modal lists "Recover funds by SMS or email", the Level 1 daily

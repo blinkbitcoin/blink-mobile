@@ -3,6 +3,7 @@
 #
 # card-032: The card is introduced over a sample card
 @id:card-032 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want to see the card before I apply, so that I know what I would carry.
 
   The second screen reads "Introducing" "The Blink Card" "for" "Bitcoiners" over a sample card, with

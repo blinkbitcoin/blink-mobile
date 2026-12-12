@@ -3,6 +3,7 @@
 #
 # card-103: Change KYC information appears only once verified
 @id:card-103 @area:card @group:personal-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want the change button only when it applies, so that I do not edit details still under review.
 
   "Change KYC information" appears only once verification is approved. It does nothing yet.

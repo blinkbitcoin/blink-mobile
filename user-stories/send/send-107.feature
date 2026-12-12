@@ -3,6 +3,7 @@
 #
 # send-107: The slider hint goes once it has been used
 @id:send-107 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want the hint gone once learned, so that the screen stays quiet.
 
   "Slide to select amount" sits under the slider until a send whose amount I slid to goes through.

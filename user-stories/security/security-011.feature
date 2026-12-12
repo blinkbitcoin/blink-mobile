@@ -3,6 +3,7 @@
 #
 # security-011: Card details ask for the device lock
 @id:security-011 @area:security @group:the-app-lock @shot:security-011
+@custodial
 Feature: As a Blink user, I want secrets behind my lock, so that someone holding my phone cannot read them.
 
   Screens that reveal secrets, such as the **card details** and the card PIN change, run the device

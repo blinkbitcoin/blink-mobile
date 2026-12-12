@@ -3,6 +3,7 @@
 #
 # card-092: Online and contactless controls are coming
 @id:card-092 @area:card @group:limits @no-shot:none
+@custodial
 Feature: As a cardholder, I want to see which controls are coming, so that I do not think they are broken.
 
   Under "Transaction types", "Online purchases" ("Allow online and e-commerce transactions") and

@@ -3,6 +3,7 @@
 #
 # account-064: An offline mode switch changes nothing
 @id:account-064 @area:account @group:the-non-custodial-account @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a failed switch told, so that I know my mode.
 
   Offline, the toast "Connection issue." appears and the mode does not change.

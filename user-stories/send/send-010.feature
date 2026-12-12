@@ -3,6 +3,7 @@
 #
 # send-010: A Blink username that does not exist
 @id:send-010 @area:send @group:destination @shot:send-010
+@any
 Feature: As a Blink user, I want to be told when a username is unknown, so that a typo does not send money nowhere.
 
   A **username** with no Blink account behind it is refused with "{name}@blink.sv doesn't seem to be a

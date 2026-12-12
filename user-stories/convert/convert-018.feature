@@ -3,6 +3,7 @@
 #
 # convert-018: Typing an amount fills the other row
 @id:convert-018 @area:convert @group:the-transfer-form @no-shot:none
+@any
 Feature: As a Blink user, I want to see what I will receive as I type, so that I pick the right amount.
 
   An amount typed in one row shows its equivalent in the other and enables **Review transfer**.

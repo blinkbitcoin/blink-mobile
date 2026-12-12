@@ -3,6 +3,7 @@
 #
 # convert-033: A failed fee quote is shown in red
 @id:convert-033 @area:convert @group:confirmation @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a failed quote said plainly, so that I know why I cannot confirm.
 
   A failed quote reads "Couldn't fetch the transfer fee" in red.

@@ -3,6 +3,7 @@
 #
 # card-026: A declined payment says why
 @id:card-026 @area:card @group:transaction-details @shot:card-026
+@custodial
 Feature: As a cardholder, I want to know why a payment was refused, so that I can fix it before I try again.
 
   A declined transaction's details add a "Decline reason" row under "Card information":

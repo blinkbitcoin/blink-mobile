@@ -3,6 +3,7 @@
 #
 # onboarding-011: The login method lists the available channels
 @id:onboarding-011 @area:onboarding @group:login-method @shot:onboarding-011
+@logged-out
 Feature: As a Blink user, I want to log in through the channel that works in my country, so that I can receive my code.
 
   The **login method** screen asks "Select preferred login method." and lists Telegram (marked

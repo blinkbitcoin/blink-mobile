@@ -3,6 +3,7 @@
 #
 # transactions-011: The proof of payment can be copied
 @id:transactions-011 @area:transactions @group:detail @shot:transactions-011
+@any
 Feature: As a Blink user, I want to copy a transaction's identifiers, so that I can share a proof of payment.
 
   Rows with a copy icon put their value on the clipboard and toast **{type} has been copied to

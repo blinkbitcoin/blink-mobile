@@ -3,6 +3,7 @@
 #
 # transactions-050: A deposit's id opens mempool.space
 @id:transactions-050 @area:transactions @group:unclaimed-deposits @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to check a deposit on the chain, so that I see its confirmations.
 
   Tapping the transaction id opens mempool.space on it.

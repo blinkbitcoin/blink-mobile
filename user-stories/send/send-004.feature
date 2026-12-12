@@ -3,6 +3,7 @@
 #
 # send-004: A scanned web link asks before opening
 @id:send-004 @area:send @group:scanning @no-shot:failed
+@any
 Feature: As a Blink user, I want to be asked before a scanned link opens, so that a random QR cannot send me somewhere unexpected.
 
   A code that holds a plain **http or https URL** shows "Open Link" with the URL and "Are you sure

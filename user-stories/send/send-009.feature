@@ -3,6 +3,7 @@
 #
 # send-009: Unknown text asks for a valid destination
 @id:send-009 @area:send @group:destination @shot:send-009
+@any
 Feature: As a Blink user, I want to know what the field accepts, so that I enter something payable.
 
   Pressing **Next** on text that is no destination reads "Enter a valid destination" with a tooltip

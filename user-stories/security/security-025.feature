@@ -3,6 +3,7 @@
 #
 # security-025: Closing the biometric prompt leaves it off
 @id:security-025 @area:security @group:the-security-and-privacy-screen @no-shot:none
+@any
 Feature: As a Blink user, I want to back out of the prompt, so that nothing changes by accident.
 
   Closing the device prompt leaves the switch off.

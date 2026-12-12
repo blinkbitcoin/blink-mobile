@@ -3,6 +3,7 @@
 #
 # send-156: A non-custodial earlier payment for another amount
 @id:send-156 @area:send @group:confirmation @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a differing earlier payment shown, so that I do not pay twice.
 
   When an earlier attempt to the same destination paid a different amount, it reads "Your earlier

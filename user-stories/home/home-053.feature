@@ -3,6 +3,7 @@
 #
 # home-053: Each payment is announced once, across restarts
 @id:home-053 @area:home @group:header-and-balance @no-shot:none
+@any
 Feature: As a Blink user, I want no repeated announcements, so that an old payment does not look new.
 
   Each transaction is announced only once, even across restarts.

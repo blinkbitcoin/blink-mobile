@@ -3,6 +3,7 @@
 #
 # home-090: Not now keeps Incognito mode
 @id:home-090 @area:home @group:modals @no-shot:none
+@non-custodial
 Feature: As a privacy-minded user, I want to decline without consequence, so that Incognito stays my choice.
 
   "Not now" closes the prompt and leaves the account in Incognito mode.

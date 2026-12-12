@@ -3,6 +3,7 @@
 #
 # people-007: A contact's history shows a spinner while loading
 @id:people-007 @area:people @group:contacts @shot:people-007
+@any
 Feature: As a Blink user, I want the contact's history to say when it is loading, so that a blank list is not mistaken for no history.
 
   The contact's list shows a spinner until the query answers.

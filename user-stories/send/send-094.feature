@@ -3,6 +3,7 @@
 #
 # send-094: A raw address heads the step shortened
 @id:send-094 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want a long code shown by its ends, so that I can compare it with the payer's.
 
   A raw address or invoice heads the step shortened to its first 10 and last 8 characters.

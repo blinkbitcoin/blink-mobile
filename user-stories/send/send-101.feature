@@ -3,6 +3,7 @@
 #
 # send-101: The second amount line folds in the display currency
 @id:send-101 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want no duplicate amount, so that the hero stays clean.
 
   The second line folds away when the wallet's unit is my display currency.

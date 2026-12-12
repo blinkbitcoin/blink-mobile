@@ -3,6 +3,7 @@
 #
 # transactions-039: A non-custodial payment's type is Spark
 @id:transactions-039 @area:transactions @group:detail @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want the rail named, so that I know how my payment moved.
 
   A non-custodial payment between Spark wallets has the Type "Spark".

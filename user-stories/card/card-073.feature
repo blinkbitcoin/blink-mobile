@@ -3,6 +3,7 @@
 #
 # card-073: Failing the lock goes back
 @id:card-073 @area:card @group:card-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want a failed lock to take me back, so that the details never show unauthenticated.
 
   When the lock cannot be passed, the details screen closes; unless the user cancelled on purpose, a

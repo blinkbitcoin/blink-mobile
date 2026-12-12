@@ -3,6 +3,7 @@
 #
 # account-101: A closed trial account says its balance is safe
 @id:account-101 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a trial user past the deadline, I want reassurance, so that I move my balance calmly.
 
   After the deadline it reads "Trial accounts are now closed. Your balance is safe." with no close

@@ -3,6 +3,7 @@
 #
 # send-147: An unexpected custodial failure is generic
 @id:send-147 @area:send @group:confirmation @no-shot:none
+@custodial
 Feature: As a Blink user, I want a failure acknowledged even when unexplained, so that I know nothing was sent.
 
   A custodial failure without a known cause reads "Something went wrong".

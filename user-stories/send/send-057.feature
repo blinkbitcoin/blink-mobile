@@ -3,6 +3,7 @@
 #
 # send-057: An unreachable code service is explained
 @id:send-057 @area:send @group:scanning @no-shot:none
+@any
 Feature: As a Blink user, I want to know a code's service is down, so that I try later rather than blame the code.
 
   A code whose service cannot be reached shows "Code Not Available".

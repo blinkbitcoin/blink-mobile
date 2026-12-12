@@ -3,6 +3,7 @@
 #
 # card-116: A privacy tip suggests another address
 @id:card-116 @area:card @group:physical-card @no-shot:none
+@custodial
 Feature: As a privacy-minded cardholder, I want to be reminded the card can go elsewhere, so that my home is not tied to a bitcoin card.
 
   The shipping step opens with a "Privacy tip": "Card will be sent to this address in a discreet

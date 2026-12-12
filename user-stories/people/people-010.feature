@@ -3,6 +3,7 @@
 #
 # people-010: My Circles draws the inner and outer circles
 @id:people-010 @area:people @group:circles-and-invites @shot:people-010
+@custodial
 Feature: As a Blink user, I want to see my inner and outer circles and my rank, so that I can measure my part in adoption.
 
   With people welcomed, **My Circles** draws an **Inner Circle** with "people welcomed by you" and an

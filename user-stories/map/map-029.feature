@@ -3,6 +3,7 @@
 #
 # map-029: A place without a name is Unnamed place
 @id:map-029 @area:map @group:a-place @no-shot:none
+@any
 Feature: As a Blink user, I want a title even for unnamed places, so that the sheet is not blank.
 
   A place with no name in its record is titled **Unnamed place**.

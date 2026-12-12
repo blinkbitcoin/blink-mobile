@@ -3,6 +3,7 @@
 #
 # home-076: Non-custodial accounts get a stablecoin explainer
 @id:home-076 @area:home @group:balances @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to know what backs my dollars, so that I know the token I hold.
 
   For a non-custodial account the question icon opens "About your Dollar Balance", describing the

@@ -3,6 +3,7 @@
 #
 # transactions-031: Scrolling down loads older transactions
 @id:transactions-031 @area:transactions @group:history @no-shot:none
+@any
 Feature: As a Blink user, I want to reach old payments, so that the whole history is mine to read.
 
   Scrolling to the end loads the next page until there are no more transactions to fetch.

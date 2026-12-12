@@ -3,6 +3,7 @@
 #
 # settings-038: The notification history acknowledges what it shows
 @id:settings-038 @area:settings @group:notifications @shot:settings-038
+@custodial
 Feature: As a Blink user, I want a history of my notifications, so that I can catch up on what I missed.
 
   The **Notifications** screen lists every notification with an icon, title, body and how long ago it

@@ -3,6 +3,7 @@
 #
 # receive-059: Details from the splash outlive the receive screen
 @id:receive-059 @area:receive @group:states @no-shot:none
+@any
 Feature: As a merchant, I want to keep reading the payment I opened, so that the auto-close does not take it away.
 
   The incoming payment splash ([[receive-025]]) covers the paid state when it shows; a transaction detail

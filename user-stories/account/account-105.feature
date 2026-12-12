@@ -3,6 +3,7 @@
 #
 # account-105: I understand needs all five statements
 @id:account-105 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want each point read, so that I understand what changes.
 
   "I understand" stays disabled until all five are acknowledged.

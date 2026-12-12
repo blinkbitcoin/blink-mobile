@@ -3,6 +3,7 @@
 #
 # map-051: A blocked location points to Settings
 @id:map-051 @area:map @group:location @no-shot:none
+@any
 Feature: As a Blink user who refused location, I want to be shown how to allow it, so that I can change my mind.
 
   When the request is refused permanently, a **Location permissions** modal explains "If you'd like to

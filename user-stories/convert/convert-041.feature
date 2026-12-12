@@ -3,6 +3,7 @@
 #
 # convert-041: Try again brings the transfer back online
 @id:convert-041 @area:convert @group:gates-and-drains @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to retry from the notice, so that I do not leave the flow.
 
   "Try again" shows the transfer inputs once the network is back.

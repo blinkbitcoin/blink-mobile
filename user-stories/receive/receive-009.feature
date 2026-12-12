@@ -3,6 +3,7 @@
 #
 # receive-009: Swiping to the on-chain page shows a bitcoin address
 @id:receive-009 @area:receive @group:the-request @shot:receive-009
+@custodial
 Feature: As a Blink user, I want an on-chain address, so that I can receive from a wallet that does not speak Lightning.
 
   Swiping the QR left opens the **on-chain** page: the title reads "Bitcoin onchain" and the QR encodes

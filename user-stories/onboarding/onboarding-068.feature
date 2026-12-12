@@ -3,6 +3,7 @@
 #
 # onboarding-068: A barred phone number is refused
 @id:onboarding-068 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a Blink user, I want a barred number named, so that I use another.
 
   A number barred from onboarding reads "Accounts may not be created from this phone number."

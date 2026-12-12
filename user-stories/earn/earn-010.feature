@@ -3,6 +3,7 @@
 #
 # earn-010: An empty reward wallet is explained
 @id:earn-010 @area:earn @group:lessons-and-quizzes @no-shot:failed
+@custodial
 Feature: As a Blink user, I want to know why a reward was refused, so that I can keep learning without waiting on a payout.
 
   When the claim is accepted but the reward refused for an empty reward wallet, a modal reads

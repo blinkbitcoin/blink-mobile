@@ -3,6 +3,7 @@
 #
 # settings-113: Incognito greys Need help
 @id:settings-113 @area:settings @group:support @no-shot:none
+@non-custodial
 Feature: As a non-custodial user in Incognito, I want to know why support is off, so that I switch mode.
 
   In Incognito Mode the row is greyed out and prompts Enhanced Mode.

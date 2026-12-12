@@ -3,6 +3,7 @@
 #
 # transactions-060: An accepted claim not yet settled refreshes
 @id:transactions-060 @area:transactions @group:unclaimed-deposits @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want an accepted claim acknowledged, so that I do not tap again.
 
   When **Claim now** is accepted but the claim has not settled yet, a toast reads "Claiming..." and

@@ -3,6 +3,7 @@
 #
 # card-007: The ready screen celebrates the approval
 @id:card-007 @area:card @group:onboarding @shot:card-007
+@custodial
 Feature: As a Blink user, I want the approval to feel like one, so that I know I can use the card now.
 
   **Your Blink Card is ready!** "You can now activate your card and start using it" shows over

@@ -3,6 +3,7 @@
 #
 # settings-037: Join the community opens the Telegram group
 @id:settings-037 @area:settings @group:support @shot:settings-037
+@any
 Feature: As a Blink user, I want to find the community, so that I can talk to other users.
 
   **Join the community** opens Blink's Telegram group, t.me/blinkbtc, straight away: there

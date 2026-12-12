@@ -3,6 +3,7 @@
 #
 # map-008: The expanded sheet lists contact rows
 @id:map-008 @area:map @group:a-place @shot:map-008
+@any
 Feature: As a Blink user, I want a place's contact details, so that I can reach the merchant.
 
   Dragging the sheet up reveals rows for the phone, the website's host, the email, and Instagram,

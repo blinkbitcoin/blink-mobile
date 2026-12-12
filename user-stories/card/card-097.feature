@@ -3,6 +3,7 @@
 #
 # card-097: Card management offers what the card lacks
 @id:card-097 @area:card @group:settings @no-shot:none
+@custodial
 Feature: As a cardholder, I want only the actions that apply, so that I do not order a second plastic.
 
   "Card management" lists "Order physical card" only when no physical card exists, then "Add to Apple

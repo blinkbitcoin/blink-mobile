@@ -3,6 +3,7 @@
 #
 # send-123: The note is greyed when the destination takes none
 @id:send-123 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want no note that would be lost, so that I do not write in vain.
 
   The note field is greyed when the destination does not allow a note.

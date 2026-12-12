@@ -3,6 +3,7 @@
 #
 # account-063: The mode switch waits for the balance
 @id:account-063 @area:account @group:the-non-custodial-account @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want the check done first, so that I am not switched wrongly.
 
   "Continue" shows a spinner until the balance is known.

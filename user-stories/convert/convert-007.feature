@@ -3,6 +3,7 @@
 #
 # convert-007: Sliding to confirm completes the transfer
 @id:convert-007 @area:convert @group:confirmation @shot:convert-007
+@any
 Feature: As a Blink user, I want a clear confirmation that the transfer went through, so that I know my balances moved.
 
   Sliding the control shows **Confirming** while the transfer runs, then the **Transfer successful**

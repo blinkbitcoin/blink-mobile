@@ -3,6 +3,7 @@
 #
 # settings-046: The bell opens the notification history
 @id:settings-046 @area:settings @group:settings-home @no-shot:none
+@custodial
 Feature: As a Blink user, I want my notifications from Settings, so that I read what I missed.
 
   Tapping the bell opens the Notifications screen.

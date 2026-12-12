@@ -3,6 +3,7 @@
 #
 # settings-022: Notifications reads All with every category on
 @id:settings-022 @area:settings @group:preferences @shot:settings-022
+@custodial
 Feature: As a Blink user, I want to choose which notifications I get, so that only the useful ones reach me.
 
   The **Notifications** row reads "Notifications: All", "Some" or "None" depending on how many

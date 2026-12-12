@@ -3,6 +3,7 @@
 #
 # settings-081: A currency list that fails to load says so
 @id:settings-081 @area:settings @group:preferences @no-shot:none
+@custodial
 Feature: As a Blink user, I want a failed list reported, so that I retry.
 
   When the currencies cannot be loaded, the screen reads "Error loading list of currencies".

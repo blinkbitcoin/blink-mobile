@@ -3,6 +3,7 @@
 #
 # receive-041: The wallet pill is locked where dollars are gated
 @id:receive-041 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user in a gated region, I want no dollar request, so that I am not paid into a balance I cannot use.
 
   The toggle is disabled when the Dollar Balance is gated.

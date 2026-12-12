@@ -3,6 +3,7 @@
 #
 # card-125: The issue choices describe themselves
 @id:card-125 @area:card @group:replacement @no-shot:none
+@custodial
 Feature: As a cardholder, I want to know what each choice does, so that I pick the right one.
 
   Each issue has its description: "I misplaced my card and can't find it anywhere.", "My card was taken

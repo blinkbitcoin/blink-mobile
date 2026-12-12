@@ -3,6 +3,7 @@
 #
 # onboarding-027: All set! closes onboarding
 @id:onboarding-027 @area:onboarding @group:welcome-steps @shot:onboarding-027
+@custodial
 Feature: As a new user, I want a clear end to onboarding, so that I know I can start using the wallet.
 
   The last step is titled "All set!"; "Done" replaces the stack with Home, and going back is blocked

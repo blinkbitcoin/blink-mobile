@@ -3,6 +3,7 @@
 #
 # home-104: A manual-only backup gets no cloud bulletin
 @id:home-104 @area:home @group:banners-and-bulletins @no-shot:none
+@non-custodial
 Feature: As a non-custodial user who backed up on paper, I want no cloud reminder, so that I am not told to use a cloud I chose not to.
 
   A wallet backed up manually only never shows "Update your cloud backup".

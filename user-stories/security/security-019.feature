@@ -3,6 +3,7 @@
 #
 # security-019: Set two-factor now starts the authenticator
 @id:security-019 @area:security @group:two-factor-enforcement @shot:security-019
+@custodial
 Feature: As a Blink user, I want to know my options before I commit, so that I pick the protection that suits me.
 
   **Set two-factor authentication now** ("To prevent unauthorized access to your account, add

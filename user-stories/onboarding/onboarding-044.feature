@@ -3,6 +3,7 @@
 #
 # onboarding-044: A region closed to new custodial accounts offers another
 @id:onboarding-044 @area:onboarding @group:terms-and-conditions @no-shot:none
+@logged-out
 Feature: As a new user in a restricted region, I want the alternative named, so that I can still use Blink.
 
   Where no new custodial account may be opened but existing ones may stay, the screen points at a

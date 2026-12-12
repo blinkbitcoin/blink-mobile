@@ -3,6 +3,7 @@
 #
 # send-041: A Blink username that cannot be checked right now
 @id:send-041 @area:send @group:destination @shot:send-041
+@any
 Feature: As a Blink user, I want an outage told apart from a wrong name, so that I do not go and correct a spelling that was right.
 
   When Blink's servers do not answer the **username** lookup, the name is not reported as missing:

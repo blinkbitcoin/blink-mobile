@@ -3,6 +3,7 @@
 #
 # onboarding-052: Email is not offered for account creation
 @id:onboarding-052 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a new user, I want only channels that can create an account, so that I do not pick a dead end.
 
   Email is offered for login but not for account creation.

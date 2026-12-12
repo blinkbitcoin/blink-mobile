@@ -3,6 +3,7 @@
 #
 # send-133: Review repeats the transaction priority
 @id:send-133 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want my tier on review, so that I confirm the speed I chose.
 
   An on-chain review lists "Transaction priority" in the details card.

@@ -3,6 +3,7 @@
 #
 # security-063: Move to non-custodial explains the alternative
 @id:security-063 @area:security @group:changing-two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user, I want the other option explained, so that I pick knowingly.
 
   "Move to non-custodial" opens "If you don't want to set two-factor authentication" ("The other

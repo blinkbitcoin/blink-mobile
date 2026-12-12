@@ -3,6 +3,7 @@
 #
 # card-044: A failed application keeps the terms open
 @id:card-044 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want a failed submission to leave my answers in place, so that I can try again at once.
 
   When no application could be sent or found, the toast "Unexpected error occurred" appears and the

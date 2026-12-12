@@ -3,6 +3,7 @@
 #
 # onboarding-028: Full onboarding needs a first and last name
 @id:onboarding-028 @area:onboarding @group:account-upgrade @shot:onboarding-028
+@custodial
 Feature: As a level 1 user, I want to verify my identity, so that my limits increase.
 
   **Full onboarding** explains that upgrading raises limits and adds bank transfers in some countries,

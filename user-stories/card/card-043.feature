@@ -3,6 +3,7 @@
 #
 # card-043: The application is sent once
 @id:card-043 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want my application sent exactly once, so that I do not end up with two.
 
   Accept sends the application with the Final step's answers and opens "Processing your

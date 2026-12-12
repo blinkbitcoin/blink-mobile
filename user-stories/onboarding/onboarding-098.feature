@@ -3,6 +3,7 @@
 #
 # onboarding-098: The name is confirmed before verification starts
 @id:onboarding-098 @area:onboarding @group:account-upgrade @no-shot:none
+@custodial
 Feature: As a level 1 user, I want to check my spelling, so that it matches my ID.
 
   Next opens "Is the spelling of your name correct?"; Yes starts the verification web flow, Cancel

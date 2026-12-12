@@ -3,6 +3,7 @@
 #
 # security-006: The security score counts what is protected
 @id:security-006 @area:security @group:the-security-and-privacy-screen @shot:security-006
+@custodial
 Feature: As a Blink user, I want one score for my security, so that I know what is left to do.
 
   Below the switches a **Security score** card reads "Security score N/M" with a coloured level: low,

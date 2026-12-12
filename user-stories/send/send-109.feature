@@ -3,6 +3,7 @@
 #
 # send-109: A Blink-to-Blink send-all is the whole balance
 @id:send-109 @area:send @group:details @no-shot:none
+@custodial
 Feature: As a Blink user, I want an exact send-all to another Blink user, so that they receive every sat.
 
   A Blink-to-Blink send has no fee, so 100% is the balance as it stands.

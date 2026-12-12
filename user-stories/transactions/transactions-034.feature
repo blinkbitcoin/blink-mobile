@@ -3,6 +3,7 @@
 #
 # transactions-034: Sent payments and reimbursements are never new
 @id:transactions-034 @area:transactions @group:history @no-shot:none
+@any
 Feature: As a Blink user, I want only money that arrived highlighted, so that my own sends are not news.
 
   Fee reimbursements and sent payments are never highlighted.

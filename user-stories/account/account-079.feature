@@ -3,6 +3,7 @@
 #
 # account-079: A wallet without transactions has no bundle
 @id:account-079 @area:account @group:restore @no-shot:none
+@non-custodial
 Feature: As a new non-custodial user, I want to know why there is no bundle, so that I am not worried.
 
   A wallet that has never transacted has no bundle yet: the button looks inactive and a tap says "No

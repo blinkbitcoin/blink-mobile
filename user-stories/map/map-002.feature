@@ -3,6 +3,7 @@
 #
 # map-002: Nearby places merge into clusters
 @id:map-002 @area:map @group:the-map @shot:map-002
+@any
 Feature: As a Blink user, I want to see where bitcoin is accepted around me, so that I can choose where to spend.
 
   Merchants from **BTC Map** are drawn as pins with a category icon. Zoomed out, nearby pins merge

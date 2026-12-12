@@ -3,6 +3,7 @@
 #
 # card-130: A virtual card skips the delivery
 @id:card-130 @area:card @group:replacement @no-shot:none
+@custodial
 Feature: As a cardholder of a virtual card, I want no delivery questions, so that a virtual replacement is instant.
 
   A virtual card goes from the report straight to "Confirm replacement", with no delivery step.

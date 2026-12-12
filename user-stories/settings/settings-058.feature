@@ -3,6 +3,7 @@
 #
 # settings-058: Level 2 has no Increase your limits
 @id:settings-058 @area:settings @group:the-account-group @no-shot:none
+@custodial
 Feature: As a Level 2 user, I want no button that goes nowhere, so that the screen is honest.
 
   At Level 2 the button is not shown.

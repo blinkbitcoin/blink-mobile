@@ -3,6 +3,7 @@
 #
 # people-035: Share in the invite modal opens the share sheet
 @id:people-035 @area:people @group:circles-and-invites @no-shot:none
+@custodial
 Feature: As a Blink user, I want to share from the modal, so that I do not close it first.
 
   **Share** in the modal opens the share sheet with the link.

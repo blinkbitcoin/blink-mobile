@@ -3,6 +3,7 @@
 #
 # home-012: The first Receive on Main asks which balance is the default
 @id:home-012 @area:home @group:action-row @no-shot:failed
+@custodial
 Feature: As a Blink user, I want to choose my default balance once, so that requests land where I want them.
 
   On the Main instance, a custodial account with at least one transaction that has never seen the

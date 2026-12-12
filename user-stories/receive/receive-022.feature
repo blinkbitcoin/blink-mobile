@@ -3,6 +3,7 @@
 #
 # receive-022: Notifications are asked for five seconds into Receive
 @id:receive-022 @area:receive @group:gates @no-shot:failed
+@custodial
 Feature: As a Blink user, I want to be asked for notifications where they matter, so that I hear when a payment arrives.
 
   Five seconds after the receive screen is opened by a logged-in user, the **notification permission**

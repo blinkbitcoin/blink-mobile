@@ -3,6 +3,7 @@
 #
 # settings-062: A short Lightning address is refused
 @id:settings-062 @area:settings @group:ways-to-get-paid @no-shot:none
+@custodial
 Feature: As a Blink user, I want the length rule stated, so that I fix the name.
 
   The address must be 3 to 50 characters of letters, digits and underscores.

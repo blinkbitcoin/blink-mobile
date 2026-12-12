@@ -3,6 +3,7 @@
 #
 # people-038: Opening People clears the dot
 @id:people-038 @area:people @group:circles-and-invites @no-shot:none
+@custodial
 Feature: As a Blink user, I want the dot gone once I have looked, so that it means news.
 
   Opening the tab records the new count and the dot disappears.

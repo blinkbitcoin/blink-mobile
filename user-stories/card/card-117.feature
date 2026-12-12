@@ -3,6 +3,7 @@
 #
 # card-117: The form starts from the name and the phone's country
 @id:card-117 @area:card @group:physical-card @no-shot:none
+@custodial
 Feature: As a cardholder, I want my home address never filled in for me, so that I choose where the card goes.
 
   The address form never starts as the address on file: it takes the cardholder's name, empty address

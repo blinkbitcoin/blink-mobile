@@ -3,6 +3,7 @@
 #
 # account-004: Level 1 upgrades through identity verification
 @id:account-004 @area:account @group:levels-and-upgrades @shot:account-004
+@custodial
 Feature: As a Blink user, I want to reach Level 2, so that I get higher limits.
 
   A Level 1 account sees an **Upgrade your account** group with the row "Identity Verification", which

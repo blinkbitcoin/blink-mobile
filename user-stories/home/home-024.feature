@@ -3,6 +3,7 @@
 #
 # home-024: A sanctioned connection blocks a custodial session
 @id:home-024 @area:home @group:modals @shot:home-024
+@custodial
 Feature: As a Blink operator, I want a sanctioned connection told so plainly, so that no custodial service is offered from that location.
 
   When the session's **IP resolves to a restricted region**, a custodial account is replaced by a

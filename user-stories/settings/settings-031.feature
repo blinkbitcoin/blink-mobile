@@ -3,6 +3,7 @@
 #
 # settings-031: Export all transactions shares a CSV
 @id:settings-031 @area:settings @group:advanced @shot:settings-031
+@custodial
 Feature: As a merchant, I want my transactions as a file, so that I can do my bookkeeping.
 
   The Advanced group has **Export all transactions** with a download icon; it builds a CSV of every

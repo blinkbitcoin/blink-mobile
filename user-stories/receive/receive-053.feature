@@ -3,6 +3,7 @@
 #
 # receive-053: The wallet pill waits while an address is made
 @id:receive-053 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user, I want no switch mid-request, so that the address I get matches the wallet shown.
 
   The wallet pill cannot be toggled while a new address is being made.

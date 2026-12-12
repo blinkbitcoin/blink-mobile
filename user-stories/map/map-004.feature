@@ -3,6 +3,7 @@
 #
 # map-004: The BTC Map kill switch
 @id:map-004 @area:map @group:the-map @no-shot:failed
+@custodial
 Feature: As a Blink user, I want the map to stay usable when the places feed is switched off, so that a third-party outage does not show as an error.
 
   When the remote flag **btcMapPlacesEnabled** is off, the map shows no pins, no loading pill, no

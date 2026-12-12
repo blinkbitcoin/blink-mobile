@@ -3,6 +3,7 @@
 #
 # card-008: The dashboard shows the card, balance and actions
 @id:card-008 @area:card @group:dashboard @shot:card-008
+@custodial
 Feature: As a cardholder, I want my card at a glance, so that I know my balance and what I can do.
 
   The **Blink Card** dashboard shows the card art with its last four digits and the cardholder's

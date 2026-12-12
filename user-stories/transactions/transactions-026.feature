@@ -3,6 +3,7 @@
 #
 # transactions-026: Pending incoming payments lead the history
 @id:transactions-026 @area:transactions @group:history @no-shot:none
+@any
 Feature: As a Blink user, I want incoming payments still on their way at the top, so that I see what is about to land.
 
   Pending incoming transactions sit under Today ahead of the settled ones, with "PENDING" as their

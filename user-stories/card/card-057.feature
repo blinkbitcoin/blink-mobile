@@ -3,6 +3,7 @@
 #
 # card-057: Funds split across two wallets ask for a conversion
 @id:card-057 @area:card @group:investment @target @no-shot:unbuilt
+@custodial
 Feature: As an investor, I want to be told to consolidate, so that I do not deposit money I already have.
 
   When the two wallets together cover the amount but neither alone does, the screen reads **Your

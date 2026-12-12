@@ -3,6 +3,7 @@
 #
 # people-011: Share your circles shares an image
 @id:people-011 @area:people @group:circles-and-invites @shot:people-011
+@custodial
 Feature: As a Blink user, I want to share my circles as an image, so that I can show my adoption work on social media.
 
   **Share your circles** renders a dark image titled **My Blink Circles** with the user's Lightning

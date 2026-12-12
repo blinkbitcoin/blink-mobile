@@ -3,6 +3,7 @@
 #
 # card-137: Transaction fees in dollars and abroad
 @id:card-137 @area:card @group:fee-schedule @no-shot:none
+@custodial
 Feature: As a cardholder, I want each payment's fee, so that I know what spending abroad costs.
 
   "Transaction fees" lists the "USD transaction fee" ("Applied to each transaction in U.S. dollars")

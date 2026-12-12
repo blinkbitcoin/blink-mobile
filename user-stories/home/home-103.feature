@@ -3,6 +3,7 @@
 #
 # home-103: A closed cloud bulletin stays closed for that bundle
 @id:home-103 @area:home @group:banners-and-bulletins @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a dismissal to last until something changes, so that the bulletin is not noise.
 
   Closing the cloud bulletin hides it for that bundle; it returns once a newer bundle is saved while the

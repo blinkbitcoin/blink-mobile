@@ -3,6 +3,7 @@
 #
 # send-132: Review names the payment type
 @id:send-132 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want to know which rail pays, so that I understand the fee.
 
   The Type row reads "Lightning", "Intraledger", "Onchain" or "Spark".

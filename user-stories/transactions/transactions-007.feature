@@ -3,6 +3,7 @@
 #
 # transactions-007: New received payments are highlighted
 @id:transactions-007 @area:transactions @group:history @shot:transactions-007
+@any
 Feature: As a Blink user, I want new incoming payments to stand out, so that I notice what arrived since my last visit.
 
   A payment received since the user last looked is drawn with a darker background and a bounce when

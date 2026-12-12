@@ -3,6 +3,7 @@
 #
 # people-012: The invite card shares the invite link
 @id:people-012 @area:people @group:circles-and-invites @shot:people-012
+@custodial
 Feature: As a Blink user, I want to hand a friend my invite link, so that they join Blink through me and grow my circles.
 
   The **Invite a friend** card's share icon shares the invite link **https://get.blink.sv/{username}**.

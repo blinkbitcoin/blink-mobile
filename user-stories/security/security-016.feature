@@ -3,6 +3,7 @@
 #
 # security-016: A larger balance brings a reminder to Home
 @id:security-016 @area:security @group:two-factor-enforcement @shot:security-016
+@custodial
 Feature: As a Blink user with a growing balance, I want a reminder that does not block me, so that I can add protection when it suits me.
 
   Past the second threshold, Home shows "Add an authenticator to protect your funds" with "Set

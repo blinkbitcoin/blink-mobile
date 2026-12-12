@@ -3,6 +3,7 @@
 #
 # card-081: Merchant information locates the merchant
 @id:card-081 @area:card @group:transaction-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want to know where I paid, so that I recognise the merchant.
 
   "Merchant information" shows the merchant, the category, the location as city and country, and the

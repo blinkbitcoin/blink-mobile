@@ -3,6 +3,7 @@
 #
 # send-046: The daily limit cannot be read
 @id:send-046 @area:send @group:details @shot:send-046
+@custodial
 Feature: As a Blink user, I want to be told when my limit could not be checked, so that I know why I cannot go on.
 
   A custodial send checks the remaining **daily limit** before it goes on. When the limit cannot be

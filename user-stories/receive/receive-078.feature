@@ -3,6 +3,7 @@
 #
 # receive-078: A card that would send is refused
 @id:receive-078 @area:receive @group:nfc @no-shot:none
+@any
 Feature: As a merchant, I want a paying card refused, so that a tap never sends my money.
 
   A link that would send rather than withdraw reads "Only receive from NFC is available for now".

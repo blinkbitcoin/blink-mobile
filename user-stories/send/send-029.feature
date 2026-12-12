@@ -3,6 +3,7 @@
 #
 # send-029: Review shows a spinner while the fee loads
 @id:send-029 @area:send @group:confirmation @shot:send-029
+@any
 Feature: As a Blink user, I want to know the fee before I send, so that I can decide whether to pay it.
 
   The **Fee** row shows a spinner while the fee loads, and the slider reads "Calculating fee…" and is

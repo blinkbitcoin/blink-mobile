@@ -3,6 +3,7 @@
 #
 # settings-034: A new API key's secret is shown once
 @id:settings-034 @area:settings @group:advanced @shot:settings-034
+@custodial
 Feature: As a merchant, I want to save the secret before leaving, so that I never lose it.
 
   The **API key created** screen names the key, warns "This is the only time the key is shown. Copy or

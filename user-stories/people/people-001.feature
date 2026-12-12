@@ -3,6 +3,7 @@
 #
 # people-001: The People tab
 @id:people-001 @area:people @group:contacts @shot:people-001
+@custodial
 Feature: As a Blink user, I want one place for the people I pay and the people I brought to Blink, so that contacts and circles are a tap away.
 
   The **People** tab stacks three cards: **Blink Circles**, the contacts card, and **Invite a friend**.

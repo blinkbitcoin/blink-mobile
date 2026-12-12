@@ -3,6 +3,7 @@
 #
 # map-022: A first visit opens on the user's country
 @id:map-022 @area:map @group:the-map @no-shot:none
+@any
 Feature: As a new Blink user, I want to start in my own country, so that the pins are relevant.
 
   On a first visit without permission it opens on the centre of the country the connection resolves

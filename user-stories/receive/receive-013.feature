@@ -3,6 +3,7 @@
 #
 # receive-013: An expired invoice says so
 @id:receive-013 @area:receive @group:states @shot:receive-013
+@any
 Feature: As a Blink user, I want an expired invoice marked, so that no one pays a dead code.
 
   When a Lightning invoice passes its **expiration time** the QR box reads "Invoice has expired" with a

@@ -3,6 +3,7 @@
 #
 # card-068: The gear opens the card settings
 @id:card-068 @area:card @group:dashboard @no-shot:none
+@custodial
 Feature: As a cardholder, I want the settings one tap away, so that I manage the card from where I see it.
 
   A gear in the dashboard's header opens **Card settings**.

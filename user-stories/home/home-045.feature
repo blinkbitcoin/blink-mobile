@@ -3,6 +3,7 @@
 #
 # home-045: The last balance stays when an offline refresh fails
 @id:home-045 @area:home @group:header-and-balance @no-shot:none
+@any
 Feature: As a Blink user offline, I want my last balance kept, so that a dead connection does not blank my money.
 
   A loaded account keeps its last balance when a refresh fails offline.

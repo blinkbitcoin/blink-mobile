@@ -3,6 +3,7 @@
 #
 # card-038: A submitted check moves the application on by itself
 @id:card-038 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want the app to notice my finished check, so that I am not asked to verify twice.
 
   The step reads the issuer's review again whenever the user is back on it; once the verification

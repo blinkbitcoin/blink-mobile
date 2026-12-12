@@ -3,6 +3,7 @@
 #
 # settings-057: Level 1 raises limits through verification
 @id:settings-057 @area:settings @group:the-account-group @no-shot:none
+@custodial
 Feature: As a Level 1 user, I want the next step, so that I can raise my limits.
 
   At Level 1 it opens the full onboarding (identity verification) flow.

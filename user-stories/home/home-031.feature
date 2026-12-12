@@ -3,6 +3,7 @@
 #
 # home-031: Server bulletins appear as cards with an action
 @id:home-031 @area:home @group:banners-and-bulletins @shot:home-031
+@custodial
 Feature: As a Blink user, I want announcements on my home screen, so that I hear about changes without leaving the app.
 
   Unacknowledged **bulletins** from the server render as cards with a title, body and icon. The action

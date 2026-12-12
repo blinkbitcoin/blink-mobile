@@ -3,6 +3,7 @@
 #
 # transactions-055: A spent deposit says it is gone
 @id:transactions-055 @area:transactions @group:unclaimed-deposits @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a vanished deposit marked, so that I stop trying to claim it.
 
   A spent output reads "This deposit is no longer available on the network." in red.

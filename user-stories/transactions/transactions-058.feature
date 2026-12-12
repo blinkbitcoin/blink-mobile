@@ -3,6 +3,7 @@
 #
 # transactions-058: Cancel closes and resets the refund panel
 @id:transactions-058 @area:transactions @group:unclaimed-deposits @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to back out of a refund, so that I can claim instead.
 
   Cancel closes the panel; reopening it starts with an empty address and Standard selected.

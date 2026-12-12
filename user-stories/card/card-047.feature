@@ -3,6 +3,7 @@
 #
 # card-047: The declined screen names who follows up
 @id:card-047 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want to know who will contact me after a refusal, so that I am not left without a next step.
 
   **We couldn't approve your card application** reads "Your account manager will be in touch." with

@@ -3,6 +3,7 @@
 #
 # settings-084: Notifications follow the phone's language
 @id:settings-084 @area:settings @group:preferences @no-shot:none
+@custodial
 Feature: As a custodial user, I want pushes in my language, so that I can read them.
 
   While a custodial account follows the phone, the app tells Blink the phone's language on launch, so

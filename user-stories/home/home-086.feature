@@ -3,6 +3,7 @@
 #
 # home-086: The migrate prompt waits its turn
 @id:home-086 @area:home @group:modals @no-shot:none
+@custodial
 Feature: As a Blink user, I want one prompt at a time, so that modals never stack over each other.
 
   The prompt waits while any other Home modal is up, the two-factor session modal included once that is

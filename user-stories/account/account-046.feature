@@ -3,6 +3,7 @@
 #
 # account-046: Level 2 has no upgrade group
 @id:account-046 @area:account @group:levels-and-upgrades @no-shot:none
+@custodial
 Feature: As a Level 2 user, I want no upgrade I cannot take, so that the screen is honest.
 
   At Level 2 the Upgrade your account group is not shown.

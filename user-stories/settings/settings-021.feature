@@ -3,6 +3,7 @@
 #
 # settings-021: Tap to add phone number opens registration
 @id:settings-021 @area:settings @group:login-methods @shot:settings-021
+@custodial
 Feature: As a Blink user, I want a phone on my account, so that I can log in by SMS.
 
   The phone row reads **Tap to add phone number** when the account has none and opens phone

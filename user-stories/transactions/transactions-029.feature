@@ -3,6 +3,7 @@
 #
 # transactions-029: An empty filter says so
 @id:transactions-029 @area:transactions @group:history @no-shot:none
+@any
 Feature: As a Blink user, I want an empty wallet's history to say so, so that I know the filter works.
 
   A filter with no transactions shows the same message.

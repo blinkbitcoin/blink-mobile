@@ -3,6 +3,7 @@
 #
 # home-068: Only a pull shows the refresh spinner
 @id:home-068 @area:home @group:action-row @no-shot:none
+@any
 Feature: As a Blink user, I want no spinner I did not ask for, so that Home does not look busy.
 
   The **spinner** shows only for a user's pull; when Home reloads on its own, no spinner shows.

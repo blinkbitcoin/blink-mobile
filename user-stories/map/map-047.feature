@@ -3,6 +3,7 @@
 #
 # map-047: A search with no match says Nothing to show
 @id:map-047 @area:map @group:filters-and-search @no-shot:none
+@any
 Feature: As a Blink user, I want a failed search said plainly, so that I try another name.
 
   No result reads "Nothing to show".

@@ -3,6 +3,7 @@
 #
 # receive-054: A currency swap is remembered at once
 @id:receive-054 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user, I want my swap kept even when I cancel, so that I do not swap again next time.
 
   A swap is remembered the moment it is made, even when the sheet is closed without setting an amount.

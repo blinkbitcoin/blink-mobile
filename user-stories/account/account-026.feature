@@ -3,6 +3,7 @@
 #
 # account-026: Twelve words restore the wallet
 @id:account-026 @area:account @group:restore @shot:account-026
+@logged-out
 Feature: As a non-custodial user, I want to type my phrase, so that I can restore without any cloud.
 
   The phrase entry takes words 1 to 6, then "Next 6 words" for 7 to 12; "Restore wallet" is enabled

@@ -3,6 +3,7 @@
 #
 # settings-109: Done returns to the API key list
 @id:settings-109 @area:settings @group:advanced @no-shot:none
+@custodial
 Feature: As a developer, I want to leave once I saved it, so that I carry on.
 
   "Done" and the header back arrow return to the key list.

@@ -3,6 +3,7 @@
 #
 # settings-104: Inactive API keys show why
 @id:settings-104 @area:settings @group:advanced @no-shot:none
+@custodial
 Feature: As a developer, I want to see why a key stopped, so that I know whether to replace it.
 
   Expanded, each inactive key reads "Revoked", or "Expired" with its date.

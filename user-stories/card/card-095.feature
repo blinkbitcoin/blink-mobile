@@ -3,6 +3,7 @@
 #
 # card-095: Each month shows its transactions and total
 @id:card-095 @area:card @group:statements @no-shot:none
+@custodial
 Feature: As a cardholder, I want each month summed, so that I compare months at a glance.
 
   Each monthly statement reads its transaction count and amount, "12 transactions, $340.00 spent".

@@ -3,6 +3,7 @@
 #
 # security-031: Setting Biometrics/PIN falls back to the PIN
 @id:security-031 @area:security @group:the-app-lock @no-shot:none
+@custodial
 Feature: As a Blink user without biometrics, I want the PIN offered, so that I can still score the lock.
 
   Where biometrics cannot be used, "Set" on Biometrics/PIN opens the PIN setup.

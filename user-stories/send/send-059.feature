@@ -3,6 +3,7 @@
 #
 # send-059: Declining a scanned link returns to the scanner
 @id:send-059 @area:send @group:scanning @no-shot:none
+@any
 Feature: As a Blink user, I want to refuse a link, so that I can go on scanning.
 
   No on the "Open Link" alert keeps the scanner open.

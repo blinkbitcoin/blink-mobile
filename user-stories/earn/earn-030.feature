@@ -3,6 +3,7 @@
 #
 # earn-030: Progress without rewards is kept on the device
 @id:earn-030 @area:earn @group:lessons-and-quizzes @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want my place kept, so that I do not redo lessons.
 
   Progress without rewards is kept on the device across restarts.

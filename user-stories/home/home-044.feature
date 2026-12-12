@@ -3,6 +3,7 @@
 #
 # home-044: A skeleton stands in while the total loads
 @id:home-044 @area:home @group:header-and-balance @no-shot:none
+@any
 Feature: As a Blink user, I want no partial total, so that I do not read a wrong number.
 
   A grey skeleton stands in while the wallets, the price, the card or the card's balance load, so a

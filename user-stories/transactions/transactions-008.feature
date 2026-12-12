@@ -3,6 +3,7 @@
 #
 # transactions-008: Hidden amounts are hidden in the list
 @id:transactions-008 @area:transactions @group:history @shot:transactions-008
+@any
 Feature: As a Blink user, I want my amounts hidden in the history when my balance is hidden, so that someone glancing at my phone sees no sums.
 
   With **hide balance** on, every row's amount is replaced by the hidden placeholder while the

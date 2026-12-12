@@ -3,6 +3,7 @@
 #
 # security-038: Over a stored wallet the lockout keeps growing
 @id:security-038 @area:security @group:the-app-lock @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want my wallet locked after the logout, so that it stays guarded.
 
   When a non-custodial wallet is stored the lock outlives the logout: the keypad comes back reading

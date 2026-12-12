@@ -3,6 +3,7 @@
 #
 # receive-033: Set Username opens the address modal
 @id:receive-033 @area:receive @group:the-request @no-shot:none
+@custodial
 Feature: As a Blink user, I want to set my name where I need it, so that I do not leave Receive.
 
   "Set Username" opens the "Set Lightning address" modal.

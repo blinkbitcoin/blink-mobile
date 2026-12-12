@@ -3,6 +3,7 @@
 #
 # card-035: A paid membership shows the price and a free first year
 @id:card-035 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want the price and the renewal in front of me, so that I know what I will pay and when.
 
   A price above zero in remote configuration shows it "per year" with "Special offer" "First year

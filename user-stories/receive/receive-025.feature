@@ -3,6 +3,7 @@
 #
 # receive-025: A splash announces a payment the moment it lands
 @id:receive-025 @area:receive @group:incoming-payments @shot:receive-025
+@any
 Feature: As a Blink user, I want an unmistakable announcement the moment money lands, so that I know I was paid wherever I am in the app.
 
   A payment that lands while the app is open covers the screen, any sheet or modal included, with a

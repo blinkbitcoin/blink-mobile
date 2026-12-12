@@ -3,6 +3,7 @@
 #
 # onboarding-063: Local prefills the code
 @id:onboarding-063 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a developer, I want the code entered for me, so that local logins are instant.
 
   On the Local instance the field is prefilled with 000000 and submits itself.

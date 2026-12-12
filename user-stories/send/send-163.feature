@@ -3,6 +3,7 @@
 #
 # send-163: A send-all that is switched off asks for an amount
 @id:send-163 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want a way on when send-all is off, so that I can still pay.
 
   When sending the whole balance is unavailable, review reads "Sending your whole balance isn't

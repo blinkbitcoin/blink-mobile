@@ -3,6 +3,7 @@
 #
 # onboarding-025: The email step explains email login
 @id:onboarding-025 @area:onboarding @group:welcome-steps @shot:onboarding-025
+@custodial
 Feature: As a new user, I want to know why adding an email matters before I decide, so that I make an informed choice.
 
   "Email login allows you to:" lists a backup way into the account, easier support and more security;

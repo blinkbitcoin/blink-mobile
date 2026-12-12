@@ -3,6 +3,7 @@
 #
 # card-123: An order without an approved application fails
 @id:card-123 @area:card @group:physical-card @no-shot:none
+@custodial
 Feature: As a cardholder, I want a refused order explained, so that I know it was not placed.
 
   Without an approved card application, the toast "Failed to order your physical card. Please try

@@ -3,6 +3,7 @@
 #
 # home-073: A gated Dollar row still shows its balance
 @id:home-073 @area:home @group:balances @no-shot:none
+@any
 Feature: As a Blink user in a gated region, I want to see dollars I still hold, so that I know to move them.
 
   A non-zero Dollar balance is still shown on a greyed row; tapping it gives the same explanation as the

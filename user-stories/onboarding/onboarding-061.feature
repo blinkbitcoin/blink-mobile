@@ -3,6 +3,7 @@
 #
 # onboarding-061: Staging and Local skip the code request
 @id:onboarding-061 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a tester, I want no real SMS, so that tests do not cost or wait.
 
   Local and Staging skip the request and go straight to the code screen.

@@ -3,6 +3,7 @@
 #
 # people-033: The invite card shows a QR to scan
 @id:people-033 @area:people @group:circles-and-invites @no-shot:none
+@custodial
 Feature: As a Blink user, I want a friend to scan my invite, so that they join in person.
 
   The QR icon, or the card itself, opens the **Invite a friend to Blink** modal with the link as a QR

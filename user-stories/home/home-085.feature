@@ -3,6 +3,7 @@
 #
 # home-085: A closed migrate prompt stays closed for the session
 @id:home-085 @area:home @group:modals @no-shot:none
+@custodial
 Feature: As a custodial user, I want to postpone the prompt, so that I finish what I opened the app for.
 
   Closing the prompt dismisses it for the session.

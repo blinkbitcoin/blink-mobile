@@ -3,6 +3,7 @@
 #
 # home-017: The question mark explains the custodial Dollar Balance
 @id:home-017 @area:home @group:balances @shot:home-017
+@custodial
 Feature: As a custodial user, I want to understand what the Dollar Balance is, so that I know what I hold.
 
   The **question icon** next to the Dollar pill opens "Your Dollar Balance is powered by Stablesats"

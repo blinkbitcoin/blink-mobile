@@ -3,6 +3,7 @@
 #
 # transactions-051: No unclaimed deposits says so
 @id:transactions-051 @area:transactions @group:unclaimed-deposits @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want an empty screen explained, so that I am not left guessing.
 
   When there is nothing to claim the screen reads "Unable to claim this deposit".

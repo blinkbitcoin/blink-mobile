@@ -3,6 +3,7 @@
 #
 # home-038: A bulletin when the cloud's emergency bundle falls behind
 @id:home-038 @area:home @group:banners-and-bulletins @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to know when my cloud backup stopped updating, so that a recovery does not restore an old bundle.
 
   A **non-custodial** wallet backed up to the cloud whose emergency bundle there has trailed the one on

@@ -3,6 +3,7 @@
 #
 # send-060: A photo without a code is reported
 @id:send-060 @area:send @group:scanning @no-shot:none
+@any
 Feature: As a Blink user, I want to know the photo had no code, so that I pick another.
 
   An image with no code reads "We could not find a QR code in the image".

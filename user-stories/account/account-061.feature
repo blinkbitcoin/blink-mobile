@@ -3,6 +3,7 @@
 #
 # account-061: A funded non-custodial account cannot be deleted
 @id:account-061 @area:account @group:the-non-custodial-account @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want funds protected, so that I do not delete money.
 
   A funded wallet is refused with "Warning" explaining that accounts with funds cannot be deleted, and

@@ -3,6 +3,7 @@
 #
 # people-037: Circles say when Blink is unreachable
 @id:people-037 @area:people @group:circles-and-invites @no-shot:none
+@custodial
 Feature: As a Blink user, I want an outage told apart from my account, so that I know my funds are safe.
 
   A signed-in custodial user whose last two requests to Blink failed with no answer or a server error

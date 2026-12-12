@@ -3,6 +3,7 @@
 #
 # earn-028: A refusal reason is shown once per session
 @id:earn-028 @area:earn @group:lessons-and-quizzes @no-shot:none
+@custodial
 Feature: As a Blink user, I want to be told once, so that every lesson is not interrupted.
 
   The same reason is not shown twice in one session; the answer is recorded without a modal.

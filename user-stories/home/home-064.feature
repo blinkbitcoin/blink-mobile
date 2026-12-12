@@ -3,6 +3,7 @@
 #
 # home-064: The login sheet leads to the terms
 @id:home-064 @area:home @group:action-row @no-shot:none
+@logged-out
 Feature: As a user without a wallet, I want one tap from the prompt to sign-up, so that I start at once.
 
   The sheet's "Log in / create account" button opens the Terms and Conditions in the phone flow.

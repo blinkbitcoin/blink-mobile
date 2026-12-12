@@ -3,6 +3,7 @@
 #
 # convert-038: An earlier transfer for another amount is reported
 @id:convert-038 @area:convert @group:confirmation @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a differing earlier transfer shown, so that I check before converting more.
 
   When an earlier one went through for another amount, it reads "Your earlier transfer already went

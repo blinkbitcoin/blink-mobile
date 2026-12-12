@@ -3,6 +3,7 @@
 #
 # account-017: iOS recommends iCloud for the backup
 @id:account-017 @area:account @group:backup @shot:account-017
+@non-custodial
 Feature: As a non-custodial user, I want a backup method that suits me, so that my phrase is safe somewhere.
 
   **Choose your backup method** recommends the cloud provider of the platform, "Apple iCloud" on iOS

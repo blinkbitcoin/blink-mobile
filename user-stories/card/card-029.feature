@@ -9,12 +9,14 @@ Feature: As a non-custodial user, I want card links to leave me where I am, so t
   account is known to be custodial. While the account list is still loading, or in a
   non-custodial account, such a link opens nothing and the user stays where they were.
 
+  @non-custodial
   Scenario: A card link in a non-custodial account
     Given the app points at the Staging instance
     And my active account is non-custodial
     When I open the "card" deep link
     Then no card screen opens and I stay where I was
 
+  @any
   Scenario: A card link before the accounts are known
     Given the account list is still loading
     When I open the "card" deep link

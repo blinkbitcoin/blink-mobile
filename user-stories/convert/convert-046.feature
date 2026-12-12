@@ -3,6 +3,7 @@
 #
 # convert-046: A plain transfer after a drain is ordinary
 @id:convert-046 @area:convert @group:gates-and-drains @no-shot:none
+@any
 Feature: As a Blink user, I want an abandoned drain forgotten, so that my next transfer is mine.
 
   Backing out of a drain leaves no trace: the next plain transfer opens normally.

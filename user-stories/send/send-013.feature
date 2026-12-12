@@ -3,6 +3,7 @@
 #
 # send-013: Send to a mobile number
 @id:send-013 @area:send @group:destination @shot:send-013
+@any
 Feature: As a Blink user, I want to pay a friend by their phone number, so that I do not need to know their username.
 
   Under "Or Mobile Number" a **phone field** with a country picker takes a number; a valid number is

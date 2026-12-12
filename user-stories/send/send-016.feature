@@ -3,6 +3,7 @@
 #
 # send-016: A payment link fills the destination
 @id:send-016 @area:send @group:destination @shot:send-016
+@any
 Feature: As a Blink user, I want a link someone sends me to open ready to pay, so that I never retype it.
 
   Opening a **payment link** (pay.blink.sv, blink://, bitcoin:, lightning: or lnurl) lands on the

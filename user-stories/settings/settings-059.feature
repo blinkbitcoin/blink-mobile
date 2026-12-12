@@ -3,6 +3,7 @@
 #
 # settings-059: Deposit tiers that fail to load say so
 @id:settings-059 @area:settings @group:the-account-group @no-shot:none
+@custodial
 Feature: As a Blink user, I want to know a fee is missing, so that I do not assume it is free.
 
   When the fee information cannot be loaded, the Receive section reads "Unable to fetch fees at this

@@ -3,6 +3,7 @@
 #
 # account-074: The second six words end with I have saved it
 @id:account-074 @area:account @group:backup @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want all twelve words, so that my backup is complete.
 
   The second step shows words 7 to 12 and "I have saved it" opens "Confirm backup phrase".

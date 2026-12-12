@@ -3,6 +3,7 @@
 #
 # send-136: Back while sending goes Home
 @id:send-136 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want back to leave a payment in flight alone, so that I cannot edit what is already sending.
 
   While the send is in flight, back goes to Home rather than to the amount step.

@@ -3,6 +3,7 @@
 #
 # card-101: The danger zone starts folded
 @id:card-101 @area:card @group:settings @no-shot:none
+@custodial
 Feature: As a cardholder, I want the destructive action tucked away, so that I do not close the card by accident.
 
   "Danger zone" is shown folded; tapping it opens the group with the red "Close card account" row

@@ -3,6 +3,7 @@
 #
 # home-015: The Bitcoin row reads in sats
 @id:home-015 @area:home @group:balances @shot:home-015
+@any
 Feature: As a Blink user, I want my bitcoin in sats, so that I know how much bitcoin I hold.
 
   The **Balances** card's Bitcoin row shows sats, with the display-currency value beneath.

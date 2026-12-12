@@ -3,6 +3,7 @@
 #
 # card-104: Details the issuer keeps none of are left out
 @id:card-104 @area:card @group:personal-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want no empty rows, so that missing data does not look like an error.
 
   Either "Date of birth" or "Registered address" is left out when the issuer keeps none.

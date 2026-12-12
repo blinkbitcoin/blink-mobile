@@ -3,6 +3,7 @@
 #
 # card-022: The card can be added to the phone's wallet
 @id:card-022 @area:card @group:mobile-wallet @target @shot:card-022
+@custodial
 Feature: As a cardholder, I want my card in my phone's wallet, so that I can tap to pay.
 
   **Add to mobile wallet** ("Add your card") shows the card, "Add your Blink Card to your mobile wallet

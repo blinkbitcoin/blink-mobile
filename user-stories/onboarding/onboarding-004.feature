@@ -3,6 +3,7 @@
 #
 # onboarding-004: Create account opens the type choice
 @id:onboarding-004 @area:onboarding @group:get-started @shot:onboarding-004
+@logged-out
 Feature: As a new user, I want Create new account to take me to the next relevant step, so that I am not asked to choose when there is nothing to choose.
 
   With several account types on offer, "Create new account" opens **Account type selection** in create

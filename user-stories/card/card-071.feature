@@ -3,6 +3,7 @@
 #
 # card-071: Unfreeze restores the card
 @id:card-071 @area:card @group:dashboard @no-shot:none
+@custodial
 Feature: As a cardholder, I want to unfreeze a card I found, so that I can use it again.
 
   Tapping the freeze action of a frozen card unfreezes it: the "Card frozen" overlay goes and the

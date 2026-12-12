@@ -3,6 +3,7 @@
 #
 # home-099: One date when the cutoff is the deadline day
 @id:home-099 @area:home @group:banners-and-bulletins @no-shot:none
+@custodial
 Feature: As a custodial user, I want one date when there is one, so that the card is not confusing.
 
   When receiving stops on or after the deadline day, or the account is a level-zero trial account, the

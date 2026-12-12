@@ -3,6 +3,7 @@
 #
 # settings-063: A taken Lightning address is refused
 @id:settings-063 @area:settings @group:ways-to-get-paid @no-shot:none
+@custodial
 Feature: As a Blink user, I want to know a name is taken, so that I pick another.
 
   A name that already belongs to someone is refused.

@@ -3,6 +3,7 @@
 #
 # account-072: Without a password manager the backup points elsewhere
 @id:account-072 @area:account @group:backup @no-shot:none
+@non-custodial
 Feature: As an Android user, I want another way, so that I still back up.
 
   A device without a provider reads "No password manager available on this device. Use Drive backup or

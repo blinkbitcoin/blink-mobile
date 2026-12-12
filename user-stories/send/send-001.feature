@@ -3,6 +3,7 @@
 #
 # send-001: The scanner needs the camera
 @id:send-001 @area:send @group:scanning @shot:send-001
+@any
 Feature: As a Blink user, I want to scan a code with my camera, so that I do not type a long invoice.
 
   The **Scan QR** screen shows the back camera with a square viewfinder, a close button, and a

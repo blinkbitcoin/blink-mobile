@@ -3,6 +3,7 @@
 #
 # settings-061: Create Lightning address opens the modal
 @id:settings-061 @area:settings @group:ways-to-get-paid @no-shot:none
+@custodial
 Feature: As a Blink user without an address, I want to create one from Settings, so that I can be paid at a name.
 
   An account without one reads "Create Lightning address" and opens the "Set Lightning address" modal;

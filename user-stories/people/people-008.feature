@@ -3,6 +3,7 @@
 #
 # people-008: The Blink Circles card counts people welcomed
 @id:people-008 @area:people @group:circles-and-invites @shot:people-008
+@custodial
 Feature: As a Blink user, I want to see how many people I welcomed to Blink, so that I am encouraged to bring more.
 
   The **Blink Circles** card shows the explainer "Welcome someone to Blink by sending them their first

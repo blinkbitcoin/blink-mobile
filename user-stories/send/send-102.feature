@@ -3,6 +3,7 @@
 #
 # send-102: Add amount stays disabled until an amount is typed
 @id:send-102 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want no empty payment, so that I cannot go on without an amount.
 
   The button reads "Add amount" and is disabled until an amount is typed.

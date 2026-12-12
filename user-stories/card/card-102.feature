@@ -3,6 +3,7 @@
 #
 # card-102: The KYC banner follows the verification status
 @id:card-102 @area:card @group:personal-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want my verification status named, so that I know whether to act.
 
   The banner reads one of: verified, pending, under review, declined (in red), not started, awaiting

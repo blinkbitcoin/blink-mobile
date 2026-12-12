@@ -3,6 +3,7 @@
 #
 # home-027: A new non-custodial account explains itself once
 @id:home-027 @area:home @group:banners-and-bulletins @no-shot:failed
+@non-custodial
 Feature: As a new non-custodial user, I want a short pointer to what non-custodial means, so that I understand my responsibilities.
 
   A new or migrated **non-custodial** account sees a card "This is a non-custodial account" with a

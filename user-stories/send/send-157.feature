@@ -3,6 +3,7 @@
 #
 # send-157: A non-custodial retry that went through shows Sent
 @id:send-157 @area:send @group:confirmation @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a settled payment recognised, so that I see Sent rather than an error.
 
   A retry of the same payment that did go through shows it as sent.

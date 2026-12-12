@@ -3,6 +3,7 @@
 #
 # home-043: The total includes the Blink Card on Staging
 @id:home-043 @area:home @group:header-and-balance @no-shot:none
+@custodial
 Feature: As a cardholder, I want my card in my total, so that the total is everything I hold.
 
   On the Staging instance, a usable Blink Card's balance is added to the total in the display

@@ -3,6 +3,7 @@
 #
 # send-097: The wallet card is fixed where dollars are gated
 @id:send-097 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user in a gated region, I want no switch to a balance I cannot use, so that I am not confused.
 
   Where the region gates the Dollar Balance the card is a plain read-out.

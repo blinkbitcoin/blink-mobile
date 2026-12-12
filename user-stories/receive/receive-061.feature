@@ -3,6 +3,7 @@
 #
 # receive-061: Too small to convert is received as bitcoin
 @id:receive-061 @area:receive @group:states @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to know a small amount stays in bitcoin, so that I am not surprised by my balances.
 
   An amount below the conversion minimum shows "Amounts below {minSats} SAT / {minFiat} can't be

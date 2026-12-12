@@ -3,6 +3,7 @@
 #
 # send-044: Slide to pick a share of the balance
 @id:send-044 @area:send @group:details @shot:send-044
+@any
 Feature: As a Blink user, I want to slide to a share of my balance, so that I can send half or all of it without working out the number.
 
   A **slider** under the amount picks a share of the sending balance: holding the thumb rings it and

@@ -3,6 +3,7 @@
 #
 # card-090: ATM withdrawals can be switched off
 @id:card-090 @area:card @group:limits @no-shot:none
+@custodial
 Feature: As a cardholder, I want to turn cash withdrawals off, so that my card only pays.
 
   Under "Transaction types", "ATM withdrawals" ("Allow cash withdrawals from ATMs") has a switch. It

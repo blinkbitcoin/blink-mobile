@@ -3,6 +3,7 @@
 #
 # account-023: The backup phrase can be viewed later
 @id:account-023 @area:account @group:backup @shot:account-023
+@non-custodial
 Feature: As a non-custodial user, I want to see my phrase again, so that I can verify my notes.
 
   From Settings, **Backup phrase** goes through the security checks and the device lock, then shows

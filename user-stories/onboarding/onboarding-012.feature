@@ -3,6 +3,7 @@
 #
 # onboarding-012: The phone number starts in the detected country
 @id:onboarding-012 @area:onboarding @group:phone-login @shot:onboarding-012
+@logged-out
 Feature: As a Blink user, I want to type my number with the right country code, so that the code reaches my phone.
 
   The **phone number** screen says "Enter your phone number, and we'll text you an access code." with

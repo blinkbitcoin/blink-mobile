@@ -3,6 +3,7 @@
 #
 # home-060: Scan opens the QR scanner
 @id:home-060 @area:home @group:action-row @no-shot:none
+@any
 Feature: As a Blink user, I want to scan a code from Home, so that I pay a merchant's QR at once.
 
   **Scan** opens the QR scanner.

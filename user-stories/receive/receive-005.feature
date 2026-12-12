@@ -3,6 +3,7 @@
 #
 # receive-005: Requesting an amount turns the paycode into an invoice
 @id:receive-005 @area:receive @group:the-request @shot:receive-005
+@any
 Feature: As a merchant, I want to request an exact amount, so that the customer cannot pay the wrong sum.
 
   Tapping the **amount row** ("Set amount") opens the amount sheet. Setting a non-zero amount switches

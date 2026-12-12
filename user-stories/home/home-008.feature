@@ -3,6 +3,7 @@
 #
 # home-008: Receive opens the receive screen
 @id:home-008 @area:home @group:action-row @shot:home-008
+@any
 Feature: As a Blink user, I want to get paid from the home screen, so that a request is one tap away.
 
   The action row holds **Receive**, **Send** and **Scan**, with a divider before Scan. Receive opens

@@ -3,6 +3,7 @@
 #
 # map-033: A boosted place shows a Boosted badge
 @id:map-033 @area:map @group:a-place @no-shot:none
+@any
 Feature: As a Blink user, I want boosted places marked, so that I know why they stand out.
 
   A place with an active boost shows a **Boosted** badge.

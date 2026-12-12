@@ -3,6 +3,7 @@
 #
 # security-036: A second wrong PIN waits thirty seconds
 @id:security-036 @area:security @group:the-app-lock @no-shot:none
+@any
 Feature: As a Blink user, I want the wait to grow, so that guessing gets slower.
 
   After the second failure the keypad shuts for 30 seconds.

@@ -3,6 +3,7 @@
 #
 # card-138: No overdraft
 @id:card-138 @area:card @group:fee-schedule @no-shot:none
+@custodial
 Feature: As a cardholder, I want to know the card cannot go negative, so that I do not fear an overdraft charge.
 
   "Overdraft (funded mode)" reads "No overdraft permitted" "N/A", and the Credit Mode notice says Credit

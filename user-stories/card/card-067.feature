@@ -3,6 +3,7 @@
 #
 # card-067: Pulling down refreshes the dashboard
 @id:card-067 @area:card @group:dashboard @no-shot:none
+@custodial
 Feature: As a cardholder, I want to refresh by hand, so that a purchase I just made shows now.
 
   Pulling the dashboard down reloads the transactions, with the pull spinner while they load.

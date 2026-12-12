@@ -3,6 +3,7 @@
 #
 # settings-097: A custodial account has no Emergency exit
 @id:settings-097 @area:settings @group:advanced @no-shot:none
+@custodial
 Feature: As a custodial user, I want no recovery I cannot use, so that Settings stays relevant.
 
   Custodial accounts have no Emergency exit row.

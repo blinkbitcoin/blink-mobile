@@ -3,6 +3,7 @@
 #
 # card-039: The identity step recovers from a failed status read
 @id:card-039 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want a failed check of my status to be retryable, so that a hiccup does not end my application.
 
   A status read that fails shows "Unexpected error occurred", and the button becomes "Try Again",

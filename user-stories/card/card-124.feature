@@ -3,6 +3,7 @@
 #
 # card-124: A shipping address editor exists but cannot be opened
 @id:card-124 @area:card @group:physical-card @target @no-shot:unbuilt
+@custodial
 Feature: As a cardholder, I want to change my shipping address, so that a move does not lose my card.
 
   A **Shipping address** screen, with the address form, an "Important" notice ("Please ensure your

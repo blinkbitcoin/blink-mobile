@@ -3,6 +3,7 @@
 #
 # send-145: An unknown conversion minimum holds the slider
 @id:send-145 @area:send @group:confirmation @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want no Dollar send before the rule is known, so that no sweep happens unannounced.
 
   While the minimum is being fetched, or when it cannot be, the slider stays disabled.

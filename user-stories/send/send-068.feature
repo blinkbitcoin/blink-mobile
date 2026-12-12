@@ -3,6 +3,7 @@
 #
 # send-068: An unreadable clipboard shows a toast
 @id:send-068 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want a failed paste reported, so that I copy again.
 
   A clipboard that cannot be read shows the toast "Error getting value from clipboard".

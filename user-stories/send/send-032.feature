@@ -3,6 +3,7 @@
 #
 # send-032: A dollar remainder too small to keep is swept
 @id:send-032 @area:send @group:confirmation @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to know when a send will sweep my last cents to bitcoin, so that the change in my balance is not a surprise.
 
   For a **non-custodial** Dollar send that would leave less than the conversion minimum, a notice

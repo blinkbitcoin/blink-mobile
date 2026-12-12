@@ -3,6 +3,7 @@
 #
 # map-062: A refused place keeps the panel open
 @id:map-062 @area:map @group:adding-a-place @no-shot:none
+@custodial
 Feature: As a merchant, I want to know my place was refused, so that I check whether it is already there.
 
   A refusal keeps the panel on its category step with "BTC Map could not accept this place — it may

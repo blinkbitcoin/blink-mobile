@@ -3,6 +3,7 @@
 #
 # send-141: Change amount keeps the destination
 @id:send-141 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want to lower the amount without re-entering the recipient, so that fixing it is quick.
 
   "Change amount" returns to the amount step with the amount empty and the destination kept.

@@ -3,6 +3,7 @@
 #
 # home-007: Pending receives stay under the balance until they confirm
 @id:home-007 @area:home @group:header-and-balance @shot:home-007
+@any
 Feature: As a Blink user, I want to see money that is on its way, so that I know a deposit is coming even before it confirms.
 
   A **pending** incoming amount shows as "+amount pending" with a chain icon in the same slot and

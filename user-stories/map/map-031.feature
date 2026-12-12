@@ -3,6 +3,7 @@
 #
 # map-031: An old survey shows a warning
 @id:map-031 @area:map @group:a-place @no-shot:none
+@any
 Feature: As a Blink user, I want stale places flagged, so that I check before going.
 
   A place surveyed more than a year ago shows **Last verified {date}** with a warning icon.

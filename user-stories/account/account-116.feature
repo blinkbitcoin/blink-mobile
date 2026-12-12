@@ -3,6 +3,7 @@
 #
 # account-116: A trial bulletin gives only the deadline
 @id:account-116 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a trial user, I want the one date that matters, so that I act in time.
 
   A trial (Level 0) account reads "Move to a non-custodial account via guided migration, or withdraw,

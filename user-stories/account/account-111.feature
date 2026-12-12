@@ -3,6 +3,7 @@
 #
 # account-111: A slow transfer offers support while it waits
 @id:account-111 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want help while waiting, so that I am not alone.
 
   A wait past the notice window reads "Your funds are on their way to your new account. This is taking

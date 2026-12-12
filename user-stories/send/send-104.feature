@@ -3,6 +3,7 @@
 #
 # send-104: An LNURL maximum holds Next
 @id:send-104 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want the payee's maximum shown, so that I do not send more than it takes.
 
   An amount over an LNURL's maximum reads "… maximum" under the amount and holds Next.

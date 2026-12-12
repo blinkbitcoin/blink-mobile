@@ -3,6 +3,7 @@
 #
 # onboarding-056: Argentina asks for the leading 9
 @id:onboarding-056 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As an Argentinian user, I want the number rule shown, so that the code reaches me.
 
   With Argentina picked an info box reads "Argentinian phone numbers require adding a 9 to the

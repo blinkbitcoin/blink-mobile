@@ -3,6 +3,7 @@
 #
 # security-007: A cold start asks for biometrics
 @id:security-007 @area:security @group:the-app-lock @no-shot:failed
+@any
 Feature: As a Blink user, I want the app locked when it opens, so that a picked-up phone shows nothing.
 
   When biometrics is on and the sensor is usable, a **cold start** shows the Blink logo and the device

@@ -3,6 +3,7 @@
 #
 # settings-007: Your account shows the custodial level
 @id:settings-007 @area:settings @group:the-account-group @shot:settings-007
+@custodial
 Feature: As a Blink user, I want to see my account level, so that I know what my account can do.
 
   The first row of the Account group reads **Your account** followed by the level, such as "Your

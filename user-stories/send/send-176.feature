@@ -3,6 +3,7 @@
 #
 # send-176: A merchant is not saved as a contact
 @id:send-176 @area:send @group:result @no-shot:none
+@any
 Feature: As a Blink user, I want my contacts kept to people, so that the list stays useful.
 
   A payment to a merchant LNURL creates no contact.

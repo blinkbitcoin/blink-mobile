@@ -3,6 +3,7 @@
 #
 # onboarding-023: The setup key adds Blink to an authenticator
 @id:onboarding-023 @area:onboarding @group:two-factor-authentication @shot:onboarding-023
+@custodial
 Feature: As a Blink user, I want to protect my account with an authenticator app, so that a stolen login code alone is not enough.
 
   **Two-factor setup** opens on the setup key: "Copy this setup key into your authenticator app."

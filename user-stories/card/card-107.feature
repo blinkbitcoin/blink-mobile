@@ -3,6 +3,7 @@
 #
 # card-107: A balance blocks closing
 @id:card-107 @area:card @group:closing-the-card @no-shot:none
+@custodial
 Feature: As a cardholder, I want to be stopped while money is on the card, so that I do not close it with funds inside.
 
   With funds on the Card Balance, the alert names the balance, "Your card has a balance of" the

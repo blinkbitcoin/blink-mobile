@@ -3,6 +3,7 @@
 #
 # send-120: A network error on the fee quote can be retried
 @id:send-120 @area:send @group:details @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to retry after a dropped connection, so that I do not start over.
 
   A network error reads "Something went wrong" and opens "A small problem" with "Try again".

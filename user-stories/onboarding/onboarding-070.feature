@@ -3,6 +3,7 @@
 #
 # onboarding-070: Without the Telegram app the web page opens
 @id:onboarding-070 @area:onboarding @group:email @no-shot:none
+@logged-out
 Feature: As a Blink user without Telegram installed, I want the web page, so that I can still authorize.
 
   When the tg:// link cannot be opened, telegram.me opens instead.

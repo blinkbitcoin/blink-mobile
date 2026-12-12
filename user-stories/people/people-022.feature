@@ -3,6 +3,7 @@
 #
 # people-022: A search with no match says so
 @id:people-022 @area:people @group:contacts @no-shot:none
+@any
 Feature: As a Blink user, I want a failed search said plainly, so that I try another word.
 
   With no match the list reads "No contacts matching your search were found."

@@ -3,6 +3,7 @@
 #
 # home-070: Without exactly two wallets, Home sends you to the dashboard
 @id:home-070 @area:home @group:action-row @no-shot:none
+@custodial
 Feature: As a Blink user with an unusual account, I want to be told Home cannot show it all, so that I check my funds elsewhere.
 
   A custodial account that does not report exactly two wallets raises an alert, "Wallet count is not 2.

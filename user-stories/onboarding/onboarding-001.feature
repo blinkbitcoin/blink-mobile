@@ -3,6 +3,7 @@
 #
 # onboarding-001: Get Started offers to create an account or log in
 @id:onboarding-001 @area:onboarding @group:get-started @shot:onboarding-001
+@logged-out
 Feature: As a new user, I want a clear first screen, so that I know whether to create an account or log into one I already have.
 
   The **Get Started** screen shows the Blink logo with two buttons: "Create new account" and "Login".

@@ -3,6 +3,7 @@
 #
 # map-060: Pins do nothing while adding a place
 @id:map-060 @area:map @group:adding-a-place @no-shot:none
+@custodial
 Feature: As a merchant, I want no sheet popping up, so that I can aim between other pins.
 
   While the panel is open, tapping pins and clusters does nothing.

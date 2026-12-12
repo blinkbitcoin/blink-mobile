@@ -3,6 +3,7 @@
 #
 # send-159: With Stable Balance on, dollars are converted back
 @id:send-159 @area:send @group:confirmation @no-shot:none
+@non-custodial
 Feature: As a non-custodial user with Stable Balance, I want my dollars restored by themselves, so that I do nothing.
 
   With Stable Balance on it reads "Nothing was sent. Your dollars are being converted back, less a few

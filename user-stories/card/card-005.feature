@@ -3,6 +3,7 @@
 #
 # card-005: The application asks four questions
 @id:card-005 @area:card @group:onboarding @shot:card-005
+@custodial
 Feature: As a Blink user, I want to answer the application questions, so that my card can be issued.
 
   **Final step** asks for Occupation, Annual salary, Account purpose and Expected monthly spending,

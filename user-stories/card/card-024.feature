@@ -3,6 +3,7 @@
 #
 # card-024: The application is awaited for up to a minute
 @id:card-024 @area:card @group:onboarding @shot:card-024
+@custodial
 Feature: As a Blink user, I want the app to wait for the issuer's answer with me, so that I learn the outcome without checking back.
 
   **Processing your application** "This can take up to a minute" is the busy screen: two icon chips

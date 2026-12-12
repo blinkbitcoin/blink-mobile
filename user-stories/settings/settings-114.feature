@@ -3,6 +3,7 @@
 #
 # settings-114: An empty notification history says so
 @id:settings-114 @area:settings @group:notifications @no-shot:none
+@custodial
 Feature: As a Blink user, I want an empty list explained, so that I know nothing was missed.
 
   With no notifications the screen reads "You don't have any notifications right now".

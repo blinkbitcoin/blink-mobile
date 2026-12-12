@@ -3,6 +3,7 @@
 #
 # security-015: A funded custodial account gets a 2FA card
 @id:security-015 @area:security @group:two-factor-enforcement @shot:security-015
+@custodial
 Feature: As a Blink operator, I want accounts with money in them to add an authenticator, so that a stolen email or phone cannot empty them.
 
   When two-factor enforcement is switched on remotely, a custodial account at Level 1 or more with no

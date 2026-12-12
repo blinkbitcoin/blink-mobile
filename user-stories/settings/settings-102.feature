@@ -3,6 +3,7 @@
 #
 # settings-102: A custodial account has no logs row
 @id:settings-102 @area:settings @group:advanced @no-shot:none
+@custodial
 Feature: As a custodial user, I want no wallet logs that do not exist, so that Settings stays relevant.
 
   Custodial accounts have no Download logs row.

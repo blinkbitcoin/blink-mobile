@@ -3,6 +3,7 @@
 #
 # map-055: Panning aims the new place's pin
 @id:map-055 @area:map @group:adding-a-place @no-shot:none
+@custodial
 Feature: As a merchant, I want to put the pin on my door, so that people find the right spot.
 
   The map above the panel stays pannable and the Location row follows the centre, to six decimals.

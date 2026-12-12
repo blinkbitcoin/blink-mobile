@@ -3,6 +3,7 @@
 #
 # account-118: A trial account is told it can no longer receive
 @id:account-118 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a trial user, I want my case named, so that I understand.
 
   For a trial account the prompt starts "You can no longer receive funds to this trial account."

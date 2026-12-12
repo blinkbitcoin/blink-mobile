@@ -3,6 +3,7 @@
 #
 # account-113: An old account still closing can be retried
 @id:account-113 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrated user, I want to know my funds are safe, so that I retry calmly.
 
   A close that did not settle reads "Your funds are safe in your new wallet. We are still closing your

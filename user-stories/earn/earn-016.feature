@@ -3,6 +3,7 @@
 #
 # earn-016: A section can be read without rewards
 @id:earn-016 @area:earn @group:the-learn-path @no-shot:none
+@custodial
 Feature: As a Blink user, I want to keep learning after today's rewarded section, so that the daily limit does not stop me reading.
 
   **Continue (No Rewards)** opens the section with "Continue" buttons instead of "Earn".

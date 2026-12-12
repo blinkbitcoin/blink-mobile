@@ -3,6 +3,7 @@
 #
 # convert-022: Typing by hand drops the chip highlight
 @id:convert-022 @area:convert @group:the-transfer-form @no-shot:none
+@any
 Feature: As a Blink user, I want the highlight to follow my amount, so that it shows only a true preset.
 
   Typing a different amount by hand removes the highlight.

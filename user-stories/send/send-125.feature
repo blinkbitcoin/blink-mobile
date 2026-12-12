@@ -3,6 +3,7 @@
 #
 # send-125: The address's own description is never sent back
 @id:send-125 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want no echo of the payee's text, so that only what I wrote is sent.
 
   The prefilled description is never sent as my comment.

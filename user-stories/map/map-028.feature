@@ -3,6 +3,7 @@
 #
 # map-028: Cached places show at once and refresh quietly
 @id:map-028 @area:map @group:the-map @no-shot:none
+@any
 Feature: As a Blink user, I want the map instantly on return, so that I am not kept waiting.
 
   A cached map is drawn at once and refreshed silently; a failed refresh shows no error.

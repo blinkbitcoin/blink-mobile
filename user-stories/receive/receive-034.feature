@@ -3,6 +3,7 @@
 #
 # receive-034: An address needs three to fifty characters
 @id:receive-034 @area:receive @group:the-request @no-shot:none
+@custodial
 Feature: As a Blink user, I want the length rule stated, so that I fix the name at once.
 
   A name shorter than three characters reads "Address must be at least 3 characters long"; the longest is

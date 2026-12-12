@@ -3,6 +3,7 @@
 #
 # convert-042: A drain locks the toggle, chips and keypad
 @id:convert-042 @area:convert @group:gates-and-drains @no-shot:none
+@custodial
 Feature: As a migrating user, I want the amount fixed, so that nothing is left behind in dollars.
 
   During a drain the toggle, the other percentage chips and the keypad are disabled.

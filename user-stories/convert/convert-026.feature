@@ -3,6 +3,7 @@
 #
 # convert-026: A remembered direction wins over an empty balance
 @id:convert-026 @area:convert @group:the-transfer-form @no-shot:none
+@any
 Feature: As a Blink user, I want my habit kept even with an empty wallet, so that the screen does not flip on its own.
 
   The remembered direction is used even when its source balance is empty.

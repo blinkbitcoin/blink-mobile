@@ -3,6 +3,7 @@
 #
 # card-139: The schedule explains conversion and notice
 @id:card-139 @area:card @group:fee-schedule @no-shot:none
+@custodial
 Feature: As a cardholder, I want to know how conversion is priced and how changes are announced, so that the fees cannot change under me.
 
   Below the fees, "BTC Conversion" says a bitcoin-to-dollar conversion runs at the prevailing rate,

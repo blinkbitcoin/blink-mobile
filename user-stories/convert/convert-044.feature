@@ -3,6 +3,7 @@
 #
 # convert-044: A drain from the migration returns to it
 @id:convert-044 @area:convert @group:gates-and-drains @no-shot:none
+@custodial
 Feature: As a migrating user, I want to continue where I was, so that the migration goes on.
 
   After success the app returns to the migration entry screen.

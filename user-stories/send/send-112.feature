@@ -3,6 +3,7 @@
 #
 # send-112: Change amount on the limit sheet empties it
 @id:send-112 @area:send @group:details @no-shot:none
+@custodial
 Feature: As a Blink user, I want to start the amount over, so that I type a smaller one.
 
   "Change amount" closes the sheet and empties the amount.

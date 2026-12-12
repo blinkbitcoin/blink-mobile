@@ -3,6 +3,7 @@
 #
 # card-136: Card fees: no annual fee, a replacement fee
 @id:card-136 @area:card @group:fee-schedule @no-shot:none
+@custodial
 Feature: As a cardholder, I want the card's own fees, so that I know a replacement costs something.
 
   "Card fees" reads "Annual fee" with "The Blink Card has no annual fee", and "Card Replacement" at the

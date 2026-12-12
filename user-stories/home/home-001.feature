@@ -3,6 +3,7 @@
 #
 # home-001: The header names a custodial account
 @id:home-001 @area:home @group:header-and-balance @shot:home-001
+@custodial
 Feature: As a Blink user, I want to see which account I am in, so that I never send or receive on the wrong one.
 
   The Home header shows the **username**, or the phone number, or "Blink User" for a custodial

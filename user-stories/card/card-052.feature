@@ -3,6 +3,7 @@
 #
 # card-052: The term sheet restates the deal
 @id:card-052 @area:card @group:investment @target @no-shot:unbuilt
+@custodial
 Feature: As an invited member, I want the terms in figures before I sign, so that I know what I get.
 
   **Term Sheet** shows "Equity in Blink": "$10,000 Investment", "At $10M pre-money valuation" and

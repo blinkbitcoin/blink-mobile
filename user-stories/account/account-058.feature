@@ -3,6 +3,7 @@
 #
 # account-058: An empty non-custodial account is removed after delete
 @id:account-058 @area:account @group:the-non-custodial-account @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want an empty wallet removed, so that the list stays clean.
 
   An empty one asks to type "delete" in "Confirm account removal"; the screen is covered by the

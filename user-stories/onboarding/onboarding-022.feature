@@ -3,6 +3,7 @@
 #
 # onboarding-022: A 2FA account asks for the authenticator
 @id:onboarding-022 @area:onboarding @group:two-factor-authentication @shot:onboarding-022
+@logged-out
 Feature: As a Blink user with 2FA, I want to be asked for my authenticator code after my login code, so that my account is protected by two factors.
 
   When a login by phone, email or Telegram returns a token that needs a second factor, the **2FA**

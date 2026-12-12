@@ -3,6 +3,7 @@
 #
 # home-004: Tapping the balance hides every amount on Home
 @id:home-004 @area:home @group:header-and-balance @shot:home-004
+@any
 Feature: As a Blink user, I want to hide my amounts, so that someone looking over my shoulder learns nothing.
 
   Tapping the **balance** toggles hidden amounts: the balance, both wallet rows, the badges under the

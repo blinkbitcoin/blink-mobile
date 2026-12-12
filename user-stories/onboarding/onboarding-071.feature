@@ -3,6 +3,7 @@
 #
 # onboarding-071: A Telegram authorization can time out
 @id:onboarding-071 @area:onboarding @group:email @no-shot:none
+@logged-out
 Feature: As a Blink user, I want a stalled login told, so that I retry.
 
   Without confirmation within three polls it reads "Authorization timed out. Please try again." and

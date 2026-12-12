@@ -3,6 +3,7 @@
 #
 # settings-012: Switch account opens the profile list
 @id:settings-012 @area:settings @group:the-account-group @shot:settings-012
+@any
 Feature: As a Blink user, I want to reach my other accounts, so that I can switch between them.
 
   The **Switch account** row is always present and opens the profile screen, where every

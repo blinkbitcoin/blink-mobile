@@ -3,6 +3,7 @@
 #
 # transactions-015: A notification finds the account it belongs to
 @id:transactions-015 @area:transactions @group:detail @no-shot:failed
+@custodial
 Feature: As a Blink user with several accounts, I want a payment notification to open the right account, so that I can see the payment without switching by hand.
 
   Opened from a notification, a payment not in the active account's cache shows **Finding the account

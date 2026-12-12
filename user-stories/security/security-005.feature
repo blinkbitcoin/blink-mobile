@@ -3,6 +3,7 @@
 #
 # security-005: The balance can always start hidden
 @id:security-005 @area:security @group:the-security-and-privacy-screen @shot:security-005
+@any
 Feature: As a Blink user, I want my balance hidden by default, so that onlookers do not see it.
 
   **Always hide balance** hides the amount on the Home screen whenever the app starts; the

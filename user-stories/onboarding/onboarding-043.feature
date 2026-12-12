@@ -3,6 +3,7 @@
 #
 # onboarding-043: Continue on Non-custodial skips the region check
 @id:onboarding-043 @area:onboarding @group:account-type-and-region @no-shot:none
+@logged-out
 Feature: As a new user, I want no location lookup for a wallet only I control, so that my region is not checked needlessly.
 
   Non-custodial skips the check and goes to the mode choice first.

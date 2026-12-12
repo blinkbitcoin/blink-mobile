@@ -3,6 +3,7 @@
 #
 # map-054: Non-custodial accounts cannot add places
 @id:map-054 @area:map @group:adding-a-place @no-shot:none
+@non-custodial
 Feature: As a Blink user browsing the map, I want each new place traceable to a verified account, so that bad entries can be followed up.
 
   A non-custodial account sees no Add to map button.

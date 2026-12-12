@@ -3,6 +3,7 @@
 #
 # send-039: The receipt dismisses itself after a long absence
 @id:send-039 @area:send @group:result @shot:send-039
+@any
 Feature: As a Blink user, I want an old receipt out of the way, so that I do not come back to a stale screen.
 
   Leaving the app for 30 seconds or more with the receipt open returns to Home on the way back.

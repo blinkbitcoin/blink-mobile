@@ -3,6 +3,7 @@
 #
 # send-069: An expired invoice is refused under the field
 @id:send-069 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want an expired invoice named, so that I ask for a new one.
 
   An expired invoice reads "This invoice has expired. Please generate a new invoice."

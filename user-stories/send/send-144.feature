@@ -3,6 +3,7 @@
 #
 # send-144: The balance check is skipped where it would mislead
 @id:send-144 @area:send @group:confirmation @no-shot:none
+@custodial
 Feature: As a Blink user, I want no false stop on a send-all, so that emptying a balance works.
 
   The check is skipped for a send-all the backend settles itself, and after a first attempt.

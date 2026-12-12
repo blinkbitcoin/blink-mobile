@@ -3,6 +3,7 @@
 #
 # home-006: A new transaction is announced under the balance
 @id:home-006 @area:home @group:header-and-balance @shot:home-006
+@any
 Feature: As a Blink user, I want to notice a payment that arrived while I was away, so that I do not miss money coming in.
 
   The latest **unseen transaction** shows once under the balance: a green "+amount" for an incoming

@@ -3,6 +3,7 @@
 #
 # onboarding-091: Next on Welcome to Level 1 opens the email step
 @id:onboarding-091 @area:onboarding @group:welcome-steps @no-shot:none
+@custodial
 Feature: As a new level 1 user, I want to move on, so that I set up the rest.
 
   Next opens the email step.

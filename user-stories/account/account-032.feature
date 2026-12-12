@@ -3,6 +3,7 @@
 #
 # account-032: The explainer provisions the new wallet
 @id:account-032 @area:account @group:migration-to-non-custodial @shot:account-032
+@custodial
 Feature: As a Blink user, I want to understand what migrating means, so that I consent knowingly.
 
   **What does it mean to move to non-custodial?** reveals five statements one by one: a Spark account

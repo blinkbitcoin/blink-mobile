@@ -3,6 +3,7 @@
 #
 # send-167: Receipt on Sent opens the receipt at once
 @id:send-167 @area:send @group:result @no-shot:none
+@any
 Feature: As a Blink user, I want the receipt now, so that I do not wait four seconds.
 
   "Receipt" opens the receipt without waiting.

@@ -3,6 +3,7 @@
 #
 # account-013: Deleting an empty non-custodial account
 @id:account-013 @area:account @group:the-non-custodial-account @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to delete my wallet from this phone, so that no trace remains.
 
   The non-custodial **Danger zone** shows an "Important" card (deletion is permanent, cannot be

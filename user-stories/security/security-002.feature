@@ -3,6 +3,7 @@
 #
 # security-002: Biometric unlock is turned off
 @id:security-002 @area:security @group:the-security-and-privacy-screen @shot:security-002
+@any
 Feature: As a Blink user, I want to stop using biometrics, so that the app opens without a prompt.
 
   Switching **Biometric** off removes the biometric lock without a prompt.

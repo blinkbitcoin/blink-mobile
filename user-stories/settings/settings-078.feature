@@ -3,6 +3,7 @@
 #
 # settings-078: A non-number minimum is put back
 @id:settings-078 @area:settings @group:preferences @no-shot:none
+@any
 Feature: As a Blink user, I want a typo undone, so that the minimum stays valid.
 
   Anything other than a whole number puts the saved amount back.

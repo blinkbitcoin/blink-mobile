@@ -3,6 +3,7 @@
 #
 # send-165: A balance too small for the fee is refused
 @id:send-165 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want dust refused plainly, so that I know nothing can be sent.
 
   When the balance cannot cover the fee, review reads "Your balance is too small to cover the fee."

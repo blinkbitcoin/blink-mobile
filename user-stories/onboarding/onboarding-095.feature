@@ -3,6 +3,7 @@
 #
 # onboarding-095: A set address is confirmed before All set
 @id:onboarding-095 @area:onboarding @group:welcome-steps @no-shot:none
+@custodial
 Feature: As a new user, I want my new address shown, so that I can share it.
 
   Once an address is set, "Lightning address set" shows it in full, and three seconds after its check

@@ -3,6 +3,7 @@
 #
 # send-058: A code that is not a destination is refused
 @id:send-058 @area:send @group:scanning @no-shot:none
+@any
 Feature: As a Blink user, I want a stray code refused clearly, so that I scan the right one.
 
   Anything else shows "Invalid QR Code … This is not a valid Bitcoin address or Lightning invoice";

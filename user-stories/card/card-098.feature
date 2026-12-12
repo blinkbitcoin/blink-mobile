@@ -3,6 +3,7 @@
 #
 # card-098: Notification switches save at once
 @id:card-098 @area:card @group:settings @no-shot:none
+@custodial
 Feature: As a cardholder, I want to choose which card notifications I get, so that I hear about payments and not offers.
 
   "Transaction alerts" ("Get notified for all transactions") and "Marketing updates" ("Product updates

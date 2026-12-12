@@ -3,6 +3,7 @@
 #
 # convert-012: A restricted user is sent home from Transfer
 @id:convert-012 @area:convert @group:gates-and-drains @shot:convert-012
+@any
 Feature: As a Blink user in a restricted region, I want the transfer screen to behave predictably, so that I am not left on a blank screen.
 
   The transfer screen runs the **dollar balance** and **transfer** restriction checks. A resolved

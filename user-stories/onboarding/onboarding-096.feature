@@ -3,6 +3,7 @@
 #
 # onboarding-096: After an email the address step has no way back
 @id:onboarding-096 @area:onboarding @group:welcome-steps @no-shot:none
+@custodial
 Feature: As a new user, I want no return to a finished email step, so that I do not redo it.
 
   When the step was reached after confirming an email, going back is blocked.

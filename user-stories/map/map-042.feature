@@ -3,6 +3,7 @@
 #
 # map-042: A link nothing can open says so
 @id:map-042 @area:map @group:a-place @no-shot:none
+@any
 Feature: As a Blink user, I want a dead tap explained, so that I copy the detail instead.
 
   Any link on the sheet that nothing on the phone can open shows the toast "Nothing on this phone can

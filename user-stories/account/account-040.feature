@@ -3,6 +3,7 @@
 #
 # account-040: A Spark outage is not blamed on the phrase
 @id:account-040 @area:account @group:restore @no-shot:failed
+@logged-out
 Feature: As a non-custodial user restoring during an outage, I want to be told it is not my phrase, so that I do not go looking for a mistake I did not make.
 
   When a restore cannot reach the Spark operators, **Operator unreachable** reads "Spark is

@@ -3,6 +3,7 @@
 #
 # receive-008: A bitcoin invoice's expiry can be chosen
 @id:receive-008 @area:receive @group:the-request @shot:receive-008
+@any
 Feature: As a Blink user, I want to control how long a request stays valid, so that a stale invoice cannot be paid late at an old price.
 
   On a Lightning invoice a link reads "Expiration Time: 24h" and opens a chooser. A bitcoin invoice

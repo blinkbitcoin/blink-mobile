@@ -3,6 +3,7 @@
 #
 # card-045: A decline during the wait is shown at once
 @id:card-045 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want a refusal said plainly, so that I am not left waiting.
 
   A denial, cancellation or lock during the wait opens **We couldn't approve your card

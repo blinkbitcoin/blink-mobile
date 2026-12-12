@@ -3,6 +3,7 @@
 #
 # receive-060: A settled conversion returns straight to Home
 @id:receive-060 @area:receive @group:states @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want no second celebration, so that one payment is announced once.
 
   The payment has already been announced by then, so once the conversion settles the screen skips the

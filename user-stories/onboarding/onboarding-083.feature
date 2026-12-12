@@ -3,6 +3,7 @@
 #
 # onboarding-083: A setup that cannot start offers Try Again
 @id:onboarding-083 @area:onboarding @group:two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user, I want to retry a failed setup, so that I can still protect my account.
 
   A setup that cannot start shows "Error" with "Try Again".

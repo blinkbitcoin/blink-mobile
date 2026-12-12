@@ -3,6 +3,7 @@
 #
 # people-034: The invite link can be copied
 @id:people-034 @area:people @group:circles-and-invites @no-shot:none
+@custodial
 Feature: As a Blink user, I want to paste my invite anywhere, so that I can send it my own way.
 
   **Copy** in the modal toasts "Copied Invite Link".

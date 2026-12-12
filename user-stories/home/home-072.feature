@@ -3,6 +3,7 @@
 #
 # home-072: A wallet row opens its own history
 @id:home-072 @area:home @group:balances @no-shot:none
+@any
 Feature: As a Blink user, I want a wallet's payments from its row, so that I see only what moved in it.
 
   Tapping a wallet row opens the transaction history filtered to that wallet; each row shows a

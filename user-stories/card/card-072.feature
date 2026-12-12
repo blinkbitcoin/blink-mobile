@@ -3,6 +3,7 @@
 #
 # card-072: A failed freeze is reported
 @id:card-072 @area:card @group:dashboard @no-shot:none
+@custodial
 Feature: As a cardholder, I want to know a freeze did not take, so that I do not rely on a card that is still live.
 
   A freeze or unfreeze that fails shows "Could not update card status" or the server's message, and

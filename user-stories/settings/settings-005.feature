@@ -3,6 +3,7 @@
 #
 # settings-005: Settings warns a wallet without a backup
 @id:settings-005 @area:settings @group:settings-home @shot:settings-005
+@non-custodial
 Feature: As a non-custodial user, I want to be reminded to back up, so that I do not lose my funds.
 
   Until a non-custodial account has completed a backup, Settings shows a bordered card titled **Your

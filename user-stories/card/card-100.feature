@@ -3,6 +3,7 @@
 #
 # card-100: The card's terms open in the app
 @id:card-100 @area:card @group:settings @no-shot:none
+@custodial
 Feature: As a cardholder, I want the card's terms at hand, so that I check what I agreed to.
 
   "Account" holds "Card Terms & Conditions" and "Card Privacy Policy", each opening in an in-app

@@ -3,6 +3,7 @@
 #
 # convert-006: Confirm transfer shows the rate and both amounts
 @id:convert-006 @area:convert @group:confirmation @shot:convert-006
+@any
 Feature: As a Blink user, I want to see exactly what I am moving before I confirm, so that I do not transfer the wrong amount.
 
   **Confirm transfer** shows the live rate as "1 BTC = …", the source amount, the destination amount

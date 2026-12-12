@@ -3,6 +3,7 @@
 #
 # home-089: Switch to Enhanced switches the mode on the spot
 @id:home-089 @area:home @group:modals @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to switch from the prompt, so that I use the feature right after.
 
   "Switch to Enhanced" switches the account mode and shows "Switched to Enhanced Non-custodial Mode".

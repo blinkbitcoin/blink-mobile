@@ -3,6 +3,7 @@
 #
 # send-079: An invalid mobile number is refused
 @id:send-079 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want a short number caught, so that I fix it.
 
   An invalid number reads "Enter a valid mobile number".

@@ -3,6 +3,7 @@
 #
 # account-055: Tapping a non-custodial account switches to it
 @id:account-055 @area:account @group:switching-accounts @no-shot:none
+@any
 Feature: As a Blink user with both kinds, I want to switch to my wallet, so that I use it.
 
   A non-custodial account switches the same way, with the toast and Home for that account.

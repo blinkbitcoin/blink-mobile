@@ -3,6 +3,7 @@
 #
 # card-060: The Card Balance reads in sats first
 @id:card-060 @area:card @group:dashboard @no-shot:none
+@custodial
 Feature: As a cardholder, I want the balance in the unit it is held in, so that I know what my card spends from.
 
   The Card Balance is the member's collateral, one for all their cards, held in bitcoin: it reads

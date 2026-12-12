@@ -3,6 +3,7 @@
 #
 # convert-005: A third input takes the display currency
 @id:convert-005 @area:convert @group:the-transfer-form @shot:convert-005
+@any
 Feature: As a Blink user, I want to type the transfer amount in my own currency, so that I can move a familiar sum between wallets.
 
   When the display currency is not USD, a third input under the two wallet rows takes the amount in

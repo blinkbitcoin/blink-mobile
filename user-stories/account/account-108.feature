@@ -3,6 +3,7 @@
 #
 # account-108: The balances overview cannot be left
 @id:account-108 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want no half-done migration, so that my funds are not split.
 
   Back is blocked.

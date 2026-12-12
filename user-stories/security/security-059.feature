@@ -3,6 +3,7 @@
 #
 # security-059: Set now opens the authenticator onboarding
 @id:security-059 @area:security @group:two-factor-enforcement @no-shot:none
+@custodial
 Feature: As a Blink user, I want to act from the modal, so that I protect my funds now.
 
   "Set now" opens the authenticator onboarding.

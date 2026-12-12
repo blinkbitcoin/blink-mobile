@@ -3,6 +3,7 @@
 #
 # onboarding-042: Without non-custodial only Custodial is listed
 @id:onboarding-042 @area:onboarding @group:account-type-and-region @no-shot:none
+@logged-out
 Feature: As a new user, I want to know why there is one choice, so that I am not confused.
 
   With the non-custodial feature off, only the Custodial card is listed under the banner

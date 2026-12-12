@@ -3,6 +3,7 @@
 #
 # home-013: Pull to refresh reloads the home
 @id:home-013 @area:home @group:action-row @shot:home-013
+@any
 Feature: As a Blink user, I want to refresh my balance by pulling down, so that I can check that a payment landed.
 
   Pulling down the Home list refreshes the balance, the price and the bulletins, and on Staging the

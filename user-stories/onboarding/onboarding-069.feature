@@ -3,6 +3,7 @@
 #
 # onboarding-069: A number on another account cannot upgrade a trial
 @id:onboarding-069 @area:onboarding @group:telegram @no-shot:none
+@custodial
 Feature: As a trial user, I want to know my number is taken, so that I log in instead.
 
   A number that already belongs to another account is refused with "This phone account already exists.

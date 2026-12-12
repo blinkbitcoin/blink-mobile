@@ -3,6 +3,7 @@
 #
 # account-076: A wrong confirmation word turns red
 @id:account-076 @area:account @group:backup @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a wrong word caught, so that my written copy is right.
 
   A wrong word turns its box red with "Incorrect word, please check the order".

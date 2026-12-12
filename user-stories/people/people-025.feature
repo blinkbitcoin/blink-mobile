@@ -3,6 +3,7 @@
 #
 # people-025: A contact's transaction rows do not open
 @id:people-025 @area:people @group:contacts @no-shot:none
+@any
 Feature: As a Blink user, I want the contact page to stay a summary, so that a stray tap does not leave it.
 
   The transaction rows on a contact's detail are not tappable.

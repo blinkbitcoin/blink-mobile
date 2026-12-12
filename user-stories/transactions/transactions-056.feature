@@ -3,6 +3,7 @@
 #
 # transactions-056: Refund now waits for an address and fee rates
 @id:transactions-056 @area:transactions @group:unclaimed-deposits @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want no refund without a destination, so that it cannot go astray.
 
   **Refund now** stays disabled until an address is entered and the fee rates have loaded.

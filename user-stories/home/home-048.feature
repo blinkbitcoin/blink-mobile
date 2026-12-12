@@ -3,6 +3,7 @@
 #
 # home-048: Hidden amounts hide the badges under the balance
 @id:home-048 @area:home @group:header-and-balance @no-shot:none
+@any
 Feature: As a Blink user hiding amounts, I want no amount to leak through a badge, so that hiding is complete.
 
   While amounts are hidden, no badge or pending pill is shown under the balance.

@@ -3,6 +3,7 @@
 #
 # card-056: Not enough in one wallet shows what is missing
 @id:card-056 @area:card @group:investment @target @no-shot:unbuilt
+@custodial
 Feature: As an investor, I want to know how much is missing, so that I deposit the right amount.
 
   An investment must fit in one wallet, as a payment draws on one. When neither holds enough,

@@ -3,6 +3,7 @@
 #
 # send-139: A fee that cannot be quoted blocks the slider
 @id:send-139 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want no send with an unknown fee, so that I never pay blind.
 
   A quote that fails leaves "—" in the row, its reason under the amount, and the slider reads "Unable

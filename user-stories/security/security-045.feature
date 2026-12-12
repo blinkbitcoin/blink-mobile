@@ -3,6 +3,7 @@
 #
 # security-045: A card screen without any lock is refused
 @id:security-045 @area:security @group:the-app-lock @no-shot:none
+@custodial
 Feature: As a Blink user, I want card secrets to need a lock, so that an unlocked phone cannot show them.
 
   A sensor that cannot be used with no PIN to fall back to shows a toast and returns.

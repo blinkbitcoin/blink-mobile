@@ -3,6 +3,7 @@
 #
 # security-020: Turning 2FA off is advised against first
 @id:security-020 @area:security @group:changing-two-factor-authentication @shot:security-020
+@custodial
 Feature: As a Blink user, I want turning 2FA off to need the second factor, so that someone with only my phone or email cannot remove it.
 
   In Settings a custodial account's row reads "2FA: Enabled" ([[settings-028]]) and first advises "We

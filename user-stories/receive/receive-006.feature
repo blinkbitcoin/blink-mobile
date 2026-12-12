@@ -3,6 +3,7 @@
 #
 # receive-006: A note turns the paycode into an invoice too
 @id:receive-006 @area:receive @group:the-request @shot:receive-006
+@any
 Feature: As a Blink user, I want to label a request, so that the payer and I both know what it was for.
 
   The **note** field ("Add note") is applied when it loses focus. A note on a paycode switches to a

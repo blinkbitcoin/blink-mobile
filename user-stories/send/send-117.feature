@@ -3,6 +3,7 @@
 #
 # send-117: Next waits for the custodial fee quote
 @id:send-117 @area:send @group:details @no-shot:none
+@custodial
 Feature: As a custodial user, I want to wait for the quote, so that review shows a real fee.
 
   The fee itself is shown on review; while a custodial quote is out, Next shows a spinner.

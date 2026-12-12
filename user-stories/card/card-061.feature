@@ -3,6 +3,7 @@
 #
 # card-061: The balance shows a spinner, never a false zero
 @id:card-061 @area:card @group:dashboard @no-shot:none
+@custodial
 Feature: As a cardholder, I want no zero shown before the balance is known, so that I do not think my money is gone.
 
   Until the Card Balance arrives, a spinner shows where the balance goes, never a zero.

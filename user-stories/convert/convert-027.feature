@@ -3,6 +3,7 @@
 #
 # convert-027: Transfer focuses the currency last typed in
 @id:convert-027 @area:convert @group:the-transfer-form @no-shot:none
+@any
 Feature: As a Blink user, I want the field I type in focused, so that I start typing at once.
 
   The currency of the field the user last tapped to type in is remembered and focused wherever the

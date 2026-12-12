@@ -3,6 +3,7 @@
 #
 # account-050: Closing an account with a balance warns first
 @id:account-050 @area:account @group:switching-accounts @no-shot:none
+@custodial
 Feature: As a Blink user, I want my funds named before closing, so that I do not lose them.
 
   A Dollar or bitcoin balance first opens "Warning" naming it and asking whether to proceed; declining

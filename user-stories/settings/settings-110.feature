@@ -3,6 +3,7 @@
 #
 # settings-110: Without a screenshot guard leaving asks first
 @id:settings-110 @area:settings @group:advanced @no-shot:none
+@custodial
 Feature: As a developer, I want a warning before losing an unseen key, so that I can discard it knowingly.
 
   The secret appears only once the screenshot guard is on; if it cannot be, Back asks "Discard this

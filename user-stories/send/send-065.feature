@@ -3,6 +3,7 @@
 #
 # send-065: Clearing the field resets the contact list
 @id:send-065 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want to start over in one tap, so that I do not delete character by character.
 
   The clear button empties the field and unfilters the contact list.

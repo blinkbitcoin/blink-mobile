@@ -3,6 +3,7 @@
 #
 # convert-045: A drain for Anon Mode returns to the mode choice
 @id:convert-045 @area:convert @group:gates-and-drains @no-shot:none
+@non-custodial
 Feature: As a user switching to Anon Mode, I want to finish the switch, so that the drain was not for nothing.
 
   A drain started from the switch to Anon Mode returns to the account experience screen with Anon

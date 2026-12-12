@@ -3,6 +3,7 @@
 #
 # map-023: A failed region lookup falls back to El Zonte
 @id:map-023 @area:map @group:the-map @no-shot:none
+@any
 Feature: As a Blink user, I want a map even when my region is unknown, so that the tab is never blank.
 
   When the region cannot be found, an alert explains and the map opens on El Zonte.

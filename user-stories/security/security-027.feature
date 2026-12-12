@@ -3,6 +3,7 @@
 #
 # security-027: Leaving the PIN keypad sets nothing
 @id:security-027 @area:security @group:the-security-and-privacy-screen @no-shot:none
+@any
 Feature: As a Blink user, I want to abandon setting a PIN, so that nothing half-set locks me out.
 
   Leaving the keypad before both entries match leaves the switch off.

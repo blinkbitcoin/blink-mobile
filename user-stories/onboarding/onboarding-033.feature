@@ -3,6 +3,7 @@
 #
 # onboarding-033: Login reads Log in / Restore with non-custodial on
 @id:onboarding-033 @area:onboarding @group:get-started @no-shot:none
+@logged-out
 Feature: As a new user with a wallet elsewhere, I want restore offered up front, so that I know I can bring my wallet back.
 
   With the non-custodial option switched on, the secondary button on **Get Started** reads "Log in /

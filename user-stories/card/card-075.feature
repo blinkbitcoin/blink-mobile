@@ -3,6 +3,7 @@
 #
 # card-075: The number and CVV are fetched for this screen alone
 @id:card-075 @area:card @group:card-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want the secrets fetched only when I look, so that they are not kept on the phone.
 
   The card number and CVV are fetched sealed for this screen alone, with a spinner meanwhile; the card

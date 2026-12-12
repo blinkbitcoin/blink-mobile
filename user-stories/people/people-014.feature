@@ -3,6 +3,7 @@
 #
 # people-014: A dot on People when the inner circle grew
 @id:people-014 @area:people @group:circles-and-invites @shot:people-014
+@custodial
 Feature: As a Blink user, I want a hint on the People tab when someone new joined my circle, so that I look when there is news.
 
   The **People** tab icon shows a small dot with a ring when the inner circle count differs from the

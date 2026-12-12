@@ -3,6 +3,7 @@
 #
 # earn-007: A lesson ends in a question
 @id:earn-007 @area:earn @group:lessons-and-quizzes @shot:earn-007
+@any
 Feature: As a Blink user, I want to answer a question after each lesson, so that I earn sats for what I learned.
 
   The lesson shows the illustration, the title and the text, with an **Earn {n} sats** button that

@@ -3,6 +3,7 @@
 #
 # card-108: An unknown balance blocks closing
 @id:card-108 @area:card @group:closing-the-card @no-shot:none
+@custodial
 Feature: As a cardholder, I want closing to check my balance at the last moment, so that a late payment is not lost.
 
   While the balance is unknown the alert reads "We couldn't check your card balance. Please try again

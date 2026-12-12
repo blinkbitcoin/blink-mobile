@@ -3,6 +3,7 @@
 #
 # people-009: An empty circle explains how to start
 @id:people-009 @area:people @group:circles-and-invites @shot:people-009
+@custodial
 Feature: As a Blink user, I want to understand how to start my circles, so that I know the first step is a first payment.
 
   For a user whose **inner circle** is empty, **My Circles** reads "Your inner circle grows when you

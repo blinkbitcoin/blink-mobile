@@ -3,6 +3,7 @@
 #
 # send-081: The address field dims while the phone field is used
 @id:send-081 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want to see which field counts, so that I am not unsure what Next sends to.
 
   The "Invoice or Address" field dims while the phone field is active.

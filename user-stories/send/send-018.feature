@@ -3,6 +3,7 @@
 #
 # send-018: The amount step is headed by the recipient
 @id:send-018 @area:send @group:details @shot:send-018
+@any
 Feature: As a Blink user, I want to see where the money is going before I set an amount, so that I catch a wrong recipient early.
 
   The **amount step** (the send details screen) has no title: under the back arrow the destination

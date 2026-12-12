@@ -3,6 +3,7 @@
 #
 # settings-111: Go back keeps the API key
 @id:settings-111 @area:settings @group:support @no-shot:none
+@custodial
 Feature: As a developer, I want the safe choice first, so that I do not revoke by accident.
 
   **Go back** is the main button and closes the modal with the key kept.

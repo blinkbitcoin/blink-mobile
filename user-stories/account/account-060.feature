@@ -3,6 +3,7 @@
 #
 # account-060: Account information that fails says so
 @id:account-060 @area:account @group:the-non-custodial-account @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a failed load reported, so that I retry.
 
   When it cannot load, the screen reads "Could not load your account information."

@@ -3,6 +3,7 @@
 #
 # map-048: The clear button clears, then closes the search
 @id:map-048 @area:map @group:filters-and-search @no-shot:none
+@any
 Feature: As a Blink user, I want one button to reset and leave, so that search is quick to escape.
 
   The clear button empties the text, and closes the search when there is none.

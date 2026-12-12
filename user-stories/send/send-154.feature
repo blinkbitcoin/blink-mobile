@@ -3,6 +3,7 @@
 #
 # send-154: A lost custodial send is remembered after a restart
 @id:send-154 @area:send @group:confirmation @no-shot:none
+@custodial
 Feature: As a Blink user, I want the guard to survive a restart, so that closing the app does not reopen the risk.
 
   The lost send is remembered even after the app is closed.

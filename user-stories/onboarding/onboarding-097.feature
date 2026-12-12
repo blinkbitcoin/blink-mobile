@@ -3,6 +3,7 @@
 #
 # onboarding-097: All set! gives the feedback address
 @id:onboarding-097 @area:onboarding @group:account-upgrade @no-shot:none
+@custodial
 Feature: As a new user, I want to know where to send feedback, so that I can reach the team.
 
   It reads "Any feedback is most welcome, feel free to ping us at" followed by the **feedback email**

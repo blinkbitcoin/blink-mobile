@@ -3,6 +3,7 @@
 #
 # receive-069: The splash leaves when the app does
 @id:receive-069 @area:receive @group:incoming-payments @no-shot:none
+@any
 Feature: As a Blink user, I want no stale splash on return, so that the app opens where I left it.
 
   The splash is dismissed when the app goes to the background or locks.

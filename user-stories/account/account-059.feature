@@ -3,6 +3,7 @@
 #
 # account-059: A failed balance check removes nothing
 @id:account-059 @area:account @group:the-non-custodial-account @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want no removal without a check, so that funds are never lost.
 
   A probe that fails toasts "Couldn't verify the wallet's balance. Please try again."

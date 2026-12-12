@@ -3,6 +3,7 @@
 #
 # earn-003: One rewarded section a day
 @id:earn-003 @area:earn @group:the-learn-path @shot:earn-003
+@custodial
 Feature: As a Blink user, I want to know about the daily limit, so that I choose to wait or read on.
 
   After finishing a section, the next one cannot be started for rewards until the day after. Tapping

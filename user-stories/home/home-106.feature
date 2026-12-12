@@ -3,6 +3,7 @@
 #
 # home-106: Non-custodial accounts are never asked to update
 @id:home-106 @area:home @group:banners-and-bulletins @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want my wallet independent of Blink's servers, so that an update rule cannot lock me out.
 
   The supported builds belong to the Blink backend, so a non-custodial account does not ask and is

@@ -3,6 +3,7 @@
 #
 # card-010: Freeze locks the card in one tap
 @id:card-010 @area:card @group:dashboard @shot:card-010
+@custodial
 Feature: As a cardholder, I want to freeze my card in one tap, so that a lost card cannot be used.
 
   **Freeze** locks the card at once: the card art reads "Card frozen", the balance section is dimmed,

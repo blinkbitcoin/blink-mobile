@@ -3,6 +3,7 @@
 #
 # settings-039: A notification opens its deep link
 @id:settings-039 @area:settings @group:notifications @shot:settings-039
+@custodial
 Feature: As a Blink user, I want to act on a notification, so that I get to the right place in one tap.
 
   A notification carrying an action opens it when tapped: a **deep link** opens the screen inside the

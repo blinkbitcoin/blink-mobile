@@ -3,6 +3,7 @@
 #
 # card-114: The keypad takes four digits
 @id:card-114 @area:card @group:pin @no-shot:none
+@custodial
 Feature: As a cardholder, I want a keypad made for a PIN, so that I cannot type something that is not one.
 
   The PIN keypad's decimal key is disabled; the keypad takes four digits and moves on by itself at the

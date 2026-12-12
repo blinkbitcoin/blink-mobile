@@ -3,6 +3,7 @@
 #
 # send-122: The keyboard takes the keypad's place
 @id:send-122 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want one keyboard at a time, so that the screen fits.
 
   Tapping the note opens the keyboard, which takes the keypad's place while I type.

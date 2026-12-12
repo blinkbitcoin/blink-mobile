@@ -3,6 +3,7 @@
 #
 # card-040: The button waits until every question is answered
 @id:card-040 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want to see that an answer is missing, so that I do not send an incomplete application.
 
   The button reads "Select" and is disabled until all four dropdowns are chosen.

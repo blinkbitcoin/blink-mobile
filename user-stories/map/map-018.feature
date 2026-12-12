@@ -3,6 +3,7 @@
 #
 # map-018: Add to map is for level-two custodial accounts
 @id:map-018 @area:map @group:adding-a-place @shot:map-018
+@custodial
 Feature: As a merchant, I want to put my shop on the map, so that Blink users find me.
 
   The **Add to map** button appears at the bottom left of the map for a signed-in **custodial**

@@ -3,6 +3,7 @@
 #
 # receive-012: A spinner fills the QR while the request is made
 @id:receive-012 @area:receive @group:states @shot:receive-012
+@any
 Feature: As a Blink user, I want to see whether my request is ready, so that I do not show a blank code to the payer.
 
   A spinner fills the QR box while a request is **generated**.

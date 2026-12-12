@@ -3,6 +3,7 @@
 #
 # card-094: The current statement shows the period and total so far
 @id:card-094 @area:card @group:statements @no-shot:none
+@custodial
 Feature: As a cardholder, I want this month's total so far, so that I know where I stand before the statement closes.
 
   "Current statement" shows the "Statement period" and "Total spent" of the month in progress.

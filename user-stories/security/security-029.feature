@@ -3,6 +3,7 @@
 #
 # security-029: A non-custodial account scores its backups
 @id:security-029 @area:security @group:the-app-lock @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want my backups in the score, so that I know whether my funds can be recovered.
 
   A non-custodial account lists Manual backup and Cloud backup with Biometrics/PIN and Hide balance; a

@@ -3,6 +3,7 @@
 #
 # settings-079: A non-custodial default is always Bitcoin
 @id:settings-079 @area:settings @group:preferences @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to know why Dollar is unavailable, so that I am not confused.
 
   A non-custodial account can only pick Bitcoin: Dollar is dimmed and a tap explains that Dollar

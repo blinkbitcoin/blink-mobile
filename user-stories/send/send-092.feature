@@ -3,6 +3,7 @@
 #
 # send-092: Your own on-chain address is refused when scanned
 @id:send-092 @area:send @group:destination @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a scanned own address refused too, so that scanning is as safe as typing.
 
   Scanned, the same line shows in the "Invalid QR Code" alert.

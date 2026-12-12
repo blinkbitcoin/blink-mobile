@@ -3,6 +3,7 @@
 #
 # account-062: A Dollar Balance must go before Incognito
 @id:account-062 @area:account @group:the-non-custodial-account @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want my dollars moved first, so that they are not hidden.
 
   Switching into Incognito with a Dollar Balance opens "Transfer your Dollar Balance first", leading

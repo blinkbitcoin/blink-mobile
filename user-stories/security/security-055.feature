@@ -3,6 +3,7 @@
 #
 # security-055: An authenticator ends every 2FA prompt
 @id:security-055 @area:security @group:two-factor-enforcement @no-shot:none
+@custodial
 Feature: As a Blink user who set 2FA, I want the nagging gone, so that I am not asked again.
 
   Once an authenticator is on no card, banner, reminder or modal shows.

@@ -3,6 +3,7 @@
 #
 # map-049: A failed search can be retried
 @id:map-049 @area:map @group:filters-and-search @no-shot:none
+@any
 Feature: As a Blink user, I want to retry a failed search, so that I still find the place.
 
   On failure the list reads "Couldn't search this area" with **Try Again**.

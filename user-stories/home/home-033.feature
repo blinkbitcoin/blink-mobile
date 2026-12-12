@@ -3,6 +3,7 @@
 #
 # home-033: Swiping the handle up opens the history
 @id:home-033 @area:home @group:banners-and-bulletins @shot:home-033
+@any
 Feature: As a Blink user, I want my history one gesture away, so that I can check a payment without leaving Home.
 
   A **handle** floats at the bottom of Home. Swiping it up to the end of its track opens the

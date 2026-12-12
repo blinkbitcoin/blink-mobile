@@ -3,6 +3,7 @@
 #
 # card-013: Daily and monthly spending limits are changed in place
 @id:card-013 @area:card @group:limits @shot:card-013
+@custodial
 Feature: As a cardholder, I want to cap my spending, so that a stolen card cannot drain me.
 
   **Card limits** shows the current daily and monthly spending limits under "Current limits" and an

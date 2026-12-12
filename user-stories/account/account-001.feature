@@ -3,6 +3,7 @@
 #
 # account-001: The account screen shows who I am
 @id:account-001 @area:account @group:levels-and-upgrades @shot:account-001
+@custodial
 Feature: As a Blink user, I want to see my account at a glance, so that I know my level and address.
 
   The **account screen** opens from "Your account" in Settings. A custodial account shows a large

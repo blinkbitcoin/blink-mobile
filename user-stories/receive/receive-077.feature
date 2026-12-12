@@ -3,6 +3,7 @@
 #
 # receive-077: A tapped bolt card pays the invoice
 @id:receive-077 @area:receive @group:nfc @no-shot:none
+@any
 Feature: As a merchant, I want to take payment from a bolt card, so that a customer can pay with a tap.
 
   With an amount, "Scan NFC Now" (a sheet on Android, the system prompt on iOS) reads an lnurl-withdraw

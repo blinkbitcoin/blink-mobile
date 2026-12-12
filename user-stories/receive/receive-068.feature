@@ -3,6 +3,7 @@
 #
 # receive-068: Several deposits are announced one after another
 @id:receive-068 @area:receive @group:incoming-payments @no-shot:none
+@any
 Feature: As a Blink user, I want every payment announced, so that none is lost under another.
 
   Several deposits detected together are shown one after another, the next on Close.

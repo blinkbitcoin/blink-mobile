@@ -3,6 +3,7 @@
 #
 # people-021: Search matches a contact's alias
 @id:people-021 @area:people @group:contacts @no-shot:none
+@any
 Feature: As a Blink user, I want to find a contact by the name I gave them, so that I need not remember the handle.
 
   The search also matches a contact's alias.

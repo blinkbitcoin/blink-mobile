@@ -3,6 +3,7 @@
 #
 # settings-070: A restricted region greys Ways to get paid
 @id:settings-070 @area:settings @group:login-methods @no-shot:none
+@non-custodial
 Feature: As a Blink user in a restricted region, I want the reason, so that I understand why I cannot receive.
 
   In a restricted region the group is greyed and a tap opens the restricted-region notice.

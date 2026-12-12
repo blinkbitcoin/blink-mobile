@@ -3,6 +3,7 @@
 #
 # settings-002: Unread notifications badge the bell
 @id:settings-002 @area:settings @group:settings-home @shot:settings-002
+@custodial
 Feature: As a Blink user, I want to see when I have unread notifications, so that I do not miss them.
 
   A **bell** sits in the Settings header; when the account has notifications it has not seen yet, a

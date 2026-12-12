@@ -3,6 +3,7 @@
 #
 # convert-028: A hidden display-currency choice falls back
 @id:convert-028 @area:convert @group:the-transfer-form @no-shot:none
+@any
 Feature: As a Blink user who changed display currency, I want a sensible focus, so that I am not left with none.
 
   A remembered display-currency field falls back to the "from" row when that input is hidden.

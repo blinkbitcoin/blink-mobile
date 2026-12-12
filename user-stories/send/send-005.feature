@@ -3,6 +3,7 @@
 #
 # send-005: Pick a QR from the photo library
 @id:send-005 @area:send @group:scanning @no-shot:failed
+@any
 Feature: As a Blink user, I want to pay a code I saved as a screenshot, so that I do not need a second device to show it.
 
   The **gallery** button opens the photo picker and decodes the QR in the chosen image.

@@ -3,6 +3,7 @@
 #
 # transactions-014: A queued on-chain send counts down
 @id:transactions-014 @area:transactions @group:detail @shot:transactions-014
+@custodial
 Feature: As a Blink user, I want to know that an on-chain send is queued rather than lost, so that I wait instead of resending.
 
   Until an on-chain send is broadcast, the header reads **Sending** and an info box reads "Your

@@ -3,6 +3,7 @@
 #
 # security-018: A high balance blocks Blink after the last close
 @id:security-018 @area:security @group:two-factor-enforcement @shot:security-018
+@custodial
 Feature: As a Blink operator, I want an account that keeps declining to choose a protection, so that large custodial balances are never left behind a single factor.
 
   Once the three closes are spent, and while moving to non-custodial is on offer, Home is replaced at

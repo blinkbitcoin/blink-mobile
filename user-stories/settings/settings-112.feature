@@ -3,6 +3,7 @@
 #
 # settings-112: A failed revoke keeps the key
 @id:settings-112 @area:settings @group:support @no-shot:none
+@custodial
 Feature: As a developer, I want a failed revoke told, so that I know the key still works.
 
   Once a revoke is sent the modal cannot be closed until it answers; a failure toasts "Could not

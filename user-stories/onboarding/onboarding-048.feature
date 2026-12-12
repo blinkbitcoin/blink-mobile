@@ -3,6 +3,7 @@
 #
 # onboarding-048: Accepting in the phone flow opens the login method
 @id:onboarding-048 @area:onboarding @group:terms-and-conditions @no-shot:none
+@logged-out
 Feature: As a new user, I want to go on to my number, so that I create a phone account.
 
   In the phone flow "Accept" opens the login method screen in create-account mode.

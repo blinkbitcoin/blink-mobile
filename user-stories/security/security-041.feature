@@ -3,6 +3,7 @@
 #
 # security-041: An unrecorded attempt is not checked
 @id:security-041 @area:security @group:the-app-lock @no-shot:none
+@any
 Feature: As a Blink user, I want every guess counted, so that a fault cannot give free tries.
 
   An entry is written down before it is compared; when it cannot be stored the PIN is not checked and

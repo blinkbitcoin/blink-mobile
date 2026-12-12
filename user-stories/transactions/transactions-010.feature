@@ -3,6 +3,7 @@
 #
 # transactions-010: A sent payment lists balance, date, fee and type
 @id:transactions-010 @area:transactions @group:detail @shot:transactions-010
+@any
 Feature: As a Blink user, I want the facts of a transaction on one screen, so that I can check where it went and what it cost.
 
   Below the header the detail lists **Sending Balance** with the wallet summary, **Date** with time,

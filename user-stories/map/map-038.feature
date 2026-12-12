@@ -3,6 +3,7 @@
 #
 # map-038: The sheet credits BTC Map and OpenStreetMap
 @id:map-038 @area:map @group:a-place @no-shot:none
+@any
 Feature: As a Blink user, I want to know who maintains the map, so that I know where to correct it.
 
   The foot reads "Places from BTC Map, © OpenStreetMap contributors" with both names as links.

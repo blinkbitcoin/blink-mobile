@@ -3,6 +3,7 @@
 #
 # account-007: Closing an empty custodial account
 @id:account-007 @area:account @group:levels-and-upgrades @shot:account-007
+@custodial
 Feature: As a Blink user, I want to close my account, so that Blink no longer holds it.
 
   **Close account** in the Danger zone asks to type "delete", then for a final confirmation ("Final

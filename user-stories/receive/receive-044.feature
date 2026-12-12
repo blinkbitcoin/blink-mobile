@@ -3,6 +3,7 @@
 #
 # receive-044: The expiry choice is kept per wallet
 @id:receive-044 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user, I want my expiry kept when I switch wallets, so that I do not choose it again.
 
   The chosen expiry is remembered per wallet while the screen is open.

@@ -3,6 +3,7 @@
 #
 # account-019: The password manager saves the phrase
 @id:account-019 @area:account @group:backup @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want my phrase in my password manager, so that it syncs with my other secrets.
 
   On Android, **Password manager** saves the phrase to the device's credential provider and confirms

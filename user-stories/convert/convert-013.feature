@@ -3,6 +3,7 @@
 #
 # convert-013: An offline non-custodial wallet blocks the transfer
 @id:convert-013 @area:convert @group:gates-and-drains @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to know when a transfer cannot start because the wallet is offline, so that I retry when I am back online.
 
   **Transfer funds** and **Confirm transfer** sit behind the offline gate: when the non-custodial

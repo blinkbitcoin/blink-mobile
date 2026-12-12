@@ -3,6 +3,7 @@
 #
 # home-002: The graph button opens the price history
 @id:home-002 @area:home @group:header-and-balance @shot:home-002
+@any
 Feature: As a Blink user, I want the price one tap away from Home, so that I check it without digging.
 
   The **graph** button at the left of the header opens the price history.

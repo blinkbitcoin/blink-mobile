@@ -3,6 +3,7 @@
 #
 # card-085: Transaction help reaches support by email
 @id:card-085 @area:card @group:transaction-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want help from the purchase itself, so that I report a fraud at once.
 
   "Transaction help" reads "If you don't recognize this transaction or need assistance, contact our

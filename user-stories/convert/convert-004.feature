@@ -3,6 +3,7 @@
 #
 # convert-004: An amount above the balance is refused
 @id:convert-004 @area:convert @group:the-transfer-form @shot:convert-004
+@any
 Feature: As a Blink user, I want to be told when I ask for more than I have, so that I can correct the amount before reviewing.
 
   When the typed amount is more than the source wallet holds, the card gets a red border, the line

@@ -3,6 +3,7 @@
 #
 # send-048: A lost custodial send for another amount holds the next
 @id:send-048 @area:send @group:confirmation @shot:send-048
+@custodial
 Feature: As a Blink user, I want a send that lost its answer checked before I pay the same person again, so that I do not pay twice by accident.
 
   A custodial send whose answer was lost is remembered and the **next send to the same destination**

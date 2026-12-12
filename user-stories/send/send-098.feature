@@ -3,6 +3,7 @@
 #
 # send-098: The wallet card turns red when it cannot pay
 @id:send-098 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want the short wallet marked, so that I switch to the other one.
 
   The card is outlined in red when the amount cannot be sent from that wallet.

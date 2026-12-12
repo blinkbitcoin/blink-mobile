@@ -3,6 +3,7 @@
 #
 # onboarding-099: A verification that cannot start is reported
 @id:onboarding-099 @area:onboarding @group:account-upgrade @no-shot:none
+@custodial
 Feature: As a level 1 user, I want a failed start told, so that I try later.
 
   When the verification request fails, an alert explains there was an error with the submission and OK

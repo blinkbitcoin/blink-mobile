@@ -3,6 +3,7 @@
 #
 # send-025: Add a note
 @id:send-025 @area:send @group:details @shot:send-025
+@any
 Feature: As a Blink user, I want to write what a payment is for, so that my history stays readable.
 
   The **note** field reads "Add note"; what I type is listed on review.

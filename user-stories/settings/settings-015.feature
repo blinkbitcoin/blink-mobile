@@ -3,6 +3,7 @@
 #
 # settings-015: A non-custodial address needs a backup
 @id:settings-015 @area:settings @group:ways-to-get-paid @shot:settings-015
+@non-custodial
 Feature: As a non-custodial user, I want an address only once my wallet is safe, so that I never lose it.
 
   A non-custodial account creates its Lightning address from the same row only after a **backup**:

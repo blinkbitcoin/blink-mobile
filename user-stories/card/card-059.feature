@@ -3,6 +3,7 @@
 #
 # card-059: A pending on-chain deposit is waited for
 @id:card-059 @area:card @group:investment @target @no-shot:unbuilt
+@custodial
 Feature: As an investor, I want to know why I wait after depositing, so that I do not deposit twice.
 
   **Waiting for your deposit to settle, please wait 2 on-chain confirmations**, with a clock icon and

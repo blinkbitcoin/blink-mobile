@@ -3,6 +3,7 @@
 #
 # send-116: Non-custodial tiers default to Standard
 @id:send-116 @area:send @group:details @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a sensible default, so that I do not overpay by default.
 
   A non-custodial account defaults to Standard, with ETAs of 10m, 30m and 60m.

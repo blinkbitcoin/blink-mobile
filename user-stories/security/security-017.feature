@@ -3,6 +3,7 @@
 #
 # security-017: A high balance opens a 2FA modal each session
 @id:security-017 @area:security @group:two-factor-enforcement @shot:security-017
+@custodial
 Feature: As a Blink operator, I want accounts holding a lot to be asked firmly, so that the riskiest accounts add an authenticator first.
 
   Past the third threshold, each session start opens a modal over Home, "Set two-factor

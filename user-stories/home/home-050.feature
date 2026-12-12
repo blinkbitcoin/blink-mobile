@@ -3,6 +3,7 @@
 #
 # home-050: No denomination toggle for custodial accounts
 @id:home-050 @area:home @group:header-and-balance @no-shot:none
+@custodial
 Feature: As a custodial user, I want no control that does not apply to me, so that Home stays simple.
 
   A custodial account, or a non-custodial one without Stable Balance active, shows no toggle under the

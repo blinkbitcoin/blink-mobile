@@ -3,6 +3,7 @@
 #
 # settings-030: Backup rows appear once backed up
 @id:settings-030 @area:settings @group:security-and-privacy-rows @shot:settings-030
+@non-custodial
 Feature: As a non-custodial user, I want to reach my backup again, so that I can check it or redo it.
 
   A non-custodial account that has completed a backup gets two more rows: **Backup phrase** and **Back

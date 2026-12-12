@@ -3,6 +3,7 @@
 #
 # map-026: Overlapping names are left off
 @id:map-026 @area:map @group:the-map @no-shot:none
+@any
 Feature: As a Blink user, I want readable labels, so that a busy street is not a blur of text.
 
   Names that would overlap another are left off while the pin stays.

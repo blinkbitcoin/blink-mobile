@@ -3,6 +3,7 @@
 #
 # receive-050: New says old addresses keep working
 @id:receive-050 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user with a screen reader, I want to know what New does, so that I do not fear losing the old address.
 
   New's accessibility hint reads "Generates a new Bitcoin address. Previous addresses keep working.".

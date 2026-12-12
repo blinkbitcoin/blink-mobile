@@ -3,6 +3,7 @@
 #
 # send-137: Back works as usual once the send has an outcome
 @id:send-137 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want to fix and retry after a failure, so that I do not start from the destination.
 
   Once the send has an outcome, back returns to the amount step.

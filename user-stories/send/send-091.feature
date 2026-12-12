@@ -3,6 +3,7 @@
 #
 # send-091: A failed username check can be retried
 @id:send-091 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want to retry the same name, so that I do not retype it.
 
   Pressing Next again once the servers answer goes on as usual.

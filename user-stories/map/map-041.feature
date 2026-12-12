@@ -3,6 +3,7 @@
 #
 # map-041: Without Google Maps, Navigate uses Apple Maps
 @id:map-041 @area:map @group:a-place @no-shot:none
+@any
 Feature: As an iPhone user, I want directions without installing an app, so that Navigate always works.
 
   Otherwise it opens the maps app every phone has: Apple Maps on iOS.

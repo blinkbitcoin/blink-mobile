@@ -3,6 +3,7 @@
 #
 # card-006: Four acknowledgements before the application is sent
 @id:card-006 @area:card @group:onboarding @shot:card-006
+@custodial
 Feature: As a Blink user, I want to accept the issuer's terms explicitly, so that my application is valid.
 
   **Terms and conditions** lists the "E-Sign Consent", the "Issuer’s Privacy Policy" and "Blink

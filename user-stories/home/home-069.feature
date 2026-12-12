@@ -3,6 +3,7 @@
 #
 # home-069: A failed card balance adds its own error box
 @id:home-069 @area:home @group:action-row @no-shot:none
+@custodial
 Feature: As a cardholder, I want the card's failure named apart, so that I know which number is missing.
 
   On Staging a card lookup or card balance that fails before answering adds a second box with its own

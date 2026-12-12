@@ -3,6 +3,7 @@
 #
 # send-174: An encrypted success message is decrypted
 @id:send-174 @area:send @group:result @no-shot:none
+@any
 Feature: As a Blink user, I want a secret code readable, so that I get what I paid for.
 
   An encrypted success action is decrypted with the payment preimage.

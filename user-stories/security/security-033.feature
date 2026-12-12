@@ -3,6 +3,7 @@
 #
 # security-033: Log Out leaves the biometric lock
 @id:security-033 @area:security @group:the-app-lock @no-shot:none
+@custodial
 Feature: As a Blink user who cannot unlock, I want to log out, so that I can sign in again.
 
   With no non-custodial wallet stored the way out is "Log Out", which asks for confirmation before

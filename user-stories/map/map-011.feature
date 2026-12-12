@@ -3,6 +3,7 @@
 #
 # map-011: A place that needs another app to pay
 @id:map-011 @area:map @group:a-place @no-shot:failed
+@any
 Feature: As a Blink user, I want to know before I set off that a place cannot be paid with this wallet, so that I bring the right app.
 
   When the place can only be paid through a specific app, the header block carries an info card

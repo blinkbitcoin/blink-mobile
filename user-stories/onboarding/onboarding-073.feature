@@ -3,6 +3,7 @@
 #
 # onboarding-073: Email login sends a code without revealing accounts
 @id:onboarding-073 @area:onboarding @group:email @no-shot:none
+@logged-out
 Feature: As a Blink user, I want my email login private, so that nobody learns whether I have an account.
 
   A valid address opens the code screen, whose header starts "If there is an account attached to…", as

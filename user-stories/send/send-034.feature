@@ -3,6 +3,7 @@
 #
 # send-034: A repeated attempt finds the earlier payment
 @id:send-034 @area:send @group:confirmation @shot:send-034
+@custodial
 Feature: As a Blink user, I want a retry that lost its answer to be checked, so that I neither pay twice nor think a settled payment failed.
 
   When the server refuses a custodial send because a request under the same key **already reached

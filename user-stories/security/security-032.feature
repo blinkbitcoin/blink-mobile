@@ -3,6 +3,7 @@
 #
 # security-032: Use PIN falls back from biometrics
 @id:security-032 @area:security @group:the-app-lock @no-shot:none
+@custodial
 Feature: As a Blink user whose face is not recognised, I want my PIN instead, so that I still get in.
 
   "Use PIN" is offered when a PIN is also set and opens the keypad.

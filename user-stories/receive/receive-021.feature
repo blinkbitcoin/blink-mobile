@@ -3,6 +3,7 @@
 #
 # receive-021: A non-custodial wallet that is offline cannot receive
 @id:receive-021 @area:receive @group:gates @shot:receive-021
+@non-custodial
 Feature: As a non-custodial user, I want to know my wallet is offline before I show a request, so that I do not hand out an invoice that cannot be paid.
 
   When the **non-custodial** wallet is offline, in error or unavailable, the receive route shows

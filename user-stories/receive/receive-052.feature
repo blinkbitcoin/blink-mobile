@@ -3,6 +3,7 @@
 #
 # receive-052: A failed new address is reported
 @id:receive-052 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user, I want a failed New reported, so that I do not hand out the old address thinking it new.
 
   A failure reads "Couldn't generate a new address. Please try again."

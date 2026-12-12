@@ -3,6 +3,7 @@
 #
 # onboarding-057: An unsupported country is refused
 @id:onboarding-057 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a Blink user in an unsupported country, I want to be told, so that I do not keep trying.
 
   A country with no supported channel reads "We are unable to support customers in your country." and

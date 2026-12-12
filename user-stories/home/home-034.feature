@@ -3,6 +3,7 @@
 #
 # home-034: A wallet bound to another network is warned once
 @id:home-034 @area:home @group:banners-and-bulletins @no-shot:failed
+@non-custodial
 Feature: As a developer switching networks, I want to be told why a wallet will not connect, so that I switch back instead of debugging.
 
   A non-custodial account created on one **network** cannot connect when the app runs another. Home

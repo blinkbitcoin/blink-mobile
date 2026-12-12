@@ -3,6 +3,7 @@
 #
 # home-080: The upgrade reminder respects a cooldown
 @id:home-080 @area:home @group:modals @no-shot:none
+@custodial
 Feature: As a level-zero user, I want the reminder rare, so that it does not nag me every visit.
 
   The modal opens not more than once per cooldown (7 days by default), once the session count allows,

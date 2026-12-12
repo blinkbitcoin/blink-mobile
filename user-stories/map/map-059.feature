@@ -3,6 +3,7 @@
 #
 # map-059: Back returns to the name step
 @id:map-059 @area:map @group:adding-a-place @no-shot:none
+@custodial
 Feature: As a merchant, I want to fix the name or spot, so that a mistake is not final.
 
   The back arrow returns to the first step keeping what was typed and lets the pin follow the map

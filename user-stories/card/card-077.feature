@@ -3,6 +3,7 @@
 #
 # card-077: The expiry reads as MM/YY
 @id:card-077 @area:card @group:card-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want the expiry in the form checkouts ask for, so that I copy it as is.
 
   "Expiry date" shows the month and year as MM/YY, also printed on the card art, and "—" until the

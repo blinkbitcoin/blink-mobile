@@ -3,6 +3,7 @@
 #
 # transactions-038: A received payment has no fee row
 @id:transactions-038 @area:transactions @group:detail @no-shot:none
+@any
 Feature: As a Blink user, I want no fee row where I paid none, so that the detail is not cluttered.
 
   A received payment lists **Receiving Balance** and no **Fees** row.

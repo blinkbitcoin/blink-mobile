@@ -3,6 +3,7 @@
 #
 # send-067: An invalid paste turns the field red
 @id:send-067 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want a bad paste flagged at once, so that I fix it before Next.
 
   A pasted destination that cannot be paid colours the field red with the reason beneath.

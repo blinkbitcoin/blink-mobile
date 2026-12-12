@@ -3,6 +3,7 @@
 #
 # settings-054: A custodial account has no Mode row
 @id:settings-054 @area:settings @group:the-account-group @no-shot:none
+@custodial
 Feature: As a custodial user, I want no mode that does not apply, so that Settings stays relevant.
 
   Custodial accounts have no Mode row.

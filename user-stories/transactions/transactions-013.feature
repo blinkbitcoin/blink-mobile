@@ -3,6 +3,7 @@
 #
 # transactions-013: A Blink-to-Blink payment names the other user
 @id:transactions-013 @area:transactions @group:detail @shot:transactions-013
+@custodial
 Feature: As a Blink user, I want to see which Blink user I paid or was paid by, so that I can match the payment to a person.
 
   An intraledger transaction adds a **Paid to/from** row with the other user's username.

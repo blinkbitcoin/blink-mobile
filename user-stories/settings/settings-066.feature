@@ -3,6 +3,7 @@
 #
 # settings-066: Incognito disables the address row
 @id:settings-066 @area:settings @group:ways-to-get-paid @no-shot:none
+@non-custodial
 Feature: As a non-custodial user in Incognito, I want to see my address is off, so that I know why it is not shared.
 
   In Incognito Mode the row shows the address with "(disabled)" and does nothing.

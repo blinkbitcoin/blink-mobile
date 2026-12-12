@@ -3,6 +3,7 @@
 #
 # home-021: The migrate-now prompt opens once receiving is disabled
 @id:home-021 @area:home @group:modals @shot:home-021
+@custodial
 Feature: As a custodial user in a region winding down, I want a clear push to migrate, so that I move my funds before the account is inactivated.
 
   When the custodial **wind-down** reaches the receive-disabled phase and the non-custodial stack is

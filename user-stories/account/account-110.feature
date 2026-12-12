@@ -3,6 +3,7 @@
 #
 # account-110: A deposit arriving holds Approve
 @id:account-110 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want a new deposit credited first, so that it is not stranded.
 
   An on-chain deposit that arrived after the gate, or a commit the server refuses for one, opens

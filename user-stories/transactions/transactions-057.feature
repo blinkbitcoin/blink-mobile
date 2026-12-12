@@ -3,6 +3,7 @@
 #
 # transactions-057: A refund is started from the panel
 @id:transactions-057 @area:transactions @group:unclaimed-deposits @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want the refund confirmed, so that I know the coins are on their way.
 
   Success toasts "Refund initiated successfully" and the card is removed.

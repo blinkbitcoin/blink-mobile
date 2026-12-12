@@ -3,6 +3,7 @@
 #
 # send-033: An invoice paid meanwhile is reported
 @id:send-033 @area:send @group:confirmation @shot:send-033
+@any
 Feature: As a Blink user, I want a plain reason when a payment fails, so that I know whether to retry.
 
   A failed send shows its reason in red under the amount and opens "A small problem" with it. An

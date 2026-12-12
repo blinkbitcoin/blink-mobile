@@ -3,6 +3,7 @@
 #
 # home-094: After the modal, the banner takes over for a cooldown
 @id:home-094 @area:home @group:banners-and-bulletins @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want the reminder to step down after I close it, so that it does not interrupt every visit.
 
   Closing the modal starts a cooldown (24 hours by default) during which the banner takes over.

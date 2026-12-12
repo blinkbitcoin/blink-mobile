@@ -3,6 +3,7 @@
 #
 # account-090: Close abandons a restore during an outage
 @id:account-090 @area:account @group:migration-to-non-custodial @no-shot:none
+@logged-out
 Feature: As a returning user, I want to stop for now, so that I come back later.
 
   "Close" abandons the attempt and returns to the restore method.

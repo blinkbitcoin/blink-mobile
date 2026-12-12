@@ -3,6 +3,7 @@
 #
 # send-028: Review summarises the payment
 @id:send-028 @area:send @group:confirmation @shot:send-028
+@custodial
 Feature: As a Blink user, I want a full summary before I send, so that nothing about the payment surprises me.
 
   **Review** has no title: under the back arrow the destination heads the amount, which leads with

@@ -3,6 +3,7 @@
 #
 # home-084: Migrate now starts the guided migration
 @id:home-084 @area:home @group:modals @no-shot:none
+@custodial
 Feature: As a custodial user winding down, I want the migration one tap from the prompt, so that I start right away.
 
   "Migrate now" opens the migration entry screen.

@@ -3,6 +3,7 @@
 #
 # earn-022: A wrong answer turns red with feedback
 @id:earn-022 @area:earn @group:lessons-and-quizzes @no-shot:none
+@any
 Feature: As a Blink user, I want to learn from a wrong answer, so that I find the right one.
 
   A wrong answer turns its letter red with its feedback, and the others stay tappable.

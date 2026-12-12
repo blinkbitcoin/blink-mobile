@@ -3,6 +3,7 @@
 #
 # map-046: Search respects the category filter
 @id:map-046 @area:map @group:filters-and-search @no-shot:none
+@any
 Feature: As a Blink user, I want search and filter to agree, so that results match the map.
 
   The search covers only places within the active category filter.

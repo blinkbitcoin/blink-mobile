@@ -3,6 +3,7 @@
 #
 # onboarding-003: Add account opens Get Started with a back button
 @id:onboarding-003 @area:onboarding @group:get-started @shot:onboarding-003
+@any
 Feature: As a Blink user, I want a back button when I add an account on top of my session, so that I can abandon the flow and return to my wallet.
 
   When **Get Started** is reached from an existing session, through "Add account", the header with its

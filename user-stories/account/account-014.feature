@@ -3,6 +3,7 @@
 #
 # account-014: Switching to Incognito confirms the mode
 @id:account-014 @area:account @group:the-non-custodial-account @shot:account-014
+@non-custodial
 Feature: As a non-custodial user, I want to choose how much Blink knows, so that I trade features for privacy.
 
   The **Select non-custodial mode** screen offers "Enhanced Mode" (uses the region to unlock services)

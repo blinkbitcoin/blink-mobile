@@ -3,6 +3,7 @@
 #
 # settings-043: The incoming payment splash can be turned off
 @id:settings-043 @area:settings @group:preferences @shot:settings-043
+@any
 Feature: As a Blink user, I want to choose when a payment takes over the screen, so that small payments do not interrupt me.
 
   The notifications screen has a group **Incoming transaction splash**. "Show splash screen" is on by

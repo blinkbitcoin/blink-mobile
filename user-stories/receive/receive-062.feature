@@ -3,6 +3,7 @@
 #
 # receive-062: New retries a failed address load
 @id:receive-062 @area:receive @group:states @no-shot:none
+@any
 Feature: As a Blink user, I want one button to fix a failed load, so that I am not stuck.
 
   After a failed load, **New** is the way to retry.

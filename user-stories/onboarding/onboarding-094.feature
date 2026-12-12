@@ -3,6 +3,7 @@
 #
 # onboarding-094: Not now on the address step goes to All set
 @id:onboarding-094 @area:onboarding @group:welcome-steps @no-shot:none
+@custodial
 Feature: As a new user, I want to skip the address, so that I finish onboarding.
 
   "Not now" goes to the final step.

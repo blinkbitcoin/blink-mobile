@@ -3,6 +3,7 @@
 #
 # account-088: An invalid phrase points to support
 @id:account-088 @area:account @group:restore @no-shot:none
+@logged-out
 Feature: As a returning user, I want a bad word order explained, so that I check it.
 
   Twelve backup words that do not form a phrase turn the boxes red with "Invalid backup phrase. Please

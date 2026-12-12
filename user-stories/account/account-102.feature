@@ -3,6 +3,7 @@
 #
 # account-102: Without an address the receiving steps are skipped
 @id:account-102 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user without an address, I want no irrelevant step, so that the flow is short.
 
   An account without an address skips both screens.

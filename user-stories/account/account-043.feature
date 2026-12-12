@@ -3,6 +3,7 @@
 #
 # account-043: Level 1 has no trial card
 @id:account-043 @area:account @group:levels-and-upgrades @no-shot:none
+@custodial
 Feature: As a Level 1 user, I want no trial warning, so that the screen is accurate.
 
   At Level 1 and above the Trial Account card is not shown.

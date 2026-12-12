@@ -3,6 +3,7 @@
 #
 # people-017: The contacts card shows a spinner while loading
 @id:people-017 @area:people @group:contacts @no-shot:none
+@any
 Feature: As a Blink user, I want to see contacts loading, so that an empty card is not mistaken for none.
 
   A spinner shows in the card while contacts load.

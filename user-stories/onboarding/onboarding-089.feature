@@ -3,6 +3,7 @@
 #
 # onboarding-089: I've saved it confirms the account is protected
 @id:onboarding-089 @area:onboarding @group:welcome-steps @no-shot:none
+@custodial
 Feature: As a Blink user, I want to know 2FA is on, so that I know logins now need my app.
 
   "I've saved it" opens "Your account is now protected" with a tip to move the authenticator before

@@ -3,6 +3,7 @@
 #
 # card-132: A replacement that fails after the lock points to support
 @id:card-132 @area:card @group:replacement @no-shot:none
+@custodial
 Feature: As a cardholder, I want to know I am left with a locked card and no replacement, so that I contact support.
 
   When the replacement fails after the card was locked, the toast reads "Your card was locked but the

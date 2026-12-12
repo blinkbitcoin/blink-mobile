@@ -3,6 +3,7 @@
 #
 # onboarding-058: Too many code requests ask to wait
 @id:onboarding-058 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a Blink user, I want to know I asked too often, so that I wait.
 
   Repeated requests read "Too many requests. Please wait before requesting another text message."

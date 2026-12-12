@@ -3,6 +3,7 @@
 #
 # send-108: A send-all takes the fee out of the amount
 @id:send-108 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want the fee taken from the whole, so that a send-all leaves nothing behind.
 
   Where the payment can send everything (a Blink user, an on-chain address, a Lightning invoice or

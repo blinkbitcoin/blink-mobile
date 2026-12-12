@@ -3,6 +3,7 @@
 #
 # account-038: The emergency bundle downloads after a warning
 @id:account-038 @area:account @group:backup @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want a file that recovers my bitcoin without Blink, so that an operator outage cannot trap my funds.
 
   Settings opens **Emergency exit** for every non-custodial account: "If Spark goes down, this bundle

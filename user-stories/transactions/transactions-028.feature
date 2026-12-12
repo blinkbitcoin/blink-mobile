@@ -3,6 +3,7 @@
 #
 # transactions-028: A wallet row opens its own history
 @id:transactions-028 @area:transactions @group:history @no-shot:none
+@any
 Feature: As a Blink user, I want a wallet's own history from its row, so that I skip the filter.
 
   The screen that opens the history can preselect the filter, such as a wallet row on Home.

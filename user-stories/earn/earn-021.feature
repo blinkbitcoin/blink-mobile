@@ -3,6 +3,7 @@
 #
 # earn-021: A non-custodial user opens lessons directly
 @id:earn-021 @area:earn @group:lessons-and-quizzes @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to read lessons without registering, so that learning needs no phone.
 
   A non-custodial account skips the alert and opens the lesson.

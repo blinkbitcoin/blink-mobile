@@ -3,6 +3,7 @@
 #
 # people-002: Frequent contacts lead the People tab
 @id:people-002 @area:people @group:contacts @shot:people-002
+@custodial
 Feature: As a Blink user, I want my most frequent contacts on the People tab, so that the people I pay most are one tap away.
 
   The contacts card lists the three contacts with the most transactions as **handle@domain** and a

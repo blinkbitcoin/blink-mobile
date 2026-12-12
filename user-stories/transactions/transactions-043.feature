@@ -3,6 +3,7 @@
 #
 # transactions-043: A non-custodial detail has no internal id
 @id:transactions-043 @area:transactions @group:detail @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want no Blink id that does not exist, so that the detail is honest.
 
   A non-custodial account has no Blink Internal Id row.

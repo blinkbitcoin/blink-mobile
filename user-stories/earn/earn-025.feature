@@ -3,6 +3,7 @@
 #
 # earn-025: A completed lesson without rewards says completed
 @id:earn-025 @area:earn @group:lessons-and-quizzes @no-shot:none
+@non-custodial
 Feature: As a Blink user learning without rewards, I want completion without sats talk, so that it fits my account.
 
   Without rewards the line reads "You've completed".

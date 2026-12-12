@@ -3,6 +3,7 @@
 #
 # settings-117: Back walks the web view's history first
 @id:settings-117 @area:settings @group:in-app-web-view @no-shot:none
+@any
 Feature: As a Blink user, I want back to go back a page, so that I do not lose the flow.
 
   The header back control steps through the page's own history before leaving.

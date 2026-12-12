@@ -3,6 +3,7 @@
 #
 # security-022: Adding an email asks for the authenticator
 @id:security-022 @area:security @group:changing-two-factor-authentication @shot:security-022
+@custodial
 Feature: As a Blink user, I want a new login method to need my authenticator, so that a takeover cannot add its own way in.
 
   With an authenticator on, adding an email needs its code: after the address is typed, **Add email**

@@ -3,6 +3,7 @@
 #
 # account-120: Without a wind-down there is no withdraw bulletin
 @id:account-120 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a user in an offboard-only region, I want no alarm without cause, so that Home stays calm.
 
   The withdraw-only bulletin shows only while the server reports a wind-down for the account.

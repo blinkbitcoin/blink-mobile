@@ -3,6 +3,7 @@
 #
 # settings-067: Without a phone there is no phone address
 @id:settings-067 @area:settings @group:ways-to-get-paid @no-shot:none
+@custodial
 Feature: As a Blink user without a phone, I want no row that cannot work, so that Settings stays clear.
 
   Without a verified phone number the row is not shown.

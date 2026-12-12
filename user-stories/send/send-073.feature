@@ -3,6 +3,7 @@
 #
 # send-073: A malformed bitcoin address is refused
 @id:send-073 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want a broken on-chain address caught, so that coins are not sent to nowhere.
 
   A bitcoin address that cannot be parsed reads "We can't parse this Bitcoin address…".

@@ -3,6 +3,7 @@
 #
 # security-010: Coming back after a minute locks again
 @id:security-010 @area:security @group:the-app-lock @shot:security-010
+@any
 Feature: As a Blink user, I want the app to relock after a while, so that a phone left open stays safe.
 
   When a lock is set, the app locks again on return from the background after a **grace period** of 60

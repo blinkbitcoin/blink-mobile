@@ -3,6 +3,7 @@
 #
 # home-100: After the cutoff the card says receiving has stopped
 @id:home-100 @area:home @group:banners-and-bulletins @no-shot:none
+@custodial
 Feature: As a custodial user past the cutoff, I want the card to say receiving is off, so that I warn my payers.
 
   Once receiving has stopped, the card reads "Receiving has stopped." with the final date.

@@ -3,6 +3,7 @@
 #
 # account-027: A fresh migration starts at the intro
 @id:account-027 @area:account @group:migration-to-non-custodial @shot:account-027
+@custodial
 Feature: As a Blink user, I want the migration to pick up where I left it, so that I never lose progress.
 
   Every way into the migration, the Settings row, the Home bulletin and the deep link, goes through

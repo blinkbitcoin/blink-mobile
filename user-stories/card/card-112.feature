@@ -3,6 +3,7 @@
 #
 # card-112: A mismatched confirmation asks again
 @id:card-112 @area:card @group:pin @no-shot:none
+@custodial
 Feature: As a cardholder, I want a typo caught, so that I do not set a PIN I do not know.
 
   When the confirmation differs, the screen reads "PINs do not match. Re-enter to confirm or go back to

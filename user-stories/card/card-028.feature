@@ -3,6 +3,7 @@
 #
 # card-028: No card row outside Staging
 @id:card-028 @area:card @group:access @no-shot:none
+@custodial
 Feature: As a Blink user on Main, I want no card entry I cannot use, so that Home only shows what works.
 
   On the **Main** instance the wallet overview has no card row at all, whatever the account holds.

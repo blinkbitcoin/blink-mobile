@@ -3,6 +3,7 @@
 #
 # settings-048: A logged-out visitor is sent to Get Started
 @id:settings-048 @area:settings @group:settings-home @no-shot:none
+@logged-out
 Feature: As a visitor, I want a way into an account, so that Settings is not a dead end.
 
   A logged-out visitor sees "Log in or create account" with no second line; tapping it goes back to

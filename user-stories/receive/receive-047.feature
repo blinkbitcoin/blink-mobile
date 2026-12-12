@@ -3,6 +3,7 @@
 #
 # receive-047: The on-chain upgrade prompt can be declined
 @id:receive-047 @area:receive @group:the-request @no-shot:none
+@custodial
 Feature: As a level-zero user, I want to stay on Lightning without upgrading, so that I can still be paid.
 
   "Not now" closes the modal and leaves the user on the Lightning page; "Upgrade to Level 1" starts the

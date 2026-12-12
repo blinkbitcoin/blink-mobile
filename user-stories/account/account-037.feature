@@ -3,6 +3,7 @@
 #
 # account-037: The wind-down bulletin names the deadline
 @id:account-037 @area:account @group:migration-to-non-custodial @shot:account-037
+@custodial
 Feature: As a Blink user, I want clear warnings before my account closes, so that I move my money in time.
 
   An account in the **wind-down** sees an "Important" bulletin on Home with a "Migrate" button,

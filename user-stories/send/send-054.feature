@@ -3,6 +3,7 @@
 #
 # send-054: A code with several merchants opens the choice
 @id:send-054 @area:send @group:scanning @no-shot:none
+@any
 Feature: As a Blink user, I want a shared code to offer its options, so that I pick how to pay.
 
   A scanned code that lists several merchants opens "Choose payment option".

@@ -3,6 +3,7 @@
 #
 # account-096: A forced migration rechecks the deposit
 @id:account-096 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a user who must migrate, I want to retry the deposit check, so that I am not stuck.
 
   Where the migration cannot be left, OK checks again and, while not confirmed, adds "Your deposit is

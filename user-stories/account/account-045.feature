@@ -3,6 +3,7 @@
 #
 # account-045: Leaving the upgrade flow reopens the modal
 @id:account-045 @area:account @group:levels-and-upgrades @no-shot:none
+@custodial
 Feature: As a trial user, I want to come back where I was, so that I can choose again.
 
   Leaving the flow without upgrading returns to where the modal was opened, with the modal open again.

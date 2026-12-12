@@ -3,6 +3,7 @@
 #
 # account-033: The migration backup leads to the balances
 @id:account-033 @area:account @group:migration-to-non-custodial @shot:account-033
+@custodial
 Feature: As a Blink user, I want my new wallet backed up before money moves, so that it is never at risk.
 
   After the terms, the migration runs the regular **backup** (cloud, password manager or manual);

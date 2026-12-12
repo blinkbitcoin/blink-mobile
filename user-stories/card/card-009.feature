@@ -3,6 +3,7 @@
 #
 # card-009: The dashboard explains a missing card
 @id:card-009 @area:card @group:dashboard @shot:card-009
+@custodial
 Feature: As a cardholder, I want to know why my card is not shown, so that I do not think it is lost.
 
   While the card loads the dashboard shows a spinner. An account with no card reads **No cards

@@ -3,6 +3,7 @@
 #
 # convert-017: An empty bitcoin wallet opens from Dollar
 @id:convert-017 @area:convert @group:the-transfer-form @no-shot:none
+@any
 Feature: As a Blink user, I want the transfer to start from the wallet that has funds, so that I do not type an amount into an empty wallet.
 
   With no remembered direction and a zero bitcoin balance, the screen opens from Dollar to Bitcoin, so

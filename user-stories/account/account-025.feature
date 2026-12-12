@@ -3,6 +3,7 @@
 #
 # account-025: One cloud backup restores at once
 @id:account-025 @area:account @group:restore @shot:account-025
+@logged-out
 Feature: As a non-custodial user, I want my cloud backup found for me, so that I do not need my notes.
 
   Restoring from the cloud shows **Restoring your wallet...** while backups are listed and downloaded;

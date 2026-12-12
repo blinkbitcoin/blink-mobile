@@ -3,6 +3,7 @@
 #
 # onboarding-032: Back up your key cannot be closed by accident
 @id:onboarding-032 @area:onboarding @group:two-factor-authentication @shot:onboarding-032
+@custodial
 Feature: As a Blink user, I want to keep a copy of my setup key, so that losing my phone does not lock me out.
 
   Once the code is accepted, **Back up your key** ("If you lose your phone, this key lets you set up

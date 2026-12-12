@@ -3,6 +3,7 @@
 #
 # send-053: A device with no camera says so
 @id:send-053 @area:send @group:scanning @no-shot:none
+@any
 Feature: As a Blink user without a camera, I want to be told, so that I paste instead.
 
   A device with no camera reads "No camera found" on the scanner.

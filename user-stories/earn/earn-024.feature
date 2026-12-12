@@ -3,6 +3,7 @@
 #
 # earn-024: Keep digging returns to the section
 @id:earn-024 @area:earn @group:lessons-and-quizzes @no-shot:none
+@any
 Feature: As a Blink user, I want to go on to the next lesson, so that I keep my momentum.
 
   **Keep digging!** returns to the section with the card marked earned.

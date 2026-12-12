@@ -3,6 +3,7 @@
 #
 # home-014: Home shows an error box when its data cannot load
 @id:home-014 @area:home @group:action-row @shot:home-014
+@any
 Feature: As a Blink user, I want to know when Home could not load, so that I do not trust a stale number.
 
   When the **home query** fails, a red error box with the message is shown above the action row, and

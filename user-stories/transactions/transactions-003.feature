@@ -3,6 +3,7 @@
 #
 # transactions-003: An empty history says so
 @id:transactions-003 @area:transactions @group:history @shot:transactions-003
+@any
 Feature: As a Blink user, I want an empty history to say so, so that I do not wait for rows that will never come.
 
   With no transactions the list shows **No transaction to show**.

@@ -3,6 +3,7 @@
 #
 # onboarding-080: A wrong authenticator code is refused
 @id:onboarding-080 @area:onboarding @group:two-factor-authentication @no-shot:none
+@logged-out
 Feature: As a Blink user with 2FA, I want a wrong code explained, so that I try the current one.
 
   A rejected code shows the server's message and clears the field.

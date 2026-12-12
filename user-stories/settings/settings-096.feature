@@ -3,6 +3,7 @@
 #
 # settings-096: A wallet that never held funds has no bundle
 @id:settings-096 @area:settings @group:advanced @no-shot:none
+@non-custodial
 Feature: As a new non-custodial user, I want to know why there is no bundle, so that I am not worried.
 
   A wallet that has never held funds has no bundle yet, so "Download bundle" only looks active and a

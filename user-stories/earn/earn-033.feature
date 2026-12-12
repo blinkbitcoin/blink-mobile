@@ -3,6 +3,7 @@
 #
 # earn-033: Learn says when Blink is unreachable
 @id:earn-033 @area:earn @group:gates @no-shot:none
+@custodial
 Feature: As a Blink user, I want an outage told apart from my account, so that I know my funds are safe.
 
   A signed-in custodial user whose last two requests to Blink failed with no answer or a server error

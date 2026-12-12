@@ -3,6 +3,7 @@
 #
 # map-063: A dropped submission asks to retry
 @id:map-063 @area:map @group:adding-a-place @no-shot:none
+@custodial
 Feature: As a merchant, I want to retry after a bad connection, so that my place still gets sent.
 
   A dropped request reads "The place could not be sent. Check your connection and try again."; a

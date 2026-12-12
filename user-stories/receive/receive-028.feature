@@ -3,6 +3,7 @@
 #
 # receive-028: The title names the kind of request
 @id:receive-028 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user, I want to know what kind of code I am showing, so that I tell the payer what to scan with.
 
   The title above the QR names the request type: "Lightning address", "Lightning invoice" or "Bitcoin

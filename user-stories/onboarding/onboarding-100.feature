@@ -3,6 +3,7 @@
 #
 # onboarding-100: A declined verification offers support
 @id:onboarding-100 @area:onboarding @group:account-upgrade @no-shot:none
+@custodial
 Feature: As a declined user, I want a way to ask why, so that I can fix it.
 
   A declined verification reads "Your onboarding status is: Declined." with the "Need help? Contact

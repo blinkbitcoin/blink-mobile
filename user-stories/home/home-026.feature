@@ -3,6 +3,7 @@
 #
 # home-026: A larger unbacked balance opens a backup modal
 @id:home-026 @area:home @group:banners-and-bulletins @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user holding a lot, I want a stronger backup reminder, so that I act before it is too late.
 
   Above the **modal threshold** (21,000 sats by default) the same wallet gets a modal "Secure your

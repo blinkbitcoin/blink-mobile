@@ -3,6 +3,7 @@
 #
 # settings-033: Create API key uses sensible defaults
 @id:settings-033 @area:settings @group:advanced @shot:settings-033
+@custodial
 Feature: As a merchant, I want to create a read or receive key, so that my tools can talk to Blink.
 
   **Create API key** asks for a key name (up to 64 characters), the scopes Read and Receive, and an

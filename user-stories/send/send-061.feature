@@ -3,6 +3,7 @@
 #
 # send-061: A refused photo library shows a toast
 @id:send-061 @area:send @group:scanning @no-shot:none
+@any
 Feature: As a Blink user, I want to know why the gallery did not open, so that I can allow it.
 
   A refused library permission shows a toast that the app has no permission to the image library.

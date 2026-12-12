@@ -3,6 +3,7 @@
 #
 # account-053: Add account opens Get Started
 @id:account-053 @area:account @group:switching-accounts @no-shot:none
+@any
 Feature: As a Blink user, I want another account on this phone, so that I can switch between them.
 
   "Add account" goes to Get Started.

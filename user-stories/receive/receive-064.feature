@@ -3,6 +3,7 @@
 #
 # receive-064: An on-chain payment is announced as pending
 @id:receive-064 @area:receive @group:incoming-payments @no-shot:none
+@any
 Feature: As a Blink user, I want to know an on-chain payment is coming, so that I do not wait for it blindly.
 
   An on-chain payment gets the splash once, when it is detected, reading "Pending OnChain" with an

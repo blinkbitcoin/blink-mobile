@@ -3,6 +3,7 @@
 #
 # map-015: Search shows a spinner while loading
 @id:map-015 @area:map @group:filters-and-search @no-shot:failed
+@any
 Feature: As a Blink user, I want the search to say when it is loading, so that "Nothing to show" is not shown before the answer arrives.
 
   The search list shows a spinner while the area's places load.

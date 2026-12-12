@@ -3,6 +3,7 @@
 #
 # card-002: The invitation opens on a welcome to Blink Orange
 @id:card-002 @area:card @group:onboarding @shot:card-002
+@custodial
 Feature: As a Blink user, I want the invitation to say what I am invited to, so that I know the card comes with a membership.
 
   The onboarding, opened from the `card/onboarding` link, starts with **Welcome onboard** "To

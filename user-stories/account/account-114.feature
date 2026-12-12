@@ -3,6 +3,7 @@
 #
 # account-114: A fixable refusal offers Try Again first
 @id:account-114 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want to retry myself, so that I do not wait for support.
 
   A refusal that a restart can fix shows "Let's try that again" with "Try Again" first, restarting the

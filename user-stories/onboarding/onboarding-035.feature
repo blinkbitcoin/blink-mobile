@@ -3,6 +3,7 @@
 #
 # onboarding-035: Logging out of the only account lands on Get Started
 @id:onboarding-035 @area:onboarding @group:get-started @no-shot:none
+@custodial
 Feature: As a Blink user who logged out, I want a clean start, so that the next person cannot go back into my account.
 
   A logout of the only account, with no non-custodial wallet stored on the device, resets the stack to

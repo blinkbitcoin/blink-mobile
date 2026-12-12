@@ -3,6 +3,7 @@
 #
 # receive-038: The amount is fixed on a custodial on-chain Dollar page
 @id:receive-038 @area:receive @group:the-request @no-shot:none
+@custodial
 Feature: As a custodial user, I want no amount control that cannot apply, so that I do not set one in vain.
 
   On the on-chain page receiving to the Dollar Balance on a custodial account, the amount row is greyed

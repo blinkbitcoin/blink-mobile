@@ -3,6 +3,7 @@
 #
 # people-023: Clearing the search restores the list
 @id:people-023 @area:people @group:contacts @no-shot:none
+@any
 Feature: As a Blink user, I want to clear the search in one tap, so that I see everyone again.
 
   The clear icon empties the search and restores the full list.

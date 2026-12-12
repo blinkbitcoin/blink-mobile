@@ -3,6 +3,7 @@
 #
 # onboarding-084: Get an authenticator app links to the store
 @id:onboarding-084 @area:onboarding @group:two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user without an authenticator, I want a trusted app one tap away, so that I install the right one.
 
   Google Authenticator, Proton Authenticator and 2FAS Auth are listed, each with "Get" to its page in

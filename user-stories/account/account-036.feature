@@ -3,6 +3,7 @@
 #
 # account-036: Contact support shows the diagnostics
 @id:account-036 @area:account @group:migration-to-non-custodial @shot:account-036
+@custodial
 Feature: As a Blink user, I want everything support needs in one place, so that my case is solved quickly.
 
   When a step fails for good, **Contact support** explains "Something went wrong but don't worry your

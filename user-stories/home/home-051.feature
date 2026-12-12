@@ -3,6 +3,7 @@
 #
 # home-051: The badge opens the transaction
 @id:home-051 @area:home @group:header-and-balance @no-shot:none
+@any
 Feature: As a Blink user, I want to open the payment I was told about, so that I see who paid and why.
 
   Tapping the unseen-transaction badge opens that transaction's detail.

@@ -3,6 +3,7 @@
 #
 # onboarding-010: A failed trial account falls back to phone signup
 @id:onboarding-010 @area:onboarding @group:terms-and-conditions @shot:onboarding-010
+@logged-out
 Feature: As a new user, I want a way forward when the trial account cannot be created, so that a server hiccup does not end my signup.
 
   When the trial account cannot be created, accepting the terms sends the user to the login method

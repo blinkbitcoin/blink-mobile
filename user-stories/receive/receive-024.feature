@@ -3,6 +3,7 @@
 #
 # receive-024: An on-chain address that fails to load says so
 @id:receive-024 @area:receive @group:states @shot:receive-024
+@any
 Feature: As a Blink user, I want a failed address load to say so, so that I can retry instead of waiting on a spinner.
 
   When the **on-chain address** cannot be fetched, the QR box on the on-chain page reads "Couldn't load

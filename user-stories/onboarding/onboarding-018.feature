@@ -3,6 +3,7 @@
 #
 # onboarding-018: A trial account upgrades by phone code
 @id:onboarding-018 @area:onboarding @group:phone-login @shot:onboarding-018
+@custodial
 Feature: As a level-zero user, I want to add my phone number to my trial account, so that I keep my funds and gain the level 1 features.
 
   For a **level-zero user** the phone screens run the upgrade instead of a login: a valid code keeps

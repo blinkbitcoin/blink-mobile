@@ -3,6 +3,7 @@
 #
 # map-010: Navigate opens Google Maps when installed
 @id:map-010 @area:map @group:a-place @shot:map-010
+@any
 Feature: As a Blink user, I want directions to a place in one tap, so that I can get there.
 
   **Navigate** opens directions to the place's coordinates in **Google Maps** when it is installed. It

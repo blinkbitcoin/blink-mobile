@@ -3,6 +3,7 @@
 #
 # send-008: Pasting validates at once
 @id:send-008 @area:send @group:destination @shot:send-008
+@any
 Feature: As a Blink user, I want a pasted destination checked immediately, so that I see whether it is payable before pressing Next.
 
   Pressing **Paste** fills the field with the clipboard and validates it immediately, colouring the

@@ -3,6 +3,7 @@
 #
 # home-042: The menu button opens Settings
 @id:home-042 @area:home @group:header-and-balance @no-shot:none
+@any
 Feature: As a Blink user, I want my settings one tap away from Home, so that I do not dig through menus.
 
   The **menu** button at the right of the header opens Settings.

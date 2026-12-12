@@ -3,6 +3,7 @@
 #
 # earn-013: The current section shows a progress bar
 @id:earn-013 @area:earn @group:the-learn-path @no-shot:none
+@custodial
 Feature: As a Blink user, I want to see how far into a section I am, so that I know how much is left.
 
   The current section carries a progress bar, and the header the sats earned so far.

@@ -3,6 +3,7 @@
 #
 # settings-016: The phone Lightning address can be copied
 @id:settings-016 @area:settings @group:ways-to-get-paid @shot:settings-016
+@custodial
 Feature: As a Blink user, I want an address made of my phone number, so that contacts can pay me without asking.
 
   A custodial account with a verified phone number gets a second address row, the **phone Lightning

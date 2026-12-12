@@ -3,6 +3,7 @@
 #
 # security-046: The backup phrase opens without a lock set
 @id:security-046 @area:security @group:the-app-lock @no-shot:none
+@non-custodial
 Feature: As a non-custodial user with no lock, I want my phrase reachable, so that I can still back up.
 
   The backup phrase is the one screen that opens without a challenge when no lock is set at all.

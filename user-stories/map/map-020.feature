@@ -3,6 +3,7 @@
 #
 # map-020: Submitting a place sends it to BTC Map
 @id:map-020 @area:map @group:adding-a-place @shot:map-020
+@custodial
 Feature: As a merchant, I want to know my shop was sent to BTC Map, so that I neither resubmit it nor give up too soon.
 
   **Submit request** sends the place, at the spot Continue fixed, through Blink's backend to BTC Map.

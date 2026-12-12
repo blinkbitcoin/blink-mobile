@@ -3,6 +3,7 @@
 #
 # map-007: An open place shows Open now
 @id:map-007 @area:map @group:a-place @shot:map-007
+@any
 Feature: As a Blink user, I want to know if a place is open right now, so that I do not walk to a closed door.
 
   When the place has opening hours and the user's own location shares the place's **clock**, the

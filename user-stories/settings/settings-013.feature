@@ -3,6 +3,7 @@
 #
 # settings-013: Move to non-custodial opens the migration
 @id:settings-013 @area:settings @group:the-account-group @shot:settings-013
+@custodial
 Feature: As a Blink user, I want to move my account to non-custodial, so that only I hold my funds.
 
   A custodial account sees a **Move to non-custodial** row; it opens the migration entry, which

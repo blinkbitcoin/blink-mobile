@@ -3,6 +3,7 @@
 #
 # settings-086: A picked language is never overwritten
 @id:settings-086 @area:settings @group:preferences @no-shot:none
+@any
 Feature: As a Blink user, I want my choice kept, so that the phone does not change it.
 
   A language picked in the app is never overwritten by the phone's.

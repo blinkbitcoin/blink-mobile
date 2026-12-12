@@ -3,6 +3,7 @@
 #
 # onboarding-040: Log in / Restore with Non-custodial opens wallet restore
 @id:onboarding-040 @area:onboarding @group:account-type-and-region @no-shot:none
+@logged-out
 Feature: As a non-custodial user, I want to restore my wallet from the first screen, so that I get my funds back on a new phone.
 
   In restore mode, Non-custodial then Continue opens the wallet restore method screen.

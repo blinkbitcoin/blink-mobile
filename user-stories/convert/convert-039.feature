@@ -3,6 +3,7 @@
 #
 # convert-039: A transfer converted while waiting is reported
 @id:convert-039 @area:convert @group:confirmation @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a duplicate caught in the queue, so that my balance does not move twice.
 
   When the funds were converted while this one waited, it reads "A transfer of about this amount just

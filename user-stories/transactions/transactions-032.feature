@@ -3,6 +3,7 @@
 #
 # transactions-032: Opening a highlighted row clears it
 @id:transactions-032 @area:transactions @group:history @no-shot:none
+@any
 Feature: As a Blink user, I want a payment I opened marked seen, so that the highlight means new.
 
   Tapping a highlighted row clears its highlight.

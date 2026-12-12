@@ -3,6 +3,7 @@
 #
 # map-009: Place details show placeholders while loading
 @id:map-009 @area:map @group:a-place @shot:map-009
+@any
 Feature: As a Blink user, I want to see the details coming, so that I wait for them.
 
   While details load the sheet shows skeleton lines.

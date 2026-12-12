@@ -3,6 +3,7 @@
 #
 # card-065: An empty history says so
 @id:card-065 @area:card @group:dashboard @no-shot:none
+@custodial
 Feature: As a new cardholder, I want an empty list explained, so that I know nothing is missing.
 
   A card with no transactions reads "No transactions yet" in the transactions section.

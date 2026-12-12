@@ -3,6 +3,7 @@
 #
 # convert-003: Percentage chips fill a share of the balance
 @id:convert-003 @area:convert @group:the-transfer-form @shot:convert-003
+@any
 Feature: As a Blink user, I want preset percentages of my balance, so that I can transfer a round share without arithmetic.
 
   Four chips, **25%**, **50%**, **75%** and **100%**, set the amount to that share of the source

@@ -3,6 +3,7 @@
 #
 # home-047: The eye in the Balances card toggles hidden amounts too
 @id:home-047 @area:home @group:header-and-balance @no-shot:none
+@any
 Feature: As a Blink user, I want a visible control for hiding, so that I find it without knowing the balance is tappable.
 
   The eye icon in the Balances card does the same as tapping the balance.

@@ -3,6 +3,7 @@
 #
 # onboarding-006: Account type selection asks for a choice first
 @id:onboarding-006 @area:onboarding @group:account-type-and-region @shot:onboarding-006
+@logged-out
 Feature: As a new user, I want to understand the two kinds of Blink before I pick one, so that I choose the custody model I am comfortable with.
 
   The **Account type selection** screen shows a "Custodial" card ("We hold the funds on your behalf")

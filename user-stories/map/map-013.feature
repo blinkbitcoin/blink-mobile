@@ -3,6 +3,7 @@
 #
 # map-013: The filter lists a switch per category
 @id:map-013 @area:map @group:filters-and-search @shot:map-013
+@any
 Feature: As a Blink user, I want to show only some kinds of places, so that a crowded map answers a specific question.
 
   The **filter** button beside the search field opens a **Categories** sheet with a switch per

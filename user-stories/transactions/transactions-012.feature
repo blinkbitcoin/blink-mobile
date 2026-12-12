@@ -3,6 +3,7 @@
 #
 # transactions-012: An on-chain hash opens the block explorer
 @id:transactions-012 @area:transactions @group:detail @shot:transactions-012
+@any
 Feature: As a Blink user, I want to open a transaction in a public explorer, so that I can confirm it outside the app.
 
   A broadcast on-chain transaction shows a **Transaction Hash** row whose arrow opens the block

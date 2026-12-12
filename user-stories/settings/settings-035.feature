@@ -3,6 +3,7 @@
 #
 # settings-035: Revoking an API key asks first
 @id:settings-035 @area:settings @group:advanced @shot:settings-035
+@custodial
 Feature: As a merchant, I want to revoke a key, so that a leaked integration stops working.
 
   Each active key has a close icon opening **Revoke API key?**, which names the key and warns it "will

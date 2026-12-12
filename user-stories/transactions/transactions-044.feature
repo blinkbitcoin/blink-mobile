@@ -3,6 +3,7 @@
 #
 # transactions-044: A payment request opens the invoice decoder
 @id:transactions-044 @area:transactions @group:detail @no-shot:none
+@any
 Feature: As a Blink user, I want to inspect an invoice, so that I can check what it asked for.
 
   A Lightning **Payment Request** row's arrow opens the invoice decoder in the browser.

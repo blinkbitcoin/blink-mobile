@@ -3,6 +3,7 @@
 #
 # card-016: Personal details show the holder and a KYC banner
 @id:card-016 @area:card @group:personal-details @shot:card-016
+@custodial
 Feature: As a cardholder, I want to see what the issuer knows about me, so that I can keep it right.
 
   **Personal details** shows an avatar initial, the cardholder name over "Blink Cardholder", a banner

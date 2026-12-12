@@ -3,6 +3,7 @@
 #
 # security-035: A wrong PIN waits ten seconds
 @id:security-035 @area:security @group:the-app-lock @no-shot:none
+@any
 Feature: As a Blink user, I want wrong PINs to cost something, so that guessing does not work.
 
   A wrong PIN clears the circles and shuts the keypad for 10 seconds, counted down as "Try again in

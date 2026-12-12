@@ -3,6 +3,7 @@
 #
 # settings-011: Fee rates list send, receive and transfer
 @id:settings-011 @area:settings @group:the-account-group @shot:settings-011
+@custodial
 Feature: As a Blink user, I want to see the fee schedule, so that I know what a payment costs.
 
   The **Fee rates** row (custodial accounts only) opens a screen with a Send section (Lightning,

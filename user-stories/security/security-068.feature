@@ -3,6 +3,7 @@
 #
 # security-068: Adding a phone asks for the authenticator
 @id:security-068 @area:security @group:changing-two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user with 2FA, I want a new phone to need my authenticator, so that a takeover cannot add its own number.
 
   After the SMS code, **Add phone number** asks for the authenticator code; the right one confirms the

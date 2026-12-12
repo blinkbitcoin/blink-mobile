@@ -3,6 +3,7 @@
 #
 # security-049: Keeping the wallets leaves the lock
 @id:security-049 @area:security @group:the-app-lock @no-shot:none
+@any
 Feature: As a Blink user who tapped by mistake, I want to keep my wallets, so that nothing is lost.
 
   Declining the confirmation keeps the wallets and the lock.

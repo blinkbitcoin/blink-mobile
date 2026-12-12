@@ -3,6 +3,7 @@
 #
 # send-076: Ticking the address check confirms a new recipient
 @id:send-076 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want to confirm on purpose, so that the check is not tapped through.
 
   "I'm 100% sure" is enabled only after ticking "{name}@blink.sv is the right address.".

@@ -3,6 +3,7 @@
 #
 # home-041: A caret marks a switchable account and opens the profile
 @id:home-041 @area:home @group:header-and-balance @no-shot:none
+@custodial
 Feature: As a Blink user with several accounts, I want the header to switch them, so that I change account from Home.
 
   A caret follows the name only when the account can switch, which is level 1 or above for custodial

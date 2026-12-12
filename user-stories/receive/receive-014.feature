@@ -3,6 +3,7 @@
 #
 # receive-014: A paid invoice shows a success animation and vibrates
 @id:receive-014 @area:receive @group:states @shot:receive-014
+@any
 Feature: As a merchant, I want an unmistakable signal that the payment arrived, so that I can hand over the goods.
 
   When the invoice is paid the QR is replaced by a green **success** animation, the phone vibrates and

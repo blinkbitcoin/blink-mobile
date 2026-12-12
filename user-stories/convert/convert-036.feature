@@ -3,6 +3,7 @@
 #
 # convert-036: A transfer with no status reads Error
 @id:convert-036 @area:convert @group:confirmation @no-shot:none
+@custodial
 Feature: As a Blink user, I want a failure shown even when unexplained, so that I know nothing moved.
 
   A transfer answered without a payment status reads **Error**.

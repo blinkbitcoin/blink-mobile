@@ -3,6 +3,7 @@
 #
 # onboarding-090: Welcome to Level 1 has no way back
 @id:onboarding-090 @area:onboarding @group:welcome-steps @no-shot:none
+@custodial
 Feature: As a new level 1 user, I want no return to the code screen, so that I do not redo the login.
 
   The back gesture and back button are blocked.

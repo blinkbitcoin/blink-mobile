@@ -3,6 +3,7 @@
 #
 # onboarding-053: Telegram is not offered on iOS
 @id:onboarding-053 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As an iPhone user, I want no option that cannot work here, so that I pick one that does.
 
   Telegram is never active on iOS.

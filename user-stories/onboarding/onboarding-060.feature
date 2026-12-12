@@ -3,6 +3,7 @@
 #
 # onboarding-060: A failed human check is reported
 @id:onboarding-060 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a Blink user, I want a failed check said, so that I try again.
 
   A captcha failure reads "Something went wrong verifying you are human, please try again later."

@@ -3,6 +3,7 @@
 #
 # account-078: Test your backup runs the confirmation
 @id:account-078 @area:account @group:backup @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to check my written copy, so that I trust it.
 
   "Test your backup" runs the three-word confirmation, ending with "Your backup phrase is correct".

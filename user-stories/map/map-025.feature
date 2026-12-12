@@ -3,6 +3,7 @@
 #
 # map-025: Pins carry names from street level
 @id:map-025 @area:map @group:the-map @no-shot:none
+@any
 Feature: As a Blink user, I want names on the map, so that I find a place without tapping every pin.
 
   From zoom 15 the pins that have room carry the place's name.

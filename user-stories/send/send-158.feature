@@ -3,6 +3,7 @@
 #
 # send-158: Converted dollars that were not sent stay bitcoin
 @id:send-158 @area:send @group:confirmation @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to put my dollars back, so that a failed send does not leave me in bitcoin.
 
   When the dollars were converted but the payment did not go out, "Payment didn't go through" reads

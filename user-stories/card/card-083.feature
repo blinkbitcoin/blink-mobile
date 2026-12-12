@@ -3,6 +3,7 @@
 #
 # card-083: Missing fields read as dashes
 @id:card-083 @area:card @group:transaction-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want missing data marked, so that I do not mistake it for zero.
 
   Fields the card service does not supply read "---" rather than leaving a gap.

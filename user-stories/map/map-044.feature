@@ -3,6 +3,7 @@
 #
 # map-044: Select all and Clear all toggle every category
 @id:map-044 @area:map @group:filters-and-search @no-shot:none
+@any
 Feature: As a Blink user, I want to reset the filter in one tap, so that I see everything again.
 
   The header link reads **Select all**, or **Clear all** once all are on; no switch on shows every

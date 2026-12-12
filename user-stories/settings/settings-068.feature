@@ -3,6 +3,7 @@
 #
 # settings-068: Point of Sale opens in the display currency
 @id:settings-068 @area:settings @group:ways-to-get-paid @no-shot:none
+@custodial
 Feature: As a merchant, I want my register in my currency, so that I price in it.
 
   The Point of Sale link carries the display currency.

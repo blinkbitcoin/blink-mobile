@@ -3,6 +3,7 @@
 #
 # send-171: A sender without a username is Blink User
 @id:send-171 @area:send @group:result @no-shot:none
+@custodial
 Feature: As a Blink user without a username, I want a sensible sender, so that the receipt is not blank.
 
   The Sender row shows my username, or "Blink User" without one.

@@ -3,6 +3,7 @@
 #
 # convert-010: A transfer that would leave dust needs everything
 @id:convert-010 @area:convert @group:the-transfer-form @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to be told when only the full balance can move, so that I do not strand an unspendable remainder.
 
   On a non-custodial wallet the quote may report that the amount was raised to avoid leaving **dust**.

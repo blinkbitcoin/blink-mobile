@@ -3,6 +3,7 @@
 #
 # people-036: Circles need a custodial account to exist
 @id:people-036 @area:people @group:circles-and-invites @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to know circles are a custodial feature, so that I stop looking.
 
   With no custodial account saved, it reads "Custodial account required" with "Circles requires a

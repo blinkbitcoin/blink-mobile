@@ -3,6 +3,7 @@
 #
 # card-004: The fee schedule opens with its effective date
 @id:card-004 @area:card @group:fee-schedule @shot:card-004
+@custodial
 Feature: As a cardholder, I want to know from when the fees apply, so that I read the right schedule.
 
   **Blink Card Fee Schedule** opens with its effective date, taken from remote configuration (July 1,

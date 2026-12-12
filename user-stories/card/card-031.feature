@@ -3,6 +3,7 @@
 #
 # card-031: Card says so when Blink's servers stop answering
 @id:card-031 @area:card @group:access @no-shot:none
+@custodial
 Feature: As a cardholder, I want an outage named as an outage, so that I do not fear for my funds.
 
   A custodial session whose Blink servers stopped answering sees **Blink is unreachable**, "Card

@@ -3,6 +3,7 @@
 #
 # receive-079: A failed NFC read on Android asks to try again
 @id:receive-079 @area:receive @group:nfc @no-shot:none
+@any
 Feature: As a merchant on Android, I want a bad read named, so that the customer taps again.
 
   A failed read on Android reads "Error reading NFC tag. Please try again."

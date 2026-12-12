@@ -3,6 +3,7 @@
 #
 # card-126: A damaged card is not locked
 @id:card-126 @area:card @group:replacement @no-shot:none
+@custodial
 Feature: As a cardholder, I want a damaged card to keep working, so that I can pay until the new one comes.
 
   "Damaged card" does not lock the current card, which stays usable until the new one arrives.

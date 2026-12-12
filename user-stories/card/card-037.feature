@@ -3,6 +3,7 @@
 #
 # card-037: Continue opens the issuer's verification
 @id:card-037 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want to verify inside the app, so that I do not lose my place.
 
   "Continue" waits while the step reads whether a card verification was already submitted, then

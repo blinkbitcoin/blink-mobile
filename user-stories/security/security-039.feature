@@ -3,6 +3,7 @@
 #
 # security-039: The PIN count survives a relaunch
 @id:security-039 @area:security @group:the-app-lock @no-shot:none
+@any
 Feature: As a Blink user, I want closing the app not to reset the count, so that a restart does not give more guesses.
 
   The count and the wait survive closing the app; the keypad states the count without blaming an

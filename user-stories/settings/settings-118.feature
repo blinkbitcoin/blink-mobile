@@ -3,6 +3,7 @@
 #
 # settings-118: A web popup opens in the browser
 @id:settings-118 @area:settings @group:in-app-web-view @no-shot:none
+@any
 Feature: As a Blink user, I want new windows in my browser, so that the web view stays on Blink.
 
   Links that try to open a new window go to the system browser.

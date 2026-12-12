@@ -3,6 +3,7 @@
 #
 # transactions-022: Fee rates unavailable for a refund
 @id:transactions-022 @area:transactions @group:unclaimed-deposits @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to be stopped from refunding without a fee rate, so that the refund is not sent with a rate the network rejects.
 
   When the recommended fee rates cannot be fetched, the refund panel reads "Couldn't load network

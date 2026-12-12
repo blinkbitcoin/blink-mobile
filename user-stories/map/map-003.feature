@@ -3,6 +3,7 @@
 #
 # map-003: Places load from BTC Map on a first visit
 @id:map-003 @area:map @group:the-map @shot:map-003
+@any
 Feature: As a Blink user, I want to know the places are still loading, so that an empty map is not mistaken for a town without merchants.
 
   On a first visit a pill under the search bar reads **Loading places from BTC Map** with a spinner

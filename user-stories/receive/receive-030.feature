@@ -3,6 +3,7 @@
 #
 # receive-030: A spinner shows while the price loads
 @id:receive-030 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user, I want no request before its amount can be shown, so that I do not hand out a half-ready code.
 
   A spinner is shown instead of the request while the price conversion loads.

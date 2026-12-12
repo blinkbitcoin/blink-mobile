@@ -3,6 +3,7 @@
 #
 # map-052: An unreadable position is reported
 @id:map-052 @area:map @group:location @no-shot:none
+@any
 Feature: As a Blink user, I want a failed fix reported, so that I do not wait on a map that will not move.
 
   A position that cannot be obtained within five seconds shows an alert.

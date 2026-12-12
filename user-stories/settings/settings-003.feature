@@ -3,6 +3,7 @@
 #
 # settings-003: The account banner shows the Lightning address
 @id:settings-003 @area:settings @group:settings-home @shot:settings-003
+@custodial
 Feature: As a Blink user, I want to see which account I am in, so that I do not change the wrong one.
 
   The top of Settings shows an **account banner** with a person icon. A custodial account with a

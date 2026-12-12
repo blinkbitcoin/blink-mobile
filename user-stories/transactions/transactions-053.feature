@@ -3,6 +3,7 @@
 #
 # transactions-053: A failed claim keeps the card
 @id:transactions-053 @area:transactions @group:unclaimed-deposits @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a failed claim reported, so that I try again or refund.
 
   On failure a toast reads "Claim failed: {error}" and the card stays.

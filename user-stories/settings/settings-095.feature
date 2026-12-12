@@ -3,6 +3,7 @@
 #
 # settings-095: Back up your wallet redoes the backup
 @id:settings-095 @area:settings @group:security-and-privacy-rows @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to back up again, so that I can add or replace a backup.
 
   **Back up your wallet** reopens the backup method screen.

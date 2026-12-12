@@ -3,6 +3,7 @@
 #
 # home-093: A dismissed backup banner returns after 24 hours
 @id:home-093 @area:home @group:banners-and-bulletins @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to snooze the banner, so that I back up when it suits me.
 
   Dismissing the banner hides it for 24 hours; the Settings warning remains.

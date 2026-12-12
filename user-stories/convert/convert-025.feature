@@ -3,6 +3,7 @@
 #
 # convert-025: With USD as display currency there is no third input
 @id:convert-025 @area:convert @group:the-transfer-form @no-shot:none
+@any
 Feature: As a Blink user who uses dollars, I want no duplicate dollar field, so that the form stays short.
 
   With USD as the display currency the third input is not shown and the "from" row is focused, or the

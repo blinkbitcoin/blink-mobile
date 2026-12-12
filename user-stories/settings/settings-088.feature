@@ -3,6 +3,7 @@
 #
 # settings-088: A failed Stable Balance toggle is reported
 @id:settings-088 @area:settings @group:security-and-privacy-rows @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a failed switch told, so that I know the setting did not change.
 
   When the toggle fails, the toast "Could not update Stable Balance. Please try again." appears and

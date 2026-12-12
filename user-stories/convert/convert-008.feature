@@ -3,6 +3,7 @@
 #
 # convert-008: A refused transfer shows the server's reason
 @id:convert-008 @area:convert @group:confirmation @shot:convert-008
+@custodial
 Feature: As a Blink user, I want to see why a transfer failed, so that I can try again or give up knowingly.
 
   When the server refuses the transfer, its message is shown in red under the note and the slider is

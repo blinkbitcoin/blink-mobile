@@ -3,6 +3,7 @@
 #
 # home-081: No forced conversion below the minimum
 @id:home-081 @area:home @group:modals @no-shot:none
+@non-custodial
 Feature: As a non-custodial user with dust in dollars, I want no conversion I cannot make, so that I am not stuck on a modal.
 
   Below the conversion minimum no conversion modal opens; a non-custodial account shows the

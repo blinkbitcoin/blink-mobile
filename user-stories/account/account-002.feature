@@ -3,6 +3,7 @@
 #
 # account-002: A trial account is warned to upgrade
 @id:account-002 @area:account @group:levels-and-upgrades @shot:account-002
+@custodial
 Feature: As a level-zero user, I want to understand the risk of staying on trial, so that I upgrade in time.
 
   A Level 0 account sees a **Trial Account** card, "Trial accounts have reduced transaction limits and

@@ -3,6 +3,7 @@
 #
 # settings-080: Default receive hides where Dollar is restricted
 @id:settings-080 @area:settings @group:preferences @no-shot:none
+@any
 Feature: As a Blink user in a restricted region, I want no Dollar default, so that I am not paid into a blocked balance.
 
   The row is hidden while the Dollar Balance is restricted and waits with a spinner until the region

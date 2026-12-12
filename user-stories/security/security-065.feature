@@ -3,6 +3,7 @@
 #
 # security-065: The authenticator code turns 2FA off
 @id:security-065 @area:security @group:changing-two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user, I want turning 2FA off to need the second factor, so that someone with only my phone or email cannot remove it.
 
   Continue asks for the authenticator's code; the right one turns it off with "Two-factor

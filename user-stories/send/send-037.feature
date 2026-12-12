@@ -3,6 +3,7 @@
 #
 # send-037: A merchant's success message appears in the note
 @id:send-037 @area:send @group:result @shot:send-037
+@any
 Feature: As a Blink user, I want the merchant's message after paying, so that I get the code or link they promised.
 
   When an LNURL payment carries a **success action**, its message, description and URL replace the

@@ -3,6 +3,7 @@
 #
 # home-077: The card row hides with amounts and waits for its balance
 @id:home-077 @area:home @group:balances @no-shot:none
+@custodial
 Feature: As a cardholder, I want the card row to behave like the wallet rows, so that hiding and loading look the same everywhere.
 
   A skeleton holds the card row while its balance loads, and a placeholder replaces the balance when

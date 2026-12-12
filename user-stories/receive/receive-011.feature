@@ -3,6 +3,7 @@
 #
 # receive-011: Tapping the QR copies the request
 @id:receive-011 @area:receive @group:the-request @shot:receive-011
+@any
 Feature: As a Blink user, I want to copy with one tap anywhere on the request, so that I paste it to the payer quickly.
 
   Tapping the QR, the readable request or **Copy** copies the invoice ("Invoice has been copied in the

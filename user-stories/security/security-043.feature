@@ -3,6 +3,7 @@
 #
 # security-043: Without a lock nothing relocks
 @id:security-043 @area:security @group:the-app-lock @no-shot:none
+@any
 Feature: As a Blink user without a lock, I want no lock screen, so that the app simply resumes.
 
   With no lock set, coming back never shows a lock.

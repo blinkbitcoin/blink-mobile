@@ -3,6 +3,7 @@
 #
 # onboarding-015: The sixth digit submits the phone code
 @id:onboarding-015 @area:onboarding @group:phone-login @shot:onboarding-015
+@logged-out
 Feature: As a Blink user, I want the code to submit itself, so that logging in takes as few taps as possible.
 
   The **code screen** reads "To confirm your phone number, enter the code we just sent you by SMS on

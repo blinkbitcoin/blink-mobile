@@ -3,6 +3,7 @@
 #
 # send-012: The first payment to a Blink address asks first
 @id:send-012 @area:send @group:destination @shot:send-012
+@any
 Feature: As a Blink user, I want to double-check a new recipient, so that I do not confuse a Blink address with a username from another wallet.
 
   A Blink address that is not yet a **contact** turns the field amber with "{name}@blink.sv exists as

@@ -3,6 +3,7 @@
 #
 # settings-093: A non-custodial account has no 2FA row
 @id:settings-093 @area:settings @group:security-and-privacy-rows @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want no Blink 2FA, so that Settings matches my wallet.
 
   Non-custodial accounts have no two-factor row.

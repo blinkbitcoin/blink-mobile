@@ -3,6 +3,7 @@
 #
 # people-027: A failed contact history keeps the Send button
 @id:people-027 @area:people @group:contacts @no-shot:none
+@any
 Feature: As a Blink user, I want to pay a contact even when their history fails, so that a query error does not block me.
 
   On failure a toast reads "Error loading transactions" and the list area is left blank so the **Send**

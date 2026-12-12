@@ -3,6 +3,7 @@
 #
 # security-062: Without non-custodial the 2FA modal stays closable
 @id:security-062 @area:security @group:two-factor-enforcement @no-shot:none
+@custodial
 Feature: As a Blink user without the alternative, I want no dead end, so that I am not locked out.
 
   With non-custodial accounts off, the modal of [[security-017]] keeps coming back instead, still

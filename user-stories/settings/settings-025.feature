@@ -3,6 +3,7 @@
 #
 # settings-025: A language can be picked from the list
 @id:settings-025 @area:settings @group:preferences @shot:settings-025
+@any
 Feature: As a Blink user, I want the app in my language, so that I understand it.
 
   The **Language** row reads "Language: Set by OS" until a language is picked from the list.

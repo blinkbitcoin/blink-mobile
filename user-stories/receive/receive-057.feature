@@ -3,6 +3,7 @@
 #
 # receive-057: Regenerate keeps the amount and note
 @id:receive-057 @area:receive @group:states @no-shot:none
+@any
 Feature: As a Blink user, I want to refresh an expired request in one tap, so that I do not rebuild it from scratch.
 
   "Regenerate Invoice" requests a fresh invoice with the same amount and note.

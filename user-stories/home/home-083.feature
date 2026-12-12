@@ -3,6 +3,7 @@
 #
 # home-083: Trial accounts are told trial accounts are closing
 @id:home-083 @area:home @group:modals @no-shot:none
+@custodial
 Feature: As a trial user, I want the real reason, so that I do not think my region was cut off.
 
   A level-zero account closing with the trial accounts is told "Blink is closing trial accounts" and

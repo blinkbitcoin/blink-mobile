@@ -3,6 +3,7 @@
 #
 # settings-049: In Incognito the banner address is disabled
 @id:settings-049 @area:settings @group:settings-home @no-shot:none
+@non-custodial
 Feature: As a non-custodial user in Incognito, I want to know why my address is off, so that I switch mode if I need it.
 
   In Incognito Mode the address reads "(disabled)", the copy icon is gone, and a tap explains that

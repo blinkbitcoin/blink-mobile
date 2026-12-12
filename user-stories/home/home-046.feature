@@ -3,6 +3,7 @@
 #
 # home-046: A long balance shrinks to fit one line
 @id:home-046 @area:home @group:header-and-balance @no-shot:none
+@any
 Feature: As a Blink user holding a large amount, I want every digit of my total visible, so that I can read it at once.
 
   A balance too long for the width shrinks its text so it stays on one line instead of wrapping or

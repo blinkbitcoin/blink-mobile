@@ -3,6 +3,7 @@
 #
 # settings-044: A trial account has no Login methods group
 @id:settings-044 @area:settings @group:settings-home @no-shot:none
+@custodial
 Feature: As a trial user, I want no group I cannot use, so that Settings stays relevant.
 
   A group with nothing to show is dropped entirely; a trial account has no Login methods group.

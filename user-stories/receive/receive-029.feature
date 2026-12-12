@@ -3,6 +3,7 @@
 #
 # receive-029: The readable request is cut in the middle
 @id:receive-029 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user, I want the ends of the request visible, so that I can compare it with what the payer sees.
 
   The readable request under the QR is truncated in the middle, so its start and end stay visible for

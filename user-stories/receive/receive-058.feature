@@ -3,6 +3,7 @@
 #
 # receive-058: A paid receive screen closes after five seconds
 @id:receive-058 @area:receive @group:states @no-shot:none
+@any
 Feature: As a merchant, I want the screen to clear itself, so that the next customer does not see the last request.
 
   The receive screen closes by itself five seconds after the paid state, back to Home.

@@ -3,6 +3,7 @@
 #
 # home-102: A closed bulletin animates out and stays acknowledged
 @id:home-102 @area:home @group:banners-and-bulletins @no-shot:none
+@custodial
 Feature: As a Blink user, I want a read announcement gone for good, so that Home stays clear.
 
   The close control acknowledges the bulletin too, and the card animates out and does not return.

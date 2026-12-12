@@ -3,6 +3,7 @@
 #
 # card-069: An unusable card is named as such
 @id:card-069 @area:card @group:dashboard @no-shot:none
+@custodial
 Feature: As a cardholder, I want an unusable card called unusable, so that I do not try to pay with it.
 
   A card that is neither active nor frozen (requested, not activated, cancelled or failed) reads

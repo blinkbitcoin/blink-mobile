@@ -3,6 +3,7 @@
 #
 # account-085: Phrase words are suggested from three letters
 @id:account-085 @area:account @group:restore @no-shot:none
+@logged-out
 Feature: As a returning user, I want suggestions, so that I type twelve words quickly.
 
   From the third letter, up to three backup words are offered above the button; a tapped one fills the

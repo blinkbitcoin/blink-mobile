@@ -3,6 +3,7 @@
 #
 # convert-024: Lowering the amount clears the balance error
 @id:convert-024 @area:convert @group:the-transfer-form @no-shot:none
+@any
 Feature: As a Blink user, I want the error gone once fixed, so that I can go on.
 
   The error goes as soon as the amount fits.

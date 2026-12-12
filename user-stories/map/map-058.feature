@@ -3,6 +3,7 @@
 #
 # map-058: A new place needs one category
 @id:map-058 @area:map @group:adding-a-place @no-shot:none
+@custodial
 Feature: As a merchant, I want to say what kind of place it is, so that it shows under the right filter.
 
   The **Category** shows 14 chips (every category but "Other"); tapping the chosen chip again clears

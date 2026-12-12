@@ -3,6 +3,7 @@
 #
 # map-061: Closing Suggest business discards it
 @id:map-061 @area:map @group:adding-a-place @no-shot:none
+@custodial
 Feature: As a merchant, I want to abandon a draft, so that I start fresh next time.
 
   The close icon slides the panel away and the next Add to map starts empty.

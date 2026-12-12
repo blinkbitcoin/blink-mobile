@@ -3,6 +3,7 @@
 #
 # account-010: Removing an inactive profile drops it
 @id:account-010 @area:account @group:switching-accounts @shot:account-010
+@any
 Feature: As a Blink user, I want to remove a profile from this phone, so that it is no longer one tap away.
 
   The close icon on a custodial profile opens **Log Out <address> from this device?**; removing an

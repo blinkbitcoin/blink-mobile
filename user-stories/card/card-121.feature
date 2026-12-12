@@ -3,6 +3,7 @@
 #
 # card-121: Delivery is by courier, free for the first card
 @id:card-121 @area:card @group:physical-card @no-shot:none
+@custodial
 Feature: As a cardholder, I want delivery time and cost before I order, so that I know when it arrives and what it costs.
 
   "Delivery" offers only "Courier delivery" in 3-7 business days, from remote configuration, "FREE"

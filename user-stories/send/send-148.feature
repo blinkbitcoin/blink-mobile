@@ -3,6 +3,7 @@
 #
 # send-148: A lost answer is told to wait
 @id:send-148 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want reassurance when the answer is lost, so that I do not pay again.
 
   A send whose answer was lost reads "Wait a moment, it will probably go through soon. Your money

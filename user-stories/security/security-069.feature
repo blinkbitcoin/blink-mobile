@@ -3,6 +3,7 @@
 #
 # security-069: A wrong code does not add the login
 @id:security-069 @area:security @group:changing-two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user with 2FA, I want a wrong code refused, so that nothing is added.
 
   A wrong code reads "That code is incorrect. Enter the current code from your authenticator app."

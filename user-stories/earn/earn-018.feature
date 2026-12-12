@@ -3,6 +3,7 @@
 #
 # earn-018: The daily-limit modal is asked once per visit
 @id:earn-018 @area:earn @group:the-learn-path @no-shot:none
+@custodial
 Feature: As a Blink user reading on, I want to be asked once, so that I am not interrupted at every section.
 
   After choosing to continue, further locked sections open without the modal for the rest of the

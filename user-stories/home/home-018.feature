@@ -3,6 +3,7 @@
 #
 # home-018: A card row appears on Staging for a usable Blink Card
 @id:home-018 @area:home @group:balances @no-shot:failed
+@custodial
 Feature: As a cardholder on Staging, I want my card on the home screen, so that I reach it without going through Settings.
 
   On the **Staging** instance only, a custodial account whose Blink Card is usable gets a row under the

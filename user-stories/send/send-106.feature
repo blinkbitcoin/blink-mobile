@@ -3,6 +3,7 @@
 #
 # send-106: A typed amount moves the slider
 @id:send-106 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want the slider to show my typed share, so that I see how much of my balance it is.
 
   An amount typed on the keypad moves the thumb with no percent shown.

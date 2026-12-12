@@ -3,6 +3,7 @@
 #
 # settings-101: Logs are offered in Incognito too
 @id:settings-101 @area:settings @group:advanced @no-shot:none
+@non-custodial
 Feature: As a non-custodial user in Incognito, I want my logs still shareable, so that support can help me.
 
   The row is offered in Incognito Mode as in Enhanced.

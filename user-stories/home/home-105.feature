@@ -3,6 +3,7 @@
 #
 # home-105: A build below the minimum must update
 @id:home-105 @area:home @group:banners-and-bulletins @no-shot:none
+@custodial
 Feature: As a Blink operator, I want unsupported builds stopped, so that no one uses a version that is no longer safe.
 
   When the build is older than the minimum supported build, a modal "This mobile version is no longer

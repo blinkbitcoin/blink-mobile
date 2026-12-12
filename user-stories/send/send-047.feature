@@ -3,6 +3,7 @@
 #
 # send-047: Slide to send shows the payment's progress
 @id:send-047 @area:send @group:confirmation @shot:send-047
+@any
 Feature: As a Blink user, I want to see that my payment is on its way, so that a slow send does not look stuck.
 
   Once slid, **slide to send** shows it is busy and its label moves on every three seconds:

@@ -3,6 +3,7 @@
 #
 # account-089: A failed restore keeps the terms open
 @id:account-089 @area:account @group:restore @no-shot:none
+@logged-out
 Feature: As a returning user, I want to retry, so that a hiccup does not end the restore.
 
   A failure toasts "Failed to restore wallet. Please try again." and leaves the terms open with

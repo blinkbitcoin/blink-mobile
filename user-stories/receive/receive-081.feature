@@ -3,6 +3,7 @@
 #
 # receive-081: Try again reconnects the wallet
 @id:receive-081 @area:receive @group:gates @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to retry from the notice, so that I do not leave and come back.
 
   "Try again" reconnects, and the receive screen loads once the network is back.

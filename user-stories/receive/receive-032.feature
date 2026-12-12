@@ -3,6 +3,7 @@
 #
 # receive-032: Copying a paycode copies the Lightning address
 @id:receive-032 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a merchant, I want to paste my address, so that I can send it in a message.
 
   Copying the paycode copies the address, with the toast "Lightning address has been copied in the

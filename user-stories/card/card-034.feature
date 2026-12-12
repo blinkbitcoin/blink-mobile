@@ -3,6 +3,7 @@
 #
 # card-034: The free membership says it is free for now
 @id:card-034 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want to know a fee may come later, so that a future fee is no surprise.
 
   The price comes from remote configuration and ships at zero. The free offer reads "Free" "for

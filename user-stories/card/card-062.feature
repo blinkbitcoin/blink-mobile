@@ -3,6 +3,7 @@
 #
 # card-062: The balance refreshes every 30 seconds
 @id:card-062 @area:card @group:dashboard @no-shot:none
+@custodial
 Feature: As a cardholder, I want the balance to follow a top-up, so that I see it arrive.
 
   While the dashboard is open the Card Balance is read again every 30 seconds, so a top-up shows

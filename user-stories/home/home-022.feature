@@ -3,6 +3,7 @@
 #
 # home-022: Receive is greyed while the wind-down blocks receiving
 @id:home-022 @area:home @group:modals @shot:home-022
+@custodial
 Feature: As a custodial user past the receive cutoff, I want a greyed Receive that explains itself, so that I am not left wondering why it does nothing.
 
   From the receive cutoff until the account is closed, the **Receive** button renders disabled; a tap

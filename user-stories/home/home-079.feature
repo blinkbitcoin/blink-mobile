@@ -3,6 +3,7 @@
 #
 # home-079: Upgrade to Level 1 starts the phone upgrade
 @id:home-079 @area:home @group:modals @no-shot:none
+@custodial
 Feature: As a level-zero user, I want the upgrade one tap from the reminder, so that I act while I think of it.
 
   "Upgrade to Level 1" opens the login method screen in create-account mode; the modal reopens when the

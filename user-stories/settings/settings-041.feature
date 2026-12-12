@@ -3,6 +3,7 @@
 #
 # settings-041: Emergency exit opens the recovery bundle
 @id:settings-041 @area:settings @group:security-and-privacy-rows @shot:settings-041
+@non-custodial
 Feature: As a non-custodial user, I want my emergency bundle one tap from Settings, so that I can leave without Blink if I ever have to.
 
   Every non-custodial account, backed up or not, has an **Emergency exit** row at the end of Security

@@ -3,6 +3,7 @@
 #
 # settings-055: Limits that fail to load say so
 @id:settings-055 @area:settings @group:the-account-group @no-shot:none
+@custodial
 Feature: As a Blink user, I want a failed load reported, so that I do not read wrong limits.
 
   When the limits cannot be loaded the screen reads "Unable to fetch limits at this time" with a

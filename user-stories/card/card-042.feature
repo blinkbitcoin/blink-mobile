@@ -3,6 +3,7 @@
 #
 # card-042: The documents open from their names
 @id:card-042 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want to read each document from where I accept it, so that I know what I sign.
 
   The linked names in the acknowledgements open their documents in the browser: "E-Sign Consent",

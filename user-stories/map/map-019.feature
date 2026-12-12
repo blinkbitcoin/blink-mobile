@@ -3,6 +3,7 @@
 #
 # map-019: Add to map opens Suggest business
 @id:map-019 @area:map @group:adding-a-place @shot:map-019
+@custodial
 Feature: As a merchant, I want a focused place to add my shop, so that nothing else gets in the way.
 
   **Add to map** hides the search bar, the filter button and the tab bar, shows a centre pin with the

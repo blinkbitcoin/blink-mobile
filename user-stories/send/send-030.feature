@@ -3,6 +3,7 @@
 #
 # send-030: Lightning is recommended for a costly on-chain send
 @id:send-030 @area:send @group:confirmation @shot:send-030
+@any
 Feature: As a Blink user, I want a nudge toward Lightning when on-chain is expensive, so that I choose the cheaper rail.
 
   When an on-chain fee is more than **2% of the total**, "High fee. We recommend Lightning." shows

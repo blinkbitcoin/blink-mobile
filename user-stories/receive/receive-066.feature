@@ -3,6 +3,7 @@
 #
 # receive-066: Details on the splash opens the payment
 @id:receive-066 @area:receive @group:incoming-payments @no-shot:none
+@any
 Feature: As a Blink user, I want to open the payment from its announcement, so that I see everything about it.
 
   "Details" closes the splash and opens the transaction detail, or the Unclaimed Deposits screen for a

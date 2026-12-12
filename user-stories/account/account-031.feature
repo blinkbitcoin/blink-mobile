@@ -3,6 +3,7 @@
 #
 # account-031: The history can be downloaded before migrating
 @id:account-031 @area:account @group:migration-to-non-custodial @shot:account-031
+@custodial
 Feature: As a Blink user, I want my old history, so that nothing is lost when the account closes.
 
   Accounts with transactions see **Download your transaction history** with "Download" and "Skip";

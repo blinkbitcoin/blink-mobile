@@ -3,6 +3,7 @@
 #
 # security-066: A wrong code keeps 2FA on
 @id:security-066 @area:security @group:changing-two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user, I want a wrong code refused, so that 2FA stays.
 
   A wrong code reads "That code is incorrect. Enter the current code from your authenticator app.",

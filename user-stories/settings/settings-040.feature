@@ -3,6 +3,7 @@
 #
 # settings-040: The web view refuses pages on other origins
 @id:settings-040 @area:settings @group:in-app-web-view @shot:settings-040
+@custodial
 Feature: As a Blink user, I want in-app pages to be Blink's, so that nothing else can pose as the app.
 
   The in-app **web view** is used for identity verification and the buy/sell pages. Only pages on the

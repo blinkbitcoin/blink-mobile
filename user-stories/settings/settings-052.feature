@@ -3,6 +3,7 @@
 #
 # settings-052: Your account says Non-custodial
 @id:settings-052 @area:settings @group:the-account-group @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want my account type shown, so that I know what I hold.
 
   A non-custodial account reads "Your account: Non-custodial".

@@ -3,6 +3,7 @@
 #
 # card-115: A failed PIN save is reported
 @id:card-115 @area:card @group:pin @no-shot:none
+@custodial
 Feature: As a cardholder, I want to know my PIN was not set, so that I do not go out with the old one.
 
   A save that fails shows "Failed to update PIN. Please try again."; a card that cannot be found shows

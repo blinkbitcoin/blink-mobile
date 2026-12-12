@@ -3,6 +3,7 @@
 #
 # account-081: Manual restore opens the phrase entry
 @id:account-081 @area:account @group:restore @no-shot:none
+@logged-out
 Feature: As a returning non-custodial user, I want to type my words, so that I restore without a cloud.
 
   "Manual backup" opens the phrase entry with "Enter first 6 words of your backup phrase".

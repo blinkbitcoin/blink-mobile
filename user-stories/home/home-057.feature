@@ -3,6 +3,7 @@
 #
 # home-057: A new-payment badge takes the slot before a pending pill
 @id:home-057 @area:home @group:header-and-balance @no-shot:none
+@any
 Feature: As a Blink user, I want the newest news first, so that a payment that just landed is not hidden behind an older pending one.
 
   When both apply, the unseen-transaction badge takes the slot first and the pending pill returns after

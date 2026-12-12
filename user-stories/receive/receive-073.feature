@@ -3,6 +3,7 @@
 #
 # receive-073: A non-custodial on-chain page always receives bitcoin
 @id:receive-073 @area:receive @group:wallets-and-modes @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want on-chain deposits in bitcoin, so that they land where a chain deposit can.
 
   On a non-custodial account the on-chain page always receives bitcoin and its pill cannot be toggled.

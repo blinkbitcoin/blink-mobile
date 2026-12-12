@@ -3,6 +3,7 @@
 #
 # earn-023: A right answer claims the sats
 @id:earn-023 @area:earn @group:lessons-and-quizzes @no-shot:none
+@custodial
 Feature: As a Blink user, I want my reward the moment I am right, so that learning pays at once.
 
   The right answer turns green with "Correct" feedback, the sats are claimed, and a **Keep digging!**

@@ -3,6 +3,7 @@
 #
 # map-037: Pay this merchant opens its payment link
 @id:map-037 @area:map @group:a-place @no-shot:none
+@any
 Feature: As a Blink user, I want to pay a place from its sheet, so that I need not scan at the till.
 
   A place with a payment link shows a **Pay this merchant** row.

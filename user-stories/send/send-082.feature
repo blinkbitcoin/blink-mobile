@@ -3,6 +3,7 @@
 #
 # send-082: Saved contacts are filtered as I type
 @id:send-082 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want to find a contact by typing, so that a long list stays usable.
 
   The list is filtered by the words typed in the field.

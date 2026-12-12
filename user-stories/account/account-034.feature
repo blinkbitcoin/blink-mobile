@@ -3,6 +3,7 @@
 #
 # account-034: Approve moves the balance after the start
 @id:account-034 @area:account @group:migration-to-non-custodial @shot:account-034
+@custodial
 Feature: As a Blink user, I want to see exactly what moves and what it costs, so that I approve with confidence.
 
   **Move your balance** shows the current Bitcoin and Dollar balances, the network fee (marked

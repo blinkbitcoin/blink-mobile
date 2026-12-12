@@ -3,6 +3,7 @@
 #
 # settings-108: Swiping cannot leave a new API key
 @id:settings-108 @area:settings @group:advanced @no-shot:none
+@custodial
 Feature: As a developer, I want no accidental exit, so that I do not lose the secret.
 
   A swipe or the Android system back cannot leave the screen.

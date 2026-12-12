@@ -3,6 +3,7 @@
 #
 # send-007: The destination field, Paste and Next
 @id:send-007 @area:send @group:destination @shot:send-007
+@any
 Feature: As a Blink user, I want one field for any kind of destination, so that I do not have to know what type it is.
 
   The **Send to** screen has an "Invoice or Address" field with a "Paste" link. The button under the

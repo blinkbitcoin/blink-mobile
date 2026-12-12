@@ -3,6 +3,7 @@
 #
 # card-105: A failed read of verified details can be retried
 @id:card-105 @area:card @group:personal-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want to retry a failed read, so that I see my details without leaving.
 
   A request that fails shows "Unexpected error occurred" with "Try Again", which asks again; the rest

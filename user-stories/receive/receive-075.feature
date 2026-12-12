@@ -3,6 +3,7 @@
 #
 # receive-075: A paid on-chain address rotates, even on screen
 @id:receive-075 @area:receive @group:wallets-and-modes @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a fresh address once one has been paid, so that my deposits are not trivially linked.
 
   Once a deposit lands on the address, seen in the payment history or as an unclaimed deposit, the next

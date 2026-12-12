@@ -3,6 +3,7 @@
 #
 # map-064: Editing clears a submission message
 @id:map-064 @area:map @group:adding-a-place @no-shot:none
+@custodial
 Feature: As a merchant, I want the error gone once I change something, so that it does not linger.
 
   Changing the category or going back to edit the name clears the message.

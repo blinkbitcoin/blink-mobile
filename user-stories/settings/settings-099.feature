@@ -3,6 +3,7 @@
 #
 # settings-099: Cancelling the logs shares nothing
 @id:settings-099 @area:settings @group:advanced @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to back out, so that nothing leaves the phone.
 
   Closing the explanation shares nothing.

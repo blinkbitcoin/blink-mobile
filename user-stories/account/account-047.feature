@@ -3,6 +3,7 @@
 #
 # account-047: A logout over a stored wallet keeps the lock
 @id:account-047 @area:account @group:levels-and-upgrades @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want my wallet still locked, so that logging out of custodial does not expose it.
 
   While a non-custodial wallet is still stored on the device, OK leads to the app lock instead of Get

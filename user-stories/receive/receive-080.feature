@@ -3,6 +3,7 @@
 #
 # receive-080: A refusing card service is reported
 @id:receive-080 @area:receive @group:nfc @no-shot:none
+@any
 Feature: As a merchant, I want a refused withdrawal said plainly, so that I do not hand over the goods.
 
   The card's service refusing the withdrawal is reported in an alert: "Failed to redeem Bitcoin. Please

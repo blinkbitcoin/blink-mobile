@@ -3,6 +3,7 @@
 #
 # receive-046: A custodial on-chain page states the deposit fee
 @id:receive-046 @area:receive @group:the-request @no-shot:none
+@custodial
 Feature: As a custodial user, I want the deposit fee before I give out the address, so that I know what arrives.
 
   A custodial account shows the deposit fee line beneath the address: "Deposit fee: … SAT for amounts

@@ -3,6 +3,7 @@
 #
 # onboarding-030: Dev builds open the developer screen on a gesture
 @id:onboarding-030 @area:onboarding @group:account-upgrade @shot:onboarding-030
+@logged-out
 Feature: As a developer, I want a hidden way into the developer screen, so that I can switch backends without a release-visible control.
 
   In **dev builds only**, tapping the logo on Get Started three times, or the version row in Settings,

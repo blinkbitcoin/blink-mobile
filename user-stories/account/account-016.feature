@@ -3,6 +3,7 @@
 #
 # account-016: Creating a non-custodial wallet
 @id:account-016 @area:account @group:the-non-custodial-account @shot:account-016
+@logged-out
 Feature: As a Blink user, I want my wallet created for me, so that I can start without any setup.
 
   After accepting the terms for a non-custodial account, the **wallet creation** screen shows

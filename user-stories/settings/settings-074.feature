@@ -3,6 +3,7 @@
 #
 # settings-074: A verified phone can be removed with an email
 @id:settings-074 @area:settings @group:preferences @no-shot:none
+@custodial
 Feature: As a Blink user, I want to remove an old number, so that it cannot log in.
 
   A verified phone shows the number, with a red remove icon only when a verified email exists.

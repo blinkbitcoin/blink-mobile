@@ -3,6 +3,7 @@
 #
 # account-011: A funded non-custodial account cannot be removed
 @id:account-011 @area:account @group:switching-accounts @shot:account-011
+@non-custodial
 Feature: As a non-custodial user, I want deletion blocked while I have funds, so that I cannot lose them by mistake.
 
   The close icon on a non-custodial entry probes the wallet's **balance** with a spinner; a funded

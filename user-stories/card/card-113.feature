@@ -3,6 +3,7 @@
 #
 # card-113: Back steps back through the PIN
 @id:card-113 @area:card @group:pin @no-shot:none
+@custodial
 Feature: As a cardholder, I want to go back a step, so that I can pick another PIN.
 
   Back on "Confirm new PIN" returns to "Enter new PIN" with the entry cleared.

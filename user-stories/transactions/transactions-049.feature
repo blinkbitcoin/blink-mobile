@@ -3,6 +3,7 @@
 #
 # transactions-049: A payment that fails to load can be retried
 @id:transactions-049 @area:transactions @group:detail @no-shot:none
+@any
 Feature: As a Blink user, I want to retry a failed lookup, so that a bad connection does not hide my payment.
 
   When the lookup fails it reads "Couldn't load this payment. Check your connection and try again."

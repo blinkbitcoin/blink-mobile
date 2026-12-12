@@ -3,6 +3,7 @@
 #
 # onboarding-019: Telegram Passport logs in
 @id:onboarding-019 @area:onboarding @group:telegram @no-shot:failed
+@logged-out
 Feature: As a Blink user, I want to log in with Telegram instead of an SMS code, so that I can use the channel I already trust.
 
   The **Telegram** screen opens the Telegram app with a Passport request as soon as it appears and

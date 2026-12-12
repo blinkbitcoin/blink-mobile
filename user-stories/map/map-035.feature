@@ -3,6 +3,7 @@
 #
 # map-035: No opening badge without a shared clock
 @id:map-035 @area:map @group:a-place @no-shot:none
+@any
 Feature: As a Blink user far away, I want no badge that may be wrong, so that I am not misled.
 
   Without a location, or in a different time zone, no badge is shown.

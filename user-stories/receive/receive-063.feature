@@ -3,6 +3,7 @@
 #
 # receive-063: The splash shows the payer's note
 @id:receive-063 @area:receive @group:incoming-payments @no-shot:none
+@any
 Feature: As a Blink user, I want the payer's note on the announcement, so that I know what the payment was for.
 
   When the payment carries a note, it shows under "Note" on the splash.

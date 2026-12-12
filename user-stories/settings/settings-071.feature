@@ -3,6 +3,7 @@
 #
 # settings-071: A verified email can be removed with a phone
 @id:settings-071 @area:settings @group:login-methods @no-shot:none
+@custodial
 Feature: As a Blink user, I want to remove an email I no longer use, so that it cannot log in.
 
   With a verified email and a verified phone, a red remove icon asks "Delete email" and, confirmed,

@@ -3,6 +3,7 @@
 #
 # onboarding-065: Send Again returns to the number
 @id:onboarding-065 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a Blink user, I want to fix my number or channel, so that the next code arrives.
 
   "Send Again" returns to the phone number screen.

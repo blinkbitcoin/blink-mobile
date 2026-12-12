@@ -3,6 +3,7 @@
 #
 # card-001: The card row on Home opens the dashboard
 @id:card-001 @area:card @group:access @shot:card-001
+@custodial
 Feature: As a cardholder, I want my card where my wallets are, so that I reach it from Home.
 
   The card dashboard opens from the **Card** row in the Home wallet overview, which shows the

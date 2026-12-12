@@ -3,6 +3,7 @@
 #
 # transactions-002: The history shows all accounts by default
 @id:transactions-002 @area:transactions @group:history @shot:transactions-002
+@any
 Feature: As a Blink user, I want all my transactions together by default, so that nothing is hidden from me.
 
   The dropdown at the top reads **All accounts** and both wallets' transactions are listed.

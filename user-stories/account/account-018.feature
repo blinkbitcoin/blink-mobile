@@ -3,6 +3,7 @@
 #
 # account-018: A cloud backup saves the phrase
 @id:account-018 @area:account @group:backup @shot:account-018
+@non-custodial
 Feature: As a non-custodial user, I want my phrase in my cloud, so that a new phone can restore it.
 
   **Let's back up your wallet** saves the phrase to the cloud provider; Continue uploads, confirms

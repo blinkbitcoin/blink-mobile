@@ -3,6 +3,7 @@
 #
 # send-135: A hidden balance shows on review when tapped
 @id:send-135 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user hiding amounts, I want to peek on review only, so that I check funds without unhiding everywhere.
 
   The wallet card shows the sending balance, or a placeholder when amounts are hidden until I tap it.

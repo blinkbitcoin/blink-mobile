@@ -3,6 +3,7 @@
 #
 # transactions-036: A sent payment's header says You sent
 @id:transactions-036 @area:transactions @group:detail @no-shot:none
+@any
 Feature: As a Blink user, I want sends marked as sends, so that I never mistake a payment for income.
 
   A sent payment's header reads **You sent**.

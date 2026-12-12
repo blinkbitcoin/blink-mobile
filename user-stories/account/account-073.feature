@@ -3,6 +3,7 @@
 #
 # account-073: An unticked check keeps Continue disabled
 @id:account-073 @area:account @group:backup @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want each warning read, so that I understand the risk.
 
   Continue stays disabled until all three are ticked.

@@ -3,6 +3,7 @@
 #
 # people-018: A non-custodial card lists the latest contacts
 @id:people-018 @area:people @group:contacts @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want my latest recipients, so that I can pay them again.
 
   On a non-custodial account the card is titled **All Contacts** and lists the three most recent

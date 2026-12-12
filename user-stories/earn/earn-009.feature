@@ -3,6 +3,7 @@
 #
 # earn-009: A finished section is celebrated
 @id:earn-009 @area:earn @group:lessons-and-quizzes @shot:earn-009
+@any
 Feature: As a Blink user, I want a celebration when a section is done, so that finishing feels rewarded.
 
   Answering the last question of a section opens the **section completed** screen: the sats of the

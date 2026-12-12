@@ -3,6 +3,7 @@
 #
 # card-021: A lost card is replaced and locked first
 @id:card-021 @area:card @group:replacement @shot:card-021
+@custodial
 Feature: As a cardholder, I want a replacement fast, so that losing a card does not stop me.
 
   **Replace card** starts with "Report card Issue" ("Let us know what happened to your card so we can

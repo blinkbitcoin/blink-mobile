@@ -3,6 +3,7 @@
 #
 # map-040: Place details that fail can be retried
 @id:map-040 @area:map @group:a-place @no-shot:none
+@any
 Feature: As a Blink user, I want to retry rather than assume the place has no details, so that I still reach it.
 
   When the request fails the expanded area reads **Couldn't load this place** with **Try Again**, and

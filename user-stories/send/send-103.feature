@@ -3,6 +3,7 @@
 #
 # send-103: An LNURL minimum holds Next
 @id:send-103 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want the payee's minimum shown, so that I send enough.
 
   An amount under an LNURL's minimum reads "… minimum" under the amount and holds Next.

@@ -3,6 +3,7 @@
 #
 # settings-103: Active API keys are listed newest first
 @id:settings-103 @area:settings @group:advanced @no-shot:none
+@custodial
 Feature: As a developer, I want my keys in order, so that I find the latest.
 
   The group lists the active keys, newest first; revoked and expired keys fold under an **Inactive

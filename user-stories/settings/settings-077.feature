@@ -3,6 +3,7 @@
 #
 # settings-077: The splash minimum can be raised
 @id:settings-077 @area:settings @group:preferences @no-shot:none
+@any
 Feature: As a Blink user, I want small payments quiet, so that only real payments interrupt me.
 
   While it is on, "Minimum amount (SAT)" holds the smallest payment that shows the splash, 100 sats

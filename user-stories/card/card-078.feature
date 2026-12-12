@@ -3,6 +3,7 @@
 #
 # card-078: Card information names type, status, issue date and network
 @id:card-078 @area:card @group:card-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want the card's facts in one block, so that I answer a merchant's questions.
 
   "Card information" shows the card type ("Virtual Visa debit" or "Physical Visa debit"), the status

@@ -3,6 +3,7 @@
 #
 # account-083: An encrypted backup asks for its password
 @id:account-083 @area:account @group:restore @no-shot:none
+@logged-out
 Feature: As a user who set a backup password, I want to enter it, so that my backup opens.
 
   An encrypted backup asks "Enter your encryption password" and rejects a wrong one with "Incorrect

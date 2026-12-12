@@ -3,6 +3,7 @@
 #
 # send-153: A recent lost send not yet found asks to wait
 @id:send-153 @area:send @group:confirmation @no-shot:none
+@custodial
 Feature: As a Blink user, I want time for a slow payment to show, so that I do not pay it again.
 
   One under three minutes old and not found yet reads the wait message.

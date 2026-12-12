@@ -3,6 +3,7 @@
 #
 # card-033: What's included says what is ready and what comes later
 @id:card-033 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want to know which benefits exist today, so that I do not apply for something that is not there.
 
   **What’s included** lists "Blink Card" (your Visa card, ready today), "Personal account manager"

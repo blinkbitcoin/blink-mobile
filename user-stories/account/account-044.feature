@@ -3,6 +3,7 @@
 #
 # account-044: Not now closes the upgrade modal
 @id:account-044 @area:account @group:levels-and-upgrades @no-shot:none
+@custodial
 Feature: As a trial user, I want to decline for now, so that I keep using my account.
 
   "Not now" closes it and leaves the account screen.

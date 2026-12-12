@@ -3,6 +3,7 @@
 #
 # send-160: A send-all whose fee moved is shown again
 @id:send-160 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want a new fee shown before it is paid, so that I agree to it.
 
   If the fee moved, the toast reads "The fee changed, so the amounts were updated.".

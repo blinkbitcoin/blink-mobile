@@ -3,6 +3,7 @@
 #
 # settings-072: The only login method cannot be removed
 @id:settings-072 @area:settings @group:login-methods @no-shot:none
+@custodial
 Feature: As a Blink user, I want one login kept, so that I am never locked out.
 
   Without a verified phone the email has no remove icon.

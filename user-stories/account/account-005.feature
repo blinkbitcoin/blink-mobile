@@ -3,6 +3,7 @@
 #
 # account-005: The account ID is masked and copyable
 @id:account-005 @area:account @group:levels-and-upgrades @shot:account-005
+@custodial
 Feature: As a Blink user, I want my account ID, so that I can give it to support.
 
   The **Account ID** group shows the id masked as dots followed by its last six characters,

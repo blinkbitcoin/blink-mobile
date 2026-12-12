@@ -3,6 +3,7 @@
 #
 # send-170: A long recipient is shortened on the receipt
 @id:send-170 @area:send @group:result @no-shot:none
+@any
 Feature: As a Blink user, I want a readable receipt, so that a long invoice does not fill it.
 
   Recipients print in full, except an invoice or LNURL over 50 characters, which is shortened in the

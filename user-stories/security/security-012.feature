@@ -3,6 +3,7 @@
 #
 # security-012: A wrong PIN on a challenge counts like the lock
 @id:security-012 @area:security @group:the-app-lock @shot:security-012
+@non-custodial
 Feature: As a Blink user, I want the challenge to be as strict as the lock, so that secrets are not the weak spot.
 
   The **PIN challenge** shown by a sensitive screen is the same keypad as the app lock and counts

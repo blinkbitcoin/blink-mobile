@@ -3,6 +3,7 @@
 #
 # account-092: A disabled migration is Temporarily unavailable
 @id:account-092 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a custodial user, I want a clear stop, so that I know to come back.
 
   When non-custodial is disabled by remote configuration the entry shows "Temporarily unavailable".

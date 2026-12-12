@@ -3,6 +3,7 @@
 #
 # earn-027: An unknown refusal says something is not right
 @id:earn-027 @area:earn @group:lessons-and-quizzes @no-shot:none
+@custodial
 Feature: As a Blink user, I want even an unexplained refusal shown, so that I know the sats did not come.
 
   A refusal with an unknown reason reads **Something's Not Right...**.

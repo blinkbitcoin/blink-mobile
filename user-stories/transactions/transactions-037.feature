@@ -3,6 +3,7 @@
 #
 # transactions-037: Tapping the detail amount hides it
 @id:transactions-037 @area:transactions @group:detail @no-shot:none
+@any
 Feature: As a Blink user, I want to hide the amount from the detail, so that I can show the screen safely.
 
   Tapping the amount toggles hidden amounts.

@@ -3,6 +3,7 @@
 #
 # card-109: A card that owes money cannot close
 @id:card-109 @area:card @group:closing-the-card @no-shot:none
+@custodial
 Feature: As a cardholder, I want a failed closing to point to support, so that I know who settles it.
 
   When the card owes money, or the close request fails, the toast "Failed to close card account.

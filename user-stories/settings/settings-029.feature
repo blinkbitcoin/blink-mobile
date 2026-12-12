@@ -3,6 +3,7 @@
 #
 # settings-029: Security and privacy opens the device security screen
 @id:settings-029 @area:settings @group:security-and-privacy-rows @shot:settings-029
+@any
 Feature: As a Blink user, I want to reach the lock settings, so that I can protect the app on my phone.
 
   The **Security and privacy** row opens the screen where biometrics, the PIN and the hidden

@@ -3,6 +3,7 @@
 #
 # security-067: A refused removal opens the manual reset
 @id:security-067 @area:security @group:changing-two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user, I want the reason a removal failed, so that I contact support.
 
   The same sheet replaces the code screen when the server refuses a removal for the balance.

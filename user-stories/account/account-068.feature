@@ -3,6 +3,7 @@
 #
 # account-068: A backup password needs twelve characters
 @id:account-068 @area:account @group:backup @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a strong password enforced, so that my cloud copy is safe.
 
   "Encrypt with additional password" reveals two password fields with a note that Blink cannot recover

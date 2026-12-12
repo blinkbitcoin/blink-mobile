@@ -3,6 +3,7 @@
 #
 # send-023: On-chain sends show a transaction priority
 @id:send-023 @area:send @group:details @shot:send-023
+@custodial
 Feature: As a Blink user, I want to trade speed for fee on an on-chain send, so that a payment that can wait costs less.
 
   An on-chain payment shows a **Transaction priority** row above the note with the tier and its ETA;

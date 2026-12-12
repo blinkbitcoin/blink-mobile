@@ -3,6 +3,7 @@
 #
 # onboarding-086: Learn how returns to the setup key
 @id:onboarding-086 @area:onboarding @group:two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user who asked for help, I want to come back where I was, so that I finish setup.
 
   Opened from the setup key's "Learn how", "I have an app" returns to it.

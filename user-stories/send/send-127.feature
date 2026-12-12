@@ -3,6 +3,7 @@
 #
 # send-127: An LNURL invoice for the wrong amount is refused
 @id:send-127 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want a wrong invoice refused, so that I never pay more than I typed.
 
   An invoice for another amount opens "Recipient sent the wrong amount" with "Change destination",

@@ -3,6 +3,7 @@
 #
 # transactions-061: A deferred claim says why
 @id:transactions-061 @area:transactions @group:unclaimed-deposits @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a deferred claim explained, so that I know when to try again.
 
   A claim the network defers explains why in the toast: the fee line or "Waiting for

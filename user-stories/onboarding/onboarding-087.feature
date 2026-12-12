@@ -3,6 +3,7 @@
 #
 # onboarding-087: On iOS the key is shared to a password manager
 @id:onboarding-087 @area:onboarding @group:welcome-steps @no-shot:none
+@custodial
 Feature: As an iPhone user, I want my key in my password manager, so that I keep it safely.
 
   On iOS "Share to a password manager" opens the share sheet with the account and the key.

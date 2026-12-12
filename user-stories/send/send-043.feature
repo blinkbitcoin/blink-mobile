@@ -3,6 +3,7 @@
 #
 # send-043: A non-custodial invoice for part of a satoshi
 @id:send-043 @area:send @group:details @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to pay an invoice priced in fractions of a sat, so that a merchant's exact invoice does not fail.
 
   A fixed-amount **Lightning invoice** may ask for an amount that is not a whole number of sats. A

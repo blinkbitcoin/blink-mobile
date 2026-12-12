@@ -3,6 +3,7 @@
 #
 # security-013: The PIN keypad offers Forgot PIN over a wallet
 @id:security-013 @area:security @group:the-app-lock @shot:security-013
+@non-custodial
 Feature: As a Blink user who forgot my PIN, I want a way off the lock screen, so that the app is not unusable without a reinstall.
 
   On a device that stores a non-custodial wallet a logout keeps the app lock, so both lock screens

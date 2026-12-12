@@ -3,6 +3,7 @@
 #
 # send-014: Saved contacts are listed by how often I paid them
 @id:send-014 @area:send @group:destination @shot:send-014
+@any
 Feature: As a Blink user, I want my usual recipients one tap away, so that repeat payments are quick.
 
   Contacts appear under "Or Saved", ordered by how often I paid them.

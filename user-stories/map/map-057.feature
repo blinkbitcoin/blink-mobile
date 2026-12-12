@@ -3,6 +3,7 @@
 #
 # map-057: Continue fixes the place on the map
 @id:map-057 @area:map @group:adding-a-place @no-shot:none
+@custodial
 Feature: As a merchant, I want my spot kept while I pick a category, so that panning does not move it.
 
   Continue fixes the place: the centre pin becomes a pin on the map that stays put as the map moves,

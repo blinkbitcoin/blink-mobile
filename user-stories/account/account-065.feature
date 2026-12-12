@@ -3,6 +3,7 @@
 #
 # account-065: Not now stays in Incognito
 @id:account-065 @area:account @group:the-non-custodial-account @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to keep my privacy, so that I decline the feature.
 
   "Not now" closes the prompt with the mode unchanged.

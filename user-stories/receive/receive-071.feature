@@ -3,6 +3,7 @@
 #
 # receive-071: Payments from the background are not replayed
 @id:receive-071 @area:receive @group:incoming-payments @no-shot:none
+@any
 Feature: As a Blink user, I want only live payments announced, so that old ones do not pop up on return.
 
   A payment that settled more than five seconds before the app came to the foreground is not announced

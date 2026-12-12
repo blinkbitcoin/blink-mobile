@@ -3,6 +3,7 @@
 #
 # send-149: The slider can be used again after a failure
 @id:send-149 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want to retry from review, so that a passing failure costs one slide.
 
   After a failure the slider returns to its start and can be slid again.

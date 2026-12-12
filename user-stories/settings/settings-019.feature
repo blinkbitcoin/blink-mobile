@@ -3,6 +3,7 @@
 #
 # settings-019: Tap to add email opens email registration
 @id:settings-019 @area:settings @group:login-methods @shot:settings-019
+@custodial
 Feature: As a Blink user, I want an email on my account, so that I can log in without my phone.
 
   The **Login methods** group (custodial, Level 1 and up) has an email row; without an email it reads

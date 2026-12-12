@@ -3,6 +3,7 @@
 #
 # onboarding-050: A non-custodial restore asks for the terms last
 @id:onboarding-050 @area:onboarding @group:terms-and-conditions @no-shot:none
+@logged-out
 Feature: As a returning non-custodial user, I want my backup checked before the terms, so that I do not accept for nothing.
 
   A restore checks the phrase or the cloud backup first; "Accept" then restores the wallet, with the

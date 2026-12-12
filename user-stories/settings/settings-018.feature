@@ -3,6 +3,7 @@
 #
 # settings-018: Incognito greys Ways to get paid
 @id:settings-018 @area:settings @group:ways-to-get-paid @shot:settings-018
+@non-custodial
 Feature: As a non-custodial user, I want to know why my payment tools are off, so that I can turn them back on.
 
   The whole **Ways to get paid** group is greyed out while the account is in Incognito Mode, and a tap

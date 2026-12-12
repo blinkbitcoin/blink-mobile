@@ -3,6 +3,7 @@
 #
 # receive-076: NFC asks for an amount first
 @id:receive-076 @area:receive @group:nfc @no-shot:none
+@any
 Feature: As a merchant, I want the amount set before the tap, so that the card is charged what I mean.
 
   With no amount set, the NFC button opens the amount sheet first; confirming an amount opens "Scan NFC

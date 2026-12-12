@@ -3,6 +3,7 @@
 #
 # send-020: Enter the amount on the keypad
 @id:send-020 @area:send @group:details @shot:send-020
+@any
 Feature: As a Blink user, I want to type how much to send in my own currency, so that I do not convert sats in my head.
 
   A **keypad** fills the bottom of the amount step. The hero shows the amount in the currency I type

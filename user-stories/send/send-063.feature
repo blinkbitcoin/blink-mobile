@@ -3,6 +3,7 @@
 #
 # send-063: Pasting plain text on the scanner is refused
 @id:send-063 @area:send @group:scanning @no-shot:none
+@any
 Feature: As a Blink user, I want a useless paste refused, so that I know what I copied.
 
   Clipboard text that is not a destination shows the "Invalid QR Code" alert with the text.

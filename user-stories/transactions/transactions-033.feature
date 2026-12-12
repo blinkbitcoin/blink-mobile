@@ -3,6 +3,7 @@
 #
 # transactions-033: Viewing a wallet's history marks it seen
 @id:transactions-033 @area:transactions @group:history @no-shot:none
+@any
 Feature: As a Blink user, I want highlights to go once I have looked, so that they do not repeat.
 
   Opening the list with that wallet in the filter marks its new payments seen for next time.

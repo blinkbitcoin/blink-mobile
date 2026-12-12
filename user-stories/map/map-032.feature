@@ -3,6 +3,7 @@
 #
 # map-032: An unsurveyed place asks for a survey
 @id:map-032 @area:map @group:a-place @no-shot:none
+@any
 Feature: As a Blink user, I want to know nobody checked a place, so that I treat it with care.
 
   A place never surveyed reads "This location needs to be surveyed".

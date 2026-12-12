@@ -3,6 +3,7 @@
 #
 # people-004: Search matches a contact's handle
 @id:people-004 @area:people @group:contacts @shot:people-004
+@any
 Feature: As a Blink user, I want to search my contacts, so that I can reach one name in a long list.
 
   A **Search** bar above the list matches any typed word against a contact's handle.

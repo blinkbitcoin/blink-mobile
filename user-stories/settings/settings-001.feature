@@ -3,6 +3,7 @@
 #
 # settings-001: Settings groups its rows by purpose
 @id:settings-001 @area:settings @group:settings-home @shot:settings-001
+@custodial
 Feature: As a Blink user, I want my settings sorted into groups, so that I find the one I need.
 
   Settings opens from the gear on the Home header. The rows sit in **groups** named Account, Ways to

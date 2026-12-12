@@ -3,6 +3,7 @@
 #
 # settings-116: A notification opens its external link
 @id:settings-116 @area:settings @group:in-app-web-view @no-shot:none
+@custodial
 Feature: As a Blink user, I want a link to a page opened, so that I read it.
 
   An external link opens the browser.

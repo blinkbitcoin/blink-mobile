@@ -3,6 +3,7 @@
 #
 # onboarding-005: Login opens the login method
 @id:onboarding-005 @area:onboarding @group:get-started @shot:onboarding-005
+@logged-out
 Feature: As a Blink user, I want the login button to route me to the right way back in, so that I can reach both a custodial login and a non-custodial restore.
 
   With non-custodial accounts off, "Login" opens the **login method** screen.

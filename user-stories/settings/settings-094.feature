@@ -3,6 +3,7 @@
 #
 # settings-094: Backup phrase runs the security checks first
 @id:settings-094 @area:settings @group:security-and-privacy-rows @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want my phrase protected, so that a borrowed phone cannot show it.
 
   **Backup phrase** opens the phrase behind the security checks.

@@ -3,6 +3,7 @@
 #
 # card-086: An unset limit reads No limit
 @id:card-086 @area:card @group:limits @no-shot:none
+@custodial
 Feature: As a cardholder, I want an unset limit named, so that I know nothing caps it.
 
   A spending or ATM limit that is not set reads "No limit", both in "Current limits" and as the input's

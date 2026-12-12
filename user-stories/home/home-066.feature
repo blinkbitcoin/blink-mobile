@@ -3,6 +3,7 @@
 #
 # home-066: Choosing a default continues to Receive
 @id:home-066 @area:home @group:action-row @no-shot:none
+@custodial
 Feature: As a Blink user, I want my choice to take me where I was going, so that setting a default costs no extra step.
 
   Choosing an option saves it as the default wallet and continues to the receive screen.

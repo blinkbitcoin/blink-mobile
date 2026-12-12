@@ -3,6 +3,7 @@
 #
 # card-058: The balance check returns by itself once covered
 @id:card-058 @area:card @group:investment @target @no-shot:unbuilt
+@custodial
 Feature: As an investor, I want the shortfall screen to step aside when I have topped up, so that I continue without extra taps.
 
   Until the price feed answers, the balance check shows a spinner instead of figures and its button

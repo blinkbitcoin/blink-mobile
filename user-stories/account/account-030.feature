@@ -3,6 +3,7 @@
 #
 # account-030: Keep receiving shows the address moves
 @id:account-030 @area:account @group:migration-to-non-custodial @shot:account-030
+@custodial
 Feature: As a merchant, I want to know my address survives, so that my customers keep paying me.
 
   An account with a Lightning address sees **Keep receiving as usual**, showing the address under

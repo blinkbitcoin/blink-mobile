@@ -3,6 +3,7 @@
 #
 # security-004: The PIN is removed with one switch
 @id:security-004 @area:security @group:the-security-and-privacy-screen @shot:security-004
+@any
 Feature: As a Blink user, I want to remove my PIN, so that I am not asked for it anymore.
 
   Switching **PIN code** off deletes the PIN and forgets any failed attempts against it.

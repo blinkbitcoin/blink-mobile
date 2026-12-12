@@ -3,6 +3,7 @@
 #
 # card-051: Seven amounts, each with the share it buys
 @id:card-051 @area:card @group:investment @target @no-shot:unbuilt
+@custodial
 Feature: As an invited member, I want each amount beside its share, so that I know what my money buys.
 
   **How much would you like to invest?** offers seven amounts, $1,000, $2,500, $5,000, $10,000,

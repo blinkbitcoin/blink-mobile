@@ -3,6 +3,7 @@
 #
 # account-015: Switch to Enhanced unlocks a gated feature
 @id:account-015 @area:account @group:the-non-custodial-account @shot:account-015
+@non-custodial
 Feature: As a non-custodial user, I want a way out of Incognito when I need a feature, so that I am not stuck.
 
   In Incognito Mode, tapping a feature that needs the region opens **This feature requires Enhanced

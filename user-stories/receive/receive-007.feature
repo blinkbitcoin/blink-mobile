@@ -3,6 +3,7 @@
 #
 # receive-007: The pill switches the receiving wallet
 @id:receive-007 @area:receive @group:the-request @shot:receive-007
+@any
 Feature: As a Blink user, I want to choose which balance a payment lands in, so that I can be paid in dollars or in bitcoin.
 
   The pill at the right of the amount row switches the **receiving wallet** between Bitcoin and Dollar;

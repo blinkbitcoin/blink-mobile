@@ -3,6 +3,7 @@
 #
 # home-096: The non-custodial explainer is per account
 @id:home-096 @area:home @group:banners-and-bulletins @no-shot:none
+@non-custodial
 Feature: As a user with two wallets, I want each wallet introduced, so that a second one is not skipped.
 
   Dismissing the card on one account leaves a second non-custodial account's card in place.

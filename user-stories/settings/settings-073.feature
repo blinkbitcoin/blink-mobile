@@ -3,6 +3,7 @@
 #
 # settings-073: Re-verifying with 2FA asks for the authenticator
 @id:settings-073 @area:settings @group:login-methods @no-shot:none
+@custodial
 Feature: As a Blink user with 2FA, I want re-verification to need my authenticator, so that nobody else can attach my address.
 
   An account with an authenticator is first asked for its code on the **Add email** screen.

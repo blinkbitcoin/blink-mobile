@@ -3,6 +3,7 @@
 #
 # people-015: A frequent contact's send icon starts a payment
 @id:people-015 @area:people @group:contacts @no-shot:none
+@any
 Feature: As a Blink user, I want to pay a regular in two taps, so that repeat payments are quick.
 
   Each contact has a send icon that opens the send flow with that username filled in.

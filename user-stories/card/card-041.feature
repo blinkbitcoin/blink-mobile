@@ -3,6 +3,7 @@
 #
 # card-041: Each question offers fixed choices
 @id:card-041 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want to pick rather than type, so that the application is quick and in the issuer's terms.
 
   **Occupation** lists ten occupations, from "Software Developers, Applications" to "Waiters and

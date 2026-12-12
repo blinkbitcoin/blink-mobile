@@ -3,6 +3,7 @@
 #
 # card-120: P.O. boxes are refused in any language
 @id:card-120 @area:card @group:physical-card @no-shot:none
+@custodial
 Feature: As a cardholder, I want a P.O. box refused up front, so that the courier is not sent where it cannot deliver.
 
   An address line naming a P.O. box is refused with "Cards cannot be delivered to P.O. boxes", whether

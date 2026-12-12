@@ -3,6 +3,7 @@
 #
 # send-003: An expired code is explained in an alert
 @id:send-003 @area:send @group:scanning @no-shot:failed
+@any
 Feature: As a Blink user, I want to know why a code did not work, so that I can ask for a new one.
 
   An expired invoice shows "Invalid QR Code" with the text found and "This invoice has expired".

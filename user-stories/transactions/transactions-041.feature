@@ -3,6 +3,7 @@
 #
 # transactions-041: The description can be copied
 @id:transactions-041 @area:transactions @group:detail @no-shot:none
+@any
 Feature: As a Blink user, I want to copy a description, so that I can paste it into my books.
 
   The Description row has a copy icon too.

@@ -3,6 +3,7 @@
 #
 # card-127: A failed lock stops the replacement
 @id:card-127 @area:card @group:replacement @no-shot:none
+@custodial
 Feature: As a cardholder, I want to know my lost card is still live, so that I try again or freeze it myself.
 
   When the lock fails, the toast "Failed to lock your card. Please try again." appears and the flow

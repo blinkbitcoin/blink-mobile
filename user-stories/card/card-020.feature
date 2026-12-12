@@ -3,6 +3,7 @@
 #
 # card-020: A physical card is ordered in two steps
 @id:card-020 @area:card @group:physical-card @shot:card-020
+@custodial
 Feature: As a cardholder, I want a physical card, so that I can pay in shops.
 
   **Order physical card** has two steps, "Shipping" and "Confirm". "Confirm your order" summarises the

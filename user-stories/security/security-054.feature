@@ -3,6 +3,7 @@
 #
 # security-054: Under every threshold there is no 2FA prompt
 @id:security-054 @area:security @group:two-factor-enforcement @no-shot:none
+@custodial
 Feature: As a Blink user with a small balance, I want no pressure, so that the app stays calm.
 
   Below the first threshold neither the card nor the banner shows.

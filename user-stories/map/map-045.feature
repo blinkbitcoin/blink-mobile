@@ -3,6 +3,7 @@
 #
 # map-045: Without location, search shows addresses
 @id:map-045 @area:map @group:filters-and-search @no-shot:none
+@any
 Feature: As a Blink user without location, I want addresses instead, so that I still know where each place is.
 
   Without location the results show the address.

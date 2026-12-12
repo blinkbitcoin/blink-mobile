@@ -3,6 +3,7 @@
 #
 # convert-040: A pending region verdict shows a spinner
 @id:convert-040 @area:convert @group:gates-and-drains @no-shot:none
+@any
 Feature: As a Blink user, I want a spinner rather than a blank screen, so that I know the app is working.
 
   While the region verdict is still pending the screen shows only a centred spinner, so a deep link

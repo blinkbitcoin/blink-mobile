@@ -3,6 +3,7 @@
 #
 # account-087: Pasting fills all twelve words
 @id:account-087 @area:account @group:restore @no-shot:none
+@logged-out
 Feature: As a returning user, I want to paste my phrase, so that I do not type it.
 
   "Paste" in the header fills all twelve boxes from a 12-word clipboard and stays on the first step so

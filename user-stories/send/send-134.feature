@@ -3,6 +3,7 @@
 #
 # send-134: Tapping the recipient on review copies it
 @id:send-134 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want to copy the destination on review, so that I can check it elsewhere.
 
   Tapping the destination on review copies it, with "Copied destination to clipboard".

@@ -3,6 +3,7 @@
 #
 # receive-002: An account with a username opens on its paycode
 @id:receive-002 @area:receive @group:the-request @shot:receive-002
+@custodial
 Feature: As a merchant, I want a QR that never expires, so that I can print it and be paid at any time.
 
   When the account has a **username** and the receiving wallet is the Bitcoin Balance, the first page

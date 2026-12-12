@@ -3,6 +3,7 @@
 #
 # home-005: A stable balance can be read in sats or in dollars
 @id:home-005 @area:home @group:header-and-balance @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user with a stable balance, I want to read my total in sats or in dollars, so that I can think in the unit I prefer.
 
   When the **stable balance** feature is on and active for a non-custodial account, a small toggle

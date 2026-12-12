@@ -36,9 +36,11 @@ export default {
     // accept formats the step modules it moves into adapter/steps with the app's formatter.
     format: ['pnpm', 'exec', 'biome', 'format', '--write'],
     // Every scenario runs in one or more kinds of account, each verified separately as its
-    // own variant (tools/story-contract/docs/namespaces.md): the reviewed overlay says which,
-    // else the first rule that matches, else it is unclassified. There is no "any": behaviour
-    // custodial and non-custodial accounts share is listed in both, and checked in both.
+    // own variant (tools/story-contract/docs/namespaces.md). Upstream says which: every story
+    // carries @custodial, @non-custodial, @any or @logged-out above its Feature line, or on
+    // each Scenario when they differ (blink-stories structure.md). A rule per tag reads it;
+    // @any runs in both kinds of account. A scenario without one is invalid, with no flow,
+    // until it is tagged upstream (required): the kind is the story's to say, never guessed.
     namespaces: {
       tag: 'account',
       values: {
@@ -55,67 +57,16 @@ export default {
       // Each variant starts in a fresh account of its kind: `account { kind: <namespace> }`,
       // the parameter the step library's account requests use too.
       fixture: { name: 'account', param: 'kind' },
+      // The reviewed overlay would outrank the tags, so there is none: the file does not
+      // exist, and a wrong tag is fixed upstream, not here.
       overrides: 'adapter/namespaces.overrides.json',
-      // First match wins: the narrow Given steps first, then the Feature line's persona,
-      // then whole areas or groups that only one kind of account has.
-      rules: [
-        {
-          // The account a scenario is in, not the feature flag ("non-custodial accounts
-          // are off"), a wallet it has not got ("no non-custodial wallet") or one it is
-          // only now creating or restoring.
-          name: 'non-custodial Given',
-          namespaces: ['non-custodial'],
-          given:
-            /(?<!\bno |restore a |chose a )(non|self)-custodial (account|wallet|user|session|dollar balance|fee quote|send|deposit)\b|\baccount is non-custodial\b|\b(incognito|enhanced) mode\b|\bbackup phrase\b|\bstable balance is (on|off)\b/i,
-        },
-        {
-          name: 'logged-out Given',
-          namespaces: ['logged-out'],
-          given:
-            /\bnot (logged|signed) in\b|\bbut logged out\b|\bfresh install\b|\brestore a non-custodial wallet\b|\bchose a non-custodial account\b|\bin create mode\b|\ballows (existing )?custodial accounts\b/i,
-        },
-        {
-          name: 'custodial Given',
-          namespaces: ['custodial'],
-          given:
-            /(?<!non-|self-)custodial (account|user|profile|session|fee quote|on-chain send)|\blevel[- ](0|1|2|zero|one|two)\b|\btrial account\b|\blogged in(to)?\b/i,
-        },
-        // A persona says who the user is; a story about restoring starts before the
-        // account is on the device, so it is left to the reviewed overlay.
-        {
-          name: 'non-custodial persona',
-          namespaces: ['non-custodial'],
-          feature: /^As a non-custodial user(?! restoring)\b(?!.*\brestore)/i,
-        },
-        {
-          name: 'custodial persona',
-          namespaces: ['custodial'],
-          feature:
-            /^As an? (custodial|trial|level[- ](zero|0|1|2|one|two)|new level 1|high-level|migrating) user\b(?!.*\brestore)|^As an? (new |privacy-minded )?cardholder\b|^As a user who must migrate\b/i,
-        },
-        {
-          name: 'logged-out persona',
-          namespaces: ['logged-out'],
-          feature:
-            /^As an? (visitor|signed-out user|logged-out user|user without a wallet|user browsing without a wallet)\b/i,
-        },
-        // The Blink card is only for custodial accounts.
-        { name: 'card area', namespaces: ['custodial'], area: 'card' },
-      ],
-    },
-    // Every story sets its scene in a Background, and the kind of account in a Given of it
-    // that a namespace rule recognises; a story that does not is invalid, with no flow, until
-    // it is fixed upstream (tools/story-contract/docs/cli.md).
-    // `pnpm stories:backgrounds` drafts the Background a story lacks with its namespace's
-    // Given below, for upstream (tools/story-contract/docs/cli.md); each is the step library's.
-    background: {
       required: true,
-      setsNamespace: true,
-      givens: {
-        custodial: 'I am logged in to a custodial account',
-        'non-custodial': 'my active account is non-custodial',
-        'logged-out': 'I am not logged in',
-      },
+      rules: [
+        { name: 'custodial tag', namespaces: ['custodial'], tag: /^@custodial$/ },
+        { name: 'non-custodial tag', namespaces: ['non-custodial'], tag: /^@non-custodial$/ },
+        { name: 'any tag', namespaces: ['custodial', 'non-custodial'], tag: /^@any$/ },
+        { name: 'logged-out tag', namespaces: ['logged-out'], tag: /^@logged-out$/ },
+      ],
     },
     // E2E coverage (tools/story-contract/docs/coverage.md): Metro started with
     // STORY_COVERAGE=1 instruments these files, the app sends its counters to

@@ -3,6 +3,7 @@
 #
 # security-061: The protection screen opens the authenticator
 @id:security-061 @area:security @group:two-factor-enforcement @no-shot:none
+@custodial
 Feature: As a blocked user, I want to unblock by adding 2FA, so that I get my wallet back.
 
   "Set authenticator" opens the onboarding; "Move to non-custodial" opens the migration.

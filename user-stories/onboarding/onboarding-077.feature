@@ -3,6 +3,7 @@
 #
 # onboarding-077: A confirmed email continues the welcome steps
 @id:onboarding-077 @area:onboarding @group:two-factor-authentication @no-shot:none
+@custodial
 Feature: As a new user, I want confirmation and to move on, so that I know the email works.
 
   Confirming the code shows "Email verified" with the address; three seconds after its check has drawn

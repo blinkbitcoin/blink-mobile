@@ -3,6 +3,7 @@
 #
 # map-039: A phone or email that cannot be dialled is plain text
 @id:map-039 @area:map @group:a-place @no-shot:none
+@any
 Feature: As a Blink user, I want to read a contact detail even when it is malformed, so that I can still copy it out by hand.
 
   A phone number or email address that is not in a shape the dialer or mail app can take still shows

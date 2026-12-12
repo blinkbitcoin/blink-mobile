@@ -3,6 +3,7 @@
 #
 # account-041: Pulling down refreshes the profile
 @id:account-041 @area:account @group:levels-and-upgrades @no-shot:none
+@any
 Feature: As a Blink user, I want my level current, so that a fresh upgrade shows.
 
   Pulling down shows a refresh spinner and reloads the profile.

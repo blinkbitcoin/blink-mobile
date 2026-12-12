@@ -3,6 +3,7 @@
 #
 # send-140: A cheap on-chain send gets no recommendation
 @id:send-140 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want no nagging when on-chain is cheap, so that review stays calm.
 
   At 2% or less no recommendation is shown.

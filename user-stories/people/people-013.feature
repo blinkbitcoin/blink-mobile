@@ -3,6 +3,7 @@
 #
 # people-013: Circles ask a non-custodial user to sign in
 @id:people-013 @area:people @group:circles-and-invites @shot:people-013
+@non-custodial
 Feature: As a Blink user without a custodial session, I want to know why circles are unavailable, so that I sign in to the right account.
 
   **My Circles** is gated on a signed-in **custodial** account. A non-custodial or logged-out user

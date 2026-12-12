@@ -3,6 +3,7 @@
 #
 # home-071: The Dollar row shows a second line only for another currency
 @id:home-071 @area:home @group:balances @no-shot:none
+@any
 Feature: As a Blink user abroad, I want my dollars in my currency too, so that I know their local value.
 
   The Dollar row shows the dollar value, with a second line in the display currency only when that is

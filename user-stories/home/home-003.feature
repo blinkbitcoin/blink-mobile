@@ -3,6 +3,7 @@
 #
 # home-003: The balance totals both wallets in the display currency
 @id:home-003 @area:home @group:header-and-balance @shot:home-003
+@any
 Feature: As a Blink user, I want one number for everything I hold, so that I know my total at a glance.
 
   The **balance** under the header adds the Bitcoin and Dollar balances, converted to the display

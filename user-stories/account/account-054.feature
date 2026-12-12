@@ -3,6 +3,7 @@
 #
 # account-054: A half-migrated wallet is not listed
 @id:account-054 @area:account @group:switching-accounts @no-shot:none
+@custodial
 Feature: As a migrating user, I want no unfinished wallet to switch to, so that I do not leave the migration.
 
   A non-custodial wallet still being set up by a migration is not listed.

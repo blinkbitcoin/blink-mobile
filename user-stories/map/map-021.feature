@@ -3,6 +3,7 @@
 #
 # map-021: Without location the map resumes where it was left
 @id:map-021 @area:map @group:the-map @no-shot:none
+@any
 Feature: As a Blink user without location, I want the map where I left it, so that I continue browsing.
 
   Without permission it opens on the region last viewed; the region is saved as the map is panned.

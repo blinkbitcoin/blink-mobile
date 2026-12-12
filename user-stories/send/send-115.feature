@@ -3,6 +3,7 @@
 #
 # send-115: Choosing a slower tier
 @id:send-115 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want a cheaper, slower tier, so that I save on a payment that can wait.
 
   Tapping the row offers Priority, Standard and Economy, about 10m, 4h and 24h for a custodial

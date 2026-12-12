@@ -3,6 +3,7 @@
 #
 # transactions-018: Claim now claims a deposit
 @id:transactions-018 @area:transactions @group:unclaimed-deposits @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to claim a stuck deposit, so that the sats reach my balance.
 
   **Claim now** claims the deposit with the fee the network currently requires. The button becomes a

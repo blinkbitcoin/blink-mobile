@@ -3,6 +3,7 @@
 #
 # security-058: The last close says so
 @id:security-058 @area:security @group:two-factor-enforcement @no-shot:none
+@custodial
 Feature: As a Blink user, I want to know this is my last chance, so that I am not surprised by a block.
 
   The third time reads "This is the last time you can dismiss this."

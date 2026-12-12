@@ -3,6 +3,7 @@
 #
 # send-124: My note is sent as a Lightning address comment
 @id:send-124 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want my note to reach the payee, so that they know what I paid for.
 
   A Lightning address or LNURL fills the field with its own description; for one that accepts

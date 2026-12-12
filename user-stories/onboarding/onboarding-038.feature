@@ -3,6 +3,7 @@
 #
 # onboarding-038: With one account type, Create account checks the region
 @id:onboarding-038 @area:onboarding @group:get-started @no-shot:none
+@logged-out
 Feature: As a new user, I want no choice where there is nothing to choose, so that signup is shorter.
 
   With a single type, the Get Started button submits that type itself: it runs the region check, with

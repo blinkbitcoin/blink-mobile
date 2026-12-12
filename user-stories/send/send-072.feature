@@ -3,6 +3,7 @@
 #
 # send-072: A malformed Lightning address is refused
 @id:send-072 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want a mistyped address caught, so that I correct it.
 
   A Lightning address that cannot be parsed reads "We can't parse this Lightning address…".

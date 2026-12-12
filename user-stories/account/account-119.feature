@@ -3,6 +3,7 @@
 #
 # account-119: An offboard-only region gets a withdraw bulletin
 @id:account-119 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a user in an offboard-only region, I want to know I must withdraw, so that I do not lose access.
 
   The bulletin starts "Blink cannot offer custodial accounts in your region." with the deadline, the

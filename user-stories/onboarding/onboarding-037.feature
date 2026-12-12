@@ -3,6 +3,7 @@
 #
 # onboarding-037: A fresh Get Started has no back button
 @id:onboarding-037 @area:onboarding @group:get-started @no-shot:none
+@logged-out
 Feature: As a new user, I want no back button that leads nowhere, so that the first screen is clear.
 
   A fresh install, a logout or an account deletion arrive with nothing to go back to, so the header is

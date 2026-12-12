@@ -3,6 +3,7 @@
 #
 # account-070: An existing cloud backup asks before overwriting
 @id:account-070 @area:account @group:backup @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to know a backup exists, so that I do not lose another wallet's.
 
   "Backup found" shows the old backup's address and creation date before it is overwritten.

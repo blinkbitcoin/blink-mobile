@@ -3,6 +3,7 @@
 #
 # convert-029: Unknown conversion limits pause transfers
 @id:convert-029 @area:convert @group:the-transfer-form @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want no transfer before its limits are known, so that I do not review one that will fail.
 
   When the limits cannot be loaded, the error line reads "Transfers are temporarily unavailable.

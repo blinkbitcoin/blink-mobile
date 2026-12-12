@@ -3,6 +3,7 @@
 #
 # card-111: A weak PIN is refused
 @id:card-111 @area:card @group:pin @no-shot:none
+@custodial
 Feature: As a cardholder, I want an obvious PIN refused, so that a thief cannot guess it.
 
   A repeated or sequential PIN, such as "1111" or "1234", is refused with "This PIN is too easy to

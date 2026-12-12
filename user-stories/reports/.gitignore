@@ -9,5 +9,3 @@ run-history.json
 run-artifacts/
 # What the last `pnpm stories:coverage` on this machine found no story reaches (tools/story-contract/docs/coverage.md).
 e2e-gaps.md
-# What the last `pnpm stories:backgrounds` drafted, for upstream (tools/story-contract/docs/cli.md).
-backgrounds.md

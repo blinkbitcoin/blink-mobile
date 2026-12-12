@@ -3,6 +3,7 @@
 #
 # send-126: A failed LNURL fetch can be retried
 @id:send-126 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want to retry an unreachable recipient, so that a blip does not end the payment.
 
   A failure reads "Something went wrong" under the amount and opens "Couldn't reach the recipient"

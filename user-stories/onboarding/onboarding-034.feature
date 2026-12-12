@@ -3,6 +3,7 @@
 #
 # onboarding-034: Get Started names a non-Main instance
 @id:onboarding-034 @area:onboarding @group:get-started @no-shot:none
+@logged-out
 Feature: As a tester, I want to see which backend the app talks to, so that I do not mistake staging for production.
 
   On any instance other than Main the instance name is printed above the logo in orange.

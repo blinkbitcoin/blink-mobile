@@ -3,6 +3,7 @@
 #
 # people-006: A contact's detail shows our history
 @id:people-006 @area:people @group:contacts @shot:people-006
+@custodial
 Feature: As a Blink user, I want to see my history with one contact, so that I recall what we exchanged.
 
   The contact detail shows the contact's **Lightning address** in the header and the transactions with

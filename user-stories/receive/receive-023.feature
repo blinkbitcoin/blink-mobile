@@ -3,6 +3,7 @@
 #
 # receive-023: New makes a fresh on-chain address
 @id:receive-023 @area:receive @group:the-request @shot:receive-023
+@any
 Feature: As a Blink user, I want a fresh on-chain address on demand, so that I can give each payer an address of their own.
 
   The on-chain page has a third button, **New**, beside Copy and Share. It shows a spinner while the

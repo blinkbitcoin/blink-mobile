@@ -3,6 +3,7 @@
 #
 # onboarding-024: Welcome to Level 1 lists what was unlocked
 @id:onboarding-024 @area:onboarding @group:welcome-steps @shot:onboarding-024
+@custodial
 Feature: As a new level 1 user, I want to see what my upgrade unlocked, so that I know what I can now do.
 
   The first welcome step is titled "New features unlocked for your account:" and lists receiving

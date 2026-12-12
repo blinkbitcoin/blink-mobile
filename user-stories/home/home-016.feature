@@ -3,6 +3,7 @@
 #
 # home-016: An empty gated Dollar row says why it is off
 @id:home-016 @area:home @group:balances @shot:home-016
+@any
 Feature: As a Blink user in a gated region, I want the Dollar row to say why it is off, so that I do not think my money vanished.
 
   In a **gated region** the Dollar row is greyed and reads "not available in your region" when it holds

@@ -3,6 +3,7 @@
 #
 # home-010: A gated Transfer stays visible and greyed
 @id:home-010 @area:home @group:action-row @shot:home-010
+@any
 Feature: As a Blink user whose transfers are gated, I want the button kept in place, so that the row does not jump.
 
   Transfer renders greyed out while the **region** still resolves, in a sanctioned region, and when

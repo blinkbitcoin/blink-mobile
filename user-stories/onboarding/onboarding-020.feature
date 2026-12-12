@@ -3,6 +3,7 @@
 #
 # onboarding-020: Email login checks the address
 @id:onboarding-020 @area:onboarding @group:email @shot:onboarding-020
+@logged-out
 Feature: As a Blink user, I want to log in with my email, so that I can get in without my phone number.
 
   The **email login** screen says "Enter your email address, and we'll send you an access code." with

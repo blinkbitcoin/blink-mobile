@@ -3,6 +3,7 @@
 #
 # security-056: The reminder stops after three closes
 @id:security-056 @area:security @group:two-factor-enforcement @no-shot:none
+@custodial
 Feature: As a Blink user, I want to be left alone after saying no, so that the reminder is not endless.
 
   After it has been closed, or its setup left unfinished, three times it stops coming back.

@@ -3,6 +3,7 @@
 #
 # settings-100: Empty logs say so
 @id:settings-100 @area:settings @group:advanced @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to know there is nothing to send, so that I tell support.
 
   With nothing logged yet a toast says so.

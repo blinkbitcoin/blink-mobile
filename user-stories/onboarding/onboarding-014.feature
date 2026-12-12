@@ -3,6 +3,7 @@
 #
 # onboarding-014: A code request passes a captcha on Main
 @id:onboarding-014 @area:onboarding @group:phone-login @no-shot:failed
+@logged-out
 Feature: As a Blink operator, I want code requests to come from real devices, so that the SMS channel is not abused.
 
   On the Main instance submitting a valid number first proves the request is human: through **App

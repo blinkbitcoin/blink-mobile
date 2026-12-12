@@ -3,6 +3,7 @@
 #
 # home-039: Without an exchange rate the balance is shown in sats
 @id:home-039 @area:home @group:header-and-balance @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want my balance even when no price can be had, so that an outage does not hide my money.
 
   When a **non-custodial** account has no exchange rate from any source and none is coming, the total

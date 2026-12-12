@@ -3,6 +3,7 @@
 #
 # card-110: Confirm waits for the typed word
 @id:card-110 @area:card @group:closing-the-card @no-shot:none
+@custodial
 Feature: As a cardholder, I want to type my intent, so that one stray tap never closes the card.
 
   In the closing modal "Confirm" stays disabled until the field holds "close".

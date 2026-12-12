@@ -3,6 +3,7 @@
 #
 # receive-018: An unused on-chain address is reused
 @id:receive-018 @area:receive @group:wallets-and-modes @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want the same address until it is used, so that I can give it out more than once.
 
   The **on-chain address** of a non-custodial wallet is reused until a deposit lands on it.

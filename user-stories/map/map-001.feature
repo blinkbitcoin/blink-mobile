@@ -3,6 +3,7 @@
 #
 # map-001: The map opens on the user's position
 @id:map-001 @area:map @group:the-map @shot:map-001
+@any
 Feature: As a Blink user, I want the map to open where I am, so that I do not start every visit by panning across the world.
 
   With location permission granted the **Map** opens centred on the user with the blue location dot.

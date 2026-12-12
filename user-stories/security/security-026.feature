@@ -3,6 +3,7 @@
 #
 # security-026: Mismatched PIN entries start over
 @id:security-026 @area:security @group:the-security-and-privacy-screen @no-shot:none
+@any
 Feature: As a Blink user, I want a typo caught, so that I do not set a PIN I cannot repeat.
 
   A second entry that differs restarts with "Pins didn't match - Set your PIN code".

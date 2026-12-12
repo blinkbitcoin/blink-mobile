@@ -3,6 +3,7 @@
 #
 # card-140: Additional fee details fold away
 @id:card-140 @area:card @group:fee-schedule @no-shot:none
+@custodial
 Feature: As a cardholder, I want the fine print one tap away, so that the schedule stays short.
 
   A collapsible "Additional fee details" holds "Foreign currency" (the card network's conversion) and

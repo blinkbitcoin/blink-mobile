@@ -3,6 +3,7 @@
 #
 # convert-019: An amount worth nothing on the other side is refused
 @id:convert-019 @area:convert @group:the-transfer-form @no-shot:none
+@any
 Feature: As a Blink user, I want no transfer that arrives as zero, so that I do not convert for nothing.
 
   **Review transfer** stays disabled while the receiving side rounds to less than one unit.

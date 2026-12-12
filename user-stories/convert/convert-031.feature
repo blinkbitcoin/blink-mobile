@@ -3,6 +3,7 @@
 #
 # convert-031: A dollar to bitcoin review marks bitcoin approximate
 @id:convert-031 @area:convert @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want the note to match my direction, so that I know which side may vary.
 
   From Dollar to Bitcoin, the note names the Bitcoin amount and the slider reads "Transfer Dollar to

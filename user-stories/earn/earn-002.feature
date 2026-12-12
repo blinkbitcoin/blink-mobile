@@ -3,6 +3,7 @@
 #
 # earn-002: The badger promises sats for learning
 @id:earn-002 @area:earn @group:the-learn-path @shot:earn-002
+@custodial
 Feature: As a Blink user, I want to know the lessons pay sats, so that I am encouraged to start.
 
   At the foot of the path a badger reads "Dig your way through these lessons and earn as you learn".

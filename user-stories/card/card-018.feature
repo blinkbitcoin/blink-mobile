@@ -3,6 +3,7 @@
 #
 # card-018: The PIN can be changed after the device lock
 @id:card-018 @area:card @group:pin @shot:card-018
+@custodial
 Feature: As a cardholder, I want to change my PIN, so that a PIN someone saw is no longer valid.
 
   **Change PIN** first runs the device lock ("Verify your identity to change PIN"), then asks "Enter

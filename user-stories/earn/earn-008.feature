@@ -3,6 +3,7 @@
 #
 # earn-008: A completed lesson can be reviewed
 @id:earn-008 @area:earn @group:lessons-and-quizzes @shot:earn-008
+@custodial
 Feature: As a Blink user, I want to reread a lesson I finished, so that I can review the answer.
 
   Opening a completed lesson reads **Quiz completed and {n} sats earned** at the bottom with a

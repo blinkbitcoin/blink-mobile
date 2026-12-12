@@ -3,6 +3,7 @@
 #
 # onboarding-081: The authenticator code validates the setup
 @id:onboarding-081 @area:onboarding @group:two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user, I want to prove the app works, so that I am not locked out by a bad setup.
 
   "Next" asks for the code; an accepted one moves on to backing up the key ([[onboarding-032]]), a

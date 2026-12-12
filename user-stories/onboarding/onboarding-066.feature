@@ -3,6 +3,7 @@
 #
 # onboarding-066: Too many code attempts ask to wait
 @id:onboarding-066 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a Blink user, I want to know I am locked for now, so that I stop guessing.
 
   Too many attempts read "Too many attempts. Please try again later."

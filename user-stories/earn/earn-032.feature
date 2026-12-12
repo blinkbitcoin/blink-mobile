@@ -3,6 +3,7 @@
 #
 # earn-032: A non-custodial account bypasses the Learn gate
 @id:earn-032 @area:earn @group:gates @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want the lessons without a custodial login, so that I can learn on my wallet.
 
   A non-custodial account gets the lessons without signing in to a custodial account.

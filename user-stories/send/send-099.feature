@@ -3,6 +3,7 @@
 #
 # send-099: Tapping the amount swaps the typing currency
 @id:send-099 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want to type in sats when I think in sats, so that I enter the exact figure.
 
   Tapping the amount swaps which currency the keys type.

@@ -3,6 +3,7 @@
 #
 # security-030: Set on a score row opens its flow
 @id:security-030 @area:security @group:the-app-lock @no-shot:none
+@custodial
 Feature: As a Blink user, I want to fix a gap in one tap, so that I raise my score.
 
   A signal not yet done shows "Set" and opens the flow that sets it.

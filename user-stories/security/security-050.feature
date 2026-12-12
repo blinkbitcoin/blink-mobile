@@ -3,6 +3,7 @@
 #
 # security-050: A wallet that cannot be removed keeps the lock
 @id:security-050 @area:security @group:the-app-lock @no-shot:none
+@custodial
 Feature: As a Blink user, I want a failed removal told, so that I try again.
 
   A wallet that cannot be removed leaves the lock in place with "Some wallets could not be removed.

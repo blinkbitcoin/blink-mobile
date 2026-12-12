@@ -3,6 +3,7 @@
 #
 # convert-011: A non-custodial confirmation shows the transfer fee
 @id:convert-011 @area:convert @group:confirmation @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to see the fee before I confirm, so that I know what the transfer costs.
 
   A non-custodial confirmation adds a **Transfer fee** card between the amounts and the note, and the

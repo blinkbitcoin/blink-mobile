@@ -3,6 +3,7 @@
 #
 # convert-037: An earlier transfer still confirming holds the next
 @id:convert-037 @area:convert @group:confirmation @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to wait for the first transfer, so that I do not convert twice.
 
   While an earlier one may still deliver, it reads "Your earlier transfer is still being confirmed.

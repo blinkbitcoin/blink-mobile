@@ -3,6 +3,7 @@
 #
 # send-036: A pending Lightning payment says to wait
 @id:send-036 @area:send @group:result @shot:send-036
+@any
 Feature: As a Blink user, I want to know when a payment is sent but not yet final, so that I check back instead of paying twice.
 
   A Lightning payment still **pending** opens "Transaction pending" with "Give it a moment, it should go

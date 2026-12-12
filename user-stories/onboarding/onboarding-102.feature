@@ -3,6 +3,7 @@
 #
 # onboarding-102: Local prefills the phone number
 @id:onboarding-102 @area:onboarding @group:account-upgrade @no-shot:none
+@logged-out
 Feature: As a developer, I want a test number ready, so that local logins are quick.
 
   On the Local instance the phone field is prefilled with 66667777.

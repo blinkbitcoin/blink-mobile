@@ -3,6 +3,7 @@
 #
 # send-150: A repeated attempt not found yet sends nothing
 @id:send-150 @area:send @group:confirmation @no-shot:none
+@custodial
 Feature: As a Blink user, I want no second payment while the first is unknown, so that I never pay twice.
 
   Not found, it reads the wait message with "Home", and nothing is sent again.

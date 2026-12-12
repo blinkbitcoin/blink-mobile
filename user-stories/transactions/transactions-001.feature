@@ -3,6 +3,7 @@
 #
 # transactions-001: The history groups transactions by day
 @id:transactions-001 @area:transactions @group:history @shot:transactions-001
+@any
 Feature: As a Blink user, I want my transactions grouped by day, so that I can find a payment by when it happened.
 
   The **Transaction History** lists every transaction of the account, newest first, under day headers

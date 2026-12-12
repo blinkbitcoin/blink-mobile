@@ -3,6 +3,7 @@
 #
 # send-045: Your own on-chain address is refused when typed
 @id:send-045 @area:send @group:destination @no-shot:failed
+@non-custodial
 Feature: As a Blink user, I want a send to my own on-chain address stopped, so that I do not pay network fees to move money nowhere.
 
   A **non-custodial** wallet refuses an on-chain address it handed out itself, any of the last 50

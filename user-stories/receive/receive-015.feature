@@ -3,6 +3,7 @@
 #
 # receive-015: A non-custodial dollar request waits for its conversion
 @id:receive-015 @area:receive @group:states @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want incoming sats converted to my stable balance, so that I hold dollars without a manual step.
 
   For a **non-custodial** account receiving to the Dollar Balance, a paid invoice first shows "Please

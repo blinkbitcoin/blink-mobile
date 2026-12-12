@@ -3,6 +3,7 @@
 #
 # send-111: At the top levels the limit sheet offers support
 @id:send-111 @area:send @group:details @no-shot:none
+@custodial
 Feature: As a high-level user, I want to reach support for a higher limit, so that I am not told to upgrade.
 
   At levels two and three the sheet's link reads "Contact support".

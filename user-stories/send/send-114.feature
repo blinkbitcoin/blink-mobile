@@ -3,6 +3,7 @@
 #
 # send-114: Tapping the error line reopens the sheet
 @id:send-114 @area:send @group:details @no-shot:none
+@custodial
 Feature: As a Blink user, I want the reason back after closing it, so that I can read it again.
 
   Tapping "Something went wrong" under the amount opens the sheet again.

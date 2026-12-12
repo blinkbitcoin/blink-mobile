@@ -3,6 +3,7 @@
 #
 # card-030: Signed out, the dashboard asks for a sign-in
 @id:card-030 @area:card @group:access @no-shot:none
+@non-custodial
 Feature: As a signed-out user, I want to be told the card needs a sign-in, so that I know what to do.
 
   The dashboard sits behind a backend gate: a user who is not signed in sees **Sign in required**

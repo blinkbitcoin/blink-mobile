@@ -3,6 +3,7 @@
 #
 # card-099: Support opens the mail app
 @id:card-099 @area:card @group:settings @no-shot:none
+@custodial
 Feature: As a cardholder, I want to write to support from the card settings, so that I get help where I manage the card.
 
   The "Support" group's "Contact Support" row opens the mail app to Blink's feedback address.

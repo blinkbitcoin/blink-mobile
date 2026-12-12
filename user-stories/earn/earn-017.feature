@@ -3,6 +3,7 @@
 #
 # earn-017: Close keeps the path
 @id:earn-017 @area:earn @group:the-learn-path @no-shot:none
+@custodial
 Feature: As a Blink user, I want to wait for tomorrow's sats, so that I do not lose the reward.
 
   **Close** closes the modal and leaves the path.

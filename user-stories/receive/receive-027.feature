@@ -3,6 +3,7 @@
 #
 # receive-027: The amount sheet opens in the currency last chosen
 @id:receive-027 @area:receive @group:the-request @shot:receive-027
+@any
 Feature: As a Blink user, I want the amount sheet to open in the unit I think in, so that I do not swap currencies on every request.
 
   The **amount sheet** opens in the currency last picked on an amount keypad, in Receive or in Send: the

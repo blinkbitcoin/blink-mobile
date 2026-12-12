@@ -3,6 +3,7 @@
 #
 # home-063: No dollar token, no explanation
 @id:home-063 @area:home @group:action-row @no-shot:none
+@non-custodial
 Feature: As a non-custodial user on a test network, I want no prompt that cannot help, so that a missing token is not mistaken for a region rule.
 
   When a non-custodial account's network has no dollar token, the greyed Transfer does nothing when

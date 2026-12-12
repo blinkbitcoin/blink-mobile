@@ -3,6 +3,7 @@
 #
 # send-071: An invoice with an invalid amount is refused
 @id:send-071 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want a malformed amount refused, so that I do not pay a wrong sum.
 
   A destination whose amount cannot be used reads "This contains an invalid amount…".

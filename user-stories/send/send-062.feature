@@ -3,6 +3,7 @@
 #
 # send-062: The gallery button waits while a scan is processed
 @id:send-062 @area:send @group:scanning @no-shot:none
+@any
 Feature: As a Blink user, I want no second pick mid-scan, so that two codes do not race.
 
   The gallery button is dimmed while a scanned code is being processed.

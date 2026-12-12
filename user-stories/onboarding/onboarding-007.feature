@@ -3,6 +3,7 @@
 #
 # onboarding-007: Continue on Custodial runs the region check
 @id:onboarding-007 @area:onboarding @group:account-type-and-region @shot:onboarding-007
+@logged-out
 Feature: As a new user, I want my region checked only when I actually ask for an account, so that browsing the screen does not locate me.
 
   Pressing **Continue** with Custodial selected in create mode looks up the region once and only then,

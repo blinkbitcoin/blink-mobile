@@ -3,6 +3,7 @@
 #
 # map-056: A new place needs a name
 @id:map-056 @area:map @group:adding-a-place @no-shot:none
+@custodial
 Feature: As a merchant, I want the name required, so that my submission is usable.
 
   **Continue** stays disabled until a name is typed; the field takes up to 120 characters.

@@ -3,6 +3,7 @@
 #
 # card-027: The issuer's verified birth date and address are shown
 @id:card-027 @area:card @group:personal-details @shot:card-027
+@custodial
 Feature: As a cardholder, I want to see the birth date and address the issuer holds, so that I can spot a mistake.
 
   Under the name fields, **Personal details** asks the card issuer for the date of birth and the

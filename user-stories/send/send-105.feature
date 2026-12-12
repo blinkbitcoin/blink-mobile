@@ -3,6 +3,7 @@
 #
 # send-105: An invoice with an amount has no keypad
 @id:send-105 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want a fixed invoice left fixed, so that I pay exactly what was asked.
 
   An invoice that carries an amount shows it with no keypad and no slider.

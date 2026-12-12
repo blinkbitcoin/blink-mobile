@@ -3,6 +3,7 @@
 #
 # send-070: An invoice for another network is refused
 @id:send-070 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want a test-network invoice refused, so that I do not try to pay it.
 
   An invoice for another network reads "This invoice is for a different network. Please generate a new

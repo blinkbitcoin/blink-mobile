@@ -3,6 +3,7 @@
 #
 # card-135: No button when the wallet cannot take the card
 @id:card-135 @area:card @group:mobile-wallet @target @no-shot:unbuilt
+@custodial
 Feature: As a cardholder, I want no button that cannot work, so that I do not tap in vain.
 
   When the phone's wallet cannot take the card, the app cannot reach the wallet, or the build has no

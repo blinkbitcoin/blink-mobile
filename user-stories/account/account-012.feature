@@ -3,6 +3,7 @@
 #
 # account-012: The non-custodial account shows its identity
 @id:account-012 @area:account @group:the-non-custodial-account @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want my wallet identity in one place, so that I can share it with support.
 
   For a non-custodial account the account screen lists **Wallet identifier**, **Lightning address**

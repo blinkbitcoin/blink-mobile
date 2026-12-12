@@ -3,6 +3,7 @@
 #
 # home-088: Any route into Receive bounces back while receiving is off
 @id:home-088 @area:home @group:modals @no-shot:none
+@custodial
 Feature: As a custodial user past the cutoff, I want no way to create a request I cannot be paid on, so that no payer sends into a closed account.
 
   While receiving is disabled, any route into the receive screen, a deep link included, bounces back to

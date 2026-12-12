@@ -3,6 +3,7 @@
 #
 # settings-010: Level 0 raises limits with the upgrade modal
 @id:settings-010 @area:settings @group:the-account-group @shot:settings-010
+@custodial
 Feature: As a level-zero user, I want to raise my limits, so that I can move more money.
 
   The limits screen ends with an **Increase your limits** button. At Level 0 it opens the

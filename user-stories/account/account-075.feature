@@ -3,6 +3,7 @@
 #
 # account-075: The backup phrase can be copied
 @id:account-075 @area:account @group:backup @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to paste my phrase, so that I store it digitally.
 
   "Copy" in the header copies all twelve words with "Backup phrase copied into clipboard" and clears

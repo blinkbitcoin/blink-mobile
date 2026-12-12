@@ -3,6 +3,7 @@
 #
 # transactions-016: A payment in no account on the device
 @id:transactions-016 @area:transactions @group:detail @shot:transactions-016
+@custodial
 Feature: As a Blink user, I want a clear message when a payment cannot be shown, so that I know which account to log into.
 
   When no account on the device has the payment, the detail reads "This payment couldn't be found in

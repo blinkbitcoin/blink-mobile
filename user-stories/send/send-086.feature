@@ -3,6 +3,7 @@
 #
 # send-086: An empty merchant list says so
 @id:send-086 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want an empty choice explained, so that I do not wait.
 
   An empty list reads "No payment options are available.".

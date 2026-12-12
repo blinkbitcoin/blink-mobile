@@ -3,6 +3,7 @@
 #
 # convert-001: The transfer screen opens from Bitcoin to Dollar
 @id:convert-001 @area:convert @group:the-transfer-form @shot:convert-001
+@any
 Feature: As a Blink user, I want the transfer laid out from one wallet to the other, so that I see what moves where.
 
   The **Transfer funds** screen shows a "from" row and a "to" row, each with its balance. With no

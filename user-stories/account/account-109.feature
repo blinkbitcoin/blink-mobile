@@ -3,6 +3,7 @@
 #
 # account-109: A Dollar Balance arriving holds Approve
 @id:account-109 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want my new dollars moved first, so that they are not lost.
 
   A Dollar Balance that arrived meanwhile opens "We cannot migrate your Dollar Balance".

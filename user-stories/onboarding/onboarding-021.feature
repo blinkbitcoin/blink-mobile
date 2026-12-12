@@ -3,6 +3,7 @@
 #
 # onboarding-021: Add email sends a confirmation code
 @id:onboarding-021 @area:onboarding @group:email @shot:onboarding-021
+@custodial
 Feature: As a new user, I want to add an email as a backup login, so that I can recover my account without my phone.
 
   The **add email** screen is reached from the welcome steps or from Settings. "Send code" is enabled

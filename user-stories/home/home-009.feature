@@ -3,6 +3,7 @@
 #
 # home-009: Transfer is shown where conversion is allowed
 @id:home-009 @area:home @group:action-row @shot:home-009
+@custodial
 Feature: As a Blink user, I want to move money between my Bitcoin and Dollar balances from Home, so that I do not look for the feature elsewhere.
 
   A **Transfer** button is prepended to the row for non-custodial accounts, on Android, on any

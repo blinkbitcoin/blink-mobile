@@ -3,6 +3,7 @@
 #
 # transactions-030: A non-custodial history waits for its sync
 @id:transactions-030 @area:transactions @group:history @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want the history shown once complete, so that a half-synced list does not mislead me.
 
   A non-custodial wallet keeps the skeleton until its startup sync has settled.

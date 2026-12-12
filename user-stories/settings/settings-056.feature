@@ -3,6 +3,7 @@
 #
 # settings-056: A non-custodial account has no limits row
 @id:settings-056 @area:settings @group:the-account-group @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want no Blink limits shown, so that Settings matches my wallet.
 
   The row is for custodial accounts only.

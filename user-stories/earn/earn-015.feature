@@ -3,6 +3,7 @@
 #
 # earn-015: Without rewards the badger promises learning
 @id:earn-015 @area:earn @group:the-learn-path @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want no promise of sats I cannot get, so that I set my expectations.
 
   On an account that cannot receive rewards the motto reads "Dig your way through these lessons and

@@ -3,6 +3,7 @@
 #
 # home-098: Deposits still confirming are not counted as unclaimed
 @id:home-098 @area:home @group:banners-and-bulletins @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want only claimable deposits counted, so that I am not sent to claim what cannot be claimed yet.
 
   Immature and refunded deposits are not counted; a wallet whose only deposit is still confirming shows

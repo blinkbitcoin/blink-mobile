@@ -3,6 +3,7 @@
 #
 # home-011: A logged-out session is asked to log in
 @id:home-011 @area:home @group:action-row @no-shot:failed
+@logged-out
 Feature: As a user without a wallet, I want to be told why an action is not available, so that I know to sign up.
 
   When the session is not logged in, pressing **Receive**, Send or Scan slides up a sheet reading "Log

@@ -3,6 +3,7 @@
 #
 # security-001: Biometric unlock turns on after the device prompt
 @id:security-001 @area:security @group:the-security-and-privacy-screen @shot:security-001
+@any
 Feature: As a Blink user, I want to unlock with my face or finger, so that the app is protected without typing.
 
   The **Biometric** switch ("Unlock with fingerprint or facial recognition.") asks the device to

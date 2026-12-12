@@ -3,6 +3,7 @@
 #
 # card-003: Subscribing requires two agreements
 @id:card-003 @area:card @group:onboarding @shot:card-003
+@custodial
 Feature: As a Blink user, I want the terms in front of me, so that I subscribe knowingly.
 
   The **Subscribe** screen has two boxes that must be ticked, the membership notice and the Blink

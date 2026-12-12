@@ -3,6 +3,7 @@
 #
 # security-034: A stored wallet offers Remove wallets instead
 @id:security-034 @area:security @group:the-app-lock @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want my wallet kept locked, so that a logout cannot bypass the lock.
 
   With a wallet stored, a logout would keep the lock, so the way out is "Forgot PIN? Remove wallets"

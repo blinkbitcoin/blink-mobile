@@ -3,6 +3,7 @@
 #
 # transactions-052: Refunded deposits are not listed
 @id:transactions-052 @area:transactions @group:unclaimed-deposits @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want finished deposits gone, so that the list shows only what needs me.
 
   A deposit that was refunded no longer appears.

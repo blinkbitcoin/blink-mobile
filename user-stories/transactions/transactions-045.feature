@@ -3,6 +3,7 @@
 #
 # transactions-045: A Spark id opens the Spark explorer
 @id:transactions-045 @area:transactions @group:detail @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to look up a Spark payment, so that I can confirm it outside the app.
 
   A Spark transaction id's arrow opens the Spark explorer.

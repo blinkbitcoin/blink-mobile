@@ -3,6 +3,7 @@
 #
 # onboarding-062: The code field takes six digits
 @id:onboarding-062 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a Blink user, I want no extra digits, so that a stray tap does not break the code.
 
   A seventh digit is ignored.

@@ -3,6 +3,7 @@
 #
 # send-077: A known contact needs no confirmation
 @id:send-077 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want repeat payments unhindered, so that I do not confirm a friend every time.
 
   A Blink address already in the contacts goes straight to the amount step.

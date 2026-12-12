@@ -3,6 +3,7 @@
 #
 # map-034: A closed place shows Closed
 @id:map-034 @area:map @group:a-place @no-shot:none
+@any
 Feature: As a Blink user, I want closed places marked, so that I go elsewhere.
 
   Outside its hours the sheet shows **Closed** in red.

@@ -3,6 +3,7 @@
 #
 # send-052: A refused camera points to Settings
 @id:send-052 @area:send @group:scanning @no-shot:none
+@any
 Feature: As a Blink user who refused the camera, I want to be shown how to allow it, so that I can scan after all.
 
   Without camera permission the scanner reads "We need permission to use your camera" with "Open

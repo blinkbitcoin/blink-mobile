@@ -3,6 +3,7 @@
 #
 # security-028: A trial account scores only the device
 @id:security-028 @area:security @group:the-app-lock @no-shot:none
+@custodial
 Feature: As a trial user, I want a score I can complete, so that it is not out of reach.
 
   A trial account lists only Biometrics/PIN and Hide balance.

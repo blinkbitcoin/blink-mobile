@@ -3,6 +3,7 @@
 #
 # settings-020: An unverified email can be verified again
 @id:settings-020 @area:settings @group:login-methods @shot:settings-020
+@custodial
 Feature: As a Blink user, I want to finish verifying my email, so that it works for login.
 
   An email that was added but never confirmed shows as **Email (Unverified)** with a refresh icon;

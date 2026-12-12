@@ -3,6 +3,7 @@
 #
 # card-091: The ATM section loads on its own
 @id:card-091 @area:card @group:limits @no-shot:none
+@custodial
 Feature: As a cardholder, I want spending limits usable when ATM limits fail, so that one outage does not block the other.
 
   The ATM controls load on their own with a spinner, so the spending limits above stay usable. A

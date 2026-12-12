@@ -3,6 +3,7 @@
 #
 # transactions-023: A running claim locks the other deposits
 @id:transactions-023 @area:transactions @group:unclaimed-deposits @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want deposit actions to run one at a time, so that two operations do not collide on the same funds.
 
   While a claim or refund is running, every other **Claim now** and **Refund** button is disabled.

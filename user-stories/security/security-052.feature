@@ -3,6 +3,7 @@
 #
 # security-052: A restore opens even without protection
 @id:security-052 @area:security @group:two-factor-enforcement @no-shot:none
+@non-custodial
 Feature: As a non-custodial user restoring, I want to reach my funds, so that a reinstall is never locked out.
 
   The phrase entry of a restore opens anyway after the retries.

@@ -3,6 +3,7 @@
 #
 # account-069: Backup passwords must match
 @id:account-069 @area:account @group:backup @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a typo caught, so that I can decrypt later.
 
   Different entries read "Passwords do not match".

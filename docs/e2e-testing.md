@@ -46,14 +46,13 @@ where the debug app finds Metro, which `pnpm connect:android` set, so the app fa
 Metro's default port. Run the stack on the CI ports when running story flows locally:
 `APP_PORT_BASE=8080` for `make backend-up`, `pnpm start` and `pnpm stories:fixtures`.
 
-### Drafting the Backgrounds stories lack
+### The kind of account a story runs in
 
-Every story needs a Background whose Given sets the kind of account; a story without one is
-invalid and gets no flow. `pnpm stories:backgrounds` drafts one for each story whose
-scenarios all run in one kind of account, into its area file of blink-stories at the
-imported commit (`user-stories/.cache/backgrounds/`), checked, for review and a pull request
-there. `user-stories/reports/backgrounds.md` says what the drafts would unblock and lists
-the stories left to their author.
+Every story in blink-stories carries `@custodial`, `@non-custodial`, `@any` or `@logged-out`
+above its Feature line, or on each Scenario when they differ (blink-stories `structure.md`).
+The tag decides the account each flow starts in: `@any` runs once in each kind. A story
+without a tag is invalid and gets no flow until it is tagged upstream; the kind is never
+guessed here (`user-stories/story-contract.config.mts`, `namespaces`).
 
 ### E2E coverage of the stories
 

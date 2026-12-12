@@ -3,6 +3,7 @@
 #
 # home-075: A network without a dollar token greys the Dollar row
 @id:home-075 @area:home @group:balances @no-shot:none
+@non-custodial
 Feature: As a non-custodial user on a test network, I want the dollar row explained, so that I do not chase a region rule.
 
   A non-custodial account on a network that has no dollar token reads "not available on this network",

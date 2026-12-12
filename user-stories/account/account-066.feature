@@ -3,6 +3,7 @@
 #
 # account-066: A failed wallet creation can be retried
 @id:account-066 @area:account @group:backup @no-shot:none
+@logged-out
 Feature: As a new non-custodial user, I want to retry, so that a hiccup does not end signup.
 
   A failure shows "Wallet creation failed" with "Something went wrong. Please try again." and "Try

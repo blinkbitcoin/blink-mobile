@@ -3,6 +3,7 @@
 #
 # account-071: A failed cloud sign-in records no backup
 @id:account-071 @area:account @group:backup @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a failed backup told, so that I do not think I am safe.
 
   A cloud sign-in failure is explained in a toast and no backup is recorded.

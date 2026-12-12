@@ -3,6 +3,7 @@
 #
 # card-025: ATM withdrawals can be capped per day and month
 @id:card-025 @area:card @group:limits @shot:card-025
+@custodial
 Feature: As a cardholder, I want to cap cash withdrawals, so that a stolen card cannot be emptied at an ATM.
 
   Under "ATM withdrawal limits" the **Card limits** screen has two inputs, "Daily ATM limits" and

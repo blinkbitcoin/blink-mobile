@@ -3,6 +3,7 @@
 #
 # map-012: Sharing a place
 @id:map-012 @area:map @group:a-place @shot:map-012
+@any
 Feature: As a Blink user, I want to share a place, so that a friend can find the merchant too.
 
   The share icon in the sheet header opens the share sheet with the place's **btcmap.org** link.

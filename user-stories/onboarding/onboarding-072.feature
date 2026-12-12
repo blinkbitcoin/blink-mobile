@@ -3,6 +3,7 @@
 #
 # onboarding-072: A failure to open Telegram is reported
 @id:onboarding-072 @area:onboarding @group:email @no-shot:none
+@logged-out
 Feature: As a Blink user, I want to know Telegram did not open, so that I install it.
 
   A failure to open the link reads "Failed to open Telegram. Please make sure the app is installed."

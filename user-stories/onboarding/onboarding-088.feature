@@ -3,6 +3,7 @@
 #
 # onboarding-088: On Android the key goes to the credential provider
 @id:onboarding-088 @area:onboarding @group:welcome-steps @no-shot:none
+@custodial
 Feature: As an Android user, I want my key saved by the system, so that it survives a lost phone.
 
   On Android "Save to a password manager" saves the key with "Backup saved to password manager"; with

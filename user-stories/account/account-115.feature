@@ -3,6 +3,7 @@
 #
 # account-115: Contact us emails support with the details
 @id:account-115 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want my details sent, so that support can help at once.
 
   "Contact us" opens a pre-filled email with the subject "Migration support request".

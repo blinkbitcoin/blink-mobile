@@ -3,6 +3,7 @@
 #
 # account-021: The first six words wait ten seconds
 @id:account-021 @area:account @group:backup @shot:account-021
+@non-custodial
 Feature: As a non-custodial user, I want time to write the phrase down, so that I do not skip it.
 
   The **backup phrase** screen shows words 1 to 6 under the warning "Do not show this to anyone,

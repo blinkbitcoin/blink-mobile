@@ -3,6 +3,7 @@
 #
 # settings-106: An API key needs a name and a scope
 @id:settings-106 @area:settings @group:advanced @no-shot:none
+@custodial
 Feature: As a developer, I want no useless key, so that every key does something.
 
   The button stays disabled until a name and at least one scope are set.

@@ -3,6 +3,7 @@
 #
 # send-064: Typing turns Paste into a clear button
 @id:send-064 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want the field's controls to follow what I type, so that I can clear or go on.
 
   Once text is typed the "Paste" link becomes a clear button and the main button reads "Next".

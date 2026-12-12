@@ -3,6 +3,7 @@
 #
 # receive-055: The amount currency is kept per account across restarts
 @id:receive-055 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user, I want my unit remembered after a restart, so that the app keeps my habit.
 
   The currency choice is kept per account across restarts.

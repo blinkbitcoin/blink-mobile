@@ -3,6 +3,7 @@
 #
 # home-059: Send opens the destination screen
 @id:home-059 @area:home @group:action-row @no-shot:none
+@any
 Feature: As a Blink user, I want to pay from the home screen, so that paying is one tap away.
 
   **Send** opens the send destination screen.

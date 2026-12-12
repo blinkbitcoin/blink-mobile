@@ -3,6 +3,7 @@
 #
 # card-012: A transaction opens with amount, merchant and status
 @id:card-012 @area:card @group:transaction-details @shot:card-012
+@custodial
 Feature: As a cardholder, I want to inspect a purchase, so that I recognise what I paid.
 
   Tapping a transaction opens **Transaction details**: the merchant's category icon, the amount,

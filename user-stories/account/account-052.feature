@@ -3,6 +3,7 @@
 #
 # account-052: A non-custodial wallet without an address is Anon user
 @id:account-052 @area:account @group:switching-accounts @no-shot:none
+@non-custodial
 Feature: As a non-custodial user without an address, I want a name in the list, so that I can pick my wallet.
 
   A non-custodial account without a Lightning address is listed as "Anon user".

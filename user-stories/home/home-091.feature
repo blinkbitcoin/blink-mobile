@@ -3,6 +3,7 @@
 #
 # home-091: A non-custodial session is warned once and keeps working
 @id:home-091 @area:home @group:modals @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a warning, not a block, so that my own wallet stays mine.
 
   A non-custodial account gets a dismissable "Restricted region detected" modal once per session with

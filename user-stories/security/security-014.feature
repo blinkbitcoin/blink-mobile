@@ -3,6 +3,7 @@
 #
 # security-014: Secret screens wait for screenshot protection
 @id:security-014 @area:security @group:the-app-lock @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want my phrase never painted where it can be captured, so that a screenshot cannot leak it.
 
   The screens that show a secret, the **backup phrase**, its confirmation, the phrase viewed again

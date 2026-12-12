@@ -3,6 +3,7 @@
 #
 # home-092: The block lifts when the connection leaves the region
 @id:home-092 @area:home @group:modals @no-shot:none
+@custodial
 Feature: As a custodial user travelling, I want the block gone once I leave, so that I am not locked out by where I was.
 
   When the connection leaves the restricted region, the block disappears.

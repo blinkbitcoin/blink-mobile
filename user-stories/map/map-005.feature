@@ -3,6 +3,7 @@
 #
 # map-005: Tapping a pin opens the place sheet
 @id:map-005 @area:map @group:a-place @shot:map-005
+@any
 Feature: As a Blink user, I want the essentials of a place without reading a full page, so that I can decide whether to go.
 
   Tapping a pin opens a **sheet** that rests low enough to show the header block: the name, a share

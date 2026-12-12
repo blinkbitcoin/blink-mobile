@@ -3,6 +3,7 @@
 #
 # receive-056: A failed request says to contact support
 @id:receive-056 @area:receive @group:states @no-shot:none
+@any
 Feature: As a Blink user, I want a failed request said plainly, so that I ask the payer to wait or pay another way.
 
   When the server cannot produce a request, the box reads "Failed to generate invoice. Please contact

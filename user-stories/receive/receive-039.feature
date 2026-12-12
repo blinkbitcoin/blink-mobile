@@ -3,6 +3,7 @@
 #
 # receive-039: Clearing the note returns to the paycode
 @id:receive-039 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a merchant, I want my static code back once I drop the note, so that I can reuse it.
 
   Clearing the note, with no amount set, returns to the paycode.

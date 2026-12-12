@@ -3,6 +3,7 @@
 #
 # card-046: A minute without an answer returns to Home
 @id:card-046 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want the wait to end after a minute, so that a slow issuer does not hold my phone.
 
   When a minute passes with the application still under review, the wait ends and Home opens; the

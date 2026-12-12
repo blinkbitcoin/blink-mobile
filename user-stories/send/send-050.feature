@@ -3,6 +3,7 @@
 #
 # send-050: A send-all whose balance moved is shown again
 @id:send-050 @area:send @group:confirmation @shot:send-050
+@any
 Feature: As a Blink user, I want a send-all that changed under me to be shown again before it goes, so that I never send an amount I did not see.
 
   A **send-all** is quoted again at the slide; if the balance moved since review, nothing is sent,

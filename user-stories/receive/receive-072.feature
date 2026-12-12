@@ -3,6 +3,7 @@
 #
 # receive-072: The Notifications switch turns the splash off
 @id:receive-072 @area:receive @group:incoming-payments @no-shot:none
+@any
 Feature: As a Blink user, I want one switch for the splash, so that I control it from Settings.
 
   No payment gets a splash while "Show splash screen" is off in Notifications.

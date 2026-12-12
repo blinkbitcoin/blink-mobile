@@ -3,6 +3,7 @@
 #
 # people-024: Send on a contact's detail pays them
 @id:people-024 @area:people @group:contacts @no-shot:none
+@any
 Feature: As a Blink user, I want to pay a person from their page, so that a repeat payment starts from the person.
 
   **Send** opens the send flow with the contact's username filled in.

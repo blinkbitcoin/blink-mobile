@@ -3,6 +3,7 @@
 #
 # send-038: Share the receipt
 @id:send-038 @area:send @group:result @shot:send-038
+@any
 Feature: As a Blink user, I want to send the receipt to the recipient, so that they have proof of payment.
 
   "Share" captures the receipt as an image, without the close button or the Share and Close buttons,

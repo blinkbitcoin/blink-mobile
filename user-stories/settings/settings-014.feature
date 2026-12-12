@@ -3,6 +3,7 @@
 #
 # settings-014: The Lightning address row copies the address
 @id:settings-014 @area:settings @group:ways-to-get-paid @shot:settings-014
+@custodial
 Feature: As a merchant, I want a Lightning address, so that people can pay me by name.
 
   The first row of Ways to get paid shows the account's **Lightning address** with a copy icon.

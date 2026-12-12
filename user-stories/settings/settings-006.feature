@@ -3,6 +3,7 @@
 #
 # settings-006: A restricted region is announced at the top of Settings
 @id:settings-006 @area:settings @group:settings-home @shot:settings-006
+@non-custodial
 Feature: As a Blink user, I want to know why parts of Settings are off, so that I am not confused.
 
   When the app has detected a **restricted region**, a banner titled "Restricted region

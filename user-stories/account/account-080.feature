@@ -3,6 +3,7 @@
 #
 # account-080: A failed bundle export is reported
 @id:account-080 @area:account @group:restore @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a failed download told, so that I retry.
 
   A failure toasts "Could not download the emergency bundle."

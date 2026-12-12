@@ -3,6 +3,7 @@
 #
 # transactions-042: A custodial detail shows the internal id
 @id:transactions-042 @area:transactions @group:detail @no-shot:none
+@custodial
 Feature: As a custodial user, I want Blink's id for a payment, so that support can find it.
 
   On a custodial account a "Blink Internal Id" row with a copy icon is shown.

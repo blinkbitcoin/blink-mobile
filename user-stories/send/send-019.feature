@@ -3,6 +3,7 @@
 #
 # send-019: Switch the wallet on the wallet card
 @id:send-019 @area:send @group:details @shot:send-019
+@any
 Feature: As a Blink user, I want to pick which balance pays, so that I spend bitcoin or dollars as I intend.
 
   The **wallet card** under the note shows the sending wallet and its balance, with its value in the

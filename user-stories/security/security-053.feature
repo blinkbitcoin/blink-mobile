@@ -3,6 +3,7 @@
 #
 # security-053: The Home 2FA card closes for good
 @id:security-053 @area:security @group:two-factor-enforcement @no-shot:none
+@custodial
 Feature: As a Blink user, I want to dismiss the card, so that Home is clear.
 
   The Home card closes for good; the Settings banner stays at every tier until an authenticator is on.

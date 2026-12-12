@@ -3,6 +3,7 @@
 #
 # map-017: The location button recentres the map
 @id:map-017 @area:map @group:location @shot:map-017
+@any
 Feature: As a Blink user, I want to jump to my own position, so that I see the merchants nearest to me.
 
   The round **location** button centres the map on the user when permission is granted.

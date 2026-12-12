@@ -3,6 +3,7 @@
 #
 # card-134: The button goes once the card is added
 @id:card-134 @area:card @group:mobile-wallet @target @no-shot:unbuilt
+@custodial
 Feature: As a cardholder, I want no button for a card already added, so that I do not add it twice.
 
   Once the card is added the "Add to" button goes away; closing the wallet's sheet changes nothing, and

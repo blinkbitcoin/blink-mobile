@@ -3,6 +3,7 @@
 #
 # convert-034: Sliding after a failed quote asks again
 @id:convert-034 @area:convert @group:confirmation @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want the slider to retry the quote, so that I do not leave the screen.
 
   After a failed quote a swipe requests a new quote instead of sending.

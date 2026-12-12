@@ -3,6 +3,7 @@
 #
 # send-035: A successful payment shows a receipt
 @id:send-035 @area:send @group:result @shot:send-035
+@any
 Feature: As a Blink user, I want a receipt of what I just paid, so that I can confirm the details or show them to the recipient.
 
   The **receipt** shows the Blink logo and cards: Amount with its sats, Fee, Sender and Recipient;

@@ -3,6 +3,7 @@
 #
 # home-052: A dot marks the wallet a new payment landed in
 @id:home-052 @area:home @group:header-and-balance @no-shot:none
+@any
 Feature: As a Blink user, I want to see which wallet got the money, so that I know where to look.
 
   The wallet row a new transaction belongs to shows a dot until the badge has been shown.

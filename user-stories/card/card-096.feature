@@ -3,6 +3,7 @@
 #
 # card-096: Statements are explained
 @id:card-096 @area:card @group:statements @no-shot:none
+@custodial
 Feature: As a cardholder, I want to know when statements appear, so that I do not look for one too early.
 
   "About statements" says "Monthly statements are generated on the last day of each month" and

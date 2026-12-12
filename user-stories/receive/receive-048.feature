@@ -3,6 +3,7 @@
 #
 # receive-048: Share hands the request to any app
 @id:receive-048 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user, I want to send the request through any app, so that the payer gets it where they are.
 
   **Share** opens the system share sheet with the same text Copy would copy.

@@ -3,6 +3,7 @@
 #
 # onboarding-049: Accepting in the non-custodial flow creates the wallet
 @id:onboarding-049 @area:onboarding @group:terms-and-conditions @no-shot:none
+@logged-out
 Feature: As a new non-custodial user, I want my wallet made once I agree, so that I can back it up.
 
   In the non-custodial flow "Accept" opens wallet creation.

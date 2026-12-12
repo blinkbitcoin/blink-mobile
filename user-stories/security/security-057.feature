@@ -3,6 +3,7 @@
 #
 # security-057: A new high brings the reminder back
 @id:security-057 @area:security @group:two-factor-enforcement @no-shot:none
+@custodial
 Feature: As a Blink user, I want a nudge when I hold more, so that my protection keeps pace.
 
   It returns when a session starts with a wallet above its highest balance yet from new funds, not

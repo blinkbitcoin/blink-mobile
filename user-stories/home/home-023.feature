@@ -3,6 +3,7 @@
 #
 # home-023: Gated actions in Incognito mode ask for Enhanced mode
 @id:home-023 @area:home @group:modals @shot:home-023
+@non-custodial
 Feature: As a non-custodial user in Incognito mode, I want to be told which features need Enhanced mode, so that I can decide whether to switch.
 
   A gated action in **Incognito mode** opens "This feature requires Enhanced Mode", explaining that

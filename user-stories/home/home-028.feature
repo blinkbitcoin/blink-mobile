@@ -3,6 +3,7 @@
 #
 # home-028: Unclaimed deposits are announced with their total
 @id:home-028 @area:home @group:banners-and-bulletins @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to know when an on-chain deposit is waiting to be claimed, so that my money does not sit unclaimed.
 
   A **non-custodial** account with claimable or errored deposits shows "You have {count} unclaimed

@@ -3,6 +3,7 @@
 #
 # send-083: Tapping a contact fills and validates it
 @id:send-083 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want one tap to pick a recipient, so that I skip typing.
 
   Tapping a contact fills the field with "{handle}@blink.sv" and validates it at once.

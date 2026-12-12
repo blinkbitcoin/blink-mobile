@@ -3,6 +3,7 @@
 #
 # receive-067: The splash can be turned off from itself
 @id:receive-067 @area:receive @group:incoming-payments @no-shot:none
+@any
 Feature: As a Blink user, I want to turn the splash off where I see it, so that I do not hunt for the setting.
 
   Ticking "Don’t show me this again" before leaving turns the splash off with the toast "Splash screen

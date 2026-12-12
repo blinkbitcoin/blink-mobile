@@ -3,6 +3,7 @@
 #
 # settings-107: A failed API key creation is reported
 @id:settings-107 @area:settings @group:advanced @no-shot:none
+@custodial
 Feature: As a developer, I want a failure told, so that I retry.
 
   When creation fails the screen reads "Could not create the API key. Please try again."

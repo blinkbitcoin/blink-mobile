@@ -3,6 +3,7 @@
 #
 # account-106: A migrated account is in Enhanced Mode
 @id:account-106 @area:account @group:migration-to-non-custodial @no-shot:none
+@non-custodial
 Feature: As a migrated user, I want my address kept, so that people can still pay me.
 
   A migrating account's region is already known, so the new account is set to Enhanced Mode, which

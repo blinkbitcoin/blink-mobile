@@ -3,6 +3,7 @@
 #
 # account-028: The migration gate warns about API keys
 @id:account-028 @area:account @group:migration-to-non-custodial @shot:account-028
+@custodial
 Feature: As a merchant, I want to know what breaks before I migrate, so that I can prepare.
 
   Before the intro, the **gate** warns an account with active API keys, "About your API keys", with

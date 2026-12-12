@@ -3,6 +3,7 @@
 #
 # card-063: Transactions are grouped by date
 @id:card-063 @area:card @group:dashboard @no-shot:none
+@custodial
 Feature: As a cardholder, I want spending grouped by day, so that I find a purchase by when I made it.
 
   The transactions sit under "Transactions", grouped by date, newest first.

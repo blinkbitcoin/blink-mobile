@@ -3,6 +3,7 @@
 #
 # home-058: The no-rate line hides with the amounts
 @id:home-058 @area:home @group:header-and-balance @no-shot:none
+@non-custodial
 Feature: As a non-custodial user hiding amounts, I want no line that hints at my balance, so that hiding is complete.
 
   The "Showing sats — no exchange rate available" line is not shown while amounts are hidden or the

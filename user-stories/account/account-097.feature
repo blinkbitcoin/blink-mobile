@@ -3,6 +3,7 @@
 #
 # account-097: A failed gate check can be retried
 @id:account-097 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want to retry a failed check, so that I can go on.
 
   A failed check shows "There was an error." with "Try Again".

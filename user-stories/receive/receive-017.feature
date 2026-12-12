@@ -3,6 +3,7 @@
 #
 # receive-017: Incognito mode has no Lightning address on Receive
 @id:receive-017 @area:receive @group:wallets-and-modes @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user in Incognito mode, I want no static identifier on my receive screen, so that my requests are not linkable.
 
   In **Incognito mode** the Lightning address is withheld: Receive opens on a Lightning invoice even

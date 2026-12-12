@@ -3,6 +3,7 @@
 #
 # send-090: A connecting wallet shows a spinner on Send
 @id:send-090 @area:send @group:destination @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to wait for the wallet, so that I do not type into a screen that cannot send.
 
   While the non-custodial wallet is still connecting, the destination screen shows a spinner.

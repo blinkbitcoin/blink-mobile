@@ -3,6 +3,7 @@
 #
 # card-082: The conversion shows the bitcoin it took
 @id:card-082 @area:card @group:transaction-details @no-shot:none
+@custodial
 Feature: As a cardholder paying with bitcoin, I want to see the rate and the sats, so that I know what a purchase cost me in bitcoin.
 
   "Currency conversion" shows "Bitcoin rate" in dollars per bitcoin and "Bitcoin spent" in sats.

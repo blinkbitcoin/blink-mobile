@@ -3,6 +3,7 @@
 #
 # card-076: Every detail can be copied, and the copy expires
 @id:card-076 @area:card @group:card-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want to paste my details into a checkout, so that I do not type sixteen digits.
 
   "Card number", "Expiry date", "CVV" and "Cardholder name" each have a copy icon; the toast names

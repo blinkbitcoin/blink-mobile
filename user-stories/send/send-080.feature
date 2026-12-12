@@ -3,6 +3,7 @@
 #
 # send-080: The address field refuses phone numbers
 @id:send-080 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want to be sent to the phone field, so that the number is read with its country.
 
   A phone number typed into the search field reads "This field does not accept phone numbers".

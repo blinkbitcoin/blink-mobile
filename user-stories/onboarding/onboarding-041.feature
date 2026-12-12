@@ -3,6 +3,7 @@
 #
 # onboarding-041: Selecting an account type enables Continue
 @id:onboarding-041 @area:onboarding @group:account-type-and-region @no-shot:none
+@logged-out
 Feature: As a new user, I want my pick confirmed, so that I know what I chose.
 
   Tapping a card highlights it and the button reads "Continue"; the cards cannot be changed while a

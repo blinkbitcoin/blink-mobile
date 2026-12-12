@@ -3,6 +3,7 @@
 #
 # receive-016: A non-custodial request follows the Stable Balance setting
 @id:receive-016 @area:receive @group:wallets-and-modes @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want my requests to follow my Stable Balance setting, so that I do not pick the asset on every request.
 
   A **non-custodial** account starts on the Dollar asset when Stable Balance is active or the default

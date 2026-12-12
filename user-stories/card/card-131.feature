@@ -3,6 +3,7 @@
 #
 # card-131: The confirmation keeps the PIN
 @id:card-131 @area:card @group:replacement @no-shot:none
+@custodial
 Feature: As a cardholder, I want to review the replacement, so that I submit what I meant.
 
   "Confirm replacement" ("Review your request before submitting.") summarises the request (for a

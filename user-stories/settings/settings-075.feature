@@ -3,6 +3,7 @@
 #
 # settings-075: A notification category switches off at once
 @id:settings-075 @area:settings @group:preferences @no-shot:none
+@custodial
 Feature: As a Blink user, I want fewer alerts, so that only what matters reaches me.
 
   Each category has a switch that takes effect immediately.

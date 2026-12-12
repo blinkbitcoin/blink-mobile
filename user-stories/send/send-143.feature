@@ -3,6 +3,7 @@
 #
 # send-143: A fee larger than the amount is refused
 @id:send-143 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want a send-all that would leave nothing refused, so that I do not pay only fees.
 
   A fee taken out of an amount that it would swallow reads "The network fee is more than the amount

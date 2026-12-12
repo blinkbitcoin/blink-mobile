@@ -3,6 +3,7 @@
 #
 # transactions-025: A deposit already being claimed says so
 @id:transactions-025 @area:transactions @group:unclaimed-deposits @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to see a deposit that is on its way, so that I do not try to claim or refund it twice.
 
   A deposit the wallet has already started to claim reads **Claiming...** on its card, with no Claim

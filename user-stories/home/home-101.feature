@@ -3,6 +3,7 @@
 #
 # home-101: Offboard-only regions ask to withdraw, free of charge
 @id:home-101 @area:home @group:banners-and-bulletins @no-shot:none
+@custodial
 Feature: As a custodial user in an offboard-only region, I want to know I can leave for free, so that I withdraw in time.
 
   In a region where no account can be opened, and while the server reports a wind-down for the account,

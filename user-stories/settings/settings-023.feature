@@ -3,6 +3,7 @@
 #
 # settings-023: The default receive wallet can be Dollar
 @id:settings-023 @area:settings @group:preferences @shot:settings-023
+@custodial
 Feature: As a Blink user, I want to choose where incoming money lands, so that it matches how I save.
 
   The **Default receive** row shows the current choice and opens a picker with "Bitcoin" and "Dollar

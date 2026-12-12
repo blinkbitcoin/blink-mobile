@@ -3,6 +3,7 @@
 #
 # account-009: Tapping a custodial profile switches to it
 @id:account-009 @area:account @group:switching-accounts @shot:account-009
+@any
 Feature: As a Blink user, I want to switch accounts in one tap, so that I can use both without logging out.
 
   Tapping a listed account makes it the active one: a **Please Wait.** overlay shows while the session

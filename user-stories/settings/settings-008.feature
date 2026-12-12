@@ -3,6 +3,7 @@
 #
 # settings-008: The Mode row opens the mode selection
 @id:settings-008 @area:settings @group:the-account-group @shot:settings-008
+@non-custodial
 Feature: As a non-custodial user, I want to change my mode from Settings, so that I control what Blink knows about me.
 
   A non-custodial account has a **Mode** row reading "Mode: Enhanced" or "Mode: Incognito" (an account

@@ -3,6 +3,7 @@
 #
 # transactions-017: Unclaimed deposits are listed as cards
 @id:transactions-017 @area:transactions @group:unclaimed-deposits @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to see deposits that did not land in my balance, so that I can claim or refund them.
 
   **Unclaimed Deposits** shows a card per deposit titled **Claim {sats} sats** with the transaction id

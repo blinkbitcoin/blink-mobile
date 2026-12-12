@@ -3,6 +3,7 @@
 #
 # card-055: Payments wait until the investment account is set
 @id:card-055 @area:card @group:investment @target @no-shot:unbuilt
+@custodial
 Feature: As an investor, I want to know payments are not open yet, so that I do not try in vain.
 
   Until remote configuration names Blink's deposit wallet, the screen reads "Investment payments are

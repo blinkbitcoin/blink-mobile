@@ -3,6 +3,7 @@
 #
 # account-077: Confirmation words are suggested as I type
 @id:account-077 @area:account @group:backup @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want suggestions, so that I type less.
 
   Typing shows suggestions from the word list; a tapped one fills the box.

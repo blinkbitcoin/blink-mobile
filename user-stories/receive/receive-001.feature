@@ -3,6 +3,7 @@
 #
 # receive-001: Receive opens on a request for the default wallet
 @id:receive-001 @area:receive @group:the-request @shot:receive-001
+@any
 Feature: As a Blink user, I want a request ready the moment I open Receive, so that I can show it to the payer without further taps.
 
   The **receive screen** opens on the Lightning page with a request for the default wallet.

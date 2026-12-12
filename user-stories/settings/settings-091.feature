@@ -3,6 +3,7 @@
 #
 # settings-091: A mandatory authenticator is reset by support
 @id:settings-091 @area:settings @group:security-and-privacy-rows @no-shot:none
+@custodial
 Feature: As a Blink user with a large balance, I want to know how to reset 2FA, so that I contact support.
 
   Where the balance makes the authenticator mandatory, a "2FA manual reset" sheet sends the user to

@@ -3,6 +3,7 @@
 #
 # send-087: A merchant that cannot be reached shows an alert
 @id:send-087 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want a failed option reported, so that I pick another.
 
   A failure to resolve the chosen merchant shows an alert.

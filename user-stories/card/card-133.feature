@@ -3,6 +3,7 @@
 #
 # card-133: The wallet screen opens from the settings
 @id:card-133 @area:card @group:mobile-wallet @target @no-shot:unbuilt
+@custodial
 Feature: As a cardholder, I want to reach the wallet from the settings, so that I add the card when I am ready.
 
   "Add to Apple Wallet" (or "Add to Google Pay") in Card settings opens "Add your card" with the card

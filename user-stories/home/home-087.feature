@@ -3,6 +3,7 @@
 #
 # home-087: Without a migration path, a greyed Receive shows a toast
 @id:home-087 @area:home @group:modals @no-shot:none
+@custodial
 Feature: As a custodial user past the cutoff, I want a reason even without a migration, so that the button is never silent.
 
   When the prompt cannot surface, tapping the greyed Receive shows the toast "Receiving is currently

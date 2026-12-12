@@ -3,6 +3,7 @@
 #
 # home-097: A restored wallet skips the explainer
 @id:home-097 @area:home @group:banners-and-bulletins @no-shot:none
+@non-custodial
 Feature: As a user restoring a wallet, I want no beginner card, so that Home treats me as the owner I am.
 
   A restored wallet is marked as having seen the card, so it never shows there.

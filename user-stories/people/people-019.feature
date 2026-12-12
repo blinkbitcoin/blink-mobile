@@ -3,6 +3,7 @@
 #
 # people-019: Tapping a contact opens its detail
 @id:people-019 @area:people @group:contacts @no-shot:none
+@any
 Feature: As a Blink user, I want one person's page, so that I see what we exchanged.
 
   Tapping a row opens the contact's detail.

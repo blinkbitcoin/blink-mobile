@@ -3,6 +3,7 @@
 #
 # people-032: An empty circle shares the invite link
 @id:people-032 @area:people @group:circles-and-invites @no-shot:none
+@custodial
 Feature: As a Blink user with no circle yet, I want to share something useful, so that I start one.
 
   A user with an empty inner circle shares the invite link instead.

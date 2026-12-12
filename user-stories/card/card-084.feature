@@ -3,6 +3,7 @@
 #
 # card-084: An unknown transaction returns with a toast
 @id:card-084 @area:card @group:transaction-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want a dead link to say so, so that I am not shown an empty page.
 
   A transaction that cannot be found, opened from its link, shows the toast "Transaction not found"

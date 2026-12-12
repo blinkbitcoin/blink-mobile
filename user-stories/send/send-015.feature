@@ -3,6 +3,7 @@
 #
 # send-015: Several merchants are listed to choose from
 @id:send-015 @area:send @group:destination @no-shot:failed
+@any
 Feature: As a Blink user, I want to pick which merchant option to pay, so that a shared code can offer several ways to pay.
 
   When a destination resolves to several **merchants**, "Choose payment option" lists them with a

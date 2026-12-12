@@ -3,6 +3,7 @@
 #
 # receive-036: A taken address is refused
 @id:receive-036 @area:receive @group:the-request @no-shot:none
+@custodial
 Feature: As a Blink user, I want to know a name is taken, so that I pick another.
 
   A name that belongs to someone else reads "Sorry, this address is already taken".

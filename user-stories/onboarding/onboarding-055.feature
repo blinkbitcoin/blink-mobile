@@ -3,6 +3,7 @@
 #
 # onboarding-055: The country picker changes the calling code
 @id:onboarding-055 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a Blink user abroad, I want to pick my country, so that the code goes to my number.
 
   Choosing another country updates the calling code and focuses the number field again.

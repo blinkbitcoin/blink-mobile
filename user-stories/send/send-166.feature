@@ -3,6 +3,7 @@
 #
 # send-166: Sent hands over to the receipt by itself
 @id:send-166 @area:send @group:result @no-shot:none
+@any
 Feature: As a Blink user, I want the receipt without a tap, so that the details come to me.
 
   Left alone, Sent opens the receipt four seconds after it settles, counting only while it is on

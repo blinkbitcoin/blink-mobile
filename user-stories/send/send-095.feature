@@ -3,6 +3,7 @@
 #
 # send-095: Tapping the recipient copies it
 @id:send-095 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want to copy the full destination, so that I can check or share it.
 
   Tapping the destination copies it whole, with the toast "Copied destination to clipboard".

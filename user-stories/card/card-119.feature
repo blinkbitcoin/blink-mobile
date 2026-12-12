@@ -3,6 +3,7 @@
 #
 # card-119: The form checks each field as it is filled
 @id:card-119 @area:card @group:physical-card @no-shot:none
+@custodial
 Feature: As a cardholder, I want mistakes caught before the order, so that the card does not go astray.
 
   Names shorter than two characters read "Must be at least 2 characters", empty required fields

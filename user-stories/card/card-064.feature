@@ -3,6 +3,7 @@
 #
 # card-064: Each transaction's icon follows the merchant's category
 @id:card-064 @area:card @group:dashboard @no-shot:none
+@custodial
 Feature: As a cardholder, I want an icon per kind of purchase, so that I scan my spending quickly.
 
   Each transaction's icon follows the merchant's category: a fork and knife for restaurants, bars

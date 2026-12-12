@@ -3,6 +3,7 @@
 #
 # map-043: A category switch narrows the pins
 @id:map-043 @area:map @group:filters-and-search @no-shot:none
+@any
 Feature: As a Blink user, I want to find a café fast, so that I see only cafés.
 
   Switching categories on leaves only their pins, and the filter button is tinted while a filter is

@@ -3,6 +3,7 @@
 #
 # card-015: Card settings group every setting
 @id:card-015 @area:card @group:settings @shot:card-015
+@custodial
 Feature: As a cardholder, I want every card setting in one place, so that I can manage the card.
 
   **Card settings** has "Account Information" (Personal Details, Change PIN), "Notifications"

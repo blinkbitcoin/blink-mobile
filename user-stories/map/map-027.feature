@@ -3,6 +3,7 @@
 #
 # map-027: A failed first download can be retried
 @id:map-027 @area:map @group:the-map @no-shot:none
+@any
 Feature: As a Blink user, I want to retry a failed download, so that I get the places once online.
 
   When nothing is cached and the download fails, the pill reads "Couldn't load places from BTC Map"

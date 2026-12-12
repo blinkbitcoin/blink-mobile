@@ -3,6 +3,7 @@
 #
 # send-164: An address that cannot take everything asks for less
 @id:send-164 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want to know the payee's cap, so that I send a smaller amount.
 
   When the address cannot receive the whole balance, review reads "This address can't receive your

@@ -3,6 +3,7 @@
 #
 # receive-037: Clearing the amount returns to the paycode
 @id:receive-037 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a merchant, I want my static code back, so that I can take any amount again.
 
   Setting the amount back to zero, with no note set, returns to the paycode.

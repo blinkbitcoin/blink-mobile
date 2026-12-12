@@ -3,6 +3,7 @@
 #
 # card-070: A failed card request shows its message
 @id:card-070 @area:card @group:dashboard @no-shot:none
+@custodial
 Feature: As a cardholder, I want a failed load reported, so that I know to try again.
 
   A failed card request shows its message as a toast.

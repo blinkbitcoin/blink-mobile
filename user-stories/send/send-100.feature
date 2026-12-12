@@ -3,6 +3,7 @@
 #
 # send-100: The typing currency is kept for the next amount
 @id:send-100 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want my unit remembered, so that I do not swap every time.
 
   The swapped currency is kept for the next amount.

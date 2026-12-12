@@ -3,6 +3,7 @@
 #
 # account-006: Log out names the logins needed to return
 @id:account-006 @area:account @group:levels-and-upgrades @shot:account-006
+@custodial
 Feature: As a Blink user, I want to log out fully, so that the device keeps nothing of my account.
 
   The **Danger zone** at the bottom of the account screen is collapsed behind a caret. At Level 1 and

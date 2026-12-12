@@ -3,6 +3,7 @@
 #
 # account-029: A voluntary migration can be closed
 @id:account-029 @area:account @group:migration-to-non-custodial @shot:account-029
+@custodial
 Feature: As a Blink user, I want to know whether I can wait, so that I migrate on my own terms when I can.
 
   The intro is **Time to upgrade** with a close control when the migration is voluntary; closing

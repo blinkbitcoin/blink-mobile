@@ -3,6 +3,7 @@
 #
 # send-152: An unreadable history holds the repeat send
 @id:send-152 @area:send @group:confirmation @no-shot:none
+@custodial
 Feature: As a Blink user, I want to check my history first, so that I decide whether to pay again.
 
   An unreadable history reads "This payment may already have gone through. Check your transaction

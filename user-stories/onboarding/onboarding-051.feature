@@ -3,6 +3,7 @@
 #
 # onboarding-051: Without an app-check token signup uses a phone
 @id:onboarding-051 @area:onboarding @group:login-method @no-shot:none
+@logged-out
 Feature: As a new user on a device without app check, I want a way in, so that my phone is not refused outright.
 
   When the device has no **app-check token**, "Accept" opens the login method screen in create-account

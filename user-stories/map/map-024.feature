@@ -3,6 +3,7 @@
 #
 # map-024: Tapping a cluster zooms into it
 @id:map-024 @area:map @group:the-map @no-shot:none
+@any
 Feature: As a Blink user, I want to open a cluster with a tap, so that I reach the pins inside.
 
   Tapping a cluster flies the map in to split it.

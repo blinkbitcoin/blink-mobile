@@ -3,6 +3,7 @@
 #
 # send-085: Choosing a merchant opens its payment
 @id:send-085 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want my choice to lead straight on, so that paying stays quick.
 
   Tapping one resolves its payment link and opens the details screen with a check on the chosen row.

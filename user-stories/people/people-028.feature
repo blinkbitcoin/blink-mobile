@@ -3,6 +3,7 @@
 #
 # people-028: The circles count refreshes on each visit
 @id:people-028 @area:people @group:circles-and-invites @no-shot:none
+@custodial
 Feature: As a Blink user, I want a fresh count, so that a new welcome shows.
 
   While the count refreshes the card reads "Fetching latest circles" with a spinner.

@@ -3,6 +3,7 @@
 #
 # account-084: No cloud backup offers manual entry
 @id:account-084 @area:account @group:restore @no-shot:none
+@logged-out
 Feature: As a returning user without a cloud copy, I want my words instead, so that I still restore.
 
   No backup reads "No backup found" ("We couldn't find a backup. You can enter your backup phrase

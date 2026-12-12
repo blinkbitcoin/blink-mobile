@@ -3,6 +3,7 @@
 #
 # security-047: Exhausting a challenge logs out
 @id:security-047 @area:security @group:the-app-lock @no-shot:none
+@non-custodial
 Feature: As a Blink user, I want the challenge as strict as the lock, so that secrets are not the weak spot.
 
   Exhausting the attempts on a challenge logs the user out just as the app lock does

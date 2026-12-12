@@ -3,6 +3,7 @@
 #
 # settings-064: A backed-up wallet creates its address
 @id:settings-064 @area:settings @group:ways-to-get-paid @no-shot:none
+@non-custodial
 Feature: As a non-custodial user who backed up, I want my address, so that I can be paid at a name.
 
   After a backup the row opens the "Set Lightning address" modal.

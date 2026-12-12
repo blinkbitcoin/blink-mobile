@@ -3,6 +3,7 @@
 #
 # account-020: Ticking all three checks enables Continue
 @id:account-020 @area:account @group:backup @shot:account-020
+@non-custodial
 Feature: As a non-custodial user, I want to acknowledge the risks, so that I handle the phrase with care.
 
   **Keep your backup phrase secret!** lists three statements to tick: nobody can recover the wallet

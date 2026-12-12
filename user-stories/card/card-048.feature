@@ -3,6 +3,7 @@
 #
 # card-048: The activated screen leads to the physical card
 @id:card-048 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a new cardholder, I want the next step offered, so that I order the plastic or start using the card.
 
   **Congratulations!** "Your Blink Card has been activated." offers "Order physical card" when no

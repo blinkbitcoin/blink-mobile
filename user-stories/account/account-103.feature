@@ -3,6 +3,7 @@
 #
 # account-103: An address check that fails can be retried
 @id:account-103 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want to retry or go on, so that a failed check does not stop me.
 
   When the address cannot be checked the screen reads "There was an error." with "Try Again" and

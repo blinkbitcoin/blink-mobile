@@ -3,6 +3,7 @@
 #
 # convert-016: Transfer opens in the direction last flipped to
 @id:convert-016 @area:convert @group:the-transfer-form @shot:convert-016
+@any
 Feature: As a Blink user who always converts the same way, I want Transfer to open as I left it, so that I do not flip the direction on every visit.
 
   **Transfer funds** remembers, per account and across restarts, the direction the user last flipped

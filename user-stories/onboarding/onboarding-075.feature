@@ -3,6 +3,7 @@
 #
 # onboarding-075: A rejected email code shows the reason
 @id:onboarding-075 @area:onboarding @group:email @no-shot:none
+@logged-out
 Feature: As a Blink user, I want to know why the code failed, so that I fix it.
 
   A rejected code shows the server's message in a red error box.

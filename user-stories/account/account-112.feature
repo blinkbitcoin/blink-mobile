@@ -3,6 +3,7 @@
 #
 # account-112: A clock out of sync is reported
 @id:account-112 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want the cause named, so that I fix my phone's time.
 
   A device clock out of sync reads "Your device's date and time are out of sync." with "Try again".

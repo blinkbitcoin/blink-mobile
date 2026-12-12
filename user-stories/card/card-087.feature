@@ -3,6 +3,7 @@
 #
 # card-087: A limit must be a positive amount
 @id:card-087 @area:card @group:limits @no-shot:none
+@custodial
 Feature: As a cardholder, I want a bad limit refused, so that I do not lock my card by mistake.
 
   A zero or negative value is refused with "Limit must be greater than zero", and text that is not an

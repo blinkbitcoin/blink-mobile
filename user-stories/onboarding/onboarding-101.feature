@@ -3,6 +3,7 @@
 #
 # onboarding-101: Release builds have no developer screen
 @id:onboarding-101 @area:onboarding @group:account-upgrade @no-shot:none
+@logged-out
 Feature: As a Blink user, I want no hidden backend switch, so that my app always talks to Blink.
 
   Release builds register no such route and the taps do nothing.

@@ -3,6 +3,7 @@
 #
 # security-048: Remove wallets clears the device and the lock
 @id:security-048 @area:security @group:the-app-lock @no-shot:none
+@non-custodial
 Feature: As a Blink user who forgot my PIN, I want a way off the lock screen, so that the app is usable without a reinstall.
 
   It asks "Remove wallets from this device?" and warns that without the backup phrase the wallet is

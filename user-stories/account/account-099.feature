@@ -3,6 +3,7 @@
 #
 # account-099: After the deadline the account is not accessible
 @id:account-099 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a user past the deadline, I want my balances shown, so that I know my money is safe.
 
   Once the account is closed server-side, it becomes "Account not accessible", shows the balances, and

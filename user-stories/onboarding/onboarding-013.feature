@@ -3,6 +3,7 @@
 #
 # onboarding-013: An invalid phone number is refused with help
 @id:onboarding-013 @area:onboarding @group:phone-login @shot:onboarding-013
+@logged-out
 Feature: As a Blink user, I want to know why my code was not sent, so that I can fix the number or ask for help.
 
   An invalid number shows a red **error box**, "Invalid phone number. Are you sure you entered the

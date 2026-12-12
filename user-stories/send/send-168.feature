@@ -3,6 +3,7 @@
 #
 # send-168: Close on Sent goes Home
 @id:send-168 @area:send @group:result @no-shot:none
+@any
 Feature: As a Blink user, I want to leave after Sent, so that I skip the receipt.
 
   "Close" on Sent goes to Home with no receipt.

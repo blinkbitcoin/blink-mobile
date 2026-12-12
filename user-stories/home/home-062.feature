@@ -9,11 +9,13 @@ Feature: As a Blink user whose transfers are gated, I want the button to tell me
   in a sanctioned region the restricted-region modal, during a wind-down the migrate-now prompt,
   otherwise the "Dollar Balance is not available in your region" modal.
 
+  @non-custodial
   Scenario: Incognito mode
     Given my non-custodial account is in Incognito mode
     When I tap the greyed Transfer button
     Then the "This feature requires Enhanced Mode" prompt opens
 
+  @any
   Scenario: Restricted dollar balance
     Given my region does not allow the Dollar Balance and no wind-down is running
     When I tap the greyed Transfer button

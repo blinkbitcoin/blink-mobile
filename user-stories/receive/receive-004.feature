@@ -3,6 +3,7 @@
 #
 # receive-004: A Lightning address is chosen once
 @id:receive-004 @area:receive @group:the-request @shot:receive-004
+@custodial
 Feature: As a Blink user, I want to choose my Lightning address, so that people can pay me at a name I can say out loud.
 
   The **Set Lightning address** modal takes a name in front of "@blink.sv" and warns "Choose well – it

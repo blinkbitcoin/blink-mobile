@@ -3,6 +3,7 @@
 #
 # send-021: Sliding to the end sends the whole balance
 @id:send-021 @area:send @group:details @shot:send-021
+@any
 Feature: As a Blink user, I want to empty a balance in one move, so that I do not leave dust behind.
 
   From 96% on, the **slider** snaps to 100%, the whole balance.

@@ -3,6 +3,7 @@
 #
 # onboarding-085: I have an app goes to the setup key
 @id:onboarding-085 @area:onboarding @group:two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user with an authenticator, I want to skip ahead, so that I set it up.
 
   "I have an app" goes on to the setup key ([[onboarding-023]]).

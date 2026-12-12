@@ -3,6 +3,7 @@
 #
 # transactions-027: The history can be filtered to one balance
 @id:transactions-027 @area:transactions @group:history @no-shot:none
+@any
 Feature: As a Blink user, I want to see only one balance's transactions, so that I can reconcile my bitcoin and dollar wallets separately.
 
   Picking **BTC** or **USD** in the dropdown lists only that wallet's transactions.

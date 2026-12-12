@@ -3,6 +3,7 @@
 #
 # people-031: Pulling down refreshes My Circles
 @id:people-031 @area:people @group:circles-and-invites @no-shot:none
+@custodial
 Feature: As a Blink user, I want to refresh my circles, so that I see a welcome that just happened.
 
   Pulling down refreshes the figures, which animate again to their new values.

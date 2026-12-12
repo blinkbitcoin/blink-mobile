@@ -3,6 +3,7 @@
 #
 # earn-014: Later sections cannot be opened
 @id:earn-014 @area:earn @group:the-learn-path @no-shot:none
+@any
 Feature: As a Blink user, I want lessons in order, so that each builds on the last.
 
   A dimmed section does nothing when tapped.

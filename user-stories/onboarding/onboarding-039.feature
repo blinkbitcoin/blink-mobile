@@ -3,6 +3,7 @@
 #
 # onboarding-039: Log in / Restore with Custodial opens the login method
 @id:onboarding-039 @area:onboarding @group:account-type-and-region @no-shot:none
+@logged-out
 Feature: As a custodial user, I want my login from the restore choice, so that I get back into my account.
 
   "Log in / Restore" opens Account type selection in restore mode, where Custodial then Continue opens

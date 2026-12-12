@@ -3,6 +3,7 @@
 #
 # card-079: A safety warning sits under the details
 @id:card-079 @area:card @group:card-details @no-shot:none
+@custodial
 Feature: As a cardholder, I want a reminder of how Blink contacts me, so that I spot a scam.
 
   Under the details, "Keep your details safe" reads "Never share your card details with anyone. Blink

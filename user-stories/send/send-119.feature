@@ -3,6 +3,7 @@
 #
 # send-119: Insufficient funds for the on-chain fee
 @id:send-119 @area:send @group:details @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to know the fee does not fit, so that I lower the amount.
 
   "Insufficient funds" stays on the line when the balance cannot cover amount and fee.

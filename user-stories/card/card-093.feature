@@ -3,6 +3,7 @@
 #
 # card-093: A year without statements says so
 @id:card-093 @area:card @group:statements @no-shot:none
+@custodial
 Feature: As a cardholder, I want an empty year named, so that I know nothing is missing.
 
   A year with no transactions reads "No statements" in the selector, and its list is empty.

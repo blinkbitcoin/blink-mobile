@@ -3,6 +3,7 @@
 #
 # settings-032: The API screen lists keys and links
 @id:settings-032 @area:settings @group:advanced @shot:settings-032
+@custodial
 Feature: As a merchant, I want to see my API keys, so that I know which integrations still work.
 
   The **API integration** row (custodial only) opens a screen with an "API keys" group and two links,

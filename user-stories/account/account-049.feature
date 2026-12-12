@@ -3,6 +3,7 @@
 #
 # account-049: A trial account cannot log out
 @id:account-049 @area:account @group:levels-and-upgrades @no-shot:none
+@custodial
 Feature: As a trial user, I want no logout that would lose my funds, so that I upgrade first.
 
   A Level 0 account has no "Log out and clear all local data" button.

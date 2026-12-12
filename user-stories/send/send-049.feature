@@ -3,6 +3,7 @@
 #
 # send-049: A non-custodial Dollar send stopped by the price
 @id:send-049 @area:send @group:confirmation @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to know what became of my dollars when a send stops, so that I am sure nothing left.
 
   A **non-custodial** Dollar send can stop at the slide without paying. When what arrives moved by

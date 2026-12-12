@@ -3,6 +3,7 @@
 #
 # people-020: All Contacts shows a spinner while loading
 @id:people-020 @area:people @group:contacts @no-shot:none
+@any
 Feature: As a Blink user, I want to see the list loading, so that I wait for it.
 
   A large spinner shows while the list loads.

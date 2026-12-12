@@ -3,6 +3,7 @@
 #
 # card-066: Scrolling down loads older transactions
 @id:card-066 @area:card @group:dashboard @no-shot:none
+@custodial
 Feature: As a cardholder, I want older purchases a scroll away, so that I can go back as far as I need.
 
   The dashboard loads twenty transactions at a time; scrolling near the bottom shows a spinner and

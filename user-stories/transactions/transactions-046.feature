@@ -3,6 +3,7 @@
 #
 # transactions-046: A counterparty without a username shows the bank
 @id:transactions-046 @area:transactions @group:detail @no-shot:none
+@custodial
 Feature: As a Blink user, I want a name even without a username, so that the row is never blank.
 
   When the counterparty has no username, the row shows the bank's name.

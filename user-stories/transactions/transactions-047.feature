@@ -3,6 +3,7 @@
 #
 # transactions-047: A queued send past its estimate says momentarily
 @id:transactions-047 @area:transactions @group:detail @no-shot:none
+@any
 Feature: As a Blink user, I want a late batch told as imminent, so that I keep waiting.
 
   Once the estimate is due the box reads "momentarily".

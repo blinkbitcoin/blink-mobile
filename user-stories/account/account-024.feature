@@ -3,6 +3,7 @@
 #
 # account-024: Restore offers the platform's cloud
 @id:account-024 @area:account @group:restore @shot:account-024
+@logged-out
 Feature: As a non-custodial user, I want to restore on a new phone, so that I get my funds back.
 
   **Restore wallet** ("Recover your wallet from a backup") offers the platform's cloud provider,

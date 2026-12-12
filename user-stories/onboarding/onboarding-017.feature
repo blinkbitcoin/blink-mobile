@@ -3,6 +3,7 @@
 #
 # onboarding-017: A wrong code is refused and cleared
 @id:onboarding-017 @area:onboarding @group:phone-login @shot:onboarding-017
+@logged-out
 Feature: As a Blink user, I want to know why my code was refused, so that I can retry with the right one or wait.
 
   A wrong code reads "Error logging in. Did you use the right code?" in a red **error box** and clears

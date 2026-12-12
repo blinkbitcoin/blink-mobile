@@ -3,6 +3,7 @@
 #
 # card-036: The fee schedule opens from the subscription
 @id:card-036 @area:card @group:onboarding @no-shot:none
+@custodial
 Feature: As a Blink user, I want to read the fees before I agree to them, so that I tick the box knowingly.
 
   The second box names the **Blink Card Fee Schedule** as a link; tapping the name opens the

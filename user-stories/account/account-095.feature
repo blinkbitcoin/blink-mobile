@@ -3,6 +3,7 @@
 #
 # account-095: A confirming deposit pauses the migration
 @id:account-095 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want my deposit credited first, so that it is not stranded.
 
   An on-chain deposit still confirming opens "There is a pending deposit to your account" ("You cannot

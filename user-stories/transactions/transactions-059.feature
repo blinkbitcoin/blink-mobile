@@ -3,6 +3,7 @@
 #
 # transactions-059: An open refund panel locks Claim now
 @id:transactions-059 @area:transactions @group:unclaimed-deposits @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want one deposit decision at a time, so that I do not claim while refunding.
 
   While a refund panel is open, **Claim now** on every card is disabled until it is cancelled.

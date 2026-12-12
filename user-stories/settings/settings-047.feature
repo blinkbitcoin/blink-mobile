@@ -3,6 +3,7 @@
 #
 # settings-047: Without a username the banner reads Blink User
 @id:settings-047 @area:settings @group:settings-home @no-shot:none
+@custodial
 Feature: As a Blink user without a username, I want a sensible name, so that the banner is not blank.
 
   A custodial account without a username shows "Blink User" over "Custodial account".

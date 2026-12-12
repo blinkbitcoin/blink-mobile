@@ -3,6 +3,7 @@
 #
 # transactions-040: A Lightning-address payment shows the payer's note
 @id:transactions-040 @area:transactions @group:detail @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want the payer's note on the payment, so that I know what it was for.
 
   On a non-custodial payment received at the Lightning address, the Description is the payer's note

@@ -3,6 +3,7 @@
 #
 # security-064: Without non-custodial the setup offers 2FA only
 @id:security-064 @area:security @group:changing-two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user, I want no unavailable option, so that I am not misled.
 
   With non-custodial accounts off, the screen has no "Move to non-custodial".

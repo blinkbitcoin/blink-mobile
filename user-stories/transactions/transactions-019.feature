@@ -3,6 +3,7 @@
 #
 # transactions-019: A deposit stuck on high fees says so
 @id:transactions-019 @area:transactions @group:unclaimed-deposits @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to know why a deposit is stuck, so that I choose between waiting, claiming and refunding.
 
   A card whose claim costs too much reads "Network fees are too high to claim ({fee} sats required).

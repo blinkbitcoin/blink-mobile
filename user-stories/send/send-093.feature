@@ -3,6 +3,7 @@
 #
 # send-093: A custodial own address is caught at the fee quote
 @id:send-093 @area:send @group:destination @no-shot:none
+@custodial
 Feature: As a custodial user, I want my own address caught before I send, so that I do not pay a fee to myself.
 
   A **custodial** send learns it from the fee quote on the amount step, where the line under the

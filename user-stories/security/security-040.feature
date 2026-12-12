@@ -3,6 +3,7 @@
 #
 # security-040: An unreadable PIN spends no attempt
 @id:security-040 @area:security @group:the-app-lock @no-shot:none
+@any
 Feature: As a Blink user, I want a storage glitch not to cost me tries, so that I am not logged out by a fault.
 
   If the stored PIN cannot be read, the keypad says "Couldn't check your PIN. Please try again." and

@@ -3,6 +3,7 @@
 #
 # send-011: Paying your own address goes to Transfer
 @id:send-011 @area:send @group:destination @shot:send-011
+@custodial
 Feature: As a Blink user, I want a payment to myself to become a transfer, so that I move between my balances without paying a fee to myself.
 
   Entering the account's own **Lightning address** opens the conversion screen instead of a payment.

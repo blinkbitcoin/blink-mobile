@@ -3,6 +3,7 @@
 #
 # send-024: A failed custodial fee quote does not block Next
 @id:send-024 @area:send @group:details @shot:send-024
+@custodial
 Feature: As a Blink user, I want to know when the fee could not be worked out, so that I can decide to go on.
 
   When a **custodial** on-chain quote fails, the line under the amount reads "Unable to calculate fee"

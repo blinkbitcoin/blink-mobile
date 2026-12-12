@@ -3,6 +3,7 @@
 #
 # convert-015: A non-custodial transfer with an unknown outcome stops
 @id:convert-015 @area:convert @group:confirmation @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want a retried transfer to never convert twice, so that a lost answer does not move my balance a second time.
 
   On a non-custodial wallet, a transfer whose answer was lost is checked before anything else is

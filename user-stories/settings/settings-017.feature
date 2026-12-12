@@ -3,6 +3,7 @@
 #
 # settings-017: Merchant tools open in the browser
 @id:settings-017 @area:settings @group:ways-to-get-paid @shot:settings-017
+@custodial
 Feature: As a merchant, I want my payment tools one tap away, so that I can set up my shop.
 
   Once the account has a Lightning address, Ways to get paid lists **Point of Sale**, **Printable

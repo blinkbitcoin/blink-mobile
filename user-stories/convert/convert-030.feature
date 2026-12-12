@@ -3,6 +3,7 @@
 #
 # convert-030: Choosing 100% clears the dust error
 @id:convert-030 @area:convert @group:the-transfer-form @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want a one-tap fix, so that I can move my whole balance.
 
   Choosing 100% clears it once the quote settles.

@@ -3,6 +3,7 @@
 #
 # account-067: Manual backup starts with the secrecy checks
 @id:account-067 @area:account @group:backup @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to write the words down, so that I hold my own backup.
 
   "Manual backup" opens the "Keep your backup phrase secret!" checks.

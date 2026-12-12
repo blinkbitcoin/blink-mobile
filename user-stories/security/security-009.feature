@@ -3,6 +3,7 @@
 #
 # security-009: An unreadable lock state locks
 @id:security-009 @area:security @group:the-app-lock @no-shot:failed
+@any
 Feature: As a Blink user, I want a storage fault to lock rather than open, so that a glitch never exposes my wallet.
 
   If the app cannot read whether a lock is set, it treats the lock as **set** and shows the biometric

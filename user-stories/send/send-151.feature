@@ -3,6 +3,7 @@
 #
 # send-151: The same lost custodial payment shows as sent
 @id:send-151 @area:send @group:confirmation @no-shot:none
+@custodial
 Feature: As a Blink user, I want a repeat of a settled payment recognised, so that I see it went through.
 
   The same payment found within 50 minutes shows as sent.

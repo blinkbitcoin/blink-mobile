@@ -3,6 +3,7 @@
 #
 # onboarding-067: An IP that may not onboard is refused
 @id:onboarding-067 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a Blink user on a VPN, I want the reason, so that I turn it off.
 
   A connection from an unsupported country shows the message about unsupported countries and VPNs.

@@ -3,6 +3,7 @@
 #
 # send-084: A phone contact fills the phone field
 @id:send-084 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want a saved number reused, so that I do not retype it.
 
   Tapping a phone contact puts its number in the phone field.

@@ -3,6 +3,7 @@
 #
 # settings-087: Turning Stable Balance off warns about dollars
 @id:settings-087 @area:settings @group:security-and-privacy-rows @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to know my dollars will hide, so that I am not alarmed.
 
   Turning it off with a Dollar balance warns that the USD balance will be hidden until reactivated.

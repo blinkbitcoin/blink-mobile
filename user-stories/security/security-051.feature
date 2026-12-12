@@ -3,6 +3,7 @@
 #
 # security-051: Without screenshot protection a secret stays hidden
 @id:security-051 @area:security @group:two-factor-enforcement @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want my phrase never painted where it can be captured, so that a screenshot cannot leak it.
 
   When protection cannot be turned on, the screen reads "This screen stays hidden because screenshot

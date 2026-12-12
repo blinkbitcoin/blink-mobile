@@ -3,6 +3,7 @@
 #
 # earn-004: Every section finished
 @id:earn-004 @area:earn @group:the-learn-path @shot:earn-004
+@any
 Feature: As a Blink user, I want to know when I have finished every lesson, so that I stop looking for more.
 
   Once all sections are complete the path turns orange and reads "That's all for now, we'll let you

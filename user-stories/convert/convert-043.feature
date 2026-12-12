@@ -3,6 +3,7 @@
 #
 # convert-043: A drain is allowed where dollars are restricted
 @id:convert-043 @area:convert @group:gates-and-drains @no-shot:none
+@custodial
 Feature: As a user in a restricted region, I want to empty my dollars, so that I can finish the migration.
 
   The region restriction is waived for the drain conversion.

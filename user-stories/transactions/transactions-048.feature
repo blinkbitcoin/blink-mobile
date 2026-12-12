@@ -3,6 +3,7 @@
 #
 # transactions-048: A broadcast send replaces the queue notice
 @id:transactions-048 @area:transactions @group:detail @no-shot:none
+@custodial
 Feature: As a Blink user, I want the detail to update by itself, so that I see the hash without reopening.
 
   The detail refetches every 30 seconds and when the countdown ends; once broadcast, the info box is

@@ -3,6 +3,7 @@
 #
 # onboarding-045: An unknown region asks to check the connection
 @id:onboarding-045 @area:onboarding @group:terms-and-conditions @no-shot:none
+@logged-out
 Feature: As a new user, I want an unknown region told apart from a refusal, so that I retry.
 
   When the region cannot be determined the screen reads "Region not determined" with "We could not

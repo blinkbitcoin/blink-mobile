@@ -3,6 +3,7 @@
 #
 # settings-036: Need help lists the support channels
 @id:settings-036 @area:settings @group:support @shot:settings-036
+@any
 Feature: As a Blink user, I want to reach support, so that I can get help with a problem.
 
   **Need help? Contact us.** opens a sheet with "FAQ", "Status page" and the support email address,

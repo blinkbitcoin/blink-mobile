@@ -3,6 +3,7 @@
 #
 # people-026: A contact with no history says so
 @id:people-026 @area:people @group:contacts @no-shot:none
+@any
 Feature: As a Blink user, I want an empty history said plainly, so that I know we never transacted.
 
   With no history the list reads **No transaction to show**, with Send still shown.

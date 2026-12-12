@@ -3,6 +3,7 @@
 #
 # send-131: Tiny amounts get no high fee alert
 @id:send-131 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want no alert on dust, so that a small tip is not interrupted.
 
   The alert applies only to amounts of 100 sats or more.

@@ -3,6 +3,7 @@
 #
 # settings-089: Incognito greys Stable Balance
 @id:settings-089 @area:settings @group:security-and-privacy-rows @no-shot:none
+@non-custodial
 Feature: As a non-custodial user in Incognito, I want to know why it is off, so that I switch mode.
 
   In Incognito the row is greyed out and prompts Enhanced Mode.

@@ -3,6 +3,7 @@
 #
 # earn-019: A card after an unanswered one is locked
 @id:earn-019 @area:earn @group:lessons-and-quizzes @no-shot:none
+@any
 Feature: As a Blink user, I want to know what unlocks a card, so that I go back to it.
 
   A card after an unfinished one is disabled and reads "To unlock, answer the question:" followed by

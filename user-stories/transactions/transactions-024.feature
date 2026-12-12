@@ -3,6 +3,7 @@
 #
 # transactions-024: Unclaimed deposits need the wallet online
 @id:transactions-024 @area:transactions @group:unclaimed-deposits @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to be told when deposits cannot be managed offline, so that I retry once connected.
 
   The screen sits behind the offline gate: when the non-custodial wallet is Offline, in Error, or

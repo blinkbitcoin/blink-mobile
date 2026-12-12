@@ -3,6 +3,7 @@
 #
 # security-023: Biometrics with nothing enrolled stays off
 @id:security-023 @area:security @group:the-security-and-privacy-screen @no-shot:none
+@any
 Feature: As a Blink user, I want to know why biometrics cannot turn on, so that I enrol a finger or face first.
 
   A device with nothing enrolled explains why in a toast and leaves the switch off.

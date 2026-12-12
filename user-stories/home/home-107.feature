@@ -3,6 +3,7 @@
 #
 # home-107: Tapping the handle opens the history too
 @id:home-107 @area:home @group:banners-and-bulletins @no-shot:none
+@any
 Feature: As a Blink user who does not swipe, I want a tap to work, so that the history is reachable either way.
 
   Tapping the handle opens the same history.

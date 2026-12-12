@@ -3,6 +3,7 @@
 #
 # home-029: A degraded network banner for non-custodial wallets
 @id:home-029 @area:home @group:banners-and-bulletins @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to know when the network is slow, so that I do not think a delayed payment failed.
 
   When the non-custodial wallet reports its network as **degraded**, a banner reads "Spark network is

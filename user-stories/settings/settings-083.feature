@@ -3,6 +3,7 @@
 #
 # settings-083: Default (OS) goes back to the phone's language
 @id:settings-083 @area:settings @group:preferences @no-shot:none
+@any
 Feature: As a Blink user, I want to follow my phone again, so that I do not set the language twice.
 
   The first entry, "Default (OS)", returns to the phone's language.

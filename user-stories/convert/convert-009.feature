@@ -3,6 +3,7 @@
 #
 # convert-009: A non-custodial transfer has a minimum
 @id:convert-009 @area:convert @group:the-transfer-form @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to know the minimum I can convert, so that I do not review an amount the service will refuse.
 
   On a **non-custodial** wallet the amount must reach the minimum the conversion service reports for

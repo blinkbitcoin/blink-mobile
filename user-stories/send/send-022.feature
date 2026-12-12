@@ -3,6 +3,7 @@
 #
 # send-022: An amount over the balance is refused
 @id:send-022 @area:send @group:details @shot:send-022
+@any
 Feature: As a Blink user, I want to know why an amount is refused, so that I can lower it.
 
   An amount above the sending **balance** reads "Exceeds available balance" under the amount and the

@@ -3,6 +3,7 @@
 #
 # account-035: The transfer ends in the new wallet
 @id:account-035 @area:account @group:migration-to-non-custodial @no-shot:failed
+@custodial
 Feature: As a Blink user, I want to watch my money move, so that I know when the migration is done.
 
   The **transfer** screen reads "Transferring your funds. It should be done in a few seconds." with no

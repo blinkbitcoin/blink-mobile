@@ -3,6 +3,7 @@
 #
 # card-011: Card details ask for the device lock
 @id:card-011 @area:card @group:card-details @shot:card-011
+@custodial
 Feature: As a cardholder, I want my card number behind my lock, so that a borrowed phone does not reveal it.
 
   **Card details** asks for the device lock ("Authenticate to view card details"), with the app PIN

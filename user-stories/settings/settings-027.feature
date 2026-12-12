@@ -3,6 +3,7 @@
 #
 # settings-027: Stable Balance turns on with a fee estimate
 @id:settings-027 @area:settings @group:preferences @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to hold part of my wallet in USD, so that its value stays stable.
 
   A non-custodial account sees a **Stable Balance** row when both the non-custodial and the

@@ -3,6 +3,7 @@
 #
 # settings-092: Settings asks for a second factor in a banner
 @id:settings-092 @area:settings @group:security-and-privacy-rows @no-shot:none
+@custodial
 Feature: As a Blink user who owes 2FA, I want it in front of me, so that I set it.
 
   While the account still owes a second factor, a card **Set two-factor authentication** sits under

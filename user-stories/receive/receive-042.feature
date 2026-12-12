@@ -3,6 +3,7 @@
 #
 # receive-042: Back to Bitcoin with nothing set returns to the paycode
 @id:receive-042 @area:receive @group:the-request @no-shot:none
+@custodial
 Feature: As a merchant, I want my paycode back when I return to bitcoin, so that the static code is the default.
 
   Switching to the Bitcoin Balance with no amount and no note returns to the paycode.

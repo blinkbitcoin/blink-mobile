@@ -3,6 +3,7 @@
 #
 # map-014: Search lists nearby places by distance
 @id:map-014 @area:map @group:filters-and-search @shot:map-014
+@any
 Feature: As a Blink user, I want to find a place by name, so that I can reach one merchant among hundreds of pins.
 
   The **Search** field over the map opens a full-screen search over the places in the current view.

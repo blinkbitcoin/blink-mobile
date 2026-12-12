@@ -3,6 +3,7 @@
 #
 # map-053: Level-one accounts cannot add places
 @id:map-053 @area:map @group:adding-a-place @no-shot:none
+@custodial
 Feature: As a Blink user browsing the map, I want places proposed by verified accounts, so that the map stays trustworthy.
 
   A level-one account sees no Add to map button.

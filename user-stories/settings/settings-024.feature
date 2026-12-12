@@ -3,6 +3,7 @@
 #
 # settings-024: The display currency list is searchable
 @id:settings-024 @area:settings @group:preferences @shot:settings-024
+@any
 Feature: As a Blink user, I want amounts in my own currency, so that prices make sense to me.
 
   The **Display currency** row shows the current code and opens a list of every currency with its name

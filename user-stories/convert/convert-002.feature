@@ -3,6 +3,7 @@
 #
 # convert-002: The toggle swaps the direction
 @id:convert-002 @area:convert @group:the-transfer-form @shot:convert-002
+@any
 Feature: As a Blink user, I want to swap the direction of a transfer with one tap, so that I can move dollars to bitcoin as easily as bitcoin to dollars.
 
   The round **toggle** between the two rows swaps the source and destination wallets and moves the

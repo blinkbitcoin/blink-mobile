@@ -3,6 +3,7 @@
 #
 # security-008: A PIN-only lock opens on the keypad
 @id:security-008 @area:security @group:the-app-lock @shot:security-008
+@any
 Feature: As a Blink user, I want wrong PINs to cost something, so that guessing does not work.
 
   With only a **PIN** set, a cold start opens the keypad directly and there is no way past it except

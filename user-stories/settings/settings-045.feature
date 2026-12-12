@@ -3,6 +3,7 @@
 #
 # settings-045: A non-custodial account has no Login methods group
 @id:settings-045 @area:settings @group:settings-home @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want no phone or email logins shown, so that Settings matches my wallet.
 
   A non-custodial account has no Login methods group.

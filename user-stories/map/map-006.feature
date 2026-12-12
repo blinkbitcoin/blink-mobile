@@ -3,6 +3,7 @@
 #
 # map-006: A recently surveyed place shows Verified
 @id:map-006 @area:map @group:a-place @shot:map-006
+@any
 Feature: As a Blink user, I want to know how recently a place was checked, so that I do not travel to a merchant that stopped taking bitcoin.
 
   A place surveyed within the last year shows **Verified {date}** with a green check.

@@ -3,6 +3,7 @@
 #
 # receive-010: On-chain receiving is blocked for a level-zero user
 @id:receive-010 @area:receive @group:the-request @shot:receive-010
+@custodial
 Feature: As a level-zero user, I want to learn that on-chain needs an upgrade, so that I know how to unlock it.
 
   A **level-zero user** who swipes to the on-chain page is snapped back to the Lightning page and shown

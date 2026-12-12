@@ -3,6 +3,7 @@
 #
 # settings-050: In a restricted region the banner explains
 @id:settings-050 @area:settings @group:settings-home @no-shot:none
+@non-custodial
 Feature: As a Blink user in a restricted region, I want the reason, so that I am not confused.
 
   In a restricted region a tap opens the restricted-region notice instead of copying.

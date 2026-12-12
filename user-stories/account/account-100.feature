@@ -3,6 +3,7 @@
 #
 # account-100: A trial account is told trial accounts close
 @id:account-100 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a trial user, I want the real reason, so that I am not told about a region.
 
   Before the deadline a trial account reads "Blink is closing trial accounts. Move your balance to a

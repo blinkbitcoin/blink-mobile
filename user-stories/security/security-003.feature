@@ -3,6 +3,7 @@
 #
 # security-003: A 4-digit PIN is set in two entries
 @id:security-003 @area:security @group:the-security-and-privacy-screen @shot:security-003
+@any
 Feature: As a Blink user, I want a PIN on the app, so that it is locked even without biometrics.
 
   The **PIN code** switch ("Set a 4-digit numerical PIN to unlock") opens a keypad that asks "Set your

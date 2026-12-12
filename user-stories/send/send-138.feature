@@ -3,6 +3,7 @@
 #
 # send-138: A maximum fee is marked with a star
 @id:send-138 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want to know the fee is a ceiling, so that I am not surprised by a smaller one.
 
   When only a maximum is known the fee is followed by "*" and a note under the amount says it is the

@@ -3,6 +3,7 @@
 #
 # card-106: Pending transactions block closing
 @id:card-106 @area:card @group:closing-the-card @no-shot:none
+@custodial
 Feature: As a cardholder, I want closing to wait for pending payments, so that nothing is lost in flight.
 
   With a pending transaction, "Close card account" opens no modal; the alert "Warning" reads "You have

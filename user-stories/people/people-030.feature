@@ -3,6 +3,7 @@
 #
 # people-030: A month with no welcomes has no growth line
 @id:people-030 @area:people @group:circles-and-invites @no-shot:none
+@custodial
 Feature: As a Blink user, I want no zero growth shown, so that the screen stays encouraging.
 
   The green "+N this month" line shows only when the month added someone.

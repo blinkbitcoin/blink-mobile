@@ -3,6 +3,7 @@
 #
 # send-161: A send-all whose price moved is shown again
 @id:send-161 @area:send @group:confirmation @no-shot:none
+@any
 Feature: As a Blink user, I want a repriced send-all shown, so that I check it.
 
   If the price moved, the toast reads "The price moved, so the amounts were updated. Check them before

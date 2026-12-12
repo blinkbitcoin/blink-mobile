@@ -3,6 +3,7 @@
 #
 # send-129: Cancel payment starts the send over
 @id:send-129 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want to drop a costly payment, so that I can pay another way.
 
   "Cancel payment" starts the send over with nothing entered.

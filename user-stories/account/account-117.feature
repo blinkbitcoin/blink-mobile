@@ -3,6 +3,7 @@
 #
 # account-117: Disabled receiving asks to migrate each session
 @id:account-117 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a user who can no longer receive, I want to be told, so that I migrate.
 
   Once receiving is disabled the bulletin opens with "Receiving has stopped.", each session opens

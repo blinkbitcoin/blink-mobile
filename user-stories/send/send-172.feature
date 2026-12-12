@@ -3,6 +3,7 @@
 #
 # send-172: Close on the receipt goes Home
 @id:send-172 @area:send @group:result @no-shot:none
+@any
 Feature: As a Blink user, I want to leave the receipt, so that I am back where I started.
 
   "Close" under "Share", or the close button, returns to Home.

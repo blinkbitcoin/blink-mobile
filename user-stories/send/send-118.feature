@@ -3,6 +3,7 @@
 #
 # send-118: Too little for on-chain is said under the amount
 @id:send-118 @area:send @group:details @no-shot:none
+@non-custodial
 Feature: As a non-custodial user, I want to know the amount is too small for the chain, so that I raise it or use Lightning.
 
   A **non-custodial** on-chain fee is quoted when Next is pressed; "Too low for on-chain" stays on the

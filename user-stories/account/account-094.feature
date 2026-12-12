@@ -3,6 +3,7 @@
 #
 # account-094: A Dollar Balance blocks the migration
 @id:account-094 @area:account @group:migration-to-non-custodial @no-shot:none
+@custodial
 Feature: As a migrating user, I want to move my dollars first, so that nothing is lost.
 
   Any Dollar Balance opens "We cannot migrate your Dollar Balance" with a transfer button into

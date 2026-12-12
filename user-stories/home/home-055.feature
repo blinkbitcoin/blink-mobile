@@ -3,6 +3,7 @@
 #
 # home-055: The badge waits for the price and the currency list
 @id:home-055 @area:home @group:header-and-balance @no-shot:none
+@any
 Feature: As a Blink user, I want the badge in my currency, so that I read it without converting.
 
   A non-custodial account's badge waits until the price is in, so it is always worded in the display

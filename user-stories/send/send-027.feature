@@ -3,6 +3,7 @@
 #
 # send-027: A high on-chain fee asks for confirmation
 @id:send-027 @area:send @group:details @shot:send-027
+@any
 Feature: As a Blink user, I want a warning before I pay a fee out of proportion, so that I do not waste money by accident.
 
   When the fee is **more than 25%** of the amount sent, "High fee alert!" reads "Your fee is more than

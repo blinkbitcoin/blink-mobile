@@ -3,6 +3,7 @@
 #
 # send-173: A queued on-chain payment shows its estimate
 @id:send-173 @area:send @group:result @no-shot:none
+@any
 Feature: As a Blink user, I want to know when a batched payment will appear, so that I do not worry.
 
   An on-chain payment queued for a later batch opens the receipt with "Your transaction is queued. It

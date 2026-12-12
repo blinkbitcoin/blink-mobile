@@ -3,6 +3,7 @@
 #
 # map-016: Choosing a search result flies to the place
 @id:map-016 @area:map @group:filters-and-search @shot:map-016
+@any
 Feature: As a Blink user, I want a search result to take me to the place, so that I see where it is and its details together.
 
   Tapping a result closes the search, flies the map to the place at street level, and opens its

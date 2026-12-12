@@ -3,6 +3,7 @@
 #
 # receive-065: Hidden amounts stay hidden on the splash until tapped
 @id:receive-065 @area:receive @group:incoming-payments @no-shot:none
+@any
 Feature: As a Blink user hiding amounts, I want the splash to respect it, so that a payment does not reveal my amounts.
 
   With amounts hidden the splash masks the amount and "Tap to show" reveals it on the splash alone.

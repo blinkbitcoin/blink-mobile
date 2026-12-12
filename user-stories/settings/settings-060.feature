@@ -3,6 +3,7 @@
 #
 # settings-060: Without non-custodial there is no Move row
 @id:settings-060 @area:settings @group:ways-to-get-paid @no-shot:none
+@custodial
 Feature: As a custodial user, I want no option that is switched off, so that I am not misled.
 
   The row is hidden while the non-custodial feature is disabled.

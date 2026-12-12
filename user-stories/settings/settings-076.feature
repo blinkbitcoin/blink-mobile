@@ -3,6 +3,7 @@
 #
 # settings-076: Every category off reads None
 @id:settings-076 @area:settings @group:preferences @no-shot:none
+@custodial
 Feature: As a Blink user, I want to silence Blink, so that I get no pushes.
 
   With every switch off the row reads "Notifications: None".

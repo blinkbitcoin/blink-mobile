@@ -3,6 +3,7 @@
 #
 # send-089: A phone number in a link fills the phone field
 @id:send-089 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want a phone link read as a phone, so that it is resolved correctly.
 
   A phone number in a payment link goes to the phone field.

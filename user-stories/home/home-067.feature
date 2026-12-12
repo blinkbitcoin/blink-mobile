@@ -3,6 +3,7 @@
 #
 # home-067: The default balance is asked once
 @id:home-067 @area:home @group:action-row @no-shot:none
+@custodial
 Feature: As a Blink user, I want the question asked once, so that Receive is not slowed every time.
 
   Once a default is chosen, Receive opens the receive screen directly.

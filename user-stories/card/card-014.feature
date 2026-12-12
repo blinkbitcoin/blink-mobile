@@ -3,6 +3,7 @@
 #
 # card-014: Statements are chosen by year
 @id:card-014 @area:card @group:statements @shot:card-014
+@custodial
 Feature: As a cardholder, I want statements by year, so that I find a month quickly.
 
   **Statements** has a year selector showing how many statements each year holds; choosing a year

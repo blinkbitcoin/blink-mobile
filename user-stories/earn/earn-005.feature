@@ -3,6 +3,7 @@
 #
 # earn-005: A section opens on its first unfinished card
 @id:earn-005 @area:earn @group:lessons-and-quizzes @shot:earn-005
+@custodial
 Feature: As a Blink user, I want to resume where I stopped, so that I do not swipe through done lessons.
 
   A section opens as a carousel of **cards**, one per lesson, starting on the first unfinished one.

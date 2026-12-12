@@ -3,6 +3,7 @@
 #
 # send-055: A scanned withdraw link opens the redeem screen
 @id:send-055 @area:send @group:scanning @no-shot:none
+@any
 Feature: As a Blink user, I want to claim a voucher by scanning it, so that I receive without a separate screen.
 
   A scanned lnurl-withdraw code opens the redeem screen instead of a payment.

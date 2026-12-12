@@ -3,6 +3,7 @@
 #
 # settings-105: API keys that fail to load say so
 @id:settings-105 @area:settings @group:advanced @no-shot:none
+@custodial
 Feature: As a developer, I want a failed load reported, so that I do not think I have none.
 
   When the keys cannot be loaded the screen reads "Could not load your API keys. Please try again

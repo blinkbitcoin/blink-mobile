@@ -3,6 +3,7 @@
 #
 # settings-009: Transaction limits list what is left per period
 @id:settings-009 @area:settings @group:the-account-group @shot:settings-009
+@custodial
 Feature: As a Blink user, I want to see my limits and what is left, so that I plan larger payments.
 
   The **Transaction limits** row opens a screen listing Receive as "Unlimited", then Withdraw, "Send

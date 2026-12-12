@@ -3,6 +3,7 @@
 #
 # send-002: A scanned code goes straight to the right screen
 @id:send-002 @area:send @group:scanning @no-shot:failed
+@any
 Feature: As a Blink user, I want a scanned code to land on the next step by itself, so that paying is scan, amount, confirm.
 
   A code that resolves to a **payment** replaces the scanner with the send details screen.

@@ -3,6 +3,7 @@
 #
 # settings-051: The risk card goes once backed up
 @id:settings-051 @area:settings @group:settings-home @no-shot:none
+@non-custodial
 Feature: As a non-custodial user who backed up, I want the warning gone, so that Settings is calm.
 
   After a backup the card is no longer shown.

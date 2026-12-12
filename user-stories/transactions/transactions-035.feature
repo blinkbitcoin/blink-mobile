@@ -3,6 +3,7 @@
 #
 # transactions-035: A restored wallet's history is not new
 @id:transactions-035 @area:transactions @group:history @no-shot:none
+@non-custodial
 Feature: As a non-custodial user who restored a wallet, I want old payments not marked new, so that the highlight stays meaningful.
 
   On a non-custodial wallet only payments newer than the device's first look at the account are

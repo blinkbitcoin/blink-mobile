@@ -3,6 +3,7 @@
 #
 # onboarding-029: Full onboarding shows Processing after submitting
 @id:onboarding-029 @area:onboarding @group:account-upgrade @shot:onboarding-029
+@custodial
 Feature: As a level 1 user, I want to see where my verification stands, so that I know whether to wait or contact support.
 
   After a submission the screen shows "Your onboarding status is:" followed by **Processing**, Review,

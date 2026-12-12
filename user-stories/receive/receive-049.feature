@@ -3,6 +3,7 @@
 #
 # receive-049: Copy and Share wait for an address
 @id:receive-049 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user, I want no copy of an empty request, so that I never paste nothing to a payer.
 
   On the on-chain page the buttons stay in place but are disabled while there is no address to share,

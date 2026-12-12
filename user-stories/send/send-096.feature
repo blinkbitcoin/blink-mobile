@@ -3,6 +3,7 @@
 #
 # send-096: The amount step waits for the region
 @id:send-096 @area:send @group:details @no-shot:none
+@any
 Feature: As a Blink user, I want the right wallets before I type, so that I do not pick one my region gates.
 
   A spinner covers the screen while the wallet list waits for the region to resolve.

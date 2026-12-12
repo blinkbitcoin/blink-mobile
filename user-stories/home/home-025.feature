@@ -3,6 +3,7 @@
 #
 # home-025: An unbacked wallet with funds shows a backup banner
 @id:home-025 @area:home @group:banners-and-bulletins @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to be reminded to back up once real money is in my wallet, so that a lost phone does not mean lost funds.
 
   A **non-custodial** wallet that has not been backed up and holds at least the banner threshold (2100

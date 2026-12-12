@@ -3,6 +3,7 @@
 #
 # settings-026: The theme can follow the system or be fixed
 @id:settings-026 @area:settings @group:preferences @shot:settings-026
+@any
 Feature: As a Blink user, I want to choose light or dark, so that the app is comfortable to read.
 
   The **Theme** row reads "Theme: Set by OS", "Theme: Light mode" or "Theme: Dark mode" and

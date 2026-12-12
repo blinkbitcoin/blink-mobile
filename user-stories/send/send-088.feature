@@ -3,6 +3,7 @@
 #
 # send-088: An invoice link opens the amount step
 @id:send-088 @area:send @group:destination @no-shot:none
+@any
 Feature: As a Blink user, I want an invoice link payable at once, so that I skip the destination step.
 
   A lightning: link holding an invoice goes straight to the send details screen.

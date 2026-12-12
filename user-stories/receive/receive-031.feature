@@ -3,6 +3,7 @@
 #
 # receive-031: A gated region always receives bitcoin
 @id:receive-031 @area:receive @group:the-request @no-shot:none
+@any
 Feature: As a Blink user in a gated region, I want requests that can be paid, so that a payer is never refused.
 
   A region that gates the Dollar Balance is served a bitcoin request even when the default wallet is

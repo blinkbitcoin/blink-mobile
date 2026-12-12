@@ -3,6 +3,7 @@
 #
 # card-128: Courier delivery comes chosen; snail mail is refused
 @id:card-128 @area:card @group:replacement @no-shot:none
+@custodial
 Feature: As a cardholder, I want the reliable delivery chosen for me, so that my replacement arrives.
 
   A physical card reaches "Delivery options" ("Choose how you'd like to receive your replacement

@@ -3,6 +3,7 @@
 #
 # transactions-009: A received payment's header says You received
 @id:transactions-009 @area:transactions @group:detail @shot:transactions-009
+@any
 Feature: As a Blink user, I want the top of a transaction to say what happened, so that I understand it at a glance.
 
   The detail opens as a full screen with a close cross. The header reads **You received** with the

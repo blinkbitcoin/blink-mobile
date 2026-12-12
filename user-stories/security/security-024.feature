@@ -3,6 +3,7 @@
 #
 # security-024: Biometrics without a sensor stays off
 @id:security-024 @area:security @group:the-security-and-privacy-screen @no-shot:none
+@any
 Feature: As a Blink user, I want to know my phone has no sensor, so that I set a PIN instead.
 
   A device with no sensor explains why in a toast and leaves the switch off.

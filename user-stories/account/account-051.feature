@@ -3,6 +3,7 @@
 #
 # account-051: A failed account closure lets me leave
 @id:account-051 @area:account @group:switching-accounts @no-shot:none
+@custodial
 Feature: As a Blink user, I want a failed close explained, so that I contact support.
 
   A failure shows an "Error" alert telling the user to contact support, and the cover goes so the

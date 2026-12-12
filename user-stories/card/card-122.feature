@@ -3,6 +3,7 @@
 #
 # card-122: Back steps back through the order
 @id:card-122 @area:card @group:physical-card @no-shot:none
+@custodial
 Feature: As a cardholder, I want to correct the address before ordering, so that a typo is not shipped.
 
   Back on the "Confirm" step returns to "Shipping" with the address as it was.

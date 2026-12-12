@@ -3,6 +3,7 @@
 #
 # card-049: The investment invitation is personal
 @id:card-049 @area:card @group:investment @target @no-shot:unbuilt
+@custodial
 Feature: As an invited member, I want to know the invitation is personal, so that I treat it as private.
 
   The investment flow is built but nothing in the app opens it yet. It starts with **Welcome to

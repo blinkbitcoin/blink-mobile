@@ -3,6 +3,7 @@
 #
 # onboarding-078: A confirmed email from Settings returns there
 @id:onboarding-078 @area:onboarding @group:two-factor-authentication @no-shot:none
+@custodial
 Feature: As a Blink user, I want to land back in Settings, so that I carry on where I was.
 
   Opened from Settings, the success screen returns to Settings.

@@ -3,6 +3,7 @@
 #
 # receive-026: The splash shows only on calm screens
 @id:receive-026 @area:receive @group:incoming-payments @no-shot:none
+@any
 Feature: As a Blink user, I want the splash only where it helps, so that it never interrupts me mid-task.
 
   The splash shows only over **Home**, the transaction history, Settings and the receive screen, and

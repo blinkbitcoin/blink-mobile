@@ -3,6 +3,7 @@
 #
 # onboarding-054: An upgrade names the button Set up
 @id:onboarding-054 @area:onboarding @group:phone-login @no-shot:none
+@custodial
 Feature: As a trial user, I want the button to say I am adding a login, so that I know my wallet stays.
 
   During an upgrade the button reads "Set up SMS login" or the like.

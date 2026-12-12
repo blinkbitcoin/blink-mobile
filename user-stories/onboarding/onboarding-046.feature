@@ -3,6 +3,7 @@
 #
 # onboarding-046: Close leaves the Unsupported region screen
 @id:onboarding-046 @area:onboarding @group:terms-and-conditions @no-shot:none
+@logged-out
 Feature: As a new user, I want to leave the refusal, so that I can go back.
 
   "Close" returns to the screen the user came from.

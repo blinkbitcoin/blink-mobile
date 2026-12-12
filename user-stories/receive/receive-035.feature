@@ -3,6 +3,7 @@
 #
 # receive-035: An address takes letters, numbers and underscores
 @id:receive-035 @area:receive @group:the-request @no-shot:none
+@custodial
 Feature: As a Blink user, I want the allowed characters stated, so that my address works everywhere.
 
   A name with any other character reads "Address can only contain letters, numbers, and underscores";

@@ -3,6 +3,7 @@
 #
 # home-061: On iOS, Transfer waits for a balance
 @id:home-061 @area:home @group:action-row @no-shot:none
+@custodial
 Feature: As an iOS user, I want Transfer once I have something to transfer, so that an empty wallet shows no dead button.
 
   On iOS a level 1 custodial account sees Transfer once it holds any sats; with a zero balance there is

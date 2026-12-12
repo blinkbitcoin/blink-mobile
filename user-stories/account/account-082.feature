@@ -3,6 +3,7 @@
 #
 # account-082: Several cloud backups let me choose
 @id:account-082 @area:account @group:restore @no-shot:none
+@logged-out
 Feature: As a user with several wallets, I want to pick one, so that I restore the right wallet.
 
   Several backups show "Choose a wallet" listing each with its address, identifier and date.

@@ -3,6 +3,7 @@
 #
 # settings-090: 2FA: Enabled advises against turning it off
 @id:settings-090 @area:settings @group:security-and-privacy-rows @no-shot:none
+@custodial
 Feature: As a Blink user, I want a warning first, so that I do not weaken my account lightly.
 
   Enabled, it carries a close icon, and a tap first recommends against it with "We don't recommend

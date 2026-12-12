@@ -3,6 +3,7 @@
 #
 # settings-115: Pulling down refreshes notifications
 @id:settings-115 @area:settings @group:notifications @no-shot:none
+@custodial
 Feature: As a Blink user, I want new notifications, so that the list is current.
 
   Pulling down shows a refresh spinner and reloads the list.

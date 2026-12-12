@@ -3,6 +3,7 @@
 #
 # transactions-005: Pulling down refreshes the history
 @id:transactions-005 @area:transactions @group:history @shot:transactions-005
+@any
 Feature: As a Blink user, I want to refresh the history, so that I see a payment that just arrived.
 
   Pulling down refetches the list.

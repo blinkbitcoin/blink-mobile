@@ -3,6 +3,7 @@
 #
 # convert-014: A drain opens from Dollar at 100%
 @id:convert-014 @area:convert @group:gates-and-drains @shot:convert-014
+@custodial
 Feature: As a user with a dollar balance, I want the migration to empty my dollars into bitcoin in one step, so that I can continue without working out the amount myself.
 
   When the migration flow or the switch to **Anon Mode** sends the user to the transfer screen, it

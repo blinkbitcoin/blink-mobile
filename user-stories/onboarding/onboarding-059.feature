@@ -3,6 +3,7 @@
 #
 # onboarding-059: A failed code request asks to try later
 @id:onboarding-059 @area:onboarding @group:phone-login @no-shot:none
+@logged-out
 Feature: As a Blink user, I want a server failure named, so that I try later.
 
   A rejected request reads "Something went wrong requesting the phone code, please try again later."

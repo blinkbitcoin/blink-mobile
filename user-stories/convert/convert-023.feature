@@ -3,6 +3,7 @@
 #
 # convert-023: 100% takes the whole balance
 @id:convert-023 @area:convert @group:the-transfer-form @no-shot:none
+@any
 Feature: As a Blink user, I want to empty a wallet in one tap, so that I move everything.
 
   The "100%" chip sets the whole source balance.

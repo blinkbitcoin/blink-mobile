@@ -3,6 +3,7 @@
 #
 # account-042: More than five dollars adds a warning line
 @id:account-042 @area:account @group:levels-and-upgrades @no-shot:none
+@custodial
 Feature: As a trial user holding money, I want a stronger warning, so that I protect it.
 
   When the balance reaches $5 an extra line reads "Your account has more than $5".

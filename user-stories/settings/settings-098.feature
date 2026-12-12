@@ -3,6 +3,7 @@
 #
 # settings-098: A failed export shows an error
 @id:settings-098 @area:settings @group:advanced @no-shot:none
+@any
 Feature: As a Blink user, I want a failed export reported, so that I retry.
 
   A failure shows an error toast.

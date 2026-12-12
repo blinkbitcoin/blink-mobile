@@ -3,6 +3,7 @@
 #
 # transactions-021: Refund opens an address and fee panel
 @id:transactions-021 @area:transactions @group:unclaimed-deposits @no-shot:failed
+@non-custodial
 Feature: As a non-custodial user, I want to send a stuck deposit back to an on-chain address, so that the funds are not lost when claiming is not worth it.
 
   **Refund** opens a panel on the card with a **Bitcoin address for refund** field, a **Network fee**

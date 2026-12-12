@@ -3,6 +3,7 @@
 #
 # send-031: The total may not exceed the balance
 @id:send-031 @area:send @group:confirmation @shot:send-031
+@any
 Feature: As a Blink user, I want to be stopped before a payment that cannot settle, so that I do not get a failed attempt.
 
   When amount plus fee exceeds the sending **balance**, "Total exceeds your balance of …" shows in red
