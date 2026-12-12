@@ -28,6 +28,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { AccountBanner } from './account/banner';
 import { EmailSetting } from './account/settings/email';
 import { PhoneSetting } from './account/settings/phone';
+import { AppUpdateBanner } from './app-update-banner';
 import { SettingsGroup } from './group';
 import { AccountModeSetting } from './self-custodial/account-mode';
 import { AccountBtcpay } from './settings/account-btcpay';
@@ -207,6 +208,7 @@ export const SettingsScreen: React.FC = () => {
       <ScrollView contentContainerStyle={styles.outer}>
         {isRestrictedRegion && <RestrictedRegionBanner />}
         <AccountBanner />
+        <AppUpdateBanner />
         {shouldShowSettingsBanner && (
           <SettingsCard
             title={LL.BackupNudge.title()}

@@ -345,9 +345,10 @@ export const IncomingTransactionSplashProvider: React.FC<PropsWithChildren> = ({
     [close, shown],
   );
 
+  const isSplashOnScreen = shown !== null;
   const value = useMemo(
-    () => ({ showSplash, showSplashes, refresh, isSplashShownForHash }),
-    [showSplash, showSplashes, refresh, isSplashShownForHash],
+    () => ({ showSplash, showSplashes, refresh, isSplashShownForHash, isSplashOnScreen }),
+    [showSplash, showSplashes, refresh, isSplashShownForHash, isSplashOnScreen],
   );
 
   return (
