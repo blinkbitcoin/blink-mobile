@@ -29,8 +29,12 @@ export default [
   app map cannot reach; a declined step leaves its scenario pending and is listed in
   `pending-steps.md`.
 - **Actions:** `launch`, `tap`, `type`, `expectVisible`, `expectNotVisible`,
-  `expectEnabled`/`expectDisabled`, `scroll`, `back`, `openLink`, `background`, `hideKeyboard`, `wait`,
-  `runFixture`, `setDevSwitch`. **Selectors:** `text`, `a11y` (an accessibility label),
+  `expectEnabled`/`expectDisabled`, `scroll`, `swipe` (from an element, such as a slider's
+  handle, or across the screen), `setSwitch` (turns a switch on or off unless it already is, then checks it; a
+  switch is found by its label to the right of the label's own text, so its row's title,
+  which reads the same and is never checked, cannot stand in for it), `expectSwitch`, `setNetwork` (airplane mode off or
+  on; a flow that uses it is put back online when it ends), `back`, `openLink`, `background`,
+  `hideKeyboard`, `wait`, `runFixture`, `setDevSwitch`. **Selectors:** `text`, `a11y` (an accessibility label),
   `textStartsWith` (a literal prefix, for a label with an amount or a name after it),
   `textMatches` (a regular expression the whole text must match) and `designId`
   (reserved; no strategy resolves it yet). The Maestro emitter writes every one as Maestro's

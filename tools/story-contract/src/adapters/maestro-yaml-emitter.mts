@@ -83,6 +83,20 @@ const SETTLE: Command = { waitForAnimationToEnd: { timeout: SETTLE_MS } };
  */
 export const SHOW_MS = 15000;
 
+/**
+ * A switch as Maestro finds it: its label, in the state given, to the right of the label's own
+ * text. The row's title reads the same words and is never checked, so without `rightOf` a
+ * check that the switch is off would pass on the title alone.
+ */
+const switchIn = (selector: Readonly<Record<string, string>>, on: boolean) => ({
+  ...selector,
+  checked: on,
+  rightOf: selector,
+});
+
+/** Back online: what a flow that takes the device off the network runs when it ends. */
+const ONLINE: Command = { setAirplaneMode: 'disabled' };
+
 const COMMANDS: Commands = {
   launch: ({ clearState }) => [{ launchApp: { clearState } }],
   tap: ({ target }, { select }) => [{ tapOn: select(target) }],
@@ -99,6 +113,29 @@ const COMMANDS: Commands = {
   ],
   scroll: ({ until }, { select }) =>
     until === null ? ['scroll'] : [SETTLE, { scrollUntilVisible: { element: select(until) } }],
+  swipe: ({ from, direction }, { select }) => [
+    {
+      swipe: {
+        ...(from === null ? {} : { from: select(from) }),
+        direction: direction.toUpperCase(),
+      },
+    },
+  ],
+  // Taps only a switch in the other state, so setting one already set changes nothing.
+  setSwitch: ({ target, on }, { select }) => [
+    SETTLE,
+    {
+      runFlow: {
+        when: { visible: switchIn(select(target), !on) },
+        commands: [{ tapOn: switchIn(select(target), !on) }],
+      },
+    },
+    { extendedWaitUntil: { visible: switchIn(select(target), on), timeout: SHOW_MS } },
+  ],
+  expectSwitch: ({ target, on }, { select }) => [
+    { extendedWaitUntil: { visible: switchIn(select(target), on), timeout: SHOW_MS } },
+  ],
+  setNetwork: ({ online }) => [online ? ONLINE : { setAirplaneMode: 'enabled' }],
   back: () => ['back'],
   openLink: ({ url }) => [{ openLink: url }],
   background: () => [{ pressKey: 'Home' }],
@@ -147,6 +184,10 @@ const flowHeader = (plan: ExecutionPlan, context: Context) => ({
       ? ['device']
       : []),
   ],
+  // A flow that took the device offline puts it back however it ends, so the next one starts online.
+  ...(plan.actions.some((action) => action.kind === 'setNetwork')
+    ? { onFlowComplete: [ONLINE] }
+    : {}),
 });
 
 /** What a flow's setup is, after its launch: the fixtures and switches that set the story up. */

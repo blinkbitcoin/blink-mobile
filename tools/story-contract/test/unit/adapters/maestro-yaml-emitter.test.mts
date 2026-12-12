@@ -11,6 +11,7 @@ import {
   expectDisabled,
   expectEnabled,
   expectNotVisible,
+  expectSwitch,
   expectVisible,
   hideKeyboard,
   launch,
@@ -18,6 +19,9 @@ import {
   runFixture,
   scroll,
   setDevSwitch,
+  setNetwork,
+  setSwitch,
+  swipe,
   tap,
   text,
   textMatches,
@@ -86,6 +90,46 @@ const SNAPSHOTS: readonly [Action, string][] = [
     scroll(text('Help')),
     '- waitForAnimationToEnd:\n    timeout: 5000\n- scrollUntilVisible:\n    element:\n      text: Help\n',
   ],
+  [
+    swipe('right', a11y('Slide to send')),
+    '- swipe:\n    from:\n      text: Slide to send\n    direction: RIGHT\n',
+  ],
+  [swipe('down'), '- swipe:\n    direction: DOWN\n'],
+  // A switch already in the state asked for is left alone; then its state is checked.
+  [
+    setSwitch(a11y('Biometric'), false),
+    [
+      '- waitForAnimationToEnd:',
+      '    timeout: 5000',
+      '- runFlow:',
+      '    when:',
+      '      visible:',
+      '        text: Biometric',
+      '        checked: true',
+      '        rightOf:',
+      '          text: Biometric',
+      '    commands:',
+      '      - tapOn:',
+      '          text: Biometric',
+      '          checked: true',
+      '          rightOf:',
+      '            text: Biometric',
+      '- extendedWaitUntil:',
+      '    visible:',
+      '      text: Biometric',
+      '      checked: false',
+      '      rightOf:',
+      '        text: Biometric',
+      '    timeout: 15000',
+      '',
+    ].join('\n'),
+  ],
+  [
+    expectSwitch(a11y('Biometric'), true),
+    '- extendedWaitUntil:\n    visible:\n      text: Biometric\n      checked: true\n      rightOf:\n        text: Biometric\n    timeout: 15000\n',
+  ],
+  [setNetwork(false), '- setAirplaneMode: enabled\n'],
+  [setNetwork(true), '- setAirplaneMode: disabled\n'],
   [back(), '- back\n'],
   [openLink('blink://send'), '- openLink: blink://send\n'],
   [background(), '- pressKey: Home\n'],
@@ -111,6 +155,16 @@ const marker = (phase: string) => [
 ];
 
 describe('MaestroYamlEmitter', () => {
+  it('puts a flow that goes offline back online however it ends', () => {
+    const [, offline] = emitter.emit([plan({ actions: [launch(), setNetwork(false)] })]);
+    assert.match(
+      toText(offline?.bytes ?? new Uint8Array()),
+      /\nonFlowComplete:\n {2}- setAirplaneMode: disabled\n---\n/,
+    );
+    const [, online] = emitter.emit([plan()]);
+    assert.doesNotMatch(toText(online?.bytes ?? new Uint8Array()), /onFlowComplete/);
+  });
+
   it('emits each action as its Maestro commands', () => {
     for (const [action, expected] of SNAPSHOTS)
       assert.equal(commands(action), expected, JSON.stringify(action));

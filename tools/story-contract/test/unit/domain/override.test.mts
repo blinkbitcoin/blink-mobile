@@ -36,7 +36,7 @@ describe('parseOverride', () => {
       [{ hash: HASH }, 'needs at least one action'],
       [{ hash: HASH, actions: TAP }, 'actions must be a list'],
       [{ hash: HASH, actions: ['tap'] }, 'action 1 must be a mapping'],
-      [{ hash: HASH, actions: [{ kind: 'swipe' }] }, 'action 1 has an unknown kind "swipe"'],
+      [{ hash: HASH, actions: [{ kind: 'teleport' }] }, 'action 1 has an unknown kind "teleport"'],
       [{ hash: HASH, actions: [TAP, { kind: 'type', text: 'x' }] }, 'action 2 (type) needs target'],
       [{ hash: HASH, actions: [TAP], requires: 'backend:card' }, 'requires must be a list'],
     ];

@@ -18,6 +18,9 @@ export type Selector =
   | { readonly kind: 'a11yLabel'; readonly value: string }
   | { readonly kind: 'designId'; readonly value: string };
 
+/** Which way a swipe moves. */
+export type SwipeDirection = 'up' | 'down' | 'left' | 'right';
+
 /** Parameters of a fixture, as the fixture service receives them. */
 export type FixtureParams = Readonly<Record<string, string>>;
 
@@ -31,6 +34,14 @@ export type Action =
   | { readonly kind: 'expectEnabled'; readonly target: Selector; readonly enabled: boolean }
   /** Scrolls down once, or until `until` is on screen. */
   | { readonly kind: 'scroll'; readonly until: Selector | null }
+  /** Swipes from `from` (a slider's handle), or across the screen (a list pulled down). */
+  | { readonly kind: 'swipe'; readonly from: Selector | null; readonly direction: SwipeDirection }
+  /** Turns the switch `target` names on or off, unless it is already, then checks it is. */
+  | { readonly kind: 'setSwitch'; readonly target: Selector; readonly on: boolean }
+  /** Checks the switch `target` names is on, or off. */
+  | { readonly kind: 'expectSwitch'; readonly target: Selector; readonly on: boolean }
+  /** Takes the device off the network (airplane mode), or back on it. */
+  | { readonly kind: 'setNetwork'; readonly online: boolean }
   | { readonly kind: 'back' }
   | { readonly kind: 'openLink'; readonly url: string }
   | { readonly kind: 'background' }
@@ -52,6 +63,10 @@ export const ACTION_FIELDS: Readonly<Record<ActionKind, readonly string[]>> = {
   expectNotVisible: ['target'],
   expectEnabled: ['target', 'enabled'],
   scroll: ['until'],
+  swipe: ['from', 'direction'],
+  setSwitch: ['target', 'on'],
+  expectSwitch: ['target', 'on'],
+  setNetwork: ['online'],
   back: [],
   openLink: ['url'],
   background: [],

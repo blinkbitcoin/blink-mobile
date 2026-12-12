@@ -1,5 +1,5 @@
 import { fail } from '../domain/errors.mts';
-import type { Action, FixtureParams, Selector } from '../domain/ir.mts';
+import type { Action, FixtureParams, Selector, SwipeDirection } from '../domain/ir.mts';
 import { type RequirementKind, requirementKind } from '../domain/requirements.mts';
 import { regexError } from '../domain/text.mts';
 
@@ -46,6 +46,25 @@ export const expectEnabled = (target: Selector, enabled = true): Action => ({
 export const expectDisabled = (target: Selector): Action => expectEnabled(target, false);
 /** Scrolls down once, or until `until` is on screen. */
 export const scroll = (until: Selector | null = null): Action => ({ kind: 'scroll', until });
+/** Swipes from `from` (a slider's handle), or across the screen when there is none. */
+export const swipe = (direction: SwipeDirection, from: Selector | null = null): Action => ({
+  kind: 'swipe',
+  from,
+  direction,
+});
+/** Turns a switch on or off (a no-op when it already is), then checks it. */
+export const setSwitch = (target: Selector, on: boolean): Action => ({
+  kind: 'setSwitch',
+  target,
+  on,
+});
+export const expectSwitch = (target: Selector, on: boolean): Action => ({
+  kind: 'expectSwitch',
+  target,
+  on,
+});
+/** Takes the device off the network, or back on it; a flow that does is put back online when it ends. */
+export const setNetwork = (online: boolean): Action => ({ kind: 'setNetwork', online });
 export const back = (): Action => ({ kind: 'back' });
 export const openLink = (url: string): Action => ({ kind: 'openLink', url });
 export const background = (): Action => ({ kind: 'background' });
