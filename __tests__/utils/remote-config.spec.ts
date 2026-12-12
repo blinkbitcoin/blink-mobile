@@ -4,6 +4,7 @@ import {
   getRemoteConfigObject,
   getRemoteConfigPositiveNumber,
   getRemoteConfigStringList,
+  getRemoteConfigStringObject,
   serializeRemoteConfigDefault,
 } from "@app/utils/remote-config"
 
@@ -302,6 +303,54 @@ describe("getRemoteConfigNumericObject", () => {
         context: expect.objectContaining({ actualShape: "array" }),
       }),
     )
+  })
+})
+
+describe("getRemoteConfigStringObject", () => {
+  const defaults = {
+    appStore: "https://apps.example/blink",
+    zapstore: "https://zap.example",
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  it("merges remote strings over the defaults, trimmed", () => {
+    mockAsString.mockReturnValue('{"zapstore":"  https://zap.example/new  "}')
+
+    expect(getRemoteConfigStringObject("links-key", defaults)).toEqual({
+      appStore: "https://apps.example/blink",
+      zapstore: "https://zap.example/new",
+    })
+    expect(mockLogError).not.toHaveBeenCalled()
+  })
+
+  it("keeps the default for an empty or non-string value and logs the dropped keys", () => {
+    mockAsString.mockReturnValue('{"appStore":"","zapstore":7}')
+
+    expect(getRemoteConfigStringObject("links-key", defaults)).toEqual(defaults)
+    expect(mockLogError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        context: expect.objectContaining({
+          key: "links-key",
+          droppedKeys: ["appStore", "zapstore"],
+        }),
+      }),
+    )
+  })
+
+  it("ignores unknown keys silently", () => {
+    mockAsString.mockReturnValue('{"futureStore":"https://future.example"}')
+
+    expect(getRemoteConfigStringObject("links-key", defaults)).toEqual(defaults)
+    expect(mockLogError).not.toHaveBeenCalled()
+  })
+
+  it("returns the defaults themselves for a missing key", () => {
+    mockAsString.mockReturnValue("")
+
+    expect(getRemoteConfigStringObject("links-key", defaults)).toBe(defaults)
   })
 })
 

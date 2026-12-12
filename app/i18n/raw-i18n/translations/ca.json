@@ -2180,7 +2180,6 @@
     "send": "Enviar",
     "title": "Inici",
     "scan": "Escaneja",
-    "updateAvailable": "Hi ha una actualització.\nToca per actualitzar ara",
     "useLightning": "Utilitzem la xaxa Lightning.",
     "myAccounts": "Saldos",
     "walletCountNotTwo": "El recompte de moneders no és 2. Utilitza el tauler per veure tots els moneders i els fons d'aquest compte"
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Necessito actualitzar l'aplicació a la última versió. Utilitzo  la aplicació per a {os: string} versió {version: string}.",
-    "versionNotSupported": "Aquesta versió per a mòbils ja no s'admet",
-    "updateMandatory": "L'actualització és obligatòria",
-    "tapHereUpdate": "Prem aquí per actualitzar ara",
+    "versionNotSupported": "Aquesta versió per a mòbils ja no s'admet.",
+    "title": "Nova versió disponible",
+    "dismissModalTimes": "Pots descartar aquesta finestra {times}.",
+    "twoMoreTimes": "2 vegades més",
+    "optionalDescription": "Et recomanem que actualitzis a l'última versió.",
+    "updateNow": "Actualitza ara",
+    "dismissLast": "Aquesta és l'última vegada que pots descartar això.",
     "contactSupport": "Contacta amb suport"
   },
   "Circles": {

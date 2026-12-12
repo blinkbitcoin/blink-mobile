@@ -2180,7 +2180,6 @@
     "send": "Thumela",
     "title": "Ekhaya",
     "scan": "Scan",
-    "updateAvailable": "Uhlaziyo luyafumaneka. Cofa ukuhlaziya ngoku",
     "useLightning": "Sisebenzisa inethiwekhi yombane.",
     "myAccounts": "Ibhalansi",
     "walletCountNotTwo": "Inani lezipaji asizizo ezi-2. Nceda usebenzise idashbhodi ukubona zonke izipaji nemali yeli akhawunti"
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "I need to update my app to the latest version. I'm using the {os: string} app with version {version: string}.",
-    "versionNotSupported": "This mobile version is no longer supported",
-    "updateMandatory": "Update is mandatory",
-    "tapHereUpdate": "Tap here to update now",
+    "versionNotSupported": "Le nguqulelo yeselfowuni ayisaxhaswa.",
+    "title": "Inguqulelo entsha iyafumaneka",
+    "dismissModalTimes": "Ungayivala le festile {times}.",
+    "twoMoreTimes": "amaxesha ama-2 ngaphezulu",
+    "optionalDescription": "Sicebisa ukuba uhlaziye kwinguqulelo yamva nje.",
+    "updateNow": "Hlaziya ngoku",
+    "dismissLast": "Esi sisihlandlo sokugqibela unokuyichitha le nto.",
     "contactSupport": "Contact Support"
   },
   "Circles": {

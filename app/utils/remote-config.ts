@@ -151,3 +151,38 @@ export const getRemoteConfigNumericObject = <T extends Record<string, number>>(
   }
   return merged as T
 }
+
+/**
+ * Reads a JSON object of string values, merging it over `defaults` the way
+ * `getRemoteConfigNumericObject` does: only keys present in `defaults` whose remote
+ * value is a non-empty string are applied, anything else keeps its default and is
+ * logged, and unknown keys are ignored silently.
+ */
+export const getRemoteConfigStringObject = <T extends Record<string, string>>(
+  key: string,
+  defaults: T,
+): T => {
+  const parsed = getRemoteConfigObject<Record<string, unknown>>(key, defaults)
+  if (parsed === (defaults as Record<string, unknown>)) return defaults
+
+  const merged: Record<string, string> = { ...defaults }
+  const droppedKeys: string[] = []
+  for (const entryKey of Object.keys(defaults)) {
+    if (entryKey in parsed) {
+      const entryValue = parsed[entryKey]
+      if (typeof entryValue === "string" && entryValue.trim() !== "") {
+        merged[entryKey] = entryValue.trim()
+      } else {
+        droppedKeys.push(entryKey)
+      }
+    }
+  }
+  if (droppedKeys.length > 0) {
+    logError({
+      scope: SCOPE,
+      error: new Error(`Dropped ${droppedKeys.length} non-string entries from "${key}"`),
+      context: { key, droppedKeys },
+    })
+  }
+  return merged as T
+}

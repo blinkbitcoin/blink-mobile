@@ -2180,7 +2180,6 @@
     "send": "Send",
     "title": "Hjem",
     "scan": "Scan",
-    "updateAvailable": "Der er en opdatering tilgængelig.\nTryk for at opdatere nu",
     "useLightning": "Vi bruger Lightning-netværket.",
     "myAccounts": "Saldi",
     "walletCountNotTwo": "Antallet af tegnebøger er ikke 2. Brug venligst kontrolpanelet for at se alle tegnebøger og midler på denne konto"
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Jeg skal opdatere min app til den nyeste version. Jeg bruger {os: string} app med version {version: string}.",
-    "versionNotSupported": "Denne mobilversion understøttes ikke længere",
-    "updateMandatory": "Opdatering er påkrævet",
-    "tapHereUpdate": "Tryk her for at opdatere nu",
+    "versionNotSupported": "Denne mobilversion understøttes ikke længere.",
+    "title": "Ny version tilgængelig",
+    "dismissModalTimes": "Du kan lukke dette vindue {times}.",
+    "twoMoreTimes": "2 gange mere",
+    "optionalDescription": "Vi anbefaler, at du opdaterer til den nyeste version.",
+    "updateNow": "Opdater nu",
+    "dismissLast": "Dette er sidste gang, du kan afvise dette.",
     "contactSupport": "Kontakt support"
   },
   "Circles": {

@@ -2180,7 +2180,6 @@
     "send": "Kirim",
     "title": "Beranda",
     "scan": "Pindai",
-    "updateAvailable": "Pembaruan tersedia.\nKetuk untuk memperbarui sekarang",
     "useLightning": "Kami menggunakan Jaringan Lightning.",
     "myAccounts": "Saldo",
     "walletCountNotTwo": "Jumlah dompet bukan 2. Silakan gunakan dasbor untuk melihat semua dompet dan dana akun ini"
@@ -3208,8 +3207,12 @@
   "AppUpdate": {
     "needToUpdateSupportMessage": "Saya perlu memperbarui aplikasi saya ke versi terbaru. Saya menggunakan aplikasi {os: string} dengan versi {version: string}.",
     "versionNotSupported": "Versi seluler ini tidak lagi didukung.",
-    "updateMandatory": "Pembaruan wajib dilakukan.",
-    "tapHereUpdate": "Ketuk di sini untuk memperbarui sekarang.",
+    "title": "Versi baru tersedia",
+    "dismissModalTimes": "Anda dapat menutup jendela ini {times}.",
+    "twoMoreTimes": "2 kali lagi",
+    "optionalDescription": "Kami sarankan Anda memperbarui ke versi terbaru.",
+    "updateNow": "Perbarui sekarang",
+    "dismissLast": "Ini adalah terakhir kalinya Anda dapat menutup ini.",
     "contactSupport": "Hubungi Dukungan"
   },
   "Circles": {

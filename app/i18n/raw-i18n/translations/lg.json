@@ -2180,7 +2180,6 @@
     "send": "Sindika",
     "title": "Ewaka",
     "scan": "Sikaani",
-    "updateAvailable": "Ekipya wekiri.\nKoona wano okufuna ekipya kati",
     "useLightning": "Tukozesa Lightning Network.",
     "myAccounts": "Bbalansi",
     "walletCountNotTwo": "Embala ya waleti teri 2. Nsaba okozese dashboard olabe waleti zonna ne ssente za akawunti eno"
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Nneetaaga okukyuusa app yange okutuuka ku nkyusa eyasembyeyo. Ndi mukozesa {os: string} eya app n'e nkyusa eya {version: string}.",
-    "versionNotSupported": "Enkyusa eno ey'oku ssimu tekyawagiddwa",
-    "updateMandatory": "Okufuna ekipya teekwa",
-    "tapHereUpdate": "Koona wano okufuna ekipya ekyifulumiziddwa kati",
+    "versionNotSupported": "Enkyusa eno ey'oku ssimu tekyawagiddwa.",
+    "title": "Enkyusa empya eriwo",
+    "dismissModalTimes": "Osobola okuggalawo kino {times}.",
+    "twoMoreTimes": "emirundi 2 emirala",
+    "optionalDescription": "Tukuwa amagezi okuzza obupya ku nkyusa esembyeyo.",
+    "updateNow": "Zza obupya kati",
+    "dismissLast": "Guno gwe mulundi ogusembayo gw'osobola okugaana kino.",
     "contactSupport": "Tuukirira Obuyambi"
   },
   "Circles": {

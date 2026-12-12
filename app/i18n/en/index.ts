@@ -2188,7 +2188,6 @@ const en: BaseTranslation = {
     send: "Send",
     title: "Home",
     scan: "Scan",
-    updateAvailable: "An update is available.\nTap to update now",
     useLightning: "We use the Lightning Network.",
     myAccounts: "Balances",
     walletCountNotTwo:
@@ -3378,11 +3377,16 @@ const en: BaseTranslation = {
   AppUpdate: {
     needToUpdateSupportMessage:
       "I need to update my app to the latest version. I'm using the {os: string} app with version {version: string}.",
-    versionNotSupported: "This mobile version is no longer supported",
-    updateMandatory: "Update is mandatory",
-    tapHereUpdate: "Tap here to update now",
+    title: "New version available",
+    optionalDescription: "We recommend you upgrade to the latest version.",
+    versionNotSupported: "This mobile version is no longer supported.",
+    dismissModalTimes: "You can dismiss this modal {times: string}",
+    twoMoreTimes: "2 more times",
+    dismissLast: "This is the last time you can dismiss this.",
+    updateNow: "Update now",
     contactSupport: "Contact Support",
   },
+
   Circles: {
     title: "My Circles",
     titleBlinkCircles: "Blink Circles",

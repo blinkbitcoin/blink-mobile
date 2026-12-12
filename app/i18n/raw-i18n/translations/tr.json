@@ -2180,7 +2180,6 @@
     "send": "Gönder",
     "title": "Ev",
     "scan": "Tara",
-    "updateAvailable": "Bir güncelleme mevcut\nGüncellemek için dokun",
     "useLightning": "Lightning ağını kullanıyoruz. ",
     "myAccounts": "Bakiyeler",
     "walletCountNotTwo": "Cüzdan sayısı 2 değil. Bu hesabın tüm cüzdanlarını ve fonlarını görmek için lütfen kontrol panelini kullanın"
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Uygulamamı en son sürüme güncellemem gerekiyor. {os: string} uygulamasının {version: string} sürümünü kullanıyorum.",
-    "versionNotSupported": "Bu mobil sürüm artık desteklenmiyor",
-    "updateMandatory": "Güncelleme gerekli",
-    "tapHereUpdate": "Güncellemek için buraya tıkla",
+    "versionNotSupported": "Bu mobil sürüm artık desteklenmiyor.",
+    "title": "Yeni sürüm mevcut",
+    "dismissModalTimes": "Bu pencereyi {times} daha kapatabilirsiniz.",
+    "twoMoreTimes": "2 kez",
+    "optionalDescription": "En son sürüme güncellemenizi öneririz.",
+    "updateNow": "Şimdi güncelle",
+    "dismissLast": "Bu, bunu reddedebileceğiniz son seferdir.",
     "contactSupport": "Desteğe danışınız"
   },
   "Circles": {

@@ -2180,7 +2180,6 @@
     "send": "Tuma",
     "title": "Nyumbani",
     "scan": "Skeni",
-    "updateAvailable": "Sasisho lipo.\nGusa ili kusasisha sasa",
     "useLightning": "Tunatumia mtandao wa Lighting.",
     "myAccounts": "Salio",
     "walletCountNotTwo": "Idadi ya mifuko haitoshi. Tafadhali tumia kiolesura ili kuona mifuko yote na fedha za akaunti hii"
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Ninahitaji kusasisha programu yangu hadi toleo jipya zaidi. Ninatumia programu ya {os: string} yenye toleo la {version: string}.",
-    "versionNotSupported": "Toleo hili la simu ya mkononi halitumiki tena",
-    "updateMandatory": "Usasishaji ni wa lazima",
-    "tapHereUpdate": "Guza hapa ili kusasisha sasa",
+    "versionNotSupported": "Toleo hili la simu ya mkononi halitumiki tena.",
+    "title": "Toleo jipya linapatikana",
+    "dismissModalTimes": "Unaweza kufunga dirisha hili {times}.",
+    "twoMoreTimes": "mara 2 zaidi",
+    "optionalDescription": "Tunapendekeza usasishe hadi toleo jipya zaidi.",
+    "updateNow": "Sasisha sasa",
+    "dismissLast": "Hii ndiyo mara ya mwisho unaweza kukataa hii.",
     "contactSupport": "Wasiliana na Usaidizi"
   },
   "Circles": {

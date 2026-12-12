@@ -2,6 +2,10 @@ import React, { useEffect, useRef } from "react"
 
 import { useNavigationState } from "@react-navigation/native"
 
+import {
+  AppUpdatePromptProvider,
+  useAppUpdate,
+} from "@app/components/app-update/app-update-prompt-provider"
 import { useTwoFactorEnforcement } from "@app/custodial/providers/two-factor-enforcement"
 import { useMigrationBlocker } from "@app/screens/account-migration/hooks/use-migration-blocker"
 import { MigrationGate } from "@app/screens/account-migration/to-non-custodial/migration-gate"
@@ -20,19 +24,34 @@ import { hasWorkingScreenAboveHome } from "./two-factor-remedy-routes"
  * and whatever is open within them, are the home. A block that comes to be owed while
  * they are in a payment or a scan waits for them to come back, rather than tear the
  * screen down, and the frames of a record read after the home has shown are not
- * blanked either.
+ * blanked either. The update prompt goes before the blocking screen, which waits while
+ * the update's app-start answer is pending and while the prompt it owes is unanswered:
+ * a mandatory update with no dismissals left keeps it away for good, since the update
+ * may be what the remedy needs. The update prompt's state lives here, above the gate it
+ * holds off, so the home and its tabs read the same session.
  */
-export const HomeGate: React.FC<React.PropsWithChildren> = ({ children }) => {
+export const HomeGate: React.FC<React.PropsWithChildren> = ({ children }) => (
+  <AppUpdatePromptProvider>
+    <HomeGateContent>{children}</HomeGateContent>
+  </AppUpdatePromptProvider>
+)
+
+const HomeGateContent: React.FC<React.PropsWithChildren> = ({ children }) => {
   const migrationBlocker = useMigrationBlocker()
   const twoFactor = useTwoFactorEnforcement()
+  const appUpdate = useAppUpdate()
   const hasWorkingScreenAbove = useNavigationState((state) =>
     hasWorkingScreenAboveHome(state.routes),
   )
   const hasHomeShownRef = useRef(false)
 
+  const isGateOwed = twoFactor.isProtectionGateActive && !hasWorkingScreenAbove
+  /** An update answer still pending may yet hold the gate off: a cold start shows
+   *  nothing until it lands, rather than the gate the update then takes down. */
   const isPreparingBeforeFirstShow =
-    twoFactor.isPreparingSessionStart && !hasHomeShownRef.current
-  const isGateArmed = twoFactor.isProtectionGateActive && !hasWorkingScreenAbove
+    (twoFactor.isPreparingSessionStart || (isGateOwed && appUpdate.isPending)) &&
+    !hasHomeShownRef.current
+  const isGateArmed = isGateOwed && !appUpdate.isHolding
   const isHomeShown =
     !migrationBlocker.isVisible && !isPreparingBeforeFirstShow && !isGateArmed
 

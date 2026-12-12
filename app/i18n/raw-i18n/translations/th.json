@@ -2180,7 +2180,6 @@
     "send": "ส่ง",
     "title": "หน้าหลัก",
     "scan": "Scan",
-    "updateAvailable": "ตรวจพบเวอร์ชั่นอัพเดต\nกดเพื่ออัปเดตตอนนี้",
     "useLightning": "เราใช้ ไลท์นิ่ง เน็ตเวิร์ก",
     "myAccounts": "ยอดคงเหลือ",
     "walletCountNotTwo": "จำนวนกระเป๋าไม่ใช่ 2 กรุณาใช้แดชบอร์ดเพื่อดูกระเป๋าและเงินทั้งหมดของบัญชีนี้"
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "I need to update my app to the latest version. I'm using the {os: string} app with version {version: string}.",
-    "versionNotSupported": "This mobile version is no longer supported",
-    "updateMandatory": "Update is mandatory",
-    "tapHereUpdate": "Tap here to update now",
+    "versionNotSupported": "เวอร์ชันนี้ไม่รองรับแล้ว",
+    "title": "มีเวอร์ชันใหม่",
+    "dismissModalTimes": "คุณสามารถปิดหน้าต่างนี้ได้อีก {times}",
+    "twoMoreTimes": "2 ครั้ง",
+    "optionalDescription": "เราแนะนำให้อัปเดตเป็นเวอร์ชันล่าสุด",
+    "updateNow": "อัปเดตตอนนี้",
+    "dismissLast": "นี่เป็นครั้งสุดท้ายที่คุณสามารถปิดได้",
     "contactSupport": "Contact Support"
   },
   "Circles": {

@@ -6802,11 +6802,6 @@ type RootTranslation = {
 		 */
 		scan: string
 		/**
-		 * A​n​ ​u​p​d​a​t​e​ ​i​s​ ​a​v​a​i​l​a​b​l​e​.​
-	​T​a​p​ ​t​o​ ​u​p​d​a​t​e​ ​n​o​w
-		 */
-		updateAvailable: string
-		/**
 		 * W​e​ ​u​s​e​ ​t​h​e​ ​L​i​g​h​t​n​i​n​g​ ​N​e​t​w​o​r​k​.
 		 */
 		useLightning: string
@@ -10783,17 +10778,34 @@ type RootTranslation = {
 		 */
 		needToUpdateSupportMessage: RequiredParams<'os' | 'version'>
 		/**
-		 * T​h​i​s​ ​m​o​b​i​l​e​ ​v​e​r​s​i​o​n​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​s​u​p​p​o​r​t​e​d
+		 * N​e​w​ ​v​e​r​s​i​o​n​ ​a​v​a​i​l​a​b​l​e
+		 */
+		title: string
+		/**
+		 * W​e​ ​r​e​c​o​m​m​e​n​d​ ​y​o​u​ ​u​p​g​r​a​d​e​ ​t​o​ ​t​h​e​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n​.
+		 */
+		optionalDescription: string
+		/**
+		 * T​h​i​s​ ​m​o​b​i​l​e​ ​v​e​r​s​i​o​n​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​s​u​p​p​o​r​t​e​d​.
 		 */
 		versionNotSupported: string
 		/**
-		 * U​p​d​a​t​e​ ​i​s​ ​m​a​n​d​a​t​o​r​y
+		 * Y​o​u​ ​c​a​n​ ​d​i​s​m​i​s​s​ ​t​h​i​s​ ​m​o​d​a​l​ ​{​t​i​m​e​s​}
+		 * @param {string} times
 		 */
-		updateMandatory: string
+		dismissModalTimes: RequiredParams<'times'>
 		/**
-		 * T​a​p​ ​h​e​r​e​ ​t​o​ ​u​p​d​a​t​e​ ​n​o​w
+		 * 2​ ​m​o​r​e​ ​t​i​m​e​s
 		 */
-		tapHereUpdate: string
+		twoMoreTimes: string
+		/**
+		 * T​h​i​s​ ​i​s​ ​t​h​e​ ​l​a​s​t​ ​t​i​m​e​ ​y​o​u​ ​c​a​n​ ​d​i​s​m​i​s​s​ ​t​h​i​s​.
+		 */
+		dismissLast: string
+		/**
+		 * U​p​d​a​t​e​ ​n​o​w
+		 */
+		updateNow: string
 		/**
 		 * C​o​n​t​a​c​t​ ​S​u​p​p​o​r​t
 		 */
@@ -21542,11 +21554,6 @@ export type TranslationFunctions = {
 		 */
 		scan: () => LocalizedString
 		/**
-		 * An update is available.
-	Tap to update now
-		 */
-		updateAvailable: () => LocalizedString
-		/**
 		 * We use the Lightning Network.
 		 */
 		useLightning: () => LocalizedString
@@ -25397,17 +25404,33 @@ export type TranslationFunctions = {
 		 */
 		needToUpdateSupportMessage: (arg: { os: string, version: string }) => LocalizedString
 		/**
-		 * This mobile version is no longer supported
+		 * New version available
+		 */
+		title: () => LocalizedString
+		/**
+		 * We recommend you upgrade to the latest version.
+		 */
+		optionalDescription: () => LocalizedString
+		/**
+		 * This mobile version is no longer supported.
 		 */
 		versionNotSupported: () => LocalizedString
 		/**
-		 * Update is mandatory
+		 * You can dismiss this modal {times}
 		 */
-		updateMandatory: () => LocalizedString
+		dismissModalTimes: (arg: { times: string }) => LocalizedString
 		/**
-		 * Tap here to update now
+		 * 2 more times
 		 */
-		tapHereUpdate: () => LocalizedString
+		twoMoreTimes: () => LocalizedString
+		/**
+		 * This is the last time you can dismiss this.
+		 */
+		dismissLast: () => LocalizedString
+		/**
+		 * Update now
+		 */
+		updateNow: () => LocalizedString
 		/**
 		 * Contact Support
 		 */
