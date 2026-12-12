@@ -22,6 +22,8 @@ export type FlowVerdict = {
   readonly infrastructure: boolean;
   /** Where the runner kept what a failed flow left (screenshots, logs), when it kept any. */
   readonly artifacts?: string;
+  /** What the flow matched but warns about, such as text only in another case. */
+  readonly warnings?: readonly string[];
 };
 
 export type RunPick = {

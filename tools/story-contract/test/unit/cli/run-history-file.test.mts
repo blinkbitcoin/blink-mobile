@@ -13,6 +13,7 @@ const ROW = {
   status: { kind: 'red', reason: 'no' },
   retried: false,
   artifacts: null,
+  warnings: [],
 } as RunRow;
 
 describe('recordHistory', () => {

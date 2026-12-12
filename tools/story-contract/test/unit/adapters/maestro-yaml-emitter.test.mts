@@ -29,6 +29,7 @@ import {
   type,
   wait,
 } from '../../../src/dsl/index.mts';
+import { caseCheck, tapping } from '../../support/maestro-casing.mts';
 
 /** Maestro's variable, spelled out once. */
 const APP_ID = ['$', '{APP_ID}'].join('');
@@ -63,20 +64,21 @@ const commands = (action: Action): string => {
 const SNAPSHOTS: readonly [Action, string][] = [
   [launch(), '- launchApp:\n    clearState: true\n'],
   [launch({ clearState: false }), '- launchApp:\n    clearState: false\n'],
-  [tap(text('Send')), '- tapOn:\n    text: Send\n'],
-  [tap(a11y('Settings')), '- tapOn:\n    text: Settings\n'],
-  [tap(text('$5.00 (1.5%)?')), '- tapOn:\n    text: \\$5\\.00 \\(1\\.5%\\)\\?\n'],
+  // Text in the story's case first; any case only as a fallback, which the run warns about.
+  [tap(text('Send')), tapping('Send')],
+  [tap(a11y('Settings')), tapping('Settings')],
+  [tap(text('$5.00 (1.5%)?')), tapping('\\$5\\.00 \\(1\\.5%\\)\\?', '$5.00 (1.5%)?')],
   [tap(textStartsWith('Pay $5 ')), '- tapOn:\n    text: Pay \\$5 .*\n'],
   [
     expectVisible(textMatches('Pay .+ sats')),
     '- extendedWaitUntil:\n    visible:\n      text: Pay .+ sats\n    timeout: 15000\n',
   ],
   [type('maria'), '- inputText: maria\n'],
-  [type('maria', text('To')), '- tapOn:\n    text: To\n- inputText: maria\n'],
+  [type('maria', text('To')), `${tapping('To')}- inputText: maria\n`],
   // Waits for it to show, up to 15s, as a screen that loads may take longer than a moment.
   [
     expectVisible(text('Sent')),
-    '- extendedWaitUntil:\n    visible:\n      text: Sent\n    timeout: 15000\n',
+    `- extendedWaitUntil:\n    visible:\n      text: Sent\n    timeout: 15000\n${caseCheck('Sent')}`,
   ],
   // A check that something is absent, and a scroll, wait for the screen to settle first.
   [
@@ -88,7 +90,29 @@ const SNAPSHOTS: readonly [Action, string][] = [
   [scroll(), '- scroll\n'],
   [
     scroll(text('Help')),
-    '- waitForAnimationToEnd:\n    timeout: 5000\n- scrollUntilVisible:\n    element:\n      text: Help\n',
+    [
+      '- waitForAnimationToEnd:',
+      '    timeout: 5000',
+      '- scrollUntilVisible:',
+      '    element:',
+      '      text: (?-i)Help',
+      '    optional: true',
+      '- runFlow:',
+      `    label: 'story-contract: case differs: "Help"'`,
+      '    when:',
+      '      notVisible:',
+      '        text: (?-i)Help',
+      '    commands:',
+      '      - scrollUntilVisible:',
+      '          element:',
+      '            text: Help',
+      '',
+    ].join('\n'),
+  ],
+  // A pattern is matched as it is: no case to prefer.
+  [
+    scroll(textMatches('Pay .+')),
+    '- waitForAnimationToEnd:\n    timeout: 5000\n- scrollUntilVisible:\n    element:\n      text: Pay .+\n',
   ],
   [
     swipe('right', a11y('Slide to send')),
@@ -262,7 +286,7 @@ describe('MaestroYamlEmitter', () => {
       '      FIXTURE_PARAMS: "{}"',
     ];
     const LAUNCH = ['- launchApp:', '    clearState: true'];
-    const TAP = ['- tapOn:', '    text: Send'];
+    const TAP = tapping('Send').trimEnd().split('\n');
     assert.equal(
       flowCommands([launch(), runFixture('account'), tap(text('Send')), runFixture('account')]),
       [

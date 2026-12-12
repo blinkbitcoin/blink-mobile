@@ -7,6 +7,14 @@ import { escapeRegex, toBytes } from '../domain/text.mts';
 import type { OutputFile } from '../domain/tree.mts';
 import type { Emitter } from '../ports/emitter.mts';
 import type { SelectorStrategy, Target } from '../ports/selector-strategy.mts';
+import {
+  caseCheck,
+  type ExactText,
+  type MaestroCommand,
+  SETTLE,
+  scrollCommands,
+  tapCommands,
+} from './maestro-case-commands.mts';
 
 /*
  * Plans as Maestro flows: one YAML file per scenario under `<area>/` (`<namespace>/<area>/`
@@ -40,13 +48,17 @@ export type MaestroOptions = {
   readonly storyScript: string | null;
 };
 
-/** A Maestro command: a bare name (`back`) or a one-key mapping (`tapOn: …`). */
-type Command = string | Readonly<Record<string, unknown>>;
+type Command = MaestroCommand;
 
 type Context = {
   /** The tags a flow's namespace gives it. */
   readonly namespaceTags: (plan: ExecutionPlan) => readonly string[];
   readonly select: (selector: Selector) => Readonly<Record<string, string>>;
+  /**
+   * The selector's text in the story's case alone (`(?-i)`, Java's flag for case-sensitive),
+   * with the text as written; null for a selector that is not a plain text or label.
+   */
+  readonly exact: (selector: Selector) => ExactText | null;
   /**
    * The fixture script, told which fixture to run and its parameters as JSON, then the
    * fixture's own flow if it has one.
@@ -65,16 +77,6 @@ type Commands = {
     context: Context,
   ) => readonly Command[];
 };
-
-/**
- * How long a flow lets the screen settle before a step that a screen still drawing would
- * fool: a scroll (which only moves down, so it passes a row drawn after it started) and a
- * check that something is absent (true of anything not drawn yet). It returns as soon as
- * the screen is still.
- */
-export const SETTLE_MS = 5000;
-
-const SETTLE: Command = { waitForAnimationToEnd: { timeout: SETTLE_MS } };
 
 /**
  * How long a flow waits for something to show: a screen that loads (an invoice made, a map
@@ -99,20 +101,20 @@ const ONLINE: Command = { setAirplaneMode: 'disabled' };
 
 const COMMANDS: Commands = {
   launch: ({ clearState }) => [{ launchApp: { clearState } }],
-  tap: ({ target }, { select }) => [{ tapOn: select(target) }],
-  type: ({ text, target }, { select }) => [
-    ...(target === null ? [] : [{ tapOn: select(target) }]),
+  tap: ({ target }, context) => tapCommands(target, context),
+  type: ({ text, target }, context) => [
+    ...(target === null ? [] : tapCommands(target, context)),
     { inputText: text },
   ],
-  expectVisible: ({ target }, { select }) => [
-    { extendedWaitUntil: { visible: select(target), timeout: SHOW_MS } },
+  expectVisible: ({ target }, context) => [
+    { extendedWaitUntil: { visible: context.select(target), timeout: SHOW_MS } },
+    ...caseCheck(target, context),
   ],
   expectNotVisible: ({ target }, { select }) => [SETTLE, { assertNotVisible: select(target) }],
   expectEnabled: ({ target, enabled }, { select }) => [
     { assertVisible: { ...select(target), enabled } },
   ],
-  scroll: ({ until }, { select }) =>
-    until === null ? ['scroll'] : [SETTLE, { scrollUntilVisible: { element: select(until) } }],
+  scroll: ({ until }, context) => (until === null ? ['scroll'] : scrollCommands(until, context)),
   swipe: ({ from, direction }, { select }) => [
     {
       swipe: {
@@ -248,6 +250,12 @@ const contextOf = (
   select: (selector) => {
     const target = selectors.target(selector);
     return SELECTORS[target.by](target.value);
+  },
+  exact: (selector) => {
+    const target = selectors.target(selector);
+    return target.by === 'text' || target.by === 'label'
+      ? { select: { text: `(?-i)${escapeRegex(target.value)}` }, text: target.value }
+      : null;
   },
   script: (fixture, params) => [
     {

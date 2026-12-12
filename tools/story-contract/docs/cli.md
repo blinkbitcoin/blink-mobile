@@ -86,9 +86,11 @@ device-only ones otherwise, warning before and after the run that they never cou
   flow. A variant that passed and failed with the same flow at the same commit is reported
   as flaky, with its last failure. Runs from a working tree with changes are kept but never
   judged.
-- **Output:** a summary line and each red variant with its failure, and
+- **Output:** a summary line, each red variant with its failure, a warning for each text a
+  flow matched only in another case than the story's ([steps.md](steps.md)), and
   `<reports>/run.json` (`formatVersion: 1`: each variant's `id`, `status` `green` or `red`,
-  `reason`, `retried`, `artifacts`; `flaky`; `deviceSkipped`; `held`, the counts not run). Any red exits 1.
+  `reason`, `retried`, `artifacts`, `warnings`; `flaky`; `deviceSkipped`; `held`, the counts
+  not run). Any red exits 1; a warning does not.
 
 Exit codes: 0 done or skipped, 1 failed (drift, an inconsistent tree, a malformed story, an
 unreachable source, an ambiguous step, a pending variant under `--strict`, a red flow), 2

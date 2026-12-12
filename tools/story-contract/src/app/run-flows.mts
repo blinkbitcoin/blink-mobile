@@ -28,6 +28,8 @@ export type RunRow = {
   readonly retried: boolean;
   /** Where what the failed flow left (screenshots, logs) was kept, or null. */
   readonly artifacts: string | null;
+  /** What the flow matched but warns about, such as text only in another case. */
+  readonly warnings: readonly string[];
 };
 
 export type RunResult = {
@@ -76,6 +78,7 @@ export const runFlows = async (
         status: runStatus(verdict(variant.name)),
         retried: retried.has(variant.name),
         artifacts: verdict(variant.name)?.artifacts ?? null,
+        warnings: verdict(variant.name)?.warnings ?? [],
       })),
     };
   } finally {

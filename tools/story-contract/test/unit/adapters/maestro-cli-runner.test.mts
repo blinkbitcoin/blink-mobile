@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { maestroCliRunner, parseJunit } from '../../../src/adapters/maestro-cli-runner.mts';
+import { caseLabel } from '../../../src/domain/casing.mts';
 import { failed, memoryFileSystem, ok, scriptedRunner } from '../../support/fakes.mts';
 
 const JUNIT = `<?xml version='1.0' encoding='UTF-8'?>
@@ -69,7 +70,37 @@ const UNKNOWN = (name: string, file: string) =>
 const LOG_LINE = (failure: string) =>
   `19:51:37.591 [ERROR] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandFailed: ${failure}\n`;
 
+/** Maestro's log line for a labelled command: run, or skipped as its condition was false. */
+const ran = (label: string, state: string) =>
+  `18:53:27.773 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$2: ${label} ${state}\n`;
+
 describe('parseJunit with the flows’ logs', () => {
+  it('warns about each text a flow matched only in another case, passed or not', () => {
+    const xml = `<testsuites><testcase id="a-1: A" name="a-1: A" file="a.yaml" status="SUCCESS"/>${UNKNOWN('b-1: B', 'b.yaml')}<testcase id="c-1: C" name="c-1: C" file="c.yaml" status="SUCCESS"/></testsuites>`;
+    const logs = new Map([
+      [
+        'a-1: A',
+        ran(caseLabel('Always Hide Balance'), 'COMPLETED') +
+          ran(caseLabel('Always Hide Balance'), 'COMPLETED') +
+          ran(caseLabel('Send'), 'SKIPPED') +
+          ran(caseLabel('say "hi"'), 'COMPLETED'),
+      ],
+      ['b-1: B', ran(caseLabel('Next'), 'COMPLETED') + LOG_LINE('Element not found: Pay')],
+      ['c-1: C', ran(caseLabel('Send'), 'SKIPPED')],
+    ]);
+    assert.deepEqual(
+      [...parseJunit(xml, '/repo', logs).values()].map((verdict) => verdict.warnings),
+      [
+        [
+          'Always Hide Balance is on screen only in another case: matched ignoring case',
+          'say "hi" is on screen only in another case: matched ignoring case',
+        ],
+        ['Next is on screen only in another case: matched ignoring case'],
+        undefined,
+      ],
+    );
+  });
+
   it('takes what failed from the log when the report says only "Unknown error"', () => {
     const xml = `<testsuites>${UNKNOWN('a-1: Down', 'a.yaml')}${UNKNOWN('b-1: Refused', 'b.yaml')}${UNKNOWN('c-1: Silent', 'c.yaml')}</testsuites>`;
     const logs = new Map([

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { caseWarnings } from '../domain/casing.mts';
 import { fail } from '../domain/errors.mts';
 import type { FlowVerdict } from '../domain/run.mts';
 import { toText } from '../domain/text.mts';
@@ -97,9 +98,13 @@ const testcasesOf = (xml: string, cwd: string, logs: FlowLogs): Map<string, Test
     if (file === null) continue;
     const name = String(attribute(attributes, 'name'));
     const passed = attribute(attributes, 'status') === 'SUCCESS';
-    const logged = loggedFailure(logs.get(name));
-    const verdict = passed ? PASSED : failedVerdict(failureOf(body), logged);
-    testcases.set(path.resolve(cwd, file), { name, verdict });
+    const log = logs.get(name);
+    const verdict = passed ? PASSED : failedVerdict(failureOf(body), loggedFailure(log));
+    const warnings = caseWarnings(log ?? '');
+    testcases.set(path.resolve(cwd, file), {
+      name,
+      verdict: warnings.length === 0 ? verdict : { ...verdict, warnings },
+    });
   }
   return testcases;
 };

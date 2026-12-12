@@ -10,22 +10,118 @@ tags:
 ---
 - launchApp:
     clearState: true
-- tapOn:
-    text: Home
-- tapOn:
-    text: Settings
-- tapOn:
-    text: Security and Privacy
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Home
+- runFlow:
+    label: 'story-contract: case differs: "Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Settings
+- runFlow:
+    label: 'story-contract: case differs: "Settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Security and Privacy
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Security and Privacy
+- runFlow:
+    label: 'story-contract: case differs: "Security and Privacy"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Security and Privacy
 - extendedWaitUntil:
     visible:
       text: Biometric
     timeout: 15000
-- tapOn:
-    text: Biometric
+- runFlow:
+    label: 'story-contract: case differs: "Biometric"'
+    when:
+      notVisible:
+        text: (?-i)Biometric
+    commands:
+      - assertVisible:
+          text: Biometric
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Biometric
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Biometric
+- runFlow:
+    label: 'story-contract: case differs: "Biometric"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Biometric
 - extendedWaitUntil:
     visible:
       text: Use biometric to authenticate
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Use biometric to authenticate"'
+    when:
+      notVisible:
+        text: (?-i)Use biometric to authenticate
+    commands:
+      - assertVisible:
+          text: Use biometric to authenticate
 - assertVisible:
     text: Biometric
     enabled: true

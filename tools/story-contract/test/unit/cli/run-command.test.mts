@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { runCli } from '../../../src/cli/run.mts';
+import { caseLabel } from '../../../src/domain/casing.mts';
 import { toBytes, toText } from '../../../src/domain/text.mts';
 import type { FileSystem } from '../../../src/ports/file-system.mts';
 import { contractRuntime, CLI_DIR as DIR } from '../../support/contract.mts';
@@ -18,6 +19,8 @@ type DeviceState = {
   changes: string;
   /** Whether a failing flow leaves debug output, as Maestro does under its testcase's name. */
   leavesOutput: boolean;
+  /** A text each flow matches only in another case, as its log records; null for none. */
+  caseDiffers: string | null;
 };
 
 /**
@@ -41,6 +44,17 @@ const testcase = (state: DeviceState, file: string): string =>
     ? `<testcase name="${nameOf(file)}" file="${file}" status="SUCCESS"/>`
     : `<testcase name="${nameOf(file)}" file="${file}" status="ERROR"><failure>Assertion is false</failure></testcase>`;
 
+/** Each flow's log, recording the text it matched only in another case, when there is one. */
+const writeCaseLogs = async (state: DeviceState, debug: string, flows: readonly string[]) => {
+  const text = state.caseDiffers;
+  if (text === null) return;
+  for (const file of flows)
+    await state.fs?.write(
+      `${debug}/run/${nameOf(file)}/logs/maestro.log`,
+      toBytes(`18:53:27.773 [ INFO] runCommands: ${caseLabel(text)} COMPLETED\n`),
+    );
+};
+
 /** Writes the JUnit report maestro would, and a failing flow's screenshot when asked. */
 const maestroAnswer = async (state: DeviceState, args: readonly string[]) => {
   const output = args[args.indexOf('--output') + 1] ?? '';
@@ -53,6 +67,7 @@ const maestroAnswer = async (state: DeviceState, args: readonly string[]) => {
   const failing = flows.filter((file) => state.leavesOutput && !state.passing.test(file));
   for (const file of failing)
     await state.fs?.write(`${debug}/run/${nameOf(file)}/screenshots/s.png`, new Uint8Array());
+  await writeCaseLogs(state, debug, flows);
   return ok();
 };
 
@@ -64,7 +79,14 @@ const deviceRunner = (state: DeviceState) =>
   });
 
 const setUp = async (contract: Record<string, unknown> = {}, devices = EMULATOR, passing = /./) => {
-  const state: DeviceState = { fs: null, devices, passing, changes: '', leavesOutput: false };
+  const state: DeviceState = {
+    fs: null,
+    devices,
+    passing,
+    changes: '',
+    leavesOutput: false,
+    caseDiffers: null,
+  };
   const runner = deviceRunner(state);
   const { runtime } = await contractRuntime(
     { run: { env: { APP_ID: 'com.example' } }, ...contract },
@@ -83,6 +105,22 @@ const maestroCall = (runner: { calls: Call[] }) =>
   runner.calls.find((call) => call.command === 'maestro');
 
 describe('run command', () => {
+  it('warns about text a flow matched only in another case, and keeps it in run.json', async () => {
+    const { runtime, state } = await setUp();
+    state.caseDiffers = 'Always Hide Balance';
+    assert.equal(await cli(runtime, 'compile'), 0);
+    assert.equal(await cli(runtime, 'run'), 0);
+    const warning =
+      'settings-044--a-trial-account-has-no-login-methods-group: Always Hide Balance is on screen only in another case: matched ignoring case';
+    assert.ok(messages(runtime).includes(warning));
+    const report = JSON.parse(
+      toText(runtime.fs.files.get(`${DIR}/reports/run.json`) ?? new Uint8Array()),
+    );
+    assert.deepEqual(report.variants[0].warnings, [
+      'Always Hide Balance is on screen only in another case: matched ignoring case',
+    ]);
+  });
+
   it('runs the committed ready flows, warns about the device-only ones and writes run.json', async () => {
     const { runtime, runner } = await setUp();
     assert.equal(await cli(runtime, 'compile'), 0);
@@ -110,6 +148,7 @@ describe('run command', () => {
         reason: '',
         retried: false,
         artifacts: null,
+        warnings: [],
       },
     ]);
     assert.equal(report.deviceSkipped.length, 1);

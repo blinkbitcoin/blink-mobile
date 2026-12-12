@@ -39,7 +39,11 @@ export default [
   `textMatches` (a regular expression the whole text must match) and `designId`
   (reserved; no strategy resolves it yet). The Maestro emitter writes every one as Maestro's
   regex `text`: exact text and labels escaped, a prefix as `<escaped prefix>.*`, a pattern as
-  it is.
+  it is. Maestro matches text whatever its case, so a tap, a scroll or a check on a text or
+  label prefers it in the story's case (`(?-i)`): a section heading "Security and Privacy"
+  over its row "Security and privacy" is then not tapped for the row. When the screen has
+  the text only in another case, the flow still matches it, and `run` warns
+  (`<variant>: <text> is on screen only in another case`, also in `run.json`'s `warnings`).
 - **Options:** `requires` (below), `fixtures` (fixtures run before the step's own actions:
   `fixtures: [fixture('account', { kind: 'custodial' })]`) and `priority`.
 
