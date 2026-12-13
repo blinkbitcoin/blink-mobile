@@ -33,6 +33,9 @@ export default {
     // What each fixture makes and takes: what `pnpm stories:propose` tells the model and holds
     // its proposals to (tools/story-contract/docs/llm.md).
     fixtureCatalog: 'adapter/fixtures/catalog.mts',
+    // Step patterns a reviewer declined from proposals, each with why: `pnpm stories:propose`
+    // leaves them out. Take an entry out once the library can do what its reason asks.
+    declinedPatterns: 'adapter/steps/declined.json',
     // `pnpm stories:run` (tools/story-contract/docs/cli.md): the ready flows on the device,
     // told the app and where the fixture service listens (pnpm stories:fixtures prints it).
     run: { env: { APP_ID: 'com.galoyapp' }, passEnv: ['STORY_FIXTURES_URL'] },
