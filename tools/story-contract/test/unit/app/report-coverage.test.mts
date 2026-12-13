@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { coverageStore } from '../../../src/app/coverage-store.mts';
-import { reportCoverage } from '../../../src/app/report-coverage.mts';
+import { reportCoverage, variantOfStory } from '../../../src/app/report-coverage.mts';
 import type { FileCoverage } from '../../../src/domain/coverage.mts';
 import type { CoverageConfig } from '../../../src/domain/coverage-config.mts';
 import type { CoverageReport } from '../../../src/domain/coverage-gaps.mts';
@@ -96,7 +96,12 @@ const run = async (fs: MemoryFileSystem, store = coverageStore(fs, RAW)) => {
       },
       logger,
     },
-    { coverage: COVERAGE, reports: '/repo/user-stories/reports' },
+    {
+      coverage: COVERAGE,
+      reports: '/repo/user-stories/reports',
+      // The send story was green in its latest run; the home story has none recorded.
+      results: new Map([['custodial/send-001--pay', 'green' as const]]),
+    },
   );
   return { report, written, rendered, logger };
 };
@@ -157,6 +162,7 @@ describe('reportCoverage', () => {
     ]);
     // The send story's steps ran the second statement of a.ts; its start had drawn the first.
     assert.deepEqual(stories['custodial/send/send-001--pay'], {
+      result: 'green',
       steps: {
         files: 1,
         statements: { covered: 1, total: 2 },
@@ -168,6 +174,7 @@ describe('reportCoverage', () => {
     });
     // The home story never reached its steps: all it ran was its starting state.
     assert.deepEqual(stories['custodial/home/home-001--look'].steps.paths, []);
+    assert.equal(stories['custodial/home/home-001--look'].result, null);
     assert.deepEqual(stories['custodial/home/home-001--look'].startOnly, ['app/a.ts', 'app/b.ts']);
     assert.deepEqual(logger.lines, []);
   });
@@ -237,5 +244,12 @@ describe('reportCoverage', () => {
       (error: unknown) =>
         error instanceof StoryContractError && /\/repo\/knip\.json is not JSON/.test(error.message),
     );
+  });
+});
+
+describe('variantOfStory', () => {
+  it('names a story’s variant as a run does: its flow without the area', () => {
+    assert.equal(variantOfStory('custodial/send/send-001--pay'), 'custodial/send-001--pay');
+    assert.equal(variantOfStory('send/send-001--pay'), 'send-001--pay');
   });
 });

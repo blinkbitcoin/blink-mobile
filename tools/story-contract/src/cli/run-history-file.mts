@@ -19,7 +19,8 @@ const commitOf = async (runtime: Runtime): Promise<string | null> => {
   return head.code === 0 && clean ? head.stdout.trim() : null;
 };
 
-const readHistory = async (runtime: Runtime, file: string) => {
+/** The history file's content; a missing file is no history. */
+export const readHistory = async (runtime: Runtime, file: string) => {
   const bytes = await runtime.fs.read(file);
   return parseRunHistory(bytes === null ? null : JSON.parse(toText(bytes)), file);
 };

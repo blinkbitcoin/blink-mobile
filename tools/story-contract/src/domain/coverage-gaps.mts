@@ -201,6 +201,11 @@ export type CoverageReport = {
   readonly loaded: Totals;
   /** The stories that sent coverage. */
   readonly stories: number;
+  /**
+   * The stories green in their latest run, and the files their steps ran: the coverage a
+   * passing test stands behind, where a red story's counts only up to the step it failed at.
+   */
+  readonly green: { readonly stories: number; readonly files: number };
   /** Files with more than one version in the run (`coverage-merge.mts`). */
   readonly superseded: readonly string[];
   readonly gaps: Gaps;

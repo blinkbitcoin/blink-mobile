@@ -23,6 +23,7 @@ const REPORT: CoverageReport = {
     functions: { covered: 2, total: 3 },
   },
   stories: 2,
+  green: { stories: 1, files: 1 },
   superseded: [],
   gaps: {
     neverLoaded: [
@@ -56,6 +57,11 @@ describe('markdownCoverageGaps', () => {
     assert.match(text, /\| Run by a story's steps \| 2 of 4 \(50%\) \|/);
     assert.match(text, /\| Statements run, in those files \| 3 of 4 \(75%\) \|/);
     assert.match(text, /\| Stories that sent coverage \| 2 \|/);
+    assert.match(
+      text,
+      /\| Run by the steps of stories green in their latest run \| 1 of 4 \(25%\) \|/,
+    );
+    assert.match(text, /\| Of them, green in their latest run \| 1 \|/);
     assert.match(text, /## Files no story's steps ran \(2, 1 undecided\)/);
     assert.match(text, /\| app\/new\.ts \| yes \| not in its report \| — \| — \|/);
     assert.match(text, /\| app\/dead\.ts \| — \| 25% of statements \| unused file \| delete \|/);

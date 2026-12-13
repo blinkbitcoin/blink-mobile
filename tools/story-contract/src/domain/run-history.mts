@@ -89,3 +89,12 @@ const flakyOf = (id: string, entries: readonly HistoryEntry[]): Flaky[] => {
 /** The variants that both passed and failed with one flow at one commit, by id. */
 export const flakyVariants = (history: RunHistory): Flaky[] =>
   Object.entries(history.variants).flatMap(([id, entries]) => flakyOf(id, entries));
+
+/** Each variant's result in its latest run, by variant name. */
+export const latestResults = (history: RunHistory): Map<string, 'green' | 'red'> =>
+  new Map(
+    Object.entries(history.variants).flatMap(([id, entries]) => {
+      const last = entries.at(-1);
+      return last === undefined ? [] : [[id, last.status] as const];
+    }),
+  );

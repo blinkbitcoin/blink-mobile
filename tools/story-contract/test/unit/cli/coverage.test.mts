@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { coverageStore } from '../../../src/app/coverage-store.mts';
 import { runCli } from '../../../src/cli/run.mts';
-import { toText } from '../../../src/domain/text.mts';
+import { toBytes, toText } from '../../../src/domain/text.mts';
 import { countersOf, mapsOf } from '../../support/coverage.mts';
 import { fakeRuntime } from '../../support/runtime.mts';
 
@@ -31,6 +31,21 @@ describe('coverage command', () => {
       runtime.fs.files.set('/repo/app/a.ts', new Uint8Array());
       runtime.fs.files.set('/repo/app/b.ts', new Uint8Array());
       runtime.fs.files.set('/repo/app/c.ts', new Uint8Array());
+      // The story was green in its latest run, after a red one.
+      runtime.fs.files.set(
+        '/repo/user-stories/reports/run-history.json',
+        toBytes(
+          JSON.stringify({
+            formatVersion: 1,
+            variants: {
+              'custodial/a-001--x': [
+                { at: 't1', commit: null, flow: 'sha256:f', status: 'red', reason: 'r' },
+                { at: 't2', commit: null, flow: 'sha256:f', status: 'green', reason: '' },
+              ],
+            },
+          }),
+        ),
+      );
       const store = coverageStore(runtime.fs, '/repo/user-stories/.cache/coverage');
       await store.saveMaps('a1', mapsOf('/repo/app/a.ts'));
       await store.saveMaps('a2', mapsOf('/repo/app/a.ts'));
@@ -54,7 +69,7 @@ describe('coverage command', () => {
         ['warn', 'coverage: app/a.ts changed during the run; the busiest version counts'],
         [
           'info',
-          'coverage: the steps of 1 stories ran 2 of 3 files, 75% of their statements; 1 files and 1 functions no story reaches.',
+          'coverage: the steps of 1 stories ran 2 of 3 files, 75% of their statements; 1 files and 1 functions no story reaches; the 1 green in their latest run reach 2 files.',
         ],
         [
           'info',

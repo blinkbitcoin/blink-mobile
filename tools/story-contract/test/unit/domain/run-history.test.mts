@@ -5,6 +5,7 @@ import {
   EMPTY_HISTORY,
   flakyVariants,
   HISTORY_LIMIT,
+  latestResults,
   parseRunHistory,
   recordRun,
 } from '../../../src/domain/run-history.mts';
@@ -64,5 +65,31 @@ describe('run history', () => {
     assert.deepEqual(flakyVariants(history), [
       { id: 'v', commit: 'c1', green: 1, red: 2, lastReason: 'failed at c1-red' },
     ]);
+  });
+});
+
+/** One run of a variant, with the result given. */
+const entry = (status: 'green' | 'red') => ({
+  at: 't',
+  commit: null,
+  flow: 'sha256:f',
+  status,
+  reason: '',
+});
+
+describe('latestResults', () => {
+  it('takes each variant’s latest result, and none for a variant with no runs', () => {
+    assert.deepEqual(
+      [
+        ...latestResults({
+          formatVersion: 1,
+          variants: { a: [entry('green'), entry('red')], b: [entry('green')], c: [] },
+        }),
+      ],
+      [
+        ['a', 'red'],
+        ['b', 'green'],
+      ],
+    );
   });
 });

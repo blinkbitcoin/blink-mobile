@@ -32,10 +32,15 @@ const summary = (report: CoverageReport): string[] =>
     [
       ['Files in scope', String(report.scope)],
       ["Run by a story's steps", ratio({ covered: report.loaded.files, total: report.scope })],
+      [
+        'Run by the steps of stories green in their latest run',
+        ratio({ covered: report.green.files, total: report.scope }),
+      ],
       ['Statements run, in those files', ratio(report.loaded.statements)],
       ['Branches taken, in those files', ratio(report.loaded.branches)],
       ['Functions called, in those files', ratio(report.loaded.functions)],
       ['Stories that sent coverage', String(report.stories)],
+      ['Of them, green in their latest run', String(report.green.stories)],
     ],
   );
 

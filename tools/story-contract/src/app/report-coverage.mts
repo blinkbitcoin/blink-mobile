@@ -43,6 +43,17 @@ export type ReportCoverageInput = {
   readonly coverage: CoverageConfig;
   /** Where e2e-gaps.md goes: the consumer's reports directory. */
   readonly reports: string;
+  /** Each variant's result in its latest run, by variant name (`run-history.mts`). */
+  readonly results?: ReadonlyMap<string, 'green' | 'red'>;
+};
+
+/**
+ * The variant a story's coverage is for: its flow stem (`<namespace>/<area>/<id>--<slug>`, or
+ * `<area>/<id>--<slug>`) without the area, as a run names it.
+ */
+export const variantOfStory = (story: string): string => {
+  const parts = story.split('/');
+  return [...parts.slice(0, -2), parts.at(-1)].join('/');
 };
 
 export const GAPS_FILE = 'e2e-gaps.md';
@@ -101,6 +112,8 @@ const knipOf = async (deps: ReportCoverageDeps, coverage: CoverageConfig) => {
 
 /** What a story's own steps ran, and what its starting state alone ran. */
 type StoryCoverage = {
+  /** The story's result in its latest run: null when no run of it is recorded. */
+  readonly result: 'green' | 'red' | null;
   readonly steps: ReturnType<typeof totalsOf> & { readonly paths: readonly string[] };
   /** Files in scope its sessions ran before its steps began, and its steps did not. */
   readonly startOnly: readonly string[];
@@ -121,25 +134,45 @@ const stepsOnly = (sessions: readonly SessionRecord[]) =>
 const storyCoverage = (
   sessions: readonly SessionRecord[],
   loaded: Loaded,
-  coverage: CoverageConfig,
+  {
+    coverage,
+    result,
+  }: { readonly coverage: CoverageConfig; readonly result: StoryCoverage['result'] },
 ): StoryCoverage => {
   const merged = (all: readonly SessionRecord[]) =>
     ran(summariesIn(mergeSessions(all, loaded.maps).files, coverage));
   const steps = merged(stepsOnly(sessions));
   const reached = new Set(pathsOf(steps));
   return {
+    result,
     steps: { ...totalsOf(steps), paths: pathsOf(steps) },
     startOnly: pathsOf(merged(sessions)).filter((file) => !reached.has(file)),
   };
 };
 
-const storiesOf = (loaded: Loaded, coverage: CoverageConfig) =>
+const storiesOf = (
+  loaded: Loaded,
+  coverage: CoverageConfig,
+  results: ReadonlyMap<string, 'green' | 'red'>,
+): Record<string, StoryCoverage> =>
   Object.fromEntries(
     [...sessionsByStory(loaded.sessions)].map(([story, sessions]) => [
       story,
-      storyCoverage(sessions, loaded, coverage),
+      storyCoverage(sessions, loaded, {
+        coverage,
+        result: results.get(variantOfStory(story)) ?? null,
+      }),
     ]),
   );
+
+/** The green stories, and the files their steps ran between them. */
+const greenOf = (stories: Readonly<Record<string, StoryCoverage>>) => {
+  const green = Object.values(stories).filter((story) => story.result === 'green');
+  return {
+    stories: green.length,
+    files: new Set(green.flatMap((story) => story.steps.paths)).size,
+  };
+};
 
 /** The text of each loaded file with a function no story called: what keys those functions. */
 const sourcesOf = async (fs: FileSystem, root: string, summaries: readonly FileSummary[]) => {
@@ -167,7 +200,7 @@ const everythingRan = (loaded: Loaded, coverage: CoverageConfig) =>
 
 export const reportCoverage = async (
   deps: ReportCoverageDeps,
-  { coverage, reports }: ReportCoverageInput,
+  { coverage, reports, results = new Map() }: ReportCoverageInput,
 ): Promise<CoverageReport> => {
   const loaded = await deps.store.load();
   if (loaded.sessions.length === 0) fail('coverage', NOTHING);
@@ -180,7 +213,7 @@ export const reportCoverage = async (
     merged.files.filter((file) => reachedPaths.has(relative(file.path))),
     coverage.out,
   );
-  const stories = storiesOf(loaded, coverage);
+  const stories = storiesOf(loaded, coverage, results);
   await deps.fs.write(
     `${coverage.out}/${STORIES_FILE}`,
     toBytes(`${JSON.stringify(stories, null, 2)}\n`),
@@ -190,6 +223,7 @@ export const reportCoverage = async (
     scope: scope.length,
     loaded: totalsOf(reached),
     stories: Object.keys(stories).length,
+    green: greenOf(stories),
     superseded: merged.superseded.map(relative),
     gaps: coverageGaps({
       scope,
