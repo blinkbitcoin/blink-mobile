@@ -7,5 +7,7 @@
   "Given the app points at the Staging instance": "Proposed as needing the card backend: the instance is set on the developer screen (a dev switch), and story flows run on the local backend, never Staging.",
   "Given I logged in on this device earlier": "Unclear state: an account logged in now, or one logged out with its data kept. The story has to say which.",
   "Then the app returns to Get Started": "Its check, \"Create new account\", also shows on the login screen in create mode: it needs a landmark only Get Started has.",
-  "Then the login method screen opens": "Its check, \"Login\", is also a button on Get Started: it needs a landmark only the login method screen has."
+  "Then the login method screen opens": "Its check, \"Login\", is also a button on Get Started: it needs a landmark only the login method screen has.",
+  "Then the text \"X\" is centred in the list": "Drops \"centred\": it needs a check of where in the list the text sits.",
+  "Then the Get Started screen opens": "Its check, \"Create new account\", also shows on the login screen in create mode: it needs a landmark only Get Started has."
 }
