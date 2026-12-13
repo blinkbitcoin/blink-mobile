@@ -28,6 +28,8 @@ import { claimUsername, payContacts, usernamesOf } from './people.mts';
 
 export type AccountResult = {
   readonly kind: string;
+  /** A non-custodial wallet's mode, which account.yaml picks as it makes it. */
+  readonly mode?: string;
   /** International format: `+50370001234`. */
   readonly phone?: string;
   /** The number without its country code, as the app's phone field takes it. */
@@ -167,6 +169,26 @@ const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<Acco
   return { kind: 'custodial', phone, nationalNumber, token };
 };
 
+/** The modes a non-custodial wallet is made in, its first choice on the way. */
+const MODES: ReadonlySet<string> = new Set(['enhanced', 'incognito']);
+
+/** What a non-custodial wallet can be asked for: it is made on the device, not the backend. */
+const NON_CUSTODIAL: ReadonlySet<string> = new Set(['kind', 'mode']);
+
+/**
+ * A non-custodial wallet: the app makes it on the device (its keys never leave it), so the
+ * fixture only checks the request and answers the mode; account.yaml makes it through the
+ * app's own screens. It holds nothing yet: funding it is Breez's regtest, not this backend.
+ */
+const nonCustodial = (params: FixtureParams): AccountResult => {
+  const other = Object.keys(params).filter((key) => !NON_CUSTODIAL.has(key));
+  if (other.length > 0)
+    throw new Error(`account: a non-custodial wallet cannot be given ${other.join(', ')} yet`);
+  const { mode = 'enhanced' } = params;
+  if (!MODES.has(mode)) throw new Error(`account: no mode "${mode}" (enhanced or incognito)`);
+  return { kind: 'non-custodial', mode };
+};
+
 /** The account fixture over a backend. */
 export const accountFixture =
   (deps: AccountDeps) =>
@@ -175,9 +197,6 @@ export const accountFixture =
     const { kind } = params;
     if (kind === 'custodial') return custodial(deps, params);
     if (kind === 'logged-out') return { kind };
-    if (kind === 'non-custodial')
-      throw new Error(
-        'account: a non-custodial wallet needs the Breez SDK credentials in the build',
-      );
+    if (kind === 'non-custodial') return nonCustodial(params);
     throw new Error(`account: no kind "${String(kind)}" (custodial, non-custodial or logged-out)`);
   };

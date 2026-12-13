@@ -46,6 +46,25 @@ where the debug app finds Metro, which `pnpm connect:android` set, so the app fa
 Metro's default port. Run the stack on the CI ports when running story flows locally:
 `APP_PORT_BASE=8080` for `make backend-up`, `pnpm start` and `pnpm stories:fixtures`.
 
+### Non-custodial stories need a build with the Breez key
+
+A non-custodial wallet runs on the Breez SDK, and the app is built with its key
+(`react-native-config`, read at build time). The story contract counts on it
+(`available: ['credentials:breez']` in `user-stories/story-contract.config.mts`), so a
+non-custodial flow run on a build without it fails. Keep the key in the git-ignored
+`.env.local` (`export BREEZ_API_KEY=…`, as `.env.local.example` lists it), then build the
+debug app from a file holding that line alone, so nothing else in `.env.local` is compiled in:
+
+```bash
+grep '^export BREEZ_API_KEY=' .env.local | sed 's/^export //' > /tmp/breez.env
+(cd android && ENVFILE=/tmp/breez.env ./gradlew :app:assembleDebug); rm /tmp/breez.env
+```
+
+A non-custodial variant's account flow (`user-stories/adapter/fixtures/account.yaml`) makes the
+wallet through the app's own screens, in the mode the fixture says (Enhanced by default). It
+runs on Breez's regtest network, which needs the emulator online; the Dollar balance is not
+available there, and the wallet starts empty.
+
 ### The kind of account a story runs in
 
 Every story in blink-stories carries `@custodial`, `@non-custodial`, `@any` or `@logged-out`

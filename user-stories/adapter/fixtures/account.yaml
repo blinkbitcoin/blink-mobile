@@ -2,7 +2,10 @@ appId: ${APP_ID}
 ---
 # The account fixture's flow (contract.fixtureFlows): logs the freshly launched app in to the
 # account the fixture just made on the local backend (account.mts), so the scenario starts in
-# it. A logged-out variant stays on the get-started screen it launched to.
+# it. A logged-out variant stays on the get-started screen it launched to. A non-custodial
+# wallet is made on the device, so its branch makes it through the app's own screens, as a
+# person does: non-custodial accounts on, Create new account, Non-custodial, the mode, the
+# terms. It needs a build with BREEZ_API_KEY (docs/e2e-testing.md).
 #
 # It hands the app the account's session token on the developer screen (debug builds only),
 # as a developer does, instead of typing a phone number through the login screens: a story's
@@ -40,3 +43,32 @@ appId: ${APP_ID}
       - extendedWaitUntil:
           visible: 'Balances'
           timeout: 60000
+- runFlow:
+    when:
+      true: ${output.account.kind == 'non-custodial'}
+    commands:
+      - runScript:
+          file: ../../../tools/story-contract/maestro/run-fixture.js
+          env:
+            FIXTURE: dev-switch
+            FIXTURE_PARAMS: '{"name":"non-custodial","on":"true"}'
+      - runFlow:
+          file: dev-switch.yaml
+      - tapOn: 'Create new account'
+      - tapOn: 'Non-custodial'
+      - tapOn: 'Continue'
+      - runFlow:
+          when:
+            true: ${output.account.mode == 'incognito'}
+          commands:
+            - tapOn: 'Incognito\s+Mode'
+      - runFlow:
+          when:
+            true: ${output.account.mode != 'incognito'}
+          commands:
+            - tapOn: 'Enhanced\s+Mode'
+      - tapOn: 'Continue'
+      - tapOn: 'Accept'
+      - extendedWaitUntil:
+          visible: 'This is a non-custodial account'
+          timeout: 120000

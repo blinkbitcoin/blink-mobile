@@ -2,6 +2,4 @@
 // Not part of the step library until reviewed and accepted: story-contract accept <this file>.
 import { fixture, Given } from '../../../tools/story-contract/src/dsl/index.mts';
 
-export default [
-  Given('I am logged in', () => [], { fixtures: [fixture('account', { kind: 'custodial' })] }),
-];
+export default [Given('I am logged in', () => [], { fixtures: [fixture('account', {})] })];

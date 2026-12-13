@@ -4,6 +4,6 @@ import { fixture, Given } from '../../../tools/story-contract/src/dsl/index.mts'
 
 export default [
   Given('a Blink user who has never transacted', () => [], {
-    fixtures: [fixture('account', { kind: 'custodial' })],
+    fixtures: [fixture('account', {})],
   }),
 ];

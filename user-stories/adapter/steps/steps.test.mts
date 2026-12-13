@@ -177,7 +177,8 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   ['Given I am logged in to a custodial account', [runFixture('account', { kind: 'custodial' })]],
   ['Given I am not logged in', [runFixture('account', { kind: 'logged-out' })]],
   ['Given my account is custodial', [runFixture('account', { kind: 'custodial' })]],
-  ['Given I am logged in on Home', [runFixture('account', { kind: 'custodial' }), ...openHome()]],
+  // Logged in in whichever kind of account the variant starts in.
+  ['Given I am logged in on Home', [runFixture('account', {}), ...openHome()]],
   [
     'Given I am logged in to a custodial account at Level 1',
     [runFixture('account', { kind: 'custodial', level: '1' })],

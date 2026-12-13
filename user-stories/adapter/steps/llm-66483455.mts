@@ -4,7 +4,7 @@ import { backend, fixture, Given } from '../../../tools/story-contract/src/dsl/i
 
 export default [
   Given('I am logged in and no notification category is disabled', () => [], {
-    fixtures: [fixture('account', { kind: 'custodial' })],
+    fixtures: [fixture('account', {})],
   }),
   Given('I am logged in on Staging with no card', () => [], {
     fixtures: [fixture('account', { kind: 'custodial' })],

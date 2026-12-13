@@ -1,6 +1,6 @@
 hash: sha256:5184c01c4edd2e7e09ab9a2988fd0551308c6c5e6db84384c93540155b8a4333
 actions:
-  - { kind: runFixture, name: account, params: { kind: custodial } }
+  - { kind: runFixture, name: account, params: {} }
   - { kind: tap, target: { kind: a11yLabel, value: Home } }
   - { kind: scroll, until: { kind: text, value: Send } }
   - { kind: tap, target: { kind: text, value: Send } }

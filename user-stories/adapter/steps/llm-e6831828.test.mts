@@ -15,9 +15,7 @@ const CASES: readonly (readonly [string, unknown])[] = [
       {
         kind: 'runFixture',
         name: 'account',
-        params: {
-          kind: 'custodial',
-        },
+        params: {},
       },
     ],
   ],

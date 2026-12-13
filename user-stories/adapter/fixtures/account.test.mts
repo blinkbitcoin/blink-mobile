@@ -223,10 +223,26 @@ describe('account fixture', () => {
     );
   });
 
+  it('answers a non-custodial wallet’s mode, enhanced by default, for account.yaml to make', async () => {
+    const fixture = accountFixture(depsWith(fakeBackend({}).backend));
+    assert.deepEqual(await fixture({ kind: 'non-custodial' }), {
+      kind: 'non-custodial',
+      mode: 'enhanced',
+    });
+    assert.deepEqual(await fixture({ kind: 'non-custodial', mode: 'incognito' }), {
+      kind: 'non-custodial',
+      mode: 'incognito',
+    });
+  });
+
   it('starts a logged-out variant with no account, and refuses the rest', async () => {
     const fixture = accountFixture(depsWith(fakeBackend({}).backend));
     assert.deepEqual(await fixture({ kind: 'logged-out' }), { kind: 'logged-out' });
-    await assert.rejects(fixture({ kind: 'non-custodial' }), /needs the Breez SDK credentials/);
+    await assert.rejects(fixture({ kind: 'non-custodial', mode: 'loud' }), /no mode "loud"/);
+    await assert.rejects(
+      fixture({ kind: 'non-custodial', bitcoinSats: '5' }),
+      /a non-custodial wallet cannot be given bitcoinSats yet/,
+    );
     await assert.rejects(fixture({ kind: 'other' }), /no kind "other"/);
     await assert.rejects(fixture({}), /no kind "undefined"/);
   });

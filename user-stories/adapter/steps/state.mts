@@ -10,6 +10,11 @@ import {
 
 const custodial = fixture('account', { kind: 'custodial' });
 /**
+ * Logged in, in whichever kind of account the variant starts in: a step that does not say
+ * custodial joins the variant's account instead of asking for another.
+ */
+export const loggedIn = fixture('account', {});
+/**
  * A trial account (Level 0) is a device account: the app creates it with credentials it makes
  * and keeps in the device's keychain, so the fixture service cannot make one for it, and the
  * local backend refuses the app's own "Create new account" (it cannot place the device's
@@ -29,7 +34,7 @@ export default [
   Given('I am not logged in', () => [], { fixtures: [fixture('account', { kind: 'logged-out' })] }),
   Given('my account is custodial', () => [], { fixtures: [custodial] }),
   Given('I am logged in on Home', ({ navigateTo }) => navigateTo('Home'), {
-    fixtures: [custodial],
+    fixtures: [loggedIn],
   }),
   Given('I am logged in to a custodial account at Level {int}', (level) => [
     runFixture('account', { kind: 'custodial', level }),

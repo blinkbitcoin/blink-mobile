@@ -12,6 +12,9 @@ export default {
   shotsLimitBytes: 30_000_000,
   contract: {
     platform: 'android',
+    // What the setup the story flows run on has: the E2E build is made with BREEZ_API_KEY
+    // (docs/e2e-testing.md), so non-custodial variants run. A build without it fails them.
+    available: ['credentials:breez'],
     steps: 'adapter/steps',
     // Every quoted UI string a step looks for on screen must be one of the app's: its English
     // locale, and the few texts it draws untranslated, such as the PIN keypad's digits.
@@ -57,6 +60,7 @@ export default {
       },
       // A non-custodial wallet needs the Breez SDK, so every non-custodial variant needs its
       // API key in the build (upstream's no_shots.json says the same for the stories it names).
+      // The E2E build has it (contract.available below).
       requires: { 'non-custodial': ['credentials:breez'] },
       // Each variant starts in a fresh account of its kind: `account { kind: <namespace> }`,
       // the parameter the step library's account requests use too.

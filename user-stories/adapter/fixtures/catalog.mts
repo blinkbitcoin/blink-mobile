@@ -10,6 +10,7 @@ export default {
     params: {
       kind: 'custodial | non-custodial | logged-out: the variant’s namespace',
       level: '1 | 2 (a phone login starts at 1; a trial Level 0 account cannot be made)',
+      mode: 'enhanced | incognito: a non-custodial wallet’s mode (the default: enhanced); a non-custodial wallet takes kind and mode alone',
       username: 'a username to give the account (a fresh account each run, whoever held it)',
       bitcoinSats: 'whole sats paid into the Bitcoin wallet over lightning: a received transaction',
       usdCents: 'whole cents paid into the Dollar wallet over lightning',

@@ -23,13 +23,6 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
-    env:
-      FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial"}'
-- runFlow:
-    file: ../../../../user-stories/adapter/fixtures/account.yaml
-- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/send/send-080--phone-in-the-search-field
