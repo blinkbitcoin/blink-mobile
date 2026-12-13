@@ -7,16 +7,20 @@ import {
 import { libraryStepResolver } from '../../../src/adapters/library-step-resolver.mts';
 import { checkOverrides } from '../../../src/app/check-overrides.mts';
 import { checkSteps, type StepCheckDeps } from '../../../src/app/check-steps.mts';
+import { type FixtureCatalog, parseFixtureCatalog } from '../../../src/domain/fixture-catalog.mts';
 import type { ProposedStep } from '../../../src/domain/proposal.mts';
 import type { StepDefinition } from '../../../src/domain/step-definition.mts';
 import { toText } from '../../../src/domain/text.mts';
-import { expectVisible, step, Then, tap, text, When } from '../../../src/dsl/index.mts';
+import { expectVisible, runFixture, step, Then, tap, text, When } from '../../../src/dsl/index.mts';
 import type { TypeDiagnostic } from '../../../src/ports/type-checker.mts';
 import { memoryFileSystem } from '../../support/fakes.mts';
 
 const FILE = '/s/proposed/llm-1.mts';
 const SOURCES = [
-  { specifier: '../dsl.mts', names: ['When', 'Then', 'tap', 'text', 'expectVisible'] },
+  {
+    specifier: '../dsl.mts',
+    names: ['When', 'Then', 'tap', 'text', 'expectVisible', 'runFixture'],
+  },
 ];
 
 const proposed = (definition: string, line: string, actions: unknown): ProposedStep => ({
@@ -44,6 +48,7 @@ type Setup = {
   readonly errors?: (module: string) => TypeDiagnostic[];
   readonly loaded?: readonly StepDefinition[];
   readonly live?: readonly StepDefinition[];
+  readonly fixtures?: FixtureCatalog;
 };
 
 const run = async (steps: readonly ProposedStep[], setup: Setup = {}) => {
@@ -61,6 +66,7 @@ const run = async (steps: readonly ProposedStep[], setup: Setup = {}) => {
     loader: { load: async () => ({ default: 'loaded' in setup ? setup.loaded : [] }) },
     resolverFor: (definitions) =>
       libraryStepResolver({ definitions, catalog: openStringCatalog() }),
+    fixtures: setup.fixtures ?? null,
   };
   const result = await checkSteps(
     deps,
@@ -91,7 +97,33 @@ const errorAt = (needle: string) => (module: string) =>
         : [],
     );
 
+/** A step proposed to seed an account with the parameters. */
+const seeded = (params: Record<string, string>) =>
+  proposed(
+    `When('review opens', () => [runFixture('account', ${JSON.stringify(params)})])`,
+    'When review opens',
+    [{ kind: 'runFixture', name: 'account', params }],
+  );
+
+/** A consumer whose only fixture is an account of a kind. */
+const ACCOUNTS: FixtureCatalog = parseFixtureCatalog(
+  { account: { description: 'An account.', params: { kind: 'custodial' } } },
+  'catalog.mts',
+);
+
 describe('checking proposed steps', () => {
+  it('rejects a step that asks for a fixture or a parameter the consumer does not have', async () => {
+    const { result } = await run([seeded({ backup: 'done' })], {
+      loaded: [When('review opens', () => [runFixture('account', { backup: 'done' })])],
+      fixtures: ACCOUNTS,
+    });
+    assert.deepEqual(result.valid, []);
+    assert.deepEqual(
+      result.rejected.map((item) => item.reason),
+      ['step tester: "When review opens" asks for account takes no "backup" (it takes kind)'],
+    );
+  });
+
   it('keeps a step that type-checks and resolves to its actions, and rejects the rest with why', async () => {
     const { result } = await run([REVIEW, TYPO, WRONG], {
       errors: errorAt('nope'),
@@ -227,6 +259,20 @@ describe('checking proposed overrides', () => {
         'send-001--pay.yaml: "camera" is not a requirement (<physical-device|backend|credentials|platform>:<name>)',
         'text not in app: Pay later',
       ],
+    );
+  });
+
+  it('rejects an override that asks for a fixture the consumer does not have', () => {
+    const { rejected } = checkOverrides({ ...target, fixtures: ACCOUNTS }, [
+      {
+        scenario: 'send-001--pay',
+        requires: [],
+        actions: JSON.stringify([{ kind: 'runFixture', name: 'card', params: {} }]),
+      },
+    ]);
+    assert.deepEqual(
+      rejected.map((item) => item.reason),
+      ['asks for no fixture "card" (there are account)'],
     );
   });
 });

@@ -1,6 +1,7 @@
 import { i18nStringCatalog, openStringCatalog } from '../adapters/i18n-string-catalog.mts';
 import { emptyAppMap, jsonAppMap } from '../adapters/json-app-map.mts';
 import { fail } from '../domain/errors.mts';
+import { type FixtureCatalog, parseFixtureCatalog } from '../domain/fixture-catalog.mts';
 import { type StepDefinition, stepDefinitionsOf } from '../domain/step-definition.mts';
 import type { AppMap } from '../ports/app-map.mts';
 import type { StringCatalog } from '../ports/string-catalog.mts';
@@ -40,3 +41,10 @@ export const loadStringCatalog = async (
 /** The app map from the configured module, or one with no screens. */
 export const loadAppMap = async (runtime: Runtime, file: string | null): Promise<AppMap> =>
   file === null ? emptyAppMap() : jsonAppMap(await loadDefault(runtime, file));
+
+/** What the consumer's fixtures make, from the configured catalog module; null for none. */
+export const loadFixtureCatalog = async (
+  runtime: Runtime,
+  file: string | null,
+): Promise<FixtureCatalog | null> =>
+  file === null ? null : parseFixtureCatalog(await loadDefault(runtime, file), file);

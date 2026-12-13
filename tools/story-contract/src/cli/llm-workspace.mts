@@ -7,6 +7,7 @@ import type { ProposeDeps, ProposeWorkspace } from '../app/propose-steps.mts';
 import type { StoryScenarios } from '../app/read-stories.mts';
 import { proposedDir } from '../app/write-proposals.mts';
 import type { ContractConfig } from '../domain/contract-config.mts';
+import { describeFixtures, type FixtureCatalog } from '../domain/fixture-catalog.mts';
 import { flowName } from '../domain/flows.mts';
 import { relativeSpecifier } from '../domain/paths.mts';
 import type { ImportSource } from '../domain/proposal-module.mts';
@@ -18,7 +19,12 @@ import type { LlmProposer } from '../ports/llm-proposer.mts';
 import type { StringCatalog } from '../ports/string-catalog.mts';
 import { LIBRARY_ROOT } from './llm.mts';
 import type { Runtime } from './runtime.mts';
-import { loadAppMap, loadStepLibrary, loadStringCatalog } from './step-library.mts';
+import {
+  loadAppMap,
+  loadFixtureCatalog,
+  loadStepLibrary,
+  loadStringCatalog,
+} from './step-library.mts';
 
 /*
  * What the proposer works from, read once per run: the DSL as the library documents and types
@@ -82,6 +88,8 @@ export type Library = {
   readonly definitions: readonly StepDefinition[];
   readonly catalog: StringCatalog;
   readonly appMap: AppMap;
+  /** What the consumer's fixtures make, or null when it keeps no catalog. */
+  readonly fixtures: FixtureCatalog | null;
   readonly context: string;
   readonly sources: readonly ImportSource[];
 };
@@ -92,6 +100,7 @@ export const loadLibrary = async (runtime: Runtime, contract: ContractConfig): P
   const helpers = helperFiles(contract.steps, library);
   const catalog = await loadStringCatalog(runtime, contract.strings);
   const appMap = await loadAppMap(runtime, contract.appMap);
+  const fixtures = await loadFixtureCatalog(runtime, contract.fixtureCatalog);
   const sources: ContextSources = {
     reference: await Promise.all(
       REFERENCE.map(async (name) => ({
@@ -108,12 +117,14 @@ export const loadLibrary = async (runtime: Runtime, contract: ContractConfig): P
     library,
     strings: catalog.strings(),
     appMap: appMap.describe(),
+    fixtures: fixtures === null ? '' : describeFixtures(fixtures),
   };
   const proposed = proposedDir(contract.steps);
   return {
     definitions: await loadStepLibrary(runtime, contract.steps),
     catalog,
     appMap,
+    fixtures,
     context: renderContext(sources),
     sources: await Promise.all(
       [DSL, ...helpers].map((file) => importSource(runtime, proposed, file)),
@@ -138,6 +149,7 @@ export const proposeDeps = (
   loader: {
     load: async (file) => (await runtime.loadFresh(file)) as Readonly<Record<string, unknown>>,
   },
+  fixtures: library.fixtures,
   resolverFor: (definitions) =>
     libraryStepResolver({
       definitions,
@@ -178,6 +190,7 @@ export const proposeWorkspace = async (
     sources: library.sources,
     live: library.definitions,
     catalog: library.catalog,
+    fixtures: library.fixtures,
     existingOverrides: new Set(overrides.map((override) => override.file)),
     hashes: new Map(
       stories.flatMap(({ entry, scenarios }) =>

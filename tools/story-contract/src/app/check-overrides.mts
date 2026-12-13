@@ -1,3 +1,4 @@
+import { type FixtureCatalog, fixtureProblems } from '../domain/fixture-catalog.mts';
 import { unknownTexts } from '../domain/ir.mts';
 import { type Override, parseOverride } from '../domain/override.mts';
 import type { ProposedOverride } from '../domain/proposal.mts';
@@ -16,6 +17,8 @@ export type OverrideTarget = {
   /** The override files that exist already. */
   readonly existing: ReadonlySet<string>;
   readonly catalog: StringCatalog;
+  /** What the consumer's fixtures make; null: unchecked. */
+  readonly fixtures?: FixtureCatalog | null;
 };
 
 export type OverrideCheck = {
@@ -35,6 +38,8 @@ const checkOne = (target: OverrideTarget, proposed: ProposedOverride): Override 
   });
   const unknown = unknownTexts(override.actions, target.catalog);
   if (unknown.length > 0) throw new Error(`text not in app: ${unknown.join(', ')}`);
+  const asked = target.fixtures == null ? [] : fixtureProblems(override.actions, target.fixtures);
+  if (asked.length > 0) throw new Error(`asks for ${asked.join('; ')}`);
   return override;
 };
 

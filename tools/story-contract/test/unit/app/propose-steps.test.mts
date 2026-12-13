@@ -77,6 +77,7 @@ const setUp = (
     },
     resolverFor: (definitions) =>
       libraryStepResolver({ definitions, catalog: openStringCatalog() }),
+    fixtures: null,
   };
   const ws: ProposeWorkspace = {
     dirs: {
@@ -101,6 +102,7 @@ const setUp = (
     ],
     live: [],
     catalog: openStringCatalog(),
+    fixtures: null,
     existingOverrides: new Set(),
     hashes: new Map([['send-001--pay', 'sha256:abc']]),
     outcomes: OUTCOMES,
@@ -255,6 +257,7 @@ describe('propose', () => {
       library: [{ name: 'nav.mts', text: 'export default [];' }],
       strings: ['Send', 'x'.repeat(121)],
       appMap: '',
+      fixtures: '',
     });
     assert.match(
       context,
@@ -267,6 +270,7 @@ describe('propose', () => {
       library: [],
       strings: [],
       appMap: '- Home [Tabs] "Home": start › tap a11yLabel "Home"',
+      fixtures: '',
     });
     assert.match(
       mapped,

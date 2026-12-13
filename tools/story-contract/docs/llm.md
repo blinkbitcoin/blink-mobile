@@ -73,7 +73,10 @@ the map's to grow.
   `AppMap.describe` renders it, one line per navigator and per screen (route, navigator,
   titles, path from the start, landmarks, requirements), so a proposal reaches a screen with
   `navigateTo` instead of guessing taps. The rules say so: a screen the map lacks is the
-  map's to add, never the model's to spell out.
+  map's to add, never the model's to spell out. Last, with a `fixtureCatalog`, the
+  consumer's fixtures and the parameters each takes: the only state a step can set up. A
+  proposal (a step's example, or an override) asking for a fixture or a parameter the
+  catalog lacks is rejected with what it asked for, before anyone reviews it.
 - **Per batch:** each pattern with up to three real lines and the scenarios they come from,
   the stories' feature files, and up to six screenshots the manifest lists and the disk has,
   when the provider takes images (otherwise the prompt and the dry run say text only).

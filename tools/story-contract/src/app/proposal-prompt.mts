@@ -23,6 +23,8 @@ export type ContextSources = {
   readonly strings: readonly string[];
   /** The app map as `AppMap.describe` renders it: the screens `navigateTo` reaches. */
   readonly appMap: string;
+  /** The fixtures and their parameters, as `describeFixtures` renders them; empty for none. */
+  readonly fixtures: string;
 };
 
 /** Longer strings are prose (articles, quizzes), not labels a step looks for. */
@@ -36,7 +38,7 @@ Rules for a definition:
 3. Text it looks for on screen (text(...) and a11y(...)) must be one of the app's strings listed below (case is ignored; a translation's {placeholders} may be filled in). Never invent UI text. When the text comes from the step line, the library checks it against the app itself. For a label only partly fixed (an amount, a name), use textStartsWith(prefix) or textMatches(pattern): either must match one of the app's strings as written, with .+ where it has a {placeholder}.
 4. Reach a screen through the app map below with the builder's context: (screen, { navigateTo }) => navigateTo(screen), or ({ navigateTo }) => navigateTo('Settings') for a step without parameters. navigateTo takes a route or a title from the map and answers the whole path from the start plus a check of the screen's first landmark, or null for a screen the map cannot reach, which declines the step. Never spell out taps to reach a screen the map has; a screen it lacks is the map's to add, not yours. A builder answers null to decline a line it cannot plan.
 5. Declare what a step needs with requires: physical-device:camera (scanner, camera), physical-device:biometrics, physical-device:nfc, credentials:breez (a non-custodial wallet), backend:card (anything about the card), and so on, through device(...), backend(...), credentials(...) and platform(...). Categories: ${REQUIREMENT_CATEGORIES.join(', ')}.
-6. State the app cannot reach by tapping (an account, a balance) comes from fixtures, as the existing library seeds an account.
+6. State the app cannot reach by tapping (an account, a balance) comes from fixtures, as the existing library seeds an account: runFixture(name, params) in the builder, or fixture(name, params) in its options. Use only the fixtures and parameters listed below, with text values: no others exist, and a proposal asking for another is rejected. State they cannot make is a step to leave out.
 7. Give each definition one to three examples: lines copied exactly from the batch, with the JSON array of IR actions each resolves to (fixture actions first, then the builder's), in the shapes of ir.mts, such as [{"kind":"tap","target":{"kind":"text","value":"Send"}}].
 
 Overrides: for a scenario of the batch that no general definition expresses faithfully, you may propose an override instead: the scenario's key as given, its requirements, and the JSON array of IR actions of the whole scenario (the flow already starts with a clean launch).
@@ -73,6 +75,13 @@ export const renderContext = (sources: ContextSources): string => {
           section("The app's screens (the app map navigateTo reads)", [
             'Each screen: its route [navigator], its titles, then its path from the start (› between actions), what it shows and what it needs.',
             sources.appMap,
+          ]),
+        ]),
+    ...(sources.fixtures === ''
+      ? []
+      : [
+          section('The fixtures and the parameters they take (the only state a step can set up)', [
+            sources.fixtures,
           ]),
         ]),
   ].join('\n\n');

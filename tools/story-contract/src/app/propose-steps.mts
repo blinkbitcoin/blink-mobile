@@ -1,4 +1,5 @@
 import { StoryContractError } from '../domain/errors.mts';
+import type { FixtureCatalog } from '../domain/fixture-catalog.mts';
 import type { LlmRequest } from '../domain/llm.mts';
 import type { Override } from '../domain/override.mts';
 import { parseProposalOutput } from '../domain/proposal.mts';
@@ -48,6 +49,8 @@ export type ProposeWorkspace = {
   readonly sources: readonly ImportSource[];
   readonly live: readonly StepDefinition[];
   readonly catalog: StringCatalog;
+  /** What the consumer's fixtures make, which overrides are held to; null: unchecked. */
+  readonly fixtures: FixtureCatalog | null;
   readonly existingOverrides: ReadonlySet<string>;
   /** Every scenario's hash, by `<story id>--<slug>`. */
   readonly hashes: ReadonlyMap<string, string>;
@@ -116,7 +119,12 @@ const checkBatch = async ({ deps, ws }: Run, batch: ProposalBatch, output: unkno
     proposal.steps,
   );
   const overrides = checkOverrides(
-    { scenarios: scenarioHashes(ws, batch), existing: ws.existingOverrides, catalog: ws.catalog },
+    {
+      scenarios: scenarioHashes(ws, batch),
+      existing: ws.existingOverrides,
+      catalog: ws.catalog,
+      fixtures: ws.fixtures,
+    },
     proposal.overrides,
   );
   return { steps, overrides };

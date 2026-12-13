@@ -124,6 +124,10 @@ export default {
     fixtureScript: 'adapter/fixtures/run-fixture.js', // default: what runFixture runs;
     // the library's own is ../tools/story-contract/maestro/run-fixture.js (fixtures.md)
     fixtures: 'adapter/fixtures/index.mts', // optional: what `fixtures` serves
+    // optional: what each fixture makes and the parameters it takes, as
+    // { account: { description, params: { kind: '…' } } }: what `propose` tells the model
+    // and holds its proposals to (llm.md)
+    fixtureCatalog: 'adapter/fixtures/catalog.mts',
     fixtureFlows: { account: 'adapter/fixtures/account.yaml' }, // optional: run after a fixture
     // optional: how `run` runs the flows. env goes to every flow as `-e NAME=value`; passEnv
     // names variables taken from the environment the same way, each required.

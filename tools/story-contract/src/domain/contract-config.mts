@@ -31,6 +31,11 @@ export type ContractConfig = {
   readonly fixtureScript: string;
   /** The module whose default export is the consumer's fixtures by name; null for none. */
   readonly fixtures: string | null;
+  /**
+   * The module whose default export says what each fixture makes and the parameters it takes
+   * (`fixture-catalog.mts`): what `propose` tells the model and holds proposals to; null for none.
+   */
+  readonly fixtureCatalog: string | null;
   /** The flow each fixture's script is followed by, by fixture name (`maestro-yaml-emitter`). */
   readonly fixtureFlows: Readonly<Record<string, string>>;
   /** How `run` runs the flows. */
@@ -128,6 +133,7 @@ export const parseContractConfig = (raw: unknown): ContractConfig => {
     flows: configText(fields, 'flows'),
     fixtureScript: configText(fields, 'fixtureScript', DEFAULTS.fixtureScript),
     fixtures: optionalText(fields, 'fixtures'),
+    fixtureCatalog: optionalText(fields, 'fixtureCatalog'),
     fixtureFlows: textRecord(fields.fixtureFlows, 'fixtureFlows'),
     run: runConfig(fields.run),
     noShotRules: noShotRules(fields.noShots),
