@@ -149,12 +149,12 @@ export const proposeDeps = (
   loader: {
     load: async (file) => (await runtime.loadFresh(file)) as Readonly<Record<string, unknown>>,
   },
-  fixtures: library.fixtures,
   resolverFor: (definitions) =>
     libraryStepResolver({
       definitions,
       catalog: library.catalog,
       appMap: library.appMap,
+      fixtures: library.fixtures,
     }),
 });
 

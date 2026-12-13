@@ -1,4 +1,3 @@
-import { type FixtureCatalog, fixtureProblems } from '../domain/fixture-catalog.mts';
 import type { Action } from '../domain/ir.mts';
 import { parseActions } from '../domain/override.mts';
 import type { ProposedStep } from '../domain/proposal.mts';
@@ -32,10 +31,12 @@ export type StepCheckDeps = {
   readonly fs: FileSystem;
   readonly typeChecker: TypeChecker;
   readonly loader: ModuleLoader;
-  /** A resolver over definitions as a compile builds one, with the app's strings. */
+  /**
+   * A resolver over definitions as a compile builds one: with the app's strings, its map and
+   * the fixture catalog, so a step that asks for what they lack is rejected as a compile
+   * would hold it pending.
+   */
   readonly resolverFor: (definitions: readonly StepDefinition[]) => StepResolver;
-  /** What the consumer's fixtures make: a step asking for anything else is rejected; null: unchecked. */
-  readonly fixtures: FixtureCatalog | null;
 };
 
 export type StepModuleTarget = {
@@ -148,13 +149,7 @@ const canonical = (value: unknown): string =>
       : inner,
   );
 
-const testCase = async (
-  {
-    resolver,
-    fixtures,
-  }: { readonly resolver: StepResolver; readonly fixtures: FixtureCatalog | null },
-  [line, actions, namespace]: StepCase,
-) => {
+const testCase = async (resolver: StepResolver, [line, actions, namespace]: StepCase) => {
   // An example is a pending line of the batch, so it always parses.
   const steps = [parseStepLine(line) as Step];
   const resolution = await resolver.resolve({
@@ -166,8 +161,6 @@ const testCase = async (
   // The library resolver answers a plan or pending steps, never abstains.
   if (resolution.kind !== 'resolved')
     throw new Error((resolution as PendingResolution).steps.map(describePending).join('; '));
-  const asked = fixtures === null ? [] : fixtureProblems(resolution.actions, fixtures);
-  if (asked.length > 0) throw new Error(`"${line}" asks for ${asked.join('; ')}`);
   if (canonical(resolution.actions) !== canonical(actions))
     throw new Error(
       `"${line}" resolves to ${canonical(resolution.actions)}, not the proposed actions`,
@@ -183,8 +176,7 @@ const stepTest = async (
 ) => {
   const [definition] = stepDefinitionsOf(target.file, [item]);
   const resolver = deps.resolverFor([...target.live, definition as StepDefinition]);
-  for (const testcase of checked.cases)
-    await testCase({ resolver, fixtures: deps.fixtures }, testcase);
+  for (const testcase of checked.cases) await testCase(resolver, testcase);
 };
 
 const tested = async (deps: StepCheckDeps, target: StepModuleTarget, pass: Pass) => {

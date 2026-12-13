@@ -77,7 +77,6 @@ const setUp = (
     },
     resolverFor: (definitions) =>
       libraryStepResolver({ definitions, catalog: openStringCatalog() }),
-    fixtures: null,
   };
   const ws: ProposeWorkspace = {
     dirs: {

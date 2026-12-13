@@ -25,6 +25,7 @@ const PIECES: Readonly<Record<PendingKind, (step: PendingStep) => string>> = {
   unmatched: (step) => normalizeStep(step.step),
   declined: (step) => normalizeStep(step.step),
   'unknown-text': (step) => `text not in app: ${step.detail}`,
+  'unknown-fixture': (step) => `fixture not available: ${step.detail}`,
   'unknown-screen': (step) => step.detail,
   'mid-scenario': (step) => step.detail,
   'unproven-absence': (step) => step.detail,

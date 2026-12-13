@@ -48,6 +48,8 @@ export default [
   (`<variant>: <text> is on screen only in another case`, also in `run.json`'s `warnings`).
 - **Options:** `requires` (below), `fixtures` (fixtures run before the step's own actions:
   `fixtures: [fixture('account', { kind: 'custodial' })]`) and `priority`.
+  With a `fixtureCatalog` (cli.md), a step whose actions ask for a fixture or a parameter the
+  catalog lacks is pending (`fixture not available: …`), as one quoting text the app lacks is.
 
 Every flow starts with `launch()` (a clean state) unless its plan starts with a launch of its
 own. `runFixture` and `setDevSwitch` run the consumer's fixture script with `FIXTURE` and

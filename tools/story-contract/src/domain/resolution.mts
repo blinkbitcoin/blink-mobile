@@ -12,6 +12,8 @@ export type PendingKind =
   | 'unmatched'
   | 'declined'
   | 'unknown-text'
+  /** It asks a fixture for one the consumer does not have, or a parameter it does not take. */
+  | 'unknown-fixture'
   | 'unknown-screen'
   /** It navigates from the app's start after an earlier step has moved the app. */
   | 'mid-scenario'
@@ -52,6 +54,7 @@ const PENDING_REASONS: Readonly<Record<PendingKind, (step: PendingStep) => strin
   unmatched: (step) => `no step matches: ${step.step}`,
   declined: (step) => `${step.detail} has no plan for: ${step.step}`,
   'unknown-text': (step) => `text not in app: "${step.detail}" (${step.step})`,
+  'unknown-fixture': (step) => `fixture not available: ${step.detail} (${step.step})`,
   'unknown-screen': (step) => `${step.detail} (${step.step})`,
   'mid-scenario': (step) => `${step.detail} (${step.step})`,
   'unproven-absence': (step) => `${step.detail} (${step.step})`,

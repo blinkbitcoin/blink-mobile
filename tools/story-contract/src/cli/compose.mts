@@ -26,7 +26,12 @@ import type { Emitter } from '../ports/emitter.mts';
 import type { Reporter } from '../ports/reporter.mts';
 import type { StepResolver } from '../ports/step-resolver.mts';
 import type { Runtime } from './runtime.mts';
-import { loadAppMap, loadStepLibrary, loadStringCatalog } from './step-library.mts';
+import {
+  loadAppMap,
+  loadFixtureCatalog,
+  loadStepLibrary,
+  loadStringCatalog,
+} from './step-library.mts';
 
 /** The one place adapters are chosen and wired to the ports. */
 export const importDeps = (config: ImportConfig, runtime: Runtime): ImportDeps => ({
@@ -68,6 +73,7 @@ export const resolveDeps = async (
     definitions: await loadStepLibrary(runtime, contract.steps),
     catalog: await loadStringCatalog(runtime, contract.strings),
     appMap,
+    fixtures: await loadFixtureCatalog(runtime, contract.fixtureCatalog),
   });
   const classifier = await namespaceClassifier(
     { fs: runtime.fs, config: contract.namespaces, appMap },

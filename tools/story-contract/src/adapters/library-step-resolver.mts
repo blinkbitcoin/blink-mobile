@@ -4,6 +4,7 @@ import {
   ParameterTypeRegistry,
 } from '@cucumber/cucumber-expressions';
 import { fail } from '../domain/errors.mts';
+import { type FixtureCatalog, fixtureProblems } from '../domain/fixture-catalog.mts';
 import { type Action, proofAfter, stillAtStart, unknownTexts } from '../domain/ir.mts';
 import type { Requirement, RequirementKind } from '../domain/requirements.mts';
 import type { PendingKind, PendingStep, Resolution } from '../domain/resolution.mts';
@@ -32,6 +33,11 @@ export type LibraryOptions = {
   readonly catalog: StringCatalog;
   /** The screens `navigateTo` reaches; without one, every navigation is declined. */
   readonly appMap?: AppMap;
+  /**
+   * What the consumer's fixtures make: a step asking for anything else is pending, not a
+   * flow that fails at the fixture service. Without one, fixture requests are not checked.
+   */
+  readonly fixtures?: FixtureCatalog | null;
 };
 
 type Compiled = { readonly definition: StepDefinition; readonly expression: CucumberExpression };
@@ -121,6 +127,7 @@ type Library = {
   readonly compiled: readonly Compiled[];
   readonly catalog: StringCatalog;
   readonly appMap: AppMap;
+  readonly fixtures: FixtureCatalog | null;
 };
 
 /** A declined step: pending on navigation's reason when navigation declined it. */
@@ -151,6 +158,9 @@ const resolveStep = (library: Library, input: StepInput): StepResult => {
   const unknown = unknownTexts(actions, library.catalog);
   if (unknown.length > 0)
     return { pending: unknown.map((detail) => ({ step: line, kind: 'unknown-text', detail })) };
+  const asked = library.fixtures === null ? [] : fixtureProblems(actions, library.fixtures);
+  if (asked.length > 0)
+    return { pending: asked.map((detail) => ({ step: line, kind: 'unknown-fixture', detail })) };
   const kinds = [...new Set([...match.definition.requires, ...trail.requires])];
   return { actions, requirements: kinds.map((kind) => ({ kind, reason: line })) };
 };
@@ -178,12 +188,14 @@ export const libraryStepResolver = ({
   definitions,
   catalog,
   appMap = emptyAppMap(),
+  fixtures = null,
 }: LibraryOptions): StepResolver => {
   const registry = new ParameterTypeRegistry();
   const library: Library = {
     compiled: definitions.map((definition) => compile(definition, registry)),
     catalog,
     appMap,
+    fixtures,
   };
   return {
     resolve: async ({ storyId, namespace, scenario, drawn = false }: ScenarioInput) => {

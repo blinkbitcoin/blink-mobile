@@ -65,8 +65,11 @@ const run = async (steps: readonly ProposedStep[], setup: Setup = {}) => {
     },
     loader: { load: async () => ({ default: 'loaded' in setup ? setup.loaded : [] }) },
     resolverFor: (definitions) =>
-      libraryStepResolver({ definitions, catalog: openStringCatalog() }),
-    fixtures: setup.fixtures ?? null,
+      libraryStepResolver({
+        definitions,
+        catalog: openStringCatalog(),
+        fixtures: setup.fixtures ?? null,
+      }),
   };
   const result = await checkSteps(
     deps,
@@ -120,7 +123,9 @@ describe('checking proposed steps', () => {
     assert.deepEqual(result.valid, []);
     assert.deepEqual(
       result.rejected.map((item) => item.reason),
-      ['step tester: "When review opens" asks for account takes no "backup" (it takes kind)'],
+      [
+        'step tester: fixture not available: account takes no "backup" (it takes kind) (When review opens)',
+      ],
     );
   });
 
