@@ -1,6 +1,7 @@
 import type { FixtureParams } from '../../../tools/story-contract/src/dsl/index.mts';
 import type { Backend } from './backend.mts';
 import { COUNTRY_CODE, login, payload, setUsername } from './blink-api.mts';
+import catalog from './catalog.mts';
 import { claimUsername, payContacts, usernamesOf } from './people.mts';
 
 /*
@@ -49,7 +50,8 @@ export type AccountDeps = {
 
 const SETTLE_CHECKS = 30;
 const LEVELS: Readonly<Record<string, string>> = { '1': 'ONE', '2': 'TWO' };
-const KNOWN = new Set(['kind', 'level', 'username', 'bitcoinSats', 'usdCents', 'contacts']);
+/** The parameters it takes: the catalog's, which propose holds steps to. */
+const KNOWN: ReadonlySet<string> = new Set(Object.keys(catalog.account.params));
 const WALLETS = '{ me { defaultAccount { wallets { id walletCurrency balance } } } }';
 const INVOICES = {
   BTC: `mutation invoice($input: LnInvoiceCreateInput!) {

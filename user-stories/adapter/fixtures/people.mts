@@ -1,6 +1,7 @@
 import type { FixtureParams } from '../../../tools/story-contract/src/dsl/index.mts';
 import type { Backend } from './backend.mts';
 import { COUNTRY_CODE, login, payload, setUsername } from './blink-api.mts';
+import catalog from './catalog.mts';
 
 /*
  * Other Blink users a story names. `user { username }` makes one with the username; the
@@ -93,8 +94,8 @@ export const payContacts = async (
 export const userFixture =
   (deps: PeopleDeps) =>
   async (params: FixtureParams): Promise<{ readonly username: string }> => {
-    const { username, ...rest } = params;
-    const unknown = Object.keys(rest);
+    const { username } = params;
+    const unknown = Object.keys(params).filter((key) => !(key in catalog.user.params));
     if (unknown.length > 0) throw new Error(`user: no support yet for ${unknown.join(', ')}`);
     if (username === undefined || username === '') throw new Error('user: needs a username');
     await userWallet(deps, username);

@@ -1,0 +1,27 @@
+// What Blink's fixtures make on the local backend, and the parameters each takes: the
+// story-contract config's fixtureCatalog, which `propose` tells the model and holds its
+// proposals to. The fixtures take their parameters from here, so the two never drift.
+// Values are text, as the fixture service takes them.
+
+export default {
+  account: {
+    description:
+      'The account a flow starts in, made fresh for every flow and logged in. A step asks for what it needs; its requests are merged into the account the variant starts in.',
+    params: {
+      kind: 'custodial | non-custodial | logged-out: the variant’s namespace',
+      level: '1 | 2 (a phone login starts at 1; a trial Level 0 account cannot be made)',
+      username: 'a username to give the account (a fresh account each run, whoever held it)',
+      bitcoinSats: 'whole sats paid into the Bitcoin wallet over lightning: a received transaction',
+      usdCents: 'whole cents paid into the Dollar wallet over lightning',
+      contacts: 'usernames, comma-separated, the account has paid a sat each: its contacts',
+    },
+  },
+  user: {
+    description: 'Another Blink user with a username, made fresh for the flow.',
+    params: { username: 'the username' },
+  },
+  'dev-switch': {
+    description: 'Sets a feature flag on the app’s developer screen before the steps.',
+    params: { name: 'non-custodial', on: 'true | false' },
+  },
+};
