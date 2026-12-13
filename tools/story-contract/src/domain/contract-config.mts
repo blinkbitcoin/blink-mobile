@@ -5,7 +5,7 @@ import { fail } from './errors.mts';
 import { DEFAULT_PROVIDER_ORDER } from './llm.mts';
 import { type NamespaceConfig, parseNamespaceConfig } from './namespaces.mts';
 import type { NoShotRule } from './no-shot-rules.mts';
-import { requirementKind } from './requirements.mts';
+import { categoryOf, requirementKind } from './requirements.mts';
 
 /**
  * The `contract` section of a consumer's config: where its step library, app strings,
@@ -14,6 +14,12 @@ import { requirementKind } from './requirements.mts';
 export type ContractConfig = {
   /** The platform flows run on; a `platform:<other>` requirement blocks a scenario. */
   readonly platform: string;
+  /**
+   * The backends and credentials the setup the flows run against has (`credentials:breez`):
+   * a variant needing them is ready, not blocked. Said here, not sensed, so a compile gives
+   * the same flows on every machine; a run without them fails the flows that need them.
+   */
+  readonly available: ReadonlySet<string>;
   /** A directory of step-definition modules, each default-exporting a list of `step(…)`s. */
   readonly steps: string;
   /** A module whose default export holds the app's UI strings; null skips the text check. */
@@ -105,6 +111,25 @@ const textList = (value: unknown, key: string, fallback: readonly string[]): str
     : fail('config', `contract.${key} must be a list of names`);
 };
 
+/** What `available` may name: what a setup can have, never a device or a platform. */
+const SUPPLIED: ReadonlySet<string> = new Set(['backend', 'credentials']);
+
+const availableOf = (value: unknown): ReadonlySet<string> => {
+  if (value === undefined) return new Set();
+  if (!Array.isArray(value)) return fail('config', 'contract.available must be a list');
+  return new Set(
+    value.map((item) => {
+      const kind = requirementKind(item, 'contract.available');
+      return SUPPLIED.has(categoryOf(kind))
+        ? kind
+        : fail(
+            'config',
+            `contract.available: "${kind}" is a device or platform, not something a setup has`,
+          );
+    }),
+  );
+};
+
 const textRecord = (value: unknown, key: string): Record<string, string> => {
   if (value === undefined) return {};
   const fields = configRecord(value, `contract.${key}`);
@@ -125,6 +150,7 @@ export const parseContractConfig = (raw: unknown): ContractConfig => {
   const namespaces = parseNamespaceConfig(fields.namespaces);
   return {
     platform: configText(fields, 'platform', DEFAULTS.platform),
+    available: availableOf(fields.available),
     steps: configText(fields, 'steps', DEFAULTS.steps),
     strings: optionalText(fields, 'strings'),
     appMap: optionalText(fields, 'appMap'),

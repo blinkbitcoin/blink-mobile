@@ -18,6 +18,7 @@ describe('parseContractConfig', () => {
       fixtureScript: 'adapter/fixtures/run-fixture.js',
       fixtures: null,
       fixtureCatalog: null,
+      available: new Set(),
       fixtureFlows: {},
       background: { required: false, setsNamespace: false, givens: new Map() },
       coverage: null,
@@ -33,6 +34,7 @@ describe('parseContractConfig', () => {
   it('keeps what is given', () => {
     const raw = {
       platform: 'ios',
+      available: ['credentials:breez'],
       steps: 's',
       strings: 'strings.mts',
       appMap: 'app-map.mts',
@@ -54,6 +56,7 @@ describe('parseContractConfig', () => {
     const { noShots, ...rest } = raw;
     assert.deepEqual(parseContractConfig(raw), {
       ...rest,
+      available: new Set(['credentials:breez']),
       noShotRules: noShots,
       namespaces: null,
     });
@@ -75,6 +78,9 @@ describe('parseContractConfig', () => {
       { flows: 'f', llmProviders: [] },
       { flows: 'f', llmProviders: 'claude' },
       { flows: 'f', format: [1] },
+      { flows: 'f', available: 'credentials:breez' },
+      { flows: 'f', available: ['breez'] },
+      { flows: 'f', available: ['physical-device:camera'] },
     ];
     for (const raw of bad)
       assert.throws(() => parseContractConfig(raw), isConfig, JSON.stringify(raw));

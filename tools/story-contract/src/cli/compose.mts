@@ -81,6 +81,7 @@ export const resolveDeps = async (
         ...(llm === undefined ? {} : { llm }),
       }),
       platform: contract.platform,
+      available: contract.available,
       noShotRules: contract.noShotRules,
       classify: classifier.classify,
       variant: variantOf(contract.namespaces),

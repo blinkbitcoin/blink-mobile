@@ -123,6 +123,9 @@ export default {
     reports: 'reports', // default
     fixtureScript: 'adapter/fixtures/run-fixture.js', // default: what runFixture runs;
     // the library's own is ../tools/story-contract/maestro/run-fixture.js (fixtures.md)
+    // optional: backends and credentials the setup the flows run against has, so a variant
+    // needing them is ready, not blocked; said, not sensed, so every machine compiles alike
+    available: ['credentials:breez'],
     fixtures: 'adapter/fixtures/index.mts', // optional: what `fixtures` serves
     // optional: what each fixture makes and the parameters it takes, as
     // { account: { description, params: { kind: '…' } } }: what `propose` tells the model

@@ -30,6 +30,8 @@ export type ResolveDeps = {
   readonly resolver: StepResolver;
   /** The platform flows run on, for `platform:` requirements. */
   readonly platform: string;
+  /** The backends and credentials the setup has (`contract.available`). */
+  readonly available?: ReadonlySet<string>;
   readonly noShotRules: readonly NoShotRule[];
   /** The namespaces of a scenario (`classify.mts`); always none for a consumer without. */
   readonly classify: (facts: ScenarioFacts) => Classification;
@@ -99,7 +101,7 @@ const outcomeOf = (
     actions: withSetup(withLaunch(resolution.actions), context.variant.fixture),
     requirements,
   };
-  const status = resolvedStatus(requirements, deps.platform);
+  const status = resolvedStatus(requirements, deps.platform, deps.available);
   return { ...base, status, plan, pending: [], by: resolution.by };
 };
 

@@ -35,11 +35,20 @@ const CATEGORY_STATUS: Readonly<
 /** Blocked wins over device-only: a real device does not bring a missing backend. */
 const RANK: readonly Held[] = ['blocked', 'device-only'];
 
-/** The status of a resolved scenario: ready, or held by its requirements (named in the reason). */
-export const resolvedStatus = (requirements: readonly Requirement[], platform: string): Status => {
+/**
+ * The status of a resolved scenario: ready, or held by its requirements (named in the reason).
+ * A requirement the consumer says its setup has (`contract.available`) holds nothing.
+ */
+export const resolvedStatus = (
+  requirements: readonly Requirement[],
+  platform: string,
+  available: ReadonlySet<string> = new Set(),
+): Status => {
   const held = requirements.map((requirement) => ({
     kind: requirement.kind,
-    status: CATEGORY_STATUS[categoryOf(requirement.kind)](nameOf(requirement.kind), platform),
+    status: available.has(requirement.kind)
+      ? null
+      : CATEGORY_STATUS[categoryOf(requirement.kind)](nameOf(requirement.kind), platform),
   }));
   const worst = RANK.find((status) => held.some((item) => item.status === status));
   if (worst === undefined) return { kind: 'ready', reason: '' };

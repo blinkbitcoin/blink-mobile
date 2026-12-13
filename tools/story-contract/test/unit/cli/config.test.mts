@@ -75,6 +75,7 @@ describe('loadConfig', () => {
     const { contract } = await loadConfig(runtime, 'user-stories/c.mts');
     assert.deepEqual(contract, {
       platform: 'android',
+      available: new Set(),
       steps: '/repo/user-stories/adapter/steps',
       strings: '/repo/app/en.ts',
       appMap: '/repo/user-stories/adapter/app-map.mts',

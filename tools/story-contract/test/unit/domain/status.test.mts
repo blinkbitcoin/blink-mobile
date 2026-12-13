@@ -27,4 +27,19 @@ describe('resolvedStatus', () => {
       { kind: 'blocked', reason: 'needs backend:card, credentials:breez, platform:ios' },
     );
   });
+
+  it('holds nothing for a requirement the setup has', () => {
+    const available = new Set(['credentials:breez']);
+    assert.deepEqual(resolvedStatus(needs('credentials:breez'), 'android', available), {
+      kind: 'ready',
+      reason: '',
+    });
+    assert.deepEqual(
+      resolvedStatus(needs('credentials:breez', 'backend:card'), 'android', available),
+      {
+        kind: 'blocked',
+        reason: 'needs backend:card',
+      },
+    );
+  });
 });
