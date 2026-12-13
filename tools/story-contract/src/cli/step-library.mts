@@ -1,8 +1,10 @@
 import { i18nStringCatalog, openStringCatalog } from '../adapters/i18n-string-catalog.mts';
 import { emptyAppMap, jsonAppMap } from '../adapters/json-app-map.mts';
+import { type Declined, NO_DECLINED, parseDeclined } from '../domain/declined.mts';
 import { fail } from '../domain/errors.mts';
 import { type FixtureCatalog, parseFixtureCatalog } from '../domain/fixture-catalog.mts';
 import { type StepDefinition, stepDefinitionsOf } from '../domain/step-definition.mts';
+import { toText } from '../domain/text.mts';
 import type { AppMap } from '../ports/app-map.mts';
 import type { StringCatalog } from '../ports/string-catalog.mts';
 import { loadDefault } from './config.mts';
@@ -48,3 +50,9 @@ export const loadFixtureCatalog = async (
   file: string | null,
 ): Promise<FixtureCatalog | null> =>
   file === null ? null : parseFixtureCatalog(await loadDefault(runtime, file), file);
+
+/** The patterns a reviewer declined, from the configured JSON file; none without one. */
+export const loadDeclined = async (runtime: Runtime, file: string | null): Promise<Declined> => {
+  const bytes = file === null ? null : await runtime.fs.read(file);
+  return bytes === null ? NO_DECLINED : parseDeclined(JSON.parse(toText(bytes)), String(file));
+};

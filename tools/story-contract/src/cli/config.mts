@@ -51,6 +51,7 @@ const absolute = (base: string, contract: ContractConfig): ContractConfig => {
     fixtureScript: at(contract.fixtureScript),
     fixtures: contract.fixtures === null ? null : at(contract.fixtures),
     fixtureCatalog: contract.fixtureCatalog === null ? null : at(contract.fixtureCatalog),
+    declinedPatterns: contract.declinedPatterns === null ? null : at(contract.declinedPatterns),
     fixtureFlows: Object.fromEntries(
       Object.entries(contract.fixtureFlows).map(([name, flow]) => [name, at(flow)]),
     ),

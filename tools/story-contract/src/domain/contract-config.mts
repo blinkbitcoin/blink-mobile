@@ -42,6 +42,11 @@ export type ContractConfig = {
    * (`fixture-catalog.mts`): what `propose` tells the model and holds proposals to; null for none.
    */
   readonly fixtureCatalog: string | null;
+  /**
+   * A JSON file of step patterns a reviewer declined, each with why (`declined.mts`), which
+   * `propose` leaves out; null for none.
+   */
+  readonly declinedPatterns: string | null;
   /** The flow each fixture's script is followed by, by fixture name (`maestro-yaml-emitter`). */
   readonly fixtureFlows: Readonly<Record<string, string>>;
   /** How `run` runs the flows. */
@@ -160,6 +165,7 @@ export const parseContractConfig = (raw: unknown): ContractConfig => {
     fixtureScript: configText(fields, 'fixtureScript', DEFAULTS.fixtureScript),
     fixtures: optionalText(fields, 'fixtures'),
     fixtureCatalog: optionalText(fields, 'fixtureCatalog'),
+    declinedPatterns: optionalText(fields, 'declinedPatterns'),
     fixtureFlows: textRecord(fields.fixtureFlows, 'fixtureFlows'),
     run: runConfig(fields.run),
     noShotRules: noShotRules(fields.noShots),

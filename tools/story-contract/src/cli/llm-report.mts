@@ -62,3 +62,13 @@ export const reportSpend = (spend: Spend, provider: LlmProposer, logger: Logger)
     `${provider.name}: ${spend.requests} requests, ${tokens(spend.inputTokens)} input and ${tokens(spend.outputTokens)} output tokens${cost}`,
   );
 };
+
+/** How many pending patterns propose left out as declined, and the declined ones gone since. */
+export const reportDeclined = (
+  { skipped, gone }: { readonly skipped: number; readonly gone: readonly string[] },
+  logger: Logger,
+): void => {
+  if (skipped > 0) logger.info(`left out ${skipped} declined patterns (contract.declinedPatterns)`);
+  for (const pattern of gone)
+    logger.warn(`declined pattern no longer pending, its entry can go: ${pattern}`);
+};

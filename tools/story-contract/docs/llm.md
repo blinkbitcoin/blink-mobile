@@ -54,6 +54,15 @@ SDK with backoff, four times; input counted with the token-counting endpoint. Re
 one at a time, so the cache written by the first is read by the rest. The Message Batches
 API (half the price, results within 24 hours) is not used: a run is reviewed as it ends.
 
+## Declined patterns
+
+A proposal a reviewer turns down for a reason the model cannot see (a check weaker than its
+words, a text another screen shows too) comes back on the next run, as its lines are still
+pending. `contract.declinedPatterns` names a JSON file of such patterns, each with why,
+written as `pending-steps.md` prints them (`Then nothing is sent and a toast reads "X"`).
+`propose` leaves them out of its batches, says how many it left out, and warns of an entry
+whose pattern no longer pends, which can go. Taking an entry out asks for it again.
+
 ## What is sent
 
 One request per batch of ten patterns. By default (`--order unlock`) the patterns that would

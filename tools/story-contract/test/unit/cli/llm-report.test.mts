@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { newSpend } from '../../../src/app/budget.mts';
 import { parseCliArgs } from '../../../src/cli/args.mts';
-import { reportEstimates, reportProposals, reportSpend } from '../../../src/cli/llm-report.mts';
+import {
+  reportDeclined,
+  reportEstimates,
+  reportProposals,
+  reportSpend,
+} from '../../../src/cli/llm-report.mts';
 import { nodeRuntime } from '../../../src/cli/runtime.mts';
 import { recordingLogger } from '../../support/fakes.mts';
 import { fakeProposer } from '../../support/llm.mts';
@@ -77,6 +82,17 @@ describe('LLM reports', () => {
       logger.lines.at(-1)?.[1],
       'api: 2 requests, 1,500 input and 20 output tokens, $0.10',
     );
+  });
+
+  it('says how many declined patterns it left out, and which entries can go', () => {
+    const logger = recordingLogger();
+    reportDeclined({ skipped: 0, gone: [] }, logger);
+    assert.deepEqual(logger.lines, []);
+    reportDeclined({ skipped: 2, gone: ['Then it is greyed'] }, logger);
+    assert.deepEqual(logger.lines, [
+      ['info', 'left out 2 declined patterns (contract.declinedPatterns)'],
+      ['warn', 'declined pattern no longer pending, its entry can go: Then it is greyed'],
+    ]);
   });
 
   it('loads a module afresh each time in the node runtime', async () => {

@@ -131,6 +131,9 @@ export default {
     // { account: { description, params: { kind: '…' } } }: what `propose` tells the model
     // and holds its proposals to (llm.md)
     fixtureCatalog: 'adapter/fixtures/catalog.mts',
+    // optional: step patterns a reviewer declined, { "<pattern>": "<why>" }, written as
+    // pending-steps.md prints them; propose leaves them out (llm.md)
+    declinedPatterns: 'adapter/steps/declined.json',
     fixtureFlows: { account: 'adapter/fixtures/account.yaml' }, // optional: run after a fixture
     // optional: how `run` runs the flows. env goes to every flow as `-e NAME=value`; passEnv
     // names variables taken from the environment the same way, each required.

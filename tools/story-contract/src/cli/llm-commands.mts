@@ -3,7 +3,7 @@ import { acceptProposal } from '../app/accept-proposal.mts';
 import { newSpend } from '../app/budget.mts';
 import { estimateProposals } from '../app/estimate-proposals.mts';
 import { llmStepResolver } from '../app/llm-step-resolver.mts';
-import { planProposals, runProposals } from '../app/propose-steps.mts';
+import { declinedPending, planProposals, runProposals } from '../app/propose-steps.mts';
 import { fail } from '../domain/errors.mts';
 import type { CliArgs } from './args.mts';
 import { configOf } from './config.mts';
@@ -16,9 +16,10 @@ import {
 } from './contract-commands.mts';
 import { assertLlm, chooseProvider, DEFAULTS, guarded, llmEnabled } from './llm.mts';
 import { classifyCommand } from './llm-classify.mts';
-import { reportEstimates, reportProposals, reportSpend } from './llm-report.mts';
+import { reportDeclined, reportEstimates, reportProposals, reportSpend } from './llm-report.mts';
 import { loadLibrary, proposeDeps, proposeWorkspace } from './llm-workspace.mts';
 import type { Runtime } from './runtime.mts';
+import { loadDeclined } from './step-library.mts';
 
 /*
  * The commands that ask an LLM, each only with --llm (or STORY_CONTRACT_LLM=1): `propose`,
@@ -39,11 +40,14 @@ export const proposeSteps = async (
   runtime: Runtime,
   prepared: Prepared,
 ): Promise<void> => {
+  const declined = await loadDeclined(runtime, prepared.contract.declinedPatterns);
   const batches = planProposals(prepared.outcomes, {
     area: null,
     top: args.top ?? DEFAULTS.top,
     order: args.order,
+    declined: new Set(declined.keys()),
   });
+  reportDeclined(declinedPending(prepared.outcomes, new Set(declined.keys())), runtime.logger);
   if (batches.length === 0) {
     runtime.logger.info('nothing pending to propose for');
     return;

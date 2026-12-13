@@ -61,6 +61,8 @@ export type BatchOptions = {
   readonly area: string | null;
   readonly top: number;
   readonly order: PatternOrder;
+  /** Patterns a reviewer declined (`declined.mts`), left out of every batch. */
+  readonly declined?: ReadonlySet<string>;
 };
 
 /** Patterns per request: enough to share the context, few enough to review at once. */
@@ -68,9 +70,24 @@ export const BATCH_SIZE = 10;
 
 export const planProposals = (
   outcomes: readonly ScenarioOutcome[],
-  { area, top, order }: BatchOptions,
+  { area, top, order, declined = new Set() }: BatchOptions,
 ): ProposalBatch[] =>
-  planBatches(pendingPatterns(outcomes, area, order), { top, size: BATCH_SIZE });
+  planBatches(
+    pendingPatterns(outcomes, area, order).filter((item) => !declined.has(item.pattern)),
+    { top, size: BATCH_SIZE },
+  );
+
+/** The declined patterns still pending, and those no pending step has any more. */
+export const declinedPending = (
+  outcomes: readonly ScenarioOutcome[],
+  declined: ReadonlySet<string>,
+): { readonly skipped: number; readonly gone: readonly string[] } => {
+  const pending = new Set(pendingPatterns(outcomes, null, 'frequency').map((item) => item.pattern));
+  return {
+    skipped: [...declined].filter((pattern) => pending.has(pattern)).length,
+    gone: [...declined].filter((pattern) => !pending.has(pattern)),
+  };
+};
 
 export const requestFor = (deps: ProposeDeps, ws: ProposeWorkspace, batch: ProposalBatch) =>
   batchRequest({ ...ws.requests, fs: deps.fs, withImages: deps.proposer.images }, batch);
