@@ -309,4 +309,37 @@ describe("wrapDestination", () => {
     expect(mockCreateLightning).not.toHaveBeenCalled()
     expect(mockCreateOnchain).not.toHaveBeenCalled()
   })
+
+  describe("BIP-21 amounts (#4504)", () => {
+    it("fixes an on-chain send at the amount the URI asked for, with its memo", () => {
+      const result = createValidResult(PaymentType.Onchain, {
+        address: "bcrt1q...",
+        amount: 50000,
+        memo: "Invoice 42",
+      })
+
+      callCreatePaymentDetail(wrapDestination(result, mockSdk))
+
+      expect(mockCreateOnchain).toHaveBeenCalledWith(
+        expect.objectContaining({
+          unitOfAccountAmount: expect.objectContaining({ amount: 50000 }),
+          destinationSpecifiedAmount: expect.objectContaining({ amount: 50000 }),
+          destinationSpecifiedMemo: "Invoice 42",
+        }),
+      )
+    })
+
+    it("leaves an on-chain send with no amount open to the payer", () => {
+      const result = createValidResult(PaymentType.Onchain, { address: "bcrt1q..." })
+
+      callCreatePaymentDetail(wrapDestination(result, mockSdk))
+
+      expect(mockCreateOnchain).toHaveBeenCalledWith(
+        expect.objectContaining({
+          unitOfAccountAmount: expect.objectContaining({ amount: 0 }),
+          destinationSpecifiedAmount: undefined,
+        }),
+      )
+    })
+  })
 })

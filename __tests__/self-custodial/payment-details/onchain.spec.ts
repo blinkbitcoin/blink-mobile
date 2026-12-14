@@ -264,3 +264,47 @@ describe("createSelfCustodialOnchainPaymentDetails send-all", () => {
     expect(switched.isSendingMax).toBe(false)
   })
 })
+
+describe("createSelfCustodialOnchainPaymentDetails with a BIP-21 amount (#4504)", () => {
+  const fixed = { amount: 50000, currency: WalletCurrency.Btc, currencyCode: "BTC" }
+  const fixedParams = (overrides = {}) =>
+    createParams({
+      unitOfAccountAmount: fixed,
+      destinationSpecifiedAmount: fixed,
+      convertMoneyAmount: jest.fn().mockReturnValue(fixed),
+      ...overrides,
+    })
+
+  it("locks the amount the URI asked for", () => {
+    const detail = createSelfCustodialOnchainPaymentDetails(fixedParams())
+
+    expect(detail.canSetAmount).toBe(false)
+    expect(detail.setAmount).toBeUndefined()
+    expect(detail.destinationSpecifiedAmount).toEqual(fixed)
+    expect(detail.settlementAmount.amount).toBe(50000)
+  })
+
+  it("quotes and sends exactly that amount, fee on top", () => {
+    createSelfCustodialOnchainPaymentDetails(fixedParams({ sendMax: true }))
+
+    const sendParams = jest.mocked(createSendMutationOnchain).mock.lastCall?.[0]
+    expect(sendParams?.amount).toBe(BigInt(50000))
+    expect(sendParams?.feePolicy).toBeUndefined()
+  })
+
+  it("offers no send-all", () => {
+    const detail = createSelfCustodialOnchainPaymentDetails(fixedParams())
+    expect(detail.canSendMax).toBe(false)
+  })
+
+  it("keeps the amount through a wallet switch", () => {
+    const detail = createSelfCustodialOnchainPaymentDetails(fixedParams())
+    const switched = detail.setSendingWalletDescriptor({
+      id: "w2",
+      currency: WalletCurrency.Usd,
+    } as never)
+
+    expect(switched.canSetAmount).toBe(false)
+    expect(switched.destinationSpecifiedAmount).toEqual(fixed)
+  })
+})

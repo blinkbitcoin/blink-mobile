@@ -333,6 +333,8 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     onAmountChange: setAmount,
   })
 
+  const showPadAmount = amountPad.showAmount
+
   /** "Change amount", from review or from this screen's error sheet: back to zero, with the
    *  destination, wallet and note kept. */
   const clearAmount = () => {
@@ -384,8 +386,11 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       },
     })
 
-    // Start with usd as the unit of account
-    if (initialPaymentDetail.canSetAmount) {
+    // Start with usd as the unit of account, unless a BIP-21 URI asked for an amount,
+    // which the pad then shows as the amount it starts from.
+    if (initialPaymentDetail.canSetAmount && paymentDestination.requestedAmount) {
+      showPadAmount(initialPaymentDetail.unitOfAccountAmount)
+    } else if (initialPaymentDetail.canSetAmount) {
       initialPaymentDetail = initialPaymentDetail.setAmount(zeroDisplayAmount)
     }
 
@@ -399,6 +404,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     btcWallet,
     zeroDisplayAmount,
     isWalletListPending,
+    showPadAmount,
   ])
 
   /** Screen reader focus starts where the send goes next: the keypad while there is no
