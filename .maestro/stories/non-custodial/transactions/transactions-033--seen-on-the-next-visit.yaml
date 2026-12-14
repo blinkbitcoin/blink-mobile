@@ -55,7 +55,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Bitcoin
+        text: (?-i)Transaction History
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -63,14 +63,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Bitcoin
+          text: (?-i)Transaction History
 - runFlow:
-    label: 'story-contract: case differs: "Bitcoin"'
+    label: 'story-contract: case differs: "Transaction History"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Bitcoin
+          text: Transaction History
 - extendedWaitUntil:
     visible:
       text: Transaction History
@@ -92,7 +92,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Recent transactions
+        text: (?-i)Transaction History
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -100,14 +100,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Recent transactions
+          text: (?-i)Transaction History
 - runFlow:
-    label: 'story-contract: case differs: "Recent transactions"'
+    label: 'story-contract: case differs: "Transaction History"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Recent transactions
+          text: Transaction History
 - extendedWaitUntil:
     visible:
       text: Transaction History

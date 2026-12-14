@@ -29632,7 +29632,7 @@
       "scenarios": [
         {
           "name": "Default filter",
-          "hash": "sha256:97e75f69815b6741e60e618eec3c745422f5bdacd4ce09c510d1ff2c29b13cd7"
+          "hash": "sha256:64f0056180ae6f09c7fa5e6f8a36fa2aa69f9f42c6569991335383dabb5c0aa2"
         }
       ],
       "hash": "sha256:a5a932dd8589b3695810e744555d200e0c601339a7c3d3dad26e84922b5ed822",
@@ -29659,7 +29659,7 @@
       "scenarios": [
         {
           "name": "Choosing the dollar wallet",
-          "hash": "sha256:528fda6e80d85689e04b3a8455b8df25f7060cac407c429ad789f76a62b93938"
+          "hash": "sha256:8fe24c4d15bdeb350d3d36491ce7de7a34a712a4b806614b08ae4d5bec3a7570"
         }
       ],
       "hash": "sha256:c3466928e4280b5d44c519e69b7fc68ec058b847b768d1e9888b894f6b220713",
@@ -29739,7 +29739,7 @@
       "scenarios": [
         {
           "name": "Empty for one wallet only",
-          "hash": "sha256:0c9201665bc7131346397a069beafec0e92c66726492f8af20615c33babf7dfe"
+          "hash": "sha256:eb0e4a75d9101149d9025d7ddf34b83abbf9b36e96382e4bcee16c95010bb309"
         }
       ],
       "hash": "sha256:127f108db047ee44071f32c6607530f15c4cbf32b0e18bf8dc3a4c7f4fb9566a",
@@ -29952,7 +29952,7 @@
       "scenarios": [
         {
           "name": "Seen on the next visit",
-          "hash": "sha256:532155b3d72a3225821ead5de958ab8f31ab01bc35a0c1177df82412fe06d169"
+          "hash": "sha256:6598f110d9d71cf6db62edab431f2e1b01f9e24575d7e0e2198e8c7ac6e641e0"
         }
       ],
       "hash": "sha256:d9684caf222b15b9912b827e555c1e0c8dd4a706782db41d7225f0b3325a78d0",
@@ -30033,7 +30033,7 @@
       "scenarios": [
         {
           "name": "Hide balance is on",
-          "hash": "sha256:1f412a656c66f1fcddf5b93f34bde2a19d800d1b81139426321aab924817f7db"
+          "hash": "sha256:4fae73a374169ec590d88bd72730bb0cfb3036ce9631461feff5f3e12536da5a"
         }
       ],
       "hash": "sha256:de550ded0b85c3c7bd058e8ecd5d6d7c4327a2fc047f7ab74ee1f825890d215a",
@@ -30060,7 +30060,7 @@
       "scenarios": [
         {
           "name": "A received payment",
-          "hash": "sha256:f723ec509bc3113ae51993b83647f8565ae666109e00eb3fb85c63634e5bd2c3"
+          "hash": "sha256:9e2a80ef208082bf3329f033a50e3440ff5ccbdb4417632f74a970198e796759"
         }
       ],
       "hash": "sha256:170b1c6a86d4636dca734dffda5bf3032b4bb419e02b3bc4bf0644ade99fd6b6",
@@ -30087,7 +30087,7 @@
       "scenarios": [
         {
           "name": "A sent payment",
-          "hash": "sha256:8995458fd92b451730ec889f0e80a06f4a51ba5dbc57261cf55ea9ffd40703eb"
+          "hash": "sha256:41e248b17de0e59680cdd3a6adc52e99832aa0aefe835ee96172f413fa9ee788"
         }
       ],
       "hash": "sha256:8a49c7fc94bc1e774411cc342a0389b5ba242b8ac68650b3f119a8b6d08d0ae2",
@@ -30114,7 +30114,7 @@
       "scenarios": [
         {
           "name": "Toggling hidden amounts from the header",
-          "hash": "sha256:43c1e08a383e828e36a1a41adddc79fff766b8e51fcfb0642d919bddb4c57cde"
+          "hash": "sha256:5590074893f79b9f49f2efc9f3abbbcd609f49f6817c701f677ec2245ff7dfff"
         }
       ],
       "hash": "sha256:1a9f1ea55226af5a53fba1a5bb1b181e77a030bdfb2198502e01d73b10b4f48a",
@@ -30276,7 +30276,7 @@
       "scenarios": [
         {
           "name": "Copying the description",
-          "hash": "sha256:a9d8c78036b420f5b9ad3d8663b935f366b97aea0abc1df0e4826fbf26bb52e8"
+          "hash": "sha256:0d735401e4ec3c3dd6955d39646b673af3b1f08b2db1f738589ac8e6df07c38b"
         }
       ],
       "hash": "sha256:3c4016e01a0dd24d07c68dd069119ae0b0b271accf43177e0f458a91e1784075",
@@ -30303,7 +30303,7 @@
       "scenarios": [
         {
           "name": "The internal id on a custodial account",
-          "hash": "sha256:a346c6a574dfbd27798b2346551cd14088c662da9d47b9b7c8017112d8ebfa4f"
+          "hash": "sha256:265fd649dac38df4870d5466baa08ab929b48b2a6f46763c4ac7224fc6f80c36"
         }
       ],
       "hash": "sha256:c62b3fb0d2f50fba524bb7cd1cac2f593c6c8fa1c26f229859040890f7409479",
@@ -30438,7 +30438,7 @@
       "scenarios": [
         {
           "name": "Payment to a username",
-          "hash": "sha256:dae481005e393cadb5aabdca88770b1524ad358cfbfadefd857fd29fa23d8bdb"
+          "hash": "sha256:fb43d19cf8fb88f5901b8b2584327771e230e76169e8c6d84cd843435246df5b"
         }
       ],
       "hash": "sha256:b6670f03a1686cfc65a04e7f2bc018719189ed2e5de7cb0349b4e05df238b391",

@@ -61,13 +61,13 @@
       ]
     },
     "transactionHistory": {
-      "$comment": "Home's wallet rows open the history (wallet-overview.tsx); the handle at the bottom has no label to find it by.",
+      "$comment": "SlideUpHandle at the bottom of Home has accessibilityLabel Transaction History and opens with All accounts.",
       "reach": {
         "from": "Home",
         "via": [
           {
             "tap": {
-              "text": "common.bitcoin"
+              "a11y": "TransactionScreen.transactionHistoryTitle"
             }
           }
         ]

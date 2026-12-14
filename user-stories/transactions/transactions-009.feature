@@ -12,6 +12,6 @@ Feature: As a Blink user, I want the top of a transaction to say what happened, 
   Scenario: A received payment
     Given I am logged in
     And my Bitcoin Balance holds 2000 sats
-    When I tap "Recent transactions"
+    When I open the transaction history
     And I tap text "Invoice"
     Then I see "You received"

@@ -13,5 +13,5 @@ Feature: As a Blink user, I want highlights to go once I have looked, so that th
     And network fault injection is active
     When I open the transaction history
     And I press back
-    And I tap "Recent transactions"
+    And I tap the "Transaction History" icon
     Then I see "Transaction History"

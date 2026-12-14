@@ -931,8 +931,8 @@
           {
             "kind": "tap",
             "target": {
-              "kind": "text",
-              "value": "Bitcoin"
+              "kind": "a11yLabel",
+              "value": "Transaction History"
             }
           }
         ]

@@ -11,7 +11,7 @@ Feature: As a Blink user, I want an empty wallet's history to say so, so that I 
   Scenario: Empty for one wallet only
     Given I am logged in
     And my Bitcoin Balance holds 1000 sats
-    When I tap "Recent transactions"
+    When I open the transaction history
     And I tap "All accounts"
     And I tap "Dollar"
     Then I see "No transaction to show"

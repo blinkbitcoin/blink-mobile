@@ -12,6 +12,6 @@ Feature: As a Blink user, I want sends marked as sends, so that I never mistake 
     Given I am logged in
     And my Bitcoin Balance holds 1000 sats
     And I have contacts "maria"
-    When I tap "Recent transactions"
+    When I open the transaction history
     And I tap text "To maria"
     Then I see "You sent"
