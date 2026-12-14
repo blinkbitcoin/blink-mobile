@@ -4362,6 +4362,7 @@
     "outcomeUnknown": "Kay qullqi kutichiyqa ñachá rirqanña. Manaraq kaqmanta kachaspa, transaccionniykikunap willakuyninta qhaway.",
     "earlierConversionPending": "Ñawpaq tukuyniykiqa manaraqmi takyachisqachu. Huk iskay minutomanta kaqmanta ruraykuy.",
     "earlierPaymentFound": "Ñawpaq qullqi kachasqaykiqa kay maymanqa ñam rirqanña, huk chaninwan. Manaraq kaqmanta kachaspa qhaway.",
+    "earlierPaymentPending": "Kay chaniyuq ñawpaq qullqi kachasqaykiqa kay maymanqa manaraqmi chayanchu. Chayaruptinña huktawan kachayta atinki.",
     "earlierConversionFound": "Ñawpaq tukuyniykiqa ñam rirqanña, huk chaninwan. Manaraq kaqmanta tukuspa, rurasqaykikunapi qhaway.",
     "convertedMeanwhile": "Kay chaninman rikchakuq tukuyqa kunallanmi rirqan. Kaykunata kaqmanta manaraq takyachispa, qullqiykita qhaway."
   },

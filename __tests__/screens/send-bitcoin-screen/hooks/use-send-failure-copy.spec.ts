@@ -99,6 +99,9 @@ describe("useSendFailureCopy", () => {
     expect(copyFor(SelfCustodialErrorCode.EarlierPaymentFound)).toBe(
       LL.SelfCustodialError.earlierPaymentFound(),
     )
+    expect(copyFor(SelfCustodialErrorCode.EarlierPaymentPending)).toBe(
+      LL.SelfCustodialError.earlierPaymentPending(),
+    )
   })
 
   it("says the money may still land for a send that threw, whatever its text", () => {

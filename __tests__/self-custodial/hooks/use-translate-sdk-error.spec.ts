@@ -10,6 +10,7 @@ const invalidInput = jest.fn(() => "Invalid input")
 const generic = jest.fn(() => "Something went wrong")
 const outcomeUnknown = jest.fn(() => "Check your history")
 const earlierPaymentFound = jest.fn(() => "Your earlier payment went through")
+const earlierPaymentPending = jest.fn(() => "Your earlier payment is still on its way")
 
 jest.mock("@app/i18n/i18n-react", () => ({
   useI18nContext: () => ({
@@ -22,6 +23,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
         generic,
         outcomeUnknown,
         earlierPaymentFound,
+        earlierPaymentPending,
       },
     },
   }),
@@ -68,6 +70,11 @@ describe("useTranslateSdkError", () => {
       "Your earlier payment went through",
     )
     expect(earlierPaymentFound).toHaveBeenCalledTimes(1)
+
+    expect(result.current(SelfCustodialErrorCode.EarlierPaymentPending)).toBe(
+      "Your earlier payment is still on its way",
+    )
+    expect(earlierPaymentPending).toHaveBeenCalledTimes(1)
   })
 
   it("passes unknown strings through untouched", () => {
