@@ -10,6 +10,7 @@ import type {
   LostAttempts,
   LostConversion,
   LostSend,
+  PendingSend,
   RequestedAs,
   UnresolvedSend,
 } from "../payment-details/lost-attempts"
@@ -96,6 +97,12 @@ const isUnresolvedSend = (value: unknown): value is UnresolvedSend => {
   return hasValidKey && hasValidRequest && isOptional(value.recordedAtMs, "number")
 }
 
+const isPendingSend = (value: unknown): value is PendingSend =>
+  isRecord(value) &&
+  typeof value.paymentId === "string" &&
+  typeof value.recordedAtMs === "number" &&
+  (value.requestedAs === undefined || isRequestedAs(value.requestedAs))
+
 const CONVERT_DIRECTIONS: ReadonlyArray<unknown> = Object.values(ConvertDirection)
 
 const isOptionalDirection = (value: unknown): boolean =>
@@ -127,6 +134,19 @@ const freshFoundTransfersOf = (
   )
 }
 
+/** The pending sends still to be waited for: each that reads as one and is not past its
+ *  time, by which any payment has settled one way or the other. */
+const freshPendingSendsOf = (
+  value: unknown,
+  nowMs: number,
+): ReadonlyArray<PendingSend> => {
+  if (!Array.isArray(value)) return []
+  return value.filter(
+    (pending): pending is PendingSend =>
+      isPendingSend(pending) && isFresh(pending.recordedAtMs, nowMs),
+  )
+}
+
 /**
  * What a stored destination still holds: each attempt that reads as one and is not past
  * its time. A malformed or stale one is dropped without the others, since one lost attempt
@@ -142,9 +162,11 @@ const freshAttemptsOf = (value: unknown, nowMs: number): LostAttempts => {
     isLostConversion(lostConversion) && isFresh(lastAttemptOf(lostConversion), nowMs)
   const foundUserTransfers = freshFoundTransfersOf(value.foundUserTransfers, nowMs)
   const hasFoundTransfers = foundUserTransfers.length > 0
+  const pendingSends = freshPendingSendsOf(value.pendingSends, nowMs)
   return {
     ...(isLostSendKept ? { lostSend } : {}),
     ...(isUnresolvedKept ? { unresolvedSend } : {}),
+    ...(pendingSends.length > 0 ? { pendingSends } : {}),
     ...(isConversionKept ? { lostConversion } : {}),
     ...(hasFoundTransfers ? { foundUserTransfers } : {}),
   }
@@ -156,6 +178,7 @@ export const holdsAnAttempt = (attempts: LostAttempts): boolean =>
   Boolean(
     attempts.lostSend ||
       attempts.unresolvedSend ||
+      attempts.pendingSends?.length ||
       attempts.lostConversion ||
       attempts.foundUserTransfers?.length,
   )

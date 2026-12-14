@@ -4362,6 +4362,7 @@
     "outcomeUnknown": "Bu ödeme zaten gerçekleşmiş olabilir. Tekrar göndermeden önce işlem geçmişini kontrol et.",
     "earlierConversionPending": "Önceki çevirme işlemin hâlâ onaylanıyor. Birkaç dakika sonra tekrar dene.",
     "earlierPaymentFound": "Bu hedefe yaptığın önceki ödeme farklı bir tutarla zaten gerçekleşti. Tekrar göndermeden önce kontrol et.",
+    "earlierPaymentPending": "Bu hedefe aynı tutarla yaptığın önceki ödeme hâlâ işleniyor. Tamamlandıktan sonra yeni bir ödeme gönderebilirsin.",
     "earlierConversionFound": "Önceki çevirme işlemin farklı bir tutarla zaten gerçekleşti. Tekrar çevirmeden önce işlem geçmişinde kontrol et.",
     "convertedMeanwhile": "Yaklaşık bu tutarda bir çevirme işlemi az önce gerçekleşti. Bunu tekrar onaylamadan önce bakiyeni kontrol et."
   },

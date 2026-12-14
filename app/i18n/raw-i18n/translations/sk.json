@@ -4362,6 +4362,7 @@
     "outcomeUnknown": "Táto platba už možno prebehla. Pred opätovným odoslaním si skontrolujte históriu transakcií.",
     "earlierConversionPending": "Vaša predchádzajúca konverzia sa ešte potvrdzuje. Skúste to znova o niekoľko minút.",
     "earlierPaymentFound": "Vaša predchádzajúca platba na tento cieľ už prebehla, no na inú sumu. Pred opätovným odoslaním ju skontrolujte.",
+    "earlierPaymentPending": "Vaša predchádzajúca platba tejto sumy na tento cieľ ešte prebieha. Ďalšiu môžete odoslať, keď prebehne.",
     "earlierConversionFound": "Vaša predchádzajúca konverzia už prebehla, no na inú sumu. Pred ďalšou konverziou ju skontrolujte v histórii transakcií.",
     "convertedMeanwhile": "Práve prebehla konverzia na podobnú sumu. Pred opätovným potvrdením tejto konverzie si skontrolujte zostatok."
   },

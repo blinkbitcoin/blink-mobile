@@ -25,6 +25,8 @@ export const useTranslateSdkError = () => {
           return LL.SelfCustodialError.outcomeUnknown()
         case SelfCustodialErrorCode.EarlierPaymentFound:
           return LL.SelfCustodialError.earlierPaymentFound()
+        case SelfCustodialErrorCode.EarlierPaymentPending:
+          return LL.SelfCustodialError.earlierPaymentPending()
         default:
           return raw
       }

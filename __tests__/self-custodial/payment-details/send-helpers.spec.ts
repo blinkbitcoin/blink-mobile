@@ -16,6 +16,7 @@ import {
 import {
   findLostSend,
   findPaymentUnderKey,
+  lookUpPendingSend,
 } from "@app/self-custodial/payment-details/lost-send"
 import {
   measureObservedPayment,
@@ -1892,6 +1893,67 @@ describe("findPaymentUnderKey", () => {
     const result = await settle(lookup())
 
     expect(result.status).toBe("unreadable")
+  })
+})
+
+describe("lookUpPendingSend", () => {
+  const COMPLETED = 0
+  const PENDING = 1
+  const FAILED = 2
+  const PAYMENT_ID = "p-pending"
+  const notFound = () =>
+    sdkError("StorageError", ["Underlying implementation error: Query returned no rows"])
+  const lookup = () => lookUpPendingSend({ sdk: mockSdk, paymentId: PAYMENT_ID })
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSyncWallet.mockResolvedValue(undefined)
+  })
+
+  it("asks the caught-up wallet for the payment by its id", async () => {
+    mockGetPayment.mockResolvedValue({ payment: { id: PAYMENT_ID, status: PENDING } })
+
+    expect(await lookup()).toEqual({ status: "pending" })
+    expect(mockSyncWallet).toHaveBeenCalledTimes(1)
+    expect(mockGetPayment).toHaveBeenCalledWith({ paymentId: PAYMENT_ID })
+  })
+
+  it.each([
+    ["completed", COMPLETED],
+    ["failed", FAILED],
+  ])("answers settled once the payment has %s", async (_label, status) => {
+    mockGetPayment.mockResolvedValue({ payment: { id: PAYMENT_ID, status } })
+
+    expect(await lookup()).toEqual({ status: "settled" })
+  })
+
+  /** Restored from its seed meanwhile: nothing is left to wait for. */
+  it("answers settled when the wallet holds no such payment", async () => {
+    mockGetPayment.mockRejectedValue(notFound())
+
+    expect(await lookup()).toEqual({ status: "settled" })
+  })
+
+  it("still answers pending when the wallet could not catch up", async () => {
+    mockSyncWallet.mockRejectedValue(new Error("offline"))
+    mockGetPayment.mockResolvedValue({ payment: { id: PAYMENT_ID, status: PENDING } })
+
+    expect(await lookup()).toEqual({ status: "pending" })
+  })
+
+  it("never answers settled when the wallet could not catch up", async () => {
+    const offline = new Error("offline")
+    mockSyncWallet.mockRejectedValue(offline)
+    mockGetPayment.mockResolvedValue({ payment: { id: PAYMENT_ID, status: COMPLETED } })
+
+    expect(await lookup()).toEqual({ status: "unreadable", error: offline })
+  })
+
+  it("answers unreadable when the wallet can't be read", async () => {
+    const broken = new Error("storage")
+    mockGetPayment.mockRejectedValue(broken)
+
+    expect(await lookup()).toEqual({ status: "unreadable", error: broken })
   })
 })
 

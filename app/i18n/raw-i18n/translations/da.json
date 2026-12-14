@@ -4362,6 +4362,7 @@
     "outcomeUnknown": "Denne betaling er muligvis allerede gennemført. Tjek din transaktionshistorik, før du sender den igen.",
     "earlierConversionPending": "Din tidligere konvertering er stadig ved at blive bekræftet. Prøv igen om et par minutter.",
     "earlierPaymentFound": "Din tidligere betaling til denne modtager er allerede gennemført, med et andet beløb. Tjek den, før du sender igen.",
+    "earlierPaymentPending": "Din tidligere betaling af dette beløb til denne modtager er stadig undervejs. Du kan sende en ny, når den er gennemført.",
     "earlierConversionFound": "Din tidligere konvertering er allerede gennemført, med et andet beløb. Tjek den i din transaktionshistorik, før du konverterer igen.",
     "convertedMeanwhile": "En konvertering af omtrent dette beløb er netop gennemført. Tjek din saldo, før du bekræfter denne igen."
   },

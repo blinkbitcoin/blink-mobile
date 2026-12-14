@@ -4362,6 +4362,7 @@
         "outcomeUnknown": "Diese Zahlung wurde möglicherweise bereits ausgeführt. Prüfe deinen Transaktionsverlauf, bevor du sie erneut sendest.",
         "earlierConversionPending": "Dein früherer Umtausch wird noch bestätigt. Versuche es in ein paar Minuten erneut.",
         "earlierPaymentFound": "Deine frühere Zahlung an dieses Ziel wurde bereits ausgeführt, mit einem anderen Betrag. Prüfe sie, bevor du erneut sendest.",
+        "earlierPaymentPending": "Deine frühere Zahlung über diesen Betrag an dieses Ziel ist noch unterwegs. Du kannst eine weitere senden, sobald sie ausgeführt wurde.",
         "earlierConversionFound": "Dein früherer Umtausch wurde bereits ausgeführt, mit einem anderen Betrag. Prüfe ihn in deinem Transaktionsverlauf, bevor du erneut umtauschst.",
         "convertedMeanwhile": "Ein Umtausch über ungefähr diesen Betrag wurde gerade ausgeführt. Prüfe dein Guthaben, bevor du diesen erneut bestätigst."
     },

@@ -15,6 +15,10 @@ export const SelfCustodialErrorCode = {
   /** Not from the SDK: an earlier attempt to the destination turned out to have paid,
    *  for another amount, so nothing was sent this time and the sender is shown it. */
   EarlierPaymentFound: "sc_earlier_payment_found",
+  /** Not from the SDK: an earlier send to the destination for the same amount is still
+   *  queued, in flight or pending, so nothing was sent this time: a second payment the
+   *  sender most likely did not mean could not be taken back. */
+  EarlierPaymentPending: "sc_earlier_payment_pending",
   /** Not from the SDK: a send-all quoted again at the slide moved what arrives by the
    *  ruled margin since review, so nothing was sent and review quotes it again
    *  (blink-wip#2048 E4). */

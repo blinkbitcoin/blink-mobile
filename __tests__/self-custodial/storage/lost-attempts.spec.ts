@@ -501,6 +501,56 @@ describe("loadLostAttempts", () => {
     expect(holdsAnAttempt({ foundUserTransfers: [] })).toBe(false)
   })
 
+  describe("a send the SDK answered as pending", () => {
+    const pendingSend = (recordedAtMs = NOW - 1000) => ({
+      paymentId: "p-pending",
+      requestedAs: { entered: "BTC:50000", settlement: "BTC:50000" },
+      recordedAtMs,
+    })
+
+    it("is read back with what it was asked for, kept on its own", async () => {
+      await saveLostAttempts(
+        WALLET,
+        new Map([["bc1qpending", { pendingSends: [pendingSend()] }]]),
+      )
+
+      expect(await loadLostAttempts(WALLET, NOW)).toEqual(
+        new Map([["bc1qpending", { pendingSends: [pendingSend()] }]]),
+      )
+      expect(holdsAnAttempt({ pendingSends: [] })).toBe(false)
+    })
+
+    it("is kept for two weeks from when it was answered, dropped after", async () => {
+      const recent = pendingSend(NOW - LOST_ATTEMPTS_TTL_MS + 1000)
+      stored({
+        bc1qpending: { pendingSends: [pendingSend(NOW - LOST_ATTEMPTS_TTL_MS), recent] },
+      })
+
+      expect(await loadLostAttempts(WALLET, NOW)).toEqual(
+        new Map([["bc1qpending", { pendingSends: [recent] }]]),
+      )
+    })
+
+    it("is dropped when it does not read as one, keeping the rest", async () => {
+      stored({
+        bc1qpending: {
+          unresolvedSend: unresolvedSend(),
+          pendingSends: [
+            { ...pendingSend(), paymentId: 7 },
+            { ...pendingSend(), recordedAtMs: "now" },
+            { ...pendingSend(), requestedAs: { entered: 1 } },
+            "p-pending",
+          ],
+        },
+        other: { pendingSends: "p-pending" },
+      })
+
+      expect(await loadLostAttempts(WALLET, NOW)).toEqual(
+        new Map([["bc1qpending", { unresolvedSend: unresolvedSend() }]]),
+      )
+    })
+  })
+
   it("holds nothing when what was stored is not a record of destinations", async () => {
     store.set(STORAGE_KEY, JSON.stringify(["sp1abc"]))
     expect(await loadLostAttempts(WALLET, NOW)).toEqual(new Map())
