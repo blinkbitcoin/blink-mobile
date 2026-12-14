@@ -105,12 +105,12 @@ describe('canonical step matchers', () => {
       'When I complete the first Learn section',
       'custodial',
     );
-    assert.equal(completeCustodial.length, 24);
+    assert.equal(completeCustodial.length, 33);
     const completeNonCustodial = await steps.actions(
       'When I complete the first Learn section',
       'non-custodial',
     );
-    assert.equal(completeNonCustodial.length, 24);
+    assert.equal(completeNonCustodial.length, 33);
   });
 
   it('declares explicit capability requirements for non-local/hardware preconditions', async () => {
@@ -146,6 +146,9 @@ describe('canonical step matchers', () => {
       ['Given I have completed every Learn section', ['backend:quiz-progress'], 'custodial'],
       ['Given a logged-out tab session is open', ['backend:logged-out-tab-session'], 'logged-out'],
       ['Given my Inner Circle has welcomed people', ['backend:circles-referrals'], 'custodial'],
+      ['Given quiz rewards are enabled on the backend', ['backend:quiz-rewards'], 'custodial'],
+      ['When I complete the first Learn section', ['backend:quiz-rewards'], 'custodial'],
+      ['Then I see the lesson marked completed', ['backend:quiz-rewards'], 'custodial'],
     ];
     for (const [line, expected, namespace] of cases) {
       const resolution = await steps.resolve(line, namespace);

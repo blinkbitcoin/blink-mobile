@@ -8376,7 +8376,7 @@
       "scenarios": [
         {
           "name": "Partly through a section",
-          "hash": "sha256:6d7e181babb291bc9074724f8b97654a61fff042c2a5528cfd709739e12c7a9f"
+          "hash": "sha256:e033e5d68021c72e989afdce0358040975d6e2c980e72a9d331044c69e349868"
         }
       ],
       "hash": "sha256:7a8137b11e235f2b15eaed2a46c44034345bd62fc95e667f7ff30329e8f566d2",
@@ -8617,7 +8617,7 @@
       "scenarios": [
         {
           "name": "Opening a section",
-          "hash": "sha256:7fef8d00ba0cc6b43c70716769fdc592d9f131b7ce96363a246aba6060f5cbe9"
+          "hash": "sha256:7c64a688180dd1322f385b107cc8f3587642fdbfdb4ff16e5201429fec964ce2"
         }
       ],
       "hash": "sha256:472be8efa7339dd1718f781e54453b5b06cb0aeae5b10565eac53789edeaf712",
@@ -8803,7 +8803,7 @@
       "scenarios": [
         {
           "name": "Right answer",
-          "hash": "sha256:3b729c0f5de357d927059db9dbc90ee772a3b10f7d4ab536b8583d9bf53cb683"
+          "hash": "sha256:e4fa78c1e8b8f55ed3a57d3f29e1df4085adda5f6413f331fc364634a7da9b4d"
         }
       ],
       "hash": "sha256:a1d041dc4dbf1a494d4e372f0c853abedb87e277e203c059d29ca7aae3258c5d",
@@ -8857,7 +8857,7 @@
       "scenarios": [
         {
           "name": "Review quiz",
-          "hash": "sha256:74600322daf2ddc7b67c5209818e363537e4ff58eb2248a61960d00d975bfa2c"
+          "hash": "sha256:914958e13e7aae27c9160b15edfb99f789d1e0ff34425296961ed11ca056fbfa"
         }
       ],
       "hash": "sha256:e3ce6e5a099339b3e788c27d6888be9a1b2ec9b9a273cc7c724acfcf72adf19b",

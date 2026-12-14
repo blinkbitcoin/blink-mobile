@@ -32,12 +32,15 @@ import {
 const absent = (label: string) => [expectNotVisible(text(label))];
 const DIRECTIONS = new Set(['up', 'down', 'left', 'right'] as const);
 type Direction = 'up' | 'down' | 'left' | 'right';
-const FIRST_SECTION_ANSWERS = [
-  'Digital money',
-  'The smallest unit of Bitcoin',
-  'On the Internet',
-  'A voluntary community of users around the world',
-  'No — it is impossible to copy or duplicate the value of bitcoin',
+const FIRST_SECTION_LESSONS = [
+  ['So what exactly is Bitcoin?', 'Digital money'],
+  ['I just earned a “Sat". What is that?', 'The smallest unit of Bitcoin'],
+  ['Where do the bitcoins exist?', 'On the Internet'],
+  ['Who controls Bitcoin?', 'A voluntary community of users around the world'],
+  [
+    'If Bitcoin is digital money, can’t someone just copy it — and create free money?',
+    'No — it is impossible to copy or duplicate the value of bitcoin',
+  ],
 ] as const;
 const learnAction = (namespace: string | null) =>
   namespace === 'non-custodial' ? text('Continue') : textStartsWith('Earn ');
@@ -76,14 +79,16 @@ export default [
   When('I expand {string}', (label) => [scroll(text(label)), tap(text(label))]),
   When('I start the first lesson', ({ namespace }) => [tap(learnAction(namespace))]),
   When('I open the quiz question', ({ namespace }) => [tap(learnAction(namespace))]),
-  When('I complete the first Learn section', ({ namespace }) => {
+  When('I complete the first Learn section', ({ namespace, require }) => {
+    if (namespace === 'custodial') require(backend('quiz-rewards'));
     const button = learnAction(namespace);
-    return FIRST_SECTION_ANSWERS.flatMap((answer, index) => [
+    return FIRST_SECTION_LESSONS.flatMap(([title, answer], index) => [
       tap(button),
+      expectVisible(text(title)),
       tap(button),
       tap(text(answer)),
       tap(text('Keep digging!')),
-      ...(index < FIRST_SECTION_ANSWERS.length - 1 ? [swipe('left')] : []),
+      ...(index < FIRST_SECTION_LESSONS.length - 1 ? [wait(500), swipe('left')] : []),
     ]);
   }),
   When('I swipe {word}', (direction) =>
@@ -113,9 +118,12 @@ export default [
   Then('{string} is switched on', (label) => [expectSwitch(text(label), true)]),
   Then('{string} is switched off', (label) => [expectSwitch(text(label), false)]),
   Then('{string} is a switch', (label) => [expectSwitch(text(label))]),
-  Then('I see the lesson marked completed', ({ namespace }) => [
-    expectVisible(namespace === 'non-custodial' ? text('Correct') : dynamicText('1 sat earned')),
-  ]),
+  Then('I see the lesson marked completed', ({ namespace, require }) => {
+    if (namespace === 'custodial') require(backend('quiz-rewards'));
+    return [
+      expectVisible(namespace === 'non-custodial' ? text('Correct') : dynamicText('1 sat earned')),
+    ];
+  }),
 
   // Explicit capability requirements for stories that cannot run on local backend + emulator
   Given('a Blink Card backend is available', () => [], { requires: [backend('card')] }),
@@ -144,5 +152,8 @@ export default [
   }),
   Given('my Inner Circle has welcomed people', () => [], {
     requires: [backend('circles-referrals')],
+  }),
+  Given('quiz rewards are enabled on the backend', () => [], {
+    requires: [backend('quiz-rewards')],
   }),
 ];

@@ -11,6 +11,7 @@ Feature: As a Blink user, I want my reward the moment I am right, so that learni
 
   Scenario: Right answer
     Given I am logged in to a custodial account
+    And quiz rewards are enabled on the backend
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
     And I start the first lesson

@@ -12,6 +12,7 @@ Feature: As a Blink user, I want to resume where I stopped, so that I do not swi
 
   Scenario: Opening a section
     Given I am logged in to a custodial account
+    And quiz rewards are enabled on the backend
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
     And I start the first lesson

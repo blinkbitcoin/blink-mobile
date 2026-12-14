@@ -93,6 +93,18 @@ tags:
     commands:
       - tapOn:
           text: Continue
+- extendedWaitUntil:
+    visible:
+      text: So what exactly is Bitcoin\?
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "So what exactly is Bitcoin?"'
+    when:
+      notVisible:
+        text: (?-i)So what exactly is Bitcoin\?
+    commands:
+      - assertVisible:
+          text: So what exactly is Bitcoin\?
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -159,6 +171,8 @@ tags:
     commands:
       - tapOn:
           text: Keep digging!
+- waitForAnimationToEnd:
+    timeout: 500
 - swipe:
     direction: LEFT
 - waitForAnimationToEnd:
@@ -183,6 +197,18 @@ tags:
     commands:
       - tapOn:
           text: Continue
+- extendedWaitUntil:
+    visible:
+      text: I just earned a “Sat"\. What is that\?
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "I just earned a “Sat\". What is that?"'
+    when:
+      notVisible:
+        text: (?-i)I just earned a “Sat"\. What is that\?
+    commands:
+      - assertVisible:
+          text: I just earned a “Sat"\. What is that\?
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -249,6 +275,8 @@ tags:
     commands:
       - tapOn:
           text: Keep digging!
+- waitForAnimationToEnd:
+    timeout: 500
 - swipe:
     direction: LEFT
 - waitForAnimationToEnd:
@@ -273,6 +301,18 @@ tags:
     commands:
       - tapOn:
           text: Continue
+- extendedWaitUntil:
+    visible:
+      text: Where do the bitcoins exist\?
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Where do the bitcoins exist?"'
+    when:
+      notVisible:
+        text: (?-i)Where do the bitcoins exist\?
+    commands:
+      - assertVisible:
+          text: Where do the bitcoins exist\?
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -339,6 +379,8 @@ tags:
     commands:
       - tapOn:
           text: Keep digging!
+- waitForAnimationToEnd:
+    timeout: 500
 - swipe:
     direction: LEFT
 - waitForAnimationToEnd:
@@ -363,6 +405,18 @@ tags:
     commands:
       - tapOn:
           text: Continue
+- extendedWaitUntil:
+    visible:
+      text: Who controls Bitcoin\?
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Who controls Bitcoin?"'
+    when:
+      notVisible:
+        text: (?-i)Who controls Bitcoin\?
+    commands:
+      - assertVisible:
+          text: Who controls Bitcoin\?
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -429,6 +483,8 @@ tags:
     commands:
       - tapOn:
           text: Keep digging!
+- waitForAnimationToEnd:
+    timeout: 500
 - swipe:
     direction: LEFT
 - waitForAnimationToEnd:
@@ -453,6 +509,18 @@ tags:
     commands:
       - tapOn:
           text: Continue
+- extendedWaitUntil:
+    visible:
+      text: If Bitcoin is digital money, can’t someone just copy it — and create free money\?
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "If Bitcoin is digital money, can’t someone just copy it — and create free money?"'
+    when:
+      notVisible:
+        text: (?-i)If Bitcoin is digital money, can’t someone just copy it — and create free money\?
+    commands:
+      - assertVisible:
+          text: If Bitcoin is digital money, can’t someone just copy it — and create free money\?
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
