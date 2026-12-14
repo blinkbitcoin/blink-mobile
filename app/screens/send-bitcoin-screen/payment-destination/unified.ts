@@ -44,7 +44,13 @@ export const hasUnreadableAmount = (
   if (!match || match[1] === "") return false
   if (amount === undefined || Number.isNaN(amount)) return true
   if (amount > MAX_BITCOIN_SATS) return true
-  return amount === 0 && Number(match[1]) !== 0
+  let value = match[1]
+  try {
+    value = decodeURIComponent(value)
+  } catch {
+    // keep the raw value on malformed percent-encoding
+  }
+  return amount === 0 && Number(value) !== 0
 }
 
 /**

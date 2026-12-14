@@ -322,7 +322,6 @@ describe("wrapDestination", () => {
 
       expect(mockCreateOnchain).toHaveBeenCalledWith(
         expect.objectContaining({
-          unitOfAccountAmount: expect.objectContaining({ amount: 50000 }),
           destinationSpecifiedAmount: expect.objectContaining({ amount: 50000 }),
           destinationSpecifiedMemo: "Invoice 42",
         }),

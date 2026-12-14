@@ -245,7 +245,7 @@ describe("parseDestination with a BIP-21 amount (#4504)", () => {
       )
     }),
   )
-  ;["0", "0.0", ""].forEach((amount) =>
+  ;["0", "0.0", "", "%30"].forEach((amount) =>
     it(`reads amount=${amount} as no amount`, async () => {
       const destination = await parseDestination(
         parseParams(`bitcoin:${onchainAddress}?amount=${amount}`),
