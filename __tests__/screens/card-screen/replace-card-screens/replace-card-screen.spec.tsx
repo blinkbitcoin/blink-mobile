@@ -1845,8 +1845,8 @@ describe("ReplaceCardScreen payment", () => {
     expect(mockReplace).toHaveBeenCalledWith("cardStatusScreen", expect.anything())
   })
 
-  /** A request kept unpaid can't be changed, so a balance known to be short holds the
-   *  payment before anything is asked for. */
+  /** A balance known to be short holds the payment before anything is asked for, so
+   *  the member adds funds first. */
   describe("a Card Balance short of the fee", () => {
     it("says so on Confirm, offers to add funds and asks for nothing", async () => {
       mockAvailableSats = 99_999
@@ -1910,7 +1910,9 @@ describe("ReplaceCardScreen payment", () => {
       expect(mockRefetchBalance).toHaveBeenCalled()
     })
 
-    it("pays the same request once funds are added, without asking for another", async () => {
+    /** Nothing was charged, and blink-card hands the open request back for the same
+     *  choices. */
+    it("pays the same request once funds are added", async () => {
       mockPayReplacement.mockResolvedValueOnce("shortOfBalance")
 
       const rendered = await renderReplaceScreen()
@@ -1918,9 +1920,45 @@ describe("ReplaceCardScreen payment", () => {
       await pressText(rendered, "Pay $100.00")
       await pressText(rendered, "Pay $100.00")
 
-      expect(mockCardReplace).toHaveBeenCalledTimes(1)
       expect(mockPayReplacement).toHaveBeenNthCalledWith(2, "r-1")
       expect(mockReplace).toHaveBeenCalledWith("cardStatusScreen", expect.anything())
+    })
+
+    it("holds the payment once blink-card found it short and the app reads it short", async () => {
+      mockPayReplacement.mockResolvedValueOnce("shortOfBalance")
+
+      const rendered = await renderReplaceScreen()
+      await reachConfirm(rendered)
+      await pressText(rendered, "Pay $100.00")
+      mockAvailableSats = 99_999
+      await goBack()
+      await pressText(rendered, "Continue")
+
+      expect(rendered.getByText("Not enough in your Card Balance")).toBeTruthy()
+
+      await pressText(rendered, "Pay $100.00")
+
+      expect(mockPayReplacement).toHaveBeenCalledTimes(1)
+    })
+
+    /** A payment that didn't go through may have been charged: paying again never
+     *  charges twice, so the balance read after it doesn't hold it. */
+    it("pays a request kept from a payment that didn't go through, read short since", async () => {
+      mockPayReplacement.mockResolvedValueOnce("notPaid")
+
+      const rendered = await renderReplaceScreen()
+      await reachConfirm(rendered)
+      await pressText(rendered, "Pay $100.00")
+      mockAvailableSats = 99_999
+      await goBack()
+      await pressText(rendered, "Continue")
+
+      expect(rendered.queryByText("Not enough in your Card Balance")).toBeNull()
+
+      await pressText(rendered, "Pay $100.00")
+
+      expect(mockCardReplace).toHaveBeenCalledTimes(1)
+      expect(mockPayReplacement).toHaveBeenNthCalledWith(2, "r-1")
     })
   })
 
@@ -1942,8 +1980,8 @@ describe("ReplaceCardScreen payment", () => {
     expect(mockReplace).toHaveBeenCalledTimes(1)
   })
 
-  /** blink-card refuses other choices while the request is open, so they're sent as a
-   *  new request and refused, and nothing is paid. */
+  /** Other choices go to blink-card as a new request. The replace hook cancels an
+   *  unpaid open one first; one it can't cancel is refused, and nothing is paid. */
   it("asks blink-card again when the choices change, and pays nothing it refuses", async () => {
     mockPayReplacement.mockResolvedValueOnce("notPaid")
 
@@ -1963,6 +2001,27 @@ describe("ReplaceCardScreen payment", () => {
       }),
     )
     expect(mockPayReplacement).toHaveBeenCalledTimes(1)
+  })
+
+  it("pays the new request once the one left unpaid gives way to other choices", async () => {
+    mockPayReplacement.mockResolvedValueOnce("notPaid")
+
+    const rendered = await renderReplaceScreen()
+    await reachConfirm(rendered)
+    await pressText(rendered, "Pay $100.00")
+    await goBack()
+    await typeAddress(rendered, { line1: "34 Other Street", postalCode: "10001" })
+    await pressText(rendered, "Continue")
+    mockCardReplace.mockResolvedValueOnce({ outcome: "requested", replacementId: "r-2" })
+    mockPayReplacement.mockResolvedValueOnce("notPaid")
+    await pressText(rendered, "Pay $100.00")
+
+    expect(mockPayReplacement).toHaveBeenNthCalledWith(2, "r-2")
+
+    await pressText(rendered, "Pay $100.00")
+
+    expect(mockCardReplace).toHaveBeenCalledTimes(2)
+    expect(mockPayReplacement).toHaveBeenNthCalledWith(3, "r-2")
   })
 
   it("pays the request kept from a visit left before", async () => {
@@ -2006,6 +2065,27 @@ describe("ReplaceCardScreen payment", () => {
     await pressText(rendered, "Pay $100.00")
 
     expect(mockCardReplace).toHaveBeenCalledTimes(2)
+  })
+
+  /** The request waits unpaid, and the same choices get it back from blink-card. */
+  it("pays nothing when the request lands after the screen is gone", async () => {
+    let answer: (result: typeof REQUESTED) => void = () => {}
+    mockCardReplace.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve
+        }),
+    )
+
+    const rendered = await renderReplaceScreen()
+    await reachConfirm(rendered)
+    await act(async () => {
+      fireEvent.press(rendered.getByText("Pay $100.00"))
+    })
+    rendered.unmount()
+    await act(async () => answer(REQUESTED))
+
+    expect(mockPayReplacement).not.toHaveBeenCalled()
   })
 
   it("leaves the screen alone when the payment lands after it's gone", async () => {
