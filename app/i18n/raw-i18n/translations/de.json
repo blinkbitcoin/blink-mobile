@@ -3718,7 +3718,12 @@
                 "importantInformation": "Wichtige Informationen",
                 "samePin": "Deine neue Karte hat dieselbe PIN",
                 "shippingAddress": "Lieferadresse",
-                "submitRequest": "Anfrage absenden"
+                "submitRequest": "Anfrage absenden",
+                "replacementFee": "Ersatzgebühr",
+                "paidFromCardBalance": "Die Gebühr von {fee} wird von deinem Kartenguthaben bezahlt",
+                "pay": "{fee} bezahlen",
+                "shortOfBalanceTitle": "Nicht genug Kartenguthaben",
+                "shortOfBalanceDescription": "Füge Guthaben hinzu, um die Gebühr von {fee} zu decken, und bezahle dann erneut."
             },
             "Status": {
                 "title": "Ihre neue Karte ist unterwegs!",
@@ -3729,7 +3734,13 @@
                 "lockFailed": "Karte konnte nicht gesperrt werden. Bitte versuche es erneut.",
                 "replaceFailed": "Karte konnte nicht ersetzt werden. Bitte versuche es erneut.",
                 "replaceFailedCardLocked": "Deine Karte wurde gesperrt, aber der Ersatz ist fehlgeschlagen. Bitte kontaktiere den Support für Hilfe.",
-                "alreadyRequested": "Du hast bereits einen Ersatz für diese Karte angefordert. Kontaktiere den Support, um die Anfrage zu ändern."
+                "alreadyRequested": "Du hast bereits einen Ersatz für diese Karte angefordert. Kontaktiere den Support, um die Anfrage zu ändern.",
+                "paymentUnavailable": "Dein Ersatz ist noch nicht abgeschlossen. Versuche es in ein paar Minuten erneut. Dir wird nichts doppelt berechnet.",
+                "paymentInProgress": "Dein Ersatz läuft noch. Warte einen Moment und versuche es erneut. Dir wird nichts doppelt berechnet.",
+                "paymentCardBlocked": "Dieses Kartenkonto kann keinen Ersatz bezahlen. Wende dich an den Support.",
+                "paymentFailed": "Dein Ersatz konnte nicht abgeschlossen werden. Versuche es erneut oder wende dich an den Support, wenn es weiter fehlschlägt. Dir wird nichts doppelt berechnet.",
+                "paymentUnconfirmed": "Wir konnten deine Zahlung nicht bestätigen. Versuche es erneut. Dir wird nichts doppelt berechnet.",
+                "paymentRefunded": "Deine neue Karte konnte nicht bestellt werden, und die Gebühr ist zurück auf deinem Kartenguthaben. Versuche es später erneut."
             }
         },
         "OrderPhysicalCard": {

@@ -3718,7 +3718,12 @@
                 "importantInformation": "Informações importantes",
                 "samePin": "O seu novo cartão terá o mesmo PIN",
                 "shippingAddress": "Endereço de envio",
-                "submitRequest": "Enviar pedido"
+                "submitRequest": "Enviar pedido",
+                "replacementFee": "Taxa de substituição",
+                "paidFromCardBalance": "A taxa de {fee} é paga com o saldo do seu cartão",
+                "pay": "Pagar {fee}",
+                "shortOfBalanceTitle": "Saldo do cartão insuficiente",
+                "shortOfBalanceDescription": "Adicione fundos para cobrir a taxa de {fee} e pague novamente."
             },
             "Status": {
                 "title": "O seu novo cartão está a caminho!",
@@ -3729,7 +3734,13 @@
                 "lockFailed": "Falha ao bloquear seu cartão. Por favor, tente novamente.",
                 "replaceFailed": "Falha ao substituir seu cartão. Por favor, tente novamente.",
                 "replaceFailedCardLocked": "O seu cartão foi bloqueado mas a substituição falhou. Por favor contacte o suporte para assistência.",
-                "alreadyRequested": "Já pediu a substituição deste cartão. Contacte o suporte para alterar o pedido."
+                "alreadyRequested": "Já pediu a substituição deste cartão. Contacte o suporte para alterar o pedido.",
+                "paymentUnavailable": "A sua substituição ainda não terminou. Tente novamente dentro de alguns minutos. Não será cobrado duas vezes.",
+                "paymentInProgress": "A sua substituição ainda está em curso. Aguarde um momento e tente novamente. Não será cobrado duas vezes.",
+                "paymentCardBlocked": "Esta conta de cartão não pode pagar uma substituição. Contacte o suporte.",
+                "paymentFailed": "Não foi possível concluir a sua substituição. Tente novamente ou contacte o suporte se continuar a falhar. Não será cobrado duas vezes.",
+                "paymentUnconfirmed": "Não conseguimos confirmar o seu pagamento. Tente novamente. Não será cobrado duas vezes.",
+                "paymentRefunded": "Não foi possível encomendar o seu novo cartão, e a taxa voltou para o saldo do seu cartão. Tente novamente mais tarde."
             }
         },
         "OrderPhysicalCard": {

@@ -3712,6 +3712,11 @@
         "requestSummary": "Tóm tắt yêu cầu",
         "delivery": "Giao hàng",
         "submitRequest": "Gửi yêu cầu",
+        "replacementFee": "Phí thay thẻ",
+        "paidFromCardBalance": "Phí {fee} được trả từ số dư thẻ của bạn",
+        "pay": "Thanh toán {fee}",
+        "shortOfBalanceTitle": "Số dư thẻ của bạn không đủ",
+        "shortOfBalanceDescription": "Hãy nạp thêm tiền để đủ phí {fee}, rồi thanh toán lại.",
         "importantInformation": "Thông tin quan trọng",
         "samePin": "Thẻ mới của bạn sẽ có cùng mã PIN",
         "shippingAddress": "Địa chỉ giao hàng",
@@ -3729,7 +3734,13 @@
         "lockFailed": "Không thể khóa thẻ của bạn. Vui lòng thử lại.",
         "replaceFailed": "Không thể thay thế thẻ của bạn. Vui lòng thử lại.",
         "replaceFailedCardLocked": "Thẻ của bạn đã bị khóa nhưng việc thay thế không thành công. Vui lòng liên hệ hỗ trợ để được trợ giúp.",
-        "alreadyRequested": "Bạn đã yêu cầu thay thế thẻ này rồi. Hãy liên hệ hỗ trợ để thay đổi yêu cầu."
+        "alreadyRequested": "Bạn đã yêu cầu thay thế thẻ này rồi. Hãy liên hệ hỗ trợ để thay đổi yêu cầu.",
+        "paymentUnavailable": "Việc thay thẻ của bạn chưa hoàn tất. Hãy thử lại sau vài phút. Bạn sẽ không bị trừ tiền hai lần.",
+        "paymentInProgress": "Việc thay thẻ của bạn vẫn đang được xử lý. Hãy chờ một chút rồi thử lại. Bạn sẽ không bị trừ tiền hai lần.",
+        "paymentCardBlocked": "Tài khoản thẻ này không thể thanh toán phí thay thẻ. Hãy liên hệ bộ phận hỗ trợ.",
+        "paymentFailed": "Không thể hoàn tất việc thay thẻ. Hãy thử lại, hoặc liên hệ bộ phận hỗ trợ nếu vẫn không được. Bạn sẽ không bị trừ tiền hai lần.",
+        "paymentUnconfirmed": "Chúng tôi không thể xác nhận khoản thanh toán của bạn. Hãy thử lại. Bạn sẽ không bị trừ tiền hai lần.",
+        "paymentRefunded": "Không thể đặt thẻ mới của bạn, và phí đã được hoàn lại vào số dư thẻ. Hãy thử lại sau."
       }
     },
     "OrderPhysicalCard": {

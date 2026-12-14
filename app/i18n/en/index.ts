@@ -3921,6 +3921,11 @@ const en: BaseTranslation = {
         samePin: "Your new card will have the same PIN number",
         shippingAddress: "Shipping address",
         submitRequest: "Submit request",
+        replacementFee: "Replacement fee",
+        paidFromCardBalance: "The {fee: string} fee is paid from your Card Balance",
+        pay: "Pay {fee: string}",
+        shortOfBalanceTitle: "Not enough in your Card Balance",
+        shortOfBalanceDescription: "Add funds to cover the {fee: string} fee, then pay again.",
       },
       Status: {
         title: "Your new card is on the way!",
@@ -3934,6 +3939,18 @@ const en: BaseTranslation = {
           "Your card was locked but the replacement failed. Please contact support for assistance.",
         alreadyRequested:
           "You already asked to replace this card. Contact support to change the request.",
+        paymentUnavailable:
+          "Your replacement isn't finished yet. Try again in a few minutes. You won't be charged twice.",
+        paymentInProgress:
+          "Your replacement is still going through. Wait a moment and try again. You won't be charged twice.",
+        paymentCardBlocked:
+          "This card account can't pay for a replacement. Contact support.",
+        paymentFailed:
+          "Your replacement couldn't be finished. Try again, or contact support if it keeps failing. You won't be charged twice.",
+        paymentUnconfirmed:
+          "We couldn't confirm your payment. Try again. You won't be charged twice.",
+        paymentRefunded:
+          "Your new card couldn't be ordered, and the fee went back to your Card Balance. Try again later.",
       },
     },
     OrderPhysicalCard: {

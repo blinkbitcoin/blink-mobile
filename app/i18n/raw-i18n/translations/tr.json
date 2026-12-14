@@ -3712,6 +3712,11 @@
         "requestSummary": "Talep özeti",
         "delivery": "Teslimat",
         "submitRequest": "Talebi gönder",
+        "replacementFee": "Değişim ücreti",
+        "paidFromCardBalance": "{fee} ücret kart bakiyenden ödenir",
+        "pay": "{fee} öde",
+        "shortOfBalanceTitle": "Kart bakiyen yetersiz",
+        "shortOfBalanceDescription": "{fee} ücreti karşılamak için para ekle, sonra tekrar öde.",
         "importantInformation": "Önemli bilgiler",
         "samePin": "Yeni kartınız aynı PIN'e sahip olacak",
         "shippingAddress": "Kargo adresi",
@@ -3729,7 +3734,13 @@
         "lockFailed": "Kartınız kilitlenemedi. Lütfen tekrar deneyin.",
         "replaceFailed": "Kartınız değiştirilemedi. Lütfen tekrar deneyin.",
         "replaceFailedCardLocked": "Kartınız kilitlendi ancak değiştirme başarısız oldu. Lütfen yardım için destek ile iletişime geçin.",
-        "alreadyRequested": "Bu kartın değiştirilmesini zaten talep ettiniz. Talebi değiştirmek için destek ile iletişime geçin."
+        "alreadyRequested": "Bu kartın değiştirilmesini zaten talep ettiniz. Talebi değiştirmek için destek ile iletişime geçin.",
+        "paymentUnavailable": "Değişim henüz tamamlanmadı. Birkaç dakika sonra tekrar dene. İki kez ücret alınmaz.",
+        "paymentInProgress": "Değişim hâlâ sürüyor. Biraz bekle ve tekrar dene. İki kez ücret alınmaz.",
+        "paymentCardBlocked": "Bu kart hesabı değişim için ödeme yapamaz. Destekle iletişime geç.",
+        "paymentFailed": "Değişim tamamlanamadı. Tekrar dene ya da sorun sürerse destekle iletişime geç. İki kez ücret alınmaz.",
+        "paymentUnconfirmed": "Ödemeni doğrulayamadık. Tekrar dene. İki kez ücret alınmaz.",
+        "paymentRefunded": "Yeni kartın sipariş edilemedi ve ücret kart bakiyene geri döndü. Daha sonra tekrar dene."
       }
     },
     "OrderPhysicalCard": {

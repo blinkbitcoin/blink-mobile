@@ -3712,6 +3712,11 @@
         "requestSummary": "Sažetak zahtjeva",
         "delivery": "Dostava",
         "submitRequest": "Pošalji zahtjev",
+        "replacementFee": "Naknada za zamjenu",
+        "paidFromCardBalance": "Naknada od {fee} plaća se sa salda kartice",
+        "pay": "Plati {fee}",
+        "shortOfBalanceTitle": "Na saldu kartice nema dovoljno sredstava",
+        "shortOfBalanceDescription": "Dodajte sredstva za naknadu od {fee}, a zatim ponovno platite.",
         "importantInformation": "Važne informacije",
         "samePin": "Vaša nova kartica imat će isti PIN",
         "shippingAddress": "Adresa dostave",
@@ -3729,7 +3734,13 @@
         "lockFailed": "Zaključavanje kartice nije uspjelo. Pokušajte ponovo.",
         "replaceFailed": "Zamjena kartice nije uspjela. Pokušajte ponovo.",
         "replaceFailedCardLocked": "Vaša kartica je zaključana, ali zamjena nije uspjela. Molimo kontaktirajte podršku za pomoć.",
-        "alreadyRequested": "Već ste zatražili zamjenu ove kartice. Kontaktirajte podršku kako biste promijenili zahtjev."
+        "alreadyRequested": "Već ste zatražili zamjenu ove kartice. Kontaktirajte podršku kako biste promijenili zahtjev.",
+        "paymentUnavailable": "Zamjena još nije dovršena. Pokušajte ponovno za nekoliko minuta. Nećemo vas teretiti dvaput.",
+        "paymentInProgress": "Zamjena je još u tijeku. Pričekajte trenutak i pokušajte ponovno. Nećemo vas teretiti dvaput.",
+        "paymentCardBlocked": "Ovaj račun kartice ne može platiti zamjenu. Obratite se podršci.",
+        "paymentFailed": "Zamjenu nije bilo moguće dovršiti. Pokušajte ponovno ili se obratite podršci ako i dalje ne uspijeva. Nećemo vas teretiti dvaput.",
+        "paymentUnconfirmed": "Nismo mogli potvrditi vaše plaćanje. Pokušajte ponovno. Nećemo vas teretiti dvaput.",
+        "paymentRefunded": "Novu karticu nije bilo moguće naručiti, a naknada je vraćena na saldo kartice. Pokušajte ponovno kasnije."
       }
     },
     "OrderPhysicalCard": {

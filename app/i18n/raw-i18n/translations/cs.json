@@ -3712,6 +3712,11 @@
         "requestSummary": "Shrnutí žádosti",
         "delivery": "Doručení",
         "submitRequest": "Odeslat žádost",
+        "replacementFee": "Poplatek za výměnu",
+        "paidFromCardBalance": "Poplatek {fee} se platí ze zůstatku karty",
+        "pay": "Zaplatit {fee}",
+        "shortOfBalanceTitle": "Na zůstatku karty není dost peněz",
+        "shortOfBalanceDescription": "Přidejte prostředky na poplatek {fee} a pak zaplaťte znovu.",
         "importantInformation": "Důležité informace",
         "samePin": "Vaše nová karta bude mít stejný PIN",
         "shippingAddress": "Doručovací adresa",
@@ -3729,7 +3734,13 @@
         "lockFailed": "Nepodařilo se zamknout vaši kartu. Zkuste to prosím znovu.",
         "replaceFailed": "Nepodařilo se vyměnit vaši kartu. Zkuste to prosím znovu.",
         "replaceFailedCardLocked": "Vaše karta byla uzamčena, ale výměna selhala. Kontaktujte prosím podporu pro pomoc.",
-        "alreadyRequested": "O výměnu této karty jste již požádali. Pro změnu žádosti kontaktujte podporu."
+        "alreadyRequested": "O výměnu této karty jste již požádali. Pro změnu žádosti kontaktujte podporu.",
+        "paymentUnavailable": "Výměna ještě není dokončená. Zkuste to znovu za pár minut. Dvakrát vám nic nestrhneme.",
+        "paymentInProgress": "Výměna stále probíhá. Chvíli počkejte a zkuste to znovu. Dvakrát vám nic nestrhneme.",
+        "paymentCardBlocked": "Tento účet karty nemůže zaplatit výměnu. Kontaktujte podporu.",
+        "paymentFailed": "Výměnu se nepodařilo dokončit. Zkuste to znovu, nebo kontaktujte podporu, pokud to stále selhává. Dvakrát vám nic nestrhneme.",
+        "paymentUnconfirmed": "Platbu se nepodařilo potvrdit. Zkuste to znovu. Dvakrát vám nic nestrhneme.",
+        "paymentRefunded": "Novou kartu se nepodařilo objednat a poplatek se vrátil na zůstatek karty. Zkuste to později."
       }
     },
     "OrderPhysicalCard": {

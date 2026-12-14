@@ -3712,6 +3712,11 @@
         "requestSummary": "Muhtasari wa ombi",
         "delivery": "Utoaji",
         "submitRequest": "Wasilisha ombi",
+        "replacementFee": "Ada ya kubadilisha kadi",
+        "paidFromCardBalance": "Ada ya {fee} inalipwa kutoka salio la kadi yako",
+        "pay": "Lipa {fee}",
+        "shortOfBalanceTitle": "Salio la kadi yako halitoshi",
+        "shortOfBalanceDescription": "Ongeza fedha ili kulipia ada ya {fee}, kisha lipa tena.",
         "importantInformation": "Taarifa muhimu",
         "samePin": "Kadi yako mpya itakuwa na PIN ile ile",
         "shippingAddress": "Anwani ya usafirishaji",
@@ -3729,7 +3734,13 @@
         "lockFailed": "Imeshindikana kufunga kadi yako. Tafadhali jaribu tena.",
         "replaceFailed": "Imeshindikana kubadilisha kadi yako. Tafadhali jaribu tena.",
         "replaceFailedCardLocked": "Kadi yako ilifungwa lakini ubadilishaji umeshindwa. Tafadhali wasiliana na msaada kwa usaidizi.",
-        "alreadyRequested": "Tayari umeomba kubadilishiwa kadi hii. Wasiliana na msaada ili kubadilisha ombi."
+        "alreadyRequested": "Tayari umeomba kubadilishiwa kadi hii. Wasiliana na msaada ili kubadilisha ombi.",
+        "paymentUnavailable": "Ubadilishaji wako bado haujakamilika. Jaribu tena baada ya dakika chache. Hutatozwa mara mbili.",
+        "paymentInProgress": "Ubadilishaji wako bado unaendelea. Subiri kidogo kisha ujaribu tena. Hutatozwa mara mbili.",
+        "paymentCardBlocked": "Akaunti hii ya kadi haiwezi kulipia ubadilishaji. Wasiliana na usaidizi.",
+        "paymentFailed": "Ubadilishaji wako haukuweza kukamilika. Jaribu tena, au wasiliana na usaidizi ikiwa itaendelea kushindwa. Hutatozwa mara mbili.",
+        "paymentUnconfirmed": "Hatukuweza kuthibitisha malipo yako. Jaribu tena. Hutatozwa mara mbili.",
+        "paymentRefunded": "Kadi yako mpya haikuweza kuagizwa, na ada imerudi kwenye salio la kadi yako. Jaribu tena baadaye."
       }
     },
     "OrderPhysicalCard": {

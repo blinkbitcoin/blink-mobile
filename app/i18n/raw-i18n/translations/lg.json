@@ -3712,6 +3712,11 @@
         "requestSummary": "Akafunze k'okusaba",
         "delivery": "Okutwala",
         "submitRequest": "Weereza okusaba",
+        "replacementFee": "Ssente z'okukyusa kaadi",
+        "paidFromCardBalance": "Ssente za {fee} zisasulwa okuva ku bbalansi ya kaadi yo",
+        "pay": "Sasula {fee}",
+        "shortOfBalanceTitle": "Bbalansi ya kaadi yo tematuuka",
+        "shortOfBalanceDescription": "Yongera sente okubikka {fee}, oluvannyuma osasule nate.",
         "importantInformation": "Amawulire ag'omugaso",
         "samePin": "Kaadi yo empya ejja kuba ne PIN y'emu",
         "shippingAddress": "Endagiriro y'okutuusa",
@@ -3729,7 +3734,13 @@
         "lockFailed": "Tebisobeddwa kusiba kaadi yo. Gezaako oddemu.",
         "replaceFailed": "Tebisobeddwa kukyusa kaadi yo. Gezaako oddemu.",
         "replaceFailedCardLocked": "Kaadi yo yakkomeddwa naye okukyusa kwagaanye. Tuukirira bambi okusobola okuyambibwa.",
-        "alreadyRequested": "Wasabye dda okukyusa kaadi eno. Tuukirira abayambi okukyusa okusaba kwo."
+        "alreadyRequested": "Wasabye dda okukyusa kaadi eno. Tuukirira abayambi okukyusa okusaba kwo.",
+        "paymentUnavailable": "Okukyusa kaadi tekunnaggwa. Gezaako nate mu ddakiika ntono. Tojja kusasuzibwa mirundi ebiri.",
+        "paymentInProgress": "Okukyusa kaadi kukyagenda mu maaso. Linda katono ogezeeko nate. Tojja kusasuzibwa mirundi ebiri.",
+        "paymentCardBlocked": "Akawunti ya kaadi eno tesobola kusasula kukyusa kaadi. Tuukirira abayambi.",
+        "paymentFailed": "Okukyusa kaadi tekusobodde kuggwa. Gezaako nate, oba tuukirira abayambi bwe kinaagenda mu maaso okulemererwa. Tojja kusasuzibwa mirundi ebiri.",
+        "paymentUnconfirmed": "Tetusobodde kukakasa kusasula kwo. Gezaako nate. Tojja kusasuzibwa mirundi ebiri.",
+        "paymentRefunded": "Kaadi yo empya tesobodde kulagirwa, era ssente zizziddwa ku bbalansi ya kaadi yo. Gezaako nate oluvannyuma."
       }
     },
     "OrderPhysicalCard": {

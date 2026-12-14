@@ -6,7 +6,7 @@ import { renderHook, act } from "@testing-library/react-native"
 import { ShippingAddressInput } from "@app/graphql/generated"
 import {
   ReplaceCardOutcome,
-  ReplaceCardOutcomeType,
+  ReplaceCardResult,
   useReplaceCard,
 } from "@app/screens/card-screen/replace-card-screens/hooks/use-replace-card"
 import { Issue, IssueType } from "@app/screens/card-screen/replace-card-screens/steps"
@@ -60,7 +60,7 @@ const alreadyRequested = () =>
 
 const replace = async (issue: IssueType = Issue.Lost) => {
   const { result } = renderHook(() => useReplaceCard())
-  let outcome: ReplaceCardOutcomeType | undefined
+  let outcome: ReplaceCardResult | undefined
   await act(async () => {
     outcome = await result.current.replaceCard({
       cardId: "card-123",
@@ -87,7 +87,10 @@ describe("useReplaceCard", () => {
 
       const outcome = await replace(issue)
 
-      expect(outcome).toBe(ReplaceCardOutcome.Requested)
+      expect(outcome).toEqual({
+        outcome: ReplaceCardOutcome.Requested,
+        replacementId: "r-1",
+      })
       expect(mockMutate).toHaveBeenCalledWith({
         variables: {
           input: {
@@ -106,7 +109,7 @@ describe("useReplaceCard", () => {
     mockMutate.mockResolvedValue({ data: { cardReplace: { id: "r-1" } } })
     const { result } = renderHook(() => useReplaceCard())
 
-    let outcome: ReplaceCardOutcomeType | undefined
+    let outcome: ReplaceCardResult | undefined
     await act(async () => {
       outcome = await result.current.replaceCard({
         cardId: "card-123",
@@ -114,7 +117,10 @@ describe("useReplaceCard", () => {
       })
     })
 
-    expect(outcome).toBe(ReplaceCardOutcome.Requested)
+    expect(outcome).toEqual({
+      outcome: ReplaceCardOutcome.Requested,
+      replacementId: "r-1",
+    })
     expect(mockMutate).toHaveBeenCalledWith({
       variables: { input: { cardId: "card-123", reason: "LOST" } },
     })
@@ -125,7 +131,7 @@ describe("useReplaceCard", () => {
 
     const outcome = await replace()
 
-    expect(outcome).toBe(ReplaceCardOutcome.Failed)
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Failed)
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "Some error" }),
     )
@@ -136,7 +142,7 @@ describe("useReplaceCard", () => {
 
     const outcome = await replace()
 
-    expect(outcome).toBe(ReplaceCardOutcome.AlreadyRequested)
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested)
     expect(toastShow).toHaveBeenCalledTimes(1)
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "You already asked to replace this card." }),
@@ -148,7 +154,7 @@ describe("useReplaceCard", () => {
 
     const outcome = await replace()
 
-    expect(outcome).toBe(ReplaceCardOutcome.AlreadyRequested)
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested)
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "You already asked to replace this card." }),
     )
@@ -161,7 +167,7 @@ describe("useReplaceCard", () => {
 
     const outcome = await replace()
 
-    expect(outcome).toBe(ReplaceCardOutcome.Failed)
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Failed)
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "Invalid address" }),
     )
@@ -172,7 +178,7 @@ describe("useReplaceCard", () => {
 
     const outcome = await replace()
 
-    expect(outcome).toBe(ReplaceCardOutcome.Failed)
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Failed)
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "Failed to replace card. Please try again." }),
     )
@@ -183,7 +189,7 @@ describe("useReplaceCard", () => {
 
     const outcome = await replace()
 
-    expect(outcome).toBe(ReplaceCardOutcome.Failed)
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Failed)
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "Network error" }),
     )
@@ -194,7 +200,7 @@ describe("useReplaceCard", () => {
 
     const outcome = await replace()
 
-    expect(outcome).toBe(ReplaceCardOutcome.Failed)
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Failed)
     expect(toastShow).not.toHaveBeenCalled()
   })
 })

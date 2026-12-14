@@ -3712,6 +3712,11 @@
         "requestSummary": "Mañakuypa pisiyachisqan",
         "delivery": "Apachiy",
         "submitRequest": "Mañakuyta apachiy",
+        "replacementFee": "Tikrachiy qullqi",
+        "paidFromCardBalance": "{fee} qullqiqa tarjetaykiq saldonmanta pagakun",
+        "pay": "{fee} pagay",
+        "shortOfBalanceTitle": "Tarjetaykiq saldonpi mana aypanchu",
+        "shortOfBalanceDescription": "{fee} qullqita hunt'anaykipaq fondokunata yapay, chaymanta wakmanta pagay.",
         "importantInformation": "Allin yuyaykuna",
         "samePin": "Musuq tarjetaykiqa kikin PIN-niyuqmi kanqa",
         "shippingAddress": "Apachina dirección",
@@ -3729,7 +3734,13 @@
         "lockFailed": "Mana atikurqachu tarjetaykita wisq'ayta. Musuqmanta ruwayña.",
         "replaceFailed": "Mana atikurqachu tarjetaykita tikrayta. Musuqmanta ruwayña.",
         "replaceFailedCardLocked": "Tarjetayki wichqasqa karqan ichaqa tikrayqa mana allinchu karqan. Yanapakuqkunawan rimanakuy.",
-        "alreadyRequested": "Kay tarjeta tikrayta ñam mañakurqankiña. Mañakuyniykita tikranaykipaq yanapakuqkunawan rimanakuy."
+        "alreadyRequested": "Kay tarjeta tikrayta ñam mañakurqankiña. Mañakuyniykita tikranaykipaq yanapakuqkunawan rimanakuy.",
+        "paymentUnavailable": "Tikrachiyniykiqa manaraqmi tukukunchu. Wakmanta minutokunamanta kallpachakuy. Mana iskay kutita cobrasqachu kanki.",
+        "paymentInProgress": "Tikrachiyniykiqa purichkanraqmi. Huk ratulla suyay, wakmanta kallpachakuy. Mana iskay kutita cobrasqachu kanki.",
+        "paymentCardBlocked": "Kay tarjetaq cuentanqa mana tikrachiyta pagayta atinchu. Yanapakuqkunawan rimanakuy.",
+        "paymentFailed": "Mana tikrachiyniykita tukuchiyta atikurqanchu. Wakmanta kallpachakuy, manachayqa yanapakuqkunawan rimanakuy. Mana iskay kutita cobrasqachu kanki.",
+        "paymentUnconfirmed": "Mana pagasqaykita takyachiyta atirqanchikchu. Wakmanta kallpachakuy. Mana iskay kutita cobrasqachu kanki.",
+        "paymentRefunded": "Musuq tarjetaykitaqa mana mañakuyta atikurqanchu, qullqiqa tarjetaykiq saldonmanmi kutirqun. Qhipaman wakmanta kallpachakuy."
       }
     },
     "OrderPhysicalCard": {
