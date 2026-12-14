@@ -68,3 +68,12 @@ export const DEEP_LINK_SCREENS: NonNullable<
 /** Every route linked under "card": the card's own section and its onboarding. */
 export const isCardDeepLinkPath = (path: string): boolean =>
   path.replace(/^\//, "").split(/[/?#]/)[0] === "card"
+
+/** Receive's screen id: a receive into another destination, such as a link to the Card
+ *  Balance's, opens its own screen instead of turning the one on screen into it, which
+ *  would drop the deposit that one follows. */
+export const receiveScreenId = ({
+  params,
+}: {
+  params?: RootStackParamList["receiveBitcoin"]
+}): string => params?.destination ?? "wallet"
