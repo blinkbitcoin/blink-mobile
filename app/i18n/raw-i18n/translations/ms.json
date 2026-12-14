@@ -2413,7 +2413,7 @@
     "destinationOptions": "Anda boleh hantar kepada alamat {bankName: string} , alamat LN, invois LN, ataupun alamat BTC",
     "expiredInvoice": "Invois ini telah tamat tempoh. Sila jana invois yang baru.",
     "wrongNetwork": "Invois ini untuk kegunaan rangkaian lain. Sila jana invois yang baru.",
-    "invalidAmount": "Amaun yang salah. Mohon buat semula amaun yang tepat.",
+    "invalidAmount": "Ini mengandungi amaun yang tidak sah.",
     "usernameDoesNotExist": "Alamat {lnAddress: string} tak sama macam alamat {bankName: string} yang ada",
     "usernameDoesNotExistAdvice": "Pastikan ejaan betul atau minta penerima invois LN atau alamat BTC",
     "destinationUnverifiable": "Kami tidak dapat menyemak {lnAddress} sekarang — pelayan {bankName} tidak memberi respons.",

@@ -2413,7 +2413,7 @@
     "destinationOptions": "Du kan sende til en {bankName: string} adresse, LN adresse, LN faktura eller BTC adresse.",
     "expiredInvoice": "Denne faktura er udløbet. Generer venligst en ny faktura.",
     "wrongNetwork": "Denne faktura er til et andet netværk. Generer venligst en ny faktura.",
-    "invalidAmount": "Denne indeholder et ugyldigt beløb. Generer venligst med et gyldigt beløb.",
+    "invalidAmount": "Denne indeholder et ugyldigt beløb.",
     "usernameDoesNotExist": "{lnAddress: string} synes ikke at være en {bankName: string} adresse, der eksisterer.",
     "usernameDoesNotExistAdvice": "Sørg enten for, at stavningen er korrekt, eller bed modtageren om en LN faktura eller BTC adresse i stedet.",
     "destinationUnverifiable": "Vi kunne ikke tjekke {lnAddress} lige nu – {bankName}s servere svarer ikke.",

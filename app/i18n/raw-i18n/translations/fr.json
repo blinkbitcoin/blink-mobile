@@ -2413,7 +2413,7 @@
         "destinationOptions": "Vous pouvez envoyer à une adresse {bankName: string}, une adresse LN, une facture LN, ou une adresse BTC.",
         "expiredInvoice": "Cette facture a expiré. Merci d’en générer une nouvelle.",
         "wrongNetwork": "Cette facture est pour un réseau différent. Merci d’en générer une nouvelle",
-        "invalidAmount": "Cette facture contient un montant non valide. Merci d’en générer une nouvelle avec un montant valide.",
+        "invalidAmount": "Ceci contient un montant non valide.",
         "usernameDoesNotExist": "{lnAddress: string} ne semble pas être une adresse {bankName: string} existante.",
         "usernameDoesNotExistAdvice": "Assurez-vous que l’orthographe est correcte ou bien demandez au bénéficiaire une facture Lightning Network LN ou une adresse BTC à la place.",
         "destinationUnverifiable": "Nous n'avons pas pu vérifier {lnAddress} pour le moment — les serveurs de {bankName} ne répondent pas.",

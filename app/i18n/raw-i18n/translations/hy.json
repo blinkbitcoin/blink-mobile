@@ -2413,7 +2413,7 @@
     "destinationOptions": "Կարող եք ուղարկել {bankName: string} հասցեին, Lightning ցանցի հասցե, Lightning ցանցի վճարման հարցում, կամ BTC հասցե։ ",
     "expiredInvoice": "Այս ապրանքագիրն անվավեր է։ Խնդրում ենք ստեղծել նոր վճարման հարցում։",
     "wrongNetwork": "Այս վճարման հարցումն այլ ցանցի համար է։ Խնդրում ենք ստեղծել նոր վճարման հարցում։ ",
-    "invalidAmount": "Սա պարունակում է անվավեր չափ։ Խնդրում ենք վերաստեղծել վավեր չափով։ ",
+    "invalidAmount": "Սա պարունակում է անվավեր գումար։",
     "usernameDoesNotExist": "{lnAddress: string}, կարծես, գոյություն ունեցող {bankName: string} հասցե չէ։ ",
     "usernameDoesNotExistAdvice": "Կամ համոզվեք, որ ուղղագրությունը ճիշտ է, կամ դրա փոխարեն ստացողից խնդրեք Lightning ցանցի վճարման հարցում կամ BTC հասցե:",
     "destinationUnverifiable": "Այս պահին չհաջողվեց ստուգել {lnAddress}-ը — {bankName}-ի սերվերները չեն պատասխանում։",

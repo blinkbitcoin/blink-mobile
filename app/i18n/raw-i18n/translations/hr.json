@@ -2413,7 +2413,7 @@
     "destinationOptions": "Možete slati na adresu {bank name: string}, IN adresu, LN fakturu ili BTC adresu.",
     "expiredInvoice": "Ova faktura je istekla. Generirajte novu.",
     "wrongNetwork": "Ova je faktura za drugu mrežu. Generirajte novu fakturu.",
-    "invalidAmount": "Ovo sadrži nevažeći iznos. Molimo regenerirajte s valjanim iznosom.",
+    "invalidAmount": "Ovo sadrži nevažeći iznos.",
     "usernameDoesNotExist": "Čini se da {lnAddress: string} nije adresa {bankName: string} koja postoji.",
     "usernameDoesNotExistAdvice": "Provjerite je li pravopis točan ili umjesto toga tražite od primatelja LN fakturu ili BTC adresu.",
     "destinationUnverifiable": "Trenutačno nismo mogli provjeriti {lnAddress} — poslužitelji {bankName} ne odgovaraju.",

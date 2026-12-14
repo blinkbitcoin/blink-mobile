@@ -2413,7 +2413,7 @@
     "destinationOptions": "Bạn có thể gửi tới địa chỉ {bank Name: string}, địa chỉ LN, hóa đơn LN hoặc địa chỉ BTC.",
     "expiredInvoice": "Hóa đơn này đã hết hạn. Vui lòng tạo hóa đơn mới.",
     "wrongNetwork": "Hóa đơn này dành cho một mạng khác. Vui lòng tạo hóa đơn mới.",
-    "invalidAmount": "Số tiền không hợp lệ. Vui lòng tạo lại với số tiền hợp lệ.",
+    "invalidAmount": "Số tiền không hợp lệ.",
     "usernameDoesNotExist": "{lnAddress: string} dường như không phải là địa chỉ {bankName: string} tồn tại.",
     "usernameDoesNotExistAdvice": "Đảm bảo viết đúng chính tả hoặc yêu cầu người nhận cung cấp hóa đơn LN hoặc địa chỉ BTC. ",
     "destinationUnverifiable": "Hiện chúng tôi không kiểm tra được {lnAddress} — máy chủ của {bankName} không phản hồi.",

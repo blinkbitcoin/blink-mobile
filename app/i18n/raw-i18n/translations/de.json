@@ -2413,7 +2413,7 @@
         "destinationOptions": "Du kannst an eine {bankName: string} Adresse, Lightning Adresse, Lightning Invoice oder BTC Adresse senden.",
         "expiredInvoice": "Diese Invoice ist abgelaufen. Bitte generiere eine neue Rechnung.",
         "wrongNetwork": "Diese Invoice ist für ein anderes Netzwerk. Bitte generiere eine neue Invoice.",
-        "invalidAmount": "Diese Invoice enthält einen ungültigen Betrag. Bitte generiere eine neue Invoice.",
+        "invalidAmount": "Dies enthält einen ungültigen Betrag.",
         "usernameDoesNotExist": "{lnAddress: string} scheint keine existierende {bankName: string} Adresse zu sein.",
         "usernameDoesNotExistAdvice": "Gehe sicher, dass Du alles richtig geschrieben hast oder frage den Empfänger nach einer Lightning Invoice oder BTC Adresse.",
         "destinationUnverifiable": "Wir konnten {lnAddress} gerade nicht prüfen – die Server von {bankName} antworten nicht.",

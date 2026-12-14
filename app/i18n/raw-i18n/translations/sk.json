@@ -2413,7 +2413,7 @@
     "destinationOptions": "Môžete poslať na adresu {bankName: string}, LN adresu, LN faktúru alebo BTC adresu.",
     "expiredInvoice": "Platnosť tejto faktúry vypršala. Vytvorte novú faktúru.",
     "wrongNetwork": "Táto faktúra sa týka inej siete. Vytvorte novú faktúru.",
-    "invalidAmount": "Obsahuje neplatnú sumu. Vytvorte znova a zadajte platnú sumu.",
+    "invalidAmount": "Obsahuje neplatnú sumu.",
     "usernameDoesNotExist": "Príjemca {lnAddress: string} s adresou {bankName: string} pravdepodobne neexistuje.",
     "usernameDoesNotExistAdvice": "Uistite sa, že máte správny text, alebo požiadajte príjemcu o LN faktúru alebo BTC adresu.",
     "destinationUnverifiable": "Teraz sa nepodarilo overiť {lnAddress} – servery {bankName} neodpovedajú.",

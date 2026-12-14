@@ -2413,7 +2413,7 @@
     "destinationOptions": "Jy kan na 'n {bankName: string} adres, LN adres, LN faktuur of BTC adres stuur. ",
     "expiredInvoice": "Hierdie faktuur het verval. Genereer asseblief 'n nuwe faktuur.",
     "wrongNetwork": "Hierdie faktuur is vir 'n verskillende netwerk. Genereer asseblief 'n nuwe faktuur. ",
-    "invalidAmount": "Hierdie bevat 'n ongeldige bedrag. Hersien asseblief met 'n geldige bedrag. ",
+    "invalidAmount": "Hierdie bevat 'n ongeldige bedrag.",
     "usernameDoesNotExist": "{lnAddress: string} blyk nie 'n {bankName: string}  adres te wees wat bestaan nie.",
     "usernameDoesNotExistAdvice": "Maak seker die spelling is reg of vra die ontvanger vir 'n LN-faktuur of BTC-adres. ",
     "destinationUnverifiable": "Ons kon {lnAddress} nie nou nagaan nie — {bankName} se bedieners reageer nie.",
