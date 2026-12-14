@@ -40,6 +40,22 @@ export const ReplaceCardOutcome = {
 
 export type ReplaceCardOutcomeType = (typeof ReplaceCardOutcome)[keyof typeof ReplaceCardOutcome];
 
+/** A kept request carries its id, which the payment needs. */
+export type ReplaceCardResult =
+  | { outcome: typeof ReplaceCardOutcome.Requested; replacementId: string }
+  | {
+      outcome:
+        | typeof ReplaceCardOutcome.AlreadyRequested
+        | typeof ReplaceCardOutcome.Failed
+        | typeof ReplaceCardOutcome.Unknown;
+    };
+
+const FAILED: ReplaceCardResult = { outcome: ReplaceCardOutcome.Failed };
+const UNKNOWN: ReplaceCardResult = { outcome: ReplaceCardOutcome.Unknown };
+const ALREADY_REQUESTED: ReplaceCardResult = {
+  outcome: ReplaceCardOutcome.AlreadyRequested,
+};
+
 export type ReplaceCardRequest = {
   cardId: string;
   issue: IssueType;
@@ -56,8 +72,8 @@ const hasAlreadyRequestedCode = (errors: readonly GraphQLFormattedError[]): bool
 
 /** Only blink-card's own refusal says the request didn't go; one lost on the way may
  *  have reached it. */
-const outcomeOfFailure = (error: unknown): ReplaceCardOutcomeType =>
-  CombinedGraphQLErrors.is(error) ? ReplaceCardOutcome.Failed : ReplaceCardOutcome.Unknown;
+const outcomeOfFailure = (error: unknown): ReplaceCardResult =>
+  CombinedGraphQLErrors.is(error) ? FAILED : UNKNOWN;
 
 /**
  * Asks blink-card to replace the card with the reason, the address and the delivery the
@@ -72,15 +88,11 @@ export const useReplaceCard = () => {
 
   const refuseAsAlreadyRequested = useCallback(() => {
     toastShow({ message: LL.CardFlow.ReplaceCard.errors.alreadyRequested(), LL });
-    return ReplaceCardOutcome.AlreadyRequested;
+    return ALREADY_REQUESTED;
   }, [LL]);
 
   const replaceCard = useCallback(
-    async ({
-      cardId,
-      issue,
-      shippingAddress,
-    }: ReplaceCardRequest): Promise<ReplaceCardOutcomeType> => {
+    async ({ cardId, issue, shippingAddress }: ReplaceCardRequest): Promise<ReplaceCardResult> => {
       const shipment = shippingAddress
         ? { shippingAddress, deliveryOption: CardDeliveryOption.Courier }
         : {};
@@ -102,10 +114,13 @@ export const useReplaceCard = () => {
         /** An answer without the request says nothing of whether it went. */
         if (!data?.cardReplace) {
           toastShow({ message: LL.CardFlow.ReplaceCard.errors.replaceFailed(), LL });
-          return ReplaceCardOutcome.Unknown;
+          return UNKNOWN;
         }
 
-        return ReplaceCardOutcome.Requested;
+        return {
+          outcome: ReplaceCardOutcome.Requested,
+          replacementId: data.cardReplace.id,
+        };
       } catch (err) {
         if (hasAlreadyRequestedCode(graphQLErrorsOf(err))) return refuseAsAlreadyRequested();
 

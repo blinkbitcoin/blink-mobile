@@ -1,9 +1,15 @@
 import { Screen } from '@app/components/screen';
-import { CardStatus, CardType } from '@app/graphql/generated';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { CardStatus, CardType, WalletCurrency } from '@app/graphql/generated';
 import { useCardData } from '@app/hooks';
+import { useCardBalance } from '@app/hooks/use-card-balance';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
+import { useIsMounted } from '@app/hooks/use-is-mounted';
+import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { CARD, toUsdMoneyAmount } from '@app/types/amounts';
 import { toastShow } from '@app/utils/toast';
 import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -26,14 +32,26 @@ import {
 import {
   CardStatusChange,
   type FlowLockDecision,
+  forgetUnpaidReplacement,
+  keepUnpaidReplacement,
+  PayReplacementOutcome,
+  type PayReplacementOutcomeType,
   ReplaceCardOutcome,
+  readUnpaidReplacement,
   Step,
   type StepName,
   useLockCard,
+  usePayReplacement,
   useReplaceCard,
   useReplaceCardFlow,
 } from './hooks';
 import { ConfirmStep, DeliveryStep, Issue, ReportIssueStep } from './steps';
+
+/** A payment that leaves the request waiting to be paid: paying again takes it. */
+const WAITING_OUTCOMES: readonly PayReplacementOutcomeType[] = [
+  PayReplacementOutcome.ShortOfBalance,
+  PayReplacementOutcome.NotPaid,
+];
 
 type StepConfig = {
   icon: 'report-flag' | 'delivery' | 'approved';
@@ -58,9 +76,33 @@ export const ReplaceCardScreen: React.FC = () => {
   const { card, cards, loading: cardLoading, refetch: refetchCards } = useCardData();
   const { initialAddress, kycAddress, phone, loading: addressLoading } = useShippingAddressData();
   const { replaceCard, loading: replaceLoading } = useReplaceCard();
+  const { payReplacement, loading: payLoading } = usePayReplacement();
+  const isMounted = useIsMounted();
+  const { cardReplacementFeeUsd } = useRemoteConfig();
+  const { formatCurrency } = useDisplayCurrency();
+  const replacementFee = formatCurrency({
+    amountInMajorUnits: cardReplacementFeeUsd,
+    currency: WalletCurrency.Usd,
+  });
   /** The card being replaced, which need not be the account's first one. */
   const replacedCard = cards?.find(({ id }) => id === cardId) ?? card;
   const isVirtualCard = replacedCard?.cardType === CardType.Virtual;
+
+  /** A Card Balance known to be short of the fee, at the price the app has, holds the
+   *  payment before anything is asked for: a request kept unpaid can't be changed, so the
+   *  member adds funds first. Unknown, blink-card decides. */
+  const { availableSats, refetch: refetchBalance } = useCardBalance({
+    skip: isVirtualCard,
+  });
+  const { convertMoneyAmount } = usePriceConversion();
+  const feeSats = convertMoneyAmount?.(
+    toUsdMoneyAmount(cardReplacementFeeUsd * 100),
+    WalletCurrency.Btc,
+  ).amount;
+  const isBalanceKnown = availableSats !== undefined;
+  const isFeeKnown = feeSats !== undefined;
+  const isBalanceShortOfFee =
+    !isVirtualCard && isBalanceKnown && isFeeKnown && availableSats < feeSats;
   const isReplacedCardFrozen = replacedCard?.status === CardStatus.Locked;
 
   /** The card's status as blink-card has it now, or none when it can't be read. */
@@ -244,10 +286,61 @@ export const ReplaceCardScreen: React.FC = () => {
     goToNextStep,
   ]);
 
+  /** The request is done with: the lock, if any, belongs to the replacement now. */
+  const finishRequest = useCallback(() => {
+    completeFlow();
+    if (!isMounted()) return;
+    navigation.replace('cardStatusScreen', {
+      title: LL.CardFlow.ReplaceCard.Status.title(),
+      subtitle: LL.CardFlow.ReplaceCard.Status.subtitle(),
+      buttonLabel: LL.CardFlow.ReplaceCard.Status.buttonLabel(),
+      navigateTo: 'cardDashboardScreen',
+      iconName: 'delivery',
+      iconColor: colors.success,
+      /** blink-card orders the new card at Rain: none to show yet. */
+      showCard: false,
+      showAddToWallet: false,
+    });
+  }, [completeFlow, isMounted, navigation, LL, colors.success]);
+
+  /** Asks for the replacement, or takes the one kept for the same choices whose payment
+   *  didn't go through. None when it couldn't be asked for. */
+  const requestReplacement = useCallback(
+    async (requestKey: string, request: Parameters<typeof replaceCard>[0]) => {
+      const keptId = readUnpaidReplacement(cardId, requestKey);
+      if (keptId) return keptId;
+
+      /** The flow's lock as it is now: the read right before the request may have
+       *  locked the card. It goes with the request from here on. */
+      const isLockedByFlowBeforeRequest = readFlowLock().isLocked;
+      const giveLockBack = handLockToRequest();
+      const result = await replaceCard(request);
+      if (result.outcome === ReplaceCardOutcome.Requested) return result.replacementId;
+
+      /** Only a refusal says the request didn't go. An open one, or one whose answer was
+       *  lost, keeps the lock until it's known, so Damaged never undoes it meanwhile. */
+      const isRefused = result.outcome === ReplaceCardOutcome.Failed;
+      if (isRefused) giveLockBack();
+      const isFailed = isRefused || result.outcome === ReplaceCardOutcome.Unknown;
+      const isFailedWithLockHeld = isFailed && isLockedByFlowBeforeRequest;
+      if (isFailedWithLockHeld) {
+        toastShow({
+          message: LL.CardFlow.ReplaceCard.errors.replaceFailedCardLocked(),
+          LL,
+        });
+      }
+      return undefined;
+    },
+    [cardId, readFlowLock, handLockToRequest, replaceCard, LL],
+  );
+
+  /** A physical card's replacement is paid from the Card Balance as it's asked for. A
+   *  payment that doesn't go through keeps the request, and paying again takes it. */
   const handleSubmit = useCallback(async () => {
     if (!state.selectedIssue) return;
-    /** Fails closed on the same check that enables the buttons. */
+    /** Fails closed on the same checks that enable the button. */
     if (!isRequestReady) return;
+    if (isBalanceShortOfFee) return;
 
     /** A lost or stolen card is read again right before its request goes, and locked
      *  again if it's active: an earlier decision's unlock may have landed since the
@@ -264,61 +357,64 @@ export const ReplaceCardScreen: React.FC = () => {
     const shippingAddressInput = isVirtualCard
       ? undefined
       : toShippingAddressInput(shippingAddress, phone, { includeFullName: false });
-
-    /** The flow's lock as it is now: the read right before the request may have locked
-     *  the card. It goes with the request from here on. */
-    const isLockedByFlowBeforeRequest = readFlowLock().isLocked;
-    const giveLockBack = handLockToRequest();
-    const outcome = await replaceCard({
+    const request = {
       cardId,
       issue: state.selectedIssue,
       shippingAddress: shippingAddressInput,
-    });
-    /** Only a refusal says the request didn't go. An open one, or one whose answer was
-     *  lost, keeps the lock until it's known, so Damaged never undoes it meanwhile. */
-    if (outcome === ReplaceCardOutcome.Failed) giveLockBack();
-    if (outcome === ReplaceCardOutcome.AlreadyRequested) return;
+    };
+    const requestKey = JSON.stringify(request);
 
-    const isNotRequested = outcome !== ReplaceCardOutcome.Requested;
-    if (isNotRequested) {
-      if (isLockedByFlowBeforeRequest) {
-        toastShow({
-          message: LL.CardFlow.ReplaceCard.errors.replaceFailedCardLocked(),
-          LL,
-        });
-      }
+    const replacementId = await requestReplacement(requestKey, request);
+    if (!replacementId) return;
+
+    /** blink-card doesn't charge or send a virtual card's replacement yet. */
+    if (isVirtualCard) {
+      finishRequest();
       return;
     }
 
-    completeFlow();
-    navigation.replace('cardStatusScreen', {
-      title: LL.CardFlow.ReplaceCard.Status.title(),
-      subtitle: LL.CardFlow.ReplaceCard.Status.subtitle(),
-      buttonLabel: LL.CardFlow.ReplaceCard.Status.buttonLabel(),
-      navigateTo: 'cardDashboardScreen',
-      iconName: 'delivery',
-      iconColor: colors.success,
-      /** blink-card keeps the request and makes the new card later: none to show yet. */
-      showCard: false,
-      showAddToWallet: false,
-    });
+    keepUnpaidReplacement(cardId, requestKey, replacementId);
+    const outcome = await payReplacement(replacementId);
+    const isRequestWaiting = WAITING_OUTCOMES.includes(outcome);
+    if (!isRequestWaiting) forgetUnpaidReplacement(cardId);
+
+    switch (outcome) {
+      case PayReplacementOutcome.Paid:
+        finishRequest();
+        break;
+      /** blink-card found the balance short at its own price: the step reads it again
+       *  and holds the payment until funds are added. */
+      case PayReplacementOutcome.ShortOfBalance:
+        toastShow({
+          message: LL.CardFlow.ReplaceCard.Confirm.shortOfBalanceDescription({
+            fee: replacementFee,
+          }),
+          LL,
+        });
+        refetchBalance().catch(() => undefined);
+        break;
+    }
   }, [
     queueFlowLockDecision,
     decideReportIssue,
-    handLockToRequest,
-    replaceCard,
-    cardId,
     state.selectedIssue,
-    readFlowLock,
     isRequestReady,
+    isBalanceShortOfFee,
     isVirtualCard,
     shippingAddress,
     phone,
-    completeFlow,
-    navigation,
+    cardId,
+    requestReplacement,
+    payReplacement,
+    finishRequest,
     LL,
-    colors.success,
+    replacementFee,
+    refetchBalance,
   ]);
+
+  const addFunds = useCallback(() => {
+    navigation.navigate('conversionDetails', { destination: CARD });
+  }, [navigation]);
 
   /** A second tap can land before the loading state disables the button. */
   const { run: runSubmitOnce, isRunning: isSubmitRunning } = submitGuard;
@@ -349,7 +445,11 @@ export const ReplaceCardScreen: React.FC = () => {
     reportIssueGuard.isRunning,
   );
 
-  const loading = replaceLoading || lockLoading || isReportIssueBusy || isSubmitBusy;
+  const loading = replaceLoading || payLoading || lockLoading || isReportIssueBusy || isSubmitBusy;
+  const isConfirmDisabled = !isRequestReady || isBalanceShortOfFee;
+  const confirmButtonLabel = isVirtualCard
+    ? LL.CardFlow.ReplaceCard.Confirm.submitRequest()
+    : LL.CardFlow.ReplaceCard.Confirm.pay({ fee: replacementFee });
 
   const stepConfig = useMemo((): StepConfig => {
     switch (currentStep) {
@@ -380,9 +480,9 @@ export const ReplaceCardScreen: React.FC = () => {
           iconColor: colors.success,
           title: LL.CardFlow.ReplaceCard.Confirm.title(),
           subtitle: LL.CardFlow.ReplaceCard.Confirm.subtitle(),
-          buttonLabel: LL.CardFlow.ReplaceCard.Confirm.submitRequest(),
+          buttonLabel: confirmButtonLabel,
           onButtonPress: submitOnce,
-          isButtonDisabled: !isRequestReady,
+          isButtonDisabled: isConfirmDisabled,
         };
     }
   }, [
@@ -394,6 +494,8 @@ export const ReplaceCardScreen: React.FC = () => {
     isRequestReady,
     goToNextStep,
     submitOnce,
+    confirmButtonLabel,
+    isConfirmDisabled,
   ]);
 
   const stepContent = useMemo((): React.ReactNode => {
@@ -425,6 +527,9 @@ export const ReplaceCardScreen: React.FC = () => {
             issueType={state.selectedIssue}
             isVirtualCard={isVirtualCard}
             shippingAddress={shippingAddress}
+            replacementFee={replacementFee}
+            isShortOfBalance={isBalanceShortOfFee}
+            onAddFunds={addFunds}
           />
         );
     }
@@ -439,6 +544,9 @@ export const ReplaceCardScreen: React.FC = () => {
     setCustomAddress,
     isVirtualCard,
     shippingAddress,
+    replacementFee,
+    isBalanceShortOfFee,
+    addFunds,
   ]);
 
   if (cardLoading || addressLoading) {

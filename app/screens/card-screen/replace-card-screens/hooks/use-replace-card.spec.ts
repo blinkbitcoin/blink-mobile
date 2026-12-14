@@ -2,7 +2,7 @@ import type { ShippingAddressInput } from '@app/graphql/generated';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import {
   ReplaceCardOutcome,
-  type ReplaceCardOutcomeType,
+  type ReplaceCardResult,
   useReplaceCard,
 } from '@app/screens/card-screen/replace-card-screens/hooks/use-replace-card';
 import { Issue, type IssueType } from '@app/screens/card-screen/replace-card-screens/steps/types';
@@ -61,7 +61,7 @@ const alreadyRequested = () =>
 
 const replace = async (issue: IssueType = Issue.Lost) => {
   const { result } = await renderHook(() => useReplaceCard());
-  let outcome: ReplaceCardOutcomeType | undefined;
+  let outcome: ReplaceCardResult | undefined;
   await act(async () => {
     outcome = await result.current.replaceCard({
       cardId: 'card-123',
@@ -87,7 +87,10 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace(issue);
 
-    expect(outcome).toBe(ReplaceCardOutcome.Requested);
+    expect(outcome).toEqual({
+      outcome: ReplaceCardOutcome.Requested,
+      replacementId: 'r-1',
+    });
     expect(mockMutate).toHaveBeenCalledWith({
       variables: {
         input: {
@@ -105,7 +108,7 @@ describe('useReplaceCard', () => {
     mockMutate.mockResolvedValue({ data: { cardReplace: { id: 'r-1' } }, error: undefined });
     const { result } = await renderHook(() => useReplaceCard());
 
-    let outcome: ReplaceCardOutcomeType | undefined;
+    let outcome: ReplaceCardResult | undefined;
     await act(async () => {
       outcome = await result.current.replaceCard({
         cardId: 'card-123',
@@ -113,7 +116,10 @@ describe('useReplaceCard', () => {
       });
     });
 
-    expect(outcome).toBe(ReplaceCardOutcome.Requested);
+    expect(outcome).toEqual({
+      outcome: ReplaceCardOutcome.Requested,
+      replacementId: 'r-1',
+    });
     expect(mockMutate).toHaveBeenCalledWith({
       variables: { input: { cardId: 'card-123', reason: 'LOST' } },
     });
@@ -124,7 +130,7 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Unknown);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Unknown);
   });
 
   it("shows the server's message when the request is refused", async () => {
@@ -132,7 +138,7 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Failed);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Failed);
     expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Some error' }));
   });
 
@@ -141,7 +147,7 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
     expect(toastShow).toHaveBeenCalledTimes(1);
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'You already asked to replace this card.' }),
@@ -153,7 +159,7 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'You already asked to replace this card.' }),
     );
@@ -164,7 +170,7 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Failed);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Failed);
     expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid address' }));
   });
 
@@ -173,7 +179,7 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Unknown);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Unknown);
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'Failed to replace card. Please try again.' }),
     );
@@ -185,7 +191,7 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Unknown);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Unknown);
     expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Network error' }));
   });
 
@@ -194,7 +200,7 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Unknown);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Unknown);
     expect(toastShow).not.toHaveBeenCalled();
   });
 });
