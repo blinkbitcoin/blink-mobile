@@ -3,7 +3,14 @@ import { describe, it } from 'node:test';
 import { defaultSelectorStrategy } from '../../../src/adapters/default-selector-strategy.mts';
 import { maestroYamlEmitter } from '../../../src/adapters/maestro-yaml-emitter.mts';
 import type { Action, ExecutionPlan } from '../../../src/domain/ir.mts';
-import { a11y, expectBelow, expectSwitch, text } from '../../../src/dsl/index.mts';
+import {
+  a11y,
+  dynamicText,
+  expectBelow,
+  expectSwitch,
+  expectVisible,
+  text,
+} from '../../../src/dsl/index.mts';
 
 const emit = (actions: readonly Action[]): string => {
   const emitter = maestroYamlEmitter({
@@ -48,5 +55,10 @@ describe('MaestroYamlEmitter positional and state-agnostic assertions', () => {
       ),
       yaml,
     );
+  });
+
+  it('emits dynamicText as a literal text selector', () => {
+    const yaml = emit([expectVisible(dynamicText('satoshi@blink.sv'))]);
+    assert.ok(yaml.includes('text: satoshi@blink\\.sv'), yaml);
   });
 });

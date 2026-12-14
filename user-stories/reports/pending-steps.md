@@ -12,8 +12,8 @@ list; `propose` does (`--order unlock`).
 | Steps missing | Variants |
 | --- | --- |
 | 1 | 207 |
-| 2 | 555 |
-| 3 | 558 |
+| 2 | 556 |
+| 3 | 555 |
 
 ### Patterns by the variants they would complete
 
@@ -60,9 +60,9 @@ list; `propose` does (`--order unlock`).
 | 2 | Given I slid to 100% of 200 sats for an on-chain address with a 300 sat fee | custodial/send-143--fee-swallows-it, non-custodial/send-143--fee-swallows-it |
 | 2 | Given a signed-in custodial user whose last two requests to Blink failed with no answer or a server error | custodial/earn-033--blink-s-servers-are-not-answering, custodial/people-037--blink-s-servers-are-not-answering |
 
-… and 141 more groups (see status.json).
+… and 140 more groups (see status.json).
 
-### 2 steps away (555)
+### 2 steps away (556)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ list; `propose` does (`--order unlock`).
 
 … and 408 more groups (see status.json).
 
-### 3 steps away (558)
+### 3 steps away (555)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
@@ -94,7 +94,7 @@ list; `propose` does (`--order unlock`).
 | 2 | Given I have entered one wrong PIN + Then the keypad reads "X" + When I force-quit the app and open it again | custodial/security-039--the-count-survives-a-relaunch, non-custodial/security-039--the-count-survives-a-relaunch |
 | 2 | Given I have entered one wrong PIN and the countdown has ended + Then "X" counts down + When I enter another wrong PIN | custodial/security-036--a-second-wrong-entry-waits-longer, non-custodial/security-036--a-second-wrong-entry-waits-longer |
 
-… and 409 more groups (see status.json).
+… and 407 more groups (see status.json).
 
 ## By frequency
 
@@ -920,219 +920,218 @@ the order to grow the step library in.
 | 815 | 2 | Then the withdrawal is requested from the card's service | receive-077 |
 | 816 | 2 | Then then it reads in the display currency with its symbol | home-055 |
 | 817 | 2 | Then there is no "X" and no "X" button | transactions-020, transactions-025 |
-| 818 | 2 | Then there is no "X" card | account-043, settings-051 |
-| 819 | 2 | Then there is no close control | account-099, account-101 |
-| 820 | 2 | Then there is no third input | convert-025 |
-| 821 | 2 | Then transactions of both wallets are listed | transactions-002 |
-| 822 | 2 | Then typing 10 in it fills the Bitcoin and Dollar rows with the equivalents | convert-005 |
-| 823 | 2 | When "X" opens | account-024, security-064 |
-| 824 | 2 | When "X" shows | account-109, account-110 |
-| 825 | 2 | When I background the app for a minute and return | send-039 |
-| 826 | 2 | When I background the app for ten seconds and return | send-175 |
-| 827 | 2 | When I bring Blink back to the foreground | receive-071 |
-| 828 | 2 | When I change "X" to "X" and leave the field | card-013, card-087 |
-| 829 | 2 | When I clear the field and leave it | settings-078 |
-| 830 | 2 | When I clear the note and leave the field | receive-039 |
-| 831 | 2 | When I close it | home-085, home-093 |
-| 832 | 2 | When I close the first splash | receive-068 |
-| 833 | 2 | When I close the sheet | send-149 |
-| 834 | 2 | When I confirm the closure | account-051, card-109 |
-| 835 | 2 | When I drag the handle up past the threshold and release | home-033 |
-| 836 | 2 | When I drag the slider to 97% | send-021 |
-| 837 | 2 | When I enter "X" again | security-003 |
-| 838 | 2 | When I enter a third wrong PIN after the countdown | security-038, security-047 |
-| 839 | 2 | When I enter another wrong PIN | security-036 |
-| 840 | 2 | When I enter my PIN | security-042 |
-| 841 | 2 | When I focus "X" | receive-050 |
-| 842 | 2 | When I force-quit the app and open it again | security-039 |
-| 843 | 2 | When I hide amounts | home-058, home-077 |
-| 844 | 2 | When I hold an invoice QR in view for several seconds | send-056 |
-| 845 | 2 | When I hold the thumb and drag it to 50% | send-044 |
-| 846 | 2 | When I leave the app for 10 minutes and come back | security-043 |
-| 847 | 2 | When I open "X" from Settings and pass the security checks | security-044, security-046 |
-| 848 | 2 | When I open "X", pick "X" and tap "X" | card-021, card-130 |
-| 849 | 2 | When I open a lightning: link holding an invoice | send-088 |
-| 850 | 2 | When I open a payment link holding a phone number | send-089 |
-| 851 | 2 | When I open https://pay.blink.sv/maria | send-016 |
-| 852 | 2 | When I open that transaction's details | card-026 |
-| 853 | 2 | When I open the app and cancel the device prompt | security-032, security-034 |
-| 854 | 2 | When I open the app from a cold start and enter "X" | security-008 |
-| 855 | 2 | When I open the backup phrase screen | security-014, security-051 |
-| 856 | 2 | When I open the card details | card-074, card-075 |
-| 857 | 2 | When I open the details | card-078 |
-| 858 | 2 | When I open the transaction | card-080, card-081 |
-| 859 | 2 | When I open the transaction history again | transactions-033 |
-| 860 | 2 | When I paste a bitcoin address with a wrong checksum | send-073 |
-| 861 | 2 | When I paste a payment request with an amount that cannot be read | send-071 |
-| 862 | 2 | When I paste a signet invoice | send-070 |
-| 863 | 2 | When I paste an expired invoice | send-069 |
-| 864 | 2 | When I paste it on the Send to screen and press "X" | send-075 |
-| 865 | 2 | When I pick "X" | receive-008 |
-| 866 | 2 | When I pick "X" and tap "X" | card-126, card-127 |
-| 867 | 2 | When I pick a photo containing an invoice QR | send-005 |
-| 868 | 2 | When I pick a photo without a QR code | send-060 |
-| 869 | 2 | When I press "X" and the request succeeds | receive-062 |
-| 870 | 2 | When I press "X" on the "X" alert | send-004 |
-| 871 | 2 | When I press "X" with a valid number | onboarding-014, onboarding-061 |
-| 872 | 2 | When I press "X" without typing a note | send-125 |
-| 873 | 2 | When I press the NFC button | receive-076 |
-| 874 | 2 | When I press the clear button | send-065 |
-| 875 | 2 | When I press the clipboard button | send-063 |
-| 876 | 2 | When I press the clipboard button on the scanner | send-006 |
-| 877 | 2 | When I press the gallery button | send-061 |
-| 878 | 2 | When I press the graph button | home-002 |
-| 879 | 2 | When I press the menu button | home-042 |
-| 880 | 2 | When I press the system back button | account-108, security-018 |
-| 881 | 2 | When I pull the screen down | account-041 |
-| 882 | 2 | When I pull to refresh | home-045 |
-| 883 | 2 | When I reach 500 characters | receive-040 |
-| 884 | 2 | When I replace it with "X" and press "X" | send-124 |
-| 885 | 2 | When I restart the app and tap "X" on a Bitcoin request | receive-055 |
-| 886 | 2 | When I scan a code holding "X" | send-058 |
-| 887 | 2 | When I scan a code that offers several merchants | send-054 |
-| 888 | 2 | When I scan a valid Lightning invoice | send-002 |
-| 889 | 2 | When I scan an LNURL whose service does not answer | send-057 |
-| 890 | 2 | When I scan an expired invoice | send-003 |
-| 891 | 2 | When I scan an lnurl-withdraw code | send-055 |
-| 892 | 2 | When I send Blink to the background | receive-069 |
-| 893 | 2 | When I set the amount back to zero | receive-037 |
-| 894 | 2 | When I slide again | send-034, send-150 |
-| 895 | 2 | When I slide to send $5.00 to maria@blink.sv | send-048, send-156 |
-| 896 | 2 | When I slide to send again | send-042, send-157 |
-| 897 | 2 | When I swap the amount to SAT and close the sheet without setting an amount | receive-054 |
-| 898 | 2 | When I switch "X" on and cancel the device prompt | security-025 |
-| 899 | 2 | When I switch it on | security-005 |
-| 900 | 2 | When I switch to Dollar and back to Bitcoin | receive-044 |
-| 901 | 2 | When I switch to another app for 2 minutes and come back | security-042 |
-| 902 | 2 | When I switch to another app for 30 seconds and come back | security-010 |
-| 903 | 2 | When I tap "X" and tap the email address | settings-036 |
-| 904 | 2 | When I tap "X" on the profile screen | account-009 |
-| 905 | 2 | When I tap "X", enter 5 USD and confirm | receive-005 |
-| 906 | 2 | When I tap it again on the first page | settings-117 |
-| 907 | 2 | When I tap it and choose "X" | send-115 |
-| 908 | 2 | When I tap its close icon and tap "X" | account-057 |
-| 909 | 2 | When I tap its transfer button | account-062, account-094 |
-| 910 | 2 | When I tap the Bitcoin row | home-072 |
-| 911 | 2 | When I tap the QR code | receive-011 |
-| 912 | 2 | When I tap the address | receive-045 |
-| 913 | 2 | When I tap the amount | send-099 |
-| 914 | 2 | When I tap the back caret in the top-left corner | security-027 |
-| 915 | 2 | When I tap the balance | home-004 |
-| 916 | 2 | When I tap the card | settings-005, settings-092 |
-| 917 | 2 | When I tap the copy icon on "X" | card-076 |
-| 918 | 2 | When I tap the expiration link | receive-043 |
-| 919 | 2 | When I tap the eye icon in the Balances card | home-047 |
-| 920 | 2 | When I tap the greyed "X" | home-022, home-087 |
-| 921 | 2 | When I tap the handle | home-107 |
-| 922 | 2 | When I tap the header back control | settings-117 |
-| 923 | 2 | When I tap the logo three times | onboarding-030, onboarding-101 |
-| 924 | 2 | When I tap the main amount on Home | security-005 |
-| 925 | 2 | When I tap the store option | send-085 |
-| 926 | 2 | When I tap the wallet card | send-097 |
-| 927 | 2 | When I tap the wallet card on review | send-135 |
-| 928 | 2 | When I tick all four boxes and tap "X" | card-006, card-044 |
-| 929 | 2 | When I try to create a custodial account | onboarding-008, onboarding-044 |
-| 930 | 2 | When I type "X" in "X" | settings-024 |
-| 931 | 2 | When I type "X" in the field | send-064 |
-| 932 | 2 | When I type "X" in the note field and leave it | receive-006 |
-| 933 | 2 | When I type 2,500 sats | send-106 |
-| 934 | 2 | When I type 200,000 sats | send-104 |
-| 935 | 2 | When I type 5 | send-101 |
-| 936 | 2 | When I type 5 on the keypad | send-020 |
-| 937 | 2 | When I type 500 sats | send-103 |
-| 938 | 2 | When I type 5000 in "X" and leave the field | settings-077 |
-| 939 | 2 | When I type a Lightning address with an invalid host | send-072 |
-| 940 | 2 | When I type a code the server rejects as wrong | security-066, security-069 |
-| 941 | 2 | When I type an address whose service does not answer | send-074 |
-| 942 | 2 | When I wait four seconds | send-166 |
-| 943 | 2 | When a Lightning payment of $5.00 arrives | receive-025 |
-| 944 | 2 | When a Lightning payment of $5.00 with the note "X" arrives | receive-063 |
-| 945 | 2 | When a card with a plain URL is tapped | receive-020 |
-| 946 | 2 | When a card with an lnurl-pay link is tapped | receive-078 |
-| 947 | 2 | When a card with an lnurl-withdraw link is tapped | receive-077 |
-| 948 | 2 | When a minute passes | map-036 |
-| 949 | 2 | When a new transaction badge is announced | home-057 |
-| 950 | 2 | When a payment lands on Home | receive-072 |
-| 951 | 2 | When a payment of 99 SAT lands | receive-070 |
-| 952 | 2 | When amounts are hidden | home-048 |
-| 953 | 2 | When an on-chain payment to my wallet is seen in the mempool | receive-064 |
-| 954 | 2 | When five seconds pass | receive-058 |
-| 955 | 2 | When it is paid | receive-014 |
-| 956 | 2 | When it takes ten seconds | send-047 |
-| 957 | 2 | When my phone's language is French and I open the app | settings-086 |
-| 958 | 2 | When the "X" badge has settled and two seconds pass | convert-044, convert-045 |
-| 959 | 2 | When the amount step opens | send-096 |
-| 960 | 2 | When the approved screen opens | card-048 |
-| 961 | 2 | When the badge has settled and two seconds pass | convert-035 |
-| 962 | 2 | When the connection returns and the user taps the pill | map-027 |
-| 963 | 2 | When the creation screen opens | account-016, account-066 |
-| 964 | 2 | When the intro shows | account-098, account-100 |
-| 965 | 2 | When the issuer approves the application | card-024, card-007 |
-| 966 | 2 | When the link is tapped | settings-118 |
-| 967 | 2 | When the phone number screen opens | onboarding-012, onboarding-102 |
-| 968 | 2 | When the receipt opens from Sent | send-035 |
-| 969 | 2 | When the servers answer again and I press "X" | send-091 |
-| 970 | 2 | When the tag cannot be read | receive-079 |
-| 971 | 2 | When the user answers correctly | earn-027, earn-029 |
-| 972 | 2 | When the user answers correctly and returns to the section | earn-009 |
-| 973 | 2 | When the user changes the amount to 9,000 | convert-024 |
-| 974 | 2 | When the user drags the sheet down past its rest point | map-030 |
-| 975 | 2 | When the user drags the sheet up | map-008 |
-| 976 | 2 | When the user expands its sheet | map-039 |
-| 977 | 2 | When the user expands its sheet and taps "X" | map-037 |
-| 978 | 2 | When the user opens a contact's detail | people-007 |
-| 979 | 2 | When the user opens the dropdown and picks "X" | transactions-027 |
-| 980 | 2 | When the user pans the map | map-055, map-057 |
-| 981 | 2 | When the user pulls the list down | transactions-005 |
-| 982 | 2 | When the user searches "X" and a restaurant is also named Lolita | map-046 |
-| 983 | 2 | When the user slides the "X" control to the end | convert-007 |
-| 984 | 2 | When the user slides the control to confirm | convert-008, convert-036 |
-| 985 | 2 | When the user swipes to the third card | earn-019 |
-| 986 | 2 | When the user switches "X" on and closes the sheet | map-043 |
-| 987 | 2 | When the user taps "X" in the credit | map-038 |
-| 988 | 2 | When the user taps "X" on the first card | transactions-023, transactions-059 |
-| 989 | 2 | When the user taps a payment row | people-025 |
-| 990 | 2 | When the user taps a pin | map-009 |
-| 991 | 2 | When the user taps a pin and expands the sheet | map-040 |
-| 992 | 2 | When the user taps it and comes back from the detail | transactions-032 |
-| 993 | 2 | When the user taps its pin | map-011 |
-| 994 | 2 | When the user taps the amount | transactions-037 |
-| 995 | 2 | When the user taps the answer "X" | earn-022 |
-| 996 | 2 | When the user taps the clear button | map-048 |
-| 997 | 2 | When the user taps the clear button again | map-048 |
-| 998 | 2 | When the user taps the clear icon in the search bar | people-023 |
-| 999 | 2 | When the user taps the filter button | map-013 |
-| 1000 | 2 | When the user taps the link | map-011 |
-| 1001 | 2 | When the user taps the phone row | map-042 |
-| 1002 | 2 | When the user taps the pin | map-005 |
-| 1003 | 2 | When the user taps the send icon next to "X" | people-015 |
-| 1004 | 2 | When the user taps the share icon | map-012 |
-| 1005 | 2 | When the user taps the toggle button between the rows | convert-002 |
-| 1006 | 2 | When the user types "X" | map-047 |
-| 1007 | 2 | When the user types 1 sat | convert-019 |
-| 1008 | 2 | When the user types 1,000 in the top row | convert-018 |
-| 1009 | 2 | When the user types 20,000 in the Bitcoin row | convert-004 |
-| 1010 | 2 | When the user types 4,000 in the Bitcoin row | convert-022 |
-| 1011 | 2 | When they allow it | map-050 |
-| 1012 | 2 | When they later open "X" from the home screen | convert-046 |
-| 1013 | 2 | When they open "X" from Bitcoin to Dollar | convert-025 |
-| 1014 | 2 | When they open "X" from a deep link | convert-040 |
-| 1015 | 2 | When they open "X" from the home screen | convert-001 |
-| 1016 | 2 | When they open its sheet | map-007 |
-| 1017 | 2 | When they open the sheet | map-034 |
-| 1018 | 2 | When they open the sheet of a place with opening hours | map-035 |
-| 1019 | 2 | When they open the transaction history from the handle at the bottom of Home | transactions-001 |
-| 1020 | 2 | When they open the transaction history from the handle on Home | transactions-002 |
-| 1021 | 2 | When they open the transaction history with "X" selected | transactions-007 |
-| 1022 | 2 | When they scroll to the bottom of the history | transactions-031 |
-| 1023 | 2 | When they search "X" | map-045 |
-| 1024 | 2 | When they select "X" in the dropdown | transactions-029 |
-| 1025 | 2 | When they tap that row in the history | transactions-009 |
-| 1026 | 2 | When they tap the BTC wallet row | transactions-028 |
-| 1027 | 2 | When they tap the search field and type "X" | map-014 |
-| 1028 | 2 | When they tap the second section | earn-014 |
+| 818 | 2 | Then there is no close control | account-099, account-101 |
+| 819 | 2 | Then there is no third input | convert-025 |
+| 820 | 2 | Then transactions of both wallets are listed | transactions-002 |
+| 821 | 2 | Then typing 10 in it fills the Bitcoin and Dollar rows with the equivalents | convert-005 |
+| 822 | 2 | When "X" opens | account-024, security-064 |
+| 823 | 2 | When "X" shows | account-109, account-110 |
+| 824 | 2 | When I background the app for a minute and return | send-039 |
+| 825 | 2 | When I background the app for ten seconds and return | send-175 |
+| 826 | 2 | When I bring Blink back to the foreground | receive-071 |
+| 827 | 2 | When I change "X" to "X" and leave the field | card-013, card-087 |
+| 828 | 2 | When I clear the field and leave it | settings-078 |
+| 829 | 2 | When I clear the note and leave the field | receive-039 |
+| 830 | 2 | When I close it | home-085, home-093 |
+| 831 | 2 | When I close the first splash | receive-068 |
+| 832 | 2 | When I close the sheet | send-149 |
+| 833 | 2 | When I confirm the closure | account-051, card-109 |
+| 834 | 2 | When I drag the handle up past the threshold and release | home-033 |
+| 835 | 2 | When I drag the slider to 97% | send-021 |
+| 836 | 2 | When I enter "X" again | security-003 |
+| 837 | 2 | When I enter a third wrong PIN after the countdown | security-038, security-047 |
+| 838 | 2 | When I enter another wrong PIN | security-036 |
+| 839 | 2 | When I enter my PIN | security-042 |
+| 840 | 2 | When I focus "X" | receive-050 |
+| 841 | 2 | When I force-quit the app and open it again | security-039 |
+| 842 | 2 | When I hide amounts | home-058, home-077 |
+| 843 | 2 | When I hold an invoice QR in view for several seconds | send-056 |
+| 844 | 2 | When I hold the thumb and drag it to 50% | send-044 |
+| 845 | 2 | When I leave the app for 10 minutes and come back | security-043 |
+| 846 | 2 | When I open "X" from Settings and pass the security checks | security-044, security-046 |
+| 847 | 2 | When I open "X", pick "X" and tap "X" | card-021, card-130 |
+| 848 | 2 | When I open a lightning: link holding an invoice | send-088 |
+| 849 | 2 | When I open a payment link holding a phone number | send-089 |
+| 850 | 2 | When I open https://pay.blink.sv/maria | send-016 |
+| 851 | 2 | When I open that transaction's details | card-026 |
+| 852 | 2 | When I open the app and cancel the device prompt | security-032, security-034 |
+| 853 | 2 | When I open the app from a cold start and enter "X" | security-008 |
+| 854 | 2 | When I open the backup phrase screen | security-014, security-051 |
+| 855 | 2 | When I open the card details | card-074, card-075 |
+| 856 | 2 | When I open the details | card-078 |
+| 857 | 2 | When I open the transaction | card-080, card-081 |
+| 858 | 2 | When I open the transaction history again | transactions-033 |
+| 859 | 2 | When I paste a bitcoin address with a wrong checksum | send-073 |
+| 860 | 2 | When I paste a payment request with an amount that cannot be read | send-071 |
+| 861 | 2 | When I paste a signet invoice | send-070 |
+| 862 | 2 | When I paste an expired invoice | send-069 |
+| 863 | 2 | When I paste it on the Send to screen and press "X" | send-075 |
+| 864 | 2 | When I pick "X" | receive-008 |
+| 865 | 2 | When I pick "X" and tap "X" | card-126, card-127 |
+| 866 | 2 | When I pick a photo containing an invoice QR | send-005 |
+| 867 | 2 | When I pick a photo without a QR code | send-060 |
+| 868 | 2 | When I press "X" and the request succeeds | receive-062 |
+| 869 | 2 | When I press "X" on the "X" alert | send-004 |
+| 870 | 2 | When I press "X" with a valid number | onboarding-014, onboarding-061 |
+| 871 | 2 | When I press "X" without typing a note | send-125 |
+| 872 | 2 | When I press the NFC button | receive-076 |
+| 873 | 2 | When I press the clear button | send-065 |
+| 874 | 2 | When I press the clipboard button | send-063 |
+| 875 | 2 | When I press the clipboard button on the scanner | send-006 |
+| 876 | 2 | When I press the gallery button | send-061 |
+| 877 | 2 | When I press the graph button | home-002 |
+| 878 | 2 | When I press the menu button | home-042 |
+| 879 | 2 | When I press the system back button | account-108, security-018 |
+| 880 | 2 | When I pull the screen down | account-041 |
+| 881 | 2 | When I pull to refresh | home-045 |
+| 882 | 2 | When I reach 500 characters | receive-040 |
+| 883 | 2 | When I replace it with "X" and press "X" | send-124 |
+| 884 | 2 | When I restart the app and tap "X" on a Bitcoin request | receive-055 |
+| 885 | 2 | When I scan a code holding "X" | send-058 |
+| 886 | 2 | When I scan a code that offers several merchants | send-054 |
+| 887 | 2 | When I scan a valid Lightning invoice | send-002 |
+| 888 | 2 | When I scan an LNURL whose service does not answer | send-057 |
+| 889 | 2 | When I scan an expired invoice | send-003 |
+| 890 | 2 | When I scan an lnurl-withdraw code | send-055 |
+| 891 | 2 | When I send Blink to the background | receive-069 |
+| 892 | 2 | When I set the amount back to zero | receive-037 |
+| 893 | 2 | When I slide again | send-034, send-150 |
+| 894 | 2 | When I slide to send $5.00 to maria@blink.sv | send-048, send-156 |
+| 895 | 2 | When I slide to send again | send-042, send-157 |
+| 896 | 2 | When I swap the amount to SAT and close the sheet without setting an amount | receive-054 |
+| 897 | 2 | When I switch "X" on and cancel the device prompt | security-025 |
+| 898 | 2 | When I switch it on | security-005 |
+| 899 | 2 | When I switch to Dollar and back to Bitcoin | receive-044 |
+| 900 | 2 | When I switch to another app for 2 minutes and come back | security-042 |
+| 901 | 2 | When I switch to another app for 30 seconds and come back | security-010 |
+| 902 | 2 | When I tap "X" and tap the email address | settings-036 |
+| 903 | 2 | When I tap "X" on the profile screen | account-009 |
+| 904 | 2 | When I tap "X", enter 5 USD and confirm | receive-005 |
+| 905 | 2 | When I tap it again on the first page | settings-117 |
+| 906 | 2 | When I tap it and choose "X" | send-115 |
+| 907 | 2 | When I tap its close icon and tap "X" | account-057 |
+| 908 | 2 | When I tap its transfer button | account-062, account-094 |
+| 909 | 2 | When I tap the Bitcoin row | home-072 |
+| 910 | 2 | When I tap the QR code | receive-011 |
+| 911 | 2 | When I tap the address | receive-045 |
+| 912 | 2 | When I tap the amount | send-099 |
+| 913 | 2 | When I tap the back caret in the top-left corner | security-027 |
+| 914 | 2 | When I tap the balance | home-004 |
+| 915 | 2 | When I tap the card | settings-005, settings-092 |
+| 916 | 2 | When I tap the copy icon on "X" | card-076 |
+| 917 | 2 | When I tap the expiration link | receive-043 |
+| 918 | 2 | When I tap the eye icon in the Balances card | home-047 |
+| 919 | 2 | When I tap the greyed "X" | home-022, home-087 |
+| 920 | 2 | When I tap the handle | home-107 |
+| 921 | 2 | When I tap the header back control | settings-117 |
+| 922 | 2 | When I tap the logo three times | onboarding-030, onboarding-101 |
+| 923 | 2 | When I tap the main amount on Home | security-005 |
+| 924 | 2 | When I tap the store option | send-085 |
+| 925 | 2 | When I tap the wallet card | send-097 |
+| 926 | 2 | When I tap the wallet card on review | send-135 |
+| 927 | 2 | When I tick all four boxes and tap "X" | card-006, card-044 |
+| 928 | 2 | When I try to create a custodial account | onboarding-008, onboarding-044 |
+| 929 | 2 | When I type "X" in "X" | settings-024 |
+| 930 | 2 | When I type "X" in the field | send-064 |
+| 931 | 2 | When I type "X" in the note field and leave it | receive-006 |
+| 932 | 2 | When I type 2,500 sats | send-106 |
+| 933 | 2 | When I type 200,000 sats | send-104 |
+| 934 | 2 | When I type 5 | send-101 |
+| 935 | 2 | When I type 5 on the keypad | send-020 |
+| 936 | 2 | When I type 500 sats | send-103 |
+| 937 | 2 | When I type 5000 in "X" and leave the field | settings-077 |
+| 938 | 2 | When I type a Lightning address with an invalid host | send-072 |
+| 939 | 2 | When I type a code the server rejects as wrong | security-066, security-069 |
+| 940 | 2 | When I type an address whose service does not answer | send-074 |
+| 941 | 2 | When I wait four seconds | send-166 |
+| 942 | 2 | When a Lightning payment of $5.00 arrives | receive-025 |
+| 943 | 2 | When a Lightning payment of $5.00 with the note "X" arrives | receive-063 |
+| 944 | 2 | When a card with a plain URL is tapped | receive-020 |
+| 945 | 2 | When a card with an lnurl-pay link is tapped | receive-078 |
+| 946 | 2 | When a card with an lnurl-withdraw link is tapped | receive-077 |
+| 947 | 2 | When a minute passes | map-036 |
+| 948 | 2 | When a new transaction badge is announced | home-057 |
+| 949 | 2 | When a payment lands on Home | receive-072 |
+| 950 | 2 | When a payment of 99 SAT lands | receive-070 |
+| 951 | 2 | When amounts are hidden | home-048 |
+| 952 | 2 | When an on-chain payment to my wallet is seen in the mempool | receive-064 |
+| 953 | 2 | When five seconds pass | receive-058 |
+| 954 | 2 | When it is paid | receive-014 |
+| 955 | 2 | When it takes ten seconds | send-047 |
+| 956 | 2 | When my phone's language is French and I open the app | settings-086 |
+| 957 | 2 | When the "X" badge has settled and two seconds pass | convert-044, convert-045 |
+| 958 | 2 | When the amount step opens | send-096 |
+| 959 | 2 | When the approved screen opens | card-048 |
+| 960 | 2 | When the badge has settled and two seconds pass | convert-035 |
+| 961 | 2 | When the connection returns and the user taps the pill | map-027 |
+| 962 | 2 | When the creation screen opens | account-016, account-066 |
+| 963 | 2 | When the intro shows | account-098, account-100 |
+| 964 | 2 | When the issuer approves the application | card-024, card-007 |
+| 965 | 2 | When the link is tapped | settings-118 |
+| 966 | 2 | When the phone number screen opens | onboarding-012, onboarding-102 |
+| 967 | 2 | When the receipt opens from Sent | send-035 |
+| 968 | 2 | When the servers answer again and I press "X" | send-091 |
+| 969 | 2 | When the tag cannot be read | receive-079 |
+| 970 | 2 | When the user answers correctly | earn-027, earn-029 |
+| 971 | 2 | When the user answers correctly and returns to the section | earn-009 |
+| 972 | 2 | When the user changes the amount to 9,000 | convert-024 |
+| 973 | 2 | When the user drags the sheet down past its rest point | map-030 |
+| 974 | 2 | When the user drags the sheet up | map-008 |
+| 975 | 2 | When the user expands its sheet | map-039 |
+| 976 | 2 | When the user expands its sheet and taps "X" | map-037 |
+| 977 | 2 | When the user opens a contact's detail | people-007 |
+| 978 | 2 | When the user opens the dropdown and picks "X" | transactions-027 |
+| 979 | 2 | When the user pans the map | map-055, map-057 |
+| 980 | 2 | When the user pulls the list down | transactions-005 |
+| 981 | 2 | When the user searches "X" and a restaurant is also named Lolita | map-046 |
+| 982 | 2 | When the user slides the "X" control to the end | convert-007 |
+| 983 | 2 | When the user slides the control to confirm | convert-008, convert-036 |
+| 984 | 2 | When the user swipes to the third card | earn-019 |
+| 985 | 2 | When the user switches "X" on and closes the sheet | map-043 |
+| 986 | 2 | When the user taps "X" in the credit | map-038 |
+| 987 | 2 | When the user taps "X" on the first card | transactions-023, transactions-059 |
+| 988 | 2 | When the user taps a payment row | people-025 |
+| 989 | 2 | When the user taps a pin | map-009 |
+| 990 | 2 | When the user taps a pin and expands the sheet | map-040 |
+| 991 | 2 | When the user taps it and comes back from the detail | transactions-032 |
+| 992 | 2 | When the user taps its pin | map-011 |
+| 993 | 2 | When the user taps the amount | transactions-037 |
+| 994 | 2 | When the user taps the answer "X" | earn-022 |
+| 995 | 2 | When the user taps the clear button | map-048 |
+| 996 | 2 | When the user taps the clear button again | map-048 |
+| 997 | 2 | When the user taps the clear icon in the search bar | people-023 |
+| 998 | 2 | When the user taps the filter button | map-013 |
+| 999 | 2 | When the user taps the link | map-011 |
+| 1000 | 2 | When the user taps the phone row | map-042 |
+| 1001 | 2 | When the user taps the pin | map-005 |
+| 1002 | 2 | When the user taps the send icon next to "X" | people-015 |
+| 1003 | 2 | When the user taps the share icon | map-012 |
+| 1004 | 2 | When the user taps the toggle button between the rows | convert-002 |
+| 1005 | 2 | When the user types "X" | map-047 |
+| 1006 | 2 | When the user types 1 sat | convert-019 |
+| 1007 | 2 | When the user types 1,000 in the top row | convert-018 |
+| 1008 | 2 | When the user types 20,000 in the Bitcoin row | convert-004 |
+| 1009 | 2 | When the user types 4,000 in the Bitcoin row | convert-022 |
+| 1010 | 2 | When they allow it | map-050 |
+| 1011 | 2 | When they later open "X" from the home screen | convert-046 |
+| 1012 | 2 | When they open "X" from Bitcoin to Dollar | convert-025 |
+| 1013 | 2 | When they open "X" from a deep link | convert-040 |
+| 1014 | 2 | When they open "X" from the home screen | convert-001 |
+| 1015 | 2 | When they open its sheet | map-007 |
+| 1016 | 2 | When they open the sheet | map-034 |
+| 1017 | 2 | When they open the sheet of a place with opening hours | map-035 |
+| 1018 | 2 | When they open the transaction history from the handle at the bottom of Home | transactions-001 |
+| 1019 | 2 | When they open the transaction history from the handle on Home | transactions-002 |
+| 1020 | 2 | When they open the transaction history with "X" selected | transactions-007 |
+| 1021 | 2 | When they scroll to the bottom of the history | transactions-031 |
+| 1022 | 2 | When they search "X" | map-045 |
+| 1023 | 2 | When they select "X" in the dropdown | transactions-029 |
+| 1024 | 2 | When they tap that row in the history | transactions-009 |
+| 1025 | 2 | When they tap the BTC wallet row | transactions-028 |
+| 1026 | 2 | When they tap the search field and type "X" | map-014 |
+| 1027 | 2 | When they tap the second section | earn-014 |
 
-1513 one-off patterns not listed (see status.json).
+1510 one-off patterns not listed (see status.json).
 
 ## Text not in the app
 
@@ -1185,34 +1184,33 @@ more than one of: grow the map (or its overrides) rather than the step library.
 
 | # | Steps | Screen | Example stories |
 | --- | --- | --- | --- |
-| 1 | 6 | no path to the screen in the app map: "the account screen" | account-041, account-002, account-042 |
-| 2 | 4 | screen not in the app map: "Scan NFC Now" | receive-020, receive-078 |
-| 3 | 3 | no path to the screen in the app map: "Blink Card Fee Schedule" | card-136, card-138, card-139 |
-| 4 | 3 | no path to the screen in the app map: "Final step" | card-005, card-041 |
-| 5 | 3 | screen not in the app map: "Enter new PIN" | card-111, card-114 |
-| 6 | 3 | screen not in the app map: "Processing your application" | card-045, card-046, card-007 |
-| 7 | 2 | no path to the screen for the custodial namespace in the app map: "Terms and conditions" | card-006, card-042 |
-| 8 | 2 | no path to the screen in the app map: "Confirm transfer" | convert-032, convert-033 |
-| 9 | 2 | no path to the screen in the app map: "the display currency screen" | settings-081, settings-082 |
-| 10 | 2 | screen not in the app map: "API key created" | settings-034, settings-108 |
-| 11 | 2 | screen not in the app map: "Keep your backup phrase secret!" | account-020, account-073 |
-| 12 | 2 | screen not in the app map: "Subscribe" | card-003, card-036 |
-| 13 | 1 | no path to the screen for the non-custodial namespace in the app map: "the card dashboard" | card-030 |
-| 14 | 1 | no path to the screen in the app map: "Add to mobile wallet" | card-022 |
-| 15 | 1 | no path to the screen in the app map: "Confirm backup phrase" | account-076 |
-| 16 | 1 | no path to the screen in the app map: "Restore wallet" | account-081 |
-| 17 | 1 | no path to the screen in the app map: "Unclaimed Deposits" | transactions-052 |
-| 18 | 1 | no path to the screen in the app map: "What’s included" | card-033 |
-| 19 | 1 | screen not in the app map: "Back up your key" | onboarding-089 |
-| 20 | 1 | screen not in the app map: "Choose your backup method" | account-067 |
-| 21 | 1 | screen not in the app map: "Company valuation" | card-050 |
-| 22 | 1 | screen not in the app map: "Confirm new PIN" | card-113 |
-| 23 | 1 | screen not in the app map: "Contact support" | account-115 |
-| 24 | 1 | screen not in the app map: "Download your transaction history" | account-104 |
-| 25 | 1 | screen not in the app map: "Get an authenticator app" | onboarding-085 |
-| 26 | 1 | screen not in the app map: "How much would you like to invest?" | card-051 |
-| 27 | 1 | screen not in the app map: "Insufficient balance" | card-058 |
-| 28 | 1 | screen not in the app map: "Move your balance" | account-108 |
-| 29 | 1 | screen not in the app map: "Operator unreachable" | account-090 |
-| 30 | 1 | screen not in the app map: "Report card Issue" | card-125 |
-| 31 | 1 | screen not in the app map: "Verify your identity" | card-037 |
+| 1 | 4 | screen not in the app map: "Scan NFC Now" | receive-020, receive-078 |
+| 2 | 3 | no path to the screen in the app map: "Blink Card Fee Schedule" | card-136, card-138, card-139 |
+| 3 | 3 | no path to the screen in the app map: "Final step" | card-005, card-041 |
+| 4 | 3 | screen not in the app map: "Enter new PIN" | card-111, card-114 |
+| 5 | 3 | screen not in the app map: "Processing your application" | card-045, card-046, card-007 |
+| 6 | 2 | no path to the screen for the custodial namespace in the app map: "Terms and conditions" | card-006, card-042 |
+| 7 | 2 | no path to the screen in the app map: "Confirm transfer" | convert-032, convert-033 |
+| 8 | 2 | screen name is ambiguous in the app map (notificationSettingsScreen, notificationHistory): "Notifications" | settings-038, settings-114 |
+| 9 | 2 | screen not in the app map: "API key created" | settings-034, settings-108 |
+| 10 | 2 | screen not in the app map: "Keep your backup phrase secret!" | account-020, account-073 |
+| 11 | 2 | screen not in the app map: "Subscribe" | card-003, card-036 |
+| 12 | 1 | no path to the screen for the non-custodial namespace in the app map: "the card dashboard" | card-030 |
+| 13 | 1 | no path to the screen in the app map: "Add to mobile wallet" | card-022 |
+| 14 | 1 | no path to the screen in the app map: "Confirm backup phrase" | account-076 |
+| 15 | 1 | no path to the screen in the app map: "Restore wallet" | account-081 |
+| 16 | 1 | no path to the screen in the app map: "Unclaimed Deposits" | transactions-052 |
+| 17 | 1 | no path to the screen in the app map: "What’s included" | card-033 |
+| 18 | 1 | screen not in the app map: "Back up your key" | onboarding-089 |
+| 19 | 1 | screen not in the app map: "Choose your backup method" | account-067 |
+| 20 | 1 | screen not in the app map: "Company valuation" | card-050 |
+| 21 | 1 | screen not in the app map: "Confirm new PIN" | card-113 |
+| 22 | 1 | screen not in the app map: "Contact support" | account-115 |
+| 23 | 1 | screen not in the app map: "Download your transaction history" | account-104 |
+| 24 | 1 | screen not in the app map: "Get an authenticator app" | onboarding-085 |
+| 25 | 1 | screen not in the app map: "How much would you like to invest?" | card-051 |
+| 26 | 1 | screen not in the app map: "Insufficient balance" | card-058 |
+| 27 | 1 | screen not in the app map: "Move your balance" | account-108 |
+| 28 | 1 | screen not in the app map: "Operator unreachable" | account-090 |
+| 29 | 1 | screen not in the app map: "Report card Issue" | card-125 |
+| 30 | 1 | screen not in the app map: "Verify your identity" | card-037 |

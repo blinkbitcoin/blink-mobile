@@ -324,13 +324,28 @@
       "navigator": "RootNavigator",
       "titles": [
         "Login",
-        "Create new account"
+        "Create new account",
+        "the login method screen"
       ],
-      "reach": null,
+      "reach": {
+        "from": "getStarted",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Login"
+            }
+          }
+        ],
+        "namespaces": [
+          "logged-out"
+        ]
+      },
       "landmarks": [
         {
           "kind": "text",
-          "value": "Login"
+          "value": "Select preferred login method."
         }
       ],
       "requires": []
@@ -658,9 +673,31 @@
       "route": "defaultWallet",
       "navigator": "RootNavigator",
       "titles": [
-        "Default receive"
+        "Default receive",
+        "the default receive screen"
       ],
-      "reach": null,
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "textStartsWith",
+              "value": "Default receive"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "textStartsWith",
+              "value": "Default receive"
+            }
+          }
+        ],
+        "namespaces": [
+          "custodial"
+        ]
+      },
       "landmarks": [
         {
           "kind": "text",
@@ -673,9 +710,28 @@
       "route": "theme",
       "navigator": "RootNavigator",
       "titles": [
-        "Theme"
+        "Theme",
+        "the theme screen"
       ],
-      "reach": null,
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "textStartsWith",
+              "value": "Theme"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "textStartsWith",
+              "value": "Theme"
+            }
+          }
+        ]
+      },
       "landmarks": [
         {
           "kind": "text",
@@ -688,9 +744,29 @@
       "route": "language",
       "navigator": "RootNavigator",
       "titles": [
-        "Language preference"
+        "Language preference",
+        "Language",
+        "the language screen"
       ],
-      "reach": null,
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "textStartsWith",
+              "value": "Language"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "textStartsWith",
+              "value": "Language"
+            }
+          }
+        ]
+      },
       "landmarks": [
         {
           "kind": "text",
@@ -703,9 +779,28 @@
       "route": "currency",
       "navigator": "RootNavigator",
       "titles": [
-        "Display currency"
+        "Display currency",
+        "the display currency screen"
       ],
-      "reach": null,
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "textStartsWith",
+              "value": "Display currency"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "textStartsWith",
+              "value": "Display currency"
+            }
+          }
+        ]
+      },
       "landmarks": [
         {
           "kind": "text",
@@ -880,9 +975,28 @@
       "route": "accountScreen",
       "navigator": "RootNavigator",
       "titles": [
-        "Account"
+        "Account",
+        "the account screen"
       ],
-      "reach": null,
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "textStartsWith",
+              "value": "Your account"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "textStartsWith",
+              "value": "Your account"
+            }
+          }
+        ]
+      },
       "landmarks": [
         {
           "kind": "text",
@@ -929,9 +1043,29 @@
       "route": "notificationSettingsScreen",
       "navigator": "RootNavigator",
       "titles": [
-        "Notification settings"
+        "Notification settings",
+        "Notifications",
+        "the notifications screen"
       ],
-      "reach": null,
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "textStartsWith",
+              "value": "Notifications"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "textStartsWith",
+              "value": "Notifications"
+            }
+          }
+        ]
+      },
       "landmarks": [
         {
           "kind": "text",

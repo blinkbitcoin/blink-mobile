@@ -1,0 +1,90 @@
+// Canonical deterministic step matchers (see .agents/skills/blink-story-contract/SKILL.md).
+// Every expression here maps 1:1 to Maestro actions or an explicit capability requirement.
+import {
+  a11y,
+  backend,
+  background,
+  credentials,
+  device,
+  dynamicText,
+  expectBelow,
+  expectNotVisible,
+  expectSwitch,
+  expectVisible,
+  Given,
+  hideKeyboard,
+  launch,
+  runFixture,
+  scroll,
+  setNetwork,
+  Then,
+  tap,
+  text,
+  type,
+  When,
+  wait,
+} from '../../../tools/story-contract/src/dsl/index.mts';
+
+const absent = (label: string) => [expectNotVisible(text(label))];
+
+export default [
+  // Composable account & user preconditions
+  Given('my username is {string}', (username) => [runFixture('account', { username })]),
+  Given('my Dollar Balance holds ${int}', (dollars, { namespace, require }) => {
+    if (namespace === 'non-custodial') {
+      require(backend('spark-dollar-token'));
+      return [runFixture('account', { kind: 'non-custodial' })];
+    }
+    return [runFixture('account', { kind: 'custodial', usdCents: String(Number(dollars) * 100) })];
+  }),
+  Given('I have contacts {string}', (contacts) => [runFixture('account', { contacts })]),
+  Given('the user {string} exists', (username) => [runFixture('user', { username })]),
+
+  // Canonical actions
+  When('I tap text {string}', (value) => [tap(dynamicText(value))]),
+  When('I tap the {string} icon', (label) => [tap(a11y(label))]),
+  When('I scroll to {string}', (label) => [scroll(text(label))]),
+  When('I scroll to and tap {string}', (label) => [scroll(text(label)), tap(text(label))]),
+  When('I expand {string}', (label) => [scroll(text(label)), tap(text(label))]),
+  When('I type {string} into {string}', (value, field) => [
+    type(value, text(field)),
+    hideKeyboard(),
+  ]),
+  When('I background and return to the app', () => [background(), launch({ clearState: false })]),
+  When('I go offline', () => [setNetwork(false)]),
+  When('I go back online', () => [setNetwork(true)]),
+  When('I wait {int} seconds', (seconds) => [wait(Number(seconds) * 1000)]),
+  When('I hide the keyboard', () => [hideKeyboard()]),
+
+  // Canonical assertions
+  Then('I see text {string}', (value) => [expectVisible(dynamicText(value))]),
+  Then('I do not see {string}', absent),
+  Then('I do not see text {string}', (value) => [expectNotVisible(dynamicText(value))]),
+  Then('there is no {string}', absent),
+  Then('there is no {string} card', absent),
+  Then('there is no {string} section', absent),
+  Then('there is no {string} banner', absent),
+  Then('{string} is below {string}', (lower, upper) => [expectBelow(text(lower), text(upper))]),
+  Then('{string} is switched on', (label) => [expectSwitch(text(label), true)]),
+  Then('{string} is switched off', (label) => [expectSwitch(text(label), false)]),
+  Then('{string} is a switch', (label) => [expectSwitch(text(label))]),
+
+  // Explicit capability requirements for stories that cannot run on local backend + emulator
+  Given('a Blink Card backend is available', () => [], { requires: [backend('card')] }),
+  Given('a trial Level 0 device account', () => [], { requires: [backend('device-account')] }),
+  Given('a Spark dollar token is configured', () => [], {
+    requires: [backend('spark-dollar-token')],
+  }),
+  Given('a funded non-custodial wallet on regtest', () => [], {
+    requires: [credentials('breez'), backend('non-custodial-funding')],
+  }),
+  Given('a standalone bundled build is running', () => [], { requires: [backend('bundled-js')] }),
+  Given('network fault injection is active', () => [], { requires: [backend('fault-injection')] }),
+  Given('a restricted region gate is active', () => [], { requires: [backend('region-gate')] }),
+  Given('live BTCMap submission is available', () => [], { requires: [backend('btcmap')] }),
+  Given('a physical device with NFC is attached', () => [], { requires: [device('nfc')] }),
+  Given('a physical device with biometrics is attached', () => [], {
+    requires: [device('biometrics')],
+  }),
+  Given('a physical device with a camera is attached', () => [], { requires: [device('camera')] }),
+];

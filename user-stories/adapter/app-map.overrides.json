@@ -220,6 +220,163 @@
           "text": "common.search"
         }
       ]
+    },
+    "accountScreen": {
+      "$comment": "Settings' Your account row composes its label and level/kind.",
+      "titles": [
+        "the account screen",
+        "Account"
+      ],
+      "reach": {
+        "from": "settings",
+        "via": [
+          {
+            "scroll": {
+              "prefix": "common.yourAccount"
+            }
+          },
+          {
+            "tap": {
+              "prefix": "common.yourAccount"
+            }
+          }
+        ]
+      }
+    },
+    "defaultWallet": {
+      "$comment": "Settings' Default receive row composes its label and currency; custodial only on regtest (dollar balance is gated on non-custodial regtest).",
+      "titles": [
+        "Default receive",
+        "the default receive screen"
+      ],
+      "namespaces": [
+        "custodial"
+      ],
+      "reach": {
+        "from": "settings",
+        "via": [
+          {
+            "scroll": {
+              "prefix": "DefaultWalletScreen.title"
+            }
+          },
+          {
+            "tap": {
+              "prefix": "DefaultWalletScreen.title"
+            }
+          }
+        ]
+      }
+    },
+    "notificationSettingsScreen": {
+      "$comment": "Settings' Notifications row composes its label and summary.",
+      "titles": [
+        "Notifications",
+        "the notifications screen"
+      ],
+      "reach": {
+        "from": "settings",
+        "via": [
+          {
+            "scroll": {
+              "prefix": "common.notifications"
+            }
+          },
+          {
+            "tap": {
+              "prefix": "common.notifications"
+            }
+          }
+        ]
+      }
+    },
+    "language": {
+      "$comment": "Settings' Language row composes its label and active language.",
+      "titles": [
+        "Language",
+        "the language screen"
+      ],
+      "reach": {
+        "from": "settings",
+        "via": [
+          {
+            "scroll": {
+              "prefix": "common.language"
+            }
+          },
+          {
+            "tap": {
+              "prefix": "common.language"
+            }
+          }
+        ]
+      }
+    },
+    "currency": {
+      "$comment": "Settings' Display currency row composes its label and active currency.",
+      "titles": [
+        "the display currency screen"
+      ],
+      "reach": {
+        "from": "settings",
+        "via": [
+          {
+            "scroll": {
+              "prefix": "SettingsScreen.displayCurrency"
+            }
+          },
+          {
+            "tap": {
+              "prefix": "SettingsScreen.displayCurrency"
+            }
+          }
+        ]
+      }
+    },
+    "theme": {
+      "$comment": "Settings' Theme row composes its label and active mode.",
+      "titles": [
+        "the theme screen"
+      ],
+      "reach": {
+        "from": "settings",
+        "via": [
+          {
+            "scroll": {
+              "prefix": "SettingsScreen.theme"
+            }
+          },
+          {
+            "tap": {
+              "prefix": "SettingsScreen.theme"
+            }
+          }
+        ]
+      }
+    },
+    "login": {
+      "$comment": "Reached from Get Started by tapping Login.",
+      "titles": [
+        "the login method screen"
+      ],
+      "namespaces": [
+        "logged-out"
+      ],
+      "reach": {
+        "from": "getStarted",
+        "via": [
+          {
+            "tap": {
+              "text": "GetStartedScreen.login"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "text": "LoginMethodScreen.title"
+        }
+      ]
     }
   }
 }

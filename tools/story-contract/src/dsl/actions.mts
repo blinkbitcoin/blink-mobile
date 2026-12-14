@@ -6,6 +6,8 @@ import { regexError } from '../domain/text.mts';
 /** Builders of the plan IR (`src/domain/ir.mts`), so a step library never spells an object. */
 
 export const text = (value: string): Selector => ({ kind: 'text', value });
+/** Runtime or fixture text (username, address, amount) exempt from static i18n string checks. */
+export const dynamicText = (value: string): Selector => ({ kind: 'dynamicText', value });
 /** Text that starts with the prefix, such as a label with an amount after it. */
 export const textStartsWith = (prefix: string): Selector => ({
   kind: 'textStartsWith',

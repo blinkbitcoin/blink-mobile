@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  a11y,
+  background,
+  dynamicText,
+  expectBelow,
+  expectNotVisible,
+  expectSwitch,
+  expectVisible,
+  hideKeyboard,
+  launch,
+  runFixture,
+  scroll,
+  setNetwork,
+  tap,
+  text,
+  type,
+  wait,
+} from '../../../tools/story-contract/src/dsl/index.mts';
+import { i18nStringCatalog, stepTester } from '../../../tools/story-contract/src/testing/index.mts';
+import strings from '../app-strings.mts';
+import canonical from './canonical.mts';
+
+const steps = stepTester(canonical, i18nStringCatalog(strings));
+
+describe('canonical step matchers', () => {
+  it('resolves composable preconditions, actions, and assertions', async () => {
+    const cases: readonly (readonly [string, unknown, string | null])[] = [
+      ['Given my username is "satoshi"', [runFixture('account', { username: 'satoshi' })], null],
+      [
+        'Given my Dollar Balance holds $5',
+        [runFixture('account', { kind: 'custodial', usdCents: '500' })],
+        'custodial',
+      ],
+      [
+        'Given I have contacts "maria,jose"',
+        [runFixture('account', { contacts: 'maria,jose' })],
+        null,
+      ],
+      ['Given the user "maria" exists', [runFixture('user', { username: 'maria' })], null],
+      ['When I tap text "maria"', [tap(dynamicText('maria'))], null],
+      ['When I tap the "Home" icon', [tap(a11y('Home'))], null],
+      ['When I scroll to "Send"', [scroll(text('Send'))], null],
+      ['When I scroll to and tap "Send"', [scroll(text('Send')), tap(text('Send'))], null],
+      ['When I expand "Send"', [scroll(text('Send')), tap(text('Send'))], null],
+      [
+        'When I type "maria" into "Invoice or Address"',
+        [type('maria', text('Invoice or Address')), hideKeyboard()],
+        null,
+      ],
+      [
+        'When I background and return to the app',
+        [background(), launch({ clearState: false })],
+        null,
+      ],
+      ['When I go offline', [setNetwork(false)], null],
+      ['When I go back online', [setNetwork(true)], null],
+      ['When I wait 2 seconds', [wait(2000)], null],
+      ['When I hide the keyboard', [hideKeyboard()], null],
+      [
+        'Then I see text "satoshi@blink.sv"',
+        [expectVisible(dynamicText('satoshi@blink.sv'))],
+        null,
+      ],
+      ['Then I do not see "Send"', [expectNotVisible(text('Send'))], null],
+      [
+        'Then I do not see text "satoshi@blink.sv"',
+        [expectNotVisible(dynamicText('satoshi@blink.sv'))],
+        null,
+      ],
+      ['Then there is no "Send"', [expectNotVisible(text('Send'))], null],
+      ['Then there is no "Send" card', [expectNotVisible(text('Send'))], null],
+      ['Then there is no "Send" section', [expectNotVisible(text('Send'))], null],
+      ['Then there is no "Send" banner', [expectNotVisible(text('Send'))], null],
+      ['Then "Receive" is below "Send"', [expectBelow(text('Receive'), text('Send'))], null],
+      ['Then "PIN code" is switched on', [expectSwitch(text('PIN code'), true)], null],
+      ['Then "PIN code" is switched off', [expectSwitch(text('PIN code'), false)], null],
+      ['Then "PIN code" is a switch', [expectSwitch(text('PIN code'))], null],
+    ];
+    for (const [line, expected, namespace] of cases)
+      assert.deepEqual(await steps.actions(line, namespace), expected, line);
+  });
+
+  it('declares explicit capability requirements for non-local/hardware preconditions', async () => {
+    const cases: readonly (readonly [string, readonly string[], string | null])[] = [
+      ['Given my Dollar Balance holds $5', ['backend:spark-dollar-token'], 'non-custodial'],
+      ['Given a Blink Card backend is available', ['backend:card'], 'custodial'],
+      ['Given a trial Level 0 device account', ['backend:device-account'], 'custodial'],
+      ['Given a Spark dollar token is configured', ['backend:spark-dollar-token'], 'non-custodial'],
+      [
+        'Given a funded non-custodial wallet on regtest',
+        ['credentials:breez', 'backend:non-custodial-funding'],
+        'non-custodial',
+      ],
+      ['Given a standalone bundled build is running', ['backend:bundled-js'], 'non-custodial'],
+      ['Given network fault injection is active', ['backend:fault-injection'], 'custodial'],
+      ['Given a restricted region gate is active', ['backend:region-gate'], 'custodial'],
+      ['Given live BTCMap submission is available', ['backend:btcmap'], 'custodial'],
+      ['Given a physical device with NFC is attached', ['physical-device:nfc'], 'custodial'],
+      [
+        'Given a physical device with biometrics is attached',
+        ['physical-device:biometrics'],
+        'custodial',
+      ],
+      [
+        'Given a physical device with a camera is attached',
+        ['physical-device:camera'],
+        'custodial',
+      ],
+    ];
+    for (const [line, expected, namespace] of cases) {
+      const resolution = await steps.resolve(line, namespace);
+      assert.equal(resolution.kind, 'resolved', line);
+      assert.deepEqual(
+        resolution.requirements.map((requirement) => requirement.kind),
+        expected,
+        line,
+      );
+    }
+  });
+});

@@ -13,6 +13,8 @@ import { escapeRegex } from './text.mts';
  */
 export type Selector =
   | { readonly kind: 'text'; readonly value: string }
+  /** Runtime/fixture text (username, address, amount) not checked against static i18n strings. */
+  | { readonly kind: 'dynamicText'; readonly value: string }
   | { readonly kind: 'textStartsWith'; readonly value: string }
   | { readonly kind: 'textMatches'; readonly value: string }
   | { readonly kind: 'a11yLabel'; readonly value: string }
@@ -90,6 +92,7 @@ export const ACTION_FIELDS: Readonly<Record<ActionKind, readonly string[]>> = {
 
 const SELECTOR_KINDS: ReadonlySet<string> = new Set([
   'text',
+  'dynamicText',
   'textStartsWith',
   'textMatches',
   'a11yLabel',

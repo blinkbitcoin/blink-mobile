@@ -113,7 +113,7 @@ describe('parseOverrides', () => {
     );
     fails(
       { screens: { Home: { reach: { from: null, via: [{ tap: { id: 'x' } }] } } } },
-      'via[0].tap: "id" is not text or a11y',
+      'via[0].tap: "id" is not text, a11y or prefix',
     );
     fails(
       { screens: { Home: { reach: { from: null, via: [{ tap: { text: 1 } }] } } } },

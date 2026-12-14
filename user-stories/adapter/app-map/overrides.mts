@@ -65,11 +65,15 @@ const one = (fields: Fields, where: string): [string, unknown] => {
     : invalid(where, 'must have one field');
 };
 
-const SELECTORS: Readonly<Record<string, Selector['kind']>> = { text: 'text', a11y: 'a11yLabel' };
+const SELECTORS: Readonly<Record<string, Selector['kind']>> = {
+  text: 'text',
+  a11y: 'a11yLabel',
+  prefix: 'textStartsWith',
+};
 
 const selector = (value: unknown, where: string, context: OverrideContext): Selector => {
   const [by, key] = one(record(value, where), where);
-  const kind = SELECTORS[by] ?? invalid(where, `"${by}" is not text or a11y`);
+  const kind = SELECTORS[by] ?? invalid(where, `"${by}" is not text, a11y or prefix`);
   return typeof key === 'string'
     ? { kind, value: context.string(key) }
     : invalid(where, 'needs a translation key');

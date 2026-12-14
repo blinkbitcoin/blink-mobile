@@ -14,6 +14,7 @@ const pattern = (selector: Selector): Target => ({
  */
 const TARGETS: Readonly<Record<Selector['kind'], (selector: Selector) => Target>> = {
   text: ({ value }) => ({ by: 'text', value }),
+  dynamicText: ({ value }) => ({ by: 'text', value }),
   textStartsWith: pattern,
   textMatches: pattern,
   a11yLabel: ({ value }) => ({ by: 'label', value }),

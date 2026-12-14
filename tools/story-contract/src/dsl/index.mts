@@ -28,6 +28,7 @@ export {
   credentials,
   designId,
   device,
+  dynamicText,
   expectBelow,
   expectDisabled,
   expectEnabled,

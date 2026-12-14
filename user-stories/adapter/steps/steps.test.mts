@@ -287,9 +287,10 @@ describe("Blink's step library", () => {
     for (const [line, reason] of [
       ['Given I am on "Card fees"', 'screen not in the app map: "Card fees"'],
       ['Given I am on "Final step"', 'no path to the screen in the app map: "Final step"'],
+      ['When I open the account screen', null],
       [
-        'When I open the account screen',
-        'no path to the screen in the app map: "the account screen"',
+        'Given I am on "Confirm transfer"',
+        'no path to the screen in the app map: "Confirm transfer"',
       ],
       ['When I open Settings and tap "Send"', null],
       [
