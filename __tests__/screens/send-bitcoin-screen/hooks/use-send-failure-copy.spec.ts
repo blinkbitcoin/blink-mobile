@@ -59,6 +59,11 @@ describe("useSendFailureCopy", () => {
       () => LL.SelfCustodialError.earlierPaymentFound(),
     ],
     [
+      "an earlier payment of the same amount is still on its way",
+      SendAttemptRefusal.EarlierPaymentPending,
+      () => LL.SelfCustodialError.earlierPaymentPending(),
+    ],
+    [
       "an earlier attempt may still land",
       SendAttemptRefusal.MayStillLand,
       () => LL.SendBitcoinConfirmationScreen.paymentMayStillLand(),

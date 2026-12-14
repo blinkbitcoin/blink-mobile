@@ -243,8 +243,9 @@ type SendResult = Awaited<ReturnType<SendPaymentMutation>>
 const answerOfSend = ({ status }: SendResult): SendAnswer => {
   switch (status) {
     case PaymentSendResult.Success:
-    case PaymentSendResult.Pending:
       return SendAnswer.WentOut
+    case PaymentSendResult.Pending:
+      return SendAnswer.Pending
     case PaymentSendResult.Failure:
     case PaymentSendResult.AlreadyPaid:
       return SendAnswer.DidNotGoOut
@@ -317,6 +318,11 @@ const outcomeOf = (guarded: GuardedSend<SendResult>): SendPaymentOutcome => {
       return refused(SendAttemptRefusal.MayStillLand)
     case "historyUnreadable":
       return refused(SendAttemptRefusal.HistoryUnreadable, { checkHistory: true })
+    case "earlierPaymentPending":
+      return refused(
+        SendAttemptRefusal.EarlierPaymentPending,
+        guarded.payment ? { earlierPaymentId: guarded.payment.transactionId } : undefined,
+      )
     case "notStarted":
       return refused(SendAttemptRefusal.NotStarted)
   }

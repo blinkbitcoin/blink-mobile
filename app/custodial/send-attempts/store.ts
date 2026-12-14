@@ -44,13 +44,25 @@ export const SEND_ATTEMPTS_RETRY_MAX_DELAY_MS = 30_000
  *   held for its destination, and resolves once that is stored or could not be in time.
  *   Waited for before the outcome is told, so an app closed on that outcome does not
  *   leave the attempt standing for the next launch.
+ * - `pendingTo`: the sends to a destination answered as still on their way.
+ * - `holdPending`: keeps a send answered as still on its way, beside the attempt held for
+ *   its destination, until the history shows it settled or failed.
+ * - `settlePending`: takes a pending send back once it has.
  */
 export type SendAttemptStore = {
   isRead: () => Promise<boolean>
   get: (destination: string) => CustodialSendAttempt | undefined
   writeAhead: (destination: string, attempt: CustodialSendAttempt) => Promise<boolean>
   settle: (destination: string, idempotencyKey: string) => Promise<void>
+  pendingTo: (destination: string) => ReadonlyArray<CustodialSendAttempt>
+  holdPending: (destination: string, attempt: CustodialSendAttempt) => Promise<void>
+  settlePending: (destination: string, idempotencyKey: string) => Promise<void>
 }
+
+/** Where a pending send is kept: under its destination and key, apart from the attempt
+ *  held for the destination, which no destination key can be taken for. */
+const pendingKeyOf = (destination: string, idempotencyKey: string) =>
+  `${destination}\npending\n${idempotencyKey}`
 
 type StoredRead = "pending" | "read" | "failed"
 
@@ -168,7 +180,44 @@ const createSendAttemptStore = (
     ).then(noop, noop)
   }
 
-  return { isRead, get: (destination) => held.get(destination), writeAhead, settle }
+  const keepWithin = (): Promise<void> =>
+    withTimeout(keep(), SEND_ATTEMPTS_SETTLE_TIMEOUT_MS, "Send attempt pending").then(
+      noop,
+      noop,
+    )
+
+  const pendingTo = (destination: string): ReadonlyArray<CustodialSendAttempt> => {
+    const prefix = pendingKeyOf(destination, "")
+    return [...held.entries()]
+      .filter(([key]) => key.startsWith(prefix))
+      .map(([, attempt]) => attempt)
+  }
+
+  const holdPending = async (
+    destination: string,
+    attempt: CustodialSendAttempt,
+  ): Promise<void> => {
+    held.set(pendingKeyOf(destination, attempt.idempotencyKey), attempt)
+    await keepWithin()
+  }
+
+  const settlePending = async (
+    destination: string,
+    idempotencyKey: string,
+  ): Promise<void> => {
+    if (!held.delete(pendingKeyOf(destination, idempotencyKey))) return
+    await keepWithin()
+  }
+
+  return {
+    isRead,
+    get: (destination) => held.get(destination),
+    writeAhead,
+    settle,
+    pendingTo,
+    holdPending,
+    settlePending,
+  }
 }
 
 const stores = new Map<string, SendAttemptStore>()

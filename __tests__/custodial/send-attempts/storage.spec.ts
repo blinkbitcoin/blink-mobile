@@ -78,6 +78,16 @@ describe("custodial send attempts storage", () => {
     expect(await loadSendAttempts(ACCOUNT, NOW)).toEqual(attempts)
   })
 
+  it("keeps when a send was answered as still on its way", async () => {
+    const attempts = new Map([
+      ["to:bc1q\npending\nkey-1", attempt({ answeredPendingAtMs: NOW - 1000 })],
+    ])
+
+    await saveSendAttempts(ACCOUNT, attempts)
+
+    expect(await loadSendAttempts(ACCOUNT, NOW)).toEqual(attempts)
+  })
+
   it("removes what it kept once an account holds no attempt", async () => {
     stored({ "to:invoice": attempt() })
 
@@ -128,6 +138,10 @@ describe("custodial send attempts storage", () => {
       { ...attempt(), request: { entered: "SAT:1" } },
     ],
     ["has no finder", { ...attempt(), finder: null }],
+    [
+      "has a pending time that isn't a number",
+      { ...attempt(), answeredPendingAtMs: "now" },
+    ],
     ["has a finder of no kind it knows", { ...attempt(), finder: { kind: "spark" } }],
     [
       "has an invoice finder without its hash",

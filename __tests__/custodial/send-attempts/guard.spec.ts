@@ -76,12 +76,35 @@ const FOUND: LedgerLookup = { status: "found", payment: paymentFound }
 const NOT_FOUND: LedgerLookup = { status: "notFound" }
 const UNREADABLE: LedgerLookup = { status: "unreadable" }
 
-type FakeStore = SendAttemptStore & { held: Map<string, CustodialSendAttempt> }
+type FakeStore = SendAttemptStore & {
+  held: Map<string, CustodialSendAttempt>
+  pending: Map<string, CustodialSendAttempt>
+}
 
-const fakeStore = (entries: [string, CustodialSendAttempt][] = []): FakeStore => {
+const fakeStore = (
+  entries: [string, CustodialSendAttempt][] = [],
+  pendingEntries: [string, CustodialSendAttempt][] = [],
+): FakeStore => {
   const held = new Map(entries)
+  const pending = new Map(
+    pendingEntries.map(([destination, attempt]) => [
+      `${destination}\n${attempt.idempotencyKey}`,
+      attempt,
+    ]),
+  )
   return {
     held,
+    pending,
+    pendingTo: (destination) =>
+      [...pending.entries()]
+        .filter(([key]) => key.startsWith(`${destination}\n`))
+        .map(([, attempt]) => attempt),
+    holdPending: jest.fn(async (destination, attempt) => {
+      pending.set(`${destination}\n${attempt.idempotencyKey}`, attempt)
+    }),
+    settlePending: jest.fn(async (destination, idempotencyKey) => {
+      pending.delete(`${destination}\n${idempotencyKey}`)
+    }),
     isRead: jest.fn(async () => true),
     get: (destination) => held.get(destination),
     writeAhead: jest.fn(async (destination, attempt) => {
@@ -785,5 +808,166 @@ describe("paymentHashOf", () => {
 
   it("answers nothing for what doesn't decode, instead of throwing", () => {
     expect(paymentHashOf("LNURL1notaninvoice", "mainnet")).toBeUndefined()
+  })
+})
+
+/** #4504: a payment can't be taken back. While a send to a destination is still on its
+ *  way, another for the same amount is a second payment the sender most likely did not
+ *  mean, so it waits until the first has settled or failed. */
+describe("guardSendWith, no second payment while the first is on its way", () => {
+  const answerOf = ({ answer }: { answer: SendAnswer }) => answer
+  const sameRequest = { entered: "SAT:1000", settlement: "BTC:1000" }
+  const pendingSend = (overrides: Partial<CustodialSendAttempt> = {}) =>
+    storedAttempt({
+      request: sameRequest,
+      answeredPendingAtMs: NOW_MS - 60_000,
+      ...overrides,
+    })
+  const stillPending: LedgerLookup = {
+    status: "found",
+    payment: { ...paymentFound, status: "PENDING" },
+  }
+
+  it("keeps a send answered as pending, apart from the attempt it takes back", async () => {
+    const store = fakeStore()
+    const { send } = sendAnswering(SendAnswer.Pending)
+
+    await guardSendWith(depsWith(store))({ attempt: attemptTo(), send, answerOf })
+
+    expect(store.held.size).toBe(0)
+    expect(store.pendingTo("user:alice")).toEqual([
+      expect.objectContaining({
+        idempotencyKey: KEY,
+        request: sameRequest,
+        answeredPendingAtMs: NOW_MS,
+      }),
+    ])
+  })
+
+  it("refuses the same request while that send is still pending, sending nothing", async () => {
+    const store = fakeStore([], [["user:alice", pendingSend()]])
+    const deps = depsWith(store, { lookUp: jest.fn(async () => stillPending) })
+    const { send } = sendAnswering()
+
+    const guarded = await guardSendWith(deps)({ attempt: attemptTo(), send, answerOf })
+
+    expect(guarded).toEqual({
+      kind: "earlierPaymentPending",
+      payment: { ...paymentFound, status: "PENDING" },
+    })
+    expect(send).not.toHaveBeenCalled()
+    expect(store.pending.size).toBe(1)
+  })
+
+  it("refuses the same amount from the other wallet too", async () => {
+    const store = fakeStore([], [["user:alice", pendingSend()]])
+    const deps = depsWith(store, { lookUp: jest.fn(async () => stillPending) })
+    const { send } = sendAnswering()
+
+    const guarded = await guardSendWith(deps)({
+      attempt: attemptTo({
+        sendingWalletId: "wallet-usd",
+        request: { entered: "SAT:1000", settlement: "USD:70" },
+      }),
+      send,
+      answerOf,
+    })
+
+    expect(guarded.kind).toBe("earlierPaymentPending")
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ["settled", FOUND],
+    ["failed and was given back", NOT_FOUND],
+  ])("sends the same request once that send has %s", async (_, lookup) => {
+    const store = fakeStore([], [["user:alice", pendingSend()]])
+    const deps = depsWith(store, { lookUp: jest.fn(async () => lookup) })
+    const { send } = sendAnswering()
+
+    const guarded = await guardSendWith(deps)({ attempt: attemptTo(), send, answerOf })
+
+    expect(guarded.kind).toBe("sent")
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(store.pending.size).toBe(0)
+  })
+
+  it("sends nothing while the history can't say, and keeps the pending send", async () => {
+    const store = fakeStore([], [["user:alice", pendingSend()]])
+    const deps = depsWith(store, { lookUp: jest.fn(async () => UNREADABLE) })
+    const { send } = sendAnswering()
+
+    const guarded = await guardSendWith(deps)({ attempt: attemptTo(), send, answerOf })
+
+    expect(guarded).toEqual({ kind: "historyUnreadable" })
+    expect(send).not.toHaveBeenCalled()
+    expect(store.pending.size).toBe(1)
+  })
+
+  it("leaves a send for another amount alone, without asking about it", async () => {
+    const store = fakeStore(
+      [],
+      [
+        [
+          "user:alice",
+          pendingSend({ request: { entered: "SAT:500", settlement: "BTC:500" } }),
+        ],
+      ],
+    )
+    const deps = depsWith(store)
+    const { send } = sendAnswering()
+
+    const guarded = await guardSendWith(deps)({ attempt: attemptTo(), send, answerOf })
+
+    expect(guarded.kind).toBe("sent")
+    expect(deps.lookUp).not.toHaveBeenCalled()
+  })
+
+  it("refuses the same request under another key while the first is still running", async () => {
+    const store = fakeStore()
+    const guard = guardSendWith(depsWith(store))
+    const first = heldSend()
+    const second = sendAnswering()
+
+    const firstGuarded = guard({ attempt: attemptTo(), send: first.send, answerOf })
+    await flush()
+    const secondGuarded = await guard({
+      attempt: attemptTo({ idempotencyKey: OTHER_KEY }),
+      ...second,
+    })
+    first.answer(SendAnswer.WentOut)
+    await firstGuarded
+
+    expect(secondGuarded).toEqual({ kind: "earlierPaymentPending" })
+    expect(second.send).not.toHaveBeenCalled()
+  })
+
+  it("keeps a lost attempt found still pending, for the next send of it to wait for", async () => {
+    const store = fakeStore([["user:alice", storedAttempt({ request: sameRequest })]])
+    const deps = depsWith(store, { lookUp: jest.fn(async () => stillPending) })
+    const { send } = sendAnswering()
+
+    const guarded = await guardSendWith(deps)({ attempt: attemptTo(), send, answerOf })
+
+    expect(guarded.kind).toBe("foundThisSend")
+    expect(store.held.size).toBe(0)
+    expect(store.pendingTo("user:alice")).toEqual([
+      expect.objectContaining({ idempotencyKey: OTHER_KEY, answeredPendingAtMs: NOW_MS }),
+    ])
+  })
+
+  it("keeps a send whose 409 turns up its payment still pending", async () => {
+    const store = fakeStore()
+    const deps = depsWith(store, { lookUp: jest.fn(async () => stillPending) })
+    const send = jest.fn().mockRejectedValue(CONFLICT)
+
+    const guarded = await guardSendWith(deps)({
+      attempt: attemptTo(),
+      send,
+      answerOf: () => SendAnswer.Unknown,
+    })
+
+    expect(guarded.kind).toBe("foundThisSend")
+    expect(store.pendingTo("user:alice")).toHaveLength(1)
   })
 })

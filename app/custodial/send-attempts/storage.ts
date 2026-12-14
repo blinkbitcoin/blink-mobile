@@ -29,6 +29,10 @@ export type CustodialSendAttempt = {
   lookBackFromSec: number
   /** The account's transactions known as it first went out: none of them is its payment. */
   knownTransactionIds: ReadonlyArray<string>
+  /** When its answer said it went out and is still on its way (ms, this phone's clock):
+   *  kept until the history shows it settled or failed, so the same request to the
+   *  destination does not go out a second time meanwhile. */
+  answeredPendingAtMs?: number
 }
 
 /**
@@ -78,7 +82,9 @@ const isAttempt = (value: unknown): value is CustodialSendAttempt => {
     isString(value.sendingWalletId) &&
     isFinder(value.finder) &&
     isRequest(value.request)
-  return hasTimes && hasKnownIds && hasSend
+  const hasValidPending =
+    value.answeredPendingAtMs === undefined || isNumber(value.answeredPendingAtMs)
+  return hasTimes && hasKnownIds && hasSend && hasValidPending
 }
 
 const isFresh = (attempt: CustodialSendAttempt, nowMs: number): boolean =>
