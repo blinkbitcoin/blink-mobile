@@ -2713,6 +2713,7 @@ describe("a send the SDK answered as pending", () => {
     const again = await sendFor(asked("BTC:1000"), NEXT_KEY)
 
     expect(again.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentPending)
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
   })
 
   it("sends the same amount once the wallet shows it settled, and forgets it", async () => {
