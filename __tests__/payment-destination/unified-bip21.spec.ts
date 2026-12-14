@@ -231,7 +231,24 @@ describe("parseDestination with a BIP-21 amount (#4504)", () => {
     sendingWalletDescriptor: { id: "w1", currency: "BTC" },
   } as never
 
-  ;["abc", "-1", "1e-4", "0,0005", "0.000000001", "21000001"].forEach((amount) =>
+  ;[
+    "abc",
+    "-1",
+    "1e-4",
+    "0,0005",
+    "0.000000001",
+    "21000001",
+    "1X6",
+    "x1",
+    "0.000000005",
+    "1.000000001",
+    "21000000.000000004",
+    "21000000.00000001",
+    " 0.0005",
+    "%200.0005",
+    "0.0005+",
+    ".",
+  ].forEach((amount) =>
     it(`rejects amount=${amount} as an invalid amount rather than dropping it`, async () => {
       const destination = await parseDestination(
         parseParams(`bitcoin:${onchainAddress}?amount=${amount}`),
@@ -252,6 +269,28 @@ describe("parseDestination with a BIP-21 amount (#4504)", () => {
       )
 
       expect(destination).toEqual(expect.objectContaining({ valid: true }))
+    }),
+  )
+  ;[
+    ["0.00000001", 1],
+    ["1.", 100_000_000],
+    [".5", 50_000_000],
+    ["0.29", 29_000_000],
+    ["21000000", 2_100_000_000_000_000],
+    ["21000000.00000000", 2_100_000_000_000_000],
+  ].forEach(([amount, sats]) =>
+    it(`reads amount=${amount} as ${sats} sats`, async () => {
+      const destination = await parseDestination(
+        parseParams(`bitcoin:${onchainAddress}?amount=${amount}`),
+      )
+
+      expect(destination).toEqual(expect.objectContaining({ valid: true }))
+      if (!destination.valid || !("validDestination" in destination)) {
+        throw new Error("expected a send destination")
+      }
+      expect(destination.validDestination).toEqual(
+        expect.objectContaining({ amount: sats }),
+      )
     }),
   )
 
@@ -295,13 +334,19 @@ describe("parseDestination with a BIP-21 amount (#4504)", () => {
 
 describe("hasUnreadableAmount", () => {
   it("ignores a URI with no amount param", () => {
-    expect(hasUnreadableAmount(`bitcoin:${onchainAddress}`, undefined)).toBe(false)
+    expect(hasUnreadableAmount(`bitcoin:${onchainAddress}`)).toBe(false)
   })
 
-  it("passes an amount the parser read", () => {
-    expect(hasUnreadableAmount(`bitcoin:${onchainAddress}?amount=0.0005`, 50000)).toBe(
-      false,
-    )
+  it("passes a decimal bitcoin amount", () => {
+    expect(hasUnreadableAmount(`bitcoin:${onchainAddress}?amount=0.0005`)).toBe(false)
+  })
+
+  it("reads the amount whatever the case of the scheme", () => {
+    expect(hasUnreadableAmount(`BITCOIN:${onchainAddress}?amount=1X6`)).toBe(true)
+  })
+
+  it("reads only the amount param, not one named like it", () => {
+    expect(hasUnreadableAmount(`bitcoin:${onchainAddress}?xamount=abc`)).toBe(false)
   })
 })
 

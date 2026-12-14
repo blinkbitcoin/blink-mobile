@@ -29,28 +29,34 @@ export const getLnurlFromUnifiedUri = (rawInput: string): string | undefined => 
   return utils.parseLnUrl(value) ?? undefined
 }
 
-/**
- * True when a BIP-21 URI carries an `amount=` that blink-client could not read as
- * whole sats in range. The parser never rejects one: "abc", "-1" or "1e-4" come back
- * as NaN and anything under a sat as 0, which every caller reads as no amount, so the
- * payer would be left to type what the payee asked for. An explicit zero, or an
- * empty value, still means no amount.
- */
-export const hasUnreadableAmount = (
-  rawInput: string,
-  amount: number | undefined,
-): boolean => {
-  const match = rawInput.match(/[?&]amount=([^&\s]*)/)
-  if (!match || match[1] === "") return false
-  if (amount === undefined || Number.isNaN(amount)) return true
-  if (amount > MAX_BITCOIN_SATS) return true
-  let value = match[1]
+/** BIP-21's amount: decimal bitcoin, to the sat at most. */
+const BIP21_AMOUNT = /^(\d+(\.\d{0,8})?|\.\d{1,8})$/u
+
+/** The `amount=` of a BIP-21 URI, read as blink-client reads it. */
+const amountParamOf = (rawInput: string): string | null => {
+  const withoutProtocol = rawInput.replace(/^bitcoin:/iu, "")
   try {
-    value = decodeURIComponent(value)
+    return new URL(`bitcoin:${withoutProtocol}`).searchParams.get("amount")
   } catch {
-    // keep the raw value on malformed percent-encoding
+    return null
   }
-  return amount === 0 && Number(value) !== 0
+}
+
+/**
+ * True when a BIP-21 URI carries an `amount=` that is not decimal bitcoin to the sat, in
+ * range. blink-client never rejects one: it reads "abc" or " 0.0005" as NaN, also takes
+ * Lightning's "1X6" and "x1", and rounds anything past the sat, so the payer would be
+ * left to type, or sent, an amount the payee did not ask for. Checked on the URI's own
+ * text, whatever the parser made of it. An explicit zero, or an empty value, still means
+ * no amount.
+ */
+export const hasUnreadableAmount = (rawInput: string): boolean => {
+  const value = amountParamOf(rawInput)
+  if (!value) return false
+  if (!BIP21_AMOUNT.test(value)) return true
+  const [whole, fraction = ""] = value.split(".")
+  const sats = Number(whole || "0") * 100_000_000 + Number(fraction.padEnd(8, "0"))
+  return sats > MAX_BITCOIN_SATS
 }
 
 /**
