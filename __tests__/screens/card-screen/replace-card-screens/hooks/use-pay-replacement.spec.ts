@@ -77,6 +77,7 @@ describe("outcomeOfStatus", () => {
     [CardReplacementStatus.NewCardOrdered, PayReplacementOutcome.Paid],
     [CardReplacementStatus.Processing, PayReplacementOutcome.Paid],
     [CardReplacementStatus.Refunded, PayReplacementOutcome.Refunded],
+    [CardReplacementStatus.Canceled, PayReplacementOutcome.NotFound],
     [CardReplacementStatus.Requested, PayReplacementOutcome.NotPaid],
   ]
 
@@ -181,6 +182,15 @@ describe("usePayReplacement", () => {
     mockDispatch.mockResolvedValue(answering(CardReplacementStatus.Requested))
 
     expect(await pay()).toBe(PayReplacementOutcome.NotPaid)
+    expect(toastMessage()).toEqual(["Couldn't be paid."])
+  })
+
+  /** Canceled on another device: blink-card does nothing for it, and the next try asks
+   *  for a new one. */
+  it("says it couldn't be paid when the request was canceled", async () => {
+    mockDispatch.mockResolvedValue(answering(CardReplacementStatus.Canceled))
+
+    expect(await pay()).toBe(PayReplacementOutcome.NotFound)
     expect(toastMessage()).toEqual(["Couldn't be paid."])
   })
 

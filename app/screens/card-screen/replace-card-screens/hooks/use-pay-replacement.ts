@@ -28,7 +28,8 @@ export const PayReplacementOutcome = {
   Refunded: "refunded",
   /** The Card Balance doesn't cover the fee; the request waits to be paid. */
   ShortOfBalance: "shortOfBalance",
-  /** blink-card has no such request: the next try asks for a new one. */
+  /** blink-card has no such request open: it's unknown, or was canceled since. The next
+   *  try asks for a new one. */
   NotFound: "notFound",
   /** Not finished now, or not known to be: it may have been charged already. The request
    *  waits, and paying it again carries on without charging twice. */
@@ -52,13 +53,20 @@ const PAID_STATUSES: readonly CardReplacementStatus[] = [
   CardReplacementStatus.Processing,
 ]
 
+/** Answered statuses whose replacement isn't on its way: the member tries again. */
+const UNFINISHED_OUTCOMES: readonly PayReplacementOutcomeType[] = [
+  PayReplacementOutcome.NotPaid,
+  PayReplacementOutcome.NotFound,
+]
+
 /** What a dispatch that answered means for the request. One left as requested wasn't
- *  paid. */
+ *  paid, and blink-card does nothing for one canceled, here or on another device. */
 export const outcomeOfStatus = (
   status: CardReplacementStatus,
 ): PayReplacementOutcomeType => {
   if (PAID_STATUSES.includes(status)) return PayReplacementOutcome.Paid
   if (status === CardReplacementStatus.Refunded) return PayReplacementOutcome.Refunded
+  if (status === CardReplacementStatus.Canceled) return PayReplacementOutcome.NotFound
   return PayReplacementOutcome.NotPaid
 }
 
@@ -91,7 +99,7 @@ const messageOfErrorCode = (
   }
 }
 
-const firstErrorCode = (errors: readonly GraphQLFormattedError[]): unknown =>
+export const firstErrorCode = (errors: readonly GraphQLFormattedError[]): unknown =>
   errors.find(({ extensions }) => extensions?.code !== undefined)?.extensions?.code
 
 type UnpaidReplacement = { requestKey: string; replacementId: string }
@@ -155,10 +163,10 @@ export const usePayReplacement = () => {
 
         const outcome = outcomeOfStatus(status)
         const errorsLL = LL.CardFlow.ReplaceCard.errors
-        if (outcome === PayReplacementOutcome.Refunded)
-          toastShow({ message: errorsLL.paymentRefunded(), LL })
-        if (outcome === PayReplacementOutcome.NotPaid)
-          toastShow({ message: errorsLL.paymentFailed(), LL })
+        const isRefunded = outcome === PayReplacementOutcome.Refunded
+        const isNotFinished = UNFINISHED_OUTCOMES.includes(outcome)
+        if (isRefunded) toastShow({ message: errorsLL.paymentRefunded(), LL })
+        if (isNotFinished) toastShow({ message: errorsLL.paymentFailed(), LL })
         return outcome
       } catch (err) {
         const graphQLErrors = err instanceof ApolloError ? err.graphQLErrors : []
