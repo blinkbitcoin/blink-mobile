@@ -30,6 +30,8 @@ onFlowComplete:
       STORY: non-custodial/send/send-017--offline
       PHASE: steps
 - setAirplaneMode: enabled
+- launchApp:
+    clearState: false
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

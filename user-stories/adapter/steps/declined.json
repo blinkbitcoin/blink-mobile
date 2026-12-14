@@ -1,13 +1,7 @@
 {
-  "Then the \"X\" screen opens with the \"X\", \"X\" and \"X\" switches": "A check of the labels alone: it needs a check that each is a switch (by its state, as expectSwitch finds one).",
-  "Then the profile screen opens with an \"X\" button at the bottom": "Drops \"at the bottom\": it needs a check of where on the screen the button is.",
   "Then nothing is sent and a toast reads \"X\"": "Drops \"nothing is sent\": it needs a check that no payment left the wallet (its balance or history unchanged).",
-  "Then \"X\" takes me back to the Send to screen with nothing entered": "Drops \"with nothing entered\": it needs a check that the destination field is empty.",
-  "Then the Dollar row is greyed and reads \"X\"": "Drops \"greyed\": it needs a check of the row's disabled state.",
+  "Then the Dollar row is greyed and reads \"X\"": "Drops \"greyed\": DisabledFeature keeps Pressable enabled for the info modal and does not expose accessibilityState.disabled.",
   "Given the app points at the Staging instance": "Proposed as needing the card backend: the instance is set on the developer screen (a dev switch), and story flows run on the local backend, never Staging.",
   "Given I logged in on this device earlier": "Unclear state: an account logged in now, or one logged out with its data kept. The story has to say which.",
-  "Then the app returns to Get Started": "Its check, \"Create new account\", also shows on the login screen in create mode: it needs a landmark only Get Started has.",
-  "Then the login method screen opens": "Its check, \"Login\", is also a button on Get Started: it needs a landmark only the login method screen has.",
-  "Then the text \"X\" is centred in the list": "Drops \"centred\": it needs a check of where in the list the text sits.",
-  "Then the Get Started screen opens": "Its check, \"Create new account\", also shows on the login screen in create mode: it needs a landmark only Get Started has."
+  "Then the text \"X\" is centred in the list": "Drops \"centred\": it needs a check of where in the list the text sits."
 }

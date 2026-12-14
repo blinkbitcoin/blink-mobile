@@ -81,3 +81,13 @@ const CASES: readonly (readonly [string, unknown])[] = [
 it('llm-1039bfb7: every proposed step resolves to its actions', async () => {
   for (const [line, actions] of CASES) assert.deepEqual(await steps.actions(line), actions, line);
 });
+
+it('llm-1039bfb7: greyed Transfer requires spark-dollar-token in non-custodial', async () => {
+  const result = await steps.resolve('When I tap the greyed Transfer button', 'non-custodial');
+  assert.equal(result.kind, 'resolved');
+  assert.deepEqual(result.actions, [{ kind: 'tap', target: { kind: 'text', value: 'Transfer' } }]);
+  assert.deepEqual(
+    result.requirements.map((requirement) => requirement.kind),
+    ['backend:spark-dollar-token'],
+  );
+});

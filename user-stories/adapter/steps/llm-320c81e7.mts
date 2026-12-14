@@ -3,6 +3,7 @@
 import {
   credentials,
   Given,
+  launch,
   runFixture,
   setNetwork,
 } from '../../../tools/story-contract/src/dsl/index.mts';
@@ -10,7 +11,13 @@ import {
 export default [
   Given(
     'my non-custodial wallet cannot reach the network',
-    () => [runFixture('account', { kind: 'non-custodial' }), setNetwork(false)],
+    // Cold-restart after enabling airplane mode so the SDK lifecycle probes
+    // connectivity on startup and transitions into the offline state OfflineGate checks.
+    () => [
+      runFixture('account', { kind: 'non-custodial' }),
+      setNetwork(false),
+      launch({ clearState: false }),
+    ],
     { requires: [credentials('breez')] },
   ),
 ];

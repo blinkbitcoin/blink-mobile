@@ -1,19 +1,34 @@
 // What a person sees: text on screen, toasts, modals, screens, and the state of a button.
 import {
+  a11y,
+  expectBelow,
   expectDisabled,
   expectEnabled,
   expectNotVisible,
+  expectSwitch,
   expectVisible,
   step,
   Then,
+  tap,
   text,
 } from '../../../tools/story-contract/src/dsl/index.mts';
+import { appString } from '../app-strings.mts';
 import { composedText } from '../composed-text.mts';
 
 const visible = (...labels: string[]) => labels.map((label) => expectVisible(text(label)));
 const shows = (label: string) => visible(label);
 /** A row the app composes from its label and value ("Language: Español"). */
 const reads = (label: string) => composedText(label).map((selector) => expectVisible(selector));
+/** Get Started's unique logo accessibility label plus its Create button (unlike Login). */
+const getStarted = () => [
+  expectVisible(a11y(appString('GetStartedScreen.logoLabel'))),
+  expectVisible(text(appString('GetStartedScreen.createAccount'))),
+];
+/** Send to screen with an empty destination field (placeholder is visible only when empty). */
+const emptySendTo = () => [
+  expectVisible(text(appString('SendBitcoinScreen.destinationScreenTitle'))),
+  expectVisible(text(appString('SendBitcoinScreen.placeholder'))),
+];
 
 export default [
   step('I see {string}', shows),
@@ -58,4 +73,32 @@ export default [
   Then('there is no {string} row', (label) => [expectNotVisible(text(label))]),
   Then('there is no {string} button', (label) => [expectNotVisible(text(label))]),
   Then('no {string} button is shown', (label) => [expectNotVisible(text(label))]),
+  Then(
+    'the {string} screen opens with the {string}, {string} and {string} switches',
+    (screen, first, second, third) => [
+      expectVisible(text(screen)),
+      expectSwitch(text(first)),
+      expectSwitch(text(second)),
+      expectSwitch(text(third)),
+    ],
+  ),
+  Then('the top row shows {string} and the bottom row shows {string}', (top, bottom) => [
+    expectVisible(text(top)),
+    expectBelow(text(bottom), text(top)),
+  ]),
+  Then('the profile screen opens with an {string} button at the bottom', (label) => [
+    expectVisible(text(appString('common.accounts'))),
+    expectBelow(text(label), text(appString('common.accounts'))),
+  ]),
+  Then('{string} takes me back to the Send to screen with nothing entered', (label) => [
+    tap(text(label)),
+    ...emptySendTo(),
+  ]),
+  Then('the Send to screen opens with nothing entered', emptySendTo),
+  Then('the app returns to Get Started', getStarted),
+  Then('the app returns to the Get Started screen', getStarted),
+  Then('the Get Started screen opens', getStarted),
+  Then('the login method screen opens', () => [
+    expectVisible(text(appString('LoginMethodScreen.title'))),
+  ]),
 ];

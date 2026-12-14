@@ -7,6 +7,7 @@ import {
   backend,
   credentials,
   device,
+  expectBelow,
   expectDisabled,
   expectEnabled,
   expectNotVisible,
@@ -329,6 +330,70 @@ describe("Blink's step library", () => {
     assert.deepEqual((await steps.actions('When I open Settings')).slice(0, 2), [
       HOME_TAB,
       tap(a11y(appString('SettingsScreen.title'))),
+    ]);
+  });
+
+  it('requires a Spark dollar token for Stable Balance in Settings', async () => {
+    const resolution = await steps.resolve(
+      'When I tap "Stable Balance" in Settings',
+      'non-custodial',
+    );
+    assert.equal(resolution.kind, 'resolved');
+    assert.deepEqual(
+      resolution.requirements.map((requirement) => requirement.kind),
+      ['backend:spark-dollar-token'],
+    );
+  });
+
+  it('resolves positional, switch-list, empty-input, and screen-unique assertions', async () => {
+    const getStarted = [
+      expectVisible(a11y(appString('GetStartedScreen.logoLabel'))),
+      expectVisible(text(appString('GetStartedScreen.createAccount'))),
+    ];
+    const emptySendTo = [
+      expectVisible(text(appString('SendBitcoinScreen.destinationScreenTitle'))),
+      expectVisible(text(appString('SendBitcoinScreen.placeholder'))),
+    ];
+    assert.deepEqual(
+      await steps.actions(
+        'Then the "Security and Privacy" screen opens with the "Biometric", "Always hide balance" and "PIN code" switches',
+      ),
+      [
+        expectVisible(text('Security and Privacy')),
+        expectSwitch(text('Biometric')),
+        expectSwitch(text('Always hide balance')),
+        expectSwitch(text('PIN code')),
+      ],
+    );
+    assert.deepEqual(
+      await steps.actions('Then the top row shows "Bitcoin" and the bottom row shows "Dollar"'),
+      [expectVisible(text('Bitcoin')), expectBelow(text('Dollar'), text('Bitcoin'))],
+    );
+    assert.deepEqual(
+      await steps.actions(
+        'Then the profile screen opens with an "Add account" button at the bottom',
+      ),
+      [
+        expectVisible(text(appString('common.accounts'))),
+        expectBelow(text('Add account'), text(appString('common.accounts'))),
+      ],
+    );
+    assert.deepEqual(
+      await steps.actions('Then "Cancel" takes me back to the Send to screen with nothing entered'),
+      [tap(text('Cancel')), ...emptySendTo],
+    );
+    assert.deepEqual(
+      await steps.actions('Then the Send to screen opens with nothing entered'),
+      emptySendTo,
+    );
+    assert.deepEqual(await steps.actions('Then the app returns to Get Started'), getStarted);
+    assert.deepEqual(
+      await steps.actions('Then the app returns to the Get Started screen'),
+      getStarted,
+    );
+    assert.deepEqual(await steps.actions('Then the Get Started screen opens'), getStarted);
+    assert.deepEqual(await steps.actions('Then the login method screen opens'), [
+      expectVisible(text(appString('LoginMethodScreen.title'))),
     ]);
   });
 });

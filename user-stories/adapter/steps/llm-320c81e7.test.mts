@@ -28,6 +28,10 @@ const CASES: readonly (readonly [string, unknown, string | null])[] = [
         kind: 'setNetwork',
         online: false,
       },
+      {
+        kind: 'launch',
+        clearState: false,
+      },
     ],
     'non-custodial',
   ],

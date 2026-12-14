@@ -1,6 +1,7 @@
 // Getting around: every screen a story names is reached through the app map (app-map.json,
 // generated from the app's source), never by taps spelled out here.
 import {
+  backend,
   expectVisible,
   Given,
   launch,
@@ -65,6 +66,13 @@ export default [
     NAMED.map((screen) => step(`${opens} ${screen}`, (context) => reach(screen, context))),
   ),
   step('I open Settings and tap {string}', settingsRow),
+  // Stable Balance only exists on a network with a Spark dollar token (USDB on mainnet, or
+  // SPARK_REGTEST_TOKEN_IDENTIFIER on regtest). Require that capability so plain regtest
+  // marks these stories blocked instead of failing on a missing Settings row.
+  step('I tap "Stable Balance" in Settings', (context) => settingsRow('Stable Balance', context), {
+    priority: 1,
+    requires: [backend('spark-dollar-token')],
+  }),
   step('I tap {string} in Settings', settingsRow),
   step('I open {string}', open),
   step('they open {string}', open),
