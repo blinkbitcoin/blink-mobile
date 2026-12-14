@@ -52,7 +52,6 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
   const {
     sdk,
     address,
-    unitOfAccountAmount,
     feeTier = FeeTierOption.Medium,
     convertMoneyAmount,
     sendingWalletDescriptor,
@@ -61,6 +60,7 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
     destinationSpecifiedAmount,
   } = params
   const sendMax = destinationSpecifiedAmount ? false : params.sendMax
+  const unitOfAccountAmount = destinationSpecifiedAmount ?? params.unitOfAccountAmount
 
   /**
    * Same holder for every rebuild, as the LNURL detail keeps it: the send hook mints the
@@ -133,7 +133,10 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
             sendingWallet: sendingWalletDescriptor.currency,
           },
           idempotencyKeyRef,
-          requestedAs: requestedAsOf(unitOfAccountAmount, settlementAmount),
+          /** A BIP-21 amount fixes it: there is no other amount to tell a send by. */
+          requestedAs: destinationSpecifiedAmount
+            ? undefined
+            : requestedAsOf(unitOfAccountAmount, settlementAmount),
         }),
       }
     : { canSendPayment: false, canGetFee: false }

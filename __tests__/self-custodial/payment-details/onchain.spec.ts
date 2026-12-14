@@ -423,6 +423,29 @@ describe("createSelfCustodialOnchainPaymentDetails with a BIP-21 amount (#4504)"
     expect(detail.canSendMax).toBe(false)
   })
 
+  it("starts at the fixed amount whatever amount it is handed", () => {
+    const detail = createSelfCustodialOnchainPaymentDetails(
+      fixedParams({
+        unitOfAccountAmount: {
+          amount: 0,
+          currency: WalletCurrency.Btc,
+          currencyCode: "BTC",
+        },
+      }),
+    )
+
+    expect(detail.unitOfAccountAmount).toEqual(fixed)
+    expect(detail.canSendPayment).toBe(true)
+  })
+
+  it("records no sender request, as the payee fixed the amount", () => {
+    createSelfCustodialOnchainPaymentDetails(fixedParams())
+
+    expect(jest.mocked(createSendMutationOnchain).mock.lastCall?.[2]).toEqual(
+      expect.objectContaining({ requestedAs: undefined }),
+    )
+  })
+
   it("keeps the amount through a wallet switch", () => {
     const detail = createSelfCustodialOnchainPaymentDetails(fixedParams())
     const switched = detail.setSendingWalletDescriptor({

@@ -110,7 +110,7 @@ const buildOnchainDetail = <T extends WalletCurrency>({
   createSelfCustodialOnchainPaymentDetails({
     sdk,
     address: destination.address,
-    unitOfAccountAmount: toBtcMoneyAmount(destination.amount || 0),
+    unitOfAccountAmount: toBtcMoneyAmount(0),
     destinationSpecifiedAmount: destination.amount
       ? toBtcMoneyAmount(destination.amount)
       : undefined,
