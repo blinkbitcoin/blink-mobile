@@ -31,6 +31,8 @@ export type Action =
   | { readonly kind: 'type'; readonly text: string; readonly target: Selector | null }
   | { readonly kind: 'expectVisible'; readonly target: Selector }
   | { readonly kind: 'expectNotVisible'; readonly target: Selector }
+  /** Checks `target` is visible below `anchor` on screen. */
+  | { readonly kind: 'expectBelow'; readonly target: Selector; readonly anchor: Selector }
   | { readonly kind: 'expectEnabled'; readonly target: Selector; readonly enabled: boolean }
   /** Scrolls down once, or until `until` is on screen. */
   | { readonly kind: 'scroll'; readonly until: Selector | null }
@@ -47,8 +49,8 @@ export type Action =
       readonly on: boolean;
       readonly after?: readonly Action[];
     }
-  /** Checks the switch `target` names is on, or off. */
-  | { readonly kind: 'expectSwitch'; readonly target: Selector; readonly on: boolean }
+  /** Checks the switch `target` names is on, off, or present in either state (`null`). */
+  | { readonly kind: 'expectSwitch'; readonly target: Selector; readonly on: boolean | null }
   /** Takes the device off the network (airplane mode), or back on it. */
   | { readonly kind: 'setNetwork'; readonly online: boolean }
   | { readonly kind: 'back' }
@@ -70,6 +72,7 @@ export const ACTION_FIELDS: Readonly<Record<ActionKind, readonly string[]>> = {
   type: ['text', 'target'],
   expectVisible: ['target'],
   expectNotVisible: ['target'],
+  expectBelow: ['target', 'anchor'],
   expectEnabled: ['target', 'enabled'],
   scroll: ['until'],
   swipe: ['from', 'direction'],
@@ -227,7 +230,7 @@ export const stillAtStart = (atStart: boolean, actions: readonly Action[]): bool
  */
 export type Proof = { readonly proven: boolean; readonly unproven: Action | null };
 
-const PROVES: ReadonlySet<ActionKind> = new Set(['expectVisible', 'expectEnabled']);
+const PROVES: ReadonlySet<ActionKind> = new Set(['expectVisible', 'expectBelow', 'expectEnabled']);
 
 const nextProof = (proof: Proof, action: Action): Proof => {
   if (action.kind === 'launch' || MOVES.has(action.kind)) return { ...proof, proven: false };

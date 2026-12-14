@@ -87,6 +87,10 @@ const contextOf = (appMap: AppMap, trail: Trail, base: StepInput): StepContext =
   keyword: base.keyword,
   argument: base.step.argument ?? null,
   atStart: base.atStart,
+  namespace: base.namespace,
+  require: (kind) => {
+    trail.requires.push(kind);
+  },
   navigateTo: (screen) => {
     if (!base.atStart) {
       trail.declines.push({ kind: 'mid-scenario', detail: MID_SCENARIO });

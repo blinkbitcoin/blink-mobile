@@ -39,6 +39,10 @@ export type StepContext = {
    * undo what the earlier steps set up.
    */
   readonly atStart: boolean;
+  /** The variant's namespace (`custodial`, `non-custodial`, …), or null when none. */
+  readonly namespace: string | null;
+  /** Declares a requirement dynamically (e.g. only for one namespace). */
+  readonly require: (kind: RequirementKind) => void;
 };
 
 /**

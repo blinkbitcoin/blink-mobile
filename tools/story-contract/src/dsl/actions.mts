@@ -38,6 +38,12 @@ export const expectNotVisible = (target: Selector): Action => ({
   kind: 'expectNotVisible',
   target,
 });
+/** Checks `target` is visible below `anchor` on screen. */
+export const expectBelow = (target: Selector, anchor: Selector): Action => ({
+  kind: 'expectBelow',
+  target,
+  anchor,
+});
 export const expectEnabled = (target: Selector, enabled = true): Action => ({
   kind: 'expectEnabled',
   target,
@@ -66,7 +72,7 @@ export const setSwitch = (
   on,
   ...(after.length === 0 ? {} : { after }),
 });
-export const expectSwitch = (target: Selector, on: boolean): Action => ({
+export const expectSwitch = (target: Selector, on: boolean | null = null): Action => ({
   kind: 'expectSwitch',
   target,
   on,

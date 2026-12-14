@@ -343,6 +343,35 @@ describe('LibraryStepResolver', () => {
     assert.deepEqual(resolution.kind === 'resolved' && resolution.actions, [tap(a11y('Send'))]);
   });
 
+  it('lets a step builder declare requirements based on namespace', async () => {
+    const library = sourced(
+      'ns.mts',
+      When('I tap Transfer', ({ namespace, require }) => {
+        if (namespace === 'non-custodial') require(device('wallet'));
+        return [tap(text('Transfer'))];
+      }),
+    );
+    const resolver = libraryStepResolver({ definitions: library, catalog: openStringCatalog() });
+    const steps: readonly Step[] = [{ keyword: 'When', text: 'I tap Transfer' }];
+    const scenario = { name: 'S', steps, hash: scenarioHash('S', steps) };
+    const custodial = await resolver.resolve({
+      storyId: 'home-001',
+      slug: 's',
+      namespace: 'custodial',
+      scenario,
+    });
+    const nonCustodial = await resolver.resolve({
+      storyId: 'home-001',
+      slug: 's',
+      namespace: 'non-custodial',
+      scenario,
+    });
+    assert.deepEqual(custodial.kind === 'resolved' && custodial.requirements, []);
+    assert.deepEqual(nonCustodial.kind === 'resolved' && nonCustodial.requirements, [
+      { kind: 'physical-device:wallet', reason: 'When I tap Transfer' },
+    ]);
+  });
+
   it('fails on an expression Cucumber cannot read, naming its module', () => {
     assert.throws(
       () =>

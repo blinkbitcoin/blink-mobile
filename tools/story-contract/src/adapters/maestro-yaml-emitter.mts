@@ -98,9 +98,9 @@ export const START_MS = 180000;
  * text. The row's title reads the same words and is never checked, so without `rightOf` a
  * check that the switch is off would pass on the title alone.
  */
-const switchIn = (selector: Readonly<Record<string, string>>, on: boolean) => ({
+const switchIn = (selector: Readonly<Record<string, string>>, on: boolean | null) => ({
   ...selector,
-  checked: on,
+  ...(on === null ? {} : { checked: on }),
   rightOf: selector,
 });
 
@@ -124,6 +124,14 @@ const COMMANDS: Commands = {
     ...caseCheck(target, context),
   ],
   expectNotVisible: ({ target }, { select }) => [SETTLE, { assertNotVisible: select(target) }],
+  expectBelow: ({ target, anchor }, { select }) => [
+    {
+      extendedWaitUntil: {
+        visible: { ...select(target), below: select(anchor) },
+        timeout: SHOW_MS,
+      },
+    },
+  ],
   expectEnabled: ({ target, enabled }, { select }) => [
     { assertVisible: { ...select(target), enabled } },
   ],
