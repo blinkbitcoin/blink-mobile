@@ -726,7 +726,11 @@ export const CardCollateralWithdrawalStatus = {
   InReview: 'IN_REVIEW',
   /** On its way from the Card Balance to the Bitcoin wallet. */
   Processing: 'PROCESSING',
-  /** The Card Balance couldn't cover it; nothing moved. */
+  /**
+   * Symphony refused to debit the Card Balance, so nothing moved. When the
+   * balance couldn't cover it, the withdrawal mutation answers
+   * INSUFFICIENT_CARD_BALANCE.
+   */
   Refused: 'REFUSED'
 } as const;
 
@@ -786,6 +790,12 @@ export type CardCreateInput = {
   /** Max 26 characters */
   readonly displayName?: InputMaybe<Scalars['String']['input']>;
   readonly monthlyLimitCents?: InputMaybe<Scalars['Int']['input']>;
+  /**
+   * Where a physical card ships, by courier: required for one, and a virtual
+   * card ignores it. Without a phone, the phone Rain has for the cardholder
+   * is used. The account's first physical card ships free; another one comes
+   * as a replacement.
+   */
   readonly shippingAddress?: InputMaybe<ShippingAddressInput>;
   readonly status?: InputMaybe<CardStatus>;
 };
@@ -910,12 +920,25 @@ export type CardReplacement = {
   readonly __typename: 'CardReplacement';
   /** The card being replaced. */
   readonly cardId: Scalars['ID']['output'];
-  readonly deliveryOption: CardDeliveryOption;
+  /** How the new card is shipped; null for a virtual card. */
+  readonly deliveryOption?: Maybe<CardDeliveryOption>;
   readonly id: Scalars['ID']['output'];
+  /**
+   * The card ordered to replace it, once there is one. A damaged card's
+   * replacement is completed when this card is activated; if it's
+   * replaced in turn before that, this becomes the newer card.
+   */
+  readonly newCardId?: Maybe<Scalars['ID']['output']>;
   readonly reason: CardReplacementReason;
   readonly requestedAt: Scalars['DateTime']['output'];
-  readonly shippingAddress: ShippingAddress;
+  /** Where the new card is shipped; null for a virtual card. */
+  readonly shippingAddress?: Maybe<ShippingAddress>;
   readonly status: CardReplacementStatus;
+};
+
+export type CardReplacementDispatchInput = {
+  /** The replacement request to pay for and send on its way. */
+  readonly replacementId: Scalars['ID']['input'];
 };
 
 /** Why the member replaces their card. */
@@ -928,9 +951,23 @@ export const CardReplacementReason = {
 export type CardReplacementReason = typeof CardReplacementReason[keyof typeof CardReplacementReason];
 /** Where a replacement request stands. */
 export const CardReplacementStatus = {
+  /** The new card is ordered and the old one canceled. */
+  Completed: 'COMPLETED',
   /**
-   * Kept with what the member chose. Nothing is sent to Rain until the
-   * replacement's payment and Rain's rule per reason are defined.
+   * The new card of a damaged one is ordered; the old card keeps working
+   * until the new one is activated, and is then canceled.
+   */
+  NewCardOrdered: 'NEW_CARD_ORDERED',
+  /**
+   * Paid, or being paid, with the new card on its way to being ordered.
+   * Dispatching it again picks up where it stopped.
+   */
+  Processing: 'PROCESSING',
+  /** Rain refused the new card, and the fee went back to the Card Balance. */
+  Refunded: 'REFUNDED',
+  /**
+   * Kept with what the member chose, not paid yet. A refused payment
+   * leaves it here.
    */
   Requested: 'REQUESTED'
 } as const;
@@ -1925,7 +1962,16 @@ export type Mutation = {
    */
   readonly cardActivationStepUpdate: CardActivation;
   readonly cardCollateralDepositIntentCreate: CardCollateralDepositIntentCreatePayload;
-  /** Moves sats from the member's Card Balance to their Bitcoin wallet. */
+  /**
+   * Moves sats from the member's Card Balance to their Bitcoin wallet.
+   * Errors that end the withdrawal, which the same idempotency key answers
+   * again: INSUFFICIENT_CARD_BALANCE when the Card Balance doesn't cover the
+   * amount, and CARD_WITHDRAWAL_REFUSED when Symphony refused the debit for
+   * another reason; nothing moved either way. CARD_WITHDRAWALS_DISABLED: new
+   * withdrawals are turned off, or the omnibus wallet that pays them isn't
+   * ready, and nothing is recorded; a retry of a withdrawal already made
+   * still gets it.
+   */
   readonly cardCollateralWithdraw: CardCollateralWithdrawal;
   readonly cardConsumerApplicationCreate: ConsumerApplication;
   readonly cardConsumerApplicationManualCreate: ConsumerApplication;
@@ -1933,10 +1979,23 @@ export type Mutation = {
   readonly cardCreate: Card;
   readonly cardPinUpdate: Scalars['Boolean']['output'];
   /**
-   * Asks to replace the member's card: the reason, where to ship the new
-   * one and how. The request is kept; blink-card doesn't call Rain yet.
+   * Asks to replace the member's card: the reason and, for a physical card,
+   * where to ship the new one and how. The request is kept, and no card is
+   * ordered at Rain yet. For a physical card whose address comes without a
+   * phone, blink-card asks Rain for the cardholder's phone. A lost or stolen
+   * card its replacement canceled can be asked for again, as lost or
+   * stolen, once Rain refused the new card and the fee was refunded.
    */
   readonly cardReplace: CardReplacement;
+  /**
+   * Pays the replacement fee from the member's Card Balance and sends the
+   * replacement to Rain: a lost or stolen card is canceled and the new
+   * physical card ordered; a damaged card keeps working until its
+   * replacement is activated, and is then canceled, with nothing more
+   * dispatched by the app. Dispatching again carries on where an
+   * earlier dispatch stopped, and never charges or orders twice.
+   */
+  readonly cardReplacementDispatch: CardReplacement;
   readonly cardSpendingLimitRemove: CardSpendingLimitRemovePayload;
   readonly cardSpendingLimitSet: CardSpendingLimitSetPayload;
   readonly cardSpendingToggleSet: CardSpendingToggleSetPayload;
@@ -2213,6 +2272,11 @@ export type MutationCardPinUpdateArgs = {
 
 export type MutationCardReplaceArgs = {
   input: CardReplaceInput;
+};
+
+
+export type MutationCardReplacementDispatchArgs = {
+  input: CardReplacementDispatchInput;
 };
 
 
@@ -3085,7 +3149,11 @@ export type ShippingAddress = {
   readonly lastName?: Maybe<Scalars['String']['output']>;
   readonly line1: Scalars['String']['output'];
   readonly line2?: Maybe<Scalars['String']['output']>;
-  readonly phoneNumber: Scalars['String']['output'];
+  /**
+   * The recipient's phone, which Rain ships with. When it's left out, the
+   * phone Rain has for the cardholder is used.
+   */
+  readonly phoneNumber?: Maybe<Scalars['String']['output']>;
   readonly postalCode: Scalars['String']['output'];
   readonly region: Scalars['String']['output'];
 };
@@ -4225,7 +4293,7 @@ export type CardHolderKycQuery = { readonly __typename: 'Query', readonly cardHo
 export type PersonalDetailsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type PersonalDetailsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly email?: { readonly __typename: 'Email', readonly address?: string | null } | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly firstName?: string | null, readonly lastName?: string | null, readonly onboardingStatus?: OnboardingStatus | null, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly shippingAddress?: { readonly __typename: 'ShippingAddress', readonly firstName?: string | null, readonly lastName?: string | null, readonly line1: string, readonly line2?: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly country?: string | null, readonly countryCode: string, readonly phoneNumber: string } | null }> } } | null };
+export type PersonalDetailsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly email?: { readonly __typename: 'Email', readonly address?: string | null } | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly firstName?: string | null, readonly lastName?: string | null, readonly onboardingStatus?: OnboardingStatus | null, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly shippingAddress?: { readonly __typename: 'ShippingAddress', readonly firstName?: string | null, readonly lastName?: string | null, readonly line1: string, readonly line2?: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly country?: string | null, readonly countryCode: string, readonly phoneNumber?: string | null } | null }> } } | null };
 
 export type CardCloseMutationVariables = Exact<{
   input: CardUpdateInput;
@@ -4295,6 +4363,13 @@ export type CardPinUpdateMutationVariables = Exact<{
 
 
 export type CardPinUpdateMutation = { readonly __typename: 'Mutation', readonly cardPinUpdate: boolean };
+
+export type CardReplacementDispatchMutationVariables = Exact<{
+  input: CardReplacementDispatchInput;
+}>;
+
+
+export type CardReplacementDispatchMutation = { readonly __typename: 'Mutation', readonly cardReplacementDispatch: { readonly __typename: 'CardReplacement', readonly id: string, readonly status: CardReplacementStatus } };
 
 export type CardReplaceMutationVariables = Exact<{
   input: CardReplaceInput;
@@ -8484,6 +8559,40 @@ export function useCardPinUpdateMutation(baseOptions?: Apollo.MutationHookOption
 export type CardPinUpdateMutationHookResult = ReturnType<typeof useCardPinUpdateMutation>;
 export type CardPinUpdateMutationResult = Apollo.MutationResult<CardPinUpdateMutation>;
 export type CardPinUpdateMutationOptions = Apollo.BaseMutationOptions<CardPinUpdateMutation, CardPinUpdateMutationVariables>;
+export const CardReplacementDispatchDocument = gql`
+    mutation cardReplacementDispatch($input: CardReplacementDispatchInput!) {
+  cardReplacementDispatch(input: $input) {
+    id
+    status
+  }
+}
+    `;
+export type CardReplacementDispatchMutationFn = Apollo.MutationFunction<CardReplacementDispatchMutation, CardReplacementDispatchMutationVariables>;
+
+/**
+ * __useCardReplacementDispatchMutation__
+ *
+ * To run a mutation, you first call `useCardReplacementDispatchMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardReplacementDispatchMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardReplacementDispatchMutation, { data, loading, error }] = useCardReplacementDispatchMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardReplacementDispatchMutation(baseOptions?: Apollo.MutationHookOptions<CardReplacementDispatchMutation, CardReplacementDispatchMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CardReplacementDispatchMutation, CardReplacementDispatchMutationVariables>(CardReplacementDispatchDocument, options);
+      }
+export type CardReplacementDispatchMutationHookResult = ReturnType<typeof useCardReplacementDispatchMutation>;
+export type CardReplacementDispatchMutationResult = Apollo.MutationResult<CardReplacementDispatchMutation>;
+export type CardReplacementDispatchMutationOptions = Apollo.BaseMutationOptions<CardReplacementDispatchMutation, CardReplacementDispatchMutationVariables>;
 export const CardReplaceDocument = gql`
     mutation cardReplace($input: CardReplaceInput!) {
   cardReplace(input: $input) {
@@ -12736,6 +12845,7 @@ export type ResolversTypes = {
   CardProvisioningData: ResolverTypeWrapper<CardProvisioningData>;
   CardReplaceInput: CardReplaceInput;
   CardReplacement: ResolverTypeWrapper<CardReplacement>;
+  CardReplacementDispatchInput: CardReplacementDispatchInput;
   CardReplacementReason: CardReplacementReason;
   CardReplacementStatus: CardReplacementStatus;
   CardSecretsEncrypted: ResolverTypeWrapper<CardSecretsEncrypted>;
@@ -13067,6 +13177,7 @@ export type ResolversParentTypes = {
   CardProvisioningData: CardProvisioningData;
   CardReplaceInput: CardReplaceInput;
   CardReplacement: CardReplacement;
+  CardReplacementDispatchInput: CardReplacementDispatchInput;
   CardSecretsEncrypted: CardSecretsEncrypted;
   CardSpendingLimitRemoveInput: CardSpendingLimitRemoveInput;
   CardSpendingLimitRemovePayload: CardSpendingLimitRemovePayload;
@@ -13630,11 +13741,12 @@ export type CardProvisioningDataResolvers<ContextType = any, ParentType extends 
 
 export type CardReplacementResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardReplacement'] = ResolversParentTypes['CardReplacement']> = {
   cardId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  deliveryOption?: Resolver<ResolversTypes['CardDeliveryOption'], ParentType, ContextType>;
+  deliveryOption?: Resolver<Maybe<ResolversTypes['CardDeliveryOption']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  newCardId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   reason?: Resolver<ResolversTypes['CardReplacementReason'], ParentType, ContextType>;
   requestedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  shippingAddress?: Resolver<ResolversTypes['ShippingAddress'], ParentType, ContextType>;
+  shippingAddress?: Resolver<Maybe<ResolversTypes['ShippingAddress']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['CardReplacementStatus'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
@@ -14182,6 +14294,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   cardCreate?: Resolver<ResolversTypes['Card'], ParentType, ContextType, RequireFields<MutationCardCreateArgs, 'input'>>;
   cardPinUpdate?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCardPinUpdateArgs, 'input'>>;
   cardReplace?: Resolver<ResolversTypes['CardReplacement'], ParentType, ContextType, RequireFields<MutationCardReplaceArgs, 'input'>>;
+  cardReplacementDispatch?: Resolver<ResolversTypes['CardReplacement'], ParentType, ContextType, RequireFields<MutationCardReplacementDispatchArgs, 'input'>>;
   cardSpendingLimitRemove?: Resolver<ResolversTypes['CardSpendingLimitRemovePayload'], ParentType, ContextType, RequireFields<MutationCardSpendingLimitRemoveArgs, 'input'>>;
   cardSpendingLimitSet?: Resolver<ResolversTypes['CardSpendingLimitSetPayload'], ParentType, ContextType, RequireFields<MutationCardSpendingLimitSetArgs, 'input'>>;
   cardSpendingToggleSet?: Resolver<ResolversTypes['CardSpendingToggleSetPayload'], ParentType, ContextType, RequireFields<MutationCardSpendingToggleSetArgs, 'input'>>;
@@ -14565,7 +14678,7 @@ export type ShippingAddressResolvers<ContextType = any, ParentType extends Resol
   lastName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   line1?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   line2?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  phoneNumber?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  phoneNumber?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   postalCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   region?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
