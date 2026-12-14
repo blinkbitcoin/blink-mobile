@@ -12,12 +12,14 @@ import { isIssuedOnchainAddressOf } from "@app/self-custodial/storage/onchain-ad
 import { parseDestination } from "./index"
 import {
   InvalidDestinationReason,
+  isSendDestination,
   isUnresolvedUsername,
   type ParseDestinationParams,
   type ParseDestinationResult,
 } from "./index.types"
 import { resolveSparkDestination } from "./spark"
 import { resolveUsername } from "./resolve-username"
+import { withRequestedAmount } from "./unified"
 
 export type SparkSession = {
   sdk: BreezSdkInterface | null
@@ -95,5 +97,9 @@ export const resolveDestination = async (
     parseDestination({ ...selfCustodialParams, rawInput }),
   )
   const checked = await rejectOwnOnchainAddress(destination, accountId)
-  return wrapDestination(checked, sdk)
+  const wrapped = wrapDestination(checked, sdk)
+  // The SDK detail is rebuilt from the destination, so a BIP-21 amount is put back on it.
+  return isSendDestination(wrapped)
+    ? withRequestedAmount(wrapped, wrapped.requestedAmount)
+    : wrapped
 }

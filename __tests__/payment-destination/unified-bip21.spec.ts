@@ -4,9 +4,14 @@ import { requestPayServiceParams, LnUrlPayServiceResponse, Satoshis } from "lnur
 import { Network } from "@app/graphql/generated"
 import {
   getLnurlFromUnifiedUri,
+  hasUnreadableAmount,
   parseDestination,
 } from "@app/screens/send-bitcoin-screen/payment-destination"
-import { DestinationDirection } from "@app/screens/send-bitcoin-screen/payment-destination/index.types"
+import {
+  DestinationDirection,
+  InvalidDestinationReason,
+} from "@app/screens/send-bitcoin-screen/payment-destination/index.types"
+import { createLnurlPaymentDetails } from "@app/screens/send-bitcoin-screen/payment-details"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 // Real parser + LNURL detection; only the network boundaries are mocked.
@@ -206,6 +211,97 @@ describe("parseDestination with unified BIP-21 URIs", () => {
     )
     expect(mockRequestPayServiceParams).not.toHaveBeenCalled()
     expect(mockGetParams).not.toHaveBeenCalled()
+  })
+})
+
+describe("parseDestination with a BIP-21 amount (#4504)", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockGetParams.mockResolvedValue({
+      status: "OK",
+      reason: "",
+      domain: "external.com",
+      url: "https://external.com",
+    } as never)
+    mockRequestPayServiceParams.mockResolvedValue(externalLnurlPayParams)
+  })
+
+  const createParams = {
+    convertMoneyAmount: jest.fn(),
+    sendingWalletDescriptor: { id: "w1", currency: "BTC" },
+  } as never
+
+  ;["abc", "-1", "1e-4", "0,0005", "0.000000001", "21000001"].forEach((amount) =>
+    it(`rejects amount=${amount} as an invalid amount rather than dropping it`, async () => {
+      const destination = await parseDestination(
+        parseParams(`bitcoin:${onchainAddress}?amount=${amount}`),
+      )
+
+      expect(destination).toEqual(
+        expect.objectContaining({
+          valid: false,
+          invalidReason: InvalidDestinationReason.InvalidAmount,
+        }),
+      )
+    }),
+  )
+  ;["0", "0.0", ""].forEach((amount) =>
+    it(`reads amount=${amount} as no amount`, async () => {
+      const destination = await parseDestination(
+        parseParams(`bitcoin:${onchainAddress}?amount=${amount}`),
+      )
+
+      expect(destination).toEqual(expect.objectContaining({ valid: true }))
+    }),
+  )
+
+  it("starts the LNURL option at the amount the URI asked for", async () => {
+    const setAmount = jest.fn().mockReturnValue({ startedAt: "requested" })
+    jest
+      .mocked(createLnurlPaymentDetails)
+      .mockReturnValueOnce({ canSetAmount: true, setAmount } as never)
+
+    const destination = await parseDestination(
+      parseParams(`bitcoin:${onchainAddress}?amount=0.0005&lightning=${lnurl}`),
+    )
+
+    expect(destination).toEqual(expect.objectContaining({ requestedAmount: 50000 }))
+    if (!destination.valid || !("createPaymentDetail" in destination)) {
+      throw new Error("expected a send destination")
+    }
+    expect(destination.createPaymentDetail(createParams)).toEqual({
+      startedAt: "requested",
+    })
+    expect(setAmount).toHaveBeenCalledWith(expect.objectContaining({ amount: 50000 }))
+  })
+
+  it("keeps the LNURL's own starting amount when the URI asks for more than it takes", async () => {
+    const setAmount = jest.fn()
+    jest
+      .mocked(createLnurlPaymentDetails)
+      .mockReturnValueOnce({ canSetAmount: true, setAmount } as never)
+
+    const destination = await parseDestination(
+      parseParams(`bitcoin:${onchainAddress}?amount=0.02&lightning=${lnurl}`),
+    )
+    if (!destination.valid || !("createPaymentDetail" in destination)) {
+      throw new Error("expected a send destination")
+    }
+    destination.createPaymentDetail(createParams)
+
+    expect(setAmount).not.toHaveBeenCalled()
+  })
+})
+
+describe("hasUnreadableAmount", () => {
+  it("ignores a URI with no amount param", () => {
+    expect(hasUnreadableAmount(`bitcoin:${onchainAddress}`, undefined)).toBe(false)
+  })
+
+  it("passes an amount the parser read", () => {
+    expect(hasUnreadableAmount(`bitcoin:${onchainAddress}?amount=0.0005`, 50000)).toBe(
+      false,
+    )
   })
 })
 
