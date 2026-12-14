@@ -601,6 +601,13 @@ export type CardPinUpdateMutationVariables = Exact<{
 
 export type CardPinUpdateMutation = { readonly __typename: 'Mutation', readonly cardPinUpdate: boolean };
 
+export type CardReplacementDispatchMutationVariables = Exact<{
+  input: Types.CardReplacementDispatchInput;
+}>;
+
+
+export type CardReplacementDispatchMutation = { readonly __typename: 'Mutation', readonly cardReplacementDispatch: { readonly __typename: 'CardReplacement', readonly id: string, readonly status: Types.CardReplacementStatus } };
+
 export type CardReplaceMutationVariables = Exact<{
   input: Types.CardReplaceInput;
 }>;
@@ -4607,6 +4614,38 @@ export function useCardPinUpdateMutation(baseOptions?: ApolloReactHooks.Mutation
       }
 export type CardPinUpdateMutationHookResult = ReturnType<typeof useCardPinUpdateMutation>;
 export type CardPinUpdateMutationResult = ApolloReactCommon.MutationResult<CardPinUpdateMutation>;
+export const CardReplacementDispatchDocument = gql`
+    mutation cardReplacementDispatch($input: CardReplacementDispatchInput!) {
+  cardReplacementDispatch(input: $input) {
+    id
+    status
+  }
+}
+    `;
+
+/**
+ * __useCardReplacementDispatchMutation__
+ *
+ * To run a mutation, you first call `useCardReplacementDispatchMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardReplacementDispatchMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardReplacementDispatchMutation, { data, loading, error }] = useCardReplacementDispatchMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardReplacementDispatchMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CardReplacementDispatchMutation, CardReplacementDispatchMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<CardReplacementDispatchMutation, CardReplacementDispatchMutationVariables>(CardReplacementDispatchDocument, options);
+      }
+export type CardReplacementDispatchMutationHookResult = ReturnType<typeof useCardReplacementDispatchMutation>;
+export type CardReplacementDispatchMutationResult = ApolloReactCommon.MutationResult<CardReplacementDispatchMutation>;
 export const CardReplaceDocument = gql`
     mutation cardReplace($input: CardReplaceInput!) {
   cardReplace(input: $input) {

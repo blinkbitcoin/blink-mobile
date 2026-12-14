@@ -432,6 +432,14 @@ mutation cardReplace($input: CardReplaceInput!) {
   }
 }
 
+mutation cardReplacementDispatch($input: CardReplacementDispatchInput!) {
+  cardReplacementDispatch(input: $input) {
+    id
+    status
+    __typename
+  }
+}
+
 mutation cardSpendingLimitRemove($input: CardSpendingLimitRemoveInput!) {
   cardSpendingLimitRemove(input: $input) {
     removedLimit {
