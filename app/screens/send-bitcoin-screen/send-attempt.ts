@@ -14,6 +14,8 @@ export const SendAttemptRefusal = {
   MayStillLand: "send-attempt-may-still-land",
   /** An earlier send to the destination could not be looked for. */
   HistoryUnreadable: "send-attempt-history-unreadable",
+  /** An earlier send to the destination for the same amount is still on its way. */
+  EarlierPaymentPending: "send-attempt-earlier-payment-pending",
   /** The send could not be made safe, so nothing went out. */
   NotStarted: "send-attempt-not-started",
 } as const
