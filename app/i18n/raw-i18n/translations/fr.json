@@ -3718,7 +3718,12 @@
                 "importantInformation": "Informations importantes",
                 "samePin": "Votre nouvelle carte aura le même code PIN",
                 "shippingAddress": "Adresse de livraison",
-                "submitRequest": "Soumettre la demande"
+                "submitRequest": "Soumettre la demande",
+                "replacementFee": "Frais de remplacement",
+                "paidFromCardBalance": "Les frais de {fee} sont payés avec le solde de votre carte",
+                "pay": "Payer {fee}",
+                "shortOfBalanceTitle": "Solde de la carte insuffisant",
+                "shortOfBalanceDescription": "Ajoutez des fonds pour couvrir les frais de {fee}, puis payez à nouveau."
             },
             "Status": {
                 "title": "Votre nouvelle carte est en route !",
@@ -3729,7 +3734,13 @@
                 "lockFailed": "Échec du verrouillage de votre carte. Veuillez réessayer.",
                 "replaceFailed": "Échec du remplacement de votre carte. Veuillez réessayer.",
                 "replaceFailedCardLocked": "Votre carte a été verrouillée mais le remplacement a échoué. Veuillez contacter le support pour obtenir de l'aide.",
-                "alreadyRequested": "Vous avez déjà demandé le remplacement de cette carte. Contactez le support pour modifier la demande."
+                "alreadyRequested": "Vous avez déjà demandé le remplacement de cette carte. Contactez le support pour modifier la demande.",
+                "paymentUnavailable": "Votre remplacement n'est pas encore terminé. Réessayez dans quelques minutes. Vous ne serez pas débité deux fois.",
+                "paymentInProgress": "Votre remplacement est toujours en cours. Patientez un instant et réessayez. Vous ne serez pas débité deux fois.",
+                "paymentCardBlocked": "Ce compte de carte ne peut pas payer de remplacement. Contactez le support.",
+                "paymentFailed": "Votre remplacement n'a pas pu être terminé. Réessayez, ou contactez le support si le problème persiste. Vous ne serez pas débité deux fois.",
+                "paymentUnconfirmed": "Nous n'avons pas pu confirmer votre paiement. Réessayez. Vous ne serez pas débité deux fois.",
+                "paymentRefunded": "Votre nouvelle carte n'a pas pu être commandée, et les frais sont revenus sur le solde de votre carte. Réessayez plus tard."
             }
         },
         "OrderPhysicalCard": {

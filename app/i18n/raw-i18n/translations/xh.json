@@ -3712,6 +3712,11 @@
         "requestSummary": "Isishwankathelo sesicelo",
         "delivery": "Ukuhanjiswa",
         "submitRequest": "Ngenisa isicelo",
+        "replacementFee": "Intlawulo yokutshintsha ikhadi",
+        "paidFromCardBalance": "Intlawulo ye-{fee} ihlawulwa kwibhalansi yekhadi lakho",
+        "pay": "Hlawula i-{fee}",
+        "shortOfBalanceTitle": "Ibhalansi yekhadi lakho ayanelanga",
+        "shortOfBalanceDescription": "Yongeza imali ukuze ugubungele intlawulo ye-{fee}, emva koko uhlawule kwakhona.",
         "importantInformation": "Ulwazi olubalulekileyo",
         "samePin": "Ikhadi lakho elitsha liya kuba nePIN efanayo",
         "shippingAddress": "Idilesi yokuhanjiswa",
@@ -3729,7 +3734,13 @@
         "lockFailed": "Ayiphumelelanga ukutshixa ikhadi yakho. Nceda uzame kwakhona.",
         "replaceFailed": "Ayiphumelelanga ukutshintsha ikhadi yakho. Nceda uzame kwakhona.",
         "replaceFailedCardLocked": "Ikhadi lakho litshixiwe kodwa ukutshintsha akuphumelelanga. Nceda uqhagamshelane nenkxaso ukuze ufumane uncedo.",
-        "alreadyRequested": "Sele ucelile ukuba eli khadi litshintshwe. Qhagamshelana nenkxaso ukuze utshintshe isicelo."
+        "alreadyRequested": "Sele ucelile ukuba eli khadi litshintshwe. Qhagamshelana nenkxaso ukuze utshintshe isicelo.",
+        "paymentUnavailable": "Ukutshintshwa kwekhadi lakho akukagqitywa. Zama kwakhona emva kwemizuzu embalwa. Akuyi kubizwa kabini.",
+        "paymentInProgress": "Ukutshintshwa kwekhadi lakho kusaqhubeka. Linda umzuzwana uze uzame kwakhona. Akuyi kubizwa kabini.",
+        "paymentCardBlocked": "Le akhawunti yekhadi ayinakuhlawulela ukutshintshwa kwekhadi. Qhagamshelana nenkxaso.",
+        "paymentFailed": "Ukutshintshwa kwekhadi lakho akukwazanga ukugqitywa. Zama kwakhona, okanye uqhagamshelane nenkxaso ukuba kuyaqhubeka kusilela. Akuyi kubizwa kabini.",
+        "paymentUnconfirmed": "Asikwazanga ukuqinisekisa intlawulo yakho. Zama kwakhona. Akuyi kubizwa kabini.",
+        "paymentRefunded": "Ikhadi lakho elitsha aliodolwanga, kwaye intlawulo ibuyiselwe kwibhalansi yekhadi lakho. Zama kwakhona kamva."
       }
     },
     "OrderPhysicalCard": {

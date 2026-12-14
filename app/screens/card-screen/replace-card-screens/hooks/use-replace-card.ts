@@ -39,6 +39,20 @@ export const ReplaceCardOutcome = {
 export type ReplaceCardOutcomeType =
   (typeof ReplaceCardOutcome)[keyof typeof ReplaceCardOutcome]
 
+/** A kept request carries its id, which the payment needs. */
+export type ReplaceCardResult =
+  | { outcome: typeof ReplaceCardOutcome.Requested; replacementId: string }
+  | {
+      outcome:
+        | typeof ReplaceCardOutcome.AlreadyRequested
+        | typeof ReplaceCardOutcome.Failed
+    }
+
+const FAILED: ReplaceCardResult = { outcome: ReplaceCardOutcome.Failed }
+const ALREADY_REQUESTED: ReplaceCardResult = {
+  outcome: ReplaceCardOutcome.AlreadyRequested,
+}
+
 export type ReplaceCardRequest = {
   cardId: string
   issue: IssueType
@@ -62,7 +76,7 @@ export const useReplaceCard = () => {
 
   const refuseAsAlreadyRequested = useCallback(() => {
     toastShow({ message: LL.CardFlow.ReplaceCard.errors.alreadyRequested(), LL })
-    return ReplaceCardOutcome.AlreadyRequested
+    return ALREADY_REQUESTED
   }, [LL])
 
   const replaceCard = useCallback(
@@ -70,7 +84,7 @@ export const useReplaceCard = () => {
       cardId,
       issue,
       shippingAddress,
-    }: ReplaceCardRequest): Promise<ReplaceCardOutcomeType> => {
+    }: ReplaceCardRequest): Promise<ReplaceCardResult> => {
       const shipment = shippingAddress
         ? { shippingAddress, deliveryOption: CardDeliveryOption.Courier }
         : {}
@@ -86,15 +100,18 @@ export const useReplaceCard = () => {
 
         if (errors) {
           toastShow({ message: getErrorMessages(errors), LL })
-          return ReplaceCardOutcome.Failed
+          return FAILED
         }
 
         if (!data?.cardReplace) {
           toastShow({ message: LL.CardFlow.ReplaceCard.errors.replaceFailed(), LL })
-          return ReplaceCardOutcome.Failed
+          return FAILED
         }
 
-        return ReplaceCardOutcome.Requested
+        return {
+          outcome: ReplaceCardOutcome.Requested,
+          replacementId: data.cardReplace.id,
+        }
       } catch (err) {
         if (err instanceof ApolloError && hasAlreadyRequestedCode(err.graphQLErrors))
           return refuseAsAlreadyRequested()
@@ -102,7 +119,7 @@ export const useReplaceCard = () => {
         if (err instanceof Error) {
           toastShow({ message: err.message, LL })
         }
-        return ReplaceCardOutcome.Failed
+        return FAILED
       }
     },
     [cardReplaceMutation, refuseAsAlreadyRequested, LL],
