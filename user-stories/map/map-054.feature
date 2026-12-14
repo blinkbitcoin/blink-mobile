@@ -9,6 +9,7 @@ Feature: As a Blink user browsing the map, I want each new place traceable to a 
   A non-custodial account sees no Add to map button.
 
   Scenario: Non-custodial account
-    Given a non-custodial account active
+    Given a standalone bundled build is running
+    And a non-custodial account active
     When the user opens the "Map" tab
     Then no "Add to map" button is shown

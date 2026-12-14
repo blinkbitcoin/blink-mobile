@@ -71,18 +71,18 @@ tags:
           text: Balances
 - extendedWaitUntil:
     visible:
-      text: \$
+      text: \$5\.00
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "$"'
+    label: 'story-contract: case differs: "$5.00"'
     when:
       visible:
-        text: \$
+        text: \$5\.00
       notVisible:
-        text: (?-i)\$
+        text: (?-i)\$5\.00
     commands:
       - assertVisible:
-          text: \$
+          text: \$5\.00
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

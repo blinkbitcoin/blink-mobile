@@ -15,4 +15,5 @@ Feature: As a custodial user, I want Blink's id for a payment, so that support c
     When I open the transaction history
     And I tap text "To maria"
     Then I see "You sent"
-    And I see text "Blink Internal Id"
+    When I scroll to text "Blink Internal Id"
+    Then I see text "Blink Internal Id"

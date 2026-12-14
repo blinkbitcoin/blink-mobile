@@ -12,5 +12,5 @@ Feature: As a Blink user, I want to empty a wallet in one tap, so that I move ev
     Given my Bitcoin Balance holds 10,000 sats
     And I am on "Transfer funds"
     When I tap text "100%"
-    Then I see text "10,000"
+    Then I see text "10,000 SAT"
     And the "Review transfer" button is enabled

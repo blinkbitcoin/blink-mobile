@@ -100,30 +100,7 @@ tags:
     commands:
       - assertVisible:
           text: Transfer funds
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Bitcoin
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Bitcoin
-- runFlow:
-    label: 'story-contract: case differs: "Bitcoin"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Bitcoin
 - inputText: "1000"
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -148,7 +125,7 @@ tags:
           text: Review transfer
 - swipe:
     from:
-      text: Slide to send
+      text: Transfer .*
     direction: RIGHT
 - waitForAnimationToEnd:
     timeout: 3000

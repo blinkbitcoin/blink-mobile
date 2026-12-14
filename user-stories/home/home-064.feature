@@ -10,6 +10,7 @@ Feature: As a user without a wallet, I want one tap from the prompt to sign-up, 
 
   Scenario: Log in / create account
     Given I am not logged in
+    And a logged-out tab session is open
     And I am on Home
     When I press "Receive"
     And I press "Log in / create account"

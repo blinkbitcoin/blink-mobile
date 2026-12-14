@@ -12,7 +12,7 @@ Feature: As a Blink user, I want a clear confirmation that the transfer went thr
   Scenario: Successful transfer
     Given my Bitcoin Balance holds 10,000 sats
     And I am on "Transfer funds"
-    When I type "1000" into "Bitcoin"
+    When I type "1000"
     And I tap "Review transfer"
-    And I slide to send
+    And I slide to transfer
     Then I see "Transfer successful"

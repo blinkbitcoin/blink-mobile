@@ -124,18 +124,18 @@ tags:
           text: 100%
 - extendedWaitUntil:
     visible:
-      text: 10,000
+      text: 10,000 SAT
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "10,000"'
+    label: 'story-contract: case differs: "10,000 SAT"'
     when:
       visible:
-        text: 10,000
+        text: 10,000 SAT
       notVisible:
-        text: (?-i)10,000
+        text: (?-i)10,000 SAT
     commands:
       - assertVisible:
-          text: 10,000
+          text: 10,000 SAT
 - assertVisible:
     text: Review transfer
     enabled: true

@@ -23,7 +23,12 @@ const homeLoaded = () => [
 
 const tapText = (label: string) => [tap(text(label))];
 
-const reach = (screen: string, { navigateTo }: StepContext) => navigateTo(screen);
+const reach = (screen: string, { navigateTo, namespace, require }: StepContext) => {
+  if (namespace === 'non-custodial' && screen.toLowerCase() === 'transfer funds') {
+    require(backend('spark-dollar-token'));
+  }
+  return navigateTo(screen);
+};
 
 /**
  * "Open" a screen the app map knows by that name: reach it; anything else (a tab, a button on

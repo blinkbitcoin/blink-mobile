@@ -121,6 +121,21 @@ tags:
     commands:
       - assertVisible:
           text: You sent
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Blink Internal Id
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Blink Internal Id"'
+    when:
+      notVisible:
+        text: (?-i)Blink Internal Id
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Blink Internal Id
 - extendedWaitUntil:
     visible:
       text: Blink Internal Id

@@ -45,6 +45,11 @@ describe('canonical step matchers', () => {
       ['When I tap text "maria"', [tap(dynamicText('maria'))], null],
       ['When I tap the "Home" icon', [tap(a11y('Home'))], null],
       ['When I scroll to "Send"', [scroll(text('Send'))], null],
+      [
+        'When I scroll to text "Blink Internal Id"',
+        [scroll(dynamicText('Blink Internal Id'))],
+        null,
+      ],
       ['When I scroll up to "You Earned"', [scroll(text('You Earned'), 'up')], null],
       ['When I scroll to and tap "Send"', [scroll(text('Send')), tap(text('Send'))], null],
       ['When I expand "Send"', [scroll(text('Send')), tap(text('Send'))], null],
@@ -54,6 +59,7 @@ describe('canonical step matchers', () => {
       ['When I open the quiz question', [tap(text('Continue'))], 'non-custodial'],
       ['When I swipe left', [swipe('left')], null],
       ['When I pull to refresh', [swipe('down')], null],
+      ['When I slide to transfer', [swipe('right', textStartsWith('Transfer '))], null],
       [
         'When I type "maria" into "Invoice or Address"',
         [type('maria', text('Invoice or Address')), hideKeyboard()],

@@ -12,9 +12,9 @@ Feature: As a Blink user, I want to land on my new balances, so that I see the r
   Scenario: Return to Home
     Given my Bitcoin Balance holds 10,000 sats
     And I am on "Transfer funds"
-    When I type "1000" into "Bitcoin"
+    When I type "1000"
     And I tap "Review transfer"
-    And I slide to send
+    And I slide to transfer
     And I wait 3 seconds
     And I press back
     Then I see "Send" and "Receive"

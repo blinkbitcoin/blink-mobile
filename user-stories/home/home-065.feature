@@ -10,6 +10,7 @@ Feature: As a user browsing without a wallet, I want to dismiss the prompt, so t
 
   Scenario: Swipe down
     Given I am not logged in
+    And a logged-out tab session is open
     And I am on Home
     When I press "Receive"
     And I pull the list down
@@ -18,6 +19,7 @@ Feature: As a user browsing without a wallet, I want to dismiss the prompt, so t
 
   Scenario: Tap outside
     Given I am not logged in
+    And a logged-out tab session is open
     And I am on Home
     When I press "Receive"
     And I press back

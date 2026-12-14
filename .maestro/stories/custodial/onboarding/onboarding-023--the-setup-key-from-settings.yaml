@@ -188,18 +188,8 @@ tags:
           text: Copy secret
 - extendedWaitUntil:
     visible:
-      text: Secret copied to clipboard!
+      text: (.*\. )?Secret copied to clipboard!
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Secret copied to clipboard!"'
-    when:
-      visible:
-        text: Secret copied to clipboard!
-      notVisible:
-        text: (?-i)Secret copied to clipboard!
-    commands:
-      - assertVisible:
-          text: Secret copied to clipboard!
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

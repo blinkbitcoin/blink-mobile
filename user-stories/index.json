@@ -7299,7 +7299,7 @@
       "scenarios": [
         {
           "name": "Tapping a chip",
-          "hash": "sha256:fd2ac427e5679e1bacf4b11e0f5901254a6051b608ca60f089b23d0707e70e4c"
+          "hash": "sha256:6c38f06578330e39ed5ee1e9072b15d0c7390ed17fd46f1bdf01038bc3d9e4e7"
         }
       ],
       "hash": "sha256:1d637ed22c2e034eb37d4cdbf3bd770d062e4c83a26f378c928d9d20e075431b",
@@ -7326,7 +7326,7 @@
       "scenarios": [
         {
           "name": "Typing after a chip",
-          "hash": "sha256:0b45dbd1e57832638be10839933f2665bc24b578873439f4efd74e642c43e0e7"
+          "hash": "sha256:d9c1335aed59e390dfbf57553c59fd92a24b78c8e144b1c872439ecde4f87271"
         }
       ],
       "hash": "sha256:087bcf42f6a3d0805e302c5da28dc0c615ca6d2c76a48edd08a8d9e0de2fbe8f",
@@ -7353,7 +7353,7 @@
       "scenarios": [
         {
           "name": "Whole balance",
-          "hash": "sha256:bc26d17e3e1481e9df46a96f8b21e09594c56cf5f948ec43607c18d0dc6495f6"
+          "hash": "sha256:ec9d8feed2997a53ce59bdecc1b88d52e12e79d1c4539242ea4cce76bc460c17"
         }
       ],
       "hash": "sha256:ef1045695f39ea1627c67fecd5d14495dda90116a3625da266e9c21df352d835",
@@ -7703,7 +7703,7 @@
       "scenarios": [
         {
           "name": "Reviewing a bitcoin to dollar transfer",
-          "hash": "sha256:25e9321eb834ec16693d52b4f63a77b107ef672e53cf9a7f16207779e23737ea"
+          "hash": "sha256:68abbce6608de9b77e746341a29d697ce6598be34b9bdce6571090521224393f"
         }
       ],
       "hash": "sha256:a98311c4ad095ccc4aeae16c38397f9f02a7408071e423b6101170c4bdbdff2a",
@@ -7730,7 +7730,7 @@
       "scenarios": [
         {
           "name": "Reviewing a dollar to bitcoin transfer",
-          "hash": "sha256:332e54ff5d5685017215b5c71c3e4c236bc824efd92ac9bcda988f242f0b671b"
+          "hash": "sha256:43afc0846f977c46635e45e4db750a554a8b2d7924762573c896dc399db480b2"
         }
       ],
       "hash": "sha256:b1f4e870233154d0833ccc8d6200f4c99567f53dcf5988b3ac8edc21f11a4d43",
@@ -7865,7 +7865,7 @@
       "scenarios": [
         {
           "name": "Successful transfer",
-          "hash": "sha256:2611c1cb5e564dd408685291d610da0ae0b1b13bc503bbbea4bc62611fb4aead"
+          "hash": "sha256:c05be9c3dd23e4e8da5ed7a555842e7f940c5e02580eba3112832d83a418e270"
         }
       ],
       "hash": "sha256:fa8f62cdbaa674865e5040d08d1a422b9e34255282b3c9d0a096ef41d2b27edc",
@@ -7891,7 +7891,7 @@
       "scenarios": [
         {
           "name": "Return to Home",
-          "hash": "sha256:8ba8db898201e86a0a58ef6d21f9052325d6d3c6dd45c99b5474be2ebbf70fc0"
+          "hash": "sha256:26d040d38e4d718bdb2f933e1db3b663461bf515cff4dd684812e6897c745398"
         }
       ],
       "hash": "sha256:d44428e77ace3246657b042b03a316d5b4006b52f518403602dcf322816c1ed8",
@@ -8268,7 +8268,7 @@
       "scenarios": [
         {
           "name": "Success returns to the migration",
-          "hash": "sha256:ef167aca0182e57fb323827cf244ad5f0fa1cd0a1503f8bd7940beef5d37d34b"
+          "hash": "sha256:85a9543c0372d2ffb4537d97cf8b07eca75e7dc0a3fa04336d49fdb396ff8084"
         }
       ],
       "hash": "sha256:544ad8b9be276559a948c421d9837717df9b74f44393cebf67397952f249e688",
@@ -9379,7 +9379,7 @@
       "scenarios": [
         {
           "name": "Loaded",
-          "hash": "sha256:c494546771c457546b23de0273b427d19d3186fc253175fad9454e187e650c78"
+          "hash": "sha256:2f5ade2fbb813cbd6bd28d7cc9c44a2c8cd6b097c9bf553aa47b81d8e2a010fd"
         }
       ],
       "hash": "sha256:3f07b328568093cee6c8d3c87a1d43e0ac0995f2ca973e3ff6ae270c1eb265e7",
@@ -10195,7 +10195,7 @@
       "scenarios": [
         {
           "name": "Receive while logged out",
-          "hash": "sha256:c31d90cf81d319710ec8aa03a36b2771b32603365e459d31842ca5b0d4031cc1"
+          "hash": "sha256:7238280d7cc97f417e2703ff8a1860d3b4e2e63a7424e0e1f27531749668d640"
         }
       ],
       "hash": "sha256:40030c2c7922ac69f4af680d99618239b582849a5cc356ae782caeffa05064ee",
@@ -10222,7 +10222,7 @@
       "scenarios": [
         {
           "name": "Log in / create account",
-          "hash": "sha256:4684d4c1dcc64bc12a278c19cfce106f9d4411ed0321188a3d098b03d0cddbbd"
+          "hash": "sha256:28ec41e45c68c650bef5ac56902073005e1d46601e2a4e71ac07316d428e8076"
         }
       ],
       "hash": "sha256:19390dc1284c13e5923172d6fa6f6234bfd058018921df8a27f330b3e4c3735a",
@@ -10249,11 +10249,11 @@
       "scenarios": [
         {
           "name": "Swipe down",
-          "hash": "sha256:32cd6d0b9dcc43d37f253822aa1552cf783fcf67c4e86630aa83b5318b600bc4"
+          "hash": "sha256:b367e22e37e7d3d788a4e38e21095af7bc8a2c8bd2d376820a97c27c1c18c278"
         },
         {
           "name": "Tap outside",
-          "hash": "sha256:b876b4913ed7e73be767850e02557a3c8f147dd6683877ce90a6ea49819b5663"
+          "hash": "sha256:024bf6e012010741a9b54382e7202904ff7e0d80d874e313b05ee19f6b28b44c"
         }
       ],
       "hash": "sha256:4d55680ae87f832777d0e48a75a588f9fba16e93805fe375a00a8efc47c0643c",
@@ -10688,7 +10688,7 @@
       "scenarios": [
         {
           "name": "Custodial",
-          "hash": "sha256:69f9898ed7a909918e2798a1bc342ae5bb0a94910a92ea9660a5362f7c83b642"
+          "hash": "sha256:aa1a1efa856d70e2e7a30fae8b96541c364a9056acb4b9b903b92d773b662590"
         }
       ],
       "hash": "sha256:c4875c326a86acaf28e436672db489ed38eda08cb645561ef3d7333e7eda6c4f",
@@ -12361,7 +12361,7 @@
       "scenarios": [
         {
           "name": "Cached places with a failed refresh",
-          "hash": "sha256:0432850df7d0a559fe4b19eac7c2d2de4895cca70b8612cbaf09be212b5acdc6"
+          "hash": "sha256:cd900aadf4b0e557a1fea2f059313db0f848a4ee4b4f640a56091018b60bf7ad"
         }
       ],
       "hash": "sha256:121e5f7073afed000b7936705e99046793d2439f5b410e4b355865606e1c5c85",
@@ -13251,7 +13251,7 @@
       "scenarios": [
         {
           "name": "Failed",
-          "hash": "sha256:6c83a4fc38f95886b301eb8c71e87c8f87f4afbe31de09ebb97779e2760ced8f"
+          "hash": "sha256:c3fab92483439ee4824396288920f7567acb4d0e4beec92e62974f9d84a19581"
         }
       ],
       "hash": "sha256:b76858906c4eef1dd2ad1a6861c9a2a87b22e092f5eec38bb3bd93c01ebdcec0",
@@ -13440,7 +13440,7 @@
       "scenarios": [
         {
           "name": "Level-one account",
-          "hash": "sha256:097303f2e8601a9f96f253933a462e0bb99895bbbf929a2465294b9dcb04cbaf"
+          "hash": "sha256:7ad4eaf4e4c89530e9165797a06402b37598911c1e06dbbdb79da14a6f023d24"
         }
       ],
       "hash": "sha256:1238070c553164e1ae98b3b033690964472f7b9b3bfe8d198bc6b128fe194370",
@@ -13467,7 +13467,7 @@
       "scenarios": [
         {
           "name": "Non-custodial account",
-          "hash": "sha256:733ae9d569f365dc351b7fbb2ae7531d6df2000f07f03d20c06fb349cf5872db"
+          "hash": "sha256:41adb01598a36e501765bd3c0adcea8cd5d0ec0965bd1d8d0587554a96f7af86"
         }
       ],
       "hash": "sha256:23a912a0ff94929f5e9d76064e33a5c5a8f28dcf610b2ed14a45fce404410f9b",
@@ -13629,7 +13629,7 @@
       "scenarios": [
         {
           "name": "Back to the first step",
-          "hash": "sha256:d039edc80a7612a0c18d8ae741ed073313fb376bf4c1dff9498cec61009f7bc9"
+          "hash": "sha256:7184299b4de81a5d304f9af0268dede8d282772865fedda588a65acba53c3d20"
         }
       ],
       "hash": "sha256:aff485170330d557ce44358950c509fe8a8178db5a1e70051167a7f95177693d",
@@ -30033,7 +30033,7 @@
       "scenarios": [
         {
           "name": "Hide balance is on",
-          "hash": "sha256:4fae73a374169ec590d88bd72730bb0cfb3036ce9631461feff5f3e12536da5a"
+          "hash": "sha256:7f15edf3c5eed40e2b3253874d1d9194e27071333b6be1276f049a42d78375c7"
         }
       ],
       "hash": "sha256:de550ded0b85c3c7bd058e8ecd5d6d7c4327a2fc047f7ab74ee1f825890d215a",
@@ -30276,7 +30276,7 @@
       "scenarios": [
         {
           "name": "Copying the description",
-          "hash": "sha256:0d735401e4ec3c3dd6955d39646b673af3b1f08b2db1f738589ac8e6df07c38b"
+          "hash": "sha256:6e44e3d8b219c89868e9655168344f36cfe767fd0b02455009df5b5fdb1de803"
         }
       ],
       "hash": "sha256:3c4016e01a0dd24d07c68dd069119ae0b0b271accf43177e0f458a91e1784075",
@@ -30303,7 +30303,7 @@
       "scenarios": [
         {
           "name": "The internal id on a custodial account",
-          "hash": "sha256:265fd649dac38df4870d5466baa08ab929b48b2a6f46763c4ac7224fc6f80c36"
+          "hash": "sha256:fb8ca70b7b13c9714ee2267bccae87f45d554ab8c8f531b7eb093e6772436d1e"
         }
       ],
       "hash": "sha256:c62b3fb0d2f50fba524bb7cd1cac2f593c6c8fa1c26f229859040890f7409479",
@@ -30438,7 +30438,7 @@
       "scenarios": [
         {
           "name": "Payment to a username",
-          "hash": "sha256:fb43d19cf8fb88f5901b8b2584327771e230e76169e8c6d84cd843435246df5b"
+          "hash": "sha256:ba44fcf85b45fbe20eb791b7b64562a5efd5bc472b76b9e57ac9a5a9dfe7f00f"
         }
       ],
       "hash": "sha256:b6670f03a1686cfc65a04e7f2bc018719189ed2e5de7cb0349b4e05df238b391",

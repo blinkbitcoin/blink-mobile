@@ -13,5 +13,5 @@ Feature: As a Blink user, I want the highlight to follow my amount, so that it s
     And I am on "Transfer funds"
     When I tap text "50%"
     And I type "4000" into "Bitcoin"
-    Then I see text "4,000"
+    Then I see text "4,000 SAT"
     And the "Review transfer" button is enabled

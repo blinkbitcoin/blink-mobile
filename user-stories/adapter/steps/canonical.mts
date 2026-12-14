@@ -74,6 +74,7 @@ export default [
   step('I tap text {string}', (value) => [tap(dynamicText(value))]),
   When('I tap the {string} icon', (label) => [tap(a11y(label))]),
   When('I scroll to {string}', (label) => [scroll(text(label))]),
+  When('I scroll to text {string}', (value) => [scroll(dynamicText(value))]),
   When('I scroll up to {string}', (label) => [scroll(text(label), 'up')]),
   When('I scroll to and tap {string}', (label) => [scroll(text(label)), tap(text(label))]),
   When('I expand {string}', (label) => [scroll(text(label)), tap(text(label))]),
@@ -95,6 +96,7 @@ export default [
     DIRECTIONS.has(direction as Direction) ? [swipe(direction as Direction)] : null,
   ),
   When('I pull to refresh', () => [swipe('down')]),
+  When('I slide to transfer', () => [swipe('right', textStartsWith('Transfer '))]),
   When('I type {string} into {string}', (value, field) => [
     type(value, text(field)),
     hideKeyboard(),

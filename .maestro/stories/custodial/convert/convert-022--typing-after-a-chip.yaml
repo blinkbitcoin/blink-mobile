@@ -148,18 +148,18 @@ tags:
 - hideKeyboard
 - extendedWaitUntil:
     visible:
-      text: 4,000
+      text: 4,000 SAT
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "4,000"'
+    label: 'story-contract: case differs: "4,000 SAT"'
     when:
       visible:
-        text: 4,000
+        text: 4,000 SAT
       notVisible:
-        text: (?-i)4,000
+        text: (?-i)4,000 SAT
     commands:
       - assertVisible:
-          text: 4,000
+          text: 4,000 SAT
 - assertVisible:
     text: Review transfer
     enabled: true

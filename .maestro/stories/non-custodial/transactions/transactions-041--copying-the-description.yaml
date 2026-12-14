@@ -131,18 +131,18 @@ tags:
           text: Copy Description
 - extendedWaitUntil:
     visible:
-      text: Description has been copied to clipboard
+      text: Success\. Description has been copied to clipboard
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Description has been copied to clipboard"'
+    label: 'story-contract: case differs: "Success. Description has been copied to clipboard"'
     when:
       visible:
-        text: Description has been copied to clipboard
+        text: Success\. Description has been copied to clipboard
       notVisible:
-        text: (?-i)Description has been copied to clipboard
+        text: (?-i)Success\. Description has been copied to clipboard
     commands:
       - assertVisible:
-          text: Description has been copied to clipboard
+          text: Success\. Description has been copied to clipboard
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

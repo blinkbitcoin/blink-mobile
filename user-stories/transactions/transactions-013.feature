@@ -16,5 +16,6 @@ Feature: As a Blink user, I want to see which Blink user I paid or was paid by, 
     And I tap text "To maria"
     Then I see "Paid to/from"
     And I see text "maria"
-    And I see "Type"
+    When I scroll to "Type"
+    Then I see "Type"
     And I see text "IntraLedger"

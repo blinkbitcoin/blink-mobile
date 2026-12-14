@@ -13,6 +13,6 @@ Feature: As a migrating user, I want to continue where I was, so that the migrat
     And I am on "Settings"
     When I scroll to and tap "Move to non-custodial"
     And I tap "Review transfer"
-    And I slide to send
+    And I slide to transfer
     And I wait 3 seconds
     Then I see "Move to non-custodial"

@@ -11,6 +11,7 @@ Feature: As a user without a wallet, I want to be told why an action is not avai
 
   Scenario: Receive while logged out
     Given I am not logged in
+    And a logged-out tab session is open
     And I am on Home
     When I press "Receive"
     Then a sheet reads "Log in or create an account to access your wallet"

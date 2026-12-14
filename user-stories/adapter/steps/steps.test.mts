@@ -459,5 +459,14 @@ describe("Blink's step library", () => {
       const resolution = await unmapped.resolve(line);
       assert.equal(resolution.kind === 'pending' && resolution.steps[0]?.kind, 'unknown-screen');
     }
+    const transferNonCustodial = await steps.resolve(
+      'Given I am on "Transfer funds"',
+      'non-custodial',
+    );
+    assert.equal(transferNonCustodial.kind, 'resolved');
+    assert.deepEqual(
+      transferNonCustodial.requirements.map((r) => r.kind),
+      ['backend:spark-dollar-token'],
+    );
   });
 });

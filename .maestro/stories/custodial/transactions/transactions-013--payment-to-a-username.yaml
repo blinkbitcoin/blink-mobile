@@ -135,6 +135,21 @@ tags:
     commands:
       - assertVisible:
           text: maria
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Type
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Type"'
+    when:
+      notVisible:
+        text: (?-i)Type
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Type
 - extendedWaitUntil:
     visible:
       text: Type

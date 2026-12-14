@@ -17,4 +17,4 @@ Feature: As a Blink user, I want my amounts hidden in the history when my balanc
     And I press back
     And I tap the "Transaction History" icon
     Then I see "Transaction History"
-    And I see text "****"
+    And I see "Balance hidden"

@@ -14,4 +14,4 @@ Feature: As a Blink user, I want one number for everything I hold, so that I kno
     And my Dollar Balance holds $5
     When Home loads
     Then I see "Balances"
-    And I see text "$"
+    And I see text "$5.00"

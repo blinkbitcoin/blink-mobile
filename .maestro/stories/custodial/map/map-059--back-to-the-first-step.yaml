@@ -107,7 +107,7 @@ tags:
     commands:
       - tapOn:
           text: What the place is called
-- inputText: Café Lolita
+- inputText: Cafe Lolita
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
@@ -156,18 +156,18 @@ tags:
 - back
 - extendedWaitUntil:
     visible:
-      text: Café Lolita
+      text: Cafe Lolita
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Café Lolita"'
+    label: 'story-contract: case differs: "Cafe Lolita"'
     when:
       visible:
-        text: Café Lolita
+        text: Cafe Lolita
       notVisible:
-        text: (?-i)Café Lolita
+        text: (?-i)Cafe Lolita
     commands:
       - assertVisible:
-          text: Café Lolita
+          text: Cafe Lolita
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

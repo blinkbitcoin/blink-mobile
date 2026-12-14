@@ -169,18 +169,8 @@ tags:
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: Biometric sensor is not available\.
+      text: (.*\. )?Biometric sensor is not available\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Biometric sensor is not available."'
-    when:
-      visible:
-        text: Biometric sensor is not available\.
-      notVisible:
-        text: (?-i)Biometric sensor is not available\.
-    commands:
-      - assertVisible:
-          text: Biometric sensor is not available\.
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:

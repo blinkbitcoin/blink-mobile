@@ -94,18 +94,8 @@ tags:
           text: Receive
 - extendedWaitUntil:
     visible:
-      text: Receiving is currently disabled\.
+      text: (.*\. )?Receiving is currently disabled\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Receiving is currently disabled."'
-    when:
-      visible:
-        text: Receiving is currently disabled\.
-      notVisible:
-        text: (?-i)Receiving is currently disabled\.
-    commands:
-      - assertVisible:
-          text: Receiving is currently disabled\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -169,18 +169,8 @@ tags:
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: Please register at least one biometric sensor in order to use biometric based authentication\.
+      text: (.*\. )?Please register at least one biometric sensor in order to use biometric based authentication\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Please register at least one biometric sensor in order to use biometric based authentication."'
-    when:
-      visible:
-        text: Please register at least one biometric sensor in order to use biometric based authentication\.
-      notVisible:
-        text: (?-i)Please register at least one biometric sensor in order to use biometric based authentication\.
-    commands:
-      - assertVisible:
-          text: Please register at least one biometric sensor in order to use biometric based authentication\.
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:

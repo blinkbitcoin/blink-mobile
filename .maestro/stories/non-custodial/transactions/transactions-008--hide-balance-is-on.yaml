@@ -184,18 +184,18 @@ tags:
           text: Transaction History
 - extendedWaitUntil:
     visible:
-      text: \*\*\*\*
+      text: Balance hidden
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "****"'
+    label: 'story-contract: case differs: "Balance hidden"'
     when:
       visible:
-        text: \*\*\*\*
+        text: Balance hidden
       notVisible:
-        text: (?-i)\*\*\*\*
+        text: (?-i)Balance hidden
     commands:
       - assertVisible:
-          text: \*\*\*\*
+          text: Balance hidden
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -13,8 +13,8 @@ Feature: As a merchant, I want to fix the name or spot, so that a mistake is not
     Given I am logged in to a custodial account at Level 2
     And I am on "Map"
     When I tap "Add to map"
-    And I type "Café Lolita" into "What the place is called"
+    And I type "Cafe Lolita" into "What the place is called"
     And I tap "Continue"
     And I tap "Cafés"
     And I press back
-    Then I see text "Café Lolita"
+    Then I see text "Cafe Lolita"

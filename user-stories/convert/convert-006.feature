@@ -13,7 +13,7 @@ Feature: As a Blink user, I want to see exactly what I am moving before I confir
   Scenario: Reviewing a bitcoin to dollar transfer
     Given my Bitcoin Balance holds 10,000 sats
     And I am on "Transfer funds"
-    When I type "1000" into "Bitcoin"
+    When I type "1000"
     And I tap "Review transfer"
     Then I see "Confirm transfer"
     And I see text "1 BTC = $"

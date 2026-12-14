@@ -14,5 +14,5 @@ Feature: As a Blink user, I want preset percentages of my balance, so that I can
     Given my Bitcoin Balance holds 10,000 sats
     And I am on "Transfer funds"
     When I tap text "50%"
-    Then I see text "5,000"
+    Then I see text "5,000 SAT"
     And the "Review transfer" button is enabled

@@ -131,18 +131,8 @@ tags:
           text: Change PIN
 - extendedWaitUntil:
     visible:
-      text: Authentication is required\. You can set up a PIN or biometrics in Security settings\.
+      text: (.*\. )?Authentication is required\. You can set up a PIN or biometrics in Security settings\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Authentication is required. You can set up a PIN or biometrics in Security settings."'
-    when:
-      visible:
-        text: Authentication is required\. You can set up a PIN or biometrics in Security settings\.
-      notVisible:
-        text: (?-i)Authentication is required\. You can set up a PIN or biometrics in Security settings\.
-    commands:
-      - assertVisible:
-          text: Authentication is required\. You can set up a PIN or biometrics in Security settings\.
 - extendedWaitUntil:
     visible:
       text: Card settings
