@@ -101,4 +101,7 @@ export default [
   Then('the login method screen opens', () => [
     expectVisible(text(appString('LoginMethodScreen.title'))),
   ]),
+  Then('the modal closes and nothing is shared', () => [
+    expectNotVisible(text(appString('support.exportLogsTitle'))),
+  ]),
 ];

@@ -11,8 +11,8 @@ list; `propose` does (`--order unlock`).
 
 | Steps missing | Variants |
 | --- | --- |
-| 1 | 209 |
-| 2 | 557 |
+| 1 | 207 |
+| 2 | 555 |
 | 3 | 558 |
 
 ### Patterns by the variants they would complete
@@ -35,17 +35,17 @@ list; `propose` does (`--order unlock`).
 | 14 | 2.0 | 0 | 4 | Given the "X" modal | earn-016, earn-017, people-034 |
 | 15 | 2.0 | 0 | 4 | Then the send details screen opens for that invoice | send-005, send-088 |
 | 16 | 2.0 | 0 | 4 | When I tap the destination | send-095, send-134 |
-| 17 | 2.0 | 1 | 3 | Given the "X" modal is open | settings-062, settings-063, settings-099 |
-| 18 | 2.0 | 2 | 2 | Given I am on Settings with a backed-up non-custodial account | settings-094, settings-095 |
-| 19 | 2.0 | 2 | 2 | Given I am on review for a send-all and the price moved | send-161 |
-| 20 | 2.0 | 2 | 2 | Given I am sending to a bitcoin address | send-132 |
-| 21 | 2.0 | 2 | 2 | Given I flipped "X" to Dollar to Bitcoin and left | convert-016 |
-| 22 | 2.0 | 2 | 2 | Given I have picked a language | settings-083 |
-| 23 | 2.0 | 2 | 2 | Given I slid to 100% of 200 sats for an on-chain address with a 300 sat fee | send-143 |
-| 24 | 2.0 | 2 | 2 | Given I type "X" in the phone field | send-079 |
-| 25 | 2.0 | 2 | 2 | Given a signed-in custodial user whose last two requests to Blink failed with no answer or a server error | earn-033, people-037 |
+| 17 | 2.0 | 2 | 2 | Given I am on Settings with a backed-up non-custodial account | settings-094, settings-095 |
+| 18 | 2.0 | 2 | 2 | Given I am on review for a send-all and the price moved | send-161 |
+| 19 | 2.0 | 2 | 2 | Given I am sending to a bitcoin address | send-132 |
+| 20 | 2.0 | 2 | 2 | Given I flipped "X" to Dollar to Bitcoin and left | convert-016 |
+| 21 | 2.0 | 2 | 2 | Given I have picked a language | settings-083 |
+| 22 | 2.0 | 2 | 2 | Given I slid to 100% of 200 sats for an on-chain address with a 300 sat fee | send-143 |
+| 23 | 2.0 | 2 | 2 | Given a signed-in custodial user whose last two requests to Blink failed with no answer or a server error | earn-033, people-037 |
+| 24 | 2.0 | 2 | 2 | Given a user with permission whose position cannot be obtained within five seconds | map-052 |
+| 25 | 2.0 | 2 | 2 | Given my card KYC is approved | card-016, card-103 |
 
-### 1 step away (209)
+### 1 step away (207)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
@@ -58,11 +58,11 @@ list; `propose` does (`--order unlock`).
 | 2 | Given I have picked a language | custodial/settings-083--back-to-the-os-language, non-custodial/settings-083--back-to-the-os-language |
 | 2 | Given I reached the amount step with a no-amount invoice | custodial/send-102--no-amount, non-custodial/send-102--no-amount |
 | 2 | Given I slid to 100% of 200 sats for an on-chain address with a 300 sat fee | custodial/send-143--fee-swallows-it, non-custodial/send-143--fee-swallows-it |
-| 2 | Given I type "X" in the phone field | custodial/send-079--invalid-number, non-custodial/send-079--invalid-number |
+| 2 | Given a signed-in custodial user whose last two requests to Blink failed with no answer or a server error | custodial/earn-033--blink-s-servers-are-not-answering, custodial/people-037--blink-s-servers-are-not-answering |
 
-… and 142 more groups (see status.json).
+… and 141 more groups (see status.json).
 
-### 2 steps away (557)
+### 2 steps away (555)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ list; `propose` does (`--order unlock`).
 | 2 | Given I am on the notifications screen with "X" on + Then the "X" row is gone | custodial/settings-043--turning-the-splash-off, non-custodial/settings-043--turning-the-splash-off |
 | 2 | Given I am on the theme screen with "X" selected + Then the app turns dark immediately | custodial/settings-026--fixing-the-theme-to-dark, non-custodial/settings-026--fixing-the-theme-to-dark |
 
-… and 410 more groups (see status.json).
+… and 408 more groups (see status.json).
 
 ### 3 steps away (558)
 
@@ -149,992 +149,990 @@ the order to grow the step library in.
 | 44 | 3 | Given a card "X" for a confirmed deposit | transactions-018, transactions-021, transactions-060 |
 | 45 | 3 | Given my device has no biometric sensor | security-024, security-031 |
 | 46 | 3 | Given screenshot protection cannot be turned on | card-074, security-051, security-052 |
-| 47 | 3 | Given the "X" modal is open | settings-062, settings-063, settings-099 |
-| 48 | 3 | Given the "X" panel is on its first step | map-055, map-056, map-057 |
-| 49 | 3 | Given the app points at the Staging instance | card-001, card-029, onboarding-034 |
-| 50 | 3 | Given the banner is shown | home-025, home-093, home-028 |
-| 51 | 3 | Given the error "X" is shown | convert-024, convert-030 |
-| 52 | 3 | Given the modal "X" is open | account-044, account-065, security-065 |
-| 53 | 3 | Given the sheet is open | home-064, home-065 |
-| 54 | 3 | Then "X" counts down | security-036, security-038 |
-| 55 | 3 | Then "X" is selected | settings-024, transactions-021 |
-| 56 | 3 | Then "X" shows the check mark | settings-023, settings-025 |
-| 57 | 3 | Then I return to the previous screen | card-059, card-004, security-051 |
-| 58 | 3 | Then a "X" button is shown | people-008, transactions-049 |
-| 59 | 3 | Then a "X" row reads "X" | transactions-010, transactions-013 |
-| 60 | 3 | Then a bitcoin address is shown under the QR | receive-009, receive-062 |
-| 61 | 3 | Then nothing happens | home-010, onboarding-101 |
-| 62 | 3 | Then the Dollar row is greyed and reads "X" | home-016, home-075 |
-| 63 | 3 | Then the detail of the payment is shown | transactions-015, transactions-049 |
-| 64 | 3 | Then the detail reads "X" | transactions-016, transactions-049 |
-| 65 | 3 | Then the error line is empty | convert-024, convert-030 |
-| 66 | 3 | Then the modal closes | receive-004, settings-061, settings-111 |
-| 67 | 3 | Then the page shows a new address | receive-023, receive-075 |
-| 68 | 3 | Then the switch shows off at once | card-090, card-098, settings-075 |
-| 69 | 3 | Then the wallet pill cannot be toggled | receive-041, receive-016 |
-| 70 | 3 | When Get Started opens | onboarding-003, onboarding-037 |
-| 71 | 3 | When I enter a wrong PIN | security-035, security-012 |
-| 72 | 3 | When I open its details | card-082, card-083, card-026 |
-| 73 | 3 | When I open the "X" deep link | card-029 |
-| 74 | 3 | When I press it | onboarding-065, receive-033, send-155 |
-| 75 | 3 | When I swipe back or press the system back button | security-042, settings-108 |
-| 76 | 3 | When I swipe to the on-chain page | receive-010, receive-024 |
-| 77 | 3 | When I tap "X" again | card-101, receive-054 |
-| 78 | 3 | When I tap the banner | settings-048, settings-049, settings-050 |
-| 79 | 3 | When I tap the wallet pill | receive-007, receive-042 |
-| 80 | 3 | When I type the current code | security-065, security-022, security-068 |
-| 81 | 3 | When the app starts | home-024, security-009 |
-| 82 | 3 | When the user opens its notification | transactions-016, transactions-049 |
-| 83 | 2 | Given "X" has hours that include the current time | map-007 |
-| 84 | 2 | Given "X" is in my contacts and the lookup failed for her a moment ago | send-091 |
-| 85 | 2 | Given "X" is off in Notifications | receive-072 |
-| 86 | 2 | Given "X" is on and "X" reads 100 | settings-077 |
-| 87 | 2 | Given "X" is open for a $5.00 invoice | receive-077 |
-| 88 | 2 | Given "X" is open on Android | receive-079 |
-| 89 | 2 | Given "X" reads 100 | settings-078 |
-| 90 | 2 | Given Blink's servers do not answer the username lookup | send-041 |
-| 91 | 2 | Given Home is loaded | home-072 |
-| 92 | 2 | Given Home reloads its data on its own | home-068 |
-| 93 | 2 | Given I accepted the terms and I am on "X" | card-043, card-024 |
-| 94 | 2 | Given I am logged in and press Add account | onboarding-003 |
-| 95 | 2 | Given I am logged in to a custodial account with no username | settings-061, settings-069 |
-| 96 | 2 | Given I am on "X" on an iPhone | onboarding-084, onboarding-032 |
-| 97 | 2 | Given I am on Settings with a backed-up non-custodial account | settings-094, settings-095 |
-| 98 | 2 | Given I am on review for a send-all and the fee changed | send-160 |
-| 99 | 2 | Given I am on review for a send-all and the price moved | send-161 |
-| 100 | 2 | Given I am on the Lightning address benefits step | onboarding-026, onboarding-094 |
-| 101 | 2 | Given I am on the Welcome to Level 1 step | onboarding-090, onboarding-091 |
-| 102 | 2 | Given I am on the add email screen during onboarding | onboarding-021, onboarding-076 |
-| 103 | 2 | Given I am on the amount step for a Lightning address that accepts comments | send-124 |
-| 104 | 2 | Given I am on the amount step for a Lightning invoice | send-025 |
-| 105 | 2 | Given I am on the amount step for a destination that does not accept a memo | send-123 |
-| 106 | 2 | Given I am on the display currency screen with "X" selected | settings-024 |
-| 107 | 2 | Given I am on the language screen | settings-025 |
-| 108 | 2 | Given I am on the notifications screen with "X" on | settings-043 |
-| 109 | 2 | Given I am on the phrase entry | account-026, account-086 |
-| 110 | 2 | Given I am on the theme screen with "X" selected | settings-026 |
-| 111 | 2 | Given I am sending to a bitcoin address | send-132 |
-| 112 | 2 | Given I am typing a destination on the send screen | receive-026 |
-| 113 | 2 | Given I am typing a note | receive-040 |
-| 114 | 2 | Given I asked for many new addresses in a short time | receive-051 |
-| 115 | 2 | Given I changed the amount | receive-012 |
-| 116 | 2 | Given I chose 4 hours on a bitcoin invoice | receive-044 |
-| 117 | 2 | Given I chose Economy for an on-chain send | send-133 |
-| 118 | 2 | Given I copied an invoice from my own receive screen | send-075 |
-| 119 | 2 | Given I denied camera permission | send-052 |
-| 120 | 2 | Given I flipped "X" to Dollar to Bitcoin and left | convert-016 |
-| 121 | 2 | Given I have entered one wrong PIN | security-039 |
-| 122 | 2 | Given I have entered one wrong PIN and the countdown has ended | security-036 |
-| 123 | 2 | Given I have picked a language | settings-083 |
-| 124 | 2 | Given I hold an active card | card-015, card-126 |
-| 125 | 2 | Given I last left "X" from Bitcoin to Dollar | convert-026 |
-| 126 | 2 | Given I last swapped the amount keypad to SAT | receive-055 |
-| 127 | 2 | Given I last typed in the display-currency input and then switched my display currency to USD | convert-028 |
-| 128 | 2 | Given I logged in on this device earlier | onboarding-002 |
-| 129 | 2 | Given I open Send on mainnet | send-070 |
-| 130 | 2 | Given I opened "X" | card-116, card-124 |
-| 131 | 2 | Given I paid a Lightning invoice | send-170 |
-| 132 | 2 | Given I paid a merchant LNURL | send-176 |
-| 133 | 2 | Given I paid alice@example.com for the first time | send-040 |
-| 134 | 2 | Given I picked "X" on the language screen | settings-086 |
-| 135 | 2 | Given I pressed "X" on the on-chain page | receive-053 |
-| 136 | 2 | Given I reached the amount step with a Lightning invoice | send-094 |
-| 137 | 2 | Given I reached the amount step with an invoice carrying 1,000 sats | send-105 |
-| 138 | 2 | Given I scan a code holding https://example.com | send-004 |
-| 139 | 2 | Given I selected "X" in create mode | onboarding-007, onboarding-043 |
-| 140 | 2 | Given I sent $5.00 to maria@blink.sv | send-035 |
-| 141 | 2 | Given I slid to 100% and my balance changed before I slid to send | send-050 |
-| 142 | 2 | Given I slid to 100% for an on-chain address | send-108 |
-| 143 | 2 | Given I slid to 100% of 200 sats for an on-chain address with a 300 sat fee | send-143 |
-| 144 | 2 | Given I slid to send $5.00 to maria@blink.sv | send-051 |
-| 145 | 2 | Given I slid to send a Lightning payment | send-047 |
-| 146 | 2 | Given I swapped the keypad to sats on my last send | send-100 |
-| 147 | 2 | Given I tap the phone field | send-081 |
-| 148 | 2 | Given I tapped "X" | account-035, card-073 |
-| 149 | 2 | Given I tapped the Dollar row to type an amount, then flipped to Dollar to Bitcoin and left | convert-027 |
-| 150 | 2 | Given I type "X" in the phone field | send-079 |
-| 151 | 2 | Given I type a valid number in the phone field | send-013 |
-| 152 | 2 | Given I typed "X" | send-066 |
-| 153 | 2 | Given I typed $5 | send-099 |
-| 154 | 2 | Given I typed $5.00 for alice@example.com | send-026 |
-| 155 | 2 | Given I typed something | send-065 |
-| 156 | 2 | Given VoiceOver is on and the on-chain page is shown | receive-050 |
-| 157 | 2 | Given a 5-minute Dollar invoice was generated six minutes ago | receive-013 |
-| 158 | 2 | Given a Blink user on Home | transactions-028 |
-| 159 | 2 | Given a Blink user who granted location permission | map-001 |
-| 160 | 2 | Given a Blink user who last viewed the history before a 2,000 sats payment arrived | transactions-007 |
-| 161 | 2 | Given a Blink user who paid a 1,000 sats Lightning invoice with a 1 sat fee from the bitcoin wallet | transactions-010 |
-| 162 | 2 | Given a Blink user who paid a Lightning invoice | transactions-036 |
-| 163 | 2 | Given a Blink user who received 2,000 sats | transactions-009 |
-| 164 | 2 | Given a Blink user who received an on-chain deposit | transactions-038 |
-| 165 | 2 | Given a Blink user who sent 500 sats since their last visit | transactions-034 |
-| 166 | 2 | Given a Blink user whose display currency is EUR and who never typed in a wallet's row | convert-005 |
-| 167 | 2 | Given a Blink user whose display currency is USD and who never typed in a wallet's row | convert-025 |
-| 168 | 2 | Given a Blink user whose region blocks dollar transfers | convert-012 |
-| 169 | 2 | Given a Blink user whose region verdict has not arrived | convert-040 |
-| 170 | 2 | Given a Blink user whose transactions query returns an error | transactions-006 |
-| 171 | 2 | Given a Blink user with 10,000 sats and $5 in the dollar wallet who never flipped the direction | convert-001 |
-| 172 | 2 | Given a Blink user with 50 transactions | transactions-031 |
-| 173 | 2 | Given a Blink user with a payment received today and one sent yesterday | transactions-001 |
-| 174 | 2 | Given a Blink user with an on-chain deposit still waiting for confirmation | transactions-026 |
-| 175 | 2 | Given a Blink user with bitcoin transactions but no dollar transactions | transactions-029 |
-| 176 | 2 | Given a Blink user with the hide balance setting on | transactions-008 |
-| 177 | 2 | Given a Blink user with transactions and a slow connection | transactions-004 |
-| 178 | 2 | Given a Blink user with transactions in both wallets | transactions-002 |
-| 179 | 2 | Given a Blink user without location permission who has never opened the map | map-022 |
-| 180 | 2 | Given a Blink user without location permission who last viewed the map over San Salvador | map-021 |
-| 181 | 2 | Given a Blink user without location permission whose last-region query fails | map-023 |
-| 182 | 2 | Given a Dollar Balance invoice is shown | receive-043 |
-| 183 | 2 | Given a Lightning address takes at least 1,000 sats | send-103 |
-| 184 | 2 | Given a Lightning address takes at most 100,000 sats | send-104 |
-| 185 | 2 | Given a Lightning invoice is on screen | receive-014 |
-| 186 | 2 | Given a Lightning payment returns PENDING | send-036 |
-| 187 | 2 | Given a bitcoin request is shown | receive-007 |
-| 188 | 2 | Given a cluster marked "X" | map-024 |
-| 189 | 2 | Given a code offers a store and a swap option | send-015 |
-| 190 | 2 | Given a contact and a transactions query that returns an error | people-027 |
-| 191 | 2 | Given a contact with no transactions | people-026 |
-| 192 | 2 | Given a custodial profile "X" is active and a non-custodial account with the address "X" is saved | account-008 |
-| 193 | 2 | Given a custodial profile is active and a non-custodial account "X" is saved | account-055 |
-| 194 | 2 | Given a custodial user "X" on the "X" tab | people-012, people-033 |
-| 195 | 2 | Given a device with places cached from an earlier visit and no connection | map-028 |
-| 196 | 2 | Given a fresh install with no cached places | map-003 |
-| 197 | 2 | Given a fresh install with no cached places and no connection | map-027 |
-| 198 | 2 | Given a new payment arrived since it was opened | transactions-005 |
-| 199 | 2 | Given a non-custodial account is active and a custodial profile "X" is saved | account-009 |
-| 200 | 2 | Given a non-custodial user whose wallet cannot reach the network | convert-013, transactions-024 |
-| 201 | 2 | Given a page in the web view opens an https link in a new window | settings-118 |
-| 202 | 2 | Given a payment id and no network connection | transactions-049 |
-| 203 | 2 | Given a payment of $2.00 arrived that I have not seen | home-006 |
-| 204 | 2 | Given a payment settled while Blink was in the background | receive-071 |
-| 205 | 2 | Given a payment whose amount I picked on the slider went through | send-107 |
-| 206 | 2 | Given a pending receive is shown | home-057 |
-| 207 | 2 | Given a pending receive would show under the balance | home-048 |
-| 208 | 2 | Given a phone with the Google Maps app installed | map-010 |
-| 209 | 2 | Given a pin whose BTC Map record has no name | map-029 |
-| 210 | 2 | Given a place last surveyed two years ago | map-031 |
-| 211 | 2 | Given a place surveyed on 3 March of this year | map-006 |
-| 212 | 2 | Given a place whose boost has not expired | map-033 |
-| 213 | 2 | Given a place whose phone value is not a dialable number | map-039 |
-| 214 | 2 | Given a place whose record names a required payment app at "X" | map-011 |
-| 215 | 2 | Given a place with a payment link | map-037 |
-| 216 | 2 | Given a place with no survey date | map-032 |
-| 217 | 2 | Given a saved contact is a phone number | send-084 |
-| 218 | 2 | Given a scanned code is being processed | send-062 |
-| 219 | 2 | Given a search that lists one contact | people-023 |
-| 220 | 2 | Given a sheet with a phone row on a device without a dialer | map-042 |
-| 221 | 2 | Given a signed-in custodial user whose last two requests to Blink failed with no answer or a server error | earn-033, people-037 |
-| 222 | 2 | Given a transaction detail with the amount visible | transactions-037 |
-| 223 | 2 | Given a user in the same time zone as "X" at a time outside its hours | map-034 |
-| 224 | 2 | Given a user still on the first section | earn-014 |
-| 225 | 2 | Given a user who completed every section | earn-004 |
-| 226 | 2 | Given a user who granted location permission and panned away | map-017 |
-| 227 | 2 | Given a user who has not yet been asked for location permission | map-050 |
-| 228 | 2 | Given a user who previously denied location permission permanently | map-051 |
-| 229 | 2 | Given a user with location permission standing in the same time zone as "X" | map-007 |
-| 230 | 2 | Given a user with location permission viewing a city with "X" 300 metres away | map-014 |
-| 231 | 2 | Given a user with permission whose position cannot be obtained within five seconds | map-052 |
-| 232 | 2 | Given a valid invoice is on my clipboard | send-008 |
-| 233 | 2 | Given amounts are visible on Home | home-004 |
-| 234 | 2 | Given an earlier $4.00 send to maria@blink.sv lost its answer but went through | send-048, send-156 |
-| 235 | 2 | Given an iPhone without the Google Maps app | map-041 |
-| 236 | 2 | Given an invoice for $5.00 is shown and no note is set | receive-037 |
-| 237 | 2 | Given an invoice for 2,000 sats and a Bitcoin Balance of 1,000 sats | send-142 |
-| 238 | 2 | Given an invoice is on my clipboard | send-006 |
-| 239 | 2 | Given an invoice with a note and no amount is shown | receive-039 |
-| 240 | 2 | Given an on-chain payment of 10,000 sats with a 300 sat fee | send-030 |
-| 241 | 2 | Given an on-chain payment of 100,000 sats with a 300 sat fee | send-140 |
-| 242 | 2 | Given an on-chain receive of $10.00 is unconfirmed | home-007 |
-| 243 | 2 | Given an unseen payment and no price yet | home-055 |
-| 244 | 2 | Given an unseen payment landed in my Dollar wallet | home-052 |
-| 245 | 2 | Given biometrics is on for the app | security-007 |
-| 246 | 2 | Given camera permission is granted | send-001 |
-| 247 | 2 | Given my Bitcoin Balance is 1,000 sats | send-022 |
-| 248 | 2 | Given my Bitcoin Balance is 1,000 sats and I send 990 sats with a 20 sat fee | send-031 |
-| 249 | 2 | Given my Bitcoin balance is 10,000 sats and my Dollar balance is $5.00 | home-003 |
-| 250 | 2 | Given my Bitcoin balance is 10,000 sats with USD display | home-015 |
-| 251 | 2 | Given my Dollar balance is $5.00 and the display currency is USD | home-071 |
-| 252 | 2 | Given my account has a verified phone and a verified email | settings-071, settings-074 |
-| 253 | 2 | Given my account has an active key "X" | settings-035, settings-111 |
-| 254 | 2 | Given my account has no username | receive-003, send-171 |
-| 255 | 2 | Given my active account is non-custodial and has completed a backup | settings-051, settings-030 |
-| 256 | 2 | Given my active account is non-custodial in Incognito Mode with a Lightning address | settings-049, settings-066 |
-| 257 | 2 | Given my active account is non-custodial with a completed backup and no Lightning address | settings-064, settings-065 |
-| 258 | 2 | Given my amounts are hidden | receive-065 |
-| 259 | 2 | Given my balance is smaller than the fee | send-165 |
-| 260 | 2 | Given my balance loaded earlier and I am now offline | home-045 |
-| 261 | 2 | Given my bitcoin balance is now zero | convert-026 |
-| 262 | 2 | Given my card KYC is approved | card-016, card-103 |
-| 263 | 2 | Given my card KYC is being processed | card-102, card-103 |
-| 264 | 2 | Given my card is frozen | card-071, card-078 |
-| 265 | 2 | Given my clipboard holds "X" | send-067 |
-| 266 | 2 | Given my clipboard holds plain text | send-063 |
-| 267 | 2 | Given my default wallet is the Dollar Balance and my region allows it | receive-001 |
-| 268 | 2 | Given my default wallet is the Dollar Balance but my region gates it | receive-031 |
-| 269 | 2 | Given my device has a sensor but no fingerprint or face enrolled | security-023 |
-| 270 | 2 | Given my display currency is EUR | home-071 |
-| 271 | 2 | Given my display currency is EUR and I never swapped an amount keypad | receive-027 |
-| 272 | 2 | Given my display currency is USD and I send from the Dollar Balance | send-101 |
-| 273 | 2 | Given my first slide lost its answer but the payment went through | send-034, send-157 |
-| 274 | 2 | Given my on-chain address cannot be fetched | receive-024 |
-| 275 | 2 | Given my region allows custodial accounts | onboarding-038, onboarding-007 |
-| 276 | 2 | Given my region does not allow the Dollar Balance and it holds $0.00 | home-016 |
-| 277 | 2 | Given my region does not allow the Dollar Balance and it holds $5.00 | home-073 |
-| 278 | 2 | Given my region does not allow the Dollar Balance and no wind-down is running | home-062 |
-| 279 | 2 | Given my send failed on review | send-137 |
-| 280 | 2 | Given my send failed with "X" | send-149 |
-| 281 | 2 | Given my splash minimum is 100 SAT | receive-070 |
-| 282 | 2 | Given my total in the display currency has many digits | home-046 |
-| 283 | 2 | Given no account is called "X" | send-010 |
-| 284 | 2 | Given only "X" is switched on | map-046 |
-| 285 | 2 | Given only a PIN is set | security-044, security-012 |
-| 286 | 2 | Given only a maximum fee is known | send-138 |
-| 287 | 2 | Given only one custodial profile is saved, it is active and no non-custodial wallet is on the device | account-057 |
-| 288 | 2 | Given photo library access is denied | send-061 |
-| 289 | 2 | Given review is shown | send-134 |
-| 290 | 2 | Given review quotes a 30 sat fee for a 50 sat Lightning payment | send-131 |
-| 291 | 2 | Given review quotes a 40 sat fee for a 100 sat Lightning payment | send-130 |
-| 292 | 2 | Given sending the whole balance is switched off | send-163 |
-| 293 | 2 | Given the "X" alert is shown | send-059 |
-| 294 | 2 | Given the "X" card lists "X" | people-015 |
-| 295 | 2 | Given the "X" chip is highlighted | convert-021 |
-| 296 | 2 | Given the "X" chip is highlighted with 5,000 sats in the Bitcoin row | convert-022 |
-| 297 | 2 | Given the "X" list with "X", "X" and "X" | people-004 |
-| 298 | 2 | Given the "X" screen | convert-008, convert-036 |
-| 299 | 2 | Given the "X" screen for 1,000 sats from Bitcoin to Dollar | convert-007 |
-| 300 | 2 | Given the "X" screen from Bitcoin to Dollar | convert-019 |
-| 301 | 2 | Given the "X" screen from Bitcoin to Dollar with no amount | convert-002 |
-| 302 | 2 | Given the "X" screen is showing | convert-035 |
-| 303 | 2 | Given the "X" screen with 1,000 sats typed in the Bitcoin row | convert-020 |
-| 304 | 2 | Given the "X" screen with 10,000 sats available | convert-023 |
-| 305 | 2 | Given the "X" sheet | map-043 |
-| 306 | 2 | Given the "X" sheet with no switch on | map-044 |
-| 307 | 2 | Given the "X" tab | map-013 |
-| 308 | 2 | Given the "X" tab over a city with many places | map-002 |
-| 309 | 2 | Given the 2,000 sats row is highlighted | transactions-032 |
-| 310 | 2 | Given the 2,000 sats row was highlighted on my last visit with "X" | transactions-033 |
-| 311 | 2 | Given the Dollar Balance is not available in my region | settings-080 |
-| 312 | 2 | Given the LNURL returns a success message "X" | send-037 |
-| 313 | 2 | Given the PIN keypad is showing on a cold start | security-035 |
-| 314 | 2 | Given the Priority fee is 300 sats and I am sending 1,000 sats on-chain | send-027 |
-| 315 | 2 | Given the account list is still loading | card-029 |
-| 316 | 2 | Given the alert "X" is open | security-049 |
-| 317 | 2 | Given the amount sheet is open on a Bitcoin request in EUR | receive-054 |
-| 318 | 2 | Given the app cannot read its lock settings on a cold start | security-009 |
-| 319 | 2 | Given the app points at Main | home-078 |
-| 320 | 2 | Given the app points at Staging and my active card holds 18,250 sats | home-043, home-018 |
-| 321 | 2 | Given the badge is on screen | home-051 |
-| 322 | 2 | Given the badge was shown for that payment | home-053 |
-| 323 | 2 | Given the card shows "X" as "X" | security-030, security-031 |
-| 324 | 2 | Given the card's service answers with an error | receive-080 |
-| 325 | 2 | Given the chooser is open on a bitcoin invoice | receive-008 |
-| 326 | 2 | Given the clipboard cannot be read | send-068 |
-| 327 | 2 | Given the code offers no options | send-086 |
-| 328 | 2 | Given the connection drops after I slide to send | send-148 |
-| 329 | 2 | Given the connection resolves to Guatemala | map-022 |
-| 330 | 2 | Given the contact "X" has the alias "X" | people-021 |
-| 331 | 2 | Given the conversion request fails | home-082 |
-| 332 | 2 | Given the detail of "X" | people-024 |
-| 333 | 2 | Given the detail of "X" with two payments listed | people-025 |
-| 334 | 2 | Given the detail of a Lightning payment with a payment request | transactions-044 |
-| 335 | 2 | Given the detail of a settled Lightning payment with a preimage | transactions-011 |
-| 336 | 2 | Given the detail of an on-chain payment that has a transaction hash | transactions-012 |
-| 337 | 2 | Given the detail of any transaction | transactions-041 |
-| 338 | 2 | Given the device has no NFC | receive-019 |
-| 339 | 2 | Given the device has no camera | send-053 |
-| 340 | 2 | Given the device supports NFC and no amount is set | receive-076 |
-| 341 | 2 | Given the display currency is USD | home-003 |
-| 342 | 2 | Given the expanded sheet | map-038 |
-| 343 | 2 | Given the expired state is shown | receive-057 |
-| 344 | 2 | Given the export request fails | settings-098 |
-| 345 | 2 | Given the fee cannot be calculated at all | send-139 |
-| 346 | 2 | Given the fee is being fetched | send-029 |
-| 347 | 2 | Given the high fee sheet is open | send-129 |
-| 348 | 2 | Given the high fee sheet is open on the amount step | send-128 |
-| 349 | 2 | Given the home query returns an error | home-014 |
-| 350 | 2 | Given the invoice request fails | receive-056 |
-| 351 | 2 | Given the invoice was paid by someone else meanwhile | send-033 |
-| 352 | 2 | Given the keypad shows "X" | security-027 |
-| 353 | 2 | Given the keypad shows "X" after I entered "X" | security-026 |
-| 354 | 2 | Given the keystore refuses to store the attempt | security-041 |
-| 355 | 2 | Given the last unfinished lesson of "X" | earn-009 |
-| 356 | 2 | Given the lesson "X" | earn-007 |
-| 357 | 2 | Given the lesson "X" with the question open | earn-022 |
-| 358 | 2 | Given the list is shown | send-085 |
-| 359 | 2 | Given the list is shown and the store option's service does not answer | send-087 |
-| 360 | 2 | Given the list shows "X" | send-083 |
-| 361 | 2 | Given the load-failed message is shown | receive-062 |
-| 362 | 2 | Given the map at street level over two places side by side | map-026 |
-| 363 | 2 | Given the map with a pin for "X" | map-005 |
-| 364 | 2 | Given the map zoomed to street level over a few places | map-025 |
-| 365 | 2 | Given the modal is open for jackie | send-076 |
-| 366 | 2 | Given the new-recipient modal is open | send-078 |
-| 367 | 2 | Given the note field shows the Lightning address's own description | send-125 |
-| 368 | 2 | Given the note field shows the address's own description | send-124 |
-| 369 | 2 | Given the on-chain address has not loaded | receive-049 |
-| 370 | 2 | Given the on-chain page is shown | receive-045 |
-| 371 | 2 | Given the on-chain page shows my bitcoin address | receive-023 |
-| 372 | 2 | Given the on-chain payment returns PENDING with a mempool estimate | send-173 |
-| 373 | 2 | Given the paid state is shown | receive-058 |
-| 374 | 2 | Given the paycode for "X" is shown | receive-005 |
-| 375 | 2 | Given the payment is still in flight | send-136 |
-| 376 | 2 | Given the price conversion has not loaded yet | receive-030 |
-| 377 | 2 | Given the price has not arrived yet | home-044 |
-| 378 | 2 | Given the queued transaction's estimated time has passed | transactions-047 |
-| 379 | 2 | Given the recipient cannot receive my whole balance | send-164 |
-| 380 | 2 | Given the request for a new address fails | receive-052 |
-| 381 | 2 | Given the right answer was given | earn-024 |
-| 382 | 2 | Given the row reads "X" | send-115 |
-| 383 | 2 | Given the search screen | map-047 |
-| 384 | 2 | Given the search screen with "X" listed | map-016 |
-| 385 | 2 | Given the search screen with "X" typed | map-048 |
-| 386 | 2 | Given the second lesson is not yet answered | earn-019 |
-| 387 | 2 | Given the sending wallet holds 10,000 sats | send-021 |
-| 388 | 2 | Given the service does not answer | send-126 |
-| 389 | 2 | Given the service returns an invoice for a different amount | send-127 |
-| 390 | 2 | Given the sheet for "X" is open | map-030 |
-| 391 | 2 | Given the sheet for "X" with a phone, a website and an Instagram account | map-008 |
-| 392 | 2 | Given the sheet shows "X" one minute before closing | map-036 |
-| 393 | 2 | Given the splash for the paid invoice is over the receive screen | receive-059 |
-| 394 | 2 | Given the splash is shown for a received payment | receive-066 |
-| 395 | 2 | Given the stored PIN cannot be read | security-040 |
-| 396 | 2 | Given the success action is encrypted | send-174 |
-| 397 | 2 | Given the total exceeds my balance | send-141 |
-| 398 | 2 | Given the transaction history is open | transactions-005 |
-| 399 | 2 | Given the transaction history with "X" selected | transactions-027 |
-| 400 | 2 | Given the user backed out of a drain conversion without confirming | convert-046 |
-| 401 | 2 | Given the user typed $2 from Dollar to Bitcoin and tapped "X" | convert-031 |
-| 402 | 2 | Given the user typed 1,000 sats from Bitcoin to Dollar and tapped "X" | convert-006 |
-| 403 | 2 | Given the wallet card shows my Bitcoin Balance | send-019 |
-| 404 | 2 | Given the web view has navigated two pages deep on an allowed origin | settings-117 |
-| 405 | 2 | Given they never flipped the direction of a plain transfer | convert-046 |
-| 406 | 2 | Given two cards on "X" | transactions-023, transactions-059 |
-| 407 | 2 | Given two custodial profiles are saved and "X" is active | account-056 |
-| 408 | 2 | Given two custodial profiles are saved and "X" is not active | account-010 |
-| 409 | 2 | Given two deposits are detected together | receive-068 |
-| 410 | 2 | Then "X" and "X" | account-040, security-051 |
-| 411 | 2 | Then "X" appears under "X" on the next send | send-040 |
-| 412 | 2 | Then "X" asks for the invoice again | send-126 |
-| 413 | 2 | Then "X" counts down while the keys are dimmed | security-035 |
-| 414 | 2 | Then "X" has a green check and the label "X" | account-008 |
-| 415 | 2 | Then "X" has no "X" row | card-091, card-097 |
-| 416 | 2 | Then "X" has the label "X" and no check | account-008 |
-| 417 | 2 | Then "X" is gone from the list | account-010 |
-| 418 | 2 | Then "X" is listed | people-021 |
-| 419 | 2 | Then "X" is no longer shown | send-107 |
-| 420 | 2 | Then "X" is on the clipboard | receive-032 |
-| 421 | 2 | Then "X" is shown under the balance | home-007 |
-| 422 | 2 | Then "X" lists "X", "X" and "X" | card-097, onboarding-031 |
-| 423 | 2 | Then "X" lists both with their icons | send-015 |
-| 424 | 2 | Then "X" opens that earlier payment | send-048, send-156 |
-| 425 | 2 | Then "X" opens the system settings | send-052 |
-| 426 | 2 | Then "X" reads "X" and "X" reads "X" | card-081, security-029 |
-| 427 | 2 | Then "X" shows "X" and "X" | card-091, card-094 |
-| 428 | 2 | Then "X" stays disabled | account-110, card-120 |
-| 429 | 2 | Then "X" takes me back to the amount step | send-163 |
-| 430 | 2 | Then Apple Maps opens with directions to the place's coordinates | map-041 |
-| 431 | 2 | Then Blink keeps Spanish as my language | settings-086 |
-| 432 | 2 | Then Google Maps opens with directions to the place's coordinates | map-010 |
-| 433 | 2 | Then Home is showing with no lock | security-043 |
-| 434 | 2 | Then Home is still showing with no lock | security-010 |
-| 435 | 2 | Then Home opens for "X" | account-009 |
-| 436 | 2 | Then Home opens for the account that was already active | account-010 |
-| 437 | 2 | Then Home opens for the non-custodial account | account-055 |
-| 438 | 2 | Then I am back on "X" with "X" on | security-003 |
-| 439 | 2 | Then I am back on "X" with "X" still off | security-027 |
-| 440 | 2 | Then I am back on Home | send-172 |
-| 441 | 2 | Then I am back on Home where I left | security-042 |
-| 442 | 2 | Then I am back on the previous screen | card-084, settings-040 |
-| 443 | 2 | Then I hear "X" | receive-050 |
-| 444 | 2 | Then I land on the authentication check, not on Get Started | onboarding-002 |
-| 445 | 2 | Then I see "X" and the button reads "X" | send-022 |
-| 446 | 2 | Then I see "X" and the details card is outlined in amber | send-030 |
-| 447 | 2 | Then I see "X" and the slider is disabled | send-031 |
-| 448 | 2 | Then I stay on the scanner | send-059 |
-| 449 | 2 | Then I stay on the screen | account-108, settings-108 |
-| 450 | 2 | Then I stay on the step | onboarding-090, onboarding-096 |
-| 451 | 2 | Then OK lets me scan again | send-058 |
-| 452 | 2 | Then a "X" badge is shown in the status row | map-033 |
-| 453 | 2 | Then a "X" button is at the foot of the sheet | map-008 |
-| 454 | 2 | Then a "X" button under the name | map-005 |
-| 455 | 2 | Then a "X" card reads "X" | receive-063 |
-| 456 | 2 | Then a "X" header is followed by the received payment | transactions-001 |
-| 457 | 2 | Then a "X" header is followed by the sent payment | transactions-001 |
-| 458 | 2 | Then a "X" row is shown | transactions-038 |
-| 459 | 2 | Then a "X" row shows the bitcoin wallet | transactions-010 |
-| 460 | 2 | Then a "X" row shows the date and time | transactions-010 |
-| 461 | 2 | Then a "X" row shows the fee in the display currency with the sats in brackets | transactions-010 |
-| 462 | 2 | Then a "X" sheet lists a switch per category, all off | map-013 |
-| 463 | 2 | Then a Lightning invoice with the note "X" is generated | receive-006 |
-| 464 | 2 | Then a banner reads "X" | home-029, onboarding-042 |
-| 465 | 2 | Then a check appears on the row and the send details screen opens for it | send-085 |
-| 466 | 2 | Then a dot marks the Dollar row | home-052 |
-| 467 | 2 | Then a green "X" badge drops in under the balance | home-006 |
-| 468 | 2 | Then a green "X" badge is shown | map-007 |
-| 469 | 2 | Then a green check animation replaces the QR | receive-014 |
-| 470 | 2 | Then a green splash reads "X" over "X" with the sats beneath | receive-025 |
-| 471 | 2 | Then a grey skeleton is shown where the balance goes | home-044 |
-| 472 | 2 | Then a header with a back button is shown | onboarding-003 |
-| 473 | 2 | Then a large spinner is shown until the list arrives | people-020 |
-| 474 | 2 | Then a modal titled "X" explains how to enable it in settings | map-051 |
-| 475 | 2 | Then a modal titled "X" is shown | earn-026, earn-027 |
-| 476 | 2 | Then a modal titled "X" reads "X" | earn-003, earn-010 |
-| 477 | 2 | Then a new invoice for the Dollar Balance is generated | receive-007 |
-| 478 | 2 | Then a new invoice with the same amount and note is shown | receive-057 |
-| 479 | 2 | Then a note under the amount explains it is the maximum I will be charged | send-138 |
-| 480 | 2 | Then a pill reads "X" with "X" | map-027 |
-| 481 | 2 | Then a pill reads "X" with a spinner | map-003 |
-| 482 | 2 | Then a receive icon is shown | transactions-009 |
-| 483 | 2 | Then a red "X" badge is shown | map-034 |
-| 484 | 2 | Then a red error box shows the error message | home-014 |
-| 485 | 2 | Then a refresh indicator is shown | transactions-005 |
-| 486 | 2 | Then a refresh spinner shows and the profile is reloaded | account-041 |
-| 487 | 2 | Then a screen reads "X" and "X" | send-036 |
-| 488 | 2 | Then a screen with an orange header shows "X" over the section's sats | earn-009 |
-| 489 | 2 | Then a sheet "X" opens | send-027 |
-| 490 | 2 | Then a sheet slides up showing "X" with a share icon | map-005 |
-| 491 | 2 | Then a spinner is shown in the QR box until the new invoice arrives | receive-012 |
-| 492 | 2 | Then a spinner is shown instead of the form | send-096 |
-| 493 | 2 | Then a spinner is shown instead of the request | receive-030 |
-| 494 | 2 | Then a spinner is shown under the field | map-015 |
-| 495 | 2 | Then a spinner is shown where the transactions will be | people-007 |
-| 496 | 2 | Then a spinner shows on the button | send-026 |
-| 497 | 2 | Then a spinner shows on the button until the destination is checked | send-066 |
-| 498 | 2 | Then a spinner shows until the balance, price and bulletins are reloaded | home-013 |
-| 499 | 2 | Then a third input with the placeholder "X" is focused under the wallet rows | convert-005 |
-| 500 | 2 | Then a toast explains the app has no permission to the image library | send-061 |
-| 501 | 2 | Then a toast shows the error message | card-070, earn-029 |
-| 502 | 2 | Then a tooltip advises to check the spelling | send-010 |
-| 503 | 2 | Then after three seconds I am on Home | send-036 |
-| 504 | 2 | Then an alert "X" explains the code could not be processed | send-057 |
-| 505 | 2 | Then an alert "X" says it is not a valid Bitcoin address or Lightning invoice | send-058 |
-| 506 | 2 | Then an alert "X" shows the code and "X" | send-003 |
-| 507 | 2 | Then an alert explains the option could not be loaded | send-087 |
-| 508 | 2 | Then an error box shows in the modal | home-082 |
-| 509 | 2 | Then both are listed under "X", the most paid first | send-014 |
-| 510 | 2 | Then both pins are drawn | map-026 |
-| 511 | 2 | Then confirming an amount opens "X" | receive-076 |
-| 512 | 2 | Then every row shows the hidden placeholder instead of an amount | transactions-008 |
-| 513 | 2 | Then every switch is off and every place is shown again | map-044 |
-| 514 | 2 | Then every switch is on and the link reads "X" | map-044 |
-| 515 | 2 | Then groups of nearby places are drawn as circles with a count | map-002 |
-| 516 | 2 | Then it goes once the badge has been shown | home-052 |
-| 517 | 2 | Then it leads with my balance less the fee | send-108 |
-| 518 | 2 | Then it lists Amount, Fee, Sender, Recipient, Time and Type with no success animation first | send-035 |
-| 519 | 2 | Then it offers "X" and "X" | earn-003, security-017 |
-| 520 | 2 | Then it reads 100 again | settings-078 |
-| 521 | 2 | Then it shows my Dollar Balance and its balance | send-019 |
-| 522 | 2 | Then it stays open when the receive screen closes under it | receive-059 |
-| 523 | 2 | Then it still shows my Bitcoin Balance | send-097 |
-| 524 | 2 | Then its balance shows on this screen only | send-135 |
-| 525 | 2 | Then its button is disabled | earn-019 |
-| 526 | 2 | Then its date cell reads "X" | transactions-026 |
-| 527 | 2 | Then no "X" or "X" badge is shown | map-035 |
-| 528 | 2 | Then no "X" row is shown | transactions-043, transactions-014 |
-| 529 | 2 | Then no "X" sheet opens | send-131 |
-| 530 | 2 | Then no NFC button is shown in the header | receive-019 |
-| 531 | 2 | Then no attempt is counted against me | security-040 |
-| 532 | 2 | Then no badge is shown under the balance | home-048 |
-| 533 | 2 | Then no badge shows until the price arrives | home-055 |
-| 534 | 2 | Then no card screen opens | card-029 |
-| 535 | 2 | Then no chip is highlighted | convert-022 |
-| 536 | 2 | Then no contact is created for it | send-176 |
-| 537 | 2 | Then no error pill is shown | map-028 |
-| 538 | 2 | Then no modal opens | card-106, card-107 |
-| 539 | 2 | Then no more characters are taken | receive-040 |
-| 540 | 2 | Then no percentage chip is highlighted | convert-021 |
-| 541 | 2 | Then no pull-to-refresh spinner is shown | home-068 |
-| 542 | 2 | Then no recommendation is shown | send-140 |
-| 543 | 2 | Then no rows are shown | transactions-006 |
-| 544 | 2 | Then no sheet of channels is shown | settings-037 |
-| 545 | 2 | Then no splash is shown for it | receive-071 |
-| 546 | 2 | Then no splash is shown for the next payment | receive-067 |
-| 547 | 2 | Then only "X" and "X" are listed | people-004 |
-| 548 | 2 | Then only "X" remains in the list | send-082 |
-| 549 | 2 | Then only café pins remain on the map | map-043 |
-| 550 | 2 | Then only one of the two names is drawn | map-026 |
-| 551 | 2 | Then only the café is listed | map-046 |
-| 552 | 2 | Then only transactions settled in the dollar wallet are listed | transactions-027 |
-| 553 | 2 | Then payments under 5000 sats no longer show the splash | settings-077 |
-| 554 | 2 | Then placeholder rows are shown in place of the list | transactions-004 |
-| 555 | 2 | Then pressing Back does not return to the transfer screens | convert-035 |
-| 556 | 2 | Then pressing it returns me to where I came from | onboarding-003 |
-| 557 | 2 | Then review lists the Note "X" | send-025 |
-| 558 | 2 | Then review opens | send-128 |
-| 559 | 2 | Then review opens with the fetched invoice | send-026 |
-| 560 | 2 | Then review shows the new amount | send-050 |
-| 561 | 2 | Then review turns into Sent for that payment | send-034, send-157 |
-| 562 | 2 | Then rows show the phone number, the website host and "X" as links | map-008 |
-| 563 | 2 | Then tapping it again shows the amount | transactions-037 |
-| 564 | 2 | Then tapping it does nothing | home-007 |
-| 565 | 2 | Then tapping the amount shows it on the splash while Home stays hidden | receive-065 |
-| 566 | 2 | Then tapping the readable request copies nothing | receive-049 |
-| 567 | 2 | Then that answer's letter turns red | earn-022 |
-| 568 | 2 | Then the "X" alert shows the text | send-063 |
-| 569 | 2 | Then the "X" and "X" buttons are disabled | receive-024 |
-| 570 | 2 | Then the "X" and "X" buttons are shown disabled | receive-049 |
-| 571 | 2 | Then the "X" button is shown | people-026 |
-| 572 | 2 | Then the "X" button stays at the bottom | people-027 |
-| 573 | 2 | Then the "X" chip is highlighted | convert-003 |
-| 574 | 2 | Then the "X" field is dimmed | send-081 |
-| 575 | 2 | Then the "X" option is not active | onboarding-052, onboarding-053 |
-| 576 | 2 | Then the "X" row is focused | convert-028 |
-| 577 | 2 | Then the "X" row is gone | settings-043 |
-| 578 | 2 | Then the "X" screen appears with the success badge drawing itself in | convert-007 |
-| 579 | 2 | Then the "X" screen shows a line "X" followed by the current price | convert-006 |
-| 580 | 2 | Then the "X" sheet opens on review | send-130 |
-| 581 | 2 | Then the "X" tab path is shown with the section marked done | earn-009 |
-| 582 | 2 | Then the 2,000 sats row is highlighted and bounces once | transactions-007 |
-| 583 | 2 | Then the API screen shows the new key in the list | settings-108, settings-109 |
-| 584 | 2 | Then the Bitcoin pill shows "X" and the Dollar pill shows the approximate dollar amount | convert-006 |
-| 585 | 2 | Then the Bitcoin row is focused with the placeholder "X" | convert-025 |
-| 586 | 2 | Then the Bitcoin row reads "X" with its dollar value beneath | home-015 |
-| 587 | 2 | Then the Bitcoin row shows 10,000 sats | convert-023 |
-| 588 | 2 | Then the Bitcoin row shows 5,000 sats | convert-003 |
-| 589 | 2 | Then the Blink Telegram group opens outside the app | settings-037 |
-| 590 | 2 | Then the Dollar row reads "X" on one line | home-071 |
-| 591 | 2 | Then the Dollar row shows $0.00 | convert-019 |
-| 592 | 2 | Then the Dollar row shows the dollar amount with the euro value beneath | home-071 |
-| 593 | 2 | Then the Fee row reads "X" and the slider reads "X" | send-139 |
-| 594 | 2 | Then the Fee row shows a spinner and the slider reads "X" | send-029 |
-| 595 | 2 | Then the Fee row shows the amount followed by "X" | send-138 |
-| 596 | 2 | Then the Home screen is shown with the updated balances | convert-035 |
-| 597 | 2 | Then the Note row reads "X" | send-037 |
-| 598 | 2 | Then the Note row shows the decrypted message | send-174 |
-| 599 | 2 | Then the OpenStreetMap copyright page opens in the in-app browser | map-038 |
-| 600 | 2 | Then the PIN keypad is showing | security-042 |
-| 601 | 2 | Then the Paste link becomes a clear button | send-064 |
-| 602 | 2 | Then the QR box reads "X" with "X" | receive-013 |
-| 603 | 2 | Then the QR encodes a Lightning invoice paid into the Dollar Balance | receive-001 |
-| 604 | 2 | Then the Recipient row shows the invoice's start and end with the middle shortened | send-170 |
-| 605 | 2 | Then the Send to screen opens with "X" and validates it | send-016 |
-| 606 | 2 | Then the Settings screen opens | home-042 |
-| 607 | 2 | Then the Unclaimed Deposits screen opens | home-056, home-028 |
-| 608 | 2 | Then the address and opening hours under the status row | map-005 |
-| 609 | 2 | Then the address on screen is unchanged | receive-051 |
-| 610 | 2 | Then the alert "X" asks me to confirm | settings-071, settings-074 |
-| 611 | 2 | Then the amount bounces once | send-108 |
-| 612 | 2 | Then the amount is replaced by the hidden placeholder | transactions-037 |
-| 613 | 2 | Then the amount is typed in EUR | receive-027 |
-| 614 | 2 | Then the amount row shows "X" with the sats beneath | receive-005 |
-| 615 | 2 | Then the amount sheet opens | receive-076 |
-| 616 | 2 | Then the amount stays the same in my display currency | send-019 |
-| 617 | 2 | Then the amount step is headed "X" | send-018 |
-| 618 | 2 | Then the amount step opens with my amount | send-137 |
-| 619 | 2 | Then the amount step opens with the amount empty and the destination kept | send-141 |
-| 620 | 2 | Then the amounts return | home-047 |
-| 621 | 2 | Then the app resets to the Home screen | convert-012 |
-| 622 | 2 | Then the app turns dark immediately | settings-026 |
-| 623 | 2 | Then the app's page opens | map-011 |
-| 624 | 2 | Then the background is orange | earn-004 |
-| 625 | 2 | Then the badge above it reads "X" and the amount is 5,000 sats | send-044 |
-| 626 | 2 | Then the badge does not come back for it | home-053 |
-| 627 | 2 | Then the badge leaves after five seconds | home-006 |
-| 628 | 2 | Then the badge reads "X" | map-036 |
-| 629 | 2 | Then the badge reads "X" and the amount is 10,000 sats | send-021 |
-| 630 | 2 | Then the badge takes the slot and the pending pill returns after it leaves | home-057 |
-| 631 | 2 | Then the balance I had stays on screen | home-045 |
-| 632 | 2 | Then the balance and both wallet rows show a placeholder | home-004 |
-| 633 | 2 | Then the balance is shown | security-005 |
-| 634 | 2 | Then the balance shows the dollar value of both added together | home-003 |
-| 635 | 2 | Then the balance stays on one line in a smaller size | home-046 |
-| 636 | 2 | Then the block explorer opens on that hash in the browser | transactions-012 |
-| 637 | 2 | Then the bottom reads "X" | earn-008, earn-025 |
-| 638 | 2 | Then the bottom row shows "X" with "X" under it | convert-001 |
-| 639 | 2 | Then the bottom row shows the dollar equivalent | convert-018 |
-| 640 | 2 | Then the box turns red | account-076, account-086 |
-| 641 | 2 | Then the button is replaced by a spinner | transactions-018, transactions-057 |
-| 642 | 2 | Then the button shows a spinner and the current address stays on screen | receive-023 |
-| 643 | 2 | Then the buttons "X" and "X" | account-017, onboarding-023 |
-| 644 | 2 | Then the cached pins are shown | map-028 |
-| 645 | 2 | Then the camera preview fills the screen with a square viewfinder | send-001 |
-| 646 | 2 | Then the card is removed from the list | transactions-018, transactions-057 |
-| 647 | 2 | Then the card reads "X" with the level "X" | security-006, security-029 |
-| 648 | 2 | Then the chip shows a spinner and the amount inputs are locked briefly | convert-003 |
-| 649 | 2 | Then the circles clear | security-035 |
-| 650 | 2 | Then the clipboard holds the preimage | transactions-011 |
-| 651 | 2 | Then the completed screen reads "X" | send-173 |
-| 652 | 2 | Then the contact detail for "X" opens | people-019 |
-| 653 | 2 | Then the contacts card shows a spinner until the contacts arrive | people-017 |
-| 654 | 2 | Then the control shows a confirming state while the transfer runs | convert-007 |
-| 655 | 2 | Then the deposit is listed under "X" ahead of the settled rows | transactions-026 |
-| 656 | 2 | Then the descriptions and day headers are still readable | transactions-008 |
-| 657 | 2 | Then the details card lists "X" Economy | send-133 |
-| 658 | 2 | Then the device prompt "X" appears over the logo | security-007 |
-| 659 | 2 | Then the dropdown reads "X" | transactions-002 |
-| 660 | 2 | Then the dropdown shows its loading state | transactions-004 |
-| 661 | 2 | Then the explainer opens | account-031, account-104 |
-| 662 | 2 | Then the eye icon in the Balances card shows a slash | home-004 |
-| 663 | 2 | Then the feedback "X" is shown under it | earn-022 |
-| 664 | 2 | Then the field has a red border and an error is shown beneath | send-067 |
-| 665 | 2 | Then the field is empty and the contact list is unfiltered again | send-065 |
-| 666 | 2 | Then the field is empty and the full list is shown | map-048 |
-| 667 | 2 | Then the field reads "X" and the send details screen opens | send-083 |
-| 668 | 2 | Then the field shows the invoice with a green border | send-008 |
-| 669 | 2 | Then the filter button is no longer tinted | map-044 |
-| 670 | 2 | Then the filter button is tinted | map-043 |
-| 671 | 2 | Then the first box reads "X" | card-034, card-035 |
-| 672 | 2 | Then the focused input moves to the other row | convert-002 |
-| 673 | 2 | Then the form shows "X" | card-120 |
-| 674 | 2 | Then the gallery button is dimmed | send-062 |
-| 675 | 2 | Then the header link reads "X" | map-013 |
-| 676 | 2 | Then the header reads "X" with the amount in the display currency | transactions-009 |
-| 677 | 2 | Then the hero shows $5 with its value in sats beneath | send-020 |
-| 678 | 2 | Then the hero shows $5 with no second line | send-101 |
-| 679 | 2 | Then the hero shows its amount with no keypad and no slider | send-105 |
-| 680 | 2 | Then the invoice decoder page opens in the browser with the invoice | transactions-044 |
-| 681 | 2 | Then the invoice shows the paid state when it arrives | receive-077 |
-| 682 | 2 | Then the invoice's first 10 and last 8 characters head the screen | send-094 |
-| 683 | 2 | Then the keyboard opens and the keypad is hidden | send-122 |
-| 684 | 2 | Then the keypad "X" opens | security-031, security-044 |
-| 685 | 2 | Then the keypad reads "X" | security-039 |
-| 686 | 2 | Then the keypad shows "X" | security-003 |
-| 687 | 2 | Then the keypad shows "X" with four empty circles | security-003 |
-| 688 | 2 | Then the keypad shows "X" with the circles cleared | security-026 |
-| 689 | 2 | Then the keypad stays | security-042 |
-| 690 | 2 | Then the keypad stays without the PIN being checked | security-041 |
-| 691 | 2 | Then the keys type in sats | send-100 |
-| 692 | 2 | Then the line under the amount reads "X" | send-024, send-119 |
-| 693 | 2 | Then the link opens in the browser | send-004 |
-| 694 | 2 | Then the link reads "X" | receive-044 |
-| 695 | 2 | Then the link reads "X" and a new invoice is generated | receive-008 |
-| 696 | 2 | Then the list area is blank | people-027 |
-| 697 | 2 | Then the list reads "X" with "X" | map-049 |
-| 698 | 2 | Then the list shows "X" and keeps "X" at the top | settings-024 |
-| 699 | 2 | Then the lock screen is shown instead of Home | security-009 |
-| 700 | 2 | Then the lock screen is still showing | security-049 |
-| 701 | 2 | Then the map animates back to their position | map-017 |
-| 702 | 2 | Then the map centres on their position and the location dot appears | map-050 |
-| 703 | 2 | Then the map flies in until the cluster splits into pins or smaller clusters | map-024 |
-| 704 | 2 | Then the map flies to the place at street-level zoom | map-016 |
-| 705 | 2 | Then the map is centred on their position with the location dot shown | map-001 |
-| 706 | 2 | Then the map opens on El Zonte | map-023 |
-| 707 | 2 | Then the map opens on the centre of Guatemala zoomed out to the country | map-022 |
-| 708 | 2 | Then the map opens over San Salvador at the same zoom | map-021 |
-| 709 | 2 | Then the migration opens | account-037, security-063 |
-| 710 | 2 | Then the modal closes and the Send to screen shows the address | send-078 |
-| 711 | 2 | Then the modal closes and the row still reads "X" | security-020, settings-090 |
-| 712 | 2 | Then the modal returns on my next visit to Home | home-082 |
-| 713 | 2 | Then the new payment appears at the top under "X" | transactions-005 |
-| 714 | 2 | Then the next batch of older transactions is appended to the list | transactions-031 |
-| 715 | 2 | Then the next time Home opens the balance is replaced by a placeholder | security-005 |
-| 716 | 2 | Then the note field is greyed and not editable | send-123 |
-| 717 | 2 | Then the number is resolved and the send details screen opens | send-013 |
-| 718 | 2 | Then the older rows are not highlighted | transactions-007 |
-| 719 | 2 | Then the only option is 5 minutes | receive-043 |
-| 720 | 2 | Then the other answers remain tappable | earn-022 |
-| 721 | 2 | Then the other profile becomes active | account-056 |
-| 722 | 2 | Then the overlay "X" shows | account-009 |
-| 723 | 2 | Then the panel reads "X" | map-063, transactions-022 |
-| 724 | 2 | Then the payee receives "X" as my comment | send-124 |
-| 725 | 2 | Then the payee receives no comment from me | send-125 |
-| 726 | 2 | Then the payment link opens | map-037 |
-| 727 | 2 | Then the phone field holds the number | send-089 |
-| 728 | 2 | Then the phone field holds the number and it is validated | send-084 |
-| 729 | 2 | Then the phone row shows the value as plain text and is not tappable | map-039 |
-| 730 | 2 | Then the phone vibrates | receive-014 |
-| 731 | 2 | Then the phone's settings for Blink open | map-051 |
-| 732 | 2 | Then the pill reads Dollar | receive-007 |
-| 733 | 2 | Then the pins appear | map-027 |
-| 734 | 2 | Then the pins appear when the download finishes | map-003 |
-| 735 | 2 | Then the pins show the place names next to them | map-025 |
-| 736 | 2 | Then the places around the view are listed | map-049 |
-| 737 | 2 | Then the price history screen opens | home-002 |
-| 738 | 2 | Then the question slides up with three answers lettered A, B and C | earn-007 |
-| 739 | 2 | Then the receipt is still shown | send-175 |
-| 740 | 2 | Then the receive screen closes and I am back on Home | receive-058 |
-| 741 | 2 | Then the redeem screen opens | send-055 |
-| 742 | 2 | Then the request is for the Bitcoin Balance | receive-031 |
-| 743 | 2 | Then the resting sheet shows a card reading "X" over the link "X" | map-011 |
-| 744 | 2 | Then the row is greyed but still shows "X" | home-073 |
-| 745 | 2 | Then the row is no longer highlighted | transactions-032 |
-| 746 | 2 | Then the row is not highlighted | transactions-033 |
-| 747 | 2 | Then the row reads "X" with its address under it | map-045 |
-| 748 | 2 | Then the rows are shown | map-040 |
-| 749 | 2 | Then the rows are swapped with the same value expressed from the Dollar wallet | convert-020 |
-| 750 | 2 | Then the sats lead and the keys type in sats | send-099 |
-| 751 | 2 | Then the screen opens from Bitcoin to Dollar with no chip highlighted | convert-046 |
-| 752 | 2 | Then the screen reads "X" over the amount with "X" and "X" | send-051 |
-| 753 | 2 | Then the screen shows a large centred spinner and no inputs | convert-040 |
-| 754 | 2 | Then the search bar is empty and every contact is listed again | people-023 |
-| 755 | 2 | Then the search closes | map-016 |
-| 756 | 2 | Then the search closes and the map is shown | map-048 |
-| 757 | 2 | Then the second splash is shown | receive-068 |
-| 758 | 2 | Then the section carousel is shown with the card marked "X" | earn-024 |
-| 759 | 2 | Then the send details screen opens for it | send-006 |
-| 760 | 2 | Then the send details screen opens for jackie | send-076 |
-| 761 | 2 | Then the send details screen opens for maria | send-091 |
-| 762 | 2 | Then the send details screen opens once | send-056 |
-| 763 | 2 | Then the send details screen opens with no confirmation | send-077 |
-| 764 | 2 | Then the send details screen opens with that invoice as the destination | send-002 |
-| 765 | 2 | Then the sent row is not highlighted | transactions-034 |
-| 766 | 2 | Then the share sheet opens with "X" | people-012, people-035 |
-| 767 | 2 | Then the share sheet opens with an image of the receipt without its buttons | send-038 |
-| 768 | 2 | Then the share sheet opens with the invoice text | receive-048 |
-| 769 | 2 | Then the share sheet opens with the place's btcmap.org link | map-012 |
-| 770 | 2 | Then the sheet "X" opens | security-021, security-067 |
-| 771 | 2 | Then the sheet closes | settings-036 |
-| 772 | 2 | Then the sheet closes and the map is fully visible | map-030 |
-| 773 | 2 | Then the sheet for "X" opens | map-016 |
-| 774 | 2 | Then the sheet offers "X", which starts the send over | send-142 |
-| 775 | 2 | Then the sheet shows pulsing placeholder lines where the name and rows will be | map-009 |
-| 776 | 2 | Then the sheet title reads "X" | map-029 |
-| 777 | 2 | Then the sheet's "X" takes me to Home | send-033 |
-| 778 | 2 | Then the slider has read "X", "X", "X" and then "X" | send-047 |
-| 779 | 2 | Then the slider is back at its start and enabled | send-149 |
-| 780 | 2 | Then the splash closes | receive-067 |
-| 781 | 2 | Then the splash closes and the transaction detail opens | receive-066 |
-| 782 | 2 | Then the splash is gone when I come back | receive-069 |
-| 783 | 2 | Then the splash masks the amount and reads "X" | receive-065 |
-| 784 | 2 | Then the splash reads "X" | receive-064 |
-| 785 | 2 | Then the status row reads "X" | map-032 |
-| 786 | 2 | Then the status row reads "X" followed by that date with a warning icon | map-031 |
-| 787 | 2 | Then the status row reads "X" followed by the year with a green check | map-006 |
-| 788 | 2 | Then the success screen reads "X" over "X" | onboarding-077, onboarding-095 |
-| 789 | 2 | Then the success screen shows | account-019, account-026 |
-| 790 | 2 | Then the system browser opens it | settings-118 |
-| 791 | 2 | Then the system permission prompt is shown | map-050 |
-| 792 | 2 | Then the text "X" is centred in the list | transactions-003 |
-| 793 | 2 | Then the text "X" is followed by the second lesson's title | earn-019 |
-| 794 | 2 | Then the text "X" is shown | transactions-029 |
-| 795 | 2 | Then the text "X" is shown at the top | earn-004 |
-| 796 | 2 | Then the text "X" is shown in red under the inputs | convert-004 |
-| 797 | 2 | Then the text "X" over "X" | earn-009 |
-| 798 | 2 | Then the text under the QR shows its first and last characters with an ellipsis between | receive-029 |
-| 799 | 2 | Then the thumb moves to a quarter of the track with no badge | send-106 |
-| 800 | 2 | Then the toast confirms the email was copied to the clipboard | settings-036 |
-| 801 | 2 | Then the toggle and every chip are enabled | convert-046 |
-| 802 | 2 | Then the toggle shows a spinner while the amount is recalculated | convert-020 |
-| 803 | 2 | Then the tooltip says I can send to a Blink address, LN address, LN invoice, or BTC address | send-009 |
-| 804 | 2 | Then the tooltip says the address may well be fine | send-041 |
-| 805 | 2 | Then the top row shows "X" and it is focused | convert-027 |
-| 806 | 2 | Then the top row shows "X" with "X" under it | convert-001 |
-| 807 | 2 | Then the top row still shows "X" | convert-026 |
-| 808 | 2 | Then the transaction history opens filtered to Bitcoin | home-072 |
-| 809 | 2 | Then the transaction history opens with "X" selected in the dropdown | transactions-028 |
-| 810 | 2 | Then the transfer screen is not shown | convert-012 |
-| 811 | 2 | Then the transfer screen opens | account-034, card-057 |
-| 812 | 2 | Then the wallet card is outlined in red | send-098 |
-| 813 | 2 | Then the wallet pill cannot be toggled until the request finishes | receive-053 |
-| 814 | 2 | Then the web view closes | settings-117 |
-| 815 | 2 | Then the web view goes back one page | settings-117 |
-| 816 | 2 | Then the web view stays on its page | settings-118 |
-| 817 | 2 | Then the withdrawal is requested from the card's service | receive-077 |
-| 818 | 2 | Then then it reads in the display currency with its symbol | home-055 |
-| 819 | 2 | Then there is no "X" and no "X" button | transactions-020, transactions-025 |
-| 820 | 2 | Then there is no "X" card | account-043, settings-051 |
-| 821 | 2 | Then there is no close control | account-099, account-101 |
-| 822 | 2 | Then there is no third input | convert-025 |
-| 823 | 2 | Then transactions of both wallets are listed | transactions-002 |
-| 824 | 2 | Then typing 10 in it fills the Bitcoin and Dollar rows with the equivalents | convert-005 |
-| 825 | 2 | When "X" opens | account-024, security-064 |
-| 826 | 2 | When "X" shows | account-109, account-110 |
-| 827 | 2 | When I background the app for a minute and return | send-039 |
-| 828 | 2 | When I background the app for ten seconds and return | send-175 |
-| 829 | 2 | When I bring Blink back to the foreground | receive-071 |
-| 830 | 2 | When I change "X" to "X" and leave the field | card-013, card-087 |
-| 831 | 2 | When I clear the field and leave it | settings-078 |
-| 832 | 2 | When I clear the note and leave the field | receive-039 |
-| 833 | 2 | When I close it | home-085, home-093 |
-| 834 | 2 | When I close the first splash | receive-068 |
-| 835 | 2 | When I close the sheet | send-149 |
-| 836 | 2 | When I confirm the closure | account-051, card-109 |
-| 837 | 2 | When I drag the handle up past the threshold and release | home-033 |
-| 838 | 2 | When I drag the slider to 97% | send-021 |
-| 839 | 2 | When I enter "X" again | security-003 |
-| 840 | 2 | When I enter a third wrong PIN after the countdown | security-038, security-047 |
-| 841 | 2 | When I enter another wrong PIN | security-036 |
-| 842 | 2 | When I enter my PIN | security-042 |
-| 843 | 2 | When I focus "X" | receive-050 |
-| 844 | 2 | When I force-quit the app and open it again | security-039 |
-| 845 | 2 | When I hide amounts | home-058, home-077 |
-| 846 | 2 | When I hold an invoice QR in view for several seconds | send-056 |
-| 847 | 2 | When I hold the thumb and drag it to 50% | send-044 |
-| 848 | 2 | When I leave the app for 10 minutes and come back | security-043 |
-| 849 | 2 | When I open "X" from Settings and pass the security checks | security-044, security-046 |
-| 850 | 2 | When I open "X", pick "X" and tap "X" | card-021, card-130 |
-| 851 | 2 | When I open a lightning: link holding an invoice | send-088 |
-| 852 | 2 | When I open a payment link holding a phone number | send-089 |
-| 853 | 2 | When I open https://pay.blink.sv/maria | send-016 |
-| 854 | 2 | When I open that transaction's details | card-026 |
-| 855 | 2 | When I open the app and cancel the device prompt | security-032, security-034 |
-| 856 | 2 | When I open the app from a cold start and enter "X" | security-008 |
-| 857 | 2 | When I open the backup phrase screen | security-014, security-051 |
-| 858 | 2 | When I open the card details | card-074, card-075 |
-| 859 | 2 | When I open the details | card-078 |
-| 860 | 2 | When I open the transaction | card-080, card-081 |
-| 861 | 2 | When I open the transaction history again | transactions-033 |
-| 862 | 2 | When I paste a bitcoin address with a wrong checksum | send-073 |
-| 863 | 2 | When I paste a payment request with an amount that cannot be read | send-071 |
-| 864 | 2 | When I paste a signet invoice | send-070 |
-| 865 | 2 | When I paste an expired invoice | send-069 |
-| 866 | 2 | When I paste it on the Send to screen and press "X" | send-075 |
-| 867 | 2 | When I pick "X" | receive-008 |
-| 868 | 2 | When I pick "X" and tap "X" | card-126, card-127 |
-| 869 | 2 | When I pick a photo containing an invoice QR | send-005 |
-| 870 | 2 | When I pick a photo without a QR code | send-060 |
-| 871 | 2 | When I press "X" and the request succeeds | receive-062 |
-| 872 | 2 | When I press "X" on the "X" alert | send-004 |
-| 873 | 2 | When I press "X" with a valid number | onboarding-014, onboarding-061 |
-| 874 | 2 | When I press "X" without typing a note | send-125 |
-| 875 | 2 | When I press the NFC button | receive-076 |
-| 876 | 2 | When I press the clear button | send-065 |
-| 877 | 2 | When I press the clipboard button | send-063 |
-| 878 | 2 | When I press the clipboard button on the scanner | send-006 |
-| 879 | 2 | When I press the gallery button | send-061 |
-| 880 | 2 | When I press the graph button | home-002 |
-| 881 | 2 | When I press the menu button | home-042 |
-| 882 | 2 | When I press the system back button | account-108, security-018 |
-| 883 | 2 | When I pull the screen down | account-041 |
-| 884 | 2 | When I pull to refresh | home-045 |
-| 885 | 2 | When I reach 500 characters | receive-040 |
-| 886 | 2 | When I replace it with "X" and press "X" | send-124 |
-| 887 | 2 | When I restart the app and tap "X" on a Bitcoin request | receive-055 |
-| 888 | 2 | When I scan a code holding "X" | send-058 |
-| 889 | 2 | When I scan a code that offers several merchants | send-054 |
-| 890 | 2 | When I scan a valid Lightning invoice | send-002 |
-| 891 | 2 | When I scan an LNURL whose service does not answer | send-057 |
-| 892 | 2 | When I scan an expired invoice | send-003 |
-| 893 | 2 | When I scan an lnurl-withdraw code | send-055 |
-| 894 | 2 | When I send Blink to the background | receive-069 |
-| 895 | 2 | When I set the amount back to zero | receive-037 |
-| 896 | 2 | When I slide again | send-034, send-150 |
-| 897 | 2 | When I slide to send $5.00 to maria@blink.sv | send-048, send-156 |
-| 898 | 2 | When I slide to send again | send-042, send-157 |
-| 899 | 2 | When I swap the amount to SAT and close the sheet without setting an amount | receive-054 |
-| 900 | 2 | When I switch "X" on and cancel the device prompt | security-025 |
-| 901 | 2 | When I switch it on | security-005 |
-| 902 | 2 | When I switch to Dollar and back to Bitcoin | receive-044 |
-| 903 | 2 | When I switch to another app for 2 minutes and come back | security-042 |
-| 904 | 2 | When I switch to another app for 30 seconds and come back | security-010 |
-| 905 | 2 | When I tap "X" and tap the email address | settings-036 |
-| 906 | 2 | When I tap "X" on the profile screen | account-009 |
-| 907 | 2 | When I tap "X", enter 5 USD and confirm | receive-005 |
-| 908 | 2 | When I tap it again on the first page | settings-117 |
-| 909 | 2 | When I tap it and choose "X" | send-115 |
-| 910 | 2 | When I tap its close icon and tap "X" | account-057 |
-| 911 | 2 | When I tap its transfer button | account-062, account-094 |
-| 912 | 2 | When I tap the Bitcoin row | home-072 |
-| 913 | 2 | When I tap the QR code | receive-011 |
-| 914 | 2 | When I tap the address | receive-045 |
-| 915 | 2 | When I tap the amount | send-099 |
-| 916 | 2 | When I tap the back caret in the top-left corner | security-027 |
-| 917 | 2 | When I tap the balance | home-004 |
-| 918 | 2 | When I tap the card | settings-005, settings-092 |
-| 919 | 2 | When I tap the copy icon on "X" | card-076 |
-| 920 | 2 | When I tap the expiration link | receive-043 |
-| 921 | 2 | When I tap the eye icon in the Balances card | home-047 |
-| 922 | 2 | When I tap the greyed "X" | home-022, home-087 |
-| 923 | 2 | When I tap the handle | home-107 |
-| 924 | 2 | When I tap the header back control | settings-117 |
-| 925 | 2 | When I tap the logo three times | onboarding-030, onboarding-101 |
-| 926 | 2 | When I tap the main amount on Home | security-005 |
-| 927 | 2 | When I tap the store option | send-085 |
-| 928 | 2 | When I tap the wallet card | send-097 |
-| 929 | 2 | When I tap the wallet card on review | send-135 |
-| 930 | 2 | When I tick all four boxes and tap "X" | card-006, card-044 |
-| 931 | 2 | When I try to create a custodial account | onboarding-008, onboarding-044 |
-| 932 | 2 | When I type "X" in "X" | settings-024 |
-| 933 | 2 | When I type "X" in the field | send-064 |
-| 934 | 2 | When I type "X" in the note field and leave it | receive-006 |
-| 935 | 2 | When I type 2,500 sats | send-106 |
-| 936 | 2 | When I type 200,000 sats | send-104 |
-| 937 | 2 | When I type 5 | send-101 |
-| 938 | 2 | When I type 5 on the keypad | send-020 |
-| 939 | 2 | When I type 500 sats | send-103 |
-| 940 | 2 | When I type 5000 in "X" and leave the field | settings-077 |
-| 941 | 2 | When I type a Lightning address with an invalid host | send-072 |
-| 942 | 2 | When I type a code the server rejects as wrong | security-066, security-069 |
-| 943 | 2 | When I type an address whose service does not answer | send-074 |
-| 944 | 2 | When I wait four seconds | send-166 |
-| 945 | 2 | When a Lightning payment of $5.00 arrives | receive-025 |
-| 946 | 2 | When a Lightning payment of $5.00 with the note "X" arrives | receive-063 |
-| 947 | 2 | When a card with a plain URL is tapped | receive-020 |
-| 948 | 2 | When a card with an lnurl-pay link is tapped | receive-078 |
-| 949 | 2 | When a card with an lnurl-withdraw link is tapped | receive-077 |
-| 950 | 2 | When a minute passes | map-036 |
-| 951 | 2 | When a new transaction badge is announced | home-057 |
-| 952 | 2 | When a payment lands on Home | receive-072 |
-| 953 | 2 | When a payment of 99 SAT lands | receive-070 |
-| 954 | 2 | When amounts are hidden | home-048 |
-| 955 | 2 | When an on-chain payment to my wallet is seen in the mempool | receive-064 |
-| 956 | 2 | When five seconds pass | receive-058 |
-| 957 | 2 | When it is paid | receive-014 |
-| 958 | 2 | When it takes ten seconds | send-047 |
-| 959 | 2 | When my phone's language is French and I open the app | settings-086 |
-| 960 | 2 | When the "X" badge has settled and two seconds pass | convert-044, convert-045 |
-| 961 | 2 | When the amount step opens | send-096 |
-| 962 | 2 | When the approved screen opens | card-048 |
-| 963 | 2 | When the badge has settled and two seconds pass | convert-035 |
-| 964 | 2 | When the connection returns and the user taps the pill | map-027 |
-| 965 | 2 | When the creation screen opens | account-016, account-066 |
-| 966 | 2 | When the intro shows | account-098, account-100 |
-| 967 | 2 | When the issuer approves the application | card-024, card-007 |
-| 968 | 2 | When the link is tapped | settings-118 |
-| 969 | 2 | When the phone number screen opens | onboarding-012, onboarding-102 |
-| 970 | 2 | When the receipt opens from Sent | send-035 |
-| 971 | 2 | When the servers answer again and I press "X" | send-091 |
-| 972 | 2 | When the tag cannot be read | receive-079 |
-| 973 | 2 | When the user answers correctly | earn-027, earn-029 |
-| 974 | 2 | When the user answers correctly and returns to the section | earn-009 |
-| 975 | 2 | When the user changes the amount to 9,000 | convert-024 |
-| 976 | 2 | When the user drags the sheet down past its rest point | map-030 |
-| 977 | 2 | When the user drags the sheet up | map-008 |
-| 978 | 2 | When the user expands its sheet | map-039 |
-| 979 | 2 | When the user expands its sheet and taps "X" | map-037 |
-| 980 | 2 | When the user opens a contact's detail | people-007 |
-| 981 | 2 | When the user opens the dropdown and picks "X" | transactions-027 |
-| 982 | 2 | When the user pans the map | map-055, map-057 |
-| 983 | 2 | When the user pulls the list down | transactions-005 |
-| 984 | 2 | When the user searches "X" and a restaurant is also named Lolita | map-046 |
-| 985 | 2 | When the user slides the "X" control to the end | convert-007 |
-| 986 | 2 | When the user slides the control to confirm | convert-008, convert-036 |
-| 987 | 2 | When the user swipes to the third card | earn-019 |
-| 988 | 2 | When the user switches "X" on and closes the sheet | map-043 |
-| 989 | 2 | When the user taps "X" in the credit | map-038 |
-| 990 | 2 | When the user taps "X" on the first card | transactions-023, transactions-059 |
-| 991 | 2 | When the user taps a payment row | people-025 |
-| 992 | 2 | When the user taps a pin | map-009 |
-| 993 | 2 | When the user taps a pin and expands the sheet | map-040 |
-| 994 | 2 | When the user taps it and comes back from the detail | transactions-032 |
-| 995 | 2 | When the user taps its pin | map-011 |
-| 996 | 2 | When the user taps the amount | transactions-037 |
-| 997 | 2 | When the user taps the answer "X" | earn-022 |
-| 998 | 2 | When the user taps the clear button | map-048 |
-| 999 | 2 | When the user taps the clear button again | map-048 |
-| 1000 | 2 | When the user taps the clear icon in the search bar | people-023 |
-| 1001 | 2 | When the user taps the filter button | map-013 |
-| 1002 | 2 | When the user taps the link | map-011 |
-| 1003 | 2 | When the user taps the phone row | map-042 |
-| 1004 | 2 | When the user taps the pin | map-005 |
-| 1005 | 2 | When the user taps the send icon next to "X" | people-015 |
-| 1006 | 2 | When the user taps the share icon | map-012 |
-| 1007 | 2 | When the user taps the toggle button between the rows | convert-002 |
-| 1008 | 2 | When the user types "X" | map-047 |
-| 1009 | 2 | When the user types 1 sat | convert-019 |
-| 1010 | 2 | When the user types 1,000 in the top row | convert-018 |
-| 1011 | 2 | When the user types 20,000 in the Bitcoin row | convert-004 |
-| 1012 | 2 | When the user types 4,000 in the Bitcoin row | convert-022 |
-| 1013 | 2 | When they allow it | map-050 |
-| 1014 | 2 | When they later open "X" from the home screen | convert-046 |
-| 1015 | 2 | When they open "X" from Bitcoin to Dollar | convert-025 |
-| 1016 | 2 | When they open "X" from a deep link | convert-040 |
-| 1017 | 2 | When they open "X" from the home screen | convert-001 |
-| 1018 | 2 | When they open its sheet | map-007 |
-| 1019 | 2 | When they open the sheet | map-034 |
-| 1020 | 2 | When they open the sheet of a place with opening hours | map-035 |
-| 1021 | 2 | When they open the transaction history from the handle at the bottom of Home | transactions-001 |
-| 1022 | 2 | When they open the transaction history from the handle on Home | transactions-002 |
-| 1023 | 2 | When they open the transaction history with "X" selected | transactions-007 |
-| 1024 | 2 | When they scroll to the bottom of the history | transactions-031 |
-| 1025 | 2 | When they search "X" | map-045 |
-| 1026 | 2 | When they select "X" in the dropdown | transactions-029 |
-| 1027 | 2 | When they tap that row in the history | transactions-009 |
-| 1028 | 2 | When they tap the BTC wallet row | transactions-028 |
-| 1029 | 2 | When they tap the search field and type "X" | map-014 |
-| 1030 | 2 | When they tap the second section | earn-014 |
+| 47 | 3 | Given the "X" panel is on its first step | map-055, map-056, map-057 |
+| 48 | 3 | Given the app points at the Staging instance | card-001, card-029, onboarding-034 |
+| 49 | 3 | Given the banner is shown | home-025, home-093, home-028 |
+| 50 | 3 | Given the error "X" is shown | convert-024, convert-030 |
+| 51 | 3 | Given the modal "X" is open | account-044, account-065, security-065 |
+| 52 | 3 | Given the sheet is open | home-064, home-065 |
+| 53 | 3 | Then "X" counts down | security-036, security-038 |
+| 54 | 3 | Then "X" is selected | settings-024, transactions-021 |
+| 55 | 3 | Then "X" shows the check mark | settings-023, settings-025 |
+| 56 | 3 | Then I return to the previous screen | card-059, card-004, security-051 |
+| 57 | 3 | Then a "X" button is shown | people-008, transactions-049 |
+| 58 | 3 | Then a "X" row reads "X" | transactions-010, transactions-013 |
+| 59 | 3 | Then a bitcoin address is shown under the QR | receive-009, receive-062 |
+| 60 | 3 | Then nothing happens | home-010, onboarding-101 |
+| 61 | 3 | Then the Dollar row is greyed and reads "X" | home-016, home-075 |
+| 62 | 3 | Then the detail of the payment is shown | transactions-015, transactions-049 |
+| 63 | 3 | Then the detail reads "X" | transactions-016, transactions-049 |
+| 64 | 3 | Then the error line is empty | convert-024, convert-030 |
+| 65 | 3 | Then the modal closes | receive-004, settings-061, settings-111 |
+| 66 | 3 | Then the page shows a new address | receive-023, receive-075 |
+| 67 | 3 | Then the switch shows off at once | card-090, card-098, settings-075 |
+| 68 | 3 | Then the wallet pill cannot be toggled | receive-041, receive-016 |
+| 69 | 3 | When Get Started opens | onboarding-003, onboarding-037 |
+| 70 | 3 | When I enter a wrong PIN | security-035, security-012 |
+| 71 | 3 | When I open its details | card-082, card-083, card-026 |
+| 72 | 3 | When I open the "X" deep link | card-029 |
+| 73 | 3 | When I press it | onboarding-065, receive-033, send-155 |
+| 74 | 3 | When I swipe back or press the system back button | security-042, settings-108 |
+| 75 | 3 | When I swipe to the on-chain page | receive-010, receive-024 |
+| 76 | 3 | When I tap "X" again | card-101, receive-054 |
+| 77 | 3 | When I tap the banner | settings-048, settings-049, settings-050 |
+| 78 | 3 | When I tap the wallet pill | receive-007, receive-042 |
+| 79 | 3 | When I type the current code | security-065, security-022, security-068 |
+| 80 | 3 | When the app starts | home-024, security-009 |
+| 81 | 3 | When the user opens its notification | transactions-016, transactions-049 |
+| 82 | 2 | Given "X" has hours that include the current time | map-007 |
+| 83 | 2 | Given "X" is in my contacts and the lookup failed for her a moment ago | send-091 |
+| 84 | 2 | Given "X" is off in Notifications | receive-072 |
+| 85 | 2 | Given "X" is on and "X" reads 100 | settings-077 |
+| 86 | 2 | Given "X" is open for a $5.00 invoice | receive-077 |
+| 87 | 2 | Given "X" is open on Android | receive-079 |
+| 88 | 2 | Given "X" reads 100 | settings-078 |
+| 89 | 2 | Given Blink's servers do not answer the username lookup | send-041 |
+| 90 | 2 | Given Home is loaded | home-072 |
+| 91 | 2 | Given Home reloads its data on its own | home-068 |
+| 92 | 2 | Given I accepted the terms and I am on "X" | card-043, card-024 |
+| 93 | 2 | Given I am logged in and press Add account | onboarding-003 |
+| 94 | 2 | Given I am logged in to a custodial account with no username | settings-061, settings-069 |
+| 95 | 2 | Given I am on "X" on an iPhone | onboarding-084, onboarding-032 |
+| 96 | 2 | Given I am on Settings with a backed-up non-custodial account | settings-094, settings-095 |
+| 97 | 2 | Given I am on review for a send-all and the fee changed | send-160 |
+| 98 | 2 | Given I am on review for a send-all and the price moved | send-161 |
+| 99 | 2 | Given I am on the Lightning address benefits step | onboarding-026, onboarding-094 |
+| 100 | 2 | Given I am on the Welcome to Level 1 step | onboarding-090, onboarding-091 |
+| 101 | 2 | Given I am on the add email screen during onboarding | onboarding-021, onboarding-076 |
+| 102 | 2 | Given I am on the amount step for a Lightning address that accepts comments | send-124 |
+| 103 | 2 | Given I am on the amount step for a Lightning invoice | send-025 |
+| 104 | 2 | Given I am on the amount step for a destination that does not accept a memo | send-123 |
+| 105 | 2 | Given I am on the display currency screen with "X" selected | settings-024 |
+| 106 | 2 | Given I am on the language screen | settings-025 |
+| 107 | 2 | Given I am on the notifications screen with "X" on | settings-043 |
+| 108 | 2 | Given I am on the phrase entry | account-026, account-086 |
+| 109 | 2 | Given I am on the theme screen with "X" selected | settings-026 |
+| 110 | 2 | Given I am sending to a bitcoin address | send-132 |
+| 111 | 2 | Given I am typing a destination on the send screen | receive-026 |
+| 112 | 2 | Given I am typing a note | receive-040 |
+| 113 | 2 | Given I asked for many new addresses in a short time | receive-051 |
+| 114 | 2 | Given I changed the amount | receive-012 |
+| 115 | 2 | Given I chose 4 hours on a bitcoin invoice | receive-044 |
+| 116 | 2 | Given I chose Economy for an on-chain send | send-133 |
+| 117 | 2 | Given I copied an invoice from my own receive screen | send-075 |
+| 118 | 2 | Given I denied camera permission | send-052 |
+| 119 | 2 | Given I flipped "X" to Dollar to Bitcoin and left | convert-016 |
+| 120 | 2 | Given I have entered one wrong PIN | security-039 |
+| 121 | 2 | Given I have entered one wrong PIN and the countdown has ended | security-036 |
+| 122 | 2 | Given I have picked a language | settings-083 |
+| 123 | 2 | Given I hold an active card | card-015, card-126 |
+| 124 | 2 | Given I last left "X" from Bitcoin to Dollar | convert-026 |
+| 125 | 2 | Given I last swapped the amount keypad to SAT | receive-055 |
+| 126 | 2 | Given I last typed in the display-currency input and then switched my display currency to USD | convert-028 |
+| 127 | 2 | Given I logged in on this device earlier | onboarding-002 |
+| 128 | 2 | Given I open Send on mainnet | send-070 |
+| 129 | 2 | Given I opened "X" | card-116, card-124 |
+| 130 | 2 | Given I paid a Lightning invoice | send-170 |
+| 131 | 2 | Given I paid a merchant LNURL | send-176 |
+| 132 | 2 | Given I paid alice@example.com for the first time | send-040 |
+| 133 | 2 | Given I picked "X" on the language screen | settings-086 |
+| 134 | 2 | Given I pressed "X" on the on-chain page | receive-053 |
+| 135 | 2 | Given I reached the amount step with a Lightning invoice | send-094 |
+| 136 | 2 | Given I reached the amount step with an invoice carrying 1,000 sats | send-105 |
+| 137 | 2 | Given I scan a code holding https://example.com | send-004 |
+| 138 | 2 | Given I selected "X" in create mode | onboarding-007, onboarding-043 |
+| 139 | 2 | Given I sent $5.00 to maria@blink.sv | send-035 |
+| 140 | 2 | Given I slid to 100% and my balance changed before I slid to send | send-050 |
+| 141 | 2 | Given I slid to 100% for an on-chain address | send-108 |
+| 142 | 2 | Given I slid to 100% of 200 sats for an on-chain address with a 300 sat fee | send-143 |
+| 143 | 2 | Given I slid to send $5.00 to maria@blink.sv | send-051 |
+| 144 | 2 | Given I slid to send a Lightning payment | send-047 |
+| 145 | 2 | Given I swapped the keypad to sats on my last send | send-100 |
+| 146 | 2 | Given I tap the phone field | send-081 |
+| 147 | 2 | Given I tapped "X" | account-035, card-073 |
+| 148 | 2 | Given I tapped the Dollar row to type an amount, then flipped to Dollar to Bitcoin and left | convert-027 |
+| 149 | 2 | Given I type a valid number in the phone field | send-013 |
+| 150 | 2 | Given I typed "X" | send-066 |
+| 151 | 2 | Given I typed $5 | send-099 |
+| 152 | 2 | Given I typed $5.00 for alice@example.com | send-026 |
+| 153 | 2 | Given I typed something | send-065 |
+| 154 | 2 | Given VoiceOver is on and the on-chain page is shown | receive-050 |
+| 155 | 2 | Given a 5-minute Dollar invoice was generated six minutes ago | receive-013 |
+| 156 | 2 | Given a Blink user on Home | transactions-028 |
+| 157 | 2 | Given a Blink user who granted location permission | map-001 |
+| 158 | 2 | Given a Blink user who last viewed the history before a 2,000 sats payment arrived | transactions-007 |
+| 159 | 2 | Given a Blink user who paid a 1,000 sats Lightning invoice with a 1 sat fee from the bitcoin wallet | transactions-010 |
+| 160 | 2 | Given a Blink user who paid a Lightning invoice | transactions-036 |
+| 161 | 2 | Given a Blink user who received 2,000 sats | transactions-009 |
+| 162 | 2 | Given a Blink user who received an on-chain deposit | transactions-038 |
+| 163 | 2 | Given a Blink user who sent 500 sats since their last visit | transactions-034 |
+| 164 | 2 | Given a Blink user whose display currency is EUR and who never typed in a wallet's row | convert-005 |
+| 165 | 2 | Given a Blink user whose display currency is USD and who never typed in a wallet's row | convert-025 |
+| 166 | 2 | Given a Blink user whose region blocks dollar transfers | convert-012 |
+| 167 | 2 | Given a Blink user whose region verdict has not arrived | convert-040 |
+| 168 | 2 | Given a Blink user whose transactions query returns an error | transactions-006 |
+| 169 | 2 | Given a Blink user with 10,000 sats and $5 in the dollar wallet who never flipped the direction | convert-001 |
+| 170 | 2 | Given a Blink user with 50 transactions | transactions-031 |
+| 171 | 2 | Given a Blink user with a payment received today and one sent yesterday | transactions-001 |
+| 172 | 2 | Given a Blink user with an on-chain deposit still waiting for confirmation | transactions-026 |
+| 173 | 2 | Given a Blink user with bitcoin transactions but no dollar transactions | transactions-029 |
+| 174 | 2 | Given a Blink user with the hide balance setting on | transactions-008 |
+| 175 | 2 | Given a Blink user with transactions and a slow connection | transactions-004 |
+| 176 | 2 | Given a Blink user with transactions in both wallets | transactions-002 |
+| 177 | 2 | Given a Blink user without location permission who has never opened the map | map-022 |
+| 178 | 2 | Given a Blink user without location permission who last viewed the map over San Salvador | map-021 |
+| 179 | 2 | Given a Blink user without location permission whose last-region query fails | map-023 |
+| 180 | 2 | Given a Dollar Balance invoice is shown | receive-043 |
+| 181 | 2 | Given a Lightning address takes at least 1,000 sats | send-103 |
+| 182 | 2 | Given a Lightning address takes at most 100,000 sats | send-104 |
+| 183 | 2 | Given a Lightning invoice is on screen | receive-014 |
+| 184 | 2 | Given a Lightning payment returns PENDING | send-036 |
+| 185 | 2 | Given a bitcoin request is shown | receive-007 |
+| 186 | 2 | Given a cluster marked "X" | map-024 |
+| 187 | 2 | Given a code offers a store and a swap option | send-015 |
+| 188 | 2 | Given a contact and a transactions query that returns an error | people-027 |
+| 189 | 2 | Given a contact with no transactions | people-026 |
+| 190 | 2 | Given a custodial profile "X" is active and a non-custodial account with the address "X" is saved | account-008 |
+| 191 | 2 | Given a custodial profile is active and a non-custodial account "X" is saved | account-055 |
+| 192 | 2 | Given a custodial user "X" on the "X" tab | people-012, people-033 |
+| 193 | 2 | Given a device with places cached from an earlier visit and no connection | map-028 |
+| 194 | 2 | Given a fresh install with no cached places | map-003 |
+| 195 | 2 | Given a fresh install with no cached places and no connection | map-027 |
+| 196 | 2 | Given a new payment arrived since it was opened | transactions-005 |
+| 197 | 2 | Given a non-custodial account is active and a custodial profile "X" is saved | account-009 |
+| 198 | 2 | Given a non-custodial user whose wallet cannot reach the network | convert-013, transactions-024 |
+| 199 | 2 | Given a page in the web view opens an https link in a new window | settings-118 |
+| 200 | 2 | Given a payment id and no network connection | transactions-049 |
+| 201 | 2 | Given a payment of $2.00 arrived that I have not seen | home-006 |
+| 202 | 2 | Given a payment settled while Blink was in the background | receive-071 |
+| 203 | 2 | Given a payment whose amount I picked on the slider went through | send-107 |
+| 204 | 2 | Given a pending receive is shown | home-057 |
+| 205 | 2 | Given a pending receive would show under the balance | home-048 |
+| 206 | 2 | Given a phone with the Google Maps app installed | map-010 |
+| 207 | 2 | Given a pin whose BTC Map record has no name | map-029 |
+| 208 | 2 | Given a place last surveyed two years ago | map-031 |
+| 209 | 2 | Given a place surveyed on 3 March of this year | map-006 |
+| 210 | 2 | Given a place whose boost has not expired | map-033 |
+| 211 | 2 | Given a place whose phone value is not a dialable number | map-039 |
+| 212 | 2 | Given a place whose record names a required payment app at "X" | map-011 |
+| 213 | 2 | Given a place with a payment link | map-037 |
+| 214 | 2 | Given a place with no survey date | map-032 |
+| 215 | 2 | Given a saved contact is a phone number | send-084 |
+| 216 | 2 | Given a scanned code is being processed | send-062 |
+| 217 | 2 | Given a search that lists one contact | people-023 |
+| 218 | 2 | Given a sheet with a phone row on a device without a dialer | map-042 |
+| 219 | 2 | Given a signed-in custodial user whose last two requests to Blink failed with no answer or a server error | earn-033, people-037 |
+| 220 | 2 | Given a transaction detail with the amount visible | transactions-037 |
+| 221 | 2 | Given a user in the same time zone as "X" at a time outside its hours | map-034 |
+| 222 | 2 | Given a user still on the first section | earn-014 |
+| 223 | 2 | Given a user who completed every section | earn-004 |
+| 224 | 2 | Given a user who granted location permission and panned away | map-017 |
+| 225 | 2 | Given a user who has not yet been asked for location permission | map-050 |
+| 226 | 2 | Given a user who previously denied location permission permanently | map-051 |
+| 227 | 2 | Given a user with location permission standing in the same time zone as "X" | map-007 |
+| 228 | 2 | Given a user with location permission viewing a city with "X" 300 metres away | map-014 |
+| 229 | 2 | Given a user with permission whose position cannot be obtained within five seconds | map-052 |
+| 230 | 2 | Given a valid invoice is on my clipboard | send-008 |
+| 231 | 2 | Given amounts are visible on Home | home-004 |
+| 232 | 2 | Given an earlier $4.00 send to maria@blink.sv lost its answer but went through | send-048, send-156 |
+| 233 | 2 | Given an iPhone without the Google Maps app | map-041 |
+| 234 | 2 | Given an invoice for $5.00 is shown and no note is set | receive-037 |
+| 235 | 2 | Given an invoice for 2,000 sats and a Bitcoin Balance of 1,000 sats | send-142 |
+| 236 | 2 | Given an invoice is on my clipboard | send-006 |
+| 237 | 2 | Given an invoice with a note and no amount is shown | receive-039 |
+| 238 | 2 | Given an on-chain payment of 10,000 sats with a 300 sat fee | send-030 |
+| 239 | 2 | Given an on-chain payment of 100,000 sats with a 300 sat fee | send-140 |
+| 240 | 2 | Given an on-chain receive of $10.00 is unconfirmed | home-007 |
+| 241 | 2 | Given an unseen payment and no price yet | home-055 |
+| 242 | 2 | Given an unseen payment landed in my Dollar wallet | home-052 |
+| 243 | 2 | Given biometrics is on for the app | security-007 |
+| 244 | 2 | Given camera permission is granted | send-001 |
+| 245 | 2 | Given my Bitcoin Balance is 1,000 sats | send-022 |
+| 246 | 2 | Given my Bitcoin Balance is 1,000 sats and I send 990 sats with a 20 sat fee | send-031 |
+| 247 | 2 | Given my Bitcoin balance is 10,000 sats and my Dollar balance is $5.00 | home-003 |
+| 248 | 2 | Given my Bitcoin balance is 10,000 sats with USD display | home-015 |
+| 249 | 2 | Given my Dollar balance is $5.00 and the display currency is USD | home-071 |
+| 250 | 2 | Given my account has a verified phone and a verified email | settings-071, settings-074 |
+| 251 | 2 | Given my account has an active key "X" | settings-035, settings-111 |
+| 252 | 2 | Given my account has no username | receive-003, send-171 |
+| 253 | 2 | Given my active account is non-custodial and has completed a backup | settings-051, settings-030 |
+| 254 | 2 | Given my active account is non-custodial in Incognito Mode with a Lightning address | settings-049, settings-066 |
+| 255 | 2 | Given my active account is non-custodial with a completed backup and no Lightning address | settings-064, settings-065 |
+| 256 | 2 | Given my amounts are hidden | receive-065 |
+| 257 | 2 | Given my balance is smaller than the fee | send-165 |
+| 258 | 2 | Given my balance loaded earlier and I am now offline | home-045 |
+| 259 | 2 | Given my bitcoin balance is now zero | convert-026 |
+| 260 | 2 | Given my card KYC is approved | card-016, card-103 |
+| 261 | 2 | Given my card KYC is being processed | card-102, card-103 |
+| 262 | 2 | Given my card is frozen | card-071, card-078 |
+| 263 | 2 | Given my clipboard holds "X" | send-067 |
+| 264 | 2 | Given my clipboard holds plain text | send-063 |
+| 265 | 2 | Given my default wallet is the Dollar Balance and my region allows it | receive-001 |
+| 266 | 2 | Given my default wallet is the Dollar Balance but my region gates it | receive-031 |
+| 267 | 2 | Given my device has a sensor but no fingerprint or face enrolled | security-023 |
+| 268 | 2 | Given my display currency is EUR | home-071 |
+| 269 | 2 | Given my display currency is EUR and I never swapped an amount keypad | receive-027 |
+| 270 | 2 | Given my display currency is USD and I send from the Dollar Balance | send-101 |
+| 271 | 2 | Given my first slide lost its answer but the payment went through | send-034, send-157 |
+| 272 | 2 | Given my on-chain address cannot be fetched | receive-024 |
+| 273 | 2 | Given my region allows custodial accounts | onboarding-038, onboarding-007 |
+| 274 | 2 | Given my region does not allow the Dollar Balance and it holds $0.00 | home-016 |
+| 275 | 2 | Given my region does not allow the Dollar Balance and it holds $5.00 | home-073 |
+| 276 | 2 | Given my region does not allow the Dollar Balance and no wind-down is running | home-062 |
+| 277 | 2 | Given my send failed on review | send-137 |
+| 278 | 2 | Given my send failed with "X" | send-149 |
+| 279 | 2 | Given my splash minimum is 100 SAT | receive-070 |
+| 280 | 2 | Given my total in the display currency has many digits | home-046 |
+| 281 | 2 | Given no account is called "X" | send-010 |
+| 282 | 2 | Given only "X" is switched on | map-046 |
+| 283 | 2 | Given only a PIN is set | security-044, security-012 |
+| 284 | 2 | Given only a maximum fee is known | send-138 |
+| 285 | 2 | Given only one custodial profile is saved, it is active and no non-custodial wallet is on the device | account-057 |
+| 286 | 2 | Given photo library access is denied | send-061 |
+| 287 | 2 | Given review is shown | send-134 |
+| 288 | 2 | Given review quotes a 30 sat fee for a 50 sat Lightning payment | send-131 |
+| 289 | 2 | Given review quotes a 40 sat fee for a 100 sat Lightning payment | send-130 |
+| 290 | 2 | Given sending the whole balance is switched off | send-163 |
+| 291 | 2 | Given the "X" alert is shown | send-059 |
+| 292 | 2 | Given the "X" card lists "X" | people-015 |
+| 293 | 2 | Given the "X" chip is highlighted | convert-021 |
+| 294 | 2 | Given the "X" chip is highlighted with 5,000 sats in the Bitcoin row | convert-022 |
+| 295 | 2 | Given the "X" list with "X", "X" and "X" | people-004 |
+| 296 | 2 | Given the "X" screen | convert-008, convert-036 |
+| 297 | 2 | Given the "X" screen for 1,000 sats from Bitcoin to Dollar | convert-007 |
+| 298 | 2 | Given the "X" screen from Bitcoin to Dollar | convert-019 |
+| 299 | 2 | Given the "X" screen from Bitcoin to Dollar with no amount | convert-002 |
+| 300 | 2 | Given the "X" screen is showing | convert-035 |
+| 301 | 2 | Given the "X" screen with 1,000 sats typed in the Bitcoin row | convert-020 |
+| 302 | 2 | Given the "X" screen with 10,000 sats available | convert-023 |
+| 303 | 2 | Given the "X" sheet | map-043 |
+| 304 | 2 | Given the "X" sheet with no switch on | map-044 |
+| 305 | 2 | Given the "X" tab | map-013 |
+| 306 | 2 | Given the "X" tab over a city with many places | map-002 |
+| 307 | 2 | Given the 2,000 sats row is highlighted | transactions-032 |
+| 308 | 2 | Given the 2,000 sats row was highlighted on my last visit with "X" | transactions-033 |
+| 309 | 2 | Given the Dollar Balance is not available in my region | settings-080 |
+| 310 | 2 | Given the LNURL returns a success message "X" | send-037 |
+| 311 | 2 | Given the PIN keypad is showing on a cold start | security-035 |
+| 312 | 2 | Given the Priority fee is 300 sats and I am sending 1,000 sats on-chain | send-027 |
+| 313 | 2 | Given the account list is still loading | card-029 |
+| 314 | 2 | Given the alert "X" is open | security-049 |
+| 315 | 2 | Given the amount sheet is open on a Bitcoin request in EUR | receive-054 |
+| 316 | 2 | Given the app cannot read its lock settings on a cold start | security-009 |
+| 317 | 2 | Given the app points at Main | home-078 |
+| 318 | 2 | Given the app points at Staging and my active card holds 18,250 sats | home-043, home-018 |
+| 319 | 2 | Given the badge is on screen | home-051 |
+| 320 | 2 | Given the badge was shown for that payment | home-053 |
+| 321 | 2 | Given the card shows "X" as "X" | security-030, security-031 |
+| 322 | 2 | Given the card's service answers with an error | receive-080 |
+| 323 | 2 | Given the chooser is open on a bitcoin invoice | receive-008 |
+| 324 | 2 | Given the clipboard cannot be read | send-068 |
+| 325 | 2 | Given the code offers no options | send-086 |
+| 326 | 2 | Given the connection drops after I slide to send | send-148 |
+| 327 | 2 | Given the connection resolves to Guatemala | map-022 |
+| 328 | 2 | Given the contact "X" has the alias "X" | people-021 |
+| 329 | 2 | Given the conversion request fails | home-082 |
+| 330 | 2 | Given the detail of "X" | people-024 |
+| 331 | 2 | Given the detail of "X" with two payments listed | people-025 |
+| 332 | 2 | Given the detail of a Lightning payment with a payment request | transactions-044 |
+| 333 | 2 | Given the detail of a settled Lightning payment with a preimage | transactions-011 |
+| 334 | 2 | Given the detail of an on-chain payment that has a transaction hash | transactions-012 |
+| 335 | 2 | Given the detail of any transaction | transactions-041 |
+| 336 | 2 | Given the device has no NFC | receive-019 |
+| 337 | 2 | Given the device has no camera | send-053 |
+| 338 | 2 | Given the device supports NFC and no amount is set | receive-076 |
+| 339 | 2 | Given the display currency is USD | home-003 |
+| 340 | 2 | Given the expanded sheet | map-038 |
+| 341 | 2 | Given the expired state is shown | receive-057 |
+| 342 | 2 | Given the export request fails | settings-098 |
+| 343 | 2 | Given the fee cannot be calculated at all | send-139 |
+| 344 | 2 | Given the fee is being fetched | send-029 |
+| 345 | 2 | Given the high fee sheet is open | send-129 |
+| 346 | 2 | Given the high fee sheet is open on the amount step | send-128 |
+| 347 | 2 | Given the home query returns an error | home-014 |
+| 348 | 2 | Given the invoice request fails | receive-056 |
+| 349 | 2 | Given the invoice was paid by someone else meanwhile | send-033 |
+| 350 | 2 | Given the keypad shows "X" | security-027 |
+| 351 | 2 | Given the keypad shows "X" after I entered "X" | security-026 |
+| 352 | 2 | Given the keystore refuses to store the attempt | security-041 |
+| 353 | 2 | Given the last unfinished lesson of "X" | earn-009 |
+| 354 | 2 | Given the lesson "X" | earn-007 |
+| 355 | 2 | Given the lesson "X" with the question open | earn-022 |
+| 356 | 2 | Given the list is shown | send-085 |
+| 357 | 2 | Given the list is shown and the store option's service does not answer | send-087 |
+| 358 | 2 | Given the list shows "X" | send-083 |
+| 359 | 2 | Given the load-failed message is shown | receive-062 |
+| 360 | 2 | Given the map at street level over two places side by side | map-026 |
+| 361 | 2 | Given the map with a pin for "X" | map-005 |
+| 362 | 2 | Given the map zoomed to street level over a few places | map-025 |
+| 363 | 2 | Given the modal is open for jackie | send-076 |
+| 364 | 2 | Given the new-recipient modal is open | send-078 |
+| 365 | 2 | Given the note field shows the Lightning address's own description | send-125 |
+| 366 | 2 | Given the note field shows the address's own description | send-124 |
+| 367 | 2 | Given the on-chain address has not loaded | receive-049 |
+| 368 | 2 | Given the on-chain page is shown | receive-045 |
+| 369 | 2 | Given the on-chain page shows my bitcoin address | receive-023 |
+| 370 | 2 | Given the on-chain payment returns PENDING with a mempool estimate | send-173 |
+| 371 | 2 | Given the paid state is shown | receive-058 |
+| 372 | 2 | Given the paycode for "X" is shown | receive-005 |
+| 373 | 2 | Given the payment is still in flight | send-136 |
+| 374 | 2 | Given the price conversion has not loaded yet | receive-030 |
+| 375 | 2 | Given the price has not arrived yet | home-044 |
+| 376 | 2 | Given the queued transaction's estimated time has passed | transactions-047 |
+| 377 | 2 | Given the recipient cannot receive my whole balance | send-164 |
+| 378 | 2 | Given the request for a new address fails | receive-052 |
+| 379 | 2 | Given the right answer was given | earn-024 |
+| 380 | 2 | Given the row reads "X" | send-115 |
+| 381 | 2 | Given the search screen | map-047 |
+| 382 | 2 | Given the search screen with "X" listed | map-016 |
+| 383 | 2 | Given the search screen with "X" typed | map-048 |
+| 384 | 2 | Given the second lesson is not yet answered | earn-019 |
+| 385 | 2 | Given the sending wallet holds 10,000 sats | send-021 |
+| 386 | 2 | Given the service does not answer | send-126 |
+| 387 | 2 | Given the service returns an invoice for a different amount | send-127 |
+| 388 | 2 | Given the sheet for "X" is open | map-030 |
+| 389 | 2 | Given the sheet for "X" with a phone, a website and an Instagram account | map-008 |
+| 390 | 2 | Given the sheet shows "X" one minute before closing | map-036 |
+| 391 | 2 | Given the splash for the paid invoice is over the receive screen | receive-059 |
+| 392 | 2 | Given the splash is shown for a received payment | receive-066 |
+| 393 | 2 | Given the stored PIN cannot be read | security-040 |
+| 394 | 2 | Given the success action is encrypted | send-174 |
+| 395 | 2 | Given the total exceeds my balance | send-141 |
+| 396 | 2 | Given the transaction history is open | transactions-005 |
+| 397 | 2 | Given the transaction history with "X" selected | transactions-027 |
+| 398 | 2 | Given the user backed out of a drain conversion without confirming | convert-046 |
+| 399 | 2 | Given the user typed $2 from Dollar to Bitcoin and tapped "X" | convert-031 |
+| 400 | 2 | Given the user typed 1,000 sats from Bitcoin to Dollar and tapped "X" | convert-006 |
+| 401 | 2 | Given the wallet card shows my Bitcoin Balance | send-019 |
+| 402 | 2 | Given the web view has navigated two pages deep on an allowed origin | settings-117 |
+| 403 | 2 | Given they never flipped the direction of a plain transfer | convert-046 |
+| 404 | 2 | Given two cards on "X" | transactions-023, transactions-059 |
+| 405 | 2 | Given two custodial profiles are saved and "X" is active | account-056 |
+| 406 | 2 | Given two custodial profiles are saved and "X" is not active | account-010 |
+| 407 | 2 | Given two deposits are detected together | receive-068 |
+| 408 | 2 | Then "X" and "X" | account-040, security-051 |
+| 409 | 2 | Then "X" appears under "X" on the next send | send-040 |
+| 410 | 2 | Then "X" asks for the invoice again | send-126 |
+| 411 | 2 | Then "X" counts down while the keys are dimmed | security-035 |
+| 412 | 2 | Then "X" has a green check and the label "X" | account-008 |
+| 413 | 2 | Then "X" has no "X" row | card-091, card-097 |
+| 414 | 2 | Then "X" has the label "X" and no check | account-008 |
+| 415 | 2 | Then "X" is gone from the list | account-010 |
+| 416 | 2 | Then "X" is listed | people-021 |
+| 417 | 2 | Then "X" is no longer shown | send-107 |
+| 418 | 2 | Then "X" is on the clipboard | receive-032 |
+| 419 | 2 | Then "X" is shown under the balance | home-007 |
+| 420 | 2 | Then "X" lists "X", "X" and "X" | card-097, onboarding-031 |
+| 421 | 2 | Then "X" lists both with their icons | send-015 |
+| 422 | 2 | Then "X" opens that earlier payment | send-048, send-156 |
+| 423 | 2 | Then "X" opens the system settings | send-052 |
+| 424 | 2 | Then "X" reads "X" and "X" reads "X" | card-081, security-029 |
+| 425 | 2 | Then "X" shows "X" and "X" | card-091, card-094 |
+| 426 | 2 | Then "X" stays disabled | account-110, card-120 |
+| 427 | 2 | Then "X" takes me back to the amount step | send-163 |
+| 428 | 2 | Then Apple Maps opens with directions to the place's coordinates | map-041 |
+| 429 | 2 | Then Blink keeps Spanish as my language | settings-086 |
+| 430 | 2 | Then Google Maps opens with directions to the place's coordinates | map-010 |
+| 431 | 2 | Then Home is showing with no lock | security-043 |
+| 432 | 2 | Then Home is still showing with no lock | security-010 |
+| 433 | 2 | Then Home opens for "X" | account-009 |
+| 434 | 2 | Then Home opens for the account that was already active | account-010 |
+| 435 | 2 | Then Home opens for the non-custodial account | account-055 |
+| 436 | 2 | Then I am back on "X" with "X" on | security-003 |
+| 437 | 2 | Then I am back on "X" with "X" still off | security-027 |
+| 438 | 2 | Then I am back on Home | send-172 |
+| 439 | 2 | Then I am back on Home where I left | security-042 |
+| 440 | 2 | Then I am back on the previous screen | card-084, settings-040 |
+| 441 | 2 | Then I hear "X" | receive-050 |
+| 442 | 2 | Then I land on the authentication check, not on Get Started | onboarding-002 |
+| 443 | 2 | Then I see "X" and the button reads "X" | send-022 |
+| 444 | 2 | Then I see "X" and the details card is outlined in amber | send-030 |
+| 445 | 2 | Then I see "X" and the slider is disabled | send-031 |
+| 446 | 2 | Then I stay on the scanner | send-059 |
+| 447 | 2 | Then I stay on the screen | account-108, settings-108 |
+| 448 | 2 | Then I stay on the step | onboarding-090, onboarding-096 |
+| 449 | 2 | Then OK lets me scan again | send-058 |
+| 450 | 2 | Then a "X" badge is shown in the status row | map-033 |
+| 451 | 2 | Then a "X" button is at the foot of the sheet | map-008 |
+| 452 | 2 | Then a "X" button under the name | map-005 |
+| 453 | 2 | Then a "X" card reads "X" | receive-063 |
+| 454 | 2 | Then a "X" header is followed by the received payment | transactions-001 |
+| 455 | 2 | Then a "X" header is followed by the sent payment | transactions-001 |
+| 456 | 2 | Then a "X" row is shown | transactions-038 |
+| 457 | 2 | Then a "X" row shows the bitcoin wallet | transactions-010 |
+| 458 | 2 | Then a "X" row shows the date and time | transactions-010 |
+| 459 | 2 | Then a "X" row shows the fee in the display currency with the sats in brackets | transactions-010 |
+| 460 | 2 | Then a "X" sheet lists a switch per category, all off | map-013 |
+| 461 | 2 | Then a Lightning invoice with the note "X" is generated | receive-006 |
+| 462 | 2 | Then a banner reads "X" | home-029, onboarding-042 |
+| 463 | 2 | Then a check appears on the row and the send details screen opens for it | send-085 |
+| 464 | 2 | Then a dot marks the Dollar row | home-052 |
+| 465 | 2 | Then a green "X" badge drops in under the balance | home-006 |
+| 466 | 2 | Then a green "X" badge is shown | map-007 |
+| 467 | 2 | Then a green check animation replaces the QR | receive-014 |
+| 468 | 2 | Then a green splash reads "X" over "X" with the sats beneath | receive-025 |
+| 469 | 2 | Then a grey skeleton is shown where the balance goes | home-044 |
+| 470 | 2 | Then a header with a back button is shown | onboarding-003 |
+| 471 | 2 | Then a large spinner is shown until the list arrives | people-020 |
+| 472 | 2 | Then a modal titled "X" explains how to enable it in settings | map-051 |
+| 473 | 2 | Then a modal titled "X" is shown | earn-026, earn-027 |
+| 474 | 2 | Then a modal titled "X" reads "X" | earn-003, earn-010 |
+| 475 | 2 | Then a new invoice for the Dollar Balance is generated | receive-007 |
+| 476 | 2 | Then a new invoice with the same amount and note is shown | receive-057 |
+| 477 | 2 | Then a note under the amount explains it is the maximum I will be charged | send-138 |
+| 478 | 2 | Then a pill reads "X" with "X" | map-027 |
+| 479 | 2 | Then a pill reads "X" with a spinner | map-003 |
+| 480 | 2 | Then a receive icon is shown | transactions-009 |
+| 481 | 2 | Then a red "X" badge is shown | map-034 |
+| 482 | 2 | Then a red error box shows the error message | home-014 |
+| 483 | 2 | Then a refresh indicator is shown | transactions-005 |
+| 484 | 2 | Then a refresh spinner shows and the profile is reloaded | account-041 |
+| 485 | 2 | Then a screen reads "X" and "X" | send-036 |
+| 486 | 2 | Then a screen with an orange header shows "X" over the section's sats | earn-009 |
+| 487 | 2 | Then a sheet "X" opens | send-027 |
+| 488 | 2 | Then a sheet slides up showing "X" with a share icon | map-005 |
+| 489 | 2 | Then a spinner is shown in the QR box until the new invoice arrives | receive-012 |
+| 490 | 2 | Then a spinner is shown instead of the form | send-096 |
+| 491 | 2 | Then a spinner is shown instead of the request | receive-030 |
+| 492 | 2 | Then a spinner is shown under the field | map-015 |
+| 493 | 2 | Then a spinner is shown where the transactions will be | people-007 |
+| 494 | 2 | Then a spinner shows on the button | send-026 |
+| 495 | 2 | Then a spinner shows on the button until the destination is checked | send-066 |
+| 496 | 2 | Then a spinner shows until the balance, price and bulletins are reloaded | home-013 |
+| 497 | 2 | Then a third input with the placeholder "X" is focused under the wallet rows | convert-005 |
+| 498 | 2 | Then a toast explains the app has no permission to the image library | send-061 |
+| 499 | 2 | Then a toast shows the error message | card-070, earn-029 |
+| 500 | 2 | Then a tooltip advises to check the spelling | send-010 |
+| 501 | 2 | Then after three seconds I am on Home | send-036 |
+| 502 | 2 | Then an alert "X" explains the code could not be processed | send-057 |
+| 503 | 2 | Then an alert "X" says it is not a valid Bitcoin address or Lightning invoice | send-058 |
+| 504 | 2 | Then an alert "X" shows the code and "X" | send-003 |
+| 505 | 2 | Then an alert explains the option could not be loaded | send-087 |
+| 506 | 2 | Then an error box shows in the modal | home-082 |
+| 507 | 2 | Then both are listed under "X", the most paid first | send-014 |
+| 508 | 2 | Then both pins are drawn | map-026 |
+| 509 | 2 | Then confirming an amount opens "X" | receive-076 |
+| 510 | 2 | Then every row shows the hidden placeholder instead of an amount | transactions-008 |
+| 511 | 2 | Then every switch is off and every place is shown again | map-044 |
+| 512 | 2 | Then every switch is on and the link reads "X" | map-044 |
+| 513 | 2 | Then groups of nearby places are drawn as circles with a count | map-002 |
+| 514 | 2 | Then it goes once the badge has been shown | home-052 |
+| 515 | 2 | Then it leads with my balance less the fee | send-108 |
+| 516 | 2 | Then it lists Amount, Fee, Sender, Recipient, Time and Type with no success animation first | send-035 |
+| 517 | 2 | Then it offers "X" and "X" | earn-003, security-017 |
+| 518 | 2 | Then it reads 100 again | settings-078 |
+| 519 | 2 | Then it shows my Dollar Balance and its balance | send-019 |
+| 520 | 2 | Then it stays open when the receive screen closes under it | receive-059 |
+| 521 | 2 | Then it still shows my Bitcoin Balance | send-097 |
+| 522 | 2 | Then its balance shows on this screen only | send-135 |
+| 523 | 2 | Then its button is disabled | earn-019 |
+| 524 | 2 | Then its date cell reads "X" | transactions-026 |
+| 525 | 2 | Then no "X" or "X" badge is shown | map-035 |
+| 526 | 2 | Then no "X" row is shown | transactions-043, transactions-014 |
+| 527 | 2 | Then no "X" sheet opens | send-131 |
+| 528 | 2 | Then no NFC button is shown in the header | receive-019 |
+| 529 | 2 | Then no attempt is counted against me | security-040 |
+| 530 | 2 | Then no badge is shown under the balance | home-048 |
+| 531 | 2 | Then no badge shows until the price arrives | home-055 |
+| 532 | 2 | Then no card screen opens | card-029 |
+| 533 | 2 | Then no chip is highlighted | convert-022 |
+| 534 | 2 | Then no contact is created for it | send-176 |
+| 535 | 2 | Then no error pill is shown | map-028 |
+| 536 | 2 | Then no modal opens | card-106, card-107 |
+| 537 | 2 | Then no more characters are taken | receive-040 |
+| 538 | 2 | Then no percentage chip is highlighted | convert-021 |
+| 539 | 2 | Then no pull-to-refresh spinner is shown | home-068 |
+| 540 | 2 | Then no recommendation is shown | send-140 |
+| 541 | 2 | Then no rows are shown | transactions-006 |
+| 542 | 2 | Then no sheet of channels is shown | settings-037 |
+| 543 | 2 | Then no splash is shown for it | receive-071 |
+| 544 | 2 | Then no splash is shown for the next payment | receive-067 |
+| 545 | 2 | Then only "X" and "X" are listed | people-004 |
+| 546 | 2 | Then only "X" remains in the list | send-082 |
+| 547 | 2 | Then only café pins remain on the map | map-043 |
+| 548 | 2 | Then only one of the two names is drawn | map-026 |
+| 549 | 2 | Then only the café is listed | map-046 |
+| 550 | 2 | Then only transactions settled in the dollar wallet are listed | transactions-027 |
+| 551 | 2 | Then payments under 5000 sats no longer show the splash | settings-077 |
+| 552 | 2 | Then placeholder rows are shown in place of the list | transactions-004 |
+| 553 | 2 | Then pressing Back does not return to the transfer screens | convert-035 |
+| 554 | 2 | Then pressing it returns me to where I came from | onboarding-003 |
+| 555 | 2 | Then review lists the Note "X" | send-025 |
+| 556 | 2 | Then review opens | send-128 |
+| 557 | 2 | Then review opens with the fetched invoice | send-026 |
+| 558 | 2 | Then review shows the new amount | send-050 |
+| 559 | 2 | Then review turns into Sent for that payment | send-034, send-157 |
+| 560 | 2 | Then rows show the phone number, the website host and "X" as links | map-008 |
+| 561 | 2 | Then tapping it again shows the amount | transactions-037 |
+| 562 | 2 | Then tapping it does nothing | home-007 |
+| 563 | 2 | Then tapping the amount shows it on the splash while Home stays hidden | receive-065 |
+| 564 | 2 | Then tapping the readable request copies nothing | receive-049 |
+| 565 | 2 | Then that answer's letter turns red | earn-022 |
+| 566 | 2 | Then the "X" alert shows the text | send-063 |
+| 567 | 2 | Then the "X" and "X" buttons are disabled | receive-024 |
+| 568 | 2 | Then the "X" and "X" buttons are shown disabled | receive-049 |
+| 569 | 2 | Then the "X" button is shown | people-026 |
+| 570 | 2 | Then the "X" button stays at the bottom | people-027 |
+| 571 | 2 | Then the "X" chip is highlighted | convert-003 |
+| 572 | 2 | Then the "X" field is dimmed | send-081 |
+| 573 | 2 | Then the "X" option is not active | onboarding-052, onboarding-053 |
+| 574 | 2 | Then the "X" row is focused | convert-028 |
+| 575 | 2 | Then the "X" row is gone | settings-043 |
+| 576 | 2 | Then the "X" screen appears with the success badge drawing itself in | convert-007 |
+| 577 | 2 | Then the "X" screen shows a line "X" followed by the current price | convert-006 |
+| 578 | 2 | Then the "X" sheet opens on review | send-130 |
+| 579 | 2 | Then the "X" tab path is shown with the section marked done | earn-009 |
+| 580 | 2 | Then the 2,000 sats row is highlighted and bounces once | transactions-007 |
+| 581 | 2 | Then the API screen shows the new key in the list | settings-108, settings-109 |
+| 582 | 2 | Then the Bitcoin pill shows "X" and the Dollar pill shows the approximate dollar amount | convert-006 |
+| 583 | 2 | Then the Bitcoin row is focused with the placeholder "X" | convert-025 |
+| 584 | 2 | Then the Bitcoin row reads "X" with its dollar value beneath | home-015 |
+| 585 | 2 | Then the Bitcoin row shows 10,000 sats | convert-023 |
+| 586 | 2 | Then the Bitcoin row shows 5,000 sats | convert-003 |
+| 587 | 2 | Then the Blink Telegram group opens outside the app | settings-037 |
+| 588 | 2 | Then the Dollar row reads "X" on one line | home-071 |
+| 589 | 2 | Then the Dollar row shows $0.00 | convert-019 |
+| 590 | 2 | Then the Dollar row shows the dollar amount with the euro value beneath | home-071 |
+| 591 | 2 | Then the Fee row reads "X" and the slider reads "X" | send-139 |
+| 592 | 2 | Then the Fee row shows a spinner and the slider reads "X" | send-029 |
+| 593 | 2 | Then the Fee row shows the amount followed by "X" | send-138 |
+| 594 | 2 | Then the Home screen is shown with the updated balances | convert-035 |
+| 595 | 2 | Then the Note row reads "X" | send-037 |
+| 596 | 2 | Then the Note row shows the decrypted message | send-174 |
+| 597 | 2 | Then the OpenStreetMap copyright page opens in the in-app browser | map-038 |
+| 598 | 2 | Then the PIN keypad is showing | security-042 |
+| 599 | 2 | Then the Paste link becomes a clear button | send-064 |
+| 600 | 2 | Then the QR box reads "X" with "X" | receive-013 |
+| 601 | 2 | Then the QR encodes a Lightning invoice paid into the Dollar Balance | receive-001 |
+| 602 | 2 | Then the Recipient row shows the invoice's start and end with the middle shortened | send-170 |
+| 603 | 2 | Then the Send to screen opens with "X" and validates it | send-016 |
+| 604 | 2 | Then the Settings screen opens | home-042 |
+| 605 | 2 | Then the Unclaimed Deposits screen opens | home-056, home-028 |
+| 606 | 2 | Then the address and opening hours under the status row | map-005 |
+| 607 | 2 | Then the address on screen is unchanged | receive-051 |
+| 608 | 2 | Then the alert "X" asks me to confirm | settings-071, settings-074 |
+| 609 | 2 | Then the amount bounces once | send-108 |
+| 610 | 2 | Then the amount is replaced by the hidden placeholder | transactions-037 |
+| 611 | 2 | Then the amount is typed in EUR | receive-027 |
+| 612 | 2 | Then the amount row shows "X" with the sats beneath | receive-005 |
+| 613 | 2 | Then the amount sheet opens | receive-076 |
+| 614 | 2 | Then the amount stays the same in my display currency | send-019 |
+| 615 | 2 | Then the amount step is headed "X" | send-018 |
+| 616 | 2 | Then the amount step opens with my amount | send-137 |
+| 617 | 2 | Then the amount step opens with the amount empty and the destination kept | send-141 |
+| 618 | 2 | Then the amounts return | home-047 |
+| 619 | 2 | Then the app resets to the Home screen | convert-012 |
+| 620 | 2 | Then the app turns dark immediately | settings-026 |
+| 621 | 2 | Then the app's page opens | map-011 |
+| 622 | 2 | Then the background is orange | earn-004 |
+| 623 | 2 | Then the badge above it reads "X" and the amount is 5,000 sats | send-044 |
+| 624 | 2 | Then the badge does not come back for it | home-053 |
+| 625 | 2 | Then the badge leaves after five seconds | home-006 |
+| 626 | 2 | Then the badge reads "X" | map-036 |
+| 627 | 2 | Then the badge reads "X" and the amount is 10,000 sats | send-021 |
+| 628 | 2 | Then the badge takes the slot and the pending pill returns after it leaves | home-057 |
+| 629 | 2 | Then the balance I had stays on screen | home-045 |
+| 630 | 2 | Then the balance and both wallet rows show a placeholder | home-004 |
+| 631 | 2 | Then the balance is shown | security-005 |
+| 632 | 2 | Then the balance shows the dollar value of both added together | home-003 |
+| 633 | 2 | Then the balance stays on one line in a smaller size | home-046 |
+| 634 | 2 | Then the block explorer opens on that hash in the browser | transactions-012 |
+| 635 | 2 | Then the bottom reads "X" | earn-008, earn-025 |
+| 636 | 2 | Then the bottom row shows "X" with "X" under it | convert-001 |
+| 637 | 2 | Then the bottom row shows the dollar equivalent | convert-018 |
+| 638 | 2 | Then the box turns red | account-076, account-086 |
+| 639 | 2 | Then the button is replaced by a spinner | transactions-018, transactions-057 |
+| 640 | 2 | Then the button shows a spinner and the current address stays on screen | receive-023 |
+| 641 | 2 | Then the buttons "X" and "X" | account-017, onboarding-023 |
+| 642 | 2 | Then the cached pins are shown | map-028 |
+| 643 | 2 | Then the camera preview fills the screen with a square viewfinder | send-001 |
+| 644 | 2 | Then the card is removed from the list | transactions-018, transactions-057 |
+| 645 | 2 | Then the card reads "X" with the level "X" | security-006, security-029 |
+| 646 | 2 | Then the chip shows a spinner and the amount inputs are locked briefly | convert-003 |
+| 647 | 2 | Then the circles clear | security-035 |
+| 648 | 2 | Then the clipboard holds the preimage | transactions-011 |
+| 649 | 2 | Then the completed screen reads "X" | send-173 |
+| 650 | 2 | Then the contact detail for "X" opens | people-019 |
+| 651 | 2 | Then the contacts card shows a spinner until the contacts arrive | people-017 |
+| 652 | 2 | Then the control shows a confirming state while the transfer runs | convert-007 |
+| 653 | 2 | Then the deposit is listed under "X" ahead of the settled rows | transactions-026 |
+| 654 | 2 | Then the descriptions and day headers are still readable | transactions-008 |
+| 655 | 2 | Then the details card lists "X" Economy | send-133 |
+| 656 | 2 | Then the device prompt "X" appears over the logo | security-007 |
+| 657 | 2 | Then the dropdown reads "X" | transactions-002 |
+| 658 | 2 | Then the dropdown shows its loading state | transactions-004 |
+| 659 | 2 | Then the explainer opens | account-031, account-104 |
+| 660 | 2 | Then the eye icon in the Balances card shows a slash | home-004 |
+| 661 | 2 | Then the feedback "X" is shown under it | earn-022 |
+| 662 | 2 | Then the field has a red border and an error is shown beneath | send-067 |
+| 663 | 2 | Then the field is empty and the contact list is unfiltered again | send-065 |
+| 664 | 2 | Then the field is empty and the full list is shown | map-048 |
+| 665 | 2 | Then the field reads "X" and the send details screen opens | send-083 |
+| 666 | 2 | Then the field shows the invoice with a green border | send-008 |
+| 667 | 2 | Then the filter button is no longer tinted | map-044 |
+| 668 | 2 | Then the filter button is tinted | map-043 |
+| 669 | 2 | Then the first box reads "X" | card-034, card-035 |
+| 670 | 2 | Then the focused input moves to the other row | convert-002 |
+| 671 | 2 | Then the form shows "X" | card-120 |
+| 672 | 2 | Then the gallery button is dimmed | send-062 |
+| 673 | 2 | Then the header link reads "X" | map-013 |
+| 674 | 2 | Then the header reads "X" with the amount in the display currency | transactions-009 |
+| 675 | 2 | Then the hero shows $5 with its value in sats beneath | send-020 |
+| 676 | 2 | Then the hero shows $5 with no second line | send-101 |
+| 677 | 2 | Then the hero shows its amount with no keypad and no slider | send-105 |
+| 678 | 2 | Then the invoice decoder page opens in the browser with the invoice | transactions-044 |
+| 679 | 2 | Then the invoice shows the paid state when it arrives | receive-077 |
+| 680 | 2 | Then the invoice's first 10 and last 8 characters head the screen | send-094 |
+| 681 | 2 | Then the keyboard opens and the keypad is hidden | send-122 |
+| 682 | 2 | Then the keypad "X" opens | security-031, security-044 |
+| 683 | 2 | Then the keypad reads "X" | security-039 |
+| 684 | 2 | Then the keypad shows "X" | security-003 |
+| 685 | 2 | Then the keypad shows "X" with four empty circles | security-003 |
+| 686 | 2 | Then the keypad shows "X" with the circles cleared | security-026 |
+| 687 | 2 | Then the keypad stays | security-042 |
+| 688 | 2 | Then the keypad stays without the PIN being checked | security-041 |
+| 689 | 2 | Then the keys type in sats | send-100 |
+| 690 | 2 | Then the line under the amount reads "X" | send-024, send-119 |
+| 691 | 2 | Then the link opens in the browser | send-004 |
+| 692 | 2 | Then the link reads "X" | receive-044 |
+| 693 | 2 | Then the link reads "X" and a new invoice is generated | receive-008 |
+| 694 | 2 | Then the list area is blank | people-027 |
+| 695 | 2 | Then the list reads "X" with "X" | map-049 |
+| 696 | 2 | Then the list shows "X" and keeps "X" at the top | settings-024 |
+| 697 | 2 | Then the lock screen is shown instead of Home | security-009 |
+| 698 | 2 | Then the lock screen is still showing | security-049 |
+| 699 | 2 | Then the map animates back to their position | map-017 |
+| 700 | 2 | Then the map centres on their position and the location dot appears | map-050 |
+| 701 | 2 | Then the map flies in until the cluster splits into pins or smaller clusters | map-024 |
+| 702 | 2 | Then the map flies to the place at street-level zoom | map-016 |
+| 703 | 2 | Then the map is centred on their position with the location dot shown | map-001 |
+| 704 | 2 | Then the map opens on El Zonte | map-023 |
+| 705 | 2 | Then the map opens on the centre of Guatemala zoomed out to the country | map-022 |
+| 706 | 2 | Then the map opens over San Salvador at the same zoom | map-021 |
+| 707 | 2 | Then the migration opens | account-037, security-063 |
+| 708 | 2 | Then the modal closes and the Send to screen shows the address | send-078 |
+| 709 | 2 | Then the modal closes and the row still reads "X" | security-020, settings-090 |
+| 710 | 2 | Then the modal returns on my next visit to Home | home-082 |
+| 711 | 2 | Then the new payment appears at the top under "X" | transactions-005 |
+| 712 | 2 | Then the next batch of older transactions is appended to the list | transactions-031 |
+| 713 | 2 | Then the next time Home opens the balance is replaced by a placeholder | security-005 |
+| 714 | 2 | Then the note field is greyed and not editable | send-123 |
+| 715 | 2 | Then the number is resolved and the send details screen opens | send-013 |
+| 716 | 2 | Then the older rows are not highlighted | transactions-007 |
+| 717 | 2 | Then the only option is 5 minutes | receive-043 |
+| 718 | 2 | Then the other answers remain tappable | earn-022 |
+| 719 | 2 | Then the other profile becomes active | account-056 |
+| 720 | 2 | Then the overlay "X" shows | account-009 |
+| 721 | 2 | Then the panel reads "X" | map-063, transactions-022 |
+| 722 | 2 | Then the payee receives "X" as my comment | send-124 |
+| 723 | 2 | Then the payee receives no comment from me | send-125 |
+| 724 | 2 | Then the payment link opens | map-037 |
+| 725 | 2 | Then the phone field holds the number | send-089 |
+| 726 | 2 | Then the phone field holds the number and it is validated | send-084 |
+| 727 | 2 | Then the phone row shows the value as plain text and is not tappable | map-039 |
+| 728 | 2 | Then the phone vibrates | receive-014 |
+| 729 | 2 | Then the phone's settings for Blink open | map-051 |
+| 730 | 2 | Then the pill reads Dollar | receive-007 |
+| 731 | 2 | Then the pins appear | map-027 |
+| 732 | 2 | Then the pins appear when the download finishes | map-003 |
+| 733 | 2 | Then the pins show the place names next to them | map-025 |
+| 734 | 2 | Then the places around the view are listed | map-049 |
+| 735 | 2 | Then the price history screen opens | home-002 |
+| 736 | 2 | Then the question slides up with three answers lettered A, B and C | earn-007 |
+| 737 | 2 | Then the receipt is still shown | send-175 |
+| 738 | 2 | Then the receive screen closes and I am back on Home | receive-058 |
+| 739 | 2 | Then the redeem screen opens | send-055 |
+| 740 | 2 | Then the request is for the Bitcoin Balance | receive-031 |
+| 741 | 2 | Then the resting sheet shows a card reading "X" over the link "X" | map-011 |
+| 742 | 2 | Then the row is greyed but still shows "X" | home-073 |
+| 743 | 2 | Then the row is no longer highlighted | transactions-032 |
+| 744 | 2 | Then the row is not highlighted | transactions-033 |
+| 745 | 2 | Then the row reads "X" with its address under it | map-045 |
+| 746 | 2 | Then the rows are shown | map-040 |
+| 747 | 2 | Then the rows are swapped with the same value expressed from the Dollar wallet | convert-020 |
+| 748 | 2 | Then the sats lead and the keys type in sats | send-099 |
+| 749 | 2 | Then the screen opens from Bitcoin to Dollar with no chip highlighted | convert-046 |
+| 750 | 2 | Then the screen reads "X" over the amount with "X" and "X" | send-051 |
+| 751 | 2 | Then the screen shows a large centred spinner and no inputs | convert-040 |
+| 752 | 2 | Then the search bar is empty and every contact is listed again | people-023 |
+| 753 | 2 | Then the search closes | map-016 |
+| 754 | 2 | Then the search closes and the map is shown | map-048 |
+| 755 | 2 | Then the second splash is shown | receive-068 |
+| 756 | 2 | Then the section carousel is shown with the card marked "X" | earn-024 |
+| 757 | 2 | Then the send details screen opens for it | send-006 |
+| 758 | 2 | Then the send details screen opens for jackie | send-076 |
+| 759 | 2 | Then the send details screen opens for maria | send-091 |
+| 760 | 2 | Then the send details screen opens once | send-056 |
+| 761 | 2 | Then the send details screen opens with no confirmation | send-077 |
+| 762 | 2 | Then the send details screen opens with that invoice as the destination | send-002 |
+| 763 | 2 | Then the sent row is not highlighted | transactions-034 |
+| 764 | 2 | Then the share sheet opens with "X" | people-012, people-035 |
+| 765 | 2 | Then the share sheet opens with an image of the receipt without its buttons | send-038 |
+| 766 | 2 | Then the share sheet opens with the invoice text | receive-048 |
+| 767 | 2 | Then the share sheet opens with the place's btcmap.org link | map-012 |
+| 768 | 2 | Then the sheet "X" opens | security-021, security-067 |
+| 769 | 2 | Then the sheet closes | settings-036 |
+| 770 | 2 | Then the sheet closes and the map is fully visible | map-030 |
+| 771 | 2 | Then the sheet for "X" opens | map-016 |
+| 772 | 2 | Then the sheet offers "X", which starts the send over | send-142 |
+| 773 | 2 | Then the sheet shows pulsing placeholder lines where the name and rows will be | map-009 |
+| 774 | 2 | Then the sheet title reads "X" | map-029 |
+| 775 | 2 | Then the sheet's "X" takes me to Home | send-033 |
+| 776 | 2 | Then the slider has read "X", "X", "X" and then "X" | send-047 |
+| 777 | 2 | Then the slider is back at its start and enabled | send-149 |
+| 778 | 2 | Then the splash closes | receive-067 |
+| 779 | 2 | Then the splash closes and the transaction detail opens | receive-066 |
+| 780 | 2 | Then the splash is gone when I come back | receive-069 |
+| 781 | 2 | Then the splash masks the amount and reads "X" | receive-065 |
+| 782 | 2 | Then the splash reads "X" | receive-064 |
+| 783 | 2 | Then the status row reads "X" | map-032 |
+| 784 | 2 | Then the status row reads "X" followed by that date with a warning icon | map-031 |
+| 785 | 2 | Then the status row reads "X" followed by the year with a green check | map-006 |
+| 786 | 2 | Then the success screen reads "X" over "X" | onboarding-077, onboarding-095 |
+| 787 | 2 | Then the success screen shows | account-019, account-026 |
+| 788 | 2 | Then the system browser opens it | settings-118 |
+| 789 | 2 | Then the system permission prompt is shown | map-050 |
+| 790 | 2 | Then the text "X" is centred in the list | transactions-003 |
+| 791 | 2 | Then the text "X" is followed by the second lesson's title | earn-019 |
+| 792 | 2 | Then the text "X" is shown | transactions-029 |
+| 793 | 2 | Then the text "X" is shown at the top | earn-004 |
+| 794 | 2 | Then the text "X" is shown in red under the inputs | convert-004 |
+| 795 | 2 | Then the text "X" over "X" | earn-009 |
+| 796 | 2 | Then the text under the QR shows its first and last characters with an ellipsis between | receive-029 |
+| 797 | 2 | Then the thumb moves to a quarter of the track with no badge | send-106 |
+| 798 | 2 | Then the toast confirms the email was copied to the clipboard | settings-036 |
+| 799 | 2 | Then the toggle and every chip are enabled | convert-046 |
+| 800 | 2 | Then the toggle shows a spinner while the amount is recalculated | convert-020 |
+| 801 | 2 | Then the tooltip says I can send to a Blink address, LN address, LN invoice, or BTC address | send-009 |
+| 802 | 2 | Then the tooltip says the address may well be fine | send-041 |
+| 803 | 2 | Then the top row shows "X" and it is focused | convert-027 |
+| 804 | 2 | Then the top row shows "X" with "X" under it | convert-001 |
+| 805 | 2 | Then the top row still shows "X" | convert-026 |
+| 806 | 2 | Then the transaction history opens filtered to Bitcoin | home-072 |
+| 807 | 2 | Then the transaction history opens with "X" selected in the dropdown | transactions-028 |
+| 808 | 2 | Then the transfer screen is not shown | convert-012 |
+| 809 | 2 | Then the transfer screen opens | account-034, card-057 |
+| 810 | 2 | Then the wallet card is outlined in red | send-098 |
+| 811 | 2 | Then the wallet pill cannot be toggled until the request finishes | receive-053 |
+| 812 | 2 | Then the web view closes | settings-117 |
+| 813 | 2 | Then the web view goes back one page | settings-117 |
+| 814 | 2 | Then the web view stays on its page | settings-118 |
+| 815 | 2 | Then the withdrawal is requested from the card's service | receive-077 |
+| 816 | 2 | Then then it reads in the display currency with its symbol | home-055 |
+| 817 | 2 | Then there is no "X" and no "X" button | transactions-020, transactions-025 |
+| 818 | 2 | Then there is no "X" card | account-043, settings-051 |
+| 819 | 2 | Then there is no close control | account-099, account-101 |
+| 820 | 2 | Then there is no third input | convert-025 |
+| 821 | 2 | Then transactions of both wallets are listed | transactions-002 |
+| 822 | 2 | Then typing 10 in it fills the Bitcoin and Dollar rows with the equivalents | convert-005 |
+| 823 | 2 | When "X" opens | account-024, security-064 |
+| 824 | 2 | When "X" shows | account-109, account-110 |
+| 825 | 2 | When I background the app for a minute and return | send-039 |
+| 826 | 2 | When I background the app for ten seconds and return | send-175 |
+| 827 | 2 | When I bring Blink back to the foreground | receive-071 |
+| 828 | 2 | When I change "X" to "X" and leave the field | card-013, card-087 |
+| 829 | 2 | When I clear the field and leave it | settings-078 |
+| 830 | 2 | When I clear the note and leave the field | receive-039 |
+| 831 | 2 | When I close it | home-085, home-093 |
+| 832 | 2 | When I close the first splash | receive-068 |
+| 833 | 2 | When I close the sheet | send-149 |
+| 834 | 2 | When I confirm the closure | account-051, card-109 |
+| 835 | 2 | When I drag the handle up past the threshold and release | home-033 |
+| 836 | 2 | When I drag the slider to 97% | send-021 |
+| 837 | 2 | When I enter "X" again | security-003 |
+| 838 | 2 | When I enter a third wrong PIN after the countdown | security-038, security-047 |
+| 839 | 2 | When I enter another wrong PIN | security-036 |
+| 840 | 2 | When I enter my PIN | security-042 |
+| 841 | 2 | When I focus "X" | receive-050 |
+| 842 | 2 | When I force-quit the app and open it again | security-039 |
+| 843 | 2 | When I hide amounts | home-058, home-077 |
+| 844 | 2 | When I hold an invoice QR in view for several seconds | send-056 |
+| 845 | 2 | When I hold the thumb and drag it to 50% | send-044 |
+| 846 | 2 | When I leave the app for 10 minutes and come back | security-043 |
+| 847 | 2 | When I open "X" from Settings and pass the security checks | security-044, security-046 |
+| 848 | 2 | When I open "X", pick "X" and tap "X" | card-021, card-130 |
+| 849 | 2 | When I open a lightning: link holding an invoice | send-088 |
+| 850 | 2 | When I open a payment link holding a phone number | send-089 |
+| 851 | 2 | When I open https://pay.blink.sv/maria | send-016 |
+| 852 | 2 | When I open that transaction's details | card-026 |
+| 853 | 2 | When I open the app and cancel the device prompt | security-032, security-034 |
+| 854 | 2 | When I open the app from a cold start and enter "X" | security-008 |
+| 855 | 2 | When I open the backup phrase screen | security-014, security-051 |
+| 856 | 2 | When I open the card details | card-074, card-075 |
+| 857 | 2 | When I open the details | card-078 |
+| 858 | 2 | When I open the transaction | card-080, card-081 |
+| 859 | 2 | When I open the transaction history again | transactions-033 |
+| 860 | 2 | When I paste a bitcoin address with a wrong checksum | send-073 |
+| 861 | 2 | When I paste a payment request with an amount that cannot be read | send-071 |
+| 862 | 2 | When I paste a signet invoice | send-070 |
+| 863 | 2 | When I paste an expired invoice | send-069 |
+| 864 | 2 | When I paste it on the Send to screen and press "X" | send-075 |
+| 865 | 2 | When I pick "X" | receive-008 |
+| 866 | 2 | When I pick "X" and tap "X" | card-126, card-127 |
+| 867 | 2 | When I pick a photo containing an invoice QR | send-005 |
+| 868 | 2 | When I pick a photo without a QR code | send-060 |
+| 869 | 2 | When I press "X" and the request succeeds | receive-062 |
+| 870 | 2 | When I press "X" on the "X" alert | send-004 |
+| 871 | 2 | When I press "X" with a valid number | onboarding-014, onboarding-061 |
+| 872 | 2 | When I press "X" without typing a note | send-125 |
+| 873 | 2 | When I press the NFC button | receive-076 |
+| 874 | 2 | When I press the clear button | send-065 |
+| 875 | 2 | When I press the clipboard button | send-063 |
+| 876 | 2 | When I press the clipboard button on the scanner | send-006 |
+| 877 | 2 | When I press the gallery button | send-061 |
+| 878 | 2 | When I press the graph button | home-002 |
+| 879 | 2 | When I press the menu button | home-042 |
+| 880 | 2 | When I press the system back button | account-108, security-018 |
+| 881 | 2 | When I pull the screen down | account-041 |
+| 882 | 2 | When I pull to refresh | home-045 |
+| 883 | 2 | When I reach 500 characters | receive-040 |
+| 884 | 2 | When I replace it with "X" and press "X" | send-124 |
+| 885 | 2 | When I restart the app and tap "X" on a Bitcoin request | receive-055 |
+| 886 | 2 | When I scan a code holding "X" | send-058 |
+| 887 | 2 | When I scan a code that offers several merchants | send-054 |
+| 888 | 2 | When I scan a valid Lightning invoice | send-002 |
+| 889 | 2 | When I scan an LNURL whose service does not answer | send-057 |
+| 890 | 2 | When I scan an expired invoice | send-003 |
+| 891 | 2 | When I scan an lnurl-withdraw code | send-055 |
+| 892 | 2 | When I send Blink to the background | receive-069 |
+| 893 | 2 | When I set the amount back to zero | receive-037 |
+| 894 | 2 | When I slide again | send-034, send-150 |
+| 895 | 2 | When I slide to send $5.00 to maria@blink.sv | send-048, send-156 |
+| 896 | 2 | When I slide to send again | send-042, send-157 |
+| 897 | 2 | When I swap the amount to SAT and close the sheet without setting an amount | receive-054 |
+| 898 | 2 | When I switch "X" on and cancel the device prompt | security-025 |
+| 899 | 2 | When I switch it on | security-005 |
+| 900 | 2 | When I switch to Dollar and back to Bitcoin | receive-044 |
+| 901 | 2 | When I switch to another app for 2 minutes and come back | security-042 |
+| 902 | 2 | When I switch to another app for 30 seconds and come back | security-010 |
+| 903 | 2 | When I tap "X" and tap the email address | settings-036 |
+| 904 | 2 | When I tap "X" on the profile screen | account-009 |
+| 905 | 2 | When I tap "X", enter 5 USD and confirm | receive-005 |
+| 906 | 2 | When I tap it again on the first page | settings-117 |
+| 907 | 2 | When I tap it and choose "X" | send-115 |
+| 908 | 2 | When I tap its close icon and tap "X" | account-057 |
+| 909 | 2 | When I tap its transfer button | account-062, account-094 |
+| 910 | 2 | When I tap the Bitcoin row | home-072 |
+| 911 | 2 | When I tap the QR code | receive-011 |
+| 912 | 2 | When I tap the address | receive-045 |
+| 913 | 2 | When I tap the amount | send-099 |
+| 914 | 2 | When I tap the back caret in the top-left corner | security-027 |
+| 915 | 2 | When I tap the balance | home-004 |
+| 916 | 2 | When I tap the card | settings-005, settings-092 |
+| 917 | 2 | When I tap the copy icon on "X" | card-076 |
+| 918 | 2 | When I tap the expiration link | receive-043 |
+| 919 | 2 | When I tap the eye icon in the Balances card | home-047 |
+| 920 | 2 | When I tap the greyed "X" | home-022, home-087 |
+| 921 | 2 | When I tap the handle | home-107 |
+| 922 | 2 | When I tap the header back control | settings-117 |
+| 923 | 2 | When I tap the logo three times | onboarding-030, onboarding-101 |
+| 924 | 2 | When I tap the main amount on Home | security-005 |
+| 925 | 2 | When I tap the store option | send-085 |
+| 926 | 2 | When I tap the wallet card | send-097 |
+| 927 | 2 | When I tap the wallet card on review | send-135 |
+| 928 | 2 | When I tick all four boxes and tap "X" | card-006, card-044 |
+| 929 | 2 | When I try to create a custodial account | onboarding-008, onboarding-044 |
+| 930 | 2 | When I type "X" in "X" | settings-024 |
+| 931 | 2 | When I type "X" in the field | send-064 |
+| 932 | 2 | When I type "X" in the note field and leave it | receive-006 |
+| 933 | 2 | When I type 2,500 sats | send-106 |
+| 934 | 2 | When I type 200,000 sats | send-104 |
+| 935 | 2 | When I type 5 | send-101 |
+| 936 | 2 | When I type 5 on the keypad | send-020 |
+| 937 | 2 | When I type 500 sats | send-103 |
+| 938 | 2 | When I type 5000 in "X" and leave the field | settings-077 |
+| 939 | 2 | When I type a Lightning address with an invalid host | send-072 |
+| 940 | 2 | When I type a code the server rejects as wrong | security-066, security-069 |
+| 941 | 2 | When I type an address whose service does not answer | send-074 |
+| 942 | 2 | When I wait four seconds | send-166 |
+| 943 | 2 | When a Lightning payment of $5.00 arrives | receive-025 |
+| 944 | 2 | When a Lightning payment of $5.00 with the note "X" arrives | receive-063 |
+| 945 | 2 | When a card with a plain URL is tapped | receive-020 |
+| 946 | 2 | When a card with an lnurl-pay link is tapped | receive-078 |
+| 947 | 2 | When a card with an lnurl-withdraw link is tapped | receive-077 |
+| 948 | 2 | When a minute passes | map-036 |
+| 949 | 2 | When a new transaction badge is announced | home-057 |
+| 950 | 2 | When a payment lands on Home | receive-072 |
+| 951 | 2 | When a payment of 99 SAT lands | receive-070 |
+| 952 | 2 | When amounts are hidden | home-048 |
+| 953 | 2 | When an on-chain payment to my wallet is seen in the mempool | receive-064 |
+| 954 | 2 | When five seconds pass | receive-058 |
+| 955 | 2 | When it is paid | receive-014 |
+| 956 | 2 | When it takes ten seconds | send-047 |
+| 957 | 2 | When my phone's language is French and I open the app | settings-086 |
+| 958 | 2 | When the "X" badge has settled and two seconds pass | convert-044, convert-045 |
+| 959 | 2 | When the amount step opens | send-096 |
+| 960 | 2 | When the approved screen opens | card-048 |
+| 961 | 2 | When the badge has settled and two seconds pass | convert-035 |
+| 962 | 2 | When the connection returns and the user taps the pill | map-027 |
+| 963 | 2 | When the creation screen opens | account-016, account-066 |
+| 964 | 2 | When the intro shows | account-098, account-100 |
+| 965 | 2 | When the issuer approves the application | card-024, card-007 |
+| 966 | 2 | When the link is tapped | settings-118 |
+| 967 | 2 | When the phone number screen opens | onboarding-012, onboarding-102 |
+| 968 | 2 | When the receipt opens from Sent | send-035 |
+| 969 | 2 | When the servers answer again and I press "X" | send-091 |
+| 970 | 2 | When the tag cannot be read | receive-079 |
+| 971 | 2 | When the user answers correctly | earn-027, earn-029 |
+| 972 | 2 | When the user answers correctly and returns to the section | earn-009 |
+| 973 | 2 | When the user changes the amount to 9,000 | convert-024 |
+| 974 | 2 | When the user drags the sheet down past its rest point | map-030 |
+| 975 | 2 | When the user drags the sheet up | map-008 |
+| 976 | 2 | When the user expands its sheet | map-039 |
+| 977 | 2 | When the user expands its sheet and taps "X" | map-037 |
+| 978 | 2 | When the user opens a contact's detail | people-007 |
+| 979 | 2 | When the user opens the dropdown and picks "X" | transactions-027 |
+| 980 | 2 | When the user pans the map | map-055, map-057 |
+| 981 | 2 | When the user pulls the list down | transactions-005 |
+| 982 | 2 | When the user searches "X" and a restaurant is also named Lolita | map-046 |
+| 983 | 2 | When the user slides the "X" control to the end | convert-007 |
+| 984 | 2 | When the user slides the control to confirm | convert-008, convert-036 |
+| 985 | 2 | When the user swipes to the third card | earn-019 |
+| 986 | 2 | When the user switches "X" on and closes the sheet | map-043 |
+| 987 | 2 | When the user taps "X" in the credit | map-038 |
+| 988 | 2 | When the user taps "X" on the first card | transactions-023, transactions-059 |
+| 989 | 2 | When the user taps a payment row | people-025 |
+| 990 | 2 | When the user taps a pin | map-009 |
+| 991 | 2 | When the user taps a pin and expands the sheet | map-040 |
+| 992 | 2 | When the user taps it and comes back from the detail | transactions-032 |
+| 993 | 2 | When the user taps its pin | map-011 |
+| 994 | 2 | When the user taps the amount | transactions-037 |
+| 995 | 2 | When the user taps the answer "X" | earn-022 |
+| 996 | 2 | When the user taps the clear button | map-048 |
+| 997 | 2 | When the user taps the clear button again | map-048 |
+| 998 | 2 | When the user taps the clear icon in the search bar | people-023 |
+| 999 | 2 | When the user taps the filter button | map-013 |
+| 1000 | 2 | When the user taps the link | map-011 |
+| 1001 | 2 | When the user taps the phone row | map-042 |
+| 1002 | 2 | When the user taps the pin | map-005 |
+| 1003 | 2 | When the user taps the send icon next to "X" | people-015 |
+| 1004 | 2 | When the user taps the share icon | map-012 |
+| 1005 | 2 | When the user taps the toggle button between the rows | convert-002 |
+| 1006 | 2 | When the user types "X" | map-047 |
+| 1007 | 2 | When the user types 1 sat | convert-019 |
+| 1008 | 2 | When the user types 1,000 in the top row | convert-018 |
+| 1009 | 2 | When the user types 20,000 in the Bitcoin row | convert-004 |
+| 1010 | 2 | When the user types 4,000 in the Bitcoin row | convert-022 |
+| 1011 | 2 | When they allow it | map-050 |
+| 1012 | 2 | When they later open "X" from the home screen | convert-046 |
+| 1013 | 2 | When they open "X" from Bitcoin to Dollar | convert-025 |
+| 1014 | 2 | When they open "X" from a deep link | convert-040 |
+| 1015 | 2 | When they open "X" from the home screen | convert-001 |
+| 1016 | 2 | When they open its sheet | map-007 |
+| 1017 | 2 | When they open the sheet | map-034 |
+| 1018 | 2 | When they open the sheet of a place with opening hours | map-035 |
+| 1019 | 2 | When they open the transaction history from the handle at the bottom of Home | transactions-001 |
+| 1020 | 2 | When they open the transaction history from the handle on Home | transactions-002 |
+| 1021 | 2 | When they open the transaction history with "X" selected | transactions-007 |
+| 1022 | 2 | When they scroll to the bottom of the history | transactions-031 |
+| 1023 | 2 | When they search "X" | map-045 |
+| 1024 | 2 | When they select "X" in the dropdown | transactions-029 |
+| 1025 | 2 | When they tap that row in the history | transactions-009 |
+| 1026 | 2 | When they tap the BTC wallet row | transactions-028 |
+| 1027 | 2 | When they tap the search field and type "X" | map-014 |
+| 1028 | 2 | When they tap the second section | earn-014 |
 
-1515 one-off patterns not listed (see status.json).
+1513 one-off patterns not listed (see status.json).
 
 ## Text not in the app
 

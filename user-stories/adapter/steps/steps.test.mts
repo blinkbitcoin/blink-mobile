@@ -13,6 +13,7 @@ import {
   expectNotVisible,
   expectSwitch,
   expectVisible,
+  hideKeyboard,
   launch,
   runFixture,
   scroll,
@@ -395,5 +396,50 @@ describe("Blink's step library", () => {
     assert.deepEqual(await steps.actions('Then the login method screen opens'), [
       expectVisible(text(appString('LoginMethodScreen.title'))),
     ]);
+    assert.deepEqual(await steps.actions('Then the modal closes and nothing is shared'), [
+      expectNotVisible(text(appString('support.exportLogsTitle'))),
+    ]);
+  });
+
+  it('resolves phone-field, taken-username, and Settings modal setup steps', async () => {
+    assert.deepEqual(
+      await steps.actions(
+        'When I type a name that already belongs to someone and tap "Set Lightning address"',
+      ),
+      [
+        runFixture('user', { username: 'maria' }),
+        type('maria'),
+        hideKeyboard(),
+        tap(text('Set Lightning address')),
+      ],
+    );
+    const sendActions = await steps.actions('Given I type "123" in the phone field');
+    assert.deepEqual(sendActions.slice(-2), [
+      type('123', a11y(appString('common.phoneNumber'))),
+      hideKeyboard(),
+    ]);
+    const lnModal = await steps.actions('Given the "Set Lightning address" modal is open');
+    assert.deepEqual(lnModal.slice(-2), [
+      tap(text(appString('SettingsScreen.createAddress'))),
+      expectVisible(text(appString('SetAddressModal.setLightningAddress'))),
+    ]);
+    const logsModal = await steps.actions(
+      'Given the "Share your wallet logs" modal is open',
+      'non-custodial',
+    );
+    assert.deepEqual(logsModal.slice(-3), [
+      scroll(text(appString('support.downloadLogs'))),
+      tap(text(appString('support.downloadLogs'))),
+      expectVisible(text(appString('support.exportLogsTitle'))),
+    ]);
+    const unmapped = stepTester(interaction, i18nStringCatalog(en), emptyAppMap());
+    for (const line of [
+      'Given I type "123" in the phone field',
+      'Given the "Set Lightning address" modal is open',
+      'Given the "Share your wallet logs" modal is open',
+    ]) {
+      const resolution = await unmapped.resolve(line);
+      assert.equal(resolution.kind === 'pending' && resolution.steps[0]?.kind, 'unknown-screen');
+    }
   });
 });
