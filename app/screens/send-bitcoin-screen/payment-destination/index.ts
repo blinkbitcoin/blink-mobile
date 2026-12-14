@@ -110,10 +110,7 @@ export const parseDestination = async ({
       return resolveLightningDestination(parsedDestination)
     }
     case PaymentType.Onchain: {
-      if (
-        parsedDestination.valid &&
-        hasUnreadableAmount(destination, parsedDestination.amount)
-      ) {
+      if (parsedDestination.valid && hasUnreadableAmount(destination)) {
         return {
           valid: false,
           invalidReason: InvalidDestinationReason.InvalidAmount,
