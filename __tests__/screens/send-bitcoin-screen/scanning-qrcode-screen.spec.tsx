@@ -228,6 +228,48 @@ describe("ScanningQRCodeScreen", () => {
     expect(mockResolveDestination).toHaveBeenCalledTimes(2)
   })
 
+  describe("names what is wrong with a scanned code, as the destination field does (#4504)", () => {
+    ;[
+      {
+        reason: InvalidDestinationReason.InvalidAmount,
+        message: () => i18nObject("en").SendBitcoinDestinationScreen.invalidAmount(),
+      },
+      {
+        reason: InvalidDestinationReason.WrongNetwork,
+        message: () => i18nObject("en").SendBitcoinDestinationScreen.wrongNetwork(),
+      },
+      {
+        reason: InvalidDestinationReason.UnknownOnchain,
+        message: () => i18nObject("en").SendBitcoinDestinationScreen.unknownOnchain(),
+      },
+      {
+        reason: InvalidDestinationReason.UnknownLightning,
+        message: () => i18nObject("en").SendBitcoinDestinationScreen.unknownLightning(),
+      },
+    ].forEach(({ reason, message }) =>
+      it(`shows ${reason} in the destination field's words and keeps scanning`, async () => {
+        const LL = i18nObject("en")
+        mockResolveDestination.mockResolvedValue({
+          valid: false,
+          invalidReason: reason,
+          invalidPaymentDestination: {},
+        })
+
+        await renderScreen()
+        await fireScan("bitcoin:bc1qexample?amount=abc")
+
+        await waitFor(() =>
+          expect(alertSpy).toHaveBeenCalledWith(
+            LL.ScanningQRCodeScreen.invalidTitle(),
+            message(),
+            expect.anything(),
+          ),
+        )
+        expect(mockReplace).not.toHaveBeenCalled()
+      }),
+    )
+  })
+
   it("forwards adapter lnurlDomains=[] to resolveDestination in self-custodial mode (avoids intraledger lookup)", async () => {
     mockScanContext.mockReturnValue(selfCustodialScanContext)
     mockSelfCustodialWallet.mockReturnValue({ sdk: { id: "self-custodial-sdk" } })

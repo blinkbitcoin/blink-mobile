@@ -248,9 +248,25 @@ export const ScanningQRCodeScreen: React.FC = () => {
             )
             break
           case InvalidDestinationReason.OwnOnchainAddress:
+          case InvalidDestinationReason.InvalidAmount:
+          case InvalidDestinationReason.WrongNetwork:
+          case InvalidDestinationReason.UnknownOnchain:
+          case InvalidDestinationReason.UnknownLightning:
+            // In the words the destination field uses for the same code when pasted.
             Alert.alert(
               LL.ScanningQRCodeScreen.invalidTitle(),
-              LL.SendBitcoinDestinationScreen.ownOnchainAddress(),
+              {
+                [InvalidDestinationReason.OwnOnchainAddress]:
+                  LL.SendBitcoinDestinationScreen.ownOnchainAddress,
+                [InvalidDestinationReason.InvalidAmount]:
+                  LL.SendBitcoinDestinationScreen.invalidAmount,
+                [InvalidDestinationReason.WrongNetwork]:
+                  LL.SendBitcoinDestinationScreen.wrongNetwork,
+                [InvalidDestinationReason.UnknownOnchain]:
+                  LL.SendBitcoinDestinationScreen.unknownOnchain,
+                [InvalidDestinationReason.UnknownLightning]:
+                  LL.SendBitcoinDestinationScreen.unknownLightning,
+              }[destination.invalidReason](),
               [
                 {
                   text: LL.common.ok(),
