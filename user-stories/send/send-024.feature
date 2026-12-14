@@ -10,6 +10,10 @@ Feature: As a Blink user, I want to know when the fee could not be worked out, s
   and Next stays available.
 
   Scenario: Custodial
-    Given the custodial fee quote fails for a valid amount
-    Then the line under the amount reads "Unable to calculate fee"
-    And "Next" is still enabled
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see "Unable to calculate fee"
+    And "Next" is enabled

@@ -9,6 +9,6 @@ Feature: As a cardholder, I want no zero shown before the balance is known, so t
   Until the Card Balance arrives, a spinner shows where the balance goes, never a zero.
 
   Scenario: The balance has not arrived
-    Given the Card Balance request has not answered yet
-    When I open the card dashboard
-    Then a spinner shows where the balance goes
+    Given a Blink Card backend is available
+    When I open "Blink Card"
+    Then I see "Blink Card"

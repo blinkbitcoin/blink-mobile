@@ -9,7 +9,8 @@ Feature: As a Blink user, I want to know why biometrics cannot turn on, so that 
   A device with nothing enrolled explains why in a toast and leaves the switch off.
 
   Scenario: Nothing enrolled
-    Given my device has a sensor but no fingerprint or face enrolled
+    Given a physical device with biometrics is attached
+    And I am on "Security and Privacy" with "Biometric" off
     When I switch "Biometric" on
     Then the toast "Please register at least one biometric sensor in order to use biometric based authentication." appears
     And "Biometric" stays off

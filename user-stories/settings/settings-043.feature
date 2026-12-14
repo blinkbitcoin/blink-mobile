@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to choose when a payment takes over the screen,
   default, and switching it confirms with "Splash screen is off" or "Splash screen is on".
 
   Scenario: Turning the splash off
-    Given I am on the notifications screen with "Show splash screen" on
+    Given I am on "Notification settings" with "Show splash screen" on
     When I switch "Show splash screen" off
     Then the toast "Splash screen is off" appears
-    And the "Minimum amount (SAT)" row is gone
+    And there is no "Minimum amount (SAT)" row

@@ -11,6 +11,10 @@ Feature: As a merchant, I want my payment tools one tap away, so that I can set 
   icon, opening the web page in the browser.
 
   Scenario: The tools are listed for an account with an address
-    Given I am logged in to a custodial account with the username "satoshi"
+    Given I am logged in to a custodial account
+    And my username is "satoshi"
     When I open Settings
-    Then "Ways to get paid" lists "Point of Sale", "Printable static QR", "Donate Button", "BTCPay Server" and "WooCommerce"
+    And I scroll to "Ways to get paid"
+    Then I see "Point of Sale", "Printable static QR" and "Donate Button"
+    When I scroll to "WooCommerce"
+    Then I see "BTCPay Server" and "WooCommerce"

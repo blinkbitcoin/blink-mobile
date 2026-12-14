@@ -10,6 +10,10 @@ Feature: As a non-custodial user with dust in dollars, I want no conversion I ca
   stable-token variant when it does.
 
   Scenario: Below the minimum
-    Given my non-custodial Dollar Balance is below the conversion minimum
+    Given a restricted region gate is active
+    And a Spark dollar token is configured
+    And my active account is non-custodial
+    And I am on Home
     When Home is focused
-    Then no conversion modal opens
+    Then I see "Send" and "Receive"
+    And I do not see "Dollar Balance is not available in your region"

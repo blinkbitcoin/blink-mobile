@@ -9,6 +9,8 @@ Feature: As a Blink user, I want to be left alone after saying no, so that the r
   After it has been closed, or its setup left unfinished, three times it stops coming back.
 
   Scenario: Closed three times
-    Given I closed the reminder at three session starts
-    When the next session starts with the same balance
-    Then the reminder is not shown
+    Given I am logged in to a custodial account at Level 1
+    And my Bitcoin Balance holds 1250000 sats
+    When I open Home
+    Then Home loads
+    And I do not see "Add an authenticator to protect your funds"

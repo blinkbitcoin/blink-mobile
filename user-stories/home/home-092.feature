@@ -9,6 +9,9 @@ Feature: As a custodial user travelling, I want the block gone once I leave, so 
   When the connection leaves the restricted region, the block disappears.
 
   Scenario: Region clears
-    Given the block was shown
-    When my connection leaves the restricted region
-    Then the block disappears
+    Given a restricted region gate is active
+    And my account is custodial
+    And I am on Home
+    When Home loads
+    Then I see "Send" and "Receive"
+    And I do not see "Restricted region detected"

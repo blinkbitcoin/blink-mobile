@@ -10,8 +10,12 @@ Feature: As a Blink user in a restricted place, I want the reason named, so that
   **Close** returns to the tabs.
 
   Scenario: Restricted telco
-    Given a user whose phone carrier is restricted for rewards
-    When they answer correctly
-    Then a modal titled "Telco restricted" is shown
-    When they tap "Close"
-    Then the app returns to the tabs
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap text "Earn 1 sat"
+    And I tap "Digital money"
+    Then I see "Telco restricted"
+    When I tap "Close"
+    Then I see "Learn"

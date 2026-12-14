@@ -10,7 +10,10 @@ Feature: As a returning user, I want to retry, so that a hiccup does not end the
   "Accept" enabled.
 
   Scenario: Restore fails
-    Given the wallet cannot be restored
-    When I tap "Restore wallet" and press "Accept" on the terms
+    Given I am not logged in
+    And network fault injection is active
+    When I tap "Login"
+    And I tap "Restore wallet"
+    And I press "Accept"
     Then the toast "Failed to restore wallet. Please try again." appears
-    And the terms stay open with "Accept" enabled again
+    And "Accept" is enabled

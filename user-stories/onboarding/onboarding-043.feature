@@ -9,6 +9,10 @@ Feature: As a new user, I want no location lookup for a wallet only I control, s
   Non-custodial skips the check and goes to the mode choice first.
 
   Scenario: Non-custodial
-    Given I selected "Non-custodial" in create mode
-    When I press "Continue"
-    Then the non-custodial mode choice opens without a region check
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I open the Get Started screen
+    And I press "Create new account"
+    And I tap "Non-custodial"
+    And I press "Continue"
+    Then I see "Select non-custodial mode"

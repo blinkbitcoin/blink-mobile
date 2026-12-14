@@ -9,6 +9,9 @@ Feature: As a non-custodial user, I want to know the fee does not fit, so that I
   "Insufficient funds" stays on the line when the balance cannot cover amount and fee.
 
   Scenario: Insufficient
-    Given my non-custodial balance cannot cover the amount and the on-chain fee
-    When I press "Next"
-    Then the line under the amount reads "Insufficient funds"
+    Given a funded non-custodial wallet on regtest
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see "Insufficient funds"

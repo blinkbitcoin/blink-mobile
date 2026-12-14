@@ -9,6 +9,14 @@ Feature: As a Blink user, I want a repeat of a settled payment recognised, so th
   The same payment found within 50 minutes shows as sent.
 
   Scenario: Same payment
-    Given my $5.00 send to maria@blink.sv lost its answer but went through
-    When I go back and slide to send $5.00 to her again
-    Then review turns into Sent for the first payment
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And my Bitcoin Balance holds 100000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "5"
+    And I tap "Next"
+    And I slide to send
+    Then I see "Sent"

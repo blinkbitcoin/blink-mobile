@@ -11,7 +11,9 @@ Feature: As a Blink user, I want to share my circles as an image, so that I can 
   sheet with the message "I'm driving Bitcoin adoption using Blink. #blinkcircles @blinkbtc".
 
   Scenario: Sharing with circles
-    Given a custodial user "maria" with 12 in the inner circle
-    When they tap "Share your circles" on "My Circles"
-    Then the share sheet opens with an image titled "My Blink Circles" showing "maria@blink.sv"
-    And the message "I'm driving Bitcoin adoption using Blink. #blinkcircles @blinkbtc"
+    Given I am logged in to a custodial account
+    And my username is "maria"
+    And I am on "My Circles"
+    When I scroll to and tap "Share your circles"
+    Then I see "My Blink Circles"
+    And I see text "maria@blink.sv"

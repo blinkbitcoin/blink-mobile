@@ -10,6 +10,6 @@ Feature: As a migrated user, I want my address kept, so that people can still pa
   keeps its Lightning address.
 
   Scenario: The migrated account is in Enhanced Mode
-    Given my migration finished after the backup
-    When I open Settings on the new non-custodial account
+    Given my active account is non-custodial
+    When I open Settings
     Then the Mode row reads "Mode: Enhanced"

@@ -10,8 +10,8 @@ Feature: As a Blink user, I want one place for the people I pay and the people I
   Each card is tappable and leads to its own screen or modal.
 
   Scenario: Opening the tab
-    Given a Blink user signed in to a custodial account
-    When they tap the "People" tab
-    Then a "Blink Circles" card is shown at the top
-    And a "Frequent Contacts" card follows it
-    And an "Invite a friend" card is at the bottom
+    Given I am logged in to a custodial account
+    When I open "People"
+    Then I see "Blink Circles", "Frequent Contacts" and "Invite a friend"
+    And "Frequent Contacts" is below "Blink Circles"
+    And "Invite a friend" is below "Frequent Contacts"

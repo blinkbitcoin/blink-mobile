@@ -10,6 +10,8 @@ Feature: As a cardholder, I want to know my lost card is still live, so that I t
   stays on the report step.
 
   Scenario: The lock fails
-    Given the lock request fails
-    When I pick "Stolen card" and tap "Continue"
-    Then the toast "Failed to lock your card. Please try again." appears
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Stolen card"
+    And I tap "Continue"
+    Then I see "Failed to lock your card. Please try again."

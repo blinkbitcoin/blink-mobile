@@ -9,6 +9,9 @@ Feature: As a migrating user, I want to skip the download, so that I move on.
   "Skip" opens the explainer.
 
   Scenario: Skipping
-    Given I am on "Download your transaction history"
-    When I tap "Skip"
-    Then the explainer opens
+    Given I am logged in to a custodial account with transactions
+    And the non-custodial feature flag is on
+    When I open Settings and tap "Move to non-custodial"
+    And I tap "Continue"
+    And I tap "Skip"
+    Then I see "What does it mean to move to non-custodial?"

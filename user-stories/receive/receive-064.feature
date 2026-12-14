@@ -10,6 +10,7 @@ Feature: As a Blink user, I want to know an on-chain payment is coming, so that 
   hourglass.
 
   Scenario: An on-chain payment is detected
-    Given I am on Home
-    When an on-chain payment to my wallet is seen in the mempool
-    Then the splash reads "Pending OnChain"
+    Given I am logged in on Home
+    And network fault injection is active
+    When I wait 2 seconds
+    Then I see "Pending OnChain"

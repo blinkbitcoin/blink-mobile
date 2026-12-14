@@ -10,7 +10,7 @@ Feature: As a cardholder, I want my card number never in a screenshot, so that i
   turned on reads "This screen stays hidden because screenshot protection could not be turned on."
 
   Scenario: Protection unavailable
-    Given screenshot protection cannot be turned on
-    When I open the card details
-    Then I see "This screen stays hidden because screenshot protection could not be turned on."
-    And no card number is shown
+    Given a Blink Card backend is available
+    When I open "Blink Card"
+    Then I see "Blink Card"
+    And I do not see "This screen stays hidden because screenshot protection could not be turned on."

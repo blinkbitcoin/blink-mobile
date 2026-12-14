@@ -10,6 +10,10 @@ Feature: As a Blink user without an authenticator, I want a trusted app one tap 
   the App Store or Google Play.
 
   Scenario: Getting an app
-    Given I am on "Get an authenticator app" on an iPhone
-    When I tap "Get" next to "Google Authenticator"
-    Then the App Store opens on Google Authenticator
+    Given I am logged in to a custodial account at Level 1
+    When I open Settings and tap "Set two-factor authentication"
+    And I tap "Set authenticator"
+    And I tap "Get started"
+    Then I see "Get an authenticator app"
+    And I see text "Google Authenticator"
+    And I see "Get"

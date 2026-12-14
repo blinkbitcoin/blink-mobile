@@ -9,6 +9,10 @@ Feature: As a Blink user who set 2FA, I want the nagging gone, so that I am not 
   Once an authenticator is on no card, banner, reminder or modal shows.
 
   Scenario: An authenticator ends the prompts
-    Given I have set an authenticator
-    When I open Home and Settings
-    Then neither the card nor the banner is shown
+    Given I am logged in to a custodial account at Level 1
+    When I open Home
+    Then Home loads
+    And I do not see "Set two-factor authentication"
+    When I tap the "Settings" icon
+    Then I see "Account"
+    And I do not see "Set two-factor authentication"

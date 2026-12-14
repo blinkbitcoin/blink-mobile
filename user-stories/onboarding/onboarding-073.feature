@@ -10,7 +10,10 @@ Feature: As a Blink user, I want my email login private, so that nobody learns w
   a code arrives only if one is.
 
   Scenario: Code sent
-    Given I typed hal@finney.org
-    When I press "Send code"
-    Then the code screen opens
-    And its header starts with "If there is an account attached to hal@finney.org"
+    Given I am not logged in
+    When I open "Login"
+    And I tap "Email"
+    And I press "Use Email"
+    And I type "hal@finney.org" into "hal@finney.org"
+    And I press "Send code"
+    Then I see text "If there is an account attached to hal@finney.org"

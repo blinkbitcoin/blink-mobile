@@ -10,7 +10,8 @@ Feature: As a Blink user, I want to be told when the history cannot load, so tha
   stays empty.
 
   Scenario: Query error
-    Given a Blink user whose transactions query returns an error
-    When they open the transaction history
-    Then a toast reads "Error loading transactions"
-    And no rows are shown
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    Then I see "Error loading transactions"
+    And I do not see "Today"

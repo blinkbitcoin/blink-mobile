@@ -11,4 +11,5 @@ Feature: As a non-custodial user in Incognito, I want my logs still shareable, s
   Scenario: Incognito still offers the logs
     Given my active account is non-custodial in Incognito Mode
     When I open Settings
-    Then the "Advanced" group lists "Download logs"
+    And I scroll to "Advanced"
+    Then I see "Download logs"

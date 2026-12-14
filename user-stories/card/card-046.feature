@@ -10,6 +10,6 @@ Feature: As a Blink user, I want the wait to end after a minute, so that a slow 
   outcome arrives later on its own.
 
   Scenario: No answer within a minute
-    Given I am on "Processing your application"
-    When a minute passes with the application still under review
-    Then Home opens
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"

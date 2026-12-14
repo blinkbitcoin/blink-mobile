@@ -10,7 +10,11 @@ Feature: As a non-custodial user, I want a warning, not a block, so that my own 
   "Close" and "Learn more", and keeps using the local wallet.
 
   Scenario: Non-custodial notice
-    Given my non-custodial session's IP is in a restricted region
+    Given a restricted region gate is active
+    And my active account is non-custodial
+    And I am on Home
     When Home opens
-    Then a modal "Restricted region detected" opens once
-    And "Close" returns me to a usable wallet
+    Then the modal "Restricted region detected" opens
+    When I press "Close"
+    Then I see "Send" and "Receive"
+    And I do not see "Restricted region detected"

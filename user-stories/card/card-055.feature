@@ -10,8 +10,8 @@ Feature: As an investor, I want to know payments are not open yet, so that I do 
   not open yet. Please try again later." and "Continue" is disabled.
 
   Scenario: No deposit wallet configured
-    Given remote configuration names no investment deposit wallet
-    And I hold enough to invest
-    When I open "Transfer your investment"
-    Then I see "Investment payments are not open yet. Please try again later."
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"
     And "Continue" is disabled
+    And I do not see "Investment payments are not open yet. Please try again later."

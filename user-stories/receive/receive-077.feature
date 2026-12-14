@@ -10,7 +10,11 @@ Feature: As a merchant, I want to take payment from a bolt card, so that a custo
   link from the card and redeems the amount into the invoice, which then shows the paid state.
 
   Scenario: Successful tap
-    Given "Scan NFC Now" is open for a $5.00 invoice
-    When a card with an lnurl-withdraw link is tapped
-    Then the withdrawal is requested from the card's service
-    And the invoice shows the paid state when it arrives
+    Given I am logged in
+    And a physical device with NFC is attached
+    And I am on "Receive"
+    When I tap "Set amount"
+    And I tap text "5"
+    And I tap "Set Amount"
+    And I tap the "NFC" icon
+    Then I see "Scan NFC Now"

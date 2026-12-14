@@ -10,8 +10,7 @@ Feature: As a cardholder, I want to know from when the fees apply, so that I rea
   2026 by default), as "Effective" and the date. "Back" at the bottom returns to the previous screen.
 
   Scenario: The date
-    Given the effective date in remote configuration is July 1, 2026
-    When I open "Blink Card Fee Schedule"
-    Then I see "Effective" and July 1, 2026
-    When I tap "Back"
-    Then I return to the previous screen
+    Given a Blink Card backend is available
+    When I open "Blink Card"
+    And I tap "Back"
+    Then I see text "Effective"

@@ -10,7 +10,10 @@ Feature: As a non-custodial user on a test network, I want the dollar row explai
   and tapping the row does nothing. While the region resolves the row shows a skeleton and is inert.
 
   Scenario: A network without a dollar token
-    Given my non-custodial account is on a network that has no dollar token
+    Given my active account is non-custodial
+    And I am on Home
     When Home loads
-    Then the Dollar row is greyed and reads "not available on this network"
-    And tapping it opens nothing
+    Then I see "not available on this network"
+    When I tap "Dollar"
+    Then I see "Send" and "Receive"
+    And I do not see "Transfer funds"

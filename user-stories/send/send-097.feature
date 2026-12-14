@@ -9,6 +9,11 @@ Feature: As a Blink user in a gated region, I want no switch to a balance I cann
   Where the region gates the Dollar Balance the card is a plain read-out.
 
   Scenario: Gated
-    Given my region gates the Dollar Balance
-    When I tap the wallet card
-    Then it still shows my Bitcoin Balance
+    Given a restricted region gate is active
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap "Bitcoin Balance"
+    Then I see "Bitcoin Balance"
+    And I do not see "Dollar Balance"

@@ -9,6 +9,8 @@ Feature: As a non-custodial user, I want finished deposits gone, so that the lis
   A deposit that was refunded no longer appears.
 
   Scenario: Refunded
-    Given I refunded one of two unclaimed deposits
-    When I open "Unclaimed Deposits" again
-    Then only the other deposit's card is shown
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    Then I see "Unclaimed Deposits"
+    And I do not see text "Claim 50,000 sats"

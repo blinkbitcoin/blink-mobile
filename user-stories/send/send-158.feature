@@ -11,6 +11,13 @@ Feature: As a non-custodial user, I want to put my dollars back, so that a faile
   (Transfer) and "Okay" (Home).
 
   Scenario: Converted but not sent
-    Given my dollars were converted for the send and the payment failed
-    Then a sheet "Payment didn't go through" reads "Nothing was sent. Your dollars are now bitcoin in your Bitcoin wallet."
-    And "Convert to dollars" opens Transfer
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    Then a sheet reads "Payment didn't go through"
+    And I see "Nothing was sent. Your dollars are now bitcoin in your Bitcoin wallet."
+    And I tap "Convert to dollars"
+    And the Transfer screen opens

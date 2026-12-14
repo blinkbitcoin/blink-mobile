@@ -12,11 +12,14 @@ Feature: As a cardholder abroad, I want my country's address form, so that the c
   follow the country; changing the country picks its first region.
 
   Scenario: United States
-    Given I am on the "Shipping" step
-    When I choose "United States"
-    Then the fields read "State" and "ZIP code"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap text "United States"
+    Then I see "State"
+    And I see "ZIP code"
 
   Scenario: Ireland
-    Given I am on the "Shipping" step
-    When I choose "Ireland"
-    Then the postal code field reads "Eircode"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap text "Ireland"
+    Then I see "Eircode"

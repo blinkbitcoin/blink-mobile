@@ -11,8 +11,12 @@ Feature: As a merchant, I want to know my shop was sent to BTC Map, so that I ne
   on the map." and slides the panel away.
 
   Scenario: Accepted
-    Given the "Suggest business" panel filled in for "Café Lolita" as "Cafés"
-    When the user taps "Submit request"
-    Then the button shows a spinner
-    And a toast reads "Place sent to BTC Map — thanks for adding it. New places can take a while to appear on the map."
-    And the panel slides away
+    Given live BTCMap submission is available
+    And I am logged in to a custodial account at Level 2
+    And I am on "Map"
+    When I tap "Add to map"
+    And I type "Café Lolita" into "What the place is called"
+    And I tap "Continue"
+    And I tap "Cafés"
+    And I tap "Submit request"
+    Then I see "Place sent to BTC Map — thanks for adding it. New places can take a while to appear on the map."

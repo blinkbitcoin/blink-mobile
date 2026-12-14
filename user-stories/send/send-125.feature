@@ -9,6 +9,11 @@ Feature: As a Blink user, I want no echo of the payee's text, so that only what 
   The prefilled description is never sent as my comment.
 
   Scenario: Description left as it is
-    Given the note field shows the Lightning address's own description
-    When I press "Next" without typing a note
-    Then the payee receives no comment from me
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "alice@example.com" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    Then I see "Slide to send"

@@ -10,5 +10,9 @@ Feature: As a Blink user, I want to see where the money is going before I set an
   heads the screen above the amount, a username with its host and a Lightning address whole.
 
   Scenario: Username
-    Given I typed "maria" on the Send to screen and pressed "Next"
-    Then the amount step is headed "maria@blink.sv"
+    Given I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    Then I see text "maria@blink.sv"
+    And I see "Add amount"

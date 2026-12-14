@@ -11,6 +11,8 @@ Feature: As a trial user, I want the real reason, so that I do not think my regi
   custodial service.
 
   Scenario: A trial account
-    Given my level-zero account's wind-down is for closing trial accounts and receiving is disabled
+    Given a trial Level 0 device account
+    And a restricted region gate is active
+    And I am logged in to a custodial account at Level 0
     When Home opens
-    Then the modal says "You can no longer receive funds to this trial account."
+    Then I see text "You can no longer receive funds to this trial account."

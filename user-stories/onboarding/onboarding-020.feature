@@ -11,6 +11,10 @@ Feature: As a Blink user, I want to log in with my email, so that I can get in w
   email address. Are you sure you entered the right email?"
 
   Scenario: Invalid email
-    Given I typed "hal@finney" in the email field
-    When I press "Send code"
+    Given I am not logged in
+    When I open "Login"
+    And I tap "Email"
+    And I press "Use Email"
+    And I type "hal@finney" into "hal@finney.org"
+    And I press "Send code"
     Then I see "Invalid email address. Are you sure you entered the right email?"

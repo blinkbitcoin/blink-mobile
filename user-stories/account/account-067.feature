@@ -9,6 +9,7 @@ Feature: As a non-custodial user, I want to write the words down, so that I hold
   "Manual backup" opens the "Keep your backup phrase secret!" checks.
 
   Scenario: Manual backup
-    Given I am on "Choose your backup method"
-    When I tap "Manual backup"
-    Then the "Keep your backup phrase secret!" checks open
+    Given my active account is non-custodial
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Manual backup"
+    Then I see "Keep your backup phrase secret!"

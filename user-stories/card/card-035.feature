@@ -11,8 +11,10 @@ Feature: As a Blink user, I want the price and the renewal in front of me, so th
   "I understand my subscription will automatically renew in 12 months".
 
   Scenario: A paid membership
-    Given the card price in remote configuration is above zero
-    When I open "Subscribe"
-    Then I see "Blink Orange" with the price "per year" and "First year free"
-    And "Renewal date" reads a date a year from today
-    And the first box reads "I understand my subscription will automatically renew in 12 months"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Orange"
+    And I see "per year"
+    And I see "First year free"
+    And I see "Renewal date"
+    And I see text "I understand my subscription will automatically renew in 12 months"

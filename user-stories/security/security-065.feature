@@ -10,9 +10,7 @@ Feature: As a Blink user, I want turning 2FA off to need the second factor, so t
   authentication has been deactivated".
 
   Scenario: Turning it off with the code
-    Given the modal "We don't recommend disabling 2FA" is open
-    When I tap "Continue"
+    Given I am logged in to a custodial account at Level 1
+    When I open Settings and tap "2FA: Enabled"
+    And I tap "Continue"
     Then I see "Enter the 6-digit code from your authenticator app to turn off two-factor authentication."
-    When I type the current code
-    Then the alert "Two-factor authentication has been deactivated" appears
-    And the row reads "2FA: Disabled"

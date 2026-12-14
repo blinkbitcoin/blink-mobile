@@ -9,5 +9,10 @@ Feature: As a Blink user, I want no alert on dust, so that a small tip is not in
   The alert applies only to amounts of 100 sats or more.
 
   Scenario: Below 100 sats
-    Given review quotes a 30 sat fee for a 50 sat Lightning payment
-    Then no "High fee alert!" sheet opens
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see "Slide to send"
+    And I do not see "High fee alert!"

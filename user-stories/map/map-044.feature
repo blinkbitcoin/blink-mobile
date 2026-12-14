@@ -10,9 +10,9 @@ Feature: As a Blink user, I want to reset the filter in one tap, so that I see e
   place.
 
   Scenario: Select all then clear all
-    Given the "Categories" sheet with no switch on
-    When the user taps "Select all"
-    Then every switch is on and the link reads "Clear all"
-    When the user taps "Clear all"
-    Then every switch is off and every place is shown again
-    And the filter button is no longer tinted
+    Given I am on "Map"
+    When I tap the "Filters" icon
+    And I tap "Select all"
+    Then I see "Clear all"
+    When I tap "Clear all"
+    Then I see "Select all"

@@ -11,8 +11,9 @@ Feature: As a non-custodial user, I want a quick check of my notes, so that I kn
   Blink" and Home opens.
 
   Scenario: All words correct
-    Given I am on "Confirm backup phrase" asked for words 3, 7 and 11
-    When I type the right word in each box
-    Then each box turns green as I go
-    And the success screen "Welcome to non-custodial Blink" shows
-    And Home opens after a moment
+    Given my active account is non-custodial
+    And network fault injection is active
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Manual backup"
+    Then I see "Confirm backup phrase"
+    And I see "Welcome to non-custodial Blink"

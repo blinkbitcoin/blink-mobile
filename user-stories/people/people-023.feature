@@ -9,6 +9,9 @@ Feature: As a Blink user, I want to clear the search in one tap, so that I see e
   The clear icon empties the search and restores the full list.
 
   Scenario: Clearing the search
-    Given a search that lists one contact
-    When the user taps the clear icon in the search bar
-    Then the search bar is empty and every contact is listed again
+    Given I have contacts "maria,jose"
+    And I am on "All Contacts"
+    When I type "mar" into "Search"
+    And I tap the "Clear" icon
+    Then I see text "maria@blink.sv"
+    And I see text "jose@blink.sv"

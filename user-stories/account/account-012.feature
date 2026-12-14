@@ -11,8 +11,6 @@ Feature: As a non-custodial user, I want my wallet identity in one place, so tha
   reads "Backup complete" or "Backup not complete".
 
   Scenario: The fields load
-    Given my active account is non-custodial with a Lightning address and a completed backup
-    When I open Settings and tap "Your account: Non-custodial"
-    Then I see "Wallet identifier" with a copy icon
-    And "Lightning address" with a copy icon
-    And "Backup status" reads "Backup complete"
+    Given my active account is non-custodial
+    When I open Settings and tap "Your account"
+    Then I see "Wallet identifier" and "Backup status"

@@ -9,6 +9,9 @@ Feature: As a cardholder, I want missing data marked, so that I do not mistake i
   Fields the card service does not supply read "---" rather than leaving a gap.
 
   Scenario: Details the card service did not send
-    Given a transaction with no category, location or category code
-    When I open its details
-    Then "Category", "Location" and "MCC code" read "---"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Category"
+    And I see "Location"
+    And I see "MCC code"
+    And I see text "---"

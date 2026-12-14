@@ -11,12 +11,15 @@ Feature: As a Blink user whose transfers are gated, I want the button to tell me
 
   @non-custodial
   Scenario: Incognito mode
-    Given my non-custodial account is in Incognito mode
-    When I tap the greyed Transfer button
-    Then the "This feature requires Enhanced Mode" prompt opens
+    Given my active account is non-custodial in Incognito Mode
+    And a Spark dollar token is configured
+    And I am on Home
+    When I tap "Transfer"
+    Then a modal titled "This feature requires Enhanced Mode" opens
 
   @any
   Scenario: Restricted dollar balance
-    Given my region does not allow the Dollar Balance and no wind-down is running
-    When I tap the greyed Transfer button
+    Given a restricted region gate is active
+    And I am on Home
+    When I tap "Transfer"
     Then the "Dollar Balance is not available in your region" modal opens

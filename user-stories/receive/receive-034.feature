@@ -10,6 +10,11 @@ Feature: As a Blink user, I want the length rule stated, so that I fix the name 
   fifty.
 
   Scenario: Too short
-    Given the modal is open
-    When I type "ab" and press "Set Lightning address"
+    Given I am logged in to a custodial account
+    And I am on "Receive"
+    When I tap "Set Username"
+    And I tap text "SatoshiNakamoto"
+    And I type "ab"
+    And I hide the keyboard
+    And I tap "Set Lightning address"
     Then I see "Address must be at least 3 characters long"

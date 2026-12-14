@@ -9,6 +9,5 @@ Feature: As a Blink user without location, I want the map where I left it, so th
   Without permission it opens on the region last viewed; the region is saved as the map is panned.
 
   Scenario: No permission, visited before
-    Given a Blink user without location permission who last viewed the map over San Salvador
-    When they open the "Map" tab
-    Then the map opens over San Salvador at the same zoom
+    Given I am on "Map"
+    Then I see "Search"

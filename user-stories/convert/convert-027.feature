@@ -10,6 +10,10 @@ Feature: As a Blink user, I want the field I type in focused, so that I start ty
   direction puts it; the field the screen focuses by itself on open is not a choice.
 
   Scenario: The typing field is remembered
-    Given I tapped the Dollar row to type an amount, then flipped to Dollar to Bitcoin and left
-    When I open "Transfer funds" again
-    Then the top row shows "Dollar" and it is focused
+    Given my Dollar Balance holds $5
+    And I am on "Transfer funds"
+    When I type "1" into "Dollar"
+    And I tap text "Switch"
+    And I press back
+    And I open "Transfer funds"
+    Then the top row shows "Dollar" and the bottom row shows "Bitcoin"

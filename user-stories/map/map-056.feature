@@ -9,5 +9,7 @@ Feature: As a merchant, I want the name required, so that my submission is usabl
   **Continue** stays disabled until a name is typed; the field takes up to 120 characters.
 
   Scenario: No name
-    Given the "Suggest business" panel is on its first step
-    Then "Continue" is disabled until a name is typed
+    Given I am logged in to a custodial account at Level 2
+    And I am on "Map"
+    When I tap "Add to map"
+    Then "Continue" is disabled

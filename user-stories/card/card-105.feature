@@ -10,8 +10,9 @@ Feature: As a cardholder, I want to retry a failed read, so that I see my detail
   of the screen is unaffected.
 
   Scenario: The request fails
-    Given the request for my verified details fails
+    Given a Blink Card backend is available
     When I open "Personal details"
-    Then I see "Unexpected error occurred" and "Try Again"
-    When I tap "Try Again" and the issuer answers
-    Then "Date of birth" appears
+    And I tap "Try Again"
+    Then I see "Unexpected error occurred"
+    And I see "Try Again"
+    And I see "Date of birth"

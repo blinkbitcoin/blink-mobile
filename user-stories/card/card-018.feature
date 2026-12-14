@@ -12,10 +12,10 @@ Feature: As a cardholder, I want to change my PIN, so that a PIN someone saw is 
   been changed successfully".
 
   Scenario: Changing the PIN
-    Given I am on "Card settings"
-    When I tap "Change PIN" and pass the device lock
-    And I enter "2580" and then "2580" again
-    Then a "Confirm" button appears
-    When I tap "Confirm"
-    Then I am back on "Card settings"
-    And the toast "PIN has been changed successfully" appears
+    Given a Blink Card backend is available
+    And I am on "Card settings"
+    When I tap "Change PIN"
+    And I tap "Confirm"
+    Then I see "Confirm"
+    And I see "Card settings"
+    And I see "PIN has been changed successfully"

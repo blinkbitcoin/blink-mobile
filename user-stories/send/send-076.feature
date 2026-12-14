@@ -9,6 +9,11 @@ Feature: As a Blink user, I want to confirm on purpose, so that the check is not
   "I'm 100% sure" is enabled only after ticking "{name}@blink.sv is the right address.".
 
   Scenario: Confirm
-    Given the modal is open for jackie
-    When I tick "jackie@blink.sv is the right address." and press "I'm 100% sure"
-    Then the send details screen opens for jackie
+    Given "jackie" exists and is not in my contacts
+    And I am on "Send"
+    When I type "jackie" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "jackie@blink.sv is the right address."
+    And I tap "I'm 100% sure"
+    Then I see text "jackie@blink.sv"
+    And I see "Add amount"

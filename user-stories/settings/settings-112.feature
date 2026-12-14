@@ -10,6 +10,9 @@ Feature: As a developer, I want a failed revoke told, so that I know the key sti
   revoke the API key. Please try again." and the key stays active.
 
   Scenario: Revoke fails
-    Given the revoke request fails
-    When I tap the close icon on "Shop" and tap "Revoke"
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open "API integration"
+    And I tap text "Shop"
+    And I tap "Revoke"
     Then the toast "Could not revoke the API key. Please try again." appears

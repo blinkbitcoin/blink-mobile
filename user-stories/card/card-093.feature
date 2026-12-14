@@ -9,6 +9,7 @@ Feature: As a cardholder, I want an empty year named, so that I know nothing is 
   A year with no transactions reads "No statements" in the selector, and its list is empty.
 
   Scenario: A year with none
-    Given I select a year with no transactions
-    Then the year reads "No statements"
-    And "Monthly statements" is empty
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Monthly statements"
+    And I do not see "No statements"

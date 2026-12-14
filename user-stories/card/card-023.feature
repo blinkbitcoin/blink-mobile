@@ -11,5 +11,10 @@ Feature: As a Blink user, I want to know what the identity check needs, so that 
   address" and "A few questions about you".
 
   Scenario: The requirements
-    Given I accepted the subscription and no card verification was submitted
-    Then I see "Verify your identity" with "A government-issued ID", "A selfie / liveness check", "Proof of address" and "A few questions about you"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Verify your identity"
+    And I see "A government-issued ID"
+    And I see "A selfie / liveness check"
+    And I see "Proof of address"
+    And I see "A few questions about you"

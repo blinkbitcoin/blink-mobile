@@ -9,8 +9,9 @@ Feature: As a Blink user, I want to learn from a wrong answer, so that I find th
   A wrong answer turns its letter red with its feedback, and the others stay tappable.
 
   Scenario: Wrong answer
-    Given the lesson "So what exactly is Bitcoin?" with the question open
-    When the user taps the answer "A video game"
-    Then that answer's letter turns red
-    And the feedback "Incorrect, please try again." is shown under it
-    And the other answers remain tappable
+    Given I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap text "Earn 1 sat"
+    And I tap "A video game"
+    Then I see "Incorrect, please try again."
+    And I see "Digital money"

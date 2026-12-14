@@ -9,6 +9,9 @@ Feature: As a developer, I want no useless key, so that every key does something
   The button stays disabled until a name and at least one scope are set.
 
   Scenario: No scope, no button
-    Given I am on "New API key" with a name typed
-    When I switch off both "Read" and "Receive"
+    Given I am logged in to a custodial account
+    And I am on "New API key"
+    When I type "Shop" into "Key name"
+    And I switch "Read" off
+    And I switch "Receive" off
     Then "Create API key" is disabled

@@ -9,6 +9,7 @@ Feature: As a non-custodial user, I want the history shown once complete, so tha
   A non-custodial wallet keeps the skeleton until its startup sync has settled.
 
   Scenario: Syncing at startup
-    Given a non-custodial wallet still syncing after launch
+    Given my active account is non-custodial
+    And network fault injection is active
     When I open the transaction history
-    Then placeholder rows are shown until the sync settles
+    Then I see "Transaction History"

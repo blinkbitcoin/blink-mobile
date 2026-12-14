@@ -13,5 +13,5 @@ Feature: As a Blink user, I want to see my account level, so that I know what my
     Given I am logged in to a custodial account at Level 1
     When I open Settings
     Then the Account group starts with "Your account: Level ONE"
-    When I tap the row
-    Then the account screen opens
+    When I tap "Your account"
+    Then I see "Account"

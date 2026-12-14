@@ -12,8 +12,9 @@ Feature: As a non-custodial user, I want a way out of Incognito when I need a fe
 
   Scenario: Switching from the prompt
     Given my active account is non-custodial in Incognito Mode
-    When I tap "Need help? Contact us." in Settings
+    When I open Settings and tap "Need help? Contact us."
     Then the modal "This feature requires Enhanced Mode" opens
     When I tap "Switch to Enhanced"
-    Then I see "Switched to Enhanced Non-custodial Mode"
-    And Settings reads "Mode: Enhanced"
+    Then I see text "Switched to Enhanced"
+    When I wait 3 seconds
+    Then Settings reads "Mode: Enhanced"

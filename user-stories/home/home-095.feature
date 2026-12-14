@@ -9,6 +9,9 @@ Feature: As a non-custodial user who backed up, I want the reminders gone, so th
   Once the backup is complete, neither the modal nor the banner is shown.
 
   Scenario: Backed up
-    Given my wallet backup is complete
+    Given a funded non-custodial wallet on regtest
+    And I am on Home
     When Home is focused
-    Then neither the modal nor the banner is shown
+    Then I see "Send" and "Receive"
+    And I do not see "Secure your funds"
+    And I do not see "Your funds are at risk"

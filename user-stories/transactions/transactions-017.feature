@@ -10,7 +10,8 @@ Feature: As a non-custodial user, I want to see deposits that did not land in my
   as a link, followed by the deposit's actions.
 
   Scenario: Two deposits waiting
-    Given a non-custodial user with unclaimed deposits of 50,000 and 2,000 sats
-    When they open "Unclaimed Deposits" from the pending pill on Home
-    Then a card reads "Claim 50,000 sats" and another "Claim 2,000 sats"
-    And each card shows its transaction id as a link
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    Then I see text "Claim 50,000 sats"
+    And I see text "Claim 2,000 sats"

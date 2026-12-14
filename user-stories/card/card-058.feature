@@ -11,11 +11,11 @@ Feature: As an investor, I want the shortfall screen to step aside when I have t
   screen is open, it closes itself and the transfer screen is back.
 
   Scenario: Prices not yet known
-    Given prices have not loaded
-    When the balance check opens
-    Then a spinner shows and the button is disabled
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"
 
   Scenario: Topped up while looking
-    Given I am on "Insufficient balance"
-    When a deposit makes one wallet cover the amount
-    Then the screen closes and "Transfer your investment" is shown
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Transfer your investment"

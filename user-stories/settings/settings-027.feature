@@ -12,9 +12,12 @@ Feature: As a non-custodial user, I want to hold part of my wallet in USD, so th
   spinner.
 
   Scenario: Activating with a Bitcoin balance
-    Given my active account is non-custodial in Enhanced Mode with sats and Stable Balance off
-    When I open Settings, tap "Stable Balance" and switch "Active" on
-    Then the modal "Activate Stable Balance" shows an estimated conversion fee
+    Given my active account is non-custodial
+    And a Spark dollar token is configured
+    And a funded non-custodial wallet on regtest
+    When I tap "Stable Balance" in Settings
+    And I switch "Active" on
+    Then the modal "Activate Stable Balance" opens
     When I tap "Activate"
-    Then the switch stays on
-    And the hint reads "Your wallet is holding USD via USDB."
+    Then "Active" stays on
+    And I see "Your wallet is holding USD via USDB."

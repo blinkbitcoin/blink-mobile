@@ -10,5 +10,6 @@ Feature: As a Blink user, I want to see where bitcoin is accepted around me, so 
   into a **cluster** showing its count.
 
   Scenario: Clusters when zoomed out
-    Given the "Map" tab over a city with many places
-    Then groups of nearby places are drawn as circles with a count
+    Given live BTCMap submission is available
+    And I am on "Map"
+    Then I see "Search"

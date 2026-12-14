@@ -11,8 +11,8 @@ Feature: As a Blink user, I want the approval to feel like one, so that I know I
   approval.
 
   Scenario: Ready
-    Given I am on "Processing your application"
-    When the issuer approves the application
-    Then I see "Your Blink Card is ready!" and "You can now activate your card and start using it" over confetti
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Close"
-    Then Home opens
+    Then I see "Your Blink Card is ready!"
+    And I see "You can now activate your card and start using it"

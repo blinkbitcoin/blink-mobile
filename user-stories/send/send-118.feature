@@ -10,6 +10,9 @@ Feature: As a non-custodial user, I want to know the amount is too small for the
   line for me to fix the amount.
 
   Scenario: Non-custodial too low
-    Given my non-custodial wallet sends too little for an on-chain payment
-    When I press "Next"
-    Then the line under the amount reads "Too low for on-chain" and I stay on the amount step
+    Given a funded non-custodial wallet on regtest
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see "Too low for on-chain"

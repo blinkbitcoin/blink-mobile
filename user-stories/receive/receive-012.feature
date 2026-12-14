@@ -9,5 +9,10 @@ Feature: As a Blink user, I want to see whether my request is ready, so that I d
   A spinner fills the QR box while a request is **generated**.
 
   Scenario: Generating
-    Given I changed the amount
-    Then a spinner is shown in the QR box until the new invoice arrives
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Receive"
+    When I tap "Set amount"
+    And I tap text "5"
+    And I tap "Set Amount"
+    Then I see "Generating Invoice"

@@ -10,7 +10,10 @@ Feature: As a non-custodial user, I want a strong password enforced, so that my 
   a lost password; under 12 characters reads "Minimum 12 characters" and Continue is disabled.
 
   Scenario: Password too short
-    Given I ticked "Encrypt with additional password"
-    When I type "short" as the password and leave the field
+    Given my active account is non-custodial
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Google Drive"
+    And I tap "Encrypt with additional password"
+    And I type "short" into "(12 characters minimum)"
     Then I see "Minimum 12 characters"
     And "Continue" is disabled

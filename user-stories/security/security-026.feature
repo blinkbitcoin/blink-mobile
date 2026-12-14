@@ -9,6 +9,12 @@ Feature: As a Blink user, I want a typo caught, so that I do not set a PIN I can
   A second entry that differs restarts with "Pins didn't match - Set your PIN code".
 
   Scenario: The entries do not match
-    Given the keypad shows "Verify your PIN code" after I entered "1234"
-    When I enter "4321"
-    Then the keypad shows "Pins didn't match - Set your PIN code" with the circles cleared
+    Given I am on "Security and Privacy" with "PIN code" off
+    When I tap "PIN code"
+    Then I see "Set your PIN code"
+    When I tap "1" and "2"
+    And I tap "3" and "4"
+    Then I see "Verify your PIN code"
+    When I tap "4" and "3"
+    And I tap "2" and "1"
+    Then I see "Pins didn't match - Set your PIN code"

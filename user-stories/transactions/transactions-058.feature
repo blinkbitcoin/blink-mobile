@@ -9,8 +9,12 @@ Feature: As a non-custodial user, I want to back out of a refund, so that I can 
   Cancel closes the panel; reopening it starts with an empty address and Standard selected.
 
   Scenario: Cancelling
-    Given the refund panel with an address typed
-    When the user taps "Cancel"
-    Then the panel closes and the "Claim now" and "Refund" buttons are shown again
-    When the user taps "Refund" again
-    Then the address field is empty and "Standard" is selected
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    And I tap "Refund"
+    And I type "bc1qtestaddress" into "Bitcoin address for refund"
+    And I tap "Cancel"
+    Then I see "Claim now" and "Refund"
+    When I tap "Refund"
+    Then I see "Standard"

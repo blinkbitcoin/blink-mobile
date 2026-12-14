@@ -10,8 +10,9 @@ Feature: As a Blink user, I want to know whether I can wait, so that I migrate o
   returns to Settings.
 
   Scenario: Voluntary
-    Given my account is not affected by the wind-down
-    When I start the migration from Settings
-    Then I see "Time to upgrade" with a close control in the corner
-    When I tap the close control
-    Then I am back on Settings
+    Given I am logged in to a custodial account
+    And the non-custodial feature flag is on
+    When I open Settings and tap "Move to non-custodial"
+    Then I see "Time to upgrade"
+    When I press back
+    Then I see "Settings"

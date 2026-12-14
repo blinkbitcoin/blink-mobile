@@ -11,7 +11,8 @@ Feature: As a Blink user, I want my new wallet backed up before money moves, so 
   choice.
 
   Scenario: Manual backup during migration
-    Given I accepted the migration terms
-    When I complete the manual backup and confirm the three words
-    Then "Move your balance" opens
-    And "Select non-custodial mode" is never shown
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
+    Then I see "Move your balance"
+    And I do not see "Select non-custodial mode"

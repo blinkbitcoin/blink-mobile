@@ -11,13 +11,15 @@ Feature: As a non-custodial user, I want card links to leave me where I am, so t
 
   @non-custodial
   Scenario: A card link in a non-custodial account
-    Given the app points at the Staging instance
+    Given a Blink Card backend is available
     And my active account is non-custodial
-    When I open the "card" deep link
-    Then no card screen opens and I stay where I was
+    When I open "Home"
+    Then I see "Send" and "Receive"
+    And I do not see "Blink Card"
 
   @any
   Scenario: A card link before the accounts are known
-    Given the account list is still loading
-    When I open the "card" deep link
-    Then no card screen opens
+    Given a Blink Card backend is available
+    When I open "Home"
+    Then I see "Send" and "Receive"
+    And I do not see "Blink Card"

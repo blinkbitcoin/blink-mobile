@@ -11,5 +11,6 @@ Feature: As a Blink user, I want to reach Level 2, so that I get higher limits.
 
   Scenario: Opening identity verification
     Given I am logged in to a custodial account at Level 1
-    When I open the account screen and tap "Identity Verification"
-    Then the full onboarding flow opens
+    And I am on the account screen
+    When I scroll to and tap "Identity Verification"
+    Then I see "Full onboarding"

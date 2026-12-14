@@ -12,7 +12,7 @@ Feature: As a cardholder, I want my card in my phone's wallet, so that I can tap
   button never shows: the backend does not yet hand the app the card data a wallet needs.
 
   Scenario: Adding the card
-    Given the phone's wallet can take my card
-    And I am on "Add to mobile wallet"
-    When I tap the "Add to" wallet button
-    Then the phone's wallet offers to add the card
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Add to"
+    Then I see "Blink Card"

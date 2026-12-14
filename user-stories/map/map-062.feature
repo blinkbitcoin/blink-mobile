@@ -10,6 +10,12 @@ Feature: As a merchant, I want to know my place was refused, so that I check whe
   already be on the map. Nothing was changed." above the button.
 
   Scenario: Refused
-    Given the panel filled in for a place BTC Map already has
-    When the user taps "Submit request"
-    Then the panel stays open with "BTC Map could not accept this place — it may already be on the map. Nothing was changed." above the button
+    Given live BTCMap submission is available
+    And I am logged in to a custodial account at Level 2
+    And I am on "Map"
+    When I tap "Add to map"
+    And I type "Café Lolita" into "What the place is called"
+    And I tap "Continue"
+    And I tap "Cafés"
+    And I tap "Submit request"
+    Then I see "BTC Map could not accept this place — it may already be on the map. Nothing was changed."

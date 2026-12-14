@@ -10,6 +10,12 @@ Feature: As a Blink user, I want the merchant's message after paying, so that I 
   note on the receipt.
 
   Scenario: Message
-    Given the LNURL returns a success message "Thanks, order 42"
-    When the receipt is shown
-    Then the Note row reads "Thanks, order 42"
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Receipt"
+    Then I see "Note"
+    And I see text "Thanks, order 42"

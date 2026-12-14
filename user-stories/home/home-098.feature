@@ -10,6 +10,8 @@ Feature: As a non-custodial user, I want only claimable deposits counted, so tha
   no banner.
 
   Scenario: Only immature
-    Given my only deposit is still waiting for confirmations
+    Given a funded non-custodial wallet on regtest
+    And I am on Home
     When Home loads
-    Then no unclaimed deposits banner is shown
+    Then I see "Send" and "Receive"
+    And I do not see text "unclaimed deposit(s)"

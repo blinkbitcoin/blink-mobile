@@ -10,6 +10,9 @@ Feature: As a Blink user, I want to label a request, so that the payer and I bot
   Lightning invoice carrying it.
 
   Scenario: Add a note
-    Given the paycode is shown
-    When I type "Coffee" in the note field and leave it
-    Then a Lightning invoice with the note "Coffee" is generated
+    Given I am logged in
+    And my username is "maria"
+    And I am on "Receive"
+    When I type "Coffee" into "Add note"
+    Then I see "Lightning invoice"
+    And I see text "Coffee"

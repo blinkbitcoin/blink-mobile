@@ -11,5 +11,5 @@ Feature: As a non-custodial user, I want to know why my payment tools are off, s
 
   Scenario: Incognito greys the group
     Given my active account is non-custodial in Incognito Mode
-    When I open Settings and tap anywhere in "Ways to get paid"
+    When I open Settings and tap "Create Lightning address"
     Then the modal "This feature requires Enhanced Mode" opens

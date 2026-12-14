@@ -10,6 +10,8 @@ Feature: As a non-custodial user, I want my wallet still locked after logging ou
   is set, because the lock stays to guard that wallet ([[security-008]]).
 
   Scenario: After logging out with a wallet on the device
-    Given a PIN is set and a non-custodial wallet is stored on the device
-    When I log out of my custodial account
-    Then I land on the PIN keypad of the app lock, not on Get Started
+    Given my active account is non-custodial
+    And I am on "Security and Privacy" with "PIN code" on
+    When I open the app
+    Then I see "Enter your PIN code"
+    And I do not see "Create new account"

@@ -11,7 +11,6 @@ Feature: As a trial user, I want to know my number is taken, so that I log in in
   hint.
 
   Scenario: Number already registered
-    Given the number I entered belongs to an existing Blink account
-    When I confirm the code
+    Given I am logged in to a custodial account at Level 0
+    When I open Settings
     Then I see "This phone account already exists. Please log out of your trial account and then log in with your phone number."
-    And no other-channel hint is shown

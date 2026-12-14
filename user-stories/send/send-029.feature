@@ -10,5 +10,13 @@ Feature: As a Blink user, I want to know the fee before I send, so that I can de
   disabled.
 
   Scenario: Loading
-    Given the fee is being fetched
-    Then the Fee row shows a spinner and the slider reads "Calculating fee…"
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    Then I see "Fee"
+    And the slider reads "Calculating fee…"

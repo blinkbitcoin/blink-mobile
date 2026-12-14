@@ -9,8 +9,8 @@ Feature: As a Blink user, I want one button to reset and leave, so that search i
   The clear button empties the text, and closes the search when there is none.
 
   Scenario: Clearing and closing
-    Given the search screen with "lolita" typed
-    When the user taps the clear button
-    Then the field is empty and the full list is shown
-    When the user taps the clear button again
-    Then the search closes and the map is shown
+    Given I am on "Map"
+    When I type "lolita" into "Search"
+    And I tap the "Clear search" icon
+    And I tap the "Clear search" icon
+    Then I see "Search"

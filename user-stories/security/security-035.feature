@@ -10,8 +10,10 @@ Feature: As a Blink user, I want wrong PINs to cost something, so that guessing 
   00:10."
 
   Scenario: One wrong entry
-    Given the PIN keypad is showing on a cold start
-    When I enter a wrong PIN
-    Then the circles clear
-    And I see "Incorrect PIN. 2 attempts remaining."
-    And "Try again in 00:10." counts down while the keys are dimmed
+    Given I am on "Security and Privacy" with "PIN code" on
+    When I open the app
+    Then I see "Enter your PIN code"
+    When I tap "9" and "9"
+    And I tap "9" and "9"
+    Then I see text "Incorrect PIN. 2 attempts remaining."
+    And I see text "Try again in 00:10."

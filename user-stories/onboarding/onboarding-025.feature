@@ -10,6 +10,8 @@ Feature: As a new user, I want to know why adding an email matters before I deci
   "Set up email login" opens **add email**.
 
   Scenario: Set up
-    Given I am on the email benefits step
-    When I press "Set up email login"
-    Then the add email screen opens
+    Given a trial Level 0 device account
+    And I am logged in to a custodial account at Level 1
+    When I open Home
+    And I press "Set up email login"
+    Then I see "Add your email"

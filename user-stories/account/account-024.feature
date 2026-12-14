@@ -10,6 +10,7 @@ Feature: As a non-custodial user, I want to restore on a new phone, so that I ge
   "Manual backup" for typing the phrase, and on Android "Password manager".
 
   Scenario: The options on iOS
-    Given I am not logged in and chose to restore a non-custodial wallet
-    When "Restore wallet" opens
-    Then I see "Apple iCloud" and "Manual backup"
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I tap "Login"
+    Then I see "Manual backup"

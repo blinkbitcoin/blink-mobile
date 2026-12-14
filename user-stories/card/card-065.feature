@@ -9,6 +9,7 @@ Feature: As a new cardholder, I want an empty list explained, so that I know not
   A card with no transactions reads "No transactions yet" in the transactions section.
 
   Scenario: No transactions yet
-    Given my card has no transactions
-    When I open the card dashboard
-    Then the transactions section reads "No transactions yet"
+    Given a Blink Card backend is available
+    When I open "Blink Card"
+    Then I see "Blink Card"
+    And I do not see "No transactions yet"

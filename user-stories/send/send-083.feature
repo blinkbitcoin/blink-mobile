@@ -9,6 +9,8 @@ Feature: As a Blink user, I want one tap to pick a recipient, so that I skip typ
   Tapping a contact fills the field with "{handle}@blink.sv" and validates it at once.
 
   Scenario: Tap a contact
-    Given the list shows "maria@blink.sv"
-    When I tap it
-    Then the field reads "maria@blink.sv" and the send details screen opens
+    Given I have contacts "maria"
+    And I am on "Send"
+    When I tap text "maria"
+    Then I see text "maria@blink.sv"
+    And I see "Add amount"

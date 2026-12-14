@@ -11,7 +11,11 @@ Feature: As a merchant, I want to request an exact amount, so that the customer 
   beneath.
 
   Scenario: Set an amount
-    Given the paycode for "maria@blink.sv" is shown
-    When I tap "Set amount", enter 5 USD and confirm
-    Then the title reads "Lightning invoice"
-    And the amount row shows "$5.00" with the sats beneath
+    Given I am logged in
+    And my username is "maria"
+    And I am on "Receive"
+    When I tap "Set amount"
+    And I tap text "5"
+    And I tap "Set Amount"
+    Then I see "Lightning invoice"
+    And I see text "$5.00"

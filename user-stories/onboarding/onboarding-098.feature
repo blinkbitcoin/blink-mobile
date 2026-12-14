@@ -10,7 +10,10 @@ Feature: As a level 1 user, I want to check my spelling, so that it matches my I
   stays.
 
   Scenario: Confirm the name
-    Given I typed "Satoshi" and "Nakamoto"
-    When I press "Next"
-    Then an alert "Name confirmation" shows "Satoshi Nakamoto" and asks if the spelling is correct
-    And "Yes" opens the verification web flow
+    Given I am logged in to a custodial account at Level 1
+    And I am on Full onboarding
+    When I type "Satoshi" into "First name"
+    And I type "Nakamoto" into "Last name"
+    And I press "Next"
+    Then the alert "Name confirmation" opens
+    And I see text "Satoshi Nakamoto"

@@ -11,10 +11,14 @@ Feature: As a merchant, I want to know my address survives, so that my customers
   Terminal, Donate Button, BTCPay Plugin and WooCommerce Plugin.
 
   Scenario: With an address
-    Given my custodial account has the username "satoshi"
-    When I tap "Continue" on "Time to upgrade"
-    Then "Keep receiving as usual" shows "satoshi@blink.sv" under "Your LN address"
+    Given I am logged in to a custodial account
+    And my username is "satoshi"
+    And the non-custodial feature flag is on
+    When I open Settings and tap "Move to non-custodial"
+    And I tap "Continue"
+    Then I see "Keep receiving as usual" and "Your LN address"
+    And I see text "satoshi@blink.sv"
     When I tap "Nice"
-    Then "We got you covered" lists the four tools
+    Then I see "We got you covered"
     When I tap "Got it"
-    Then the next step opens
+    Then I see "What does it mean to move to non-custodial?"

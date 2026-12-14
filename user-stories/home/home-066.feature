@@ -9,7 +9,8 @@ Feature: As a Blink user, I want my choice to take me where I was going, so that
   Choosing an option saves it as the default wallet and continues to the receive screen.
 
   Scenario: Choose Dollar
-    Given the modal is open
-    When I tap the Dollar option
-    Then my default wallet becomes the Dollar Balance
-    And the receive screen opens
+    Given I am logged in to a custodial account with transactions
+    And I am on Home
+    When I press "Receive"
+    And I tap "Dollar Balance — powered by Stablesats"
+    Then I see "Lightning invoice"

@@ -10,6 +10,7 @@ Feature: As a non-custodial user in Incognito mode, I want no static identifier 
   when the account has an address.
 
   Scenario: Incognito
-    Given my non-custodial account has a Lightning address and is in Incognito mode
+    Given my active account is non-custodial in Incognito Mode
     When I open Receive
-    Then the first page is a Lightning invoice, not the paycode
+    Then I see "Lightning invoice"
+    And I do not see "Lightning address"

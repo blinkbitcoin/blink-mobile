@@ -9,6 +9,9 @@ Feature: As a Blink user, I want no stale preset after a swap, so that the highl
   Any highlighted percentage chip is cleared by a swap, since it was a share of the other wallet.
 
   Scenario: Chip cleared
-    Given the "50%" chip is highlighted
-    When the user taps the toggle button
-    Then no percentage chip is highlighted
+    Given my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I tap text "50%"
+    And I tap text "Switch"
+    Then the top row shows "Dollar" and the bottom row shows "Bitcoin"
+    And I see text "50%"

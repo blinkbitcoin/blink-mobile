@@ -10,6 +10,9 @@ Feature: As a custodial user past the cutoff, I want no way to create a request 
   Home.
 
   Scenario: Deep link
-    Given receiving is disabled
-    When a deep link opens the receive screen
-    Then I am bounced back to Home
+    Given a restricted region gate is active
+    And my account is custodial
+    And I am on Home
+    When I open "Receive"
+    Then I see "Send" and "Receive"
+    And I do not see "Lightning invoice"

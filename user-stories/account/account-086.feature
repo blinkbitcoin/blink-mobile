@@ -11,8 +11,10 @@ Feature: As a returning user, I want a typo caught at once, so that I fix it.
   disabled.
 
   Scenario: A misspelt word
-    Given I am on the phrase entry
-    When I type "xyz" in a box
-    Then the box turns red
-    And I see "Invalid word, please check the spelling"
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I tap "Login"
+    And I tap "Manual backup"
+    And I type "xyz"
+    Then I see "Invalid word, please check the spelling"
     And "Next 6 words" is disabled

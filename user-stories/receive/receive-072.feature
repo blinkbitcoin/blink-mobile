@@ -9,6 +9,11 @@ Feature: As a Blink user, I want one switch for the splash, so that I control it
   No payment gets a splash while "Show splash screen" is off in Notifications.
 
   Scenario: Turned off in Settings
-    Given "Show splash screen" is off in Notifications
-    When a payment lands on Home
-    Then no splash is shown
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Notification settings" with "Show splash screen" off
+    When I press back
+    And I press back
+    And I wait 2 seconds
+    Then I see "Send" and "Receive"
+    And I do not see "You received"

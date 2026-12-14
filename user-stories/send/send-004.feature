@@ -10,6 +10,7 @@ Feature: As a Blink user, I want to be asked before a scanned link opens, so tha
   you want to open this link?"; Yes opens it in the browser.
 
   Scenario: Open
-    Given I scan a code holding https://example.com
-    When I press "Yes" on the "Open Link" alert
-    Then the link opens in the browser
+    Given the scanner is open
+    And I see "Open Link"
+    When I tap "Yes"
+    Then I see "Scan QR"

@@ -9,6 +9,8 @@ Feature: As a cardholder, I want this month's total so far, so that I know where
   "Current statement" shows the "Statement period" and "Total spent" of the month in progress.
 
   Scenario: The current statement
-    Given I spent on my card this month
+    Given a Blink Card backend is available
     When I open "Statements"
-    Then "Current statement" shows "Statement period" and "Total spent"
+    Then I see "Current statement"
+    And I see "Statement period"
+    And I see "Total spent"

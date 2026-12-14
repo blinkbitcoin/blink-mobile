@@ -11,6 +11,9 @@ Feature: As a Blink user, I want the app to relock after a while, so that a phon
   moved backwards counts as untrusted and locks.
 
   Scenario: Back within the grace period
-    Given a PIN is set and the app is open on Home
-    When I switch to another app for 30 seconds and come back
-    Then Home is still showing with no lock
+    Given I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    Then Home loads
+    When I background and return to the app
+    Then Home loads

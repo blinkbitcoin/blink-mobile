@@ -11,8 +11,9 @@ Feature: As a non-custodial user, I want to be told when only the full balance c
   transferred." and Review transfer is disabled.
 
   Scenario: Quote raised to avoid dust
-    Given a non-custodial user on "Transfer funds" from Dollar to Bitcoin with $1.00 available
-    And the quote for $0.99 reports it was increased to avoid dust
-    When they type 0.99 in the Dollar row
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Transfer funds"
+    When I type "0.99" into "Dollar"
     Then the error line reads "Full balance has to be transferred."
     And the "Review transfer" button is disabled

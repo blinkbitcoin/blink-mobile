@@ -9,6 +9,7 @@ Feature: As a non-custodial user, I want to know there is nothing to send, so th
   With nothing logged yet a toast says so.
 
   Scenario: Nothing logged yet
-    Given my active account is non-custodial and its wallet has written no log
-    When I tap "Download logs" and tap "Share logs"
+    Given my active account is non-custodial
+    And the "Share your wallet logs" modal is open
+    When I tap "Share logs"
     Then the toast "There are no logs to share yet. Open your wallet and try again." appears

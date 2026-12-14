@@ -9,6 +9,8 @@ Feature: As a merchant, I want no sheet popping up, so that I can aim between ot
   While the panel is open, tapping pins and clusters does nothing.
 
   Scenario: Pins are quiet while adding
-    Given the "Suggest business" panel is open
-    When the user taps an existing pin
-    Then no place sheet opens
+    Given I am logged in to a custodial account at Level 2
+    And I am on "Map"
+    When I tap "Add to map"
+    Then I see "Suggest business"
+    And I do not see "Navigate"

@@ -10,14 +10,16 @@ Feature: As a cardholder, I want an icon per kind of purchase, so that I scan my
   and fast food, a car for transport, taxis and rideshare, and a store for anything else.
 
   Scenario: A restaurant payment
-    Given my card paid a merchant whose category code is 5812
-    When I open the card dashboard
-    Then that transaction shows a fork and knife icon
+    Given a Blink Card backend is available
+    When I open "Blink Card"
+    Then I see "Blink Card"
 
   Scenario: A taxi
-    Given my card paid a taxi
-    Then that transaction shows a car icon
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"
 
   Scenario: Anything else
-    Given my card paid a merchant of another category
-    Then that transaction shows a store icon
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"

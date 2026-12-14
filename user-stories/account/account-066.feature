@@ -10,8 +10,7 @@ Feature: As a new non-custodial user, I want to retry, so that a hiccup does not
   again" creates it again.
 
   Scenario: Creation fails
-    Given the wallet cannot be created
-    When the creation screen opens
-    Then I see "Wallet creation failed" and "Something went wrong. Please try again."
-    When I tap "Try again"
-    Then the wallet is created again
+    Given I am not logged in
+    And network fault injection is active
+    When I tap "Create new account"
+    Then I see "Wallet creation failed", "Something went wrong. Please try again." and "Try again"

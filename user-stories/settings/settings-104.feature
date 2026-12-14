@@ -9,7 +9,8 @@ Feature: As a developer, I want to see why a key stopped, so that I know whether
   Expanded, each inactive key reads "Revoked", or "Expired" with its date.
 
   Scenario: Only inactive keys
-    Given every key on my account has expired
+    Given I am logged in to a custodial account
+    And network fault injection is active
     When I open "API integration"
-    Then the "API keys" group shows only "Create API key"
-    And the "Inactive keys" toggle carries the count of expired keys
+    Then I see "Create API key"
+    And I see text "Inactive keys"

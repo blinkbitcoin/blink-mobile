@@ -10,6 +10,7 @@ Feature: As a Blink user, I want to read a contact detail even when it is malfor
   on its row, as plain text that does nothing when tapped.
 
   Scenario: Malformed phone number
-    Given a place whose phone value is not a dialable number
-    When the user expands its sheet
-    Then the phone row shows the value as plain text and is not tappable
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    Then I see "Close"

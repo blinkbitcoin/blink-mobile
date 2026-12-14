@@ -9,6 +9,15 @@ Feature: As a Blink user, I want an old receipt out of the way, so that I do not
   Leaving the app for 30 seconds or more with the receipt open returns to Home on the way back.
 
   Scenario: Long trip
-    Given the receipt is shown
-    When I background the app for a minute and return
-    Then I am on Home
+    Given my Bitcoin Balance holds 100000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Receipt"
+    And I wait 31 seconds
+    And I background and return to the app
+    Then I see "Send" and "Receive"

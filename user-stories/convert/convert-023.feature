@@ -9,7 +9,8 @@ Feature: As a Blink user, I want to empty a wallet in one tap, so that I move ev
   The "100%" chip sets the whole source balance.
 
   Scenario: Whole balance
-    Given the "Transfer funds" screen with 10,000 sats available
-    When the user taps the "100%" chip
-    Then the Bitcoin row shows 10,000 sats
+    Given my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I tap text "100%"
+    Then I see text "10,000"
     And the "Review transfer" button is enabled

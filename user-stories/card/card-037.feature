@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to verify inside the app, so that I do not lose
   opens the issuer's **Verification** web view inside the app.
 
   Scenario: Starting the check
-    Given I am on "Verify your identity"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Continue"
-    Then the button shows a spinner while the status is read
-    And the "Verification" web view opens
+    Then I see "Verification"

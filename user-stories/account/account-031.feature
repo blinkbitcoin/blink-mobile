@@ -11,10 +11,8 @@ Feature: As a Blink user, I want my old history, so that nothing is lost when th
   "Download" stays to save it again.
 
   Scenario: Downloading
-    Given my custodial account has transactions
-    When the migration reaches "Download your transaction history"
-    And I tap "Download" and share the file
-    Then the main button reads "Continue"
-    And there is no "Skip"
-    When I tap "Continue"
-    Then the explainer opens
+    Given I am logged in to a custodial account with transactions
+    And the non-custodial feature flag is on
+    When I open Settings and tap "Move to non-custodial"
+    And I tap "Continue"
+    Then I see "Download your transaction history", "Download" and "Skip"

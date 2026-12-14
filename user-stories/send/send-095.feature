@@ -9,6 +9,9 @@ Feature: As a Blink user, I want to copy the full destination, so that I can che
   Tapping the destination copies it whole, with the toast "Copied destination to clipboard".
 
   Scenario: Copy
-    Given I am on the amount step
-    When I tap the destination
+    Given I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "maria@blink.sv"
     Then a toast reads "Copied destination to clipboard"

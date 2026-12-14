@@ -9,7 +9,9 @@ Feature: As a non-custodial user who backed up, I want the warning gone, so that
   After a backup the card is no longer shown.
 
   Scenario: The card is gone after a backup
-    Given my active account is non-custodial and has completed a backup
+    Given my active account is non-custodial
     When I open Settings
-    Then there is no "Your funds are at risk" card
-    And the "Security and Privacy" group has a "Back up your wallet" row
+    Then I see "Account"
+    And there is no "Your funds are at risk" card
+    When I scroll to "Security and Privacy"
+    Then I see "Back up your wallet"

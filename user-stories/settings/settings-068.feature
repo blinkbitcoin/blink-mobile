@@ -9,6 +9,8 @@ Feature: As a merchant, I want my register in my currency, so that I price in it
   The Point of Sale link carries the display currency.
 
   Scenario: Point of Sale opens the cash register
-    Given I am on Settings with the username "satoshi"
-    When I tap "Point of Sale"
-    Then the browser opens the cash register page for "satoshi"
+    Given I am logged in to a custodial account
+    And my username is "satoshi"
+    When I open Settings
+    And I scroll to and tap "Point of Sale"
+    Then I see "Point of Sale"

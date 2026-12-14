@@ -11,12 +11,16 @@ Feature: As a new non-custodial user, I want a short pointer to what non-custodi
   that account.
 
   Scenario: First time
-    Given my non-custodial account has never dismissed the bulletin
+    Given my active account is non-custodial
+    And I am on Home
     When Home loads
-    Then a card reads "This is a non-custodial account"
+    Then I see "This is a non-custodial account"
 
   Scenario: Read
-    Given the card is shown
-    When I press "Read"
-    Then the blog post opens in the browser
-    And the card does not come back
+    Given my active account is non-custodial
+    And I am on Home
+    When Home loads
+    And I press "Read"
+    And I open the app
+    Then I see "Send" and "Receive"
+    And I do not see "This is a non-custodial account"

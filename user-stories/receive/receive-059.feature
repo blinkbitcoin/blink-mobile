@@ -10,7 +10,9 @@ Feature: As a merchant, I want to keep reading the payment I opened, so that the
   opened from the splash's Details stays open when the receive screen closes under it.
 
   Scenario: Details opened from the splash
-    Given the splash for the paid invoice is over the receive screen
-    When I press "Details"
-    Then the transaction detail opens
-    And it stays open when the receive screen closes under it
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Receive"
+    When I tap "Details"
+    And I wait 5 seconds
+    Then I see "You received"

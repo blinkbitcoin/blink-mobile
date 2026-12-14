@@ -9,6 +9,10 @@ Feature: As a trial user, I want to decline for now, so that I keep using my acc
   "Not now" closes it and leaves the account screen.
 
   Scenario: Not now
-    Given the modal "Upgrade for more benefits" is open
+    Given I am logged in to a custodial account at Level 0
+    And I am on the account screen
+    When I tap "Backup/upgrade account"
+    Then the modal "Upgrade for more benefits" opens
     When I tap "Not now"
-    Then the modal closes and I am still on the account screen
+    Then I see "Account"
+    And I do not see "Upgrade for more benefits"

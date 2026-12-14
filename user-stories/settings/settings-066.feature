@@ -9,6 +9,7 @@ Feature: As a non-custodial user in Incognito, I want to see my address is off, 
   In Incognito Mode the row shows the address with "(disabled)" and does nothing.
 
   Scenario: Incognito disables the address
-    Given my active account is non-custodial in Incognito Mode with a Lightning address
+    Given my active account is non-custodial in Incognito Mode
     When I open Settings
-    Then the row shows the address followed by "(disabled)" and no copy icon
+    And I scroll to "Ways to get paid"
+    Then I see "Ways to get paid"

@@ -9,6 +9,14 @@ Feature: As a Blink user, I want to fix and retry after a failure, so that I do 
   Once the send has an outcome, back returns to the amount step.
 
   Scenario: After a failure
-    Given my send failed on review
-    When I press back
-    Then the amount step opens with my amount
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I press back
+    Then I see "Next"

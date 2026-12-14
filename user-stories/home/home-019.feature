@@ -11,6 +11,9 @@ Feature: As a level-zero user holding real money, I want to be reminded that a t
   email, the USD daily limit and on-chain receiving.
 
   Scenario: Auto show
-    Given I am a level-zero user with 3,000 sats and the modal was never shown
-    When Home has been focused for 1.5 seconds
+    Given a trial Level 0 device account
+    And I am logged in to a custodial account at Level 0
+    And my Bitcoin Balance holds 3,000 sats
+    When Home is focused
+    And I wait 2 seconds
     Then the "Upgrade for more benefits" modal opens

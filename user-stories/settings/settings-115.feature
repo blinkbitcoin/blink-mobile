@@ -9,6 +9,8 @@ Feature: As a Blink user, I want new notifications, so that the list is current.
   Pulling down shows a refresh spinner and reloads the list.
 
   Scenario: Pull to refresh
-    Given I am on the "Notifications" screen
-    When I pull the list down
-    Then a refresh spinner shows and the list reloads
+    Given I am logged in to a custodial account
+    And I am on Settings
+    When I tap the "Notifications" icon
+    And I pull the list down
+    Then I see "Notifications"

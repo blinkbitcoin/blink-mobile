@@ -11,6 +11,9 @@ Feature: As a Blink user, I want to see my account at a glance, so that I know m
   TWO".
 
   Scenario: A Level 1 account
-    Given I am logged in to a custodial account at Level 1 with the username "satoshi"
+    Given I am logged in to a custodial account at Level 1
+    And my username is "satoshi"
     When I open Settings and tap "Your account: Level ONE"
-    Then the screen shows the initial "s", "satoshi@blink.sv" and "Level ONE"
+    Then I see text "s"
+    And I see text "satoshi@blink.sv"
+    And I see text "Level ONE"

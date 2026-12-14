@@ -10,9 +10,10 @@ Feature: As a merchant, I want my spot kept while I pick a category, so that pan
   and the panel shows the category step.
 
   Scenario: Continuing to the category
-    Given the "Suggest business" panel is on its first step
-    When the user types "Café Lolita" in "Name" and taps "Continue"
-    Then the panel shows the "Category" chips and a disabled "Submit request" button
-    And the centre hint is replaced by a pin fixed on the chosen spot
-    When the user pans the map
-    Then the pin moves with the map and stays on the chosen spot
+    Given I am logged in to a custodial account at Level 2
+    And I am on "Map"
+    When I tap "Add to map"
+    And I type "Café Lolita" into "What the place is called"
+    And I tap "Continue"
+    Then I see "Category"
+    And "Submit request" is disabled

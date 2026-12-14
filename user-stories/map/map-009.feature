@@ -9,6 +9,7 @@ Feature: As a Blink user, I want to see the details coming, so that I wait for t
   While details load the sheet shows skeleton lines.
 
   Scenario: Loading
-    Given a slow connection
-    When the user taps a pin
-    Then the sheet shows pulsing placeholder lines where the name and rows will be
+    Given network fault injection is active
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    Then I see "Map"

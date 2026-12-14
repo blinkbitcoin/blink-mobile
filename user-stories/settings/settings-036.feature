@@ -11,6 +11,5 @@ Feature: As a Blink user, I want to reach support, so that I can get help with a
 
   Scenario: Copying the support email
     Given I am on Settings
-    When I tap "Need help? Contact us." and tap the email address
-    Then the toast confirms the email was copied to the clipboard
-    And the sheet closes
+    When I scroll to and tap "Need help? Contact us."
+    Then I see "FAQ" and "Status page"

@@ -11,7 +11,12 @@ Feature: As a Blink user, I want to be told when my limit could not be checked, 
   problem" says "We couldn't check your daily limit. Try again in a moment."
 
   Scenario: Unread
-    Given the daily limit query fails
-    When I type an amount
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "5"
     Then a sheet reads "We couldn't check your daily limit. Try again in a moment."
     And "Next" is disabled

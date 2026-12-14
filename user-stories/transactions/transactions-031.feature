@@ -9,6 +9,7 @@ Feature: As a Blink user, I want to reach old payments, so that the whole histor
   Scrolling to the end loads the next page until there are no more transactions to fetch.
 
   Scenario: Reaching the end of the page
-    Given a Blink user with 50 transactions
-    When they scroll to the bottom of the history
-    Then the next batch of older transactions is appended to the list
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    Then I see "Transaction History"

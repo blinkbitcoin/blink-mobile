@@ -9,6 +9,9 @@ Feature: As a Blink user, I want the highlight to follow my amount, so that it s
   Typing a different amount by hand removes the highlight.
 
   Scenario: Typing after a chip
-    Given the "50%" chip is highlighted with 5,000 sats in the Bitcoin row
-    When the user types 4,000 in the Bitcoin row
-    Then no chip is highlighted
+    Given my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I tap text "50%"
+    And I type "4000" into "Bitcoin"
+    Then I see text "4,000"
+    And the "Review transfer" button is enabled

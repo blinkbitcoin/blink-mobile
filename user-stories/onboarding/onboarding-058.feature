@@ -9,6 +9,11 @@ Feature: As a Blink user, I want to know I asked too often, so that I wait.
   Repeated requests read "Too many requests. Please wait before requesting another text message."
 
   Scenario: Too many requests
-    Given I requested several codes in a row
-    When I press "Send via SMS" again
+    Given network fault injection is active
+    And I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via SMS"
     Then I see "Too many requests. Please wait before requesting another text message."

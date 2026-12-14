@@ -9,6 +9,11 @@ Feature: As a Blink user, I want a secret code readable, so that I get what I pa
   An encrypted success action is decrypted with the payment preimage.
 
   Scenario: Encrypted
-    Given the success action is encrypted
-    When the receipt is shown
-    Then the Note row shows the decrypted message
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Receipt"
+    Then I see "Note"

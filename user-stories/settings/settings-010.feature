@@ -11,5 +11,7 @@ Feature: As a level-zero user, I want to raise my limits, so that I can move mor
 
   Scenario: Level 0 sees the upgrade modal
     Given I am logged in to a custodial account at Level 0
-    When I open "Transaction limits" and tap "Increase your limits"
-    Then the "Upgrade for more benefits" modal opens with "Upgrade to Level 1"
+    When I open Settings and tap "Transaction limits"
+    And I scroll to and tap "Increase your limits"
+    Then I see "Upgrade for more benefits"
+    And I see text "Upgrade to Level 1"

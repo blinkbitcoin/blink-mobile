@@ -11,11 +11,14 @@ Feature: As a non-custodial user, I want to be reminded to back up once real mon
   method screen.
 
   Scenario: Banner
-    Given my non-custodial wallet is not backed up and holds 5,000 sats
+    Given a funded non-custodial wallet on regtest
+    And I am on Home
     When Home loads
-    Then a card reads "Your funds are at risk" with a "Secure wallet" button
+    Then I see "Your funds are at risk" and "Secure wallet"
 
   Scenario: Secure wallet
-    Given the banner is shown
-    When I press "Secure wallet"
-    Then the backup method screen opens
+    Given a funded non-custodial wallet on regtest
+    And I am on Home
+    When Home loads
+    And I press "Secure wallet"
+    Then I see "Back up your wallet"

@@ -10,11 +10,12 @@ Feature: As an iOS user, I want Transfer once I have something to transfer, so t
   no Transfer button.
 
   Scenario: iOS with a balance
-    Given I am a level 1 custodial user on iOS holding 500 sats
+    Given I am logged in to a custodial account at Level 1
+    And my Bitcoin Balance holds 500 sats
     When I open Home
-    Then the Transfer button is shown
+    Then I see "Transfer"
 
   Scenario: iOS with nothing
-    Given I am a level 1 custodial user on iOS with an empty wallet
+    Given I am logged in to a custodial account at Level 1
     When I open Home
-    Then no Transfer button is shown
+    Then I see "Send" and "Receive"

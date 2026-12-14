@@ -10,6 +10,7 @@ Feature: As a non-custodial user, I want the lessons without the reward mechanic
   **Continue** instead of Earn and **Correct** instead of sats earned, and the header shows no amount.
 
   Scenario: Non-custodial section
-    Given a non-custodial user
-    When they open a section
-    Then the cards read "Continue" and completed cards read "Correct"
+    Given my active account is non-custodial
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    Then I see "Continue"

@@ -11,8 +11,8 @@ Feature: As a new user, I want no choice where there is nothing to choose, so th
   the single type is non-custodial.
 
   Scenario: Custodial only
-    Given the non-custodial feature flag is off
-    And my region allows custodial accounts
-    When I press "Create new account"
-    Then the button shows a spinner while the region is checked
-    And the Terms and Conditions screen opens
+    Given I am not logged in
+    And the non-custodial feature flag is off
+    When I open the Get Started screen
+    And I press "Create new account"
+    Then the Terms and Conditions screen opens

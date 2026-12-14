@@ -10,6 +10,10 @@ Feature: As a non-custodial user, I want my wallet kept locked, so that a logout
   ([[security-013]]).
 
   Scenario: A stored wallet keeps the lock
-    Given biometrics is on and a non-custodial wallet is stored on the device
-    When I open the app and cancel the device prompt
-    Then I see "Forgot PIN? Remove wallets" instead of "Log Out"
+    Given a physical device with biometrics is attached
+    And my active account is non-custodial
+    And I am on "Security and Privacy" with "Biometric" on
+    When I open the app
+    And I press back
+    Then I see "Forgot PIN? Remove wallets"
+    And I do not see "Log Out"

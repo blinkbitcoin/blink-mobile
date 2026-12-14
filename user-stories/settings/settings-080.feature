@@ -10,6 +10,7 @@ Feature: As a Blink user in a restricted region, I want no Dollar default, so th
   is known.
 
   Scenario: The row hides when the Dollar Balance is restricted
-    Given the Dollar Balance is not available in my region
+    Given a restricted region gate is active
     When I open Settings
-    Then there is no "Default receive" row
+    Then I see "Preferences"
+    And there is no "Default receive" row

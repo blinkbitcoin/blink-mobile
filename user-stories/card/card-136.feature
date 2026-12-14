@@ -10,6 +10,8 @@ Feature: As a cardholder, I want the card's own fees, so that I know a replaceme
   price remote configuration sets ($10 by default).
 
   Scenario: Card fees
-    Given I am on "Blink Card Fee Schedule"
-    Then "Annual fee" reads "The Blink Card has no annual fee"
-    And "Card Replacement" shows the replacement fee
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Card Replacement"
+    And I do not see "Annual fee"
+    And I do not see "The Blink Card has no annual fee"

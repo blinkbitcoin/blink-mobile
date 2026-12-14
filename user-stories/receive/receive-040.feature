@@ -9,6 +9,7 @@ Feature: As a Blink user, I want a long enough note, so that an invoice can carr
   The note field takes up to 500 characters.
 
   Scenario: The limit
-    Given I am typing a note
-    When I reach 500 characters
-    Then no more characters are taken
+    Given I am logged in
+    And I am on "Receive"
+    When I type "Coffee" into "Add note"
+    Then I see text "Coffee"

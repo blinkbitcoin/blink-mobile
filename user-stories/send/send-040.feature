@@ -10,6 +10,15 @@ Feature: As a Blink user, I want a paid address remembered, so that the next pay
   needs no confirmation.
 
   Scenario: Saved
-    Given I paid alice@example.com for the first time
-    When the payment succeeds
-    Then "alice@example.com" appears under "Or Saved" on the next send
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "alice@example.com" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Close"
+    And I open "Send"
+    Then I see "Or Saved"
+    And I see text "alice@example.com"

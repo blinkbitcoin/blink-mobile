@@ -9,6 +9,10 @@ Feature: As a Blink user, I want to copy a description, so that I can paste it i
   The Description row has a copy icon too.
 
   Scenario: Copying the description
-    Given the detail of any transaction
-    When the user taps the copy icon on the "Description" row
-    Then a toast reads "Description has been copied to clipboard"
+    Given I am logged in
+    And my Bitcoin Balance holds 1000 sats
+    And I have contacts "maria"
+    When I open the transaction history
+    And I tap text "maria"
+    And the user taps the copy icon on the "Description" row
+    Then I see text "Description has been copied to clipboard"

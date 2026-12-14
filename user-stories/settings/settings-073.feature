@@ -9,6 +9,8 @@ Feature: As a Blink user with 2FA, I want re-verification to need my authenticat
   An account with an authenticator is first asked for its code on the **Add email** screen.
 
   Scenario: Re-verifying with an authenticator
-    Given my account has an unverified email and 2FA enabled
-    When I tap the refresh icon on "Email (Unverified)" and tap "OK"
-    Then the "Add email" screen asks "To add your email, enter the 6-digit code from your authenticator app."
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Email (Unverified)"
+    And I tap "OK"
+    Then I see "Add email"

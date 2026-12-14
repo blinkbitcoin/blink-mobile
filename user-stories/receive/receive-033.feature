@@ -9,6 +9,7 @@ Feature: As a Blink user, I want to set my name where I need it, so that I do no
   "Set Username" opens the "Set Lightning address" modal.
 
   Scenario: Set Username
-    Given the paycode page shows "Set Username"
-    When I press it
-    Then the "Set Lightning address" modal opens
+    Given I am logged in to a custodial account
+    And I am on "Receive"
+    When I tap "Set Username"
+    Then I see "Set Lightning address"

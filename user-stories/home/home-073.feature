@@ -10,6 +10,9 @@ Feature: As a Blink user in a gated region, I want to see dollars I still hold, 
   gated Transfer button.
 
   Scenario: Gated with a balance
-    Given my region does not allow the Dollar Balance and it holds $5.00
+    Given a restricted region gate is active
+    And my Dollar Balance holds $5
+    And I am on Home
     When Home loads
-    Then the row is greyed but still shows "$5.00"
+    Then I see "Dollar"
+    And I see text "$5.00"

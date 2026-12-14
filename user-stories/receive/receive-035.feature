@@ -10,6 +10,11 @@ Feature: As a Blink user, I want the allowed characters stated, so that my addre
   it must also contain a letter.
 
   Scenario: Invalid character
-    Given the modal is open
-    When I type "maria!" and press "Set Lightning address"
+    Given I am logged in to a custodial account
+    And I am on "Receive"
+    When I tap "Set Username"
+    And I tap text "SatoshiNakamoto"
+    And I type "maria!"
+    And I hide the keyboard
+    And I tap "Set Lightning address"
     Then I see "Address can only contain letters, numbers, and underscores"

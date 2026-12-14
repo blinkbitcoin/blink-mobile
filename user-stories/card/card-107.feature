@@ -10,7 +10,7 @@ Feature: As a cardholder, I want to be stopped while money is on the card, so th
   amount, and "Please withdraw your funds before closing."
 
   Scenario: A balance blocks closing
-    Given my Card Balance holds funds
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Close card account"
-    Then the alert "Warning" names my balance and asks me to withdraw it first
-    And no modal opens
+    Then I see "Warning"

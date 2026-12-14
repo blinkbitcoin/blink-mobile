@@ -9,6 +9,11 @@ Feature: As a tester, I want no real SMS, so that tests do not cost or wait.
   Local and Staging skip the request and go straight to the code screen.
 
   Scenario: Staging
-    Given the app points at Staging
-    When I press "Send via SMS" with a valid number
-    Then the code screen opens without a request being sent
+    Given a standalone bundled build is running
+    And I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via SMS"
+    Then I see "6 Digit Code"

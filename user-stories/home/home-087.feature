@@ -10,6 +10,9 @@ Feature: As a custodial user past the cutoff, I want a reason even without a mig
   disabled."
 
   Scenario: Toast
-    Given receiving is disabled and the non-custodial stack is off
-    When I tap the greyed "Receive"
+    Given a restricted region gate is active
+    And the non-custodial feature flag is off
+    And my account is custodial
+    And I am on Home
+    When I tap "Receive"
     Then a toast reads "Receiving is currently disabled."

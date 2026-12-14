@@ -10,6 +10,8 @@ Feature: As a Blink user, I want an address made of my phone number, so that con
   address** such as "+50370000000@blink.sv", with a copy icon.
 
   Scenario: Copying the phone address
-    Given I am logged in to a custodial account whose phone number is "+50370000000"
-    When I open Settings and tap "+50370000000@blink.sv"
+    Given I am logged in to a custodial account at Level 1
+    When I open Settings
+    And I scroll to "Ways to get paid"
+    And I tap text "+50370000000@blink.sv"
     Then the toast "Copied Lightning address to clipboard" appears

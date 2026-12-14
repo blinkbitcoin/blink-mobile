@@ -10,7 +10,8 @@ Feature: As a Blink user, I want an on-chain address, so that I can receive from
   a bitcoin address with the amount and note when set.
 
   Scenario: On-chain page
-    Given I am on the Lightning page as a level 1 user
-    When I swipe the QR to the left
-    Then the title reads "Bitcoin onchain"
-    And a bitcoin address is shown under the QR
+    Given I am logged in to a custodial account at Level 1
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    Then I see "Bitcoin onchain"
+    And I see "Copy"

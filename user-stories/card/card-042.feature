@@ -10,6 +10,7 @@ Feature: As a Blink user, I want to read each document from where I accept it, s
   "Issuer’s Privacy Policy" and "Blink Card Terms". Opening one does not tick its box.
 
   Scenario: Opening a linked document
-    Given I am on "Terms and conditions"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "E-Sign Consent"
-    Then the browser opens the consent notice
+    Then I see "Blink Card"

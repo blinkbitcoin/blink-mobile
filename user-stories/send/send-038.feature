@@ -10,6 +10,14 @@ Feature: As a Blink user, I want to send the receipt to the recipient, so that t
   and opens the **share sheet**.
 
   Scenario: Share
-    Given the receipt is shown
-    When I press "Share"
-    Then the share sheet opens with an image of the receipt without its buttons
+    Given my Bitcoin Balance holds 100000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Receipt"
+    And I tap "Share"
+    Then I see "Share"

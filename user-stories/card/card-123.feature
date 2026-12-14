@@ -10,7 +10,6 @@ Feature: As a cardholder, I want a refused order explained, so that I know it wa
   again." appears and Card settings is back.
 
   Scenario: No approved application
-    Given my account has no approved card application
-    When I place the order
-    Then the toast "Failed to order your physical card. Please try again." appears
-    And I am back on Card settings
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Failed to order your physical card. Please try again."

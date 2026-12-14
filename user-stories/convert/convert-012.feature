@@ -10,7 +10,8 @@ Feature: As a Blink user in a restricted region, I want the transfer screen to b
   refusal (a restricted region, or Anon Mode) resets the app to Home before anything renders.
 
   Scenario: Transfers are blocked for the region
-    Given a Blink user whose region blocks dollar transfers
-    When they open "Transfer funds"
-    Then the app resets to the Home screen
-    And the transfer screen is not shown
+    Given a restricted region gate is active
+    And I am on "Home"
+    When I open "Transfer funds"
+    Then I see "Send" and "Receive"
+    And I do not see "Transfer funds"

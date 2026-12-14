@@ -10,12 +10,13 @@ Feature: As a cardholder, I want to paste my details into a checkout, so that I 
   what was copied, and the clipboard is cleared after a minute.
 
   Scenario: Copying the card number
-    Given the card details are shown
-    When I tap the copy icon on "Card number"
-    Then the toast "Card number has been copied to clipboard" appears
-    And a minute later the clipboard no longer holds it
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Card number"
+    Then I see text "Card number has been copied to clipboard"
 
   Scenario: Copying the CVV
-    Given the card details are shown
-    When I tap the copy icon on "CVV"
-    Then the toast "CVV has been copied to clipboard" appears
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "CVV"
+    Then I see text "CVV has been copied to clipboard"

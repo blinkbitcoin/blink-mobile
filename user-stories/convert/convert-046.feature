@@ -9,8 +9,10 @@ Feature: As a Blink user, I want an abandoned drain forgotten, so that my next t
   Backing out of a drain leaves no trace: the next plain transfer opens normally.
 
   Scenario: A plain transfer afterwards is not a drain
-    Given the user backed out of a drain conversion without confirming
-    And they never flipped the direction of a plain transfer
-    When they later open "Transfer funds" from the home screen
-    Then the screen opens from Bitcoin to Dollar with no chip highlighted
-    And the toggle and every chip are enabled
+    Given my Dollar Balance holds $5
+    And my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I press back
+    And I open "Transfer funds"
+    Then the top row shows "Bitcoin" and the bottom row shows "Dollar"
+    And I see text "25%"

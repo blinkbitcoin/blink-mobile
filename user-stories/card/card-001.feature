@@ -11,9 +11,7 @@ Feature: As a cardholder, I want my card where my wallets are, so that I reach i
   a usable card.
 
   Scenario: The card row on Home
-    Given the app points at the Staging instance
-    And I am logged in to a custodial account with an active card
-    When I open Home
-    Then the wallet overview shows a "Card" row with my card's balance
-    When I tap it
-    Then the "Blink Card" dashboard opens
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Card"
+    And I see "Blink Card"

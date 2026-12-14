@@ -10,7 +10,15 @@ Feature: As a Blink user, I want to check my history first, so that I decide whe
   history before sending it again." with "Transaction History".
 
   Scenario: History unreadable
-    Given the earlier send's outcome is unknown and my history cannot be read
-    When I slide to send to the same destination
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
     Then I see "This payment may already have gone through. Check your transaction history before sending it again."
-    And "Transaction History" opens my history
+    And I see "Transaction History"

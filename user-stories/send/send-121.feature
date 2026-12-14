@@ -9,6 +9,10 @@ Feature: As a non-custodial user, I want a way forward after a failed quote, so 
   Any other failure opens "A small problem" with the reason and "Change amount".
 
   Scenario: Other failure
-    Given the non-custodial fee quote fails for another reason
-    When I press "Next"
-    Then a sheet shows the reason with "Change amount"
+    Given my active account is non-custodial
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then a sheet reads "A small problem"
+    And I see "Change amount"

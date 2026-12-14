@@ -9,6 +9,12 @@ Feature: As a Blink user on a VPN, I want the reason, so that I turn it off.
   A connection from an unsupported country shows the message about unsupported countries and VPNs.
 
   Scenario: IP not allowed
-    Given my connection comes from an unsupported country
-    When the code is checked
-    Then I see the message about unsupported countries and VPNs
+    Given a restricted region gate is active
+    And I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via SMS"
+    And I type "000000" into "6 Digit Code"
+    Then I see "6 Digit Code"

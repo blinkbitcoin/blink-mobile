@@ -11,7 +11,9 @@ Feature: As a Blink user, I want one prompt at a time, so that modals never stac
   ([[security-017]]).
 
   Scenario: Another modal is open
-    Given the upgrade modal is open
-    And receiving is disabled by the wind-down
-    When I close the upgrade modal
-    Then the migrate-now prompt opens after it
+    Given a trial Level 0 device account
+    And a restricted region gate is active
+    And I am on Home
+    When Home opens
+    And I press "Not now"
+    Then a modal titled "Migrate now to a non-custodial account" opens

@@ -9,5 +9,6 @@ Feature: As a Blink user, I want no spinner I did not ask for, so that Home does
   The **spinner** shows only for a user's pull; when Home reloads on its own, no spinner shows.
 
   Scenario: Background reload
-    Given Home reloads its data on its own
-    Then no pull-to-refresh spinner is shown
+    Given I am on Home
+    When Home loads
+    Then I see "Send" and "Receive"

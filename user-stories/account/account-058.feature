@@ -11,10 +11,10 @@ Feature: As a non-custodial user, I want an empty wallet removed, so that the li
   account hal@blink.sv."; a failure ends "Please try again."
 
   Scenario: An empty wallet is removed after typing delete
-    Given a non-custodial account "hal@blink.sv" with zero balance is listed
-    When I tap the close icon on "hal@blink.sv"
+    Given my active account is non-custodial
+    And network fault injection is active
+    And I am on the profile screen
+    When I tap text "hal@blink.sv"
     Then the modal "Confirm account removal" opens
     When I type "delete" and tap "Confirm"
-    Then the screen is covered by "hal@blink.sv" and "Your account is being closed, please wait..."
-    And then "hal@blink.sv" is gone from the list
-    And the toast "You removed account hal@blink.sv." appears
+    Then I see text "You removed account hal@blink.sv."

@@ -9,6 +9,6 @@ Feature: As a Blink user, I want to refuse a link, so that I can go on scanning.
   No on the "Open Link" alert keeps the scanner open.
 
   Scenario: Decline
-    Given the "Open Link" alert is shown
-    When I press "No"
-    Then I stay on the scanner
+    Given the scanner is open
+    When I tap "No"
+    Then I see "Scan QR"

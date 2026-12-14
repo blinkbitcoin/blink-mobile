@@ -9,7 +9,15 @@ Feature: As a non-custodial user, I want all twelve words, so that my backup is 
   The second step shows words 7 to 12 and "I have saved it" opens "Confirm backup phrase".
 
   Scenario: Second step
-    Given I tapped "Continue" on words 1 to 6
-    Then the screen shows words 7 to 12
+    Given my active account is non-custodial
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Manual backup"
+    And I tap "I understand nobody can recover my wallet if I lose this phrase"
+    And I tap "I understand if somebody gets this phrase, they can steal all my funds."
+    And I tap "Nobody is asking me for this information via message or a call"
+    And I tap "Continue"
+    And I wait 11 seconds
+    And I tap "Continue"
+    Then I see "I have saved it"
     When I tap "I have saved it"
     Then the "Confirm backup phrase" screen opens

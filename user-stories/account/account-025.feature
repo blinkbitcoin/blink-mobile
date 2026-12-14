@@ -10,9 +10,10 @@ Feature: As a non-custodial user, I want my cloud backup found for me, so that I
   one backup goes on at once to the terms, and "Accept" restores the wallet ([[onboarding-009]]).
 
   Scenario: One plain backup
-    Given exactly one unencrypted backup for this app is in my cloud
-    When I tap "Apple iCloud" on "Restore wallet"
+    Given I am not logged in
+    And network fault injection is active
+    When I tap "Login"
+    And I tap "Google Drive"
     Then I see "Restoring your wallet..."
-    And the Terms and Conditions screen opens
     When I press "Accept"
-    Then the success screen "Welcome to non-custodial Blink" shows
+    Then I see "Welcome to non-custodial Blink"

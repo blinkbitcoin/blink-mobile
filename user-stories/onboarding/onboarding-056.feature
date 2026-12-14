@@ -10,5 +10,9 @@ Feature: As an Argentinian user, I want the number rule shown, so that the code 
   beginning of the number."
 
   Scenario: Argentina
-    Given I pick Argentina in the country picker
-    Then an info box reads "Argentinian phone numbers require adding a 9 to the beginning of the number."
+    Given I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    Then I see "Account set up"
+    And I see "Argentinian phone numbers require adding a 9 to the beginning of the number."

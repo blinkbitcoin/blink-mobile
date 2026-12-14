@@ -11,8 +11,10 @@ Feature: As a Blink user, I want the transfer laid out from one wallet to the ot
   starts disabled.
 
   Scenario: Both wallets have a balance
-    Given a Blink user with 10,000 sats and $5 in the dollar wallet who never flipped the direction
-    When they open "Transfer funds" from the home screen
-    Then the top row shows "Bitcoin" with "10,000 SAT" under it
-    And the bottom row shows "Dollar" with "$5.00" under it
+    Given my Bitcoin Balance holds 10,000 sats
+    And my Dollar Balance holds $5
+    When I open "Transfer funds"
+    Then the top row shows "Bitcoin" and the bottom row shows "Dollar"
+    And I see text "10,000 SAT"
+    And I see text "$5.00"
     And the "Review transfer" button is disabled

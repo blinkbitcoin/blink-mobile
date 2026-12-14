@@ -10,5 +10,8 @@ Feature: As a cardholder, I want delivery time and cost before I order, so that 
   for the first card.
 
   Scenario: The delivery
-    Given I am on the "Shipping" step
-    Then "Courier delivery" reads "3-7 business days" and "FREE"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Courier delivery"
+    And I see text "3-7 business days"
+    And I see "FREE"

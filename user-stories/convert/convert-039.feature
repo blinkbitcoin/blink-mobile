@@ -10,6 +10,10 @@ Feature: As a non-custodial user, I want a duplicate caught in the queue, so tha
   went through. Check your balance before confirming this one again."
 
   Scenario: Converted meanwhile
-    Given a transfer of about the same amount went through while this one waited its turn
-    When the user's transfer reaches the wallet
-    Then "A transfer of about this amount just went through. Check your balance before confirming this one again." is shown
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Transfer funds"
+    When I type "1000" into "Bitcoin"
+    And I tap "Review transfer"
+    And I slide to send
+    Then I see "A transfer of about this amount just went through. Check your balance before confirming this one again."

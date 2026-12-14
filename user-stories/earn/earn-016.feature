@@ -9,6 +9,8 @@ Feature: As a Blink user, I want to keep learning after today's rewarded section
   **Continue (No Rewards)** opens the section with "Continue" buttons instead of "Earn".
 
   Scenario: Continuing without rewards
-    Given the "Continue without rewards?" modal
-    When the user taps "Continue (No Rewards)"
-    Then the section opens with "Continue" buttons instead of "Earn" buttons
+    Given I am logged in to a custodial account
+    And I am on "Learn"
+    When I tap "What is Money? "
+    And I tap "Continue (No Rewards)"
+    Then I see "Continue"

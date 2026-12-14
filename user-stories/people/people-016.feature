@@ -9,7 +9,7 @@ Feature: As a new Blink user, I want an empty card explained, so that I do not l
   With no contacts the card reads **No Contacts Found** and has no View all button.
 
   Scenario: No contacts yet
-    Given a custodial user who has never paid or been paid by a username
-    When they open the "People" tab
-    Then the "Frequent Contacts" card reads "No Contacts Found"
+    Given I am logged in to a custodial account
+    When I open "People"
+    Then I see "Frequent Contacts" and "No Contacts Found"
     And there is no "View all contacts" button

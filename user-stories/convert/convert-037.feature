@@ -10,6 +10,10 @@ Feature: As a non-custodial user, I want to wait for the first transfer, so that
   Try again in a few minutes."
 
   Scenario: Earlier transfer still confirming
-    Given an earlier transfer that may still deliver
-    When the user slides to confirm a new transfer
-    Then "Your earlier transfer is still being confirmed. Try again in a few minutes." is shown
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Transfer funds"
+    When I type "1000" into "Bitcoin"
+    And I tap "Review transfer"
+    And I slide to send
+    Then I see "Your earlier transfer is still being confirmed. Try again in a few minutes."

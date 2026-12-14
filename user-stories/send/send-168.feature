@@ -9,6 +9,13 @@ Feature: As a Blink user, I want to leave after Sent, so that I skip the receipt
   "Close" on Sent goes to Home with no receipt.
 
   Scenario: Close
-    Given Sent is shown
-    When I press "Close"
-    Then I am on Home
+    Given my Bitcoin Balance holds 100000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Close"
+    Then I see "Send" and "Receive"

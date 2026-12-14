@@ -10,6 +10,9 @@ Feature: As a Blink user, I want the detail to update by itself, so that I see t
   replaced by a Transaction Hash row.
 
   Scenario: Broadcast
-    Given the detail of a queued on-chain send is open
-    When the server broadcasts the transaction
-    Then the info box is replaced by a "Transaction Hash" row
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open the transaction history
+    And I tap text "OnChain"
+    When I wait 30 seconds
+    Then I see text "Transaction Hash"

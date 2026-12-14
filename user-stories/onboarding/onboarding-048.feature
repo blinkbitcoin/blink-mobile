@@ -9,6 +9,7 @@ Feature: As a new user, I want to go on to my number, so that I create a phone a
   In the phone flow "Accept" opens the login method screen in create-account mode.
 
   Scenario: Phone flow
-    Given I arrived in the phone flow
-    When I press "Accept"
+    Given I am not logged in
+    When I open "Terms and Conditions"
+    And I press "Accept"
     Then the login method screen opens in create-account mode

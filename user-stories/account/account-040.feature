@@ -11,7 +11,7 @@ Feature: As a non-custodial user restoring during an outage, I want to be told i
   later" goes back to the terms to try again.
 
   Scenario: The operators do not answer
-    Given the Spark operators are unreachable
-    When I enter my phrase, tap "Restore wallet" and press "Accept"
-    Then I see "Operator unreachable"
-    And "Try again later" and "Close"
+    Given I am not logged in
+    And network fault injection is active
+    When I tap "Login"
+    Then I see "Operator unreachable", "Try again later" and "Close"

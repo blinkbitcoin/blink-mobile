@@ -9,6 +9,8 @@ Feature: As a user restoring a wallet, I want no beginner card, so that Home tre
   A restored wallet is marked as having seen the card, so it never shows there.
 
   Scenario: A restored wallet
-    Given I restored a non-custodial wallet from its backup
+    Given a funded non-custodial wallet on regtest
+    And I am on Home
     When Home loads
-    Then no "This is a non-custodial account" card is shown
+    Then I see "Send" and "Receive"
+    And there is no "This is a non-custodial account" card

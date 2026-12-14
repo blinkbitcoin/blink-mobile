@@ -10,6 +10,7 @@ Feature: As a new non-custodial user, I want to know why there is no bundle, so 
   tap explains why.
 
   Scenario: No bundle yet
-    Given my active account is non-custodial and has never held funds
-    When I open "Emergency exit" and tap "Download bundle"
+    Given my active account is non-custodial
+    When I open Settings and tap "Emergency exit"
+    And I tap "Download bundle"
     Then the toast "No emergency bundle yet. It's created after your first transaction." appears

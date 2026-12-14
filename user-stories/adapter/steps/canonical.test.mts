@@ -13,6 +13,7 @@ import {
   runFixture,
   scroll,
   setNetwork,
+  swipe,
   tap,
   text,
   type,
@@ -44,6 +45,8 @@ describe('canonical step matchers', () => {
       ['When I scroll to "Send"', [scroll(text('Send'))], null],
       ['When I scroll to and tap "Send"', [scroll(text('Send')), tap(text('Send'))], null],
       ['When I expand "Send"', [scroll(text('Send')), tap(text('Send'))], null],
+      ['When I swipe left', [swipe('left')], null],
+      ['When I pull to refresh', [swipe('down')], null],
       [
         'When I type "maria" into "Invoice or Address"',
         [type('maria', text('Invoice or Address')), hideKeyboard()],
@@ -83,7 +86,10 @@ describe('canonical step matchers', () => {
   });
 
   it('declares explicit capability requirements for non-local/hardware preconditions', async () => {
+    assert.equal((await steps.resolve('When I swipe diagonally')).kind, 'pending');
     const cases: readonly (readonly [string, readonly string[], string | null])[] = [
+      ['Given my username is "satoshi"', ['backend:non-custodial-username'], 'non-custodial'],
+      ['Given I have contacts "maria,jose"', ['backend:contacts'], 'non-custodial'],
       ['Given my Dollar Balance holds $5', ['backend:spark-dollar-token'], 'non-custodial'],
       ['Given a Blink Card backend is available', ['backend:card'], 'custodial'],
       ['Given a trial Level 0 device account', ['backend:device-account'], 'custodial'],

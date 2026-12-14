@@ -10,7 +10,17 @@ Feature: As a Blink user, I want my account closed off after three tries, so tha
   out."
 
   Scenario: The budget is spent
-    Given I have already entered two wrong PINs and no non-custodial wallet is stored on the device
-    When the countdown ends and I enter a third wrong PIN
+    Given I am logged in to a custodial account
+    And I am on "Security and Privacy" with "PIN code" on
+    When I open the app
+    Then I see "Enter your PIN code"
+    When I tap "9" and "9"
+    And I tap "9" and "9"
+    And I wait 11 seconds
+    And I tap "9" and "9"
+    And I tap "9" and "9"
+    And I wait 31 seconds
+    And I tap "9" and "9"
+    And I tap "9" and "9"
     Then I see "Too many failed attempts. Logging out."
-    And the app logs me out to Get Started
+    And the app returns to Get Started

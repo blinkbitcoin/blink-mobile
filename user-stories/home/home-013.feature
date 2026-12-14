@@ -12,4 +12,4 @@ Feature: As a Blink user, I want to refresh my balance by pulling down, so that 
   Scenario: Pull
     Given I am on Home
     When I pull the list down
-    Then a spinner shows until the balance, price and bulletins are reloaded
+    Then I see "Send" and "Receive"

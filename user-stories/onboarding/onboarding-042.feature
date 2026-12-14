@@ -10,7 +10,10 @@ Feature: As a new user, I want to know why there is one choice, so that I am not
   "Non-custodial is temporarily unavailable."
 
   Scenario: Non-custodial switched off
-    Given the non-custodial feature flag is off
-    When Account type selection is shown
-    Then only the "Custodial" card is listed
-    And a banner reads "Non-custodial is temporarily unavailable."
+    Given I am not logged in
+    And the non-custodial feature flag is off
+    When I open the Get Started screen
+    And I press "Create new account"
+    Then I see "Custodial"
+    And I see "Non-custodial is temporarily unavailable."
+    And I do not see "Non-custodial"

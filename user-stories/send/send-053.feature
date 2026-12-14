@@ -9,6 +9,6 @@ Feature: As a Blink user without a camera, I want to be told, so that I paste in
   A device with no camera reads "No camera found" on the scanner.
 
   Scenario: No camera
-    Given the device has no camera
-    When I press "Scan"
+    Given a physical device with a camera is attached
+    When I open "Scan QR"
     Then I see "No camera found"

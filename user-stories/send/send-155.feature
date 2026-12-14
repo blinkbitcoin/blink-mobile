@@ -9,6 +9,11 @@ Feature: As a non-custodial user, I want to send after checking, so that a payme
   When the history is what can tell, "I checked my history, send anyway" sends it.
 
   Scenario: Send anyway
-    Given the outcome-unknown message offers "I checked my history, send anyway"
-    When I press it
-    Then the payment is sent
+    Given a funded non-custodial wallet on regtest
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    And I tap "I checked my history, send anyway"
+    Then I see "Sent"

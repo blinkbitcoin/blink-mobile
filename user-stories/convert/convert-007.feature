@@ -10,7 +10,9 @@ Feature: As a Blink user, I want a clear confirmation that the transfer went thr
   screen: the success badge draws itself in over a green glow and the title rises in under it.
 
   Scenario: Successful transfer
-    Given the "Confirm transfer" screen for 1,000 sats from Bitcoin to Dollar
-    When the user slides the "Transfer Bitcoin to Dollar" control to the end
-    Then the control shows a confirming state while the transfer runs
-    And the "Transfer successful" screen appears with the success badge drawing itself in
+    Given my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I type "1000" into "Bitcoin"
+    And I tap "Review transfer"
+    And I slide to send
+    Then I see "Transfer successful"

@@ -9,8 +9,9 @@ Feature: As a non-custodial user, I want to know a backup exists, so that I do n
   "Backup found" shows the old backup's address and creation date before it is overwritten.
 
   Scenario: A backup already exists
-    Given a backup for this wallet is already in my cloud
-    When I tap "Continue"
-    Then the dialog "Backup found" shows the address and creation date of the old backup
-    When I tap "Overwrite"
-    Then the new backup is uploaded
+    Given my active account is non-custodial
+    And network fault injection is active
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Google Drive"
+    And I tap "Continue"
+    Then I see "Backup found" and "Overwrite"

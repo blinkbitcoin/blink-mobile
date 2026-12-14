@@ -10,7 +10,6 @@ Feature: As a Blink user, I want a second factor on my login, so that a stolen c
   Enabled**. Disabled, it opens the "Two-factor authentication" setup key screen with "Learn how".
 
   Scenario: Starting the setup
-    Given I am logged in to a custodial account without 2FA
+    Given I am logged in to a custodial account
     When I open Settings and tap "2FA: Disabled"
-    Then the "Two-factor authentication" screen reads "Copy this setup key into your authenticator app."
-    And it offers "Learn how"
+    Then I see "Two-factor authentication", "Copy this setup key into your authenticator app." and "Learn how"

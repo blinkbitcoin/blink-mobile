@@ -12,9 +12,9 @@ Feature: As a Blink user, I want to protect my account with an authenticator app
   offers "Learn how" ([[onboarding-031]]).
 
   Scenario: The setup key from Settings
-    Given I am logged in to a custodial account without an authenticator
+    Given I am logged in to a custodial account at Level 1
     When I open Settings and tap "2FA: Disabled"
-    Then I see "Copy this setup key into your authenticator app." with the key and a QR code
-    And the buttons "Next" and "Learn how"
-    When I tap the key
+    Then I see "Copy this setup key into your authenticator app."
+    And I see "Next" and "Learn how"
+    When I tap "Copy secret"
     Then the toast "Secret copied to clipboard!" appears

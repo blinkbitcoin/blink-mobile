@@ -10,7 +10,9 @@ Feature: As a Blink user, I want to copy a transaction's identifiers, so that I 
   clipboard**: Hash, Preimage / Proof of Payment, Payment Request and Transaction Hash.
 
   Scenario: Copying the preimage
-    Given the detail of a settled Lightning payment with a preimage
-    When the user taps the copy icon on the "Preimage / Proof of Payment" row
-    Then a toast reads "Preimage / Proof of Payment has been copied to clipboard"
-    And the clipboard holds the preimage
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    And I tap text "1,000"
+    And the user taps the copy icon on the "Preimage / Proof of Payment" row
+    Then I see text "Preimage / Proof of Payment has been copied to clipboard"

@@ -11,9 +11,8 @@ Feature: As a Blink user, I want a celebration when a section is done, so that f
   **Keep digging!** button back to the tabs.
 
   Scenario: Last question answered
-    Given the last unfinished lesson of "Bitcoin: What is it?"
-    When the user answers correctly and returns to the section
-    Then a screen with an orange header shows "You Earned" over the section's sats
-    And the text "You've completed" over "Bitcoin: What is it?"
-    When the user taps "Keep digging!"
-    Then the "Earn" tab path is shown with the section marked done
+    Given I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    Then I see "You Earned", "You've completed" and "Bitcoin: What is it?"
+    When I tap "Keep digging!"
+    Then I see "Learn"

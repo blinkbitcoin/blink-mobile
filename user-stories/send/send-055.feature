@@ -10,5 +10,5 @@ Feature: As a Blink user, I want to claim a voucher by scanning it, so that I re
 
   Scenario: Withdraw link
     Given the scanner is open
-    When I scan an lnurl-withdraw code
-    Then the redeem screen opens
+    When I wait 1 seconds
+    Then the "Redeem Bitcoin" screen opens

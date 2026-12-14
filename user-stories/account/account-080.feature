@@ -9,6 +9,9 @@ Feature: As a non-custodial user, I want a failed download told, so that I retry
   A failure toasts "Could not download the emergency bundle."
 
   Scenario: The export fails
-    Given the bundle on the device cannot be decrypted for sharing
-    When I tap "Download bundle" and "Download"
+    Given my active account is non-custodial
+    And network fault injection is active
+    When I open Settings and tap "Emergency exit"
+    And I tap "Download bundle"
+    And I tap "Download"
     Then the toast "Could not download the emergency bundle." appears

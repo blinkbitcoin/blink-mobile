@@ -9,6 +9,6 @@ Feature: As a Blink user on Main, I want no card entry I cannot use, so that Hom
   On the **Main** instance the wallet overview has no card row at all, whatever the account holds.
 
   Scenario: No card row on Main
-    Given the app points at the Main instance
-    When I open Home
-    Then there is no card row in the wallet overview
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"

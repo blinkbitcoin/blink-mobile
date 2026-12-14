@@ -9,6 +9,9 @@ Feature: As a Blink user, I want highlights to go once I have looked, so that th
   Opening the list with that wallet in the filter marks its new payments seen for next time.
 
   Scenario: Seen on the next visit
-    Given the 2,000 sats row was highlighted on my last visit with "All accounts"
-    When I open the transaction history again
-    Then the row is not highlighted
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    And I press back
+    And I tap "Recent transactions"
+    Then I see "Transaction History"

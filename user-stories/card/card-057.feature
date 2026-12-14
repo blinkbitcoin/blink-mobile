@@ -12,8 +12,7 @@ Feature: As an investor, I want to be told to consolidate, so that I do not depo
   transfer between wallets.
 
   Scenario: Split funds
-    Given my Bitcoin and Dollar wallets together hold the amount but neither alone does
-    When I reach the balance check
-    Then I see "Your funds are split"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Convert"
-    Then the transfer screen opens
+    Then I see "Your funds are split"

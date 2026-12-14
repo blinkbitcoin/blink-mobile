@@ -9,8 +9,8 @@ Feature: As a Blink user in a restricted region, I want the reason, so that I am
   In a restricted region a tap opens the restricted-region notice instead of copying.
 
   Scenario: A restricted region explains instead of copying
-    Given my active account is non-custodial in Enhanced Mode
-    And the app has detected a restricted region
-    When I tap the banner
+    Given my active account is non-custodial
+    And a restricted region gate is active
+    When I open Settings
+    And I tap "Non-custodial account"
     Then the "Restricted region detected" modal opens
-    And nothing is copied

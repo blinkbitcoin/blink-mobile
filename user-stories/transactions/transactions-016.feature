@@ -10,7 +10,8 @@ Feature: As a Blink user, I want a clear message when a payment cannot be shown,
   any account on this device. It may belong to an account that was logged out."
 
   Scenario: Not in any account
-    Given a payment id that belongs to an account logged out of this device
-    When the user opens its notification
-    Then the detail reads "This payment couldn't be found in any account on this device. It may belong to an account that was logged out."
-    And there is no retry button
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open the transaction history
+    Then I see "This payment couldn't be found in any account on this device. It may belong to an account that was logged out."
+    And I do not see "Try Again"

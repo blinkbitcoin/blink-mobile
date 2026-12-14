@@ -10,6 +10,10 @@ Feature: As a Blink user, I want closing the app not to reset the count, so that
   entry: "2 attempts remaining."
 
   Scenario: The count survives a relaunch
-    Given I have entered one wrong PIN
-    When I force-quit the app and open it again
-    Then the keypad reads "2 attempts remaining."
+    Given I am on "Security and Privacy" with "PIN code" on
+    When I open the app
+    Then I see "Enter your PIN code"
+    When I tap "9" and "9"
+    And I tap "9" and "9"
+    And I open the app
+    Then I see text "2 attempts remaining."

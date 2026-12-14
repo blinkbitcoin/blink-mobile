@@ -10,7 +10,7 @@ Feature: As a Blink user in a restricted region, I want to know why mode is lock
 
   Scenario: A restricted region blocks the switch
     Given my active account is non-custodial
-    And the app has detected a restricted region
-    When I tap the "Mode" row
+    And a restricted region gate is active
+    When I open Settings and tap "Mode: Enhanced"
     Then the "Restricted region detected" modal opens
-    And the mode selection screen does not open
+    And I do not see "Select non-custodial mode"

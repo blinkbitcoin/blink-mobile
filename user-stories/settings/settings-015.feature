@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want an address only once my wallet is safe,
   button.
 
   Scenario: Backup required before creating
-    Given my active account is non-custodial with no Lightning address and no completed backup
+    Given my active account is non-custodial
     When I open Settings and tap "Create Lightning address"
     Then the modal "Back up your wallet first" opens
     When I tap "Back up wallet"

@@ -9,6 +9,9 @@ Feature: As a Blink user, I want to know which rail pays, so that I understand t
   The Type row reads "Lightning", "Intraledger", "Onchain" or "Spark".
 
   Scenario: On-chain
-    Given I am sending to a bitcoin address
-    When review opens
-    Then the Type row reads "Onchain"
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then the "Type" row reads "Onchain"

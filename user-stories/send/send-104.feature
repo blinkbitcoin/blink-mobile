@@ -9,6 +9,11 @@ Feature: As a Blink user, I want the payee's maximum shown, so that I do not sen
   An amount over an LNURL's maximum reads "… maximum" under the amount and holds Next.
 
   Scenario: LNURL maximum
-    Given a Lightning address takes at most 100,000 sats
-    When I type 200,000 sats
-    Then the line under the amount reads "100,000 SAT maximum" and "Next" is disabled
+    Given network fault injection is active
+    And my Bitcoin Balance holds 300000 sats
+    And I am on "Send"
+    When I type "alice@example.com" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "2"
+    Then I see text "100,000 SAT maximum"
+    And "Next" is disabled

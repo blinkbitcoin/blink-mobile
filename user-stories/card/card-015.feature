@@ -11,6 +11,11 @@ Feature: As a cardholder, I want every card setting in one place, so that I can 
   "Danger zone".
 
   Scenario: The groups
-    Given I hold an active card
+    Given a Blink Card backend is available
     When I open "Card settings"
-    Then I see "Account Information", "Notifications", "Card management", "Support", "Account" and "Danger zone"
+    Then I see "Account Information"
+    And I see "Notifications"
+    And I see "Card management"
+    And I see "Support"
+    And I see "Account"
+    And I see "Danger zone"

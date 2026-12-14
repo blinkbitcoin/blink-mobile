@@ -11,7 +11,6 @@ Feature: As a cardholder, I want a replacement fast, so that losing a card does 
   the current card before continuing.
 
   Scenario: A lost physical card
-    Given I hold an active physical card
-    When I open "Replace card", pick "Lost card" and tap "Continue"
-    Then my card is locked
-    And "Delivery options" opens
+    Given a Blink Card backend is available
+    When I open "Replace card"
+    Then I see "Delivery options"

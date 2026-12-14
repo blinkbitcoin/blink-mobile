@@ -10,6 +10,7 @@ Feature: As a cardholder, I want no button for a card already added, so that I d
   a failure shows the toast "Unexpected error occurred".
 
   Scenario: Added
-    Given I added the card to the phone's wallet
-    When I return to "Add your card"
-    Then there is no "Add to" button
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"
+    And I do not see "Add to"

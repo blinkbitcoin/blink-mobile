@@ -10,6 +10,11 @@ Feature: As a Blink user, I want to ask for another code when mine does not arri
   minutes, with no button.
 
   Scenario: Countdown
-    Given the code screen just opened
-    Then I see "Send Again" followed by a timer starting at 2:30
-    And no button
+    Given I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via SMS"
+    Then I see "6 Digit Code"
+    And I see "Send Again"

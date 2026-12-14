@@ -11,6 +11,11 @@ Feature: As a non-custodial user, I want my phrase never painted where it can be
   protection is on; a spinner shows meanwhile.
 
   Scenario: Protection on
-    Given screenshot protection can be turned on
-    When I open the backup phrase screen
-    Then a spinner shows briefly and then the words are shown
+    Given my active account is non-custodial
+    When I open Settings and tap "Backup phrase"
+    And I tap "I understand nobody can recover my wallet if I lose this phrase"
+    And I tap "I understand if somebody gets this phrase, they can steal all my funds."
+    And I tap "Nobody is asking me for this information via message or a call"
+    And I tap "Continue"
+    Then I see "Backup phrase"
+    And I see "Do not show this to anyone, including support"

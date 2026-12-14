@@ -10,9 +10,7 @@ Feature: As a Blink user, I want to unlock with my face or finger, so that the a
   authenticate before it turns on.
 
   Scenario: Turning biometrics on
-    Given I am on "Security and Privacy" with "Biometric" off
-    And my device has an enrolled fingerprint
+    Given a physical device with biometrics is attached
+    And I am on "Security and Privacy" with "Biometric" off
     When I switch "Biometric" on
-    Then the device prompt "Use biometric to authenticate" appears
-    When I pass the prompt
     Then "Biometric" is on

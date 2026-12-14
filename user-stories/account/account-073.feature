@@ -9,6 +9,9 @@ Feature: As a non-custodial user, I want each warning read, so that I understand
   Continue stays disabled until all three are ticked.
 
   Scenario: One unticked
-    Given I am on "Keep your backup phrase secret!"
-    When I tick two of the three statements
+    Given my active account is non-custodial
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Manual backup"
+    And I tap "I understand nobody can recover my wallet if I lose this phrase"
+    And I tap "I understand if somebody gets this phrase, they can steal all my funds."
     Then "Continue" is disabled

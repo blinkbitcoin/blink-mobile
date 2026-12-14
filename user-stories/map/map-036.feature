@@ -9,6 +9,8 @@ Feature: As a Blink user, I want the badge current, so that a place that just cl
   The badge is re-evaluated every minute while the sheet is open.
 
   Scenario: Closing time passes
-    Given the sheet shows "Open now" one minute before closing
-    When a minute passes
-    Then the badge reads "Closed"
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    And I wait 60 seconds
+    Then I see "Closed"

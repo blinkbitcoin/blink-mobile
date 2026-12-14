@@ -9,6 +9,8 @@ Feature: As a Blink user learning without rewards, I want completion without sat
   Without rewards the line reads "You've completed".
 
   Scenario: No rewards
-    Given a non-custodial user who completed a lesson
-    When they open it
-    Then the bottom reads "You've completed"
+    Given my active account is non-custodial
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap "Correct"
+    Then I see "You've completed"

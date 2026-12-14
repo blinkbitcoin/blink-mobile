@@ -9,6 +9,12 @@ Feature: As a Blink user, I want no false stop on a send-all, so that emptying a
   The check is skipped for a send-all the backend settles itself, and after a first attempt.
 
   Scenario: Backend send-all
-    Given I slid to 100% for maria@blink.sv
-    When review opens
-    Then no "Total exceeds your balance" line is shown
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    Then I see "Slide to send"
+    And I do not see text "Total exceeds your balance"

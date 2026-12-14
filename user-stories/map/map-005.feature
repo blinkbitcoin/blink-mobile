@@ -11,8 +11,8 @@ Feature: As a Blink user, I want the essentials of a place without reading a ful
   hours when known.
 
   Scenario: Opening a place
-    Given the map with a pin for "Café Lolita"
-    When the user taps the pin
-    Then a sheet slides up showing "Café Lolita" with a share icon
-    And a "Navigate" button under the name
-    And the address and opening hours under the status row
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    Then I see text "Café Lolita"
+    And I see "Navigate"

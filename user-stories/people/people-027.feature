@@ -10,8 +10,8 @@ Feature: As a Blink user, I want to pay a contact even when their history fails,
   button keeps its place.
 
   Scenario: Query fails
-    Given a contact and a transactions query that returns an error
-    When the user opens their detail
-    Then a toast reads "Error loading transactions"
-    And the list area is blank
-    And the "Send" button stays at the bottom
+    Given network fault injection is active
+    And I have contacts "maria"
+    And I am on "All Contacts"
+    When I tap text "maria@blink.sv"
+    Then I see "Error loading transactions" and "Send"

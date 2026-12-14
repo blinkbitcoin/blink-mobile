@@ -10,6 +10,9 @@ Feature: As a Blink user, I want to prove the app works, so that I am not locked
   rejected one shows the server's message.
 
   Scenario: Validation
-    Given I added the key to my authenticator app
-    When I tap "Next" and type the six digits from the app
-    Then "Back up your key" opens
+    Given network fault injection is active
+    And I am logged in to a custodial account at Level 1
+    When I open Settings and tap "2FA: Disabled"
+    And I tap "Next"
+    And I type "000000"
+    Then I see "Back up your key"

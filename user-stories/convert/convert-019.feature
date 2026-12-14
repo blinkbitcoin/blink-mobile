@@ -9,7 +9,8 @@ Feature: As a Blink user, I want no transfer that arrives as zero, so that I do 
   **Review transfer** stays disabled while the receiving side rounds to less than one unit.
 
   Scenario: Rounds to zero
-    Given the "Transfer funds" screen from Bitcoin to Dollar
-    When the user types 1 sat
-    Then the Dollar row shows $0.00
+    Given my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I type "1" into "Bitcoin"
+    Then I see text "$0.00"
     And the "Review transfer" button is disabled

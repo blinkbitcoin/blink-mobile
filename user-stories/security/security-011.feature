@@ -10,8 +10,8 @@ Feature: As a Blink user, I want secrets behind my lock, so that someone holding
   lock again before showing anything: biometrics first when it is on, the PIN challenge otherwise.
 
   Scenario: Card details behind biometrics
-    Given biometrics is on and I hold a card on the Staging instance
-    When I open the card dashboard and tap "Details"
-    Then the device prompt "Authenticate to view card details" appears
-    When I pass the prompt
-    Then the card details are shown
+    Given a Blink Card backend is available
+    And a physical device with biometrics is attached
+    When I open the card dashboard
+    And I tap "Details"
+    Then I see "Card details"

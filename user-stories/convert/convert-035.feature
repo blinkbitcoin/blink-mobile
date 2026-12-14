@@ -10,7 +10,12 @@ Feature: As a Blink user, I want to land on my new balances, so that I see the r
   the stack, so Back does not reopen them.
 
   Scenario: Return to Home
-    Given the "Transfer successful" screen is showing
-    When the badge has settled and two seconds pass
-    Then the Home screen is shown with the updated balances
-    And pressing Back does not return to the transfer screens
+    Given my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I type "1000" into "Bitcoin"
+    And I tap "Review transfer"
+    And I slide to send
+    And I wait 3 seconds
+    And I press back
+    Then I see "Send" and "Receive"
+    And I do not see "Confirm transfer"

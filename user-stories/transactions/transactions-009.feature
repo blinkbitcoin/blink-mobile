@@ -10,7 +10,8 @@ Feature: As a Blink user, I want the top of a transaction to say what happened, 
   amount in the display currency and a receive icon.
 
   Scenario: A received payment
-    Given a Blink user who received 2,000 sats
-    When they tap that row in the history
-    Then the header reads "You received" with the amount in the display currency
-    And a receive icon is shown
+    Given I am logged in
+    And my Bitcoin Balance holds 2000 sats
+    When I open the transaction history
+    And I tap text "2,000"
+    Then I see "You received"

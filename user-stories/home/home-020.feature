@@ -11,7 +11,11 @@ Feature: As a Blink user whose region stopped allowing dollars, I want a one-tap
   and a "Transfer" button that converts the whole balance to bitcoin.
 
   Scenario: Custodial
-    Given my region restricts the Dollar Balance and it holds $5.00
+    Given a restricted region gate is active
+    And my Dollar Balance holds $5
     When Home is focused
-    Then a modal reads "Dollar Balance is not available in your region" with "You have $5.00"
-    And pressing "Transfer" converts it and closes the modal
+    Then I see "Dollar Balance is not available in your region"
+    And I see text "$5.00"
+    When I press "Transfer"
+    Then I see "Send" and "Receive"
+    And I do not see "Dollar Balance is not available in your region"

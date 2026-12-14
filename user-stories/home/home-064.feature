@@ -9,6 +9,8 @@ Feature: As a user without a wallet, I want one tap from the prompt to sign-up, 
   The sheet's "Log in / create account" button opens the Terms and Conditions in the phone flow.
 
   Scenario: Log in / create account
-    Given the sheet is open
-    When I press "Log in / create account"
-    Then the Terms and Conditions screen opens
+    Given I am not logged in
+    And I am on Home
+    When I press "Receive"
+    And I press "Log in / create account"
+    Then I see "Terms and Conditions"

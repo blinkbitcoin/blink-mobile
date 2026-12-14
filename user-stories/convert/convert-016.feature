@@ -10,6 +10,8 @@ Feature: As a Blink user who always converts the same way, I want Transfer to op
   to with the toggle.
 
   Scenario: The direction is remembered
-    Given I flipped "Transfer funds" to Dollar to Bitcoin and left
-    When I open "Transfer funds" again
+    Given I am on "Transfer funds"
+    When I tap text "Switch"
+    And I press back
+    And I open "Transfer funds"
     Then the top row shows "Dollar" and the bottom row shows "Bitcoin"

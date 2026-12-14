@@ -9,6 +9,11 @@ Feature: As a Blink user, I want the reason back after closing it, so that I can
   Tapping "Something went wrong" under the amount opens the sheet again.
 
   Scenario: Reopen
-    Given I closed the limit sheet
-    When I tap "Something went wrong" under the amount
-    Then the sheet opens again
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap "Something went wrong"
+    Then a sheet reads "A small problem"

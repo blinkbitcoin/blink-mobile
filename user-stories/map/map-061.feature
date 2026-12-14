@@ -9,8 +9,11 @@ Feature: As a merchant, I want to abandon a draft, so that I start fresh next ti
   The close icon slides the panel away and the next Add to map starts empty.
 
   Scenario: Closing discards the panel
-    Given the "Suggest business" panel with a name typed
-    When the user taps the close icon on the panel
-    Then the panel slides away and the search bar and tab bar return
-    When the user taps "Add to map" again
-    Then the first step is empty
+    Given I am logged in to a custodial account at Level 2
+    And I am on "Map"
+    When I tap "Add to map"
+    And I type "Café Lolita" into "What the place is called"
+    And I tap the "Close" icon
+    Then I see "Search" and "Add to map"
+    When I tap "Add to map"
+    Then "Continue" is disabled

@@ -10,6 +10,10 @@ Feature: As a Blink user, I want a cheaper, slower tier, so that I save on a pay
   account.
 
   Scenario: Choose Economy
-    Given the row reads "Priority ~ 10m"
-    When I tap it and choose "Economy"
-    Then the row reads "Economy ~ 24h"
+    Given network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I tap "Transaction priority"
+    And I tap "Economy"
+    Then I see "Economy"

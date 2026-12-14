@@ -9,6 +9,6 @@ Feature: As a cardholder, I want to correct the address before ordering, so that
   Back on the "Confirm" step returns to "Shipping" with the address as it was.
 
   Scenario: Back steps back
-    Given I am on the "Confirm" step
-    When I press back
-    Then I am on the "Shipping" step with my address filled in
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Shipping"

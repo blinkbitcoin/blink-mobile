@@ -12,7 +12,8 @@ Feature: As a Blink user, I want to know my options before I commit, so that I p
   is on. Closing it without one counts as a dismissal.
 
   Scenario: Setting an authenticator
-    Given I tapped "Set" on the Home card
-    When I tap "Set authenticator" on "Set two-factor authentication now"
+    Given I am logged in to a custodial account at Level 1
+    When I open Settings and tap "Set two-factor authentication"
+    Then I see "Set two-factor authentication now"
+    When I tap "Set authenticator"
     Then "Protect your funds with an authenticator" opens
-    And after the onboarding ends I am back on Home

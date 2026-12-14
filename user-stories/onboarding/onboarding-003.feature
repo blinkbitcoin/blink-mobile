@@ -10,7 +10,8 @@ Feature: As a Blink user, I want a back button when I add an account on top of m
   back button is shown.
 
   Scenario: Reached through Add account
-    Given I am logged in and press Add account
-    When Get Started opens
-    Then a header with a back button is shown
-    And pressing it returns me to where I came from
+    Given I am logged in on Home
+    When I open "Get Started"
+    Then the Get Started screen opens
+    When I press back
+    Then I see "Accounts"

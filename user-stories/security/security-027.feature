@@ -9,6 +9,9 @@ Feature: As a Blink user, I want to abandon setting a PIN, so that nothing half-
   Leaving the keypad before both entries match leaves the switch off.
 
   Scenario: Leaving without setting
-    Given the keypad shows "Set your PIN code"
-    When I tap the back caret in the top-left corner
-    Then I am back on "Security and Privacy" with "PIN code" still off
+    Given I am on "Security and Privacy" with "PIN code" off
+    When I tap "PIN code"
+    Then I see "Set your PIN code"
+    When I press back
+    Then I see "Security and Privacy"
+    And "PIN code" is off

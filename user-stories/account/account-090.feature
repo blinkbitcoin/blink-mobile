@@ -9,6 +9,9 @@ Feature: As a returning user, I want to stop for now, so that I come back later.
   "Close" abandons the attempt and returns to the restore method.
 
   Scenario: Giving up for now
-    Given I am on "Operator unreachable"
+    Given I am not logged in
+    And network fault injection is active
+    When I tap "Login"
+    Then I see "Operator unreachable"
     When I tap "Close"
-    Then "Restore wallet" opens
+    Then I see "Restore wallet"

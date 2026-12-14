@@ -10,8 +10,9 @@ Feature: As a Blink user who owes 2FA, I want it in front of me, so that I set i
   the account banner and opens the setup.
 
   Scenario: The banner asks for a second factor
-    Given I am logged in to a custodial account that owes a second factor and has none
+    Given I am logged in to a custodial account
+    And network fault injection is active
     When I open Settings
-    Then a card titled "Set two-factor authentication" reads "Protect your account from unauthorized access by setting it up."
-    When I tap the card
-    Then the "Set two-factor authentication now" screen opens with "Set authenticator"
+    Then I see "Set two-factor authentication" and "Protect your account from unauthorized access by setting it up."
+    When I tap "Set two-factor authentication"
+    Then I see "Set two-factor authentication now" and "Set authenticator"

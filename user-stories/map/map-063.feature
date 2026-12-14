@@ -10,8 +10,16 @@ Feature: As a merchant, I want to retry after a bad connection, so that my place
   retry resends the same attempt.
 
   Scenario: No connection
-    Given the panel filled in and no connection
-    When the user taps "Submit request"
-    Then the panel reads "The place could not be sent. Check your connection and try again."
-    When the connection returns and the user taps "Submit request"
-    Then the success toast is shown
+    Given live BTCMap submission is available
+    And I am logged in to a custodial account at Level 2
+    And I am on "Map"
+    When I tap "Add to map"
+    And I type "Café Lolita" into "What the place is called"
+    And I tap "Continue"
+    And I tap "Cafés"
+    And I go offline
+    And I tap "Submit request"
+    Then I see "The place could not be sent. Check your connection and try again."
+    When I go back online
+    And I tap "Submit request"
+    Then I see "Place sent to BTC Map — thanks for adding it. New places can take a while to appear on the map."

@@ -9,7 +9,10 @@ Feature: As a non-custodial user, I want to retry after a dropped connection, so
   A network error reads "Something went wrong" and opens "A small problem" with "Try again".
 
   Scenario: Non-custodial network error
-    Given the non-custodial fee quote fails for lack of a connection
-    When I press "Next"
+    Given my active account is non-custodial
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
     Then a sheet reads "Network error. Please check your connection and try again."
-    And "Try again" asks for the fee again
+    And I see "Try again"

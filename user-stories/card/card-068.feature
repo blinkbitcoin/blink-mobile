@@ -9,6 +9,6 @@ Feature: As a cardholder, I want the settings one tap away, so that I manage the
   A gear in the dashboard's header opens **Card settings**.
 
   Scenario: Opening the settings
-    Given I am on the card dashboard
-    When I tap the gear in the header
-    Then "Card settings" opens
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Card settings"

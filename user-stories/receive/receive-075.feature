@@ -10,6 +10,9 @@ Feature: As a non-custodial user, I want a fresh address once one has been paid,
   visit, or the same screen when the deposit arrives while it is open, shows a new address.
 
   Scenario: Deposit landed
-    Given a deposit landed on the address shown
-    When the deposit appears in my history
-    Then the page shows a new address
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    Then I see "Bitcoin onchain"
+    And I see "Copy"

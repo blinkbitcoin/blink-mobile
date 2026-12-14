@@ -9,5 +9,8 @@ Feature: As a Blink user in a gated region, I want no dollar request, so that I 
   The toggle is disabled when the Dollar Balance is gated.
 
   Scenario: Gated
-    Given my region gates the Dollar Balance
-    Then the wallet pill cannot be toggled
+    Given I am logged in
+    And a restricted region gate is active
+    When I open Receive
+    Then I see "Bitcoin"
+    And "Bitcoin" is disabled

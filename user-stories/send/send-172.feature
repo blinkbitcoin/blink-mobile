@@ -9,6 +9,14 @@ Feature: As a Blink user, I want to leave the receipt, so that I am back where I
   "Close" under "Share", or the close button, returns to Home.
 
   Scenario: Close
-    Given the receipt is shown
-    When I press "Close"
-    Then I am back on Home
+    Given my Bitcoin Balance holds 100000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Receipt"
+    And I tap "Close"
+    Then I see "Send" and "Receive"

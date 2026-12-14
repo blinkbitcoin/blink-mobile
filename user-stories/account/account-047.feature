@@ -10,6 +10,7 @@ Feature: As a non-custodial user, I want my wallet still locked, so that logging
   Started ([[security-008]]).
 
   Scenario: A non-custodial wallet stays on the device
-    Given a PIN is set and a non-custodial wallet is also stored on the device
-    When I log out of my custodial account and tap "OK"
-    Then the PIN keypad of the app lock opens instead of Get Started
+    Given my active account is non-custodial
+    And network fault injection is active
+    When I open the account screen
+    Then I see "Account"

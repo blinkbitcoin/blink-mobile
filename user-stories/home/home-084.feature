@@ -9,6 +9,9 @@ Feature: As a custodial user winding down, I want the migration one tap from the
   "Migrate now" opens the migration entry screen.
 
   Scenario: Migrate
-    Given the prompt is open
-    When I press "Migrate now"
-    Then the migration entry screen opens
+    Given a restricted region gate is active
+    And my account is custodial
+    And I am on Home
+    When Home opens
+    And I press "Migrate now"
+    Then I see "Move to non-custodial"

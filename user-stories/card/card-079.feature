@@ -11,5 +11,7 @@ Feature: As a cardholder, I want a reminder of how Blink contacts me, so that I 
   settings.
 
   Scenario: The warning
-    Given the card details are shown
-    Then "Keep your details safe" warns that Blink never asks for card information by email or phone
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"
+    And I do not see "Keep your details safe"

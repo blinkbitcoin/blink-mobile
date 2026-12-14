@@ -9,6 +9,9 @@ Feature: As a Blink user, I want to hand a friend my invite link, so that they j
   The **Invite a friend** card's share icon shares the invite link **https://get.blink.sv/{username}**.
 
   Scenario: Sharing the link
-    Given a custodial user "maria" on the "People" tab
-    When they tap the share icon on the "Invite a friend" card
-    Then the share sheet opens with "https://get.blink.sv/maria"
+    Given I am logged in to a custodial account
+    And my username is "maria"
+    And I am on "People"
+    When I scroll to and tap "Invite a friend"
+    And I tap "Share"
+    Then I see text "https://get.blink.sv/maria"

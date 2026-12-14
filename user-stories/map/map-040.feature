@@ -10,8 +10,10 @@ Feature: As a Blink user, I want to retry rather than assume the place has no de
   the header keeps the name from the snapshot.
 
   Scenario: Failed
-    Given no connection
-    When the user taps a pin and expands the sheet
-    Then a row reads "Couldn't load this place" with "Try Again"
+    Given live BTCMap submission is available
+    And no connection
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    Then I see "Couldn't load this place" and "Try Again"
     When the connection returns and the user taps "Try Again"
-    Then the rows are shown
+    Then I see "Navigate"

@@ -9,6 +9,9 @@ Feature: As a Blink user, I want to go on to the next lesson, so that I keep my 
   **Keep digging!** returns to the section with the card marked earned.
 
   Scenario: Back to the section
-    Given the right answer was given
-    When the user taps "Keep digging!"
-    Then the section carousel is shown with the card marked "1 sat earned"
+    Given I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap text "Earn 1 sat"
+    And I tap "Digital money"
+    And I tap "Keep digging!"
+    Then I see text "1 sat earned"

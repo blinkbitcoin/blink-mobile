@@ -9,6 +9,13 @@ Feature: As a Blink user, I want to fix my number or channel, so that the next c
   "Send Again" returns to the phone number screen.
 
   Scenario: Send Again
-    Given the "Send Again" button is shown
-    When I press it
-    Then I return to the phone number screen
+    Given network fault injection is active
+    And I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via SMS"
+    And I type "111111" into "6 Digit Code"
+    And I press "Send Again"
+    Then I see "Account set up"

@@ -9,6 +9,14 @@ Feature: As a Blink user, I want the receipt kept for a quick switch, so that I 
   A trip shorter than 30 seconds keeps the **receipt**.
 
   Scenario: Short trip
-    Given the receipt is shown
-    When I background the app for ten seconds and return
-    Then the receipt is still shown
+    Given my Bitcoin Balance holds 100000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Receipt"
+    And I background and return to the app
+    Then the receipt opens

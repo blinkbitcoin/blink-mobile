@@ -9,6 +9,8 @@ Feature: As a Blink user, I want to back out of the prompt, so that nothing chan
   Closing the device prompt leaves the switch off.
 
   Scenario: Closing the prompt
-    Given my device has an enrolled fingerprint
-    When I switch "Biometric" on and cancel the device prompt
+    Given a physical device with biometrics is attached
+    And I am on "Security and Privacy" with "Biometric" off
+    When I switch "Biometric" on
+    And I press back
     Then "Biometric" stays off

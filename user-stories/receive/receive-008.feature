@@ -10,6 +10,8 @@ Feature: As a Blink user, I want to control how long a request stays valid, so t
   offers 24, 12, 4 and 1 hours; choosing one generates a new invoice.
 
   Scenario: Choose
-    Given the chooser is open on a bitcoin invoice
-    When I pick "4 hours"
-    Then the link reads "Expiration Time: 4h" and a new invoice is generated
+    Given I am logged in
+    And I am on "Receive"
+    When I tap "Expiration Time"
+    And I tap text "4 hours"
+    Then I see text "Expiration Time: 4h"

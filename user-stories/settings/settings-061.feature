@@ -10,8 +10,8 @@ Feature: As a Blink user without an address, I want to create one from Settings,
   the address cannot be changed later.
 
   Scenario: Creating an address
-    Given I am logged in to a custodial account with no username
-    When I tap "Create Lightning address"
-    And I type "satoshi" and tap "Set Lightning address"
-    Then the modal closes
-    And the row now reads "satoshi@blink.sv"
+    Given I am logged in to a custodial account
+    When I open Settings and tap "Create Lightning address"
+    And I type "satoshi" into "SatoshiNakamoto"
+    And I tap "Set Lightning address"
+    Then I see text "satoshi@blink.sv"

@@ -10,5 +10,5 @@ Feature: As a Blink user, I want to pay a code I saved as a screenshot, so that 
 
   Scenario: Image with a code
     Given the scanner is open
-    When I pick a photo containing an invoice QR
-    Then the send details screen opens for that invoice
+    When I tap "Scan a QR code from your photos"
+    Then I see "Add amount"

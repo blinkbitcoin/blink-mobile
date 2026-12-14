@@ -9,6 +9,6 @@ Feature: As a non-custodial user, I want to back up again, so that I can add or 
   **Back up your wallet** reopens the backup method screen.
 
   Scenario: Redoing the backup
-    Given I am on Settings with a backed-up non-custodial account
-    When I tap "Back up your wallet"
+    Given my active account is non-custodial
+    When I open Settings and tap "Back up your wallet"
     Then the "Choose your backup method" screen opens

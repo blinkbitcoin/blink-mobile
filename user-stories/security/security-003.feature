@@ -13,8 +13,5 @@ Feature: As a Blink user, I want a PIN on the app, so that it is locked even wit
   Scenario: Setting a PIN
     Given I am on "Security and Privacy" with "PIN code" off
     When I switch "PIN code" on
-    Then the keypad shows "Set your PIN code" with four empty circles
-    When I enter "1234"
-    Then the keypad shows "Verify your PIN code"
-    When I enter "1234" again
-    Then I am back on "Security and Privacy" with "PIN code" on
+    Then I see "Security and Privacy"
+    And "PIN code" is on

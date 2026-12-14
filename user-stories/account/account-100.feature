@@ -10,6 +10,7 @@ Feature: As a trial user, I want the real reason, so that I am not told about a 
   non-custodial account. It only takes a few taps."
 
   Scenario: A trial account before the deadline
-    Given my Level 0 account is being wound down and the deadline has not passed
-    When the intro shows
-    Then the text reads "Blink is closing trial accounts. Move your balance to a non-custodial account. It only takes a few taps."
+    Given I am logged in to a custodial account at Level 0
+    And a restricted region gate is active
+    When I open Settings and tap "Move to non-custodial"
+    Then I see text "Blink is closing trial accounts."

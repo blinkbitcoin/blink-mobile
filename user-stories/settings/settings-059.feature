@@ -11,8 +11,8 @@ Feature: As a Blink user, I want to know a fee is missing, so that I do not assu
 
   Scenario: Deposit tiers fail to load
     Given I am logged in to a custodial account
-    And the fee information request fails
+    And network fault injection is active
     When I open "Fee rates"
-    Then the Receive section shows "Unable to fetch fees at this time" with "Try Again"
+    Then I see "Unable to fetch fees at this time" and "Try Again"
     When I tap "Try Again"
-    Then the fees are requested again
+    Then I see "Fee rates"

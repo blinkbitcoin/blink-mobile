@@ -10,5 +10,10 @@ Feature: As a non-custodial user with Stable Balance, I want my dollars restored
   cents."
 
   Scenario: Stable Balance on
-    Given Stable Balance is on and my converted Dollar send failed
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
     Then a sheet reads "Nothing was sent. Your dollars are being converted back, less a few cents."

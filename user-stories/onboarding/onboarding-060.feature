@@ -9,5 +9,11 @@ Feature: As a Blink user, I want a failed check said, so that I try again.
   A captcha failure reads "Something went wrong verifying you are human, please try again later."
 
   Scenario: Captcha fails
-    Given the captcha reports an error
+    Given network fault injection is active
+    And I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via SMS"
     Then I see "Something went wrong verifying you are human, please try again later."

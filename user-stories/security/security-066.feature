@@ -10,6 +10,9 @@ Feature: As a Blink user, I want a wrong code refused, so that 2FA stays.
   and too many tries "Too many attempts. Try again in an hour."
 
   Scenario: A wrong code
-    Given I am asked for the code to turn off two-factor authentication
-    When I type a code the server rejects as wrong
+    Given network fault injection is active
+    And I am logged in to a custodial account at Level 1
+    When I open Settings and tap "2FA: Enabled"
+    And I tap "Continue"
+    And I type "000000"
     Then I see "That code is incorrect. Enter the current code from your authenticator app."

@@ -9,6 +9,10 @@ Feature: As a Blink user, I want to drop a costly payment, so that I can pay ano
   "Cancel payment" starts the send over with nothing entered.
 
   Scenario: Cancel
-    Given the high fee sheet is open
-    When I press "Cancel payment"
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I tap "Cancel payment"
     Then the Send to screen opens with nothing entered

@@ -10,6 +10,12 @@ Feature: As a non-custodial user, I want to paste my phrase, so that I store it 
   the clipboard after a minute.
 
   Scenario: Copying the phrase
-    Given I am on the backup phrase screen
-    When I tap "Copy" in the header
+    Given my active account is non-custodial
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Manual backup"
+    And I tap "I understand nobody can recover my wallet if I lose this phrase"
+    And I tap "I understand if somebody gets this phrase, they can steal all my funds."
+    And I tap "Nobody is asking me for this information via message or a call"
+    And I tap "Continue"
+    And I tap "Copy"
     Then the toast "Backup phrase copied into clipboard" appears

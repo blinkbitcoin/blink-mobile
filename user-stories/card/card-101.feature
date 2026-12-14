@@ -10,9 +10,10 @@ Feature: As a cardholder, I want the destructive action tucked away, so that I d
   ("Permanently close your Blink Card"), and tapping it again folds it away.
 
   Scenario: Unfolding
-    Given I open "Card settings"
-    Then "Danger zone" is folded with no "Close card account" row
+    Given a Blink Card backend is available
+    And I am on "Card settings"
     When I tap "Danger zone"
-    Then "Close card account" appears with "Permanently close your Blink Card"
-    When I tap "Danger zone" again
-    Then the row is hidden
+    Then I see "Close card account"
+    And I see "Permanently close your Blink Card"
+    And I do not see "Danger zone"
+    And I do not see "Close card account"

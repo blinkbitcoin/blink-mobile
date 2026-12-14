@@ -9,7 +9,9 @@ Feature: As a Blink user, I want fewer alerts, so that only what matters reaches
   Each category has a switch that takes effect immediately.
 
   Scenario: Turning off price changes
-    Given I am on the notifications screen
-    When I switch off "Price changes"
-    Then the switch shows off at once
-    And back on Settings the row reads "Notifications: Some"
+    Given I am logged in to a custodial account
+    And I am on "Notification settings"
+    When I switch "Price changes" off
+    Then "Price changes" is off
+    When I press back
+    Then back on Settings the row reads "Notifications: Some"

@@ -11,8 +11,8 @@ Feature: As a Blink user, I want to resume where I stopped, so that I do not swi
   with a check once done.
 
   Scenario: Opening a section
-    Given a custodial user who completed the first lesson of "Bitcoin: What is it?"
-    When they open the section
-    Then the carousel starts on the second card
-    And the first card reads "1 sat earned" with a check
-    And the second card reads "Earn 1 sat"
+    Given I am logged in to a custodial account
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    Then I see text "1 sat earned"
+    And I see text "Earn 1 sat"

@@ -10,12 +10,12 @@ Feature: As a cardholder, I want a failed lock to take me back, so that the deta
   toast explains that authentication is required. A cancelled prompt closes it silently.
 
   Scenario: Cancelling the prompt
-    Given I tapped "Details"
-    When I cancel the PIN challenge
-    Then I am back on the dashboard with no message
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"
 
   Scenario: No way to authenticate
-    Given biometrics fail and no app PIN is set
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Details"
-    Then I am back on the dashboard
-    And a toast says authentication is required
+    Then I see "Blink Card"

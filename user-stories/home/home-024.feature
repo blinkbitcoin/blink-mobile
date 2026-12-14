@@ -11,7 +11,8 @@ Feature: As a Blink operator, I want a sanctioned connection told so plainly, so
   more". The verdict is waited for before Home is revealed.
 
   Scenario: Custodial block
-    Given my custodial session's IP is in a restricted region
-    When the app starts
-    Then a full-screen "Restricted region detected" block replaces Home
-    And it shows my Bitcoin and Dollar balances with "Contact support" and "Learn more"
+    Given a restricted region gate is active
+    And my account is custodial
+    When I open the app
+    Then I see "Restricted region detected"
+    And I see "Contact support" and "Learn more"

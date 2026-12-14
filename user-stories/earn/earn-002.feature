@@ -9,6 +9,6 @@ Feature: As a Blink user, I want to know the lessons pay sats, so that I am enco
   At the foot of the path a badger reads "Dig your way through these lessons and earn as you learn".
 
   Scenario: Rewards available
-    Given a custodial user who has completed no section
-    When they open the "Earn" tab
-    Then the badger's motto reads "Dig your way through these lessons and earn as you learn"
+    Given I am logged in to a custodial account
+    When I open "Learn"
+    Then I see "Dig your way through these lessons and earn as you learn"

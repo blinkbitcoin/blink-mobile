@@ -10,6 +10,8 @@ Feature: As a custodial user, I want one date when there is one, so that the car
   card names the deadline alone.
 
   Scenario: Cutoff on the deadline day
-    Given my account's receive cutoff falls on its deadline day
+    Given a restricted region gate is active
+    And my account is custodial
+    And I am on Home
     When Home loads
-    Then the "Important" card names the deadline alone
+    Then I see "Migrate"

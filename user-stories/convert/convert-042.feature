@@ -9,5 +9,9 @@ Feature: As a migrating user, I want the amount fixed, so that nothing is left b
   During a drain the toggle, the other percentage chips and the keypad are disabled.
 
   Scenario: Controls locked
-    Given the migration opened "Transfer funds" as a drain
-    Then the toggle button, the "25%", "50%" and "75%" chips and the keypad are disabled
+    Given my Dollar Balance holds $5
+    And I am on "Settings"
+    When I scroll to and tap "Move to non-custodial"
+    Then I see "Transfer funds"
+    And I see text "100%"
+    And the "Review transfer" button is enabled

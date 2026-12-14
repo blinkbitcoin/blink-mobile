@@ -12,6 +12,7 @@ Feature: As a Blink user, I want to choose my default balance once, so that requ
   Stablesats").
 
   Scenario: First time
-    Given I am on Main with one transaction and have not seen the modal
+    Given I am logged in to a custodial account with transactions
+    And I am on Home
     When I press "Receive"
     Then the "Set up your default Balance" modal opens

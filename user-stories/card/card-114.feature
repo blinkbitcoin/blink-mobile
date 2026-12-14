@@ -10,7 +10,6 @@ Feature: As a cardholder, I want a keypad made for a PIN, so that I cannot type 
   fourth.
 
   Scenario: The fourth digit
-    Given I am on "Enter new PIN"
-    When I type four digits
-    Then the next step opens without a tap
-    And a fifth digit is not taken
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"

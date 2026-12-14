@@ -9,6 +9,7 @@ Feature: As a Blink user, I want closed places marked, so that I go elsewhere.
   Outside its hours the sheet shows **Closed** in red.
 
   Scenario: Closed
-    Given a user in the same time zone as "Café Lolita" at a time outside its hours
-    When they open the sheet
-    Then a red "Closed" badge is shown
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    Then I see "Closed"

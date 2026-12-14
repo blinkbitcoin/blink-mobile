@@ -9,6 +9,7 @@ Feature: As a Blink user, I want no zero growth shown, so that the screen stays 
   The green "+N this month" line shows only when the month added someone.
 
   Scenario: Quiet month
-    Given a custodial user with 12 in the inner circle and none added this month
-    When they open "My Circles"
-    Then the inner circle has no "this month" line
+    Given I am logged in to a custodial account
+    When I open "My Circles"
+    Then I see "Inner Circle"
+    And I do not see "this month"

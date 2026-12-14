@@ -9,6 +9,6 @@ Feature: As a Blink user, I want a failed search said plainly, so that I try ano
   No result reads "Nothing to show".
 
   Scenario: Nothing found
-    Given the search screen
-    When the user types "zzzz"
-    Then the list reads "Nothing to show"
+    Given I am on "Map"
+    When I type "zzzz" into "Search"
+    Then I see "Nothing to show"

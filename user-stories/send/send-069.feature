@@ -9,6 +9,7 @@ Feature: As a Blink user, I want an expired invoice named, so that I ask for a n
   An expired invoice reads "This invoice has expired. Please generate a new invoice."
 
   Scenario: Expired invoice
-    Given I open Send
-    When I paste an expired invoice
+    Given network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
     Then I see "This invoice has expired. Please generate a new invoice."

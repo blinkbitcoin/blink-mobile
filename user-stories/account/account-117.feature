@@ -11,8 +11,10 @@ Feature: As a user who can no longer receive, I want to be told, so that I migra
   the Receive screen bounces back to Home.
 
   Scenario: Receiving disabled
-    Given the wind-down has disabled receiving for my account
+    Given I am logged in to a custodial account
+    And a restricted region gate is active
     When I open the app
     Then the modal "Migrate now to a non-custodial account" opens
-    When I close it and tap "Receive"
-    Then the modal opens again
+    When I press back
+    And I tap "Receive"
+    Then the modal "Migrate now to a non-custodial account" opens

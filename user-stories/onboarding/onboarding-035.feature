@@ -10,6 +10,8 @@ Feature: As a Blink user who logged out, I want a clean start, so that the next 
   Get Started with no back button.
 
   Scenario: After logging out
-    Given I log out of my only account and no non-custodial wallet is stored on the device
-    When the stack resets
-    Then I land on Get Started with no back button
+    Given I am logged in to a custodial account
+    When I open Settings and tap "Account"
+    And I scroll to and tap "Log out"
+    And I tap "OK"
+    Then the app returns to Get Started

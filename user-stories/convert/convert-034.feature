@@ -9,6 +9,11 @@ Feature: As a non-custodial user, I want the slider to retry the quote, so that 
   After a failed quote a swipe requests a new quote instead of sending.
 
   Scenario: Retry by sliding
-    Given the fee card reads "Couldn't fetch the transfer fee"
-    When the user slides the control
-    Then a new quote is requested and nothing is sent
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Transfer funds"
+    When I type "2" into "Dollar"
+    And I tap "Review transfer"
+    And I slide to send
+    Then I see "Confirm transfer"
+    And I see "Transfer fee"

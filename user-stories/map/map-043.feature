@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to find a café fast, so that I see only cafés
   active.
 
   Scenario: Switching one category on
-    Given the "Categories" sheet
-    When the user switches "Cafés" on and closes the sheet
-    Then only café pins remain on the map
-    And the filter button is tinted
+    Given I am on "Map"
+    When I tap the "Filters" icon
+    And I switch "Cafés" on
+    Then "Cafés" is on

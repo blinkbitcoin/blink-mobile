@@ -10,8 +10,11 @@ Feature: As a Blink user, I want my funds named before closing, so that I do not
   closes nothing.
 
   Scenario: A balance is warned about first
-    Given my account holds bitcoin
-    When I tap "Close account"
-    Then the alert "Warning" names my bitcoin balance and asks if I want to proceed
+    Given I am logged in to a custodial account
+    And my Bitcoin Balance holds 1000 sats
+    And I am on the account screen
+    When I expand "Danger zone"
+    And I scroll to and tap "Close account"
+    Then the alert "Warning" opens
     When I tap "Cancel"
-    Then nothing is closed
+    Then I see "Account"

@@ -9,6 +9,15 @@ Feature: As a Blink user hiding amounts, I want to peek on review only, so that 
   The wallet card shows the sending balance, or a placeholder when amounts are hidden until I tap it.
 
   Scenario: Hidden balance
-    Given amounts are hidden
-    When I tap the wallet card on review
-    Then its balance shows on this screen only
+    Given I am on "Security and Privacy" with "Always hide balance" on
+    And my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
+    When I press back
+    And I press back
+    And I tap "Send"
+    And I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I tap "Bitcoin Balance"
+    Then I see "Bitcoin Balance"

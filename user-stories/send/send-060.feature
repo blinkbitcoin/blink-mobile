@@ -10,5 +10,5 @@ Feature: As a Blink user, I want to know the photo had no code, so that I pick a
 
   Scenario: No code
     Given the scanner is open
-    When I pick a photo without a QR code
+    When I tap "Scan a QR code from your photos"
     Then an alert reads "We could not find a QR code in the image"

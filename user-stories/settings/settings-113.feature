@@ -10,5 +10,5 @@ Feature: As a non-custodial user in Incognito, I want to know why support is off
 
   Scenario: Incognito greys the row
     Given my active account is non-custodial in Incognito Mode
-    When I tap "Need help? Contact us."
+    When I open Settings and tap "Need help? Contact us."
     Then the modal "This feature requires Enhanced Mode" opens

@@ -9,6 +9,9 @@ Feature: As a Blink user, I want an empty wallet's history to say so, so that I 
   A filter with no transactions shows the same message.
 
   Scenario: Empty for one wallet only
-    Given a Blink user with bitcoin transactions but no dollar transactions
-    When they select "USD" in the dropdown
-    Then the text "No transaction to show" is shown
+    Given I am logged in
+    And my Bitcoin Balance holds 1000 sats
+    When I open the transaction history
+    And I tap "All accounts"
+    And I tap text "USD"
+    Then I see "No transaction to show"

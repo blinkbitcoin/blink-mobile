@@ -10,6 +10,9 @@ Feature: As a Blink user, I want to open a transaction in a public explorer, so 
   explorer.
 
   Scenario: Broadcast on-chain payment
-    Given the detail of an on-chain payment that has a transaction hash
-    When the user taps the arrow icon on the "Transaction Hash" row
-    Then the block explorer opens on that hash in the browser
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    And I tap text "OnChain"
+    And the user taps the arrow icon on the "Transaction Hash" row
+    Then I see text "Transaction Hash"

@@ -9,6 +9,9 @@ Feature: As a non-custodial user, I want the reminder to step down after I close
   Closing the modal starts a cooldown (24 hours by default) during which the banner takes over.
 
   Scenario: After closing
-    Given I closed the modal
-    When Home is focused again within the cooldown
-    Then the modal stays closed and the "Your funds are at risk" banner is shown
+    Given a funded non-custodial wallet on regtest
+    And I am on Home
+    When Home is focused
+    And I press "Close"
+    Then I see "Your funds are at risk"
+    And I do not see "Secure your funds"

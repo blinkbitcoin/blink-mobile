@@ -12,9 +12,9 @@ Feature: As an invited member, I want each amount beside its share, so that I kn
   The rows grow with the phone's text size rather than clipping.
 
   Scenario: Choosing an amount
-    Given I am on "How much would you like to invest?"
-    Then "Next" is disabled
-    When I tap "$10,000 for ~0.1%"
-    Then that row is marked as chosen
-    When I tap "Next"
-    Then the "Term Sheet" opens for $10,000
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap text "$10,000 for ~0.1%"
+    And I tap "Next"
+    Then I see "Term Sheet"
+    And "Next" is disabled

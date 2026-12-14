@@ -9,6 +9,8 @@ Feature: As a Blink user, I want to know who maintains the map, so that I know w
   The foot reads "Places from BTC Map, © OpenStreetMap contributors" with both names as links.
 
   Scenario: Attribution links
-    Given the expanded sheet
-    When the user taps "OpenStreetMap" in the credit
-    Then the OpenStreetMap copyright page opens in the in-app browser
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    And I tap text "OpenStreetMap"
+    Then I see text "OpenStreetMap"

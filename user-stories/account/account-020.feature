@@ -11,8 +11,13 @@ Feature: As a non-custodial user, I want to acknowledge the risks, so that I han
   message or call. All three ticked enables Continue, which shows words 1 to 6.
 
   Scenario: All three ticked
-    Given I am on "Keep your backup phrase secret!"
-    When I tick all three statements
+    Given my active account is non-custodial
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Manual backup"
+    Then I see "Keep your backup phrase secret!"
+    When I tap "I understand nobody can recover my wallet if I lose this phrase"
+    And I tap "I understand if somebody gets this phrase, they can steal all my funds."
+    And I tap "Nobody is asking me for this information via message or a call"
     Then "Continue" is enabled
     When I tap "Continue"
-    Then the backup phrase screen shows words 1 to 6
+    Then I see "Backup phrase"

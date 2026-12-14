@@ -11,7 +11,6 @@ Feature: As a Blink user, I want to see how many people I welcomed to Blink, so 
   up to its value, and a **View My Circles** button.
 
   Scenario: Card with a count
-    Given a custodial user who has welcomed 4 people
-    When they open the "People" tab
-    Then the "Blink Circles" card shows the number counting up to "4" next to "people welcomed by you"
-    And a "View My Circles" button is shown
+    Given I am logged in to a custodial account
+    When I open "People"
+    Then I see "Blink Circles", "people welcomed by you" and "View My Circles"

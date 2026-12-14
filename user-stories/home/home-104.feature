@@ -9,6 +9,7 @@ Feature: As a non-custodial user who backed up on paper, I want no cloud reminde
   A wallet backed up manually only never shows "Update your cloud backup".
 
   Scenario: A manual backup only
-    Given my non-custodial wallet is backed up manually only
+    Given my active account is non-custodial
     When I open Home
-    Then no "Update your cloud backup" bulletin is shown
+    Then I see "Send" and "Receive"
+    And I do not see "Update your cloud backup"

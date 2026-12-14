@@ -9,7 +9,13 @@ Feature: As a Blink user, I want the wait to grow, so that guessing gets slower.
   After the second failure the keypad shuts for 30 seconds.
 
   Scenario: A second wrong entry waits longer
-    Given I have entered one wrong PIN and the countdown has ended
-    When I enter another wrong PIN
-    Then I see "Incorrect PIN. 1 attempt remaining."
-    And "Try again in 00:30." counts down
+    Given I am on "Security and Privacy" with "PIN code" on
+    When I open the app
+    Then I see "Enter your PIN code"
+    When I tap "9" and "9"
+    And I tap "9" and "9"
+    And I wait 11 seconds
+    And I tap "9" and "9"
+    And I tap "9" and "9"
+    Then I see text "Incorrect PIN. 1 attempt remaining."
+    And I see text "Try again in 00:30."

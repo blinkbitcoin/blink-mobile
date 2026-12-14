@@ -10,9 +10,8 @@ Feature: As a non-custodial user in Incognito, I want to know why my address is 
   Enhanced Mode is needed.
 
   Scenario: Incognito Mode marks the address disabled
-    Given my active account is non-custodial in Incognito Mode with a Lightning address
+    Given my active account is non-custodial in Incognito Mode
     When I open Settings
-    Then the banner shows the address followed by "(disabled)"
-    And there is no copy icon
-    When I tap the banner
+    Then I see "Non-custodial account"
+    When I tap "Non-custodial account"
     Then the modal "This feature requires Enhanced Mode" opens

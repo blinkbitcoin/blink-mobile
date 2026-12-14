@@ -10,6 +10,7 @@ Feature: As a Blink user, I want the app to open on my wallet rather than the we
   user, whether logged in or with a remembered active account, lands on the unlock check instead.
 
   Scenario: Returning user
-    Given I logged in on this device earlier
+    Given I am logged in on Home
     When I open the app
-    Then I land on the authentication check, not on Get Started
+    Then Home opens
+    And I do not see "Create new account"

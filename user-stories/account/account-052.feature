@@ -9,6 +9,6 @@ Feature: As a non-custodial user without an address, I want a name in the list, 
   A non-custodial account without a Lightning address is listed as "Anon user".
 
   Scenario: A wallet without an address
-    Given a non-custodial account with no Lightning address is saved
+    Given my active account is non-custodial
     When I open the profile screen
-    Then it is listed as "Anon user"
+    Then I see "Anon user"

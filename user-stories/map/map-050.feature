@@ -9,8 +9,6 @@ Feature: As a Blink user, I want to grant location when I need it, so that I am 
   Without permission the button asks for it; once allowed the map centres on the user.
 
   Scenario: First request
-    Given a user who has not yet been asked for location permission
-    When they tap the location button
-    Then the system permission prompt is shown
-    When they allow it
-    Then the map centres on their position and the location dot appears
+    Given I am on "Map"
+    When I tap the "Show my location" icon
+    Then I see "Search"

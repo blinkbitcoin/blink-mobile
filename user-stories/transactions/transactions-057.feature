@@ -9,8 +9,11 @@ Feature: As a non-custodial user, I want the refund confirmed, so that I know th
   Success toasts "Refund initiated successfully" and the card is removed.
 
   Scenario: Submitting the refund
-    Given the refund panel with the fee rates loaded
-    When the user enters a valid bitcoin address and taps "Refund now"
-    Then the button is replaced by a spinner
-    And a toast reads "Refund initiated successfully"
-    And the card is removed from the list
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    And I tap "Refund"
+    And I type "bc1qtestaddress" into "Bitcoin address for refund"
+    And I tap "Refund now"
+    Then I see "Refund initiated successfully"
+    And I do not see text "Claim 50,000 sats"

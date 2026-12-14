@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want no promise of sats I cannot get, so tha
   learn about Bitcoin" and the header shows no sats.
 
   Scenario: No rewards
-    Given a non-custodial user who has completed no section
-    When they open the "Earn" tab
-    Then the motto reads "Dig your way through these lessons and learn about Bitcoin"
-    And the header shows no sats amount
+    Given my active account is non-custodial
+    When I open "Learn"
+    Then I see "Dig your way through these lessons and learn about Bitcoin"
+    And I do not see "You Earned"

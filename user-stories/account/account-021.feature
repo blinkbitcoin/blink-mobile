@@ -11,8 +11,13 @@ Feature: As a non-custodial user, I want time to write the phrase down, so that 
   becomes "Continue".
 
   Scenario: The countdown
-    Given I am on the backup phrase screen showing words 1 to 6
-    Then the button reads "Save it now" with a countdown
-    And it is disabled
-    When ten seconds pass
-    Then the button reads "Continue"
+    Given my active account is non-custodial
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Manual backup"
+    And I tap "I understand nobody can recover my wallet if I lose this phrase"
+    And I tap "I understand if somebody gets this phrase, they can steal all my funds."
+    And I tap "Nobody is asking me for this information via message or a call"
+    And I tap "Continue"
+    Then I see "Save it now"
+    When I wait 11 seconds
+    Then I see "Continue"

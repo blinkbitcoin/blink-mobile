@@ -9,6 +9,15 @@ Feature: As a Blink user, I want to retry from review, so that a passing failure
   After a failure the slider returns to its start and can be slid again.
 
   Scenario: Retry
-    Given my send failed with "Something went wrong"
-    When I close the sheet
-    Then the slider is back at its start and enabled
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I see "Something went wrong"
+    And I press back
+    Then "Slide to send" is enabled

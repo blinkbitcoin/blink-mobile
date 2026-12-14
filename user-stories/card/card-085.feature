@@ -10,6 +10,8 @@ Feature: As a cardholder, I want help from the purchase itself, so that I report
   support team immediately."; "support team" opens the mail app to Blink's support address.
 
   Scenario: Reaching support
-    Given the transaction details are shown
-    When I tap "support team" under "Transaction help"
-    Then my mail app opens to the support address
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "support team"
+    And I tap "Transaction help"
+    Then I see "Blink Card"

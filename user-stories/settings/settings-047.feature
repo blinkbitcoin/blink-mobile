@@ -9,6 +9,7 @@ Feature: As a Blink user without a username, I want a sensible name, so that the
   A custodial account without a username shows "Blink User" over "Custodial account".
 
   Scenario: An account without a username reads Blink User
-    Given I am logged in to a custodial account that has no username
+    Given I am logged in to a custodial account
     When I open Settings
-    Then the banner reads "Blink User" over "Custodial account"
+    Then I see "Blink User" and "Custodial account"
+    And "Custodial account" is below "Blink User"

@@ -11,6 +11,10 @@ Feature: As a Blink user, I want to be stopped before a payment that cannot sett
   disabled, and "A small problem" opens.
 
   Scenario: Fee pushes over
-    Given my Bitcoin Balance is 1,000 sats and I send 990 sats with a 20 sat fee
-    When review opens
-    Then I see "Total exceeds your balance of 1,000 SAT" and the slider is disabled
+    Given network fault injection is active
+    And my Bitcoin Balance holds 1000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see text "Total exceeds your balance of 1,000 SAT"
+    And "Slide to send" is disabled

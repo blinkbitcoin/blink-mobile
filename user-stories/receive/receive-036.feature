@@ -9,6 +9,12 @@ Feature: As a Blink user, I want to know a name is taken, so that I pick another
   A name that belongs to someone else reads "Sorry, this address is already taken".
 
   Scenario: Taken
-    Given "satoshi" already belongs to someone
-    When I type "satoshi" and press "Set Lightning address"
+    Given I am logged in to a custodial account
+    And the user "satoshi" exists
+    And I am on "Receive"
+    When I tap "Set Username"
+    And I tap text "SatoshiNakamoto"
+    And I type "satoshi"
+    And I hide the keyboard
+    And I tap "Set Lightning address"
     Then I see "Sorry, this address is already taken"

@@ -9,6 +9,9 @@ Feature: As a merchant, I want my static code back once I drop the note, so that
   Clearing the note, with no amount set, returns to the paycode.
 
   Scenario: Clear the note
-    Given an invoice with a note and no amount is shown
-    When I clear the note and leave the field
-    Then the paycode is shown again
+    Given I am logged in
+    And my username is "maria"
+    And I am on "Receive"
+    When I type "Coffee" into "Add note"
+    And I type "" into "Add note"
+    Then I see "Lightning address"

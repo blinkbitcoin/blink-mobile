@@ -10,6 +10,8 @@ Feature: As a Blink user with an unusual account, I want to be told Home cannot 
   Please use the dashboard to see all the wallets and funds of this account".
 
   Scenario: Wallet count
-    Given my custodial account reports one wallet instead of two
+    Given network fault injection is active
+    And my account is custodial
+    And I am on Home
     When Home renders
     Then an alert reads "Wallet count is not 2. Please use the dashboard to see all the wallets and funds of this account"

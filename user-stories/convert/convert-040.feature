@@ -10,6 +10,8 @@ Feature: As a Blink user, I want a spinner rather than a blank screen, so that I
   does not land on an empty area.
 
   Scenario: Region check still pending
-    Given a Blink user whose region verdict has not arrived
-    When they open "Transfer funds" from a deep link
-    Then the screen shows a large centred spinner and no inputs
+    Given a restricted region gate is active
+    And I am on "Home"
+    When I open "Transfer funds"
+    Then I see "Transfer funds"
+    And I do not see "Review transfer"

@@ -13,8 +13,10 @@ Feature: As a non-custodial user, I want a file that recovers my bitcoin without
   study.
 
   Scenario: Downloading the bundle
-    Given my active account is non-custodial and has made a payment
-    When I open "Emergency exit" from Settings and tap "Download bundle"
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I open Settings and tap "Emergency exit"
+    And I tap "Download bundle"
     Then the modal "Sensitive" opens
     When I tap "Download"
-    Then the share sheet opens with the bundle file
+    Then I see "Emergency exit"

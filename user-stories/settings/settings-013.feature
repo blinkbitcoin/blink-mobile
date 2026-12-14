@@ -11,6 +11,6 @@ Feature: As a Blink user, I want to move my account to non-custodial, so that on
 
   Scenario: The row opens the migration
     Given I am logged in to a custodial account
-    And the non-custodial feature is enabled
+    And the non-custodial feature flag is on
     When I open Settings and tap "Move to non-custodial"
-    Then the migration intro "Time to upgrade" opens
+    Then I see "Time to upgrade"

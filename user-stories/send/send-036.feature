@@ -11,6 +11,12 @@ Feature: As a Blink user, I want to know when a payment is sent but not yet fina
   fail.
 
   Scenario: Pending
-    Given a Lightning payment returns PENDING
-    Then a screen reads "Transaction pending" and "Give it a moment, it should go through soon."
-    And after three seconds I am on Home
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    Then I see "Transaction pending" and "Give it a moment, it should go through soon."
+    When I wait 3 seconds
+    Then I see "Send" and "Receive"

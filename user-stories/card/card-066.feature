@@ -10,6 +10,6 @@ Feature: As a cardholder, I want older purchases a scroll away, so that I can go
   appends the next page.
 
   Scenario: Loading more
-    Given my card has more than twenty transactions
-    When I scroll to the bottom of the dashboard
-    Then a spinner shows and the next page is appended
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"

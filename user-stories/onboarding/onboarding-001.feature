@@ -9,8 +9,9 @@ Feature: As a new user, I want a clear first screen, so that I know whether to c
   The **Get Started** screen shows the Blink logo with two buttons: "Create new account" and "Login".
 
   Scenario: Fresh install on the Main instance
-    Given the app is installed and no account exists on the device
-    When I open the app
-    Then I see the Get Started screen with the logo and "Create new account"
-    And the secondary button reads "Login"
-    And no instance name is shown
+    Given I am not logged in
+    And the non-custodial feature flag is off
+    When I open the Get Started screen
+    Then the Get Started screen opens
+    And I see "Login"
+    And I do not see text "Staging"

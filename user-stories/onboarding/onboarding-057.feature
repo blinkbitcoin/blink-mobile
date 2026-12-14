@@ -10,5 +10,9 @@ Feature: As a Blink user in an unsupported country, I want to be told, so that I
   the channel button is disabled.
 
   Scenario: Unsupported country
-    Given the selected country supports none of the channels
+    Given a restricted region gate is active
+    And I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
     Then I see "We are unable to support customers in your country."

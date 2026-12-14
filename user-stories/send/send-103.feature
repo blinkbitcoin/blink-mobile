@@ -9,6 +9,11 @@ Feature: As a Blink user, I want the payee's minimum shown, so that I send enoug
   An amount under an LNURL's minimum reads "… minimum" under the amount and holds Next.
 
   Scenario: LNURL minimum
-    Given a Lightning address takes at least 1,000 sats
-    When I type 500 sats
-    Then the line under the amount reads "1,000 SAT minimum" and "Next" is disabled
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "alice@example.com" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    Then I see text "1,000 SAT minimum"
+    And "Next" is disabled

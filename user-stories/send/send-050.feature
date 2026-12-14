@@ -10,7 +10,10 @@ Feature: As a Blink user, I want a send-all that changed under me to be shown ag
   review shows the new amounts and a toast reads "Amount has changed after fee was recalculated.".
 
   Scenario: Balance moved
-    Given I slid to 100% and my balance changed before I slid to send
-    When I slide to send
-    Then nothing is sent and a toast reads "Amount has changed after fee was recalculated."
-    And review shows the new amount
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    Then a toast reads "Amount has changed after fee was recalculated."

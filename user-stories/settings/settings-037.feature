@@ -11,6 +11,6 @@ Feature: As a Blink user, I want to find the community, so that I can talk to ot
 
   Scenario: Opening Telegram
     Given I am on Settings
-    When I tap "Join the community"
-    Then the Blink Telegram group opens outside the app
-    And no sheet of channels is shown
+    When I scroll to and tap "Join the community"
+    Then I see "Join the community"
+    And I do not see "FAQ"

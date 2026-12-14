@@ -11,7 +11,11 @@ Feature: As a non-custodial user, I want a differing earlier payment shown, so t
   again." with "View transaction".
 
   Scenario: Earlier payment for another amount
-    Given an earlier $4.00 send to maria@blink.sv lost its answer but went through
-    When I slide to send $5.00 to maria@blink.sv
+    Given a funded non-custodial wallet on regtest
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
     Then I see "Your earlier payment to this destination already went through, for a different amount. Check it before sending again."
-    And "View transaction" opens that earlier payment
+    And I see "View transaction"

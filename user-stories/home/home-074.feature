@@ -9,5 +9,8 @@ Feature: As a non-custodial user in Incognito mode, I want the reason named, so 
   In Incognito mode the empty Dollar row reads "not available in Incognito mode".
 
   Scenario: Incognito mode
-    Given my non-custodial account is in Incognito mode
-    Then the Dollar row reads "not available in Incognito mode"
+    Given my active account is non-custodial in Incognito Mode
+    And a Spark dollar token is configured
+    And I am on Home
+    When Home loads
+    Then I see "not available in Incognito mode"

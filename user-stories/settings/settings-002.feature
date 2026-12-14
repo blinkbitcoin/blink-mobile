@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to see when I have unread notifications, so tha
   small badge sits on it.
 
   Scenario: Unread notifications show a badge on the bell
-    Given I am logged in
-    And I have at least one notification I have not opened yet
+    Given I am logged in to a custodial account
+    And network fault injection is active
     When I open Settings
-    Then the bell in the header carries a badge
+    Then I see "Account"

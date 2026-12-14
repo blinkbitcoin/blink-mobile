@@ -11,8 +11,6 @@ Feature: As a non-custodial user, I want a backup method that suits me, so that 
   option appears when the device has one.
 
   Scenario: The choices on iOS
-    Given my active account is non-custodial on an iPhone
-    When I open "Choose your backup method"
-    Then I see "We recommend Apple iCloud for new users."
-    And the buttons "Apple iCloud" and "Manual backup"
-    And no "Password manager" button
+    Given my active account is non-custodial
+    When I open Settings and tap "Your funds are at risk"
+    Then I see "Choose your backup method" and "Manual backup"

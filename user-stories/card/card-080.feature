@@ -10,7 +10,9 @@ Feature: As a cardholder, I want to know which card and method paid, so that I s
   and the last four, and "Payment method": Contactless, Chip, Swipe, Online or Other.
 
   Scenario: A contactless payment
-    Given my card ending 4242 paid by tapping
-    When I open the transaction
-    Then "Card used" reads "Blink Card •••• 4242"
-    And "Payment method" reads "Contactless"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Card used"
+    And I see text "Blink Card •••• 4242"
+    And I see "Payment method"
+    And I see "Contactless"

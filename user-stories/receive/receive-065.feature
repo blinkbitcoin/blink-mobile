@@ -9,7 +9,12 @@ Feature: As a Blink user hiding amounts, I want the splash to respect it, so tha
   With amounts hidden the splash masks the amount and "Tap to show" reveals it on the splash alone.
 
   Scenario: Hidden amounts
-    Given my amounts are hidden
-    When a payment lands
-    Then the splash masks the amount and reads "Tap to show"
-    And tapping the amount shows it on the splash while Home stays hidden
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Security and Privacy" with "Hide balance" on
+    When I press back
+    And I press back
+    And I wait 2 seconds
+    Then I see "Tap to show"
+    When I tap "Tap to show"
+    Then I see "You received"

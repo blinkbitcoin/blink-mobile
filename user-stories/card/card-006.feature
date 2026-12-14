@@ -12,10 +12,13 @@ Feature: As a Blink user, I want to accept the issuer's terms explicitly, so tha
   disabled until all four are ticked.
 
   Scenario: Accepting all four
-    Given I am on "Terms and conditions"
-    When I tick all four boxes and tap "Accept"
-    Then I see "Processing your application" and "This can take up to a minute"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Accept"
+    Then I see "Processing your application"
+    And I see "This can take up to a minute"
 
   Scenario: One box unticked
-    Given I ticked three of the four boxes
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     Then "Accept" is disabled

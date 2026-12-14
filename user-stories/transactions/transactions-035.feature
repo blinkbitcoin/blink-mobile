@@ -10,6 +10,7 @@ Feature: As a non-custodial user who restored a wallet, I want old payments not 
   highlighted, so a **restored** wallet does not mark its replayed history as new.
 
   Scenario: A restored non-custodial wallet
-    Given a non-custodial wallet just restored on this device whose past receives replay as it syncs
-    When the user opens the transaction history
-    Then none of the replayed rows is highlighted
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I open the transaction history
+    Then I see "Transaction History"

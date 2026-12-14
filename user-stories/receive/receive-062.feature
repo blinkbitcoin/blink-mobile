@@ -9,6 +9,10 @@ Feature: As a Blink user, I want one button to fix a failed load, so that I am n
   After a failed load, **New** is the way to retry.
 
   Scenario: Retry with New
-    Given the load-failed message is shown
-    When I press "New" and the request succeeds
-    Then a bitcoin address is shown under the QR
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    And I tap "New"
+    Then I see "Bitcoin onchain"
+    And I see "Copy"

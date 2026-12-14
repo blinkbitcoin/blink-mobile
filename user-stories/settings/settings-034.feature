@@ -11,6 +11,8 @@ Feature: As a merchant, I want to save the secret before leaving, so that I neve
   copy icon and "Share"; the copy toast warns the clipboard clears in one minute.
 
   Scenario: Copying the secret
-    Given I am on "API key created"
-    When I tap the secret field
-    Then the toast "API key copied — clipboard clears in 1 minute" appears
+    Given I am logged in to a custodial account
+    And I am on "New API key"
+    When I type "BTCPay Server" into "Key name"
+    And I tap "Create API key"
+    Then I see "API key created" and "This is the only time the key is shown. Copy or share it now and store it safely."

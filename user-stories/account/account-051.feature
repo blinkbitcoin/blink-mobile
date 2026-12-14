@@ -10,7 +10,11 @@ Feature: As a Blink user, I want a failed close explained, so that I contact sup
   screen can be left.
 
   Scenario: Closing fails
-    Given the close request is refused by the server
-    When I confirm the closure
-    Then an "Error" alert tells me to contact support
-    And the cover goes and the account screen can be left again
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I am on the account screen
+    When I expand "Danger zone"
+    And I scroll to and tap "Close account"
+    And I type "delete" and tap "Confirm"
+    And I tap "OK"
+    Then I see "Account"

@@ -9,6 +9,6 @@ Feature: As a Blink user, I want an empty choice explained, so that I do not wai
   An empty list reads "No payment options are available.".
 
   Scenario: Empty
-    Given the code offers no options
-    When it is scanned
+    Given the scanner is open
+    When I wait 1 seconds
     Then the screen reads "No payment options are available."

@@ -10,7 +10,8 @@ Feature: As a level-zero user, I want to learn that on-chain needs an upgrade, s
   the "Upgrade for more benefits" modal.
 
   Scenario: Swipe blocked
-    Given I am a level-zero user on the Lightning page
-    When I swipe to the on-chain page
-    Then the carousel snaps back to the Lightning page
-    And the "Upgrade for more benefits" modal opens
+    Given I am logged in to a custodial account at Level 0
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    Then I see "Upgrade for more benefits"
+    And I see "Lightning invoice"

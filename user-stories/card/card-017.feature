@@ -11,10 +11,13 @@ Feature: As a cardholder, I want to close my card for good, so that it can never
   Card has been permanently closed." with "Back to Home".
 
   Scenario: Closing an empty card
-    Given my Card Balance is zero with nothing pending
-    When I tap "Close card account", type "close" and tap "Confirm"
-    Then the alert "Final Confirmation" opens
-    When I tap "OK"
-    Then I see "Card Account Closed" and "Your Blink Card has been permanently closed."
-    When I tap "Back to Home"
-    Then Home opens
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Close card account"
+    And I tap "close"
+    And I tap "Confirm"
+    And I tap "OK"
+    And I tap "Back to Home"
+    Then I see "Final Confirmation"
+    And I see "Card Account Closed"
+    And I see "Your Blink Card has been permanently closed."

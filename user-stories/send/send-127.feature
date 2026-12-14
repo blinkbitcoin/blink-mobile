@@ -10,7 +10,13 @@ Feature: As a Blink user, I want a wrong invoice refused, so that I never pay mo
   since asking again could only bring another wrong invoice.
 
   Scenario: Wrong amount
-    Given the service returns an invoice for a different amount
-    When I press "Next"
-    Then a sheet "Recipient sent the wrong amount" reads "The lnurl server responded with an invoice with an incorrect amount."
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "alice@example.com" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    Then a sheet reads "Recipient sent the wrong amount"
+    And I see "The lnurl server responded with an invoice with an incorrect amount."
     And "Change destination" takes me back to the Send to screen with nothing entered

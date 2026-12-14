@@ -10,7 +10,8 @@ Feature: As a Blink user, I want to choose which balance a payment lands in, so 
   the icon spins and a new request is generated.
 
   Scenario: Switch to Dollar
-    Given a bitcoin request is shown
-    When I tap the wallet pill
-    Then the pill reads Dollar
-    And a new invoice for the Dollar Balance is generated
+    Given I am logged in
+    And I am on "Receive"
+    When I tap "Bitcoin"
+    Then I see "Dollar"
+    And I see "Lightning invoice"

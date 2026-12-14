@@ -9,6 +9,14 @@ Feature: As a Blink user, I want time for a slow payment to show, so that I do n
   One under three minutes old and not found yet reads the wait message.
 
   Scenario: Recent and not found
-    Given a send to maria@blink.sv lost its answer a minute ago and is not in my history
-    When I slide to send to her again
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
     Then I see "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you."

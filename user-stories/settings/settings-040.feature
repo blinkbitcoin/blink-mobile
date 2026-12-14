@@ -10,8 +10,9 @@ Feature: As a Blink user, I want in-app pages to be Blink's, so that nothing els
   instance's own origins load; anything else shows an error and returns to the previous screen.
 
   Scenario: A page on the wrong origin is refused
-    Given the web view is opened with a URL outside the instance's KYC and fiat origins
-    When the screen loads
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings
     Then the alert "Something went wrong. Please try again later." appears
     When I tap "OK"
-    Then I am back on the previous screen
+    Then I see "Settings"

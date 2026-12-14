@@ -9,6 +9,7 @@ Feature: As a user in an offboard-only region, I want no alarm without cause, so
   The withdraw-only bulletin shows only while the server reports a wind-down for the account.
 
   Scenario: Offboard-only region without a wind-down
-    Given my custodial account is registered in an offboard-only country and the server reports no wind-down for it
+    Given I am logged in to a custodial account
     When I open Home
-    Then there is no withdraw-only bulletin
+    Then I see "Send" and "Receive"
+    And there is no "Migrate" button

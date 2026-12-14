@@ -10,7 +10,10 @@ Feature: As a Blink user who cannot unlock, I want to log out, so that I can sig
   clearing the device.
 
   Scenario: Logging out from the lock
-    Given the lock screen is showing and no non-custodial wallet is stored on the device
-    When I tap "Log Out" and confirm
-    Then the alert "You have been logged out." appears
-    And the app returns to Get Started
+    Given a physical device with biometrics is attached
+    And I am on "Security and Privacy" with "Biometric" on
+    When I open the app
+    And I press back
+    And I tap "Log Out"
+    And I tap "OK"
+    Then the app returns to Get Started

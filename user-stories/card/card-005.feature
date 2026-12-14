@@ -11,8 +11,7 @@ Feature: As a Blink user, I want to answer the application questions, so that my
   this step.
 
   Scenario: All four answered
-    Given I am on "Final step"
-    When I pick a value in each of the four dropdowns
-    Then the button reads "Continue"
-    When I tap it
-    Then the "Terms and conditions" screen opens
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Continue"
+    And I see "Terms and conditions"

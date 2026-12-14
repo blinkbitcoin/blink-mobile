@@ -9,6 +9,8 @@ Feature: As a Blink user, I want the contact's history to say when it is loading
   The contact's list shows a spinner until the query answers.
 
   Scenario: Loading
-    Given a slow connection
-    When the user opens a contact's detail
-    Then a spinner is shown where the transactions will be
+    Given network fault injection is active
+    And I have contacts "maria"
+    And I am on "All Contacts"
+    When I tap text "maria@blink.sv"
+    Then I see text "maria@blink.sv"

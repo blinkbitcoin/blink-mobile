@@ -11,6 +11,9 @@ Feature: As a new user, I want to understand the two kinds of Blink before I pic
   disabled until a card is selected.
 
   Scenario: Nothing selected yet
-    Given I am on Account type selection in create mode
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I open the Get Started screen
+    And I press "Create new account"
     Then I see "Please choose your preferred type of Blink."
     And the button reads "Choose method" and is disabled

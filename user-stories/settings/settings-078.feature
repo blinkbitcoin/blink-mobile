@@ -9,6 +9,6 @@ Feature: As a Blink user, I want a typo undone, so that the minimum stays valid.
   Anything other than a whole number puts the saved amount back.
 
   Scenario: Text that is not a number
-    Given "Minimum amount (SAT)" reads 100
-    When I clear the field and leave it
-    Then it reads 100 again
+    Given I am on "Notification settings" with "Show splash screen" on
+    When I type "abc" into "Minimum amount (SAT)"
+    Then I see text "100"

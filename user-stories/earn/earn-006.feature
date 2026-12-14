@@ -10,8 +10,10 @@ Feature: As a level-zero user, I want to be told how to unlock rewards, so that 
   "Register with your phone number to receive sats"; OK opens the terms screen for the phone flow.
 
   Scenario: Level zero
-    Given a level-zero custodial user on a section
-    When they tap "Earn 1 sat"
-    Then an alert titled "Need to upgrade your account" reads "Register with your phone number to receive sats"
-    When they tap "OK"
-    Then the terms and conditions screen opens for the phone registration flow
+    Given I am logged in to a custodial account at Level 0
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap text "Earn 1 sat"
+    Then I see "Need to upgrade your account" and "Register with your phone number to receive sats"
+    When I tap "OK"
+    Then I see "Terms and Conditions"

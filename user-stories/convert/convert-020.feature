@@ -10,7 +10,9 @@ Feature: As a Blink user, I want my amount kept when I swap, so that I do not ty
   a spinner until the numbers settle.
 
   Scenario: Swapping with an amount typed
-    Given the "Transfer funds" screen with 1,000 sats typed in the Bitcoin row
-    When the user taps the toggle button
-    Then the toggle shows a spinner while the amount is recalculated
-    And the rows are swapped with the same value expressed from the Dollar wallet
+    Given my Bitcoin Balance holds 10,000 sats
+    And my Dollar Balance holds $5
+    And I am on "Transfer funds"
+    When I type "1000" into "Bitcoin"
+    And I tap text "Switch"
+    Then the top row shows "Dollar" and the bottom row shows "Bitcoin"

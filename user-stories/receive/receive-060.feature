@@ -10,6 +10,9 @@ Feature: As a non-custodial user, I want no second celebration, so that one paym
   success animation and returns straight to Home, where the new balance is.
 
   Scenario: Conversion settles
-    Given the conversion of a paid Dollar Balance invoice settles
-    Then no success animation is shown
-    And the receive screen closes straight to Home
+    Given my active account is non-custodial
+    And a Spark dollar token is configured
+    And a funded non-custodial wallet on regtest
+    And I am on "Receive"
+    When I wait 5 seconds
+    Then I see "Send" and "Receive"

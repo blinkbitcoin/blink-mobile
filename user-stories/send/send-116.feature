@@ -9,5 +9,10 @@ Feature: As a non-custodial user, I want a sensible default, so that I do not ov
   A non-custodial account defaults to Standard, with ETAs of 10m, 30m and 60m.
 
   Scenario: Non-custodial default
-    Given I reached the amount step with a bitcoin address on a non-custodial account
-    Then the row reads "Standard ~ 30m"
+    Given my active account is non-custodial
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see "Transaction priority"
+    And I see "Standard"

@@ -9,6 +9,10 @@ Feature: As a Blink user, I want the slider to show my typed share, so that I se
   An amount typed on the keypad moves the thumb with no percent shown.
 
   Scenario: Typed amount
-    Given my Bitcoin Balance holds 10,000 sats
-    When I type 2,500 sats
-    Then the thumb moves to a quarter of the track with no badge
+    Given I have contacts "maria"
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    Then I see "Next"

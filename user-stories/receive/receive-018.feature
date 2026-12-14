@@ -9,6 +9,11 @@ Feature: As a non-custodial user, I want the same address until it is used, so t
   The **on-chain address** of a non-custodial wallet is reused until a deposit lands on it.
 
   Scenario: Unused address
-    Given no deposit landed on my current address
-    When I open the on-chain page again
-    Then the same address is shown
+    Given my active account is non-custodial
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    And I press back
+    And I tap "Receive"
+    And I tap "Bitcoin onchain"
+    Then I see "Bitcoin onchain"
+    And I see "Copy"

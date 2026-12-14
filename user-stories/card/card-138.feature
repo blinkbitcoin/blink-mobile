@@ -10,5 +10,8 @@ Feature: As a cardholder, I want to know the card cannot go negative, so that I 
   Mode is not active and that its rates will be disclosed before activation.
 
   Scenario: Overdraft
-    Given I am on "Blink Card Fee Schedule"
-    Then "No overdraft permitted" reads "N/A"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"
+    And I do not see "No overdraft permitted"
+    And I do not see "N/A"

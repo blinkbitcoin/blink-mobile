@@ -9,6 +9,9 @@ Feature: As a Blink user, I want a failed New reported, so that I do not hand ou
   A failure reads "Couldn't generate a new address. Please try again."
 
   Scenario: Failure
-    Given the request for a new address fails
-    When I press "New"
-    Then a toast reads "Couldn't generate a new address. Please try again."
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    And I tap "New"
+    Then I see "Couldn't generate a new address. Please try again."

@@ -10,10 +10,12 @@ Feature: As a developer, I want my keys in order, so that I find the latest.
   keys** toggle with their count, collapsed every time the screen opens.
 
   Scenario: Active and inactive keys
-    Given my account has an active key "Shop" and a revoked key "Old"
+    Given I am logged in to a custodial account
+    And network fault injection is active
     When I open "API integration"
-    Then the "API keys" group lists "Shop" with its scopes and "Expires" date or "Never expires"
-    And "Old" is not shown
-    And a toggle below the group reads "Inactive keys (1)"
-    When I tap "Inactive keys (1)"
-    Then "Old" is listed with "Revoked" and has no close icon
+    Then I see text "Shop"
+    And I do not see text "Old"
+    And I see text "Inactive keys (1)"
+    When I tap text "Inactive keys (1)"
+    Then I see text "Old"
+    And I see "Revoked"

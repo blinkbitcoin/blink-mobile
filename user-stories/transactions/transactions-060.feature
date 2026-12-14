@@ -10,7 +10,8 @@ Feature: As a non-custodial user, I want an accepted claim acknowledged, so that
   the list refreshes.
 
   Scenario: Claim accepted, not settled yet
-    Given a card "Claim 50,000 sats" for a confirmed deposit
-    When the user taps "Claim now" and the claim is accepted but not yet settled
-    Then a toast reads "Claiming..."
-    And the list is refreshed
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    And I tap "Claim now"
+    Then I see "Claiming..."

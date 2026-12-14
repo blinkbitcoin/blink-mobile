@@ -9,6 +9,7 @@ Feature: As a Blink user, I want my notifications from Settings, so that I read 
   Tapping the bell opens the Notifications screen.
 
   Scenario: Tapping the bell opens the history
-    Given I am on Settings
-    When I tap the bell
+    Given I am logged in to a custodial account
+    And I am on Settings
+    When I tap the "Notifications" icon
     Then the "Notifications" screen opens

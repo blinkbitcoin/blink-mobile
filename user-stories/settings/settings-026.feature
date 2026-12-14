@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to choose light or dark, so that the app is com
   opens a screen with "System setting", "Light mode" and "Dark mode".
 
   Scenario: Fixing the theme to dark
-    Given I am on the theme screen with "System setting" selected
+    Given I am on "the theme screen"
     When I tap "Dark mode"
-    Then the app turns dark immediately
-    And Settings reads "Theme: Dark mode"
+    And I press back
+    Then Settings reads "Theme: Dark mode"

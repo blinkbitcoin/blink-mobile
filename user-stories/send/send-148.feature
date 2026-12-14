@@ -10,5 +10,13 @@ Feature: As a Blink user, I want reassurance when the answer is lost, so that I 
   will arrive safely or stay with you."
 
   Scenario: Lost answer
-    Given the connection drops after I slide to send
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
     Then I see "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you."

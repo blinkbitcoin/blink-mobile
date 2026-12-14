@@ -17,6 +17,8 @@ import {
   runFixture,
   scroll,
   setNetwork,
+  step,
+  swipe,
   Then,
   tap,
   text,
@@ -26,10 +28,18 @@ import {
 } from '../../../tools/story-contract/src/dsl/index.mts';
 
 const absent = (label: string) => [expectNotVisible(text(label))];
+const DIRECTIONS = new Set(['up', 'down', 'left', 'right'] as const);
+type Direction = 'up' | 'down' | 'left' | 'right';
 
 export default [
   // Composable account & user preconditions
-  Given('my username is {string}', (username) => [runFixture('account', { username })]),
+  Given('my username is {string}', (username, { namespace, require }) => {
+    if (namespace === 'non-custodial') {
+      require(backend('non-custodial-username'));
+      return [runFixture('account', { kind: 'non-custodial' })];
+    }
+    return [runFixture('account', { username })];
+  }),
   Given('my Dollar Balance holds ${int}', (dollars, { namespace, require }) => {
     if (namespace === 'non-custodial') {
       require(backend('spark-dollar-token'));
@@ -37,15 +47,25 @@ export default [
     }
     return [runFixture('account', { kind: 'custodial', usdCents: String(Number(dollars) * 100) })];
   }),
-  Given('I have contacts {string}', (contacts) => [runFixture('account', { contacts })]),
+  Given('I have contacts {string}', (contacts, { namespace, require }) => {
+    if (namespace === 'non-custodial') {
+      require(backend('contacts'));
+      return [runFixture('account', { kind: 'non-custodial' })];
+    }
+    return [runFixture('account', { contacts })];
+  }),
   Given('the user {string} exists', (username) => [runFixture('user', { username })]),
 
   // Canonical actions
-  When('I tap text {string}', (value) => [tap(dynamicText(value))]),
+  step('I tap text {string}', (value) => [tap(dynamicText(value))]),
   When('I tap the {string} icon', (label) => [tap(a11y(label))]),
   When('I scroll to {string}', (label) => [scroll(text(label))]),
   When('I scroll to and tap {string}', (label) => [scroll(text(label)), tap(text(label))]),
   When('I expand {string}', (label) => [scroll(text(label)), tap(text(label))]),
+  When('I swipe {word}', (direction) =>
+    DIRECTIONS.has(direction as Direction) ? [swipe(direction as Direction)] : null,
+  ),
+  When('I pull to refresh', () => [swipe('down')]),
   When('I type {string} into {string}', (value, field) => [
     type(value, text(field)),
     hideKeyboard(),

@@ -9,6 +9,7 @@ Feature: As a Blink user, I want a failed paste reported, so that I copy again.
   A clipboard that cannot be read shows the toast "Error getting value from clipboard".
 
   Scenario: Clipboard error
-    Given the clipboard cannot be read
-    When I press "Paste"
+    Given network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
     Then a toast reads "Error getting value from clipboard"

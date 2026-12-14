@@ -10,6 +10,8 @@ Feature: As a custodial user, I want the deposit fee before I give out the addre
   under … SAT or … SAT for deposits over … SAT".
 
   Scenario: Deposit fee
-    Given my account is custodial
-    When the on-chain page is shown
-    Then a line reads "Deposit fee: … SAT for amounts under … SAT or … SAT for deposits over … SAT"
+    Given I am logged in to a custodial account
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    Then I see "Bitcoin onchain"
+    And I see text "Deposit fee:"

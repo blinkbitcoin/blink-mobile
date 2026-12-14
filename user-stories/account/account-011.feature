@@ -11,9 +11,10 @@ Feature: As a non-custodial user, I want deletion blocked while I have funds, so
   listed.
 
   Scenario: A funded wallet cannot be removed
-    Given a non-custodial account "hal@blink.sv" with a balance is listed
-    When I tap the close icon on "hal@blink.sv"
-    Then a spinner replaces the icon while the balance is checked
-    And the modal "Warning" reads "Your wallet has a balance of" with the amount
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    And I am on the profile screen
+    When I tap text "hal@blink.sv"
+    Then the modal "Warning" opens
     When I tap "Go back"
-    Then "hal@blink.sv" is still listed
+    Then I see text "hal@blink.sv"

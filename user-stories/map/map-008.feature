@@ -10,7 +10,8 @@ Feature: As a Blink user, I want a place's contact details, so that I can reach 
   Facebook and X, then the description and a **Close** button.
 
   Scenario: Expanding the sheet
-    Given the sheet for "Café Lolita" with a phone, a website and an Instagram account
-    When the user drags the sheet up
-    Then rows show the phone number, the website host and "Instagram" as links
-    And a "Close" button is at the foot of the sheet
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    Then I see text "Instagram"
+    And I see "Close"

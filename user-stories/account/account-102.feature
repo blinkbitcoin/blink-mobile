@@ -9,6 +9,8 @@ Feature: As a migrating user without an address, I want no irrelevant step, so t
   An account without an address skips both screens.
 
   Scenario: Without an address
-    Given my custodial account has no username
-    When I tap "Continue" on "Time to upgrade"
-    Then the flow goes straight to the next step
+    Given I am logged in to a custodial account
+    And the non-custodial feature flag is on
+    When I open Settings and tap "Move to non-custodial"
+    And I tap "Continue"
+    Then I see "What does it mean to move to non-custodial?"

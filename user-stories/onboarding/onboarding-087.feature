@@ -9,6 +9,10 @@ Feature: As an iPhone user, I want my key in my password manager, so that I keep
   On iOS "Share to a password manager" opens the share sheet with the account and the key.
 
   Scenario: No password manager on Android
-    Given I am on "Back up your key" on an Android device without a credential provider
-    When I tap "Save to a password manager"
+    Given network fault injection is active
+    And I am logged in to a custodial account at Level 1
+    When I open Settings and tap "2FA: Disabled"
+    And I tap "Next"
+    And I type "000000"
+    And I tap "Save to a password manager"
     Then the toast "No password manager available on this device. Copy the key for a manual backup instead." appears

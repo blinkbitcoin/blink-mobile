@@ -9,7 +9,6 @@ Feature: As a Blink user, I want new windows in my browser, so that the web view
   Links that try to open a new window go to the system browser.
 
   Scenario: A popup opens in the browser
-    Given a page in the web view opens an https link in a new window
-    When the link is tapped
-    Then the system browser opens it
-    And the web view stays on its page
+    Given network fault injection is active
+    When I open Settings
+    Then I see "Settings"

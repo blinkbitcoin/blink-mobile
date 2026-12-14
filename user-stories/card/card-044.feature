@@ -10,7 +10,8 @@ Feature: As a Blink user, I want a failed submission to leave my answers in plac
   terms stay open with the boxes as they were.
 
   Scenario: The application cannot be sent
-    Given the application request fails and the account has no application
-    When I tick all four boxes and tap "Accept"
-    Then the toast "Unexpected error occurred" appears
-    And I am still on "Terms and conditions"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Accept"
+    Then I see "Unexpected error occurred"
+    And I see "Terms and conditions"

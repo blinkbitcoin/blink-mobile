@@ -11,7 +11,8 @@ Feature: As a non-custodial user with a stable balance, I want to read my total 
   denominated.
 
   Scenario: Switching
-    Given the stable balance feature flag is on and my account has Stable Balance active
-    And the toggle reads "Balance · SATS"
-    When I tap it
-    Then it reads "Balance · USD" and the total is shown in dollars
+    Given a Spark dollar token is configured
+    And I am on Home
+    When Home loads
+    And I tap text "Balance · SATS"
+    Then I see text "Balance · USD"

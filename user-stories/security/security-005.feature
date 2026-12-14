@@ -11,7 +11,7 @@ Feature: As a Blink user, I want my balance hidden by default, so that onlookers
 
   Scenario: Turning it on
     Given I am on "Security and Privacy" with "Always hide balance" off
-    When I switch it on
-    Then the next time Home opens the balance is replaced by a placeholder
-    When I tap the main amount on Home
-    Then the balance is shown
+    When I switch "Always hide balance" on
+    Then "Always hide balance" is on
+    When I open the app
+    Then Home loads

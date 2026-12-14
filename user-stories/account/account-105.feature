@@ -9,5 +9,12 @@ Feature: As a migrating user, I want each point read, so that I understand what 
   "I understand" stays disabled until all five are acknowledged.
 
   Scenario: Not all ticked
-    Given I am on the explainer with four statements ticked
+    Given I am logged in to a custodial account
+    And the non-custodial feature flag is on
+    When I open Settings and tap "Move to non-custodial"
+    And I tap "Continue"
+    And I tap "You will create a non-custodial account on the Spark protocol"
+    And I tap "We transfer your funds into your new non-custodial account"
+    And I tap "Your current account and all its data including transaction history will be closed"
+    And I tap "Blink API will not be available"
     Then "I understand" is disabled

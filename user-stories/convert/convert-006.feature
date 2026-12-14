@@ -11,8 +11,12 @@ Feature: As a Blink user, I want to see exactly what I am moving before I confir
   small amount." The slider reads "Transfer Bitcoin to Dollar".
 
   Scenario: Reviewing a bitcoin to dollar transfer
-    Given the user typed 1,000 sats from Bitcoin to Dollar and tapped "Review transfer"
-    Then the "Confirm transfer" screen shows a line "1 BTC = $" followed by the current price
-    And the Bitcoin pill shows "1,000 SAT" and the Dollar pill shows the approximate dollar amount
-    And the note reads "Dollar amount is only approximate. It can vary by a small amount."
-    And the slider reads "Transfer Bitcoin to Dollar"
+    Given my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I type "1000" into "Bitcoin"
+    And I tap "Review transfer"
+    Then I see "Confirm transfer"
+    And I see text "1 BTC = $"
+    And I see text "1,000 SAT"
+    And I see "Dollar amount is only approximate. It can vary by a small amount."
+    And I see text "Transfer Bitcoin to Dollar"

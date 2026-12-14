@@ -10,7 +10,7 @@ Feature: As a Blink user who uses dollars, I want no duplicate dollar field, so 
   row the user last typed in.
 
   Scenario: Display currency is USD
-    Given a Blink user whose display currency is USD and who never typed in a wallet's row
-    When they open "Transfer funds" from Bitcoin to Dollar
-    Then there is no third input
-    And the Bitcoin row is focused with the placeholder "0 SAT"
+    Given I am on "Transfer funds"
+    Then the top row shows "Bitcoin" and the bottom row shows "Dollar"
+    And I see text "0 SAT"
+    And I do not see text "€0"

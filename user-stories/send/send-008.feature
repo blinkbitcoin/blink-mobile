@@ -10,6 +10,7 @@ Feature: As a Blink user, I want a pasted destination checked immediately, so th
   field green when payable.
 
   Scenario: Valid paste
-    Given a valid invoice is on my clipboard
-    When I press "Paste"
-    Then the field shows the invoice with a green border
+    Given network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    Then I see "Next"

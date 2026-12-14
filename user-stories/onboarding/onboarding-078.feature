@@ -9,7 +9,10 @@ Feature: As a Blink user, I want to land back in Settings, so that I carry on wh
   Opened from Settings, the success screen returns to Settings.
 
   Scenario: Email confirmed from Settings
-    Given I opened add email from Settings
-    When I enter the correct code
-    Then the success screen reads "Email verified"
-    And then I am back on Settings
+    Given network fault injection is active
+    And I am logged in to a custodial account at Level 1
+    When I open Settings and tap "Email"
+    And I type "hal@finney.org" into "hal@finney.org"
+    And I press "Send code"
+    And I type "000000" into "6 Digit Code"
+    Then I see "Email verified"

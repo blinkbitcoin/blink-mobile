@@ -9,6 +9,11 @@ Feature: As a Blink user, I want to type in sats when I think in sats, so that I
   Tapping the amount swaps which currency the keys type.
 
   Scenario: Swap currency
-    Given I typed $5
-    When I tap the amount
-    Then the sats lead and the keys type in sats
+    Given I have contacts "maria"
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "5"
+    And I tap text "$5"
+    Then I see text "SAT"

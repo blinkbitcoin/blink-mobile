@@ -10,8 +10,8 @@ Feature: As a Blink user, I want to switch accounts in one tap, so that I can us
   changes, the toast "You switched to another account" confirms, and Home opens for the new account.
 
   Scenario: Switching to a custodial profile
-    Given a non-custodial account is active and a custodial profile "satoshi@blink.sv" is saved
-    When I tap "satoshi@blink.sv" on the profile screen
-    Then the overlay "Please Wait." shows
-    And the toast "You switched to another account" appears
-    And Home opens for "satoshi@blink.sv"
+    Given network fault injection is active
+    And I am on the profile screen
+    When I tap text "satoshi@blink.sv"
+    Then the toast "You switched to another account" appears
+    And Home opens

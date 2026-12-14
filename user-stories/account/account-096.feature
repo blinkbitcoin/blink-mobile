@@ -10,8 +10,10 @@ Feature: As a user who must migrate, I want to retry the deposit check, so that 
   not confirmed yet. Try again in a few minutes." with "Contact support".
 
   Scenario: A deposit still confirming where the migration cannot be left
-    Given my account is past the wind-down deadline and an on-chain deposit is not confirmed yet
-    When the gate shows "There is a pending deposit to your account"
-    And I tap "OK"
-    Then the deposit is checked again
-    And "Your deposit is not confirmed yet. Try again in a few minutes." is added with "Contact support"
+    Given I am logged in to a custodial account
+    And a restricted region gate is active
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
+    Then the modal "There is a pending deposit to your account" opens
+    When I tap "OK"
+    Then I see "Your deposit is not confirmed yet. Try again in a few minutes." and "Contact support"

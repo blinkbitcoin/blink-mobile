@@ -9,6 +9,7 @@ Feature: As a Blink user, I want every payment announced, so that none is lost u
   Several deposits detected together are shown one after another, the next on Close.
 
   Scenario: Two deposits
-    Given two deposits are detected together
-    When I close the first splash
-    Then the second splash is shown
+    Given I am logged in on Home
+    And network fault injection is active
+    When I tap "Close"
+    Then I see "You received"

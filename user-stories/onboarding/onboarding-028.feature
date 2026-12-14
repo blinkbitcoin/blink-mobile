@@ -11,5 +11,9 @@ Feature: As a level 1 user, I want to verify my identity, so that my limits incr
   status loads.
 
   Scenario: Names required
-    Given I am on Full onboarding
-    Then "Next" is disabled until both "First name" and "Last name" are filled
+    Given I am logged in to a custodial account at Level 1
+    And I am on Full onboarding
+    Then "Next" is disabled
+    When I type "Satoshi" into "First name"
+    And I type "Nakamoto" into "Last name"
+    Then "Next" is enabled

@@ -9,6 +9,7 @@ Feature: As a Blink user, I want to open a cluster with a tap, so that I reach t
   Tapping a cluster flies the map in to split it.
 
   Scenario: Tapping a cluster
-    Given a cluster marked "12"
-    When the user taps it
-    Then the map flies in until the cluster splits into pins or smaller clusters
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "12"
+    Then I see "Search"

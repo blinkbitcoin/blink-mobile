@@ -9,6 +9,11 @@ Feature: As a Blink user, I want to be told once, so that every lesson is not in
   The same reason is not shown twice in one session; the answer is recorded without a modal.
 
   Scenario: Same reason again
-    Given the "Reward wallet empty" modal was already shown this session
-    When the user answers another question correctly
-    Then the answer is recorded without a modal
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap text "Earn 1 sat"
+    And I tap "Digital money"
+    Then I see "Keep digging!"
+    And I do not see "Reward wallet empty"

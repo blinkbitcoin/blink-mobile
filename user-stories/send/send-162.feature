@@ -10,6 +10,13 @@ Feature: As a custodial user, I want a send-all that cannot settle stopped, so t
   changing, so nothing was sent. Try again in a moment."
 
   Scenario: Balance keeps changing
-    Given my balance changes at every quote of a Lightning send-all
-    When I slide to send three times
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    And I slide to send
+    And I slide to send
     Then I see "Your balance kept changing, so nothing was sent. Try again in a moment."

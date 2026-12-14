@@ -10,8 +10,9 @@ Feature: As a Blink user, I want the map to stay usable when the places feed is 
   error, and no **Add to map** button.
 
   Scenario: Flag off
-    Given the remote config flag btcMapPlacesEnabled is off
-    When a level-two custodial user opens the "Map" tab
-    Then the map is drawn with no pins
-    And no "Loading places from BTC Map" or error pill is shown
-    And no "Add to map" button is shown
+    Given I am logged in to a custodial account at Level 2
+    And network fault injection is active
+    When I open "Map"
+    Then I see "Search"
+    And I do not see "Loading places from BTC Map"
+    And there is no "Add to map" button

@@ -9,6 +9,8 @@ Feature: As a Blink user, I want to silence Blink, so that I get no pushes.
   With every switch off the row reads "Notifications: None".
 
   Scenario: Every category off
-    Given every category is switched off
-    When I open Settings
-    Then the row reads "Notifications: None"
+    Given I am logged in to a custodial account
+    And I am on "Notification settings"
+    When I switch "Enable all" off
+    And I press back
+    Then back on Settings the row reads "Notifications: None"

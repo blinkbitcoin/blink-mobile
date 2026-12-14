@@ -10,6 +10,13 @@ Feature: As a Blink user without a code, I want another try and another way, so 
   with a hint that the code can be sent by the other channel instead.
 
   Scenario: Countdown ends
-    Given 150 seconds passed with no code entered
-    Then a "Send Again" button appears
-    And a hint "You selected to receive the code via SMS. You can try receiving via WhatsApp instead"
+    Given network fault injection is active
+    And I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via SMS"
+    And I type "111111" into "6 Digit Code"
+    Then I see "Send Again"
+    And I see text "You selected to receive the code via SMS. You can try receiving via WhatsApp instead"

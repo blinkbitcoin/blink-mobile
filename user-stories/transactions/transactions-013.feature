@@ -9,7 +9,12 @@ Feature: As a Blink user, I want to see which Blink user I paid or was paid by, 
   An intraledger transaction adds a **Paid to/from** row with the other user's username.
 
   Scenario: Payment to a username
-    Given a Blink user who sent 500 sats to the user "maria"
-    When they open that transaction
-    Then a "Paid to/from" row reads "maria"
-    And the "Type" row reads "IntraLedger"
+    Given I am logged in to a custodial account
+    And my Bitcoin Balance holds 1000 sats
+    And I have contacts "maria"
+    When I open the transaction history
+    And I tap text "maria"
+    Then I see "Paid to/from"
+    And I see text "maria"
+    And I see "Type"
+    And I see text "IntraLedger"

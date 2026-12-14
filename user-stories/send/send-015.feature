@@ -10,6 +10,6 @@ Feature: As a Blink user, I want to pick which merchant option to pay, so that a
   store or swap icon, title and description.
 
   Scenario: List
-    Given a code offers a store and a swap option
-    When it is scanned
-    Then "Choose payment option" lists both with their icons
+    Given the scanner is open
+    When I wait 1 seconds
+    Then I see "Choose payment option"

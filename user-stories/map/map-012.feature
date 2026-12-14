@@ -9,6 +9,8 @@ Feature: As a Blink user, I want to share a place, so that a friend can find the
   The share icon in the sheet header opens the share sheet with the place's **btcmap.org** link.
 
   Scenario: Share
-    Given the sheet for "Café Lolita"
-    When the user taps the share icon
-    Then the share sheet opens with the place's btcmap.org link
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    And I tap the "Share" icon
+    Then I see text "btcmap.org"

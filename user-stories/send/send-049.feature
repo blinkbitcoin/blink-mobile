@@ -11,7 +11,13 @@ Feature: As a non-custodial user, I want to know what became of my dollars when 
   Check the new amount and slide again." and "Check new amount" closes it on the new amounts.
 
   Scenario: Price moved
-    Given the price moved since review opened for my $5.00 Dollar send
-    When I slide to send
-    Then a sheet "The price changed" says nothing was sent
-    And "Check new amount" shows review with the new amounts
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    Then a sheet reads "The price changed"
+    And I see "The price moved, so nothing was sent. Check the new amount and slide again."
+    And I tap "Check new amount"
+    And I see "Slide to send"

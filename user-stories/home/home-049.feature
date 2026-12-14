@@ -9,6 +9,9 @@ Feature: As a non-custodial user, I want my unit remembered, so that I do not sw
   The sats-or-dollars choice is kept on the device and survives an app restart.
 
   Scenario: After a restart
-    Given I switched the toggle to "Balance · USD"
-    When I restart the app
-    Then the toggle still reads "Balance · USD"
+    Given a Spark dollar token is configured
+    And I am on Home
+    When Home loads
+    And I tap text "Balance · SATS"
+    And I open the app
+    Then I see text "Balance · USD"

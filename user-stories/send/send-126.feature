@@ -10,7 +10,13 @@ Feature: As a Blink user, I want to retry an unreachable recipient, so that a bl
   with "Failed to fetch lnurl invoice" and "Try again".
 
   Scenario: Fetch fails
-    Given the service does not answer
-    When I press "Next"
-    Then a sheet "Couldn't reach the recipient" reads "Failed to fetch lnurl invoice"
-    And "Try again" asks for the invoice again
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "alice@example.com" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    Then a sheet reads "Couldn't reach the recipient"
+    And I see "Failed to fetch lnurl invoice"
+    And I see "Try again"

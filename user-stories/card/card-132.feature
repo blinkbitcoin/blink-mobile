@@ -11,7 +11,7 @@ Feature: As a cardholder, I want to know I am left with a locked card and no rep
   card. Please try again."
 
   Scenario: The replacement fails after the lock
-    Given I picked "Stolen card" and my card was locked
-    And the replace request fails
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Submit request"
-    Then the toast "Your card was locked but the replacement failed. Please contact support for assistance." appears
+    Then I see "Your card was locked but the replacement failed. Please contact support for assistance."

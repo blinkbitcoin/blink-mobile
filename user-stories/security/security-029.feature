@@ -10,7 +10,8 @@ Feature: As a non-custodial user, I want my backups in the score, so that I know
   done backup stays tappable so it can be redone.
 
   Scenario: A non-custodial account scores its backups
-    Given my active account is non-custodial with a completed cloud backup, a PIN and the balance hidden
-    When I open "Security and Privacy"
-    Then the card reads "Security score 3/4" with the level "medium"
-    And "Manual backup" reads "Set" and "Cloud backup" reads "Enabled"
+    Given my active account is non-custodial
+    And I am on "Security and Privacy" with "PIN code" on
+    When I switch "Always hide balance" on
+    Then I see "Manual backup" and "Cloud backup"
+    And I see "Set" and "Enabled"

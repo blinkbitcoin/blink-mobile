@@ -10,8 +10,10 @@ Feature: As a Blink user, I want to know that an on-chain send is queued rather 
   transaction is queued. It should appear in the mempool {countdown}.", with no Transaction Hash row.
 
   Scenario: Queued with an estimate
-    Given a Blink user who sent an on-chain payment that the server will broadcast in five minutes
-    When they open that transaction
-    Then the header reads "Sending"
-    And the info box reads "Your transaction is queued. It should appear in the mempool in 5 minutes."
-    And no "Transaction Hash" row is shown
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open the transaction history
+    And I tap text "OnChain"
+    Then I see "Sending"
+    And I see text "Your transaction is queued. It should appear in the mempool in 5 minutes."
+    And I do not see text "Transaction Hash"

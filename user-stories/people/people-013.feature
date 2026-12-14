@@ -11,7 +11,7 @@ Feature: As a Blink user without a custodial session, I want to know why circles
   account is saved on the device.
 
   Scenario: Non-custodial account with a saved custodial account
-    Given a device with a custodial account saved and a non-custodial account active
-    When the user opens "My Circles"
-    Then the screen reads "Sign in required"
-    And the text "Sign in to your custodial account to use Circles."
+    Given my active account is non-custodial
+    When I open "My Circles"
+    Then I see "Sign in required"
+    And I see text "Sign in to your custodial account to use Circles."

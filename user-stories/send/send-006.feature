@@ -9,6 +9,6 @@ Feature: As a Blink user, I want to paste an invoice I copied, so that I can pay
   The **clipboard** button reads the clipboard and processes it like a scanned code.
 
   Scenario: Paste
-    Given an invoice is on my clipboard
-    When I press the clipboard button on the scanner
-    Then the send details screen opens for it
+    Given the scanner is open
+    When I tap "Paste"
+    Then I see "Add amount"

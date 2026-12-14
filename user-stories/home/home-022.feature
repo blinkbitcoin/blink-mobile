@@ -10,6 +10,7 @@ Feature: As a custodial user past the receive cutoff, I want a greyed Receive th
   reopens the migrate-now prompt when it can surface.
 
   Scenario: Reopen the prompt
-    Given receiving is disabled and the non-custodial stack is available
-    When I tap the greyed "Receive"
-    Then the "Migrate now" prompt opens
+    Given a restricted region gate is active
+    And I am on Home
+    When I tap "Receive"
+    Then a modal titled "Migrate now to a non-custodial account" opens

@@ -10,6 +10,8 @@ Feature: As a Blink user in a gated region, I want requests that can be paid, so
   the Dollar Balance.
 
   Scenario: Gated region
-    Given my default wallet is the Dollar Balance but my region gates it
+    Given I am logged in
+    And a restricted region gate is active
     When I open Receive
-    Then the request is for the Bitcoin Balance
+    Then I see "Bitcoin"
+    And I see "Lightning invoice"

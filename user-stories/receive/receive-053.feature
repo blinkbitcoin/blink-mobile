@@ -9,5 +9,10 @@ Feature: As a Blink user, I want no switch mid-request, so that the address I ge
   The wallet pill cannot be toggled while a new address is being made.
 
   Scenario: Wallet locked while generating
-    Given I pressed "New" on the on-chain page
-    Then the wallet pill cannot be toggled until the request finishes
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    And I tap "New"
+    Then I see "Bitcoin onchain"
+    And "Bitcoin" is disabled

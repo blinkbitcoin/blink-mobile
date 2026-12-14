@@ -11,6 +11,7 @@ Feature: As a Blink user, I want a stray code refused clearly, so that I scan th
 
   Scenario: Not a destination
     Given the scanner is open
-    When I scan a code holding "hello"
-    Then an alert "Invalid QR Code" says it is not a valid Bitcoin address or Lightning invoice
-    And OK lets me scan again
+    When I wait 1 seconds
+    Then I see "Invalid QR Code"
+    And I tap "OK"
+    And I see "Scan QR"

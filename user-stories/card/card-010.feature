@@ -10,7 +10,7 @@ Feature: As a cardholder, I want to freeze my card in one tap, so that a lost ca
   and the action becomes the unfreeze. The change shows before the server answers.
 
   Scenario: Freezing
-    Given I am on the dashboard of an active card
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Freeze"
-    Then the card art reads "Card frozen"
-    And the balance section is dimmed
+    Then I see "Card frozen"

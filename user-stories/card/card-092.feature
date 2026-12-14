@@ -11,6 +11,8 @@ Feature: As a cardholder, I want to see which controls are coming, so that I do 
   switch that cannot be used.
 
   Scenario: Transaction types not offered yet
-    Given I am on "Card limits"
-    Then "Online purchases" and "Contactless payments" each show "Coming soon!"
-    And their switches do not respond to taps
+    Given a Blink Card backend is available
+    And I am on "Card limits"
+    Then I see "Online purchases"
+    And I see "Contactless payments"
+    And I see "Coming soon!"

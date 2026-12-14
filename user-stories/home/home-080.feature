@@ -10,6 +10,9 @@ Feature: As a level-zero user, I want the reminder rare, so that it does not nag
   and never while a sanctions check is pending; a refresh can re-trigger it.
 
   Scenario: Cooldown
-    Given the modal was shown two days ago
+    Given a trial Level 0 device account
+    And I am logged in to a custodial account at Level 0
+    And I am on Home
     When Home is focused
-    Then the modal stays closed
+    Then I see "Send" and "Receive"
+    And I do not see "Upgrade for more benefits"

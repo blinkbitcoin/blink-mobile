@@ -10,7 +10,7 @@ Feature: As a level-zero user, I want to understand the risk of staying on trial
   no recovery method.", with a "Backup/upgrade account" button that opens the upgrade modal.
 
   Scenario: The card is shown at Level 0
-    Given I am logged in to a custodial account at Level 0 with a small balance
+    Given I am logged in to a custodial account at Level 0
     When I open the account screen
-    Then I see the "Trial Account" card with "Trial accounts have reduced transaction limits and no recovery method."
-    And there is no "$5" warning line
+    Then I see "Trial Account" and "Trial accounts have reduced transaction limits and no recovery method. If you lose your phone or uninstall the app, your funds will be unrecoverable."
+    And I do not see "Your account has more than $5"

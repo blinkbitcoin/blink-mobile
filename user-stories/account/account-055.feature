@@ -9,7 +9,8 @@ Feature: As a Blink user with both kinds, I want to switch to my wallet, so that
   A non-custodial account switches the same way, with the toast and Home for that account.
 
   Scenario: Switching to a non-custodial account
-    Given a custodial profile is active and a non-custodial account "hal" is saved
-    When I tap "hal"
+    Given network fault injection is active
+    And I am on the profile screen
+    When I tap text "hal"
     Then the toast "You switched to another account" appears
-    And Home opens for the non-custodial account
+    And Home opens

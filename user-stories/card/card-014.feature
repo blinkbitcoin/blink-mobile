@@ -10,7 +10,9 @@ Feature: As a cardholder, I want statements by year, so that I find a month quic
   lists its monthly statements under "Monthly statements".
 
   Scenario: This year's statements
-    Given my card has transactions in three months of this year
-    When I tap "Statements" on the dashboard
-    Then "Select year" shows this year with "3 statements"
-    And "Monthly statements" lists the three months
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Statements"
+    Then I see "Select year"
+    And I see text "3 statements"
+    And I see "Monthly statements"

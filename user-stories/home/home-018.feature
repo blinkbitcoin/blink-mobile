@@ -11,7 +11,10 @@ Feature: As a cardholder on Staging, I want my card on the home screen, so that 
   beneath; tapping it opens the card dashboard.
 
   Scenario: Card row
-    Given the app points at Staging and my active card holds 18,250 sats
+    Given a Blink Card backend is available
+    And I am on Home
     When Home loads
-    Then a "Card" row reads "18,250 SAT" with its display-currency value beneath
-    And tapping it opens the card dashboard
+    Then I see "Card"
+    And I see text "18,250 SAT"
+    When I tap "Card"
+    Then I see "Blink Card"

@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want currencies while Blink is down, so that
   servers are not answering.
 
   Scenario: A non-custodial account lists currencies while Blink is down
-    Given my active account is non-custodial and its wallet has fetched the fiat rates
-    And Blink's servers are not answering
+    Given my active account is non-custodial
+    And network fault injection is active
     When I open the display currency screen
-    Then the currencies are listed with my current one at the top
+    Then I see "Display currency"

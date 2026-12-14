@@ -10,6 +10,9 @@ Feature: As a Blink user, I want the splash only where it helps, so that it neve
   not while the keyboard is up or the app is locked.
 
   Scenario: In the middle of a send
-    Given I am typing a destination on the send screen
-    When a payment lands
-    Then no splash is shown
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Send"
+    When I type "maria"
+    Then I see "Send to"
+    And I do not see "You received"

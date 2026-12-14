@@ -9,6 +9,10 @@ Feature: As a developer, I want to leave once I saved it, so that I carry on.
   "Done" and the header back arrow return to the key list.
 
   Scenario: The header back arrow returns to the list
-    Given I am on "API key created" with the secret shown
-    When I tap the header back arrow
-    Then the API screen shows the new key in the list
+    Given I am logged in to a custodial account
+    And I am on "New API key"
+    When I type "Shop" into "Key name"
+    And I tap "Create API key"
+    Then I see "API key created"
+    When I tap "Done"
+    Then I see text "Shop"

@@ -10,6 +10,8 @@ Feature: As a Blink user, I want an outage told apart from a typo, so that I try
   sure it exists, you can try again later."
 
   Scenario: Unreachable Lightning address
-    Given I open Send
-    When I type an address whose service does not answer
+    Given network fault injection is active
+    And I am on "Send"
+    When I type "alice@unreachable.invalid" into "Invoice or Address"
+    And I tap "Next"
     Then I see "We can't reach this Lightning address. If you are sure it exists, you can try again later."

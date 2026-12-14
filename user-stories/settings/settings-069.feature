@@ -9,6 +9,9 @@ Feature: As a Blink user without an address, I want no tool that needs one, so t
   Without a Lightning address the merchant rows are not listed.
 
   Scenario: No address, no tools
-    Given I am logged in to a custodial account with no username
+    Given I am logged in to a custodial account
     When I open Settings
-    Then "Ways to get paid" shows only "Create Lightning address"
+    And I scroll to "Ways to get paid"
+    Then I see "Create Lightning address"
+    And there is no "Point of Sale" row
+    And there is no "Printable static QR" row

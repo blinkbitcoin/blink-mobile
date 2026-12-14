@@ -10,7 +10,8 @@ Feature: As a Blink user, I want to know when my app is out of date, so that I k
   now" at the bottom links to the store.
 
   Scenario: Update available
-    Given my build is below the current supported build
+    Given network fault injection is active
+    And my account is custodial
+    And I am on Home
     When Home loads
-    Then "An update is available. Tap to update now" is shown at the bottom
-    And tapping it opens the app store
+    Then I see text "An update is available."

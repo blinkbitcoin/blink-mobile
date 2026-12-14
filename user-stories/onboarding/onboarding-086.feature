@@ -9,6 +9,10 @@ Feature: As a Blink user who asked for help, I want to come back where I was, so
   Opened from the setup key's "Learn how", "I have an app" returns to it.
 
   Scenario: Learn how from the setup key
-    Given I opened the setup key from Settings and tapped "Learn how"
-    When I tap "Get started" and then "I have an app"
-    Then I am back on the same setup key without "Learn how"
+    Given I am logged in to a custodial account at Level 1
+    When I open Settings and tap "2FA: Disabled"
+    And I tap "Learn how"
+    And I tap "Get started"
+    And I tap "I have an app"
+    Then I see "Copy this setup key into your authenticator app."
+    And I do not see "Learn how"

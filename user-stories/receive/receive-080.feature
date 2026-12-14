@@ -10,5 +10,8 @@ Feature: As a merchant, I want a refused withdrawal said plainly, so that I do n
   contact support if this problem persists."
 
   Scenario: Service refuses
-    Given the card's service answers with an error
-    Then an alert reads "Failed to redeem Bitcoin. Please contact support if this problem persists."
+    Given I am logged in
+    And a physical device with NFC is attached
+    And I am on "Receive"
+    When I tap the "NFC" icon
+    Then I see "Failed to redeem Bitcoin. Please contact support if this problem persists."

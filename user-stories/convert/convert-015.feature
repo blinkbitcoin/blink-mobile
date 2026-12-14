@@ -11,7 +11,10 @@ Feature: As a non-custodial user, I want a retried transfer to never convert twi
   Check your transaction history before sending it again." and nothing is converted.
 
   Scenario: Outcome unknown
-    Given a non-custodial user whose last transfer lost its answer
-    When they slide to confirm the transfer again
-    Then "This payment may already have gone through. Check your transaction history before sending it again." is shown in red under the note
-    And nothing is converted
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Transfer funds"
+    When I type "1000" into "Bitcoin"
+    And I tap "Review transfer"
+    And I slide to send
+    Then I see "This payment may already have gone through. Check your transaction history before sending it again."

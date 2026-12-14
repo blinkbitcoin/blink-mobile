@@ -13,7 +13,11 @@ Feature: As a non-custodial user, I want to choose how much Blink knows, so that
   ([[account-033]]).
 
   Scenario: Switching to Incognito
-    Given my active account is non-custodial in Enhanced Mode with no Dollar Balance
-    When I open "Mode" in Settings, tap "Incognito Mode" and tap "Continue"
-    Then the success screen reads "Switched to Incognito Non-custodial Mode"
-    And two seconds after its check has drawn in I am back on Settings reading "Mode: Incognito"
+    Given my active account is non-custodial
+    When I open Settings and tap "Mode: Enhanced"
+    And I tap text "Incognito"
+    And I tap "Continue"
+    Then I see text "Switched to Incognito"
+    When I wait 3 seconds
+    Then I see "Mode"
+    And I see text "Incognito"

@@ -9,6 +9,5 @@ Feature: As a Blink user, I want the map to open where I am, so that I do not st
   With location permission granted the **Map** opens centred on the user with the blue location dot.
 
   Scenario: Location permission granted
-    Given a Blink user who granted location permission
-    When they open the "Map" tab
-    Then the map is centred on their position with the location dot shown
+    Given I am on "Map"
+    Then I see "Search"

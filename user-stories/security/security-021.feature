@@ -11,9 +11,10 @@ Feature: As a Blink operator, I want 2FA on a large balance removed only by supp
   of 2FA inside the app. If you need a 2FA reset, contact our Support.", with "Support" and "Close".
 
   Scenario: Asking to turn it off
-    Given enforcement is on and my custodial account holds 5,000,000 sats with an authenticator
-    When I tap "2FA: Enabled" in Settings
-    Then the sheet "2FA manual reset" opens
-    And there is no "We don't recommend disabling 2FA" modal
+    Given I am logged in to a custodial account at Level 1
+    And my Bitcoin Balance holds 5000000 sats
+    When I open Settings and tap "2FA: Enabled"
+    Then I see "2FA manual reset"
+    And I do not see "We don't recommend disabling 2FA"
     When I tap "Close"
-    Then the row still reads "2FA: Enabled"
+    Then I see "2FA: Enabled"

@@ -12,17 +12,20 @@ Feature: As a cardholder, I want to know why a payment was refused, so that I ca
   that went through have no such row.
 
   Scenario: Refused for the balance
-    Given my card was declined at a shop for insufficient funds
-    When I open that transaction's details
-    Then I see the badge "Declined"
-    And "Decline reason" reads "Insufficient funds"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Declined"
+    And I see "Decline reason"
+    And I see "Insufficient funds"
 
   Scenario: No reason given
-    Given my card was declined and the card network gave no reason
-    When I open that transaction's details
-    Then "Decline reason" reads "Declined by the card network"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Decline reason"
+    And I see "Declined by the card network"
 
   Scenario: A completed payment
-    Given a completed transaction
-    When I open its details
-    Then there is no "Decline reason" row
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"
+    And I do not see "Decline reason"

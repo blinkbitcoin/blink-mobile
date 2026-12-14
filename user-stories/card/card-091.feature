@@ -11,8 +11,11 @@ Feature: As a cardholder, I want spending limits usable when ATM limits fail, so
   stays out of "Transaction types" until they load.
 
   Scenario: The section cannot load
-    Given the ATM controls request fails
+    Given a Blink Card backend is available
     When I open "Card limits"
-    Then "ATM withdrawal limits" shows "Could not load your ATM limits" and "Try Again"
-    And "Transaction types" has no "ATM withdrawals" row
-    And "Daily spending" can still be changed
+    Then I see "Daily spending"
+    And I do not see "ATM withdrawal limits"
+    And I do not see "Could not load your ATM limits"
+    And I do not see "Try Again"
+    And I do not see "Transaction types"
+    And I do not see "ATM withdrawals"

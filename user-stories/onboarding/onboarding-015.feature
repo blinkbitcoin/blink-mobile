@@ -11,7 +11,11 @@ Feature: As a Blink user, I want the code to submit itself, so that logging in t
   and a valid code lands on Home.
 
   Scenario: Valid code
-    Given I am on the code screen for +50366667777 by SMS
-    When I type the six digits of the code I received
-    Then a spinner appears
-    And I land on Home logged in
+    Given I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via SMS"
+    And I type "000000" into "6 Digit Code"
+    Then Home opens

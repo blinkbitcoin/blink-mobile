@@ -9,7 +9,9 @@ Feature: As a Blink user, I want the error gone once fixed, so that I can go on.
   The error goes as soon as the amount fits.
 
   Scenario: Lowering the amount clears the error
-    Given the error "Exceeds available balance" is shown
-    When the user changes the amount to 9,000
-    Then the error line is empty
-    And the "Review transfer" button is enabled
+    Given my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I type "20000" into "Bitcoin"
+    And I type "9000" into "Bitcoin"
+    Then the "Review transfer" button is enabled
+    And I do not see "Exceeds available balance"

@@ -11,11 +11,17 @@ Feature: As a cardholder, I want the card's facts in one block, so that I answer
   date and the network, Visa. "Cardholder name" shows the issuer's name for the holder.
 
   Scenario: An active virtual card
-    Given I hold an active virtual card
-    When I open the details
-    Then "Card type" reads "Virtual Visa debit", "Status" "Active" and "Network" "Visa"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Card type"
+    And I see "Virtual Visa debit"
+    And I see "Status"
+    And I see "Active"
+    And I see "Network"
+    And I see "Visa"
 
   Scenario: A frozen card
-    Given my card is frozen
-    When I open the details
-    Then "Status" reads "Frozen"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Status"
+    And I see "Frozen"

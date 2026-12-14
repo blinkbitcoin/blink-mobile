@@ -10,6 +10,7 @@ Feature: As a Blink user, I want to pay a friend by their phone number, so that 
   resolved like an address.
 
   Scenario: Valid number
-    Given I type a valid number in the phone field
-    When I press "Next"
-    Then the number is resolved and the send details screen opens
+    Given network fault injection is active
+    And I type "+50366667777" in the phone field
+    When I tap "Next"
+    Then I see "Add amount"

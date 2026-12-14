@@ -10,5 +10,5 @@ Feature: As a Blink user, I want my settings one tap away from Home, so that I d
 
   Scenario: Settings
     Given I am on Home
-    When I press the menu button
-    Then the Settings screen opens
+    When I tap the "Settings" icon
+    Then I see "Settings"

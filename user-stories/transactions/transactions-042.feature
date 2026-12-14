@@ -9,5 +9,10 @@ Feature: As a custodial user, I want Blink's id for a payment, so that support c
   On a custodial account a "Blink Internal Id" row with a copy icon is shown.
 
   Scenario: The internal id on a custodial account
-    Given the detail of a transaction on a custodial account
-    Then a "Blink Internal Id" row with a copy icon is shown
+    Given I am logged in to a custodial account
+    And my Bitcoin Balance holds 1000 sats
+    And I have contacts "maria"
+    When I open the transaction history
+    And I tap text "maria"
+    Then I see "You sent"
+    And I see text "Blink Internal Id"

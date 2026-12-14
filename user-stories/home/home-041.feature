@@ -11,11 +11,16 @@ Feature: As a Blink user with several accounts, I want the header to switch them
   caret, the name does nothing.
 
   Scenario: A switchable account
-    Given I am logged into a level 1 custodial account
-    When I tap the name in the header
-    Then the profile screen opens
+    Given I am logged in to a custodial account at Level 1
+    And my username is "maria"
+    And I am on Home
+    When I tap text "maria"
+    Then I see "Accounts"
 
   Scenario: A trial account
-    Given I am a level-zero user
-    Then the header shows no caret
-    And tapping the name does nothing
+    Given a trial Level 0 device account
+    And I am logged in to a custodial account at Level 0
+    And I am on Home
+    When I tap "Blink User"
+    Then I see "Send" and "Receive"
+    And I do not see "Accounts"

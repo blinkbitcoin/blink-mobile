@@ -9,6 +9,7 @@ Feature: As a Blink user, I want boosted places marked, so that I know why they 
   A place with an active boost shows a **Boosted** badge.
 
   Scenario: Boosted place
-    Given a place whose boost has not expired
-    When the user opens its sheet
-    Then a "Boosted" badge is shown in the status row
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    Then I see "Boosted"

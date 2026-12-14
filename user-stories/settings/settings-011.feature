@@ -14,7 +14,9 @@ Feature: As a Blink user, I want to see the fee schedule, so that I know what a 
   Scenario: The schedule loads
     Given I am logged in to a custodial account
     When I open Settings and tap "Fee rates"
-    Then the "Send" section lists "Lightning", "Lightning below 100 SAT", "Intraledger", "Onchain Priority (~10m)", "Onchain Standard (~4h)" and "Onchain Economy (~24h)"
-    And "Intraledger" reads "no fee"
-    And the "Receive" section lists "Lightning transactions" as "no fee"
-    And each on-chain deposit tier reads as an amount in "SAT"
+    Then I see "Send", "Lightning" and "Intraledger"
+    And I see text "Lightning below 100 SAT"
+    And I see "Onchain Priority (~10m)", "Onchain Standard (~4h)" and "Onchain Economy (~24h)"
+    And the "Intraledger" row reads "no fee"
+    When I scroll to "Receive"
+    Then the "Lightning transactions" row reads "no fee"

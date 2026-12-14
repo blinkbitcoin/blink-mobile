@@ -10,6 +10,7 @@ Feature: As a custodial user in a region winding down, I want a clear push to mi
   available, each session opens "Migrate now to a non-custodial account" with the final date.
 
   Scenario: Prompt
-    Given my account's wind-down reports receiving disabled with a deadline of 31 August
+    Given a restricted region gate is active
+    And I am on Home
     When Home opens
-    Then a modal titled "Migrate now to a non-custodial account" names 31 August
+    Then a modal titled "Migrate now to a non-custodial account" opens

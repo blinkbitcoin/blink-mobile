@@ -12,6 +12,7 @@ Feature: As a visitor, I want a way into an account, so that Settings is not a d
   Scenario: A logged-out visitor is sent to Get Started
     Given I am not logged in
     When I open Settings
-    Then the banner reads "Log in or create account" with no "Custodial account" line
-    When I tap the banner
+    Then I see "Log in or create account"
+    And I do not see "Custodial account"
+    When I tap "Log in or create account"
     Then the app returns to the Get Started screen

@@ -10,8 +10,10 @@ Feature: As a user who set a backup password, I want to enter it, so that my bac
   password. Please try again."
 
   Scenario: An encrypted backup
-    Given my only backup is encrypted
-    When I tap "Apple iCloud"
-    Then "Enter your encryption password" opens
-    When I type the wrong password and tap "Restore wallet"
+    Given I am not logged in
+    And network fault injection is active
+    When I tap "Login"
+    And I tap "Google Drive"
+    Then I see "Enter your encryption password"
+    When I type "wrongpassword" and tap "Restore wallet"
     Then I see "Incorrect password. Please try again."

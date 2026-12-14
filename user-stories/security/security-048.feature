@@ -10,8 +10,11 @@ Feature: As a Blink user who forgot my PIN, I want a way off the lock screen, so
   lost; "Remove wallets" removes them and logs out, which takes the lock with them.
 
   Scenario: Removing the wallets
-    Given the lock shows "Forgot PIN? Remove wallets"
-    When I tap it
+    Given my active account is non-custodial
+    And I am on "Security and Privacy" with "PIN code" on
+    When I open the app
+    Then I see "Forgot PIN? Remove wallets"
+    When I tap "Forgot PIN? Remove wallets"
     Then the alert "Remove wallets from this device?" opens
     When I tap "Remove wallets"
-    Then the app opens on Get Started with no lock
+    Then the app returns to Get Started

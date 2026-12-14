@@ -10,6 +10,8 @@ Feature: As a new user, I want Create new account to take me to the next relevan
   mode.
 
   Scenario: Several account types
-    Given the non-custodial feature flag is on
-    When I press "Create new account"
-    Then the Account type selection screen opens in create mode
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I open the Get Started screen
+    And I press "Create new account"
+    Then I see "Please choose your preferred type of Blink."

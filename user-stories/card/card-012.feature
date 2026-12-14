@@ -10,6 +10,7 @@ Feature: As a cardholder, I want to inspect a purchase, so that I recognise what
   merchant and status badge on top.
 
   Scenario: Opening a transaction
-    Given my card paid "Coffee Shop"
-    When I tap the transaction on the dashboard
-    Then I see the amount, "Coffee Shop" and the badge "Completed"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see text "Coffee Shop"
+    And I see "Completed"

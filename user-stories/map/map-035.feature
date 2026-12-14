@@ -9,6 +9,9 @@ Feature: As a Blink user far away, I want no badge that may be wrong, so that I 
   Without a location, or in a different time zone, no badge is shown.
 
   Scenario: No location
-    Given a user without location permission
-    When they open the sheet of a place with opening hours
-    Then no "Open now" or "Closed" badge is shown
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    Then I see "Navigate"
+    And I do not see "Open now"
+    And I do not see "Closed"

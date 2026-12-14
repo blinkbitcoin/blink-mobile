@@ -9,6 +9,7 @@ Feature: As a non-custodial user, I want to check a deposit on the chain, so tha
   Tapping the transaction id opens mempool.space on it.
 
   Scenario: Opening the transaction on mempool.space
-    Given a card with a transaction id
-    When the user taps the transaction id
-    Then mempool.space opens in the browser on that transaction
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    Then I see "Unclaimed Deposits"

@@ -9,6 +9,9 @@ Feature: As a Blink user with no circle yet, I want to share something useful, s
   A user with an empty inner circle shares the invite link instead.
 
   Scenario: Sharing with an empty inner circle
-    Given a custodial user "maria" who has welcomed nobody
-    When they share from the circles card
-    Then the share sheet opens with the plain text "https://get.blink.sv/maria"
+    Given I am logged in to a custodial account
+    And my username is "maria"
+    And I am on "People"
+    When I scroll to and tap "Invite a friend"
+    And I tap "Share"
+    Then I see text "https://get.blink.sv/maria"

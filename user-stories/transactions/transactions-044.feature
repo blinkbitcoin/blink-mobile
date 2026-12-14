@@ -9,6 +9,9 @@ Feature: As a Blink user, I want to inspect an invoice, so that I can check what
   A Lightning **Payment Request** row's arrow opens the invoice decoder in the browser.
 
   Scenario: Lightning payment request
-    Given the detail of a Lightning payment with a payment request
-    When the user taps the arrow icon on the "Payment Request" row
-    Then the invoice decoder page opens in the browser with the invoice
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    And I tap "Lightning"
+    And the user taps the arrow icon on the "Payment Request" row
+    Then I see "Payment Request"

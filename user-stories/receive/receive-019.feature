@@ -10,5 +10,8 @@ Feature: As a merchant, I want the NFC button only where it works, so that I do 
   created; without NFC there is none.
 
   Scenario: No NFC
-    Given the device has no NFC
-    Then no NFC button is shown in the header
+    Given I am logged in
+    And a physical device with NFC is attached
+    When I open Receive
+    Then I see "Lightning invoice"
+    And I do not see "NFC"

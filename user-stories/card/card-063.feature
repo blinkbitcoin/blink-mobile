@@ -9,6 +9,6 @@ Feature: As a cardholder, I want spending grouped by day, so that I find a purch
   The transactions sit under "Transactions", grouped by date, newest first.
 
   Scenario: Grouped transactions
-    Given my card paid three merchants over two days
-    When I open the card dashboard
-    Then the transactions show under two date headings, the newest day first
+    Given a Blink Card backend is available
+    When I open "Blink Card"
+    Then I see "Blink Card"

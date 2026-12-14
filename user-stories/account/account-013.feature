@@ -14,9 +14,10 @@ Feature: As a non-custodial user, I want to delete my wallet from this phone, so
   out ends "Contact support@blink.sv for help."
 
   Scenario: Deleting an empty wallet
-    Given my active account is non-custodial with zero balance and another account is saved
-    When I open the account screen, expand "Danger zone" and tap "Delete account and data"
-    And I type "delete" in "Confirm account removal" and tap "Confirm"
-    Then the screen is covered by "Your account is being closed, please wait..."
-    And Home opens for the other account
-    And a toast starts with "You removed account"
+    Given my active account is non-custodial
+    And I am on the account screen
+    When I expand "Danger zone"
+    And I scroll to and tap "Delete account and data"
+    Then the modal "Confirm account removal" opens
+    When I type "delete" and tap "Confirm"
+    Then the app returns to Get Started

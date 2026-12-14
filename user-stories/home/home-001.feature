@@ -10,11 +10,13 @@ Feature: As a Blink user, I want to see which account I am in, so that I never s
   account.
 
   Scenario: Custodial with a username
-    Given I am logged into a level 1 custodial account with username "maria"
+    Given I am logged in to a custodial account at Level 1
+    And my username is "maria"
     When I open Home
-    Then the header reads "maria"
+    Then I see text "maria"
 
   Scenario: A trial account
-    Given I am a level-zero user with no username
+    Given a trial Level 0 device account
+    And I am logged in to a custodial account at Level 0
     When I open Home
-    Then the header reads "Blink User"
+    Then I see "Blink User"

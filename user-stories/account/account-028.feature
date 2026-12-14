@@ -10,8 +10,14 @@ Feature: As a merchant, I want to know what breaks before I migrate, so that I c
   "Continue the Migration" and "Contact us"; continuing runs the next check.
 
   Scenario: API keys are warned about
-    Given my custodial account has an active API key
-    When I start the migration
-    Then I see "About your API keys" explaining the API won't be available
+    Given I am logged in to a custodial account
+    And the non-custodial feature flag is on
+    And I am on "New API key"
+    When I type "Shop" into "Key name"
+    And I tap "Create API key"
+    And I tap "Done"
+    And I press back
+    And I scroll to and tap "Move to non-custodial"
+    Then I see "About your API keys"
     When I tap "Continue the Migration"
-    Then the next check runs
+    Then I see "Time to upgrade"

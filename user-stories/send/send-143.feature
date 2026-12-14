@@ -10,6 +10,9 @@ Feature: As a Blink user, I want a send-all that would leave nothing refused, so
   you're sending".
 
   Scenario: Fee swallows it
-    Given I slid to 100% of 200 sats for an on-chain address with a 300 sat fee
-    When review opens
+    Given network fault injection is active
+    And my Bitcoin Balance holds 200 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
     Then I see "The network fee is more than the amount you're sending"

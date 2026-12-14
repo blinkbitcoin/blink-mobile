@@ -10,6 +10,6 @@ Feature: As a Blink user, I want a failed list reported, so that I retry.
 
   Scenario: The list fails to load
     Given I am logged in to a custodial account
-    And the currency list request fails
+    And network fault injection is active
     When I open the display currency screen
     Then I see "Error loading list of currencies"

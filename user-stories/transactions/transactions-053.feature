@@ -9,8 +9,10 @@ Feature: As a non-custodial user, I want a failed claim reported, so that I try 
   On failure a toast reads "Claim failed: {error}" and the card stays.
 
   Scenario: Claim refused by the network
-    Given a card "Claim 50,000 sats"
-    And the claim will fail with the error "timeout"
-    When the user taps "Claim now"
-    Then a toast reads "Claim failed: timeout"
-    And the card stays in the list
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    And network fault injection is active
+    When I tap "Unclaimed Deposits"
+    And I tap "Claim now"
+    Then I see text "Claim failed: timeout"
+    And I see text "Claim 50,000 sats"

@@ -12,7 +12,15 @@ Feature: As a Blink user, I want a send that lost its answer checked before I pa
   transaction"; nothing is sent.
 
   Scenario: Earlier payment for another amount
-    Given an earlier $4.00 send to maria@blink.sv lost its answer but went through
-    When I slide to send $5.00 to maria@blink.sv
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And my Bitcoin Balance holds 100000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "5"
+    And I tap "Next"
+    And I slide to send
     Then I see "Your earlier payment to this destination already went through, for a different amount. Check it before sending again."
-    And "View transaction" opens that earlier payment
+    And I see "View transaction"

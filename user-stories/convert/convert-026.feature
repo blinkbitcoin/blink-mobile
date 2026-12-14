@@ -9,7 +9,7 @@ Feature: As a Blink user, I want my habit kept even with an empty wallet, so tha
   The remembered direction is used even when its source balance is empty.
 
   Scenario: Even from an empty balance
-    Given I last left "Transfer funds" from Bitcoin to Dollar
-    And my bitcoin balance is now zero
-    When I open "Transfer funds"
-    Then the top row still shows "Bitcoin"
+    Given I am on "Transfer funds"
+    When I press back
+    And I open "Transfer funds"
+    Then the top row shows "Bitcoin" and the bottom row shows "Dollar"

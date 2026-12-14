@@ -9,6 +9,7 @@ Feature: As a Blink user, I want to know nobody checked a place, so that I treat
   A place never surveyed reads "This location needs to be surveyed".
 
   Scenario: Never surveyed
-    Given a place with no survey date
-    When the user opens its sheet
-    Then the status row reads "This location needs to be surveyed"
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    Then I see "This location needs to be surveyed"

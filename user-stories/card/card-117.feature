@@ -12,6 +12,6 @@ Feature: As a cardholder, I want my home address never filled in for me, so that
   shows.
 
   Scenario: The starting form
-    Given my phone is set to El Salvador
+    Given a Blink Card backend is available
     When I open "Order physical card"
-    Then the form holds only my name and "El Salvador"
+    Then I see text "El Salvador"

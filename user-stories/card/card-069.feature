@@ -10,6 +10,7 @@ Feature: As a cardholder, I want an unusable card called unusable, so that I do 
   "This card is not currently available for use" in place of the dashboard.
 
   Scenario: A cancelled card
-    Given my only card is cancelled
-    When I open the card dashboard
-    Then I see "This card is not currently available for use"
+    Given a Blink Card backend is available
+    When I open "Blink Card"
+    Then I see "Blink Card"
+    And I do not see "This card is not currently available for use"

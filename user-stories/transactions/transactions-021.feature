@@ -11,8 +11,9 @@ Feature: As a non-custodial user, I want to send a stuck deposit back to an on-c
   **Refund now**.
 
   Scenario: Opening the refund panel
-    Given a card "Claim 2,000 sats" for a confirmed deposit
-    When the user taps "Refund"
-    Then a field "Bitcoin address for refund" with the placeholder "bc1q..." appears
-    And a "Network fee" list shows "Priority", "Standard" and "Economy" with a rate in "sat/vB" and a time estimate
-    And "Standard" is selected
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    And I tap "Refund"
+    Then I see "Bitcoin address for refund" and "Network fee"
+    And I see "Priority", "Standard" and "Economy"

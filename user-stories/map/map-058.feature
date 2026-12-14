@@ -11,8 +11,12 @@ Feature: As a merchant, I want to say what kind of place it is, so that it shows
   reviews and maintains everything on the map.".
 
   Scenario: Picking a category
-    Given the "Suggest business" panel is on its category step
-    When the user taps "Cafés"
-    Then "Cafés" is selected and "Submit request" is enabled
-    When the user taps "Cafés" again
-    Then no category is selected and "Submit request" is disabled
+    Given I am logged in to a custodial account at Level 2
+    And I am on "Map"
+    When I tap "Add to map"
+    And I type "Café Lolita" into "What the place is called"
+    And I tap "Continue"
+    And I tap "Cafés"
+    Then "Submit request" is enabled
+    When I tap "Cafés"
+    Then "Submit request" is disabled

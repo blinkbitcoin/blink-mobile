@@ -11,6 +11,9 @@ Feature: As a cardholder, I want the fine print one tap away, so that the schedu
   your card."); tapping its title folds or unfolds it.
 
   Scenario: Collapsing the details
-    Given "Additional fee details" is expanded
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Additional fee details"
-    Then the "Foreign currency" and "No hidden fees" paragraphs hide
+    Then I see "Blink Card"
+    And I do not see "Foreign currency"
+    And I do not see "No hidden fees"

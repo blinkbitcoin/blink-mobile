@@ -9,6 +9,9 @@ Feature: As a Blink user, I want to back out, so that I do not log out by accide
   Cancelling the alert leaves the account screen logged in.
 
   Scenario: Cancelling
-    Given the log-out alert is open
-    When I tap "Cancel"
-    Then I am still logged in on the account screen
+    Given I am logged in to a custodial account at Level 1
+    And I am on the account screen
+    When I expand "Danger zone"
+    And I scroll to and tap "Log out and clear all local data"
+    And I tap "Cancel"
+    Then I see "Account"

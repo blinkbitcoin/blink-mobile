@@ -9,6 +9,10 @@ Feature: As a Blink user, I want search and filter to agree, so that results mat
   The search covers only places within the active category filter.
 
   Scenario: Filtered search
-    Given only "Cafés" is switched on
-    When the user searches "lolita" and a restaurant is also named Lolita
-    Then only the café is listed
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap the "Filters" icon
+    And I switch "Cafés" on
+    And I press back
+    And I type "lolita" into "Search"
+    Then I see text "Café Lolita"

@@ -11,10 +11,14 @@ Feature: As a merchant, I want to revoke a key, so that a leaked integration sto
   key under the inactive keys.
 
   Scenario: Revoking
-    Given my account has an active key "Shop"
-    When I tap the close icon on "Shop"
-    Then the modal "Revoke API key?" warns that "Shop" will stop working immediately and that this cannot be undone
+    Given I am logged in to a custodial account
+    And I am on "New API key"
+    When I type "Shop" into "Key name"
+    And I tap "Create API key"
+    And I tap "Done"
+    Then I see text "Shop"
+    When I tap text "Shop"
+    Then the modal "Revoke API key?" opens
     When I tap "Revoke"
     Then the toast "API key revoked" appears
-    And "Shop" is no longer in the "API keys" group
-    And "Shop" is listed with "Revoked" under "Inactive keys (1)"
+    And I see text "Inactive keys (1)"

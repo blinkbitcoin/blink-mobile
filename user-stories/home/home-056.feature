@@ -10,6 +10,8 @@ Feature: As a non-custodial user, I want to follow a confirming deposit, so that
   not credited the balance yet, the pending pill opens the unclaimed deposits screen.
 
   Scenario: Non-custodial immature deposit
-    Given my non-custodial wallet has a deposit waiting for confirmations
-    When I tap the pending pill
-    Then the Unclaimed Deposits screen opens
+    Given a funded non-custodial wallet on regtest
+    And I am on Home
+    When Home loads
+    And I tap text "pending"
+    Then I see "Unclaimed Deposits"

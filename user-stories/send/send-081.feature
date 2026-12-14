@@ -9,5 +9,6 @@ Feature: As a Blink user, I want to see which field counts, so that I am not uns
   The "Invoice or Address" field dims while the phone field is active.
 
   Scenario: Phone field active
-    Given I tap the phone field
-    Then the "Invoice or Address" field is dimmed
+    Given I am on "Send"
+    When I tap "Or Mobile Number"
+    Then I see "Invoice or Address"

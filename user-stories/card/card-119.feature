@@ -12,7 +12,8 @@ Feature: As a cardholder, I want mistakes caught before the order, so that the c
   "Continue" stays disabled until the form is valid.
 
   Scenario: A bad ZIP code
-    Given the country is "United States"
-    When I enter "123" as the ZIP code
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I type "123"
     Then I see "Invalid postal code, probably a typo"
     And "Continue" is disabled

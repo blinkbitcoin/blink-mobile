@@ -10,9 +10,11 @@ Feature: As a Blink user, I want to remove an email I no longer use, so that it 
   toasts "Email deleted successfully".
 
   Scenario: Removing the email when the phone is verified
-    Given my account has a verified phone and a verified email
-    When I tap the remove icon on the email row
-    Then the alert "Delete email" asks me to confirm
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings
+    And I scroll to "Login methods"
+    Then the alert "Delete email" opens
     When I tap "Yes"
     Then the toast "Email deleted successfully" appears
-    And the row reads "Tap to add email"
+    And I see "Tap to add email"

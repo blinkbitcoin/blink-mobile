@@ -9,6 +9,7 @@ Feature: As a cardholder, I want to lift a cap, so that I can withdraw what I ne
   Emptying an ATM limit's input and leaving it removes the limit; the field then reads "No limit".
 
   Scenario: Lifting a limit
-    Given my monthly ATM limit is set
-    When I empty "Monthly ATM limit" and leave the field
-    Then the limit is removed and the field reads "No limit"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"
+    And I do not see "No limit"

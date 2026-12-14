@@ -11,7 +11,12 @@ Feature: As a Blink user, I want a plain reason when a payment fails, so that I 
   sheet's button is "Home".
 
   Scenario: Already paid
-    Given the invoice was paid by someone else meanwhile
-    When I slide to send
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
     Then I see "This invoice has already been paid"
-    And the sheet's "Home" takes me to Home
+    And I tap "Home"
+    And I see "Send" and "Receive"

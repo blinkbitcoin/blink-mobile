@@ -9,6 +9,8 @@ Feature: As a migrating user, I want my details sent, so that support can help a
   "Contact us" opens a pre-filled email with the subject "Migration support request".
 
   Scenario: Emailing support
-    Given I am on "Contact support"
-    When I tap "Contact us"
-    Then my mail app opens with the subject "Migration support request" and the details
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
+    And I tap "Contact us"
+    Then I see "Contact support"

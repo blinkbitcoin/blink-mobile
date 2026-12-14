@@ -9,6 +9,8 @@ Feature: As a Blink user, I want no unavailable option, so that I am not misled.
   With non-custodial accounts off, the screen has no "Move to non-custodial".
 
   Scenario: Non-custodial switched off
-    Given non-custodial accounts are off
-    When "Set two-factor authentication now" opens
-    Then "Set authenticator" is the only button
+    Given I am logged in to a custodial account at Level 1
+    And the non-custodial feature flag is off
+    When I open Settings and tap "Set two-factor authentication"
+    Then I see "Set authenticator"
+    And I do not see "Move to non-custodial"

@@ -9,6 +9,8 @@ Feature: As a Blink user, I want no stale splash on return, so that the app open
   The splash is dismissed when the app goes to the background or locks.
 
   Scenario: Backgrounded
-    Given the splash is shown
-    When I send Blink to the background
-    Then the splash is gone when I come back
+    Given I am logged in on Home
+    And network fault injection is active
+    When I background and return to the app
+    Then I see "Send" and "Receive"
+    And I do not see "You received"

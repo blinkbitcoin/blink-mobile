@@ -10,6 +10,7 @@ Feature: As a Blink user, I want the migration to pick up where I left it, so th
   one **entry**; a fresh flow starts at the intro "Time to upgrade".
 
   Scenario: A fresh migration
-    Given I am logged in to a custodial account with no migration started
-    When I tap "Move to non-custodial" in Settings
-    Then the intro "Time to upgrade" opens
+    Given I am logged in to a custodial account
+    And the non-custodial feature flag is on
+    When I open Settings and tap "Move to non-custodial"
+    Then I see "Time to upgrade"

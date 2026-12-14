@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to know if a place is open right now, so that I
   sheet shows **Open now** in green during its hours.
 
   Scenario: Open in the user's time zone
-    Given a user with location permission standing in the same time zone as "Café Lolita"
-    And "Café Lolita" has hours that include the current time
-    When they open its sheet
-    Then a green "Open now" badge is shown
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    Then I see "Open now"

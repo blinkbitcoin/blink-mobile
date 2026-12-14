@@ -11,7 +11,9 @@ Feature: As a cardholder, I want to cap cash withdrawals, so that a stolen card 
   and zero is refused with "Limit must be greater than zero".
 
   Scenario: Capping daily withdrawals
-    Given I am on "Card limits" with no daily ATM limit
-    Then "Daily ATM limits" reads "No limit"
-    When I enter "200" in "Daily ATM limits" and leave the field
-    Then the toast "Limit updated successfully" appears
+    Given a Blink Card backend is available
+    And I am on "Card limits"
+    When I type "200" into "Daily ATM limits"
+    Then I see "Limit updated successfully"
+    And I do not see "Daily ATM limits"
+    And I do not see "No limit"

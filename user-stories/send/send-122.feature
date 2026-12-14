@@ -9,6 +9,9 @@ Feature: As a Blink user, I want one keyboard at a time, so that the screen fits
   Tapping the note opens the keyboard, which takes the keypad's place while I type.
 
   Scenario: Typing a note
-    Given I am on the amount step
-    When I tap "Add note"
-    Then the keyboard opens and the keypad is hidden
+    Given I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap "Add note"
+    Then I see "Add note"

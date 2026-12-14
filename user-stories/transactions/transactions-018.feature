@@ -11,8 +11,9 @@ Feature: As a non-custodial user, I want to claim a stuck deposit, so that the s
   disappears.
 
   Scenario: Successful claim
-    Given a card "Claim 50,000 sats" for a confirmed deposit
-    When the user taps "Claim now"
-    Then the button is replaced by a spinner
-    And a toast reads "Deposit claimed successfully"
-    And the card is removed from the list
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    And I tap "Claim now"
+    Then I see "Deposit claimed successfully"
+    And I do not see text "Claim 50,000 sats"

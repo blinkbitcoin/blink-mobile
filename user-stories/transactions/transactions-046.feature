@@ -9,6 +9,8 @@ Feature: As a Blink user, I want a name even without a username, so that the row
   When the counterparty has no username, the row shows the bank's name.
 
   Scenario: Counterparty without a username
-    Given a Blink-to-Blink payment whose counterparty has no username
-    When the user opens that transaction
-    Then the "Paid to/from" row shows the bank's name
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open the transaction history
+    And I tap text "IntraLedger"
+    Then I see "Paid to/from"

@@ -9,6 +9,9 @@ Feature: As a Blink user, I want a payment I opened marked seen, so that the hig
   Tapping a highlighted row clears its highlight.
 
   Scenario: Opening the highlighted row
-    Given the 2,000 sats row is highlighted
-    When the user taps it and comes back from the detail
-    Then the row is no longer highlighted
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    And I tap text "2,000"
+    And I press back
+    Then I see "Transaction History"

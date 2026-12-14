@@ -10,6 +10,8 @@ Feature: As a Blink user, I want to see which account I am in, so that I do not 
   username shows its Lightning address over the line **Custodial account**.
 
   Scenario: An account with a username shows its Lightning address
-    Given I am logged in to a custodial account with the username "satoshi"
+    Given I am logged in to a custodial account
+    And my username is "satoshi"
     When I open Settings
-    Then the banner reads "satoshi@blink.sv" over "Custodial account"
+    Then I see text "satoshi@blink.sv"
+    And I see "Custodial account"

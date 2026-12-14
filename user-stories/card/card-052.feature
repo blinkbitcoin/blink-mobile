@@ -11,7 +11,10 @@ Feature: As an invited member, I want the terms in figures before I sign, so tha
   every screen of the flow. "Proceed to Sign" moves on.
 
   Scenario: The term sheet for $25,000
-    Given I chose $25,000
-    Then the "Term Sheet" reads "$25,000 Investment" and "You receive 25,000 units ~0.25% of Blink"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Proceed to Sign"
-    Then "Transfer your investment" opens
+    Then I see "Term Sheet"
+    And I see text "$25,000 Investment"
+    And I see text "You receive 25,000 units ~0.25% of Blink"
+    And I see "Transfer your investment"

@@ -9,6 +9,9 @@ Feature: As a non-custodial user, I want a failed quote said plainly, so that I 
   A failed quote reads "Couldn't fetch the transfer fee" in red.
 
   Scenario: Quote fails
-    Given a non-custodial user on "Confirm transfer"
-    When the quote request fails
-    Then the fee card reads "Couldn't fetch the transfer fee" in red
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Transfer funds"
+    When I type "2" into "Dollar"
+    And I tap "Review transfer"
+    Then I see "Couldn't fetch the transfer fee"

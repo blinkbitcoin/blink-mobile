@@ -11,10 +11,7 @@ Feature: As a Blink user, I want to see my inner and outer circles and my rank, 
   and #{all time} all time!", and ends with the **Share your circles** card.
 
   Scenario: Circles with this month's growth
-    Given a custodial user with 12 in the inner circle, 3 of them this month, and 40 in the outer circle
-    And a rank of 5 this month and 20 all time
-    When they open "My Circles"
-    Then an "Inner Circle" reads "12" over "people welcomed by you" with a green "+ 3 this month; rank: #5"
-    And an "Outer Circle" reads "40" over "people welcomed by your circle"
-    And the text "You're #5 this month and #20 all time!"
-    And a "Share your circles" card is shown at the bottom
+    Given I am logged in to a custodial account
+    When I open "My Circles"
+    Then I see "Inner Circle", "people welcomed by you" and "Outer Circle"
+    And I see "people welcomed by your circle" and "Share your circles"

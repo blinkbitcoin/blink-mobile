@@ -9,6 +9,8 @@ Feature: As a Blink user, I want my own invoice treated as a transfer, so that I
   An invoice from one of the account's own wallets also opens the conversion screen.
 
   Scenario: Own invoice
-    Given I copied an invoice from my own receive screen
-    When I paste it on the Send to screen and press "Next"
+    Given network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
     Then the Transfer screen opens

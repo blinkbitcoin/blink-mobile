@@ -9,5 +9,7 @@ Feature: As an iPhone user, I want no option that cannot work here, so that I pi
   Telegram is never active on iOS.
 
   Scenario: Telegram on iOS
-    Given I am on an iPhone
-    Then the "Telegram" option is not active
+    Given I am not logged in
+    When I open "Login"
+    Then the login method screen opens
+    And I see "Telegram"

@@ -10,7 +10,8 @@ Feature: As a new user, I want to start at once, so that I try Blink without a p
   lands on Home.
 
   Scenario: Trial account
-    Given I arrived in the trial flow and the device account feature is on
-    When I press "Accept"
-    Then the button shows a spinner while the trial account is created
-    And I land on Home logged into a trial account
+    Given a trial Level 0 device account
+    And I am not logged in
+    When I open "Terms and Conditions"
+    And I press "Accept"
+    Then Home opens

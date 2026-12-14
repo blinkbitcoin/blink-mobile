@@ -9,6 +9,10 @@ Feature: As a non-custodial user, I want to retry from the notice, so that I do 
   "Try again" reconnects, and the receive screen loads once the network is back.
 
   Scenario: Try again
-    Given the offline notice is shown and the network is back
-    When I press "Try again"
-    Then the receive screen loads
+    Given my active account is non-custodial
+    When I go offline
+    And I open Receive
+    Then I see "Wallet is offline"
+    When I go back online
+    And I tap "Try again"
+    Then the receive screen opens

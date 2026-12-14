@@ -10,10 +10,14 @@ Feature: As a non-custodial user, I want to know when the network is slow, so th
   currently degraded. Payments may take longer." above the cards; a healthy network shows none.
 
   Scenario: Degraded
-    Given my non-custodial wallet reports a degraded network
+    Given network fault injection is active
+    And my active account is non-custodial
+    And I am on Home
     When Home loads
-    Then a banner reads "Spark network is currently degraded. Payments may take longer."
+    Then I see "Spark network is currently degraded. Payments may take longer."
 
   Scenario: Healthy
-    Given the wallet reports a healthy network
-    Then no network banner is shown
+    Given my active account is non-custodial
+    And I am on Home
+    When Home loads
+    Then I do not see "Spark network is currently degraded. Payments may take longer."

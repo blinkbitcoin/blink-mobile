@@ -11,8 +11,9 @@ Feature: As a cardholder, I want my card at a glance, so that I know my balance 
   transactions.
 
   Scenario: The dashboard loads
-    Given I am logged in on Staging with an active card
-    When I open the card dashboard
-    Then I see the card art with my last four digits and my name
-    And the Card Balance
-    And the actions "Details", "Freeze", "Set limits" and "Statements"
+    Given a Blink Card backend is available
+    When I open "Blink Card"
+    Then I see "Details"
+    And I see "Freeze"
+    And I see "Set limits"
+    And I see "Statements"

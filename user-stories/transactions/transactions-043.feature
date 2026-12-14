@@ -9,5 +9,9 @@ Feature: As a non-custodial user, I want no Blink id that does not exist, so tha
   A non-custodial account has no Blink Internal Id row.
 
   Scenario: No internal id on a non-custodial account
-    Given the detail of a transaction on a non-custodial account
-    Then no "Blink Internal Id" row is shown
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I open the transaction history
+    And I tap "Today"
+    Then I see "Type"
+    And I do not see text "Blink Internal Id"

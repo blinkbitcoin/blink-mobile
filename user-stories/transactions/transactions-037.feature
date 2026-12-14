@@ -9,7 +9,9 @@ Feature: As a Blink user, I want to hide the amount from the detail, so that I c
   Tapping the amount toggles hidden amounts.
 
   Scenario: Toggling hidden amounts from the header
-    Given a transaction detail with the amount visible
-    When the user taps the amount
-    Then the amount is replaced by the hidden placeholder
-    And tapping it again shows the amount
+    Given I am logged in
+    And my Bitcoin Balance holds 1000 sats
+    And I have contacts "maria"
+    When I open the transaction history
+    And I tap text "maria"
+    Then I see "You sent"

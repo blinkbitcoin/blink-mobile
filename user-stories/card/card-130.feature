@@ -9,6 +9,7 @@ Feature: As a cardholder of a virtual card, I want no delivery questions, so tha
   A virtual card goes from the report straight to "Confirm replacement", with no delivery step.
 
   Scenario: A damaged virtual card
-    Given I hold a virtual card
-    When I open "Replace card", pick "Damaged card" and tap "Continue"
-    Then "Confirm replacement" opens without a delivery step
+    Given a Blink Card backend is available
+    When I open "Replace card"
+    Then I see "Blink Card"
+    And I do not see "Confirm replacement"

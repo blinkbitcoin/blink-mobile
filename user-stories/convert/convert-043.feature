@@ -9,6 +9,9 @@ Feature: As a user in a restricted region, I want to empty my dollars, so that I
   The region restriction is waived for the drain conversion.
 
   Scenario: Restricted region
-    Given my region blocks dollar transfers and I hold $5
-    When the migration sends me to "Transfer funds"
-    Then the drain form is shown instead of a return to Home
+    Given a restricted region gate is active
+    And my Dollar Balance holds $5
+    And I am on "Settings"
+    When I scroll to and tap "Move to non-custodial"
+    Then I see "Transfer funds"
+    And the top row shows "Dollar" and the bottom row shows "Bitcoin"

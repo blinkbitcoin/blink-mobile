@@ -9,6 +9,6 @@ Feature: As a cardholder, I want to know a limit did not change, so that I do no
   A limit save that fails shows "Failed to update limit", and the current limit stays as it was.
 
   Scenario: The save fails
-    Given the limit update request fails
-    When I change the daily limit and leave the field
-    Then the toast "Failed to update limit" appears
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Failed to update limit"

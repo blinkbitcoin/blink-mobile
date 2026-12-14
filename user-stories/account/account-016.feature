@@ -10,7 +10,8 @@ Feature: As a Blink user, I want my wallet created for me, so that I can start w
   "Creating your wallet..." and opens Home when done.
 
   Scenario: The wallet is created
-    Given I chose a non-custodial account and accepted the terms
-    When the creation screen opens
-    Then I see "Creating your wallet..."
-    And Home opens for the new wallet
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I tap "Create new account"
+    And I tap "Accept"
+    Then Home opens

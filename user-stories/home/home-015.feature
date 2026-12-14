@@ -9,6 +9,7 @@ Feature: As a Blink user, I want my bitcoin in sats, so that I know how much bit
   The **Balances** card's Bitcoin row shows sats, with the display-currency value beneath.
 
   Scenario: Bitcoin row
-    Given my Bitcoin balance is 10,000 sats with USD display
+    Given my Bitcoin Balance holds 10,000 sats
     When Home loads
-    Then the Bitcoin row reads "10,000 SAT" with its dollar value beneath
+    Then I see "Bitcoin"
+    And I see text "10,000 SAT"

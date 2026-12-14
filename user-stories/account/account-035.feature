@@ -11,7 +11,10 @@ Feature: As a Blink user, I want to watch my money move, so that I know when the
   Home opens for the new account.
 
   Scenario: The transfer completes
-    Given I tapped "Approve"
-    Then I see "Transferring your funds."
-    And when the funds arrive the success screen "Welcome to non-custodial Blink" shows
-    And Home opens for the new non-custodial account
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
+    And I tap "Approve"
+    Then I see "Transferring your funds. It should be done in a few seconds."
+    And I see "Welcome to non-custodial Blink"
+    And Home opens

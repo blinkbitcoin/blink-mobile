@@ -9,6 +9,8 @@ Feature: As a non-custodial user, I want to back out, so that nothing leaves the
   Closing the explanation shares nothing.
 
   Scenario: Cancelling
-    Given the "Share your wallet logs" modal is open
+    Given my active account is non-custodial
+    And the "Share your wallet logs" modal is open
     When I tap "Cancel"
-    Then the modal closes and nothing is shared
+    Then I see "Download logs"
+    And the modal closes and nothing is shared

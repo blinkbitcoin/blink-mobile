@@ -9,6 +9,14 @@ Feature: As a Blink user without a username, I want a sensible sender, so that t
   The Sender row shows my username, or "Blink User" without one.
 
   Scenario: No username
-    Given my account has no username
-    When a receipt opens
-    Then the Sender row reads "Blink User"
+    Given I am logged in to a custodial account
+    And my Bitcoin Balance holds 100000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Receipt"
+    Then the "Sender" row reads "Blink User"

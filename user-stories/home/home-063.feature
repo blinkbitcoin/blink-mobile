@@ -10,6 +10,8 @@ Feature: As a non-custodial user on a test network, I want no prompt that cannot
   tapped.
 
   Scenario: A network without a dollar token
-    Given my non-custodial account's network has no dollar token
-    When I tap the greyed Transfer button
-    Then nothing opens
+    Given my active account is non-custodial
+    And I am on Home
+    When I tap "Transfer"
+    Then I see "Send" and "Receive"
+    And I do not see "Transfer funds"

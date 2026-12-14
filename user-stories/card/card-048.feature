@@ -11,13 +11,12 @@ Feature: As a new cardholder, I want the next step offered, so that I order the 
   `card/onboarding/approved`.
 
   Scenario: Approved with no physical card
-    Given my card is activated and I hold no physical card
-    When the approved screen opens
-    Then I see "Congratulations!" with the button "Order physical card"
-    When I tap it
-    Then the "Order physical card" flow opens
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Congratulations!"
+    And I see "Order physical card"
 
   Scenario: Approved with a physical card
-    Given my card is activated and a physical card exists
-    When the approved screen opens
-    Then the button reads "Dashboard"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Dashboard"

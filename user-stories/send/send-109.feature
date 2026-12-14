@@ -9,6 +9,11 @@ Feature: As a Blink user, I want an exact send-all to another Blink user, so tha
   A Blink-to-Blink send has no fee, so 100% is the balance as it stands.
 
   Scenario: Intraledger
-    Given my Bitcoin Balance holds 10,000 sats
-    When I slide to 100% for maria@blink.sv and review opens
-    Then review shows 10,000 sats with no bounce
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I have contacts "maria"
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    Then I see text "10,000"

@@ -9,6 +9,6 @@ Feature: As a Blink user, I want an empty history to say so, so that I do not wa
   With no transactions the list shows **No transaction to show**.
 
   Scenario: New account
-    Given a Blink user who has never transacted
-    When they open the transaction history
-    Then the text "No transaction to show" is centred in the list
+    Given I am logged in
+    When I open the transaction history
+    Then I see "No transaction to show"

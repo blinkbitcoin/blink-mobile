@@ -9,7 +9,13 @@ Feature: As a non-custodial user, I want my place kept, so that I do not redo le
   Progress without rewards is kept on the device across restarts.
 
   Scenario: Progress kept on the device
-    Given a non-custodial user who answered the first lesson
-    When they close and reopen the app
-    Then the first card still reads "Correct"
-    And the second card is unlocked
+    Given my active account is non-custodial
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap "Continue"
+    And I tap "Digital money"
+    And I tap "Keep digging!"
+    And I open the app
+    And I open "Learn"
+    And I tap "Bitcoin: What is it?"
+    Then I see "Correct"

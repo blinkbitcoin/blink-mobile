@@ -10,8 +10,9 @@ Feature: As a non-custodial user, I want to know the minimum I can convert, so t
   that direction; below it the error line reads "Minimum transfer: {amount}".
 
   Scenario: Amount below the minimum
-    Given a non-custodial user on "Transfer funds" from Bitcoin to Dollar
-    And the conversion minimum for that direction is 1,000 sats
-    When they type 500 in the Bitcoin row
-    Then the error line reads "Minimum transfer: 1,000 SAT"
+    Given a Spark dollar token is configured
+    And a funded non-custodial wallet on regtest
+    And I am on "Transfer funds"
+    When I type "500" into "Bitcoin"
+    Then I see text "Minimum transfer: 1,000 SAT"
     And the "Review transfer" button is disabled

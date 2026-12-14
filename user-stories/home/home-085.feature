@@ -9,6 +9,10 @@ Feature: As a custodial user, I want to postpone the prompt, so that I finish wh
   Closing the prompt dismisses it for the session.
 
   Scenario: Dismiss
-    Given the prompt is open
-    When I close it
-    Then it stays closed for the rest of the session
+    Given a restricted region gate is active
+    And my account is custodial
+    And I am on Home
+    When Home opens
+    And I press "Close"
+    Then I see "Send" and "Receive"
+    And I do not see "Migrate now to a non-custodial account"

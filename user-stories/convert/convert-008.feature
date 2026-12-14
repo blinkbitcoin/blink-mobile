@@ -10,8 +10,11 @@ Feature: As a Blink user, I want to see why a transfer failed, so that I can try
   available again.
 
   Scenario: Server refuses the transfer
-    Given the "Confirm transfer" screen
-    And the server will reject the payment with the message "Insufficient balance"
-    When the user slides the control to confirm
-    Then "Insufficient balance" is shown in red under the note
-    And the slider returns to its start and can be used again
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I type "1000" into "Bitcoin"
+    And I tap "Review transfer"
+    And I slide to send
+    Then I see text "Insufficient balance"
+    And I see text "Transfer Bitcoin to Dollar"

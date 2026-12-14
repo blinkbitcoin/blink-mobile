@@ -10,6 +10,8 @@ Feature: As a non-custodial user in Incognito mode, I want to be told which feat
   Blink does not know the region.
 
   Scenario: Prompt
-    Given my account is in Incognito mode
-    When I tap the greyed Dollar row
+    Given my active account is non-custodial in Incognito Mode
+    And a Spark dollar token is configured
+    And I am on Home
+    When I tap "Dollar"
     Then a modal titled "This feature requires Enhanced Mode" opens

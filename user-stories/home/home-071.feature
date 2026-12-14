@@ -10,9 +10,18 @@ Feature: As a Blink user abroad, I want my dollars in my currency too, so that I
   not USD.
 
   Scenario: USD display
-    Given my Dollar balance is $5.00 and the display currency is USD
-    Then the Dollar row reads "$5.00" on one line
+    Given my Dollar Balance holds $5
+    And I am on Home
+    When Home loads
+    Then I see "Dollar"
+    And I see text "$5.00"
 
   Scenario: Non-USD display currency
-    Given my display currency is EUR
-    Then the Dollar row shows the dollar amount with the euro value beneath
+    Given my Dollar Balance holds $5
+    And I am on "Display currency"
+    When I tap text "EUR"
+    And I press back
+    And I press back
+    Then I see "Dollar"
+    And I see text "$5.00"
+    And I see text "€"

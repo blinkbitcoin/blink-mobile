@@ -10,6 +10,10 @@ Feature: As a Blink user, I want to know the fee is a ceiling, so that I am not 
   maximum I will be charged and may end up less.
 
   Scenario: Maximum fee
-    Given only a maximum fee is known
-    Then the Fee row shows the amount followed by "*"
-    And a note under the amount explains it is the maximum I will be charged
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see "Fee"
+    And I see "This is the maximum fee you will be charged for this transaction.  It may end up being less once the payment has been made."

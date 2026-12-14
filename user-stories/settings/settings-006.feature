@@ -12,7 +12,7 @@ Feature: As a Blink user, I want to know why parts of Settings are off, so that 
 
   Scenario: The banner is shown
     Given my active account is non-custodial
-    And the app has detected a restricted region
+    And a restricted region gate is active
     When I open Settings
-    Then a banner titled "Restricted region detected" is the first thing on the screen
-    And the "Ways to get paid" group is greyed out
+    Then I see "Restricted region detected"
+    And "Non-custodial account" is below "Restricted region detected"

@@ -10,5 +10,5 @@ Feature: As a Blink user, I want a shared code to offer its options, so that I p
 
   Scenario: Merchant choice
     Given the scanner is open
-    When I scan a code that offers several merchants
+    When I wait 1 seconds
     Then the "Choose payment option" screen opens

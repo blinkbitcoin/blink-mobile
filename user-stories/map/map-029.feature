@@ -9,6 +9,7 @@ Feature: As a Blink user, I want a title even for unnamed places, so that the sh
   A place with no name in its record is titled **Unnamed place**.
 
   Scenario: Place without a name
-    Given a pin whose BTC Map record has no name
-    When the user taps it
-    Then the sheet title reads "Unnamed place"
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Unnamed place"
+    Then I see "Unnamed place"

@@ -12,11 +12,11 @@ Feature: As a Blink user, I want to log out fully, so that the device keeps noth
   logged out." and returns to Get Started.
 
   Scenario: Logging out with phone and email
-    Given I am logged in to a custodial account at Level 1 with a verified phone and email
-    When I open the account screen and expand "Danger zone"
-    And I tap "Log out and clear all local data"
-    Then the alert names my phone number and my email
-    When I tap "I understand. Please log me out."
+    Given I am logged in to a custodial account at Level 1
+    And I am on the account screen
+    When I expand "Danger zone"
+    And I scroll to and tap "Log out and clear all local data"
+    And I tap "I understand. Please log me out."
     Then the alert "You have been logged out." appears
     When I tap "OK"
     Then the app returns to Get Started

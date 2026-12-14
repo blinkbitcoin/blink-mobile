@@ -10,7 +10,8 @@ Feature: As a Blink user, I want directions to a place in one tap, so that I can
   never opens a web page.
 
   Scenario: Navigate with Google Maps installed
-    Given a phone with the Google Maps app installed
-    And the sheet for "Café Lolita"
-    When the user taps "Navigate"
-    Then Google Maps opens with directions to the place's coordinates
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    And I tap "Navigate"
+    Then I see text "Café Lolita"

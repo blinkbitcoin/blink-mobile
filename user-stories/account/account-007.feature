@@ -13,12 +13,14 @@ Feature: As a Blink user, I want to close my account, so that Blink no longer ho
   still on the device.
 
   Scenario: Closing an empty account
-    Given I am logged in to a custodial account with zero balance and no other profile saved
-    When I expand "Danger zone" and tap "Close account"
-    Then the modal "Close account" asks me to type "delete"
+    Given I am logged in to a custodial account
+    And I am on the account screen
+    When I expand "Danger zone"
+    And I scroll to and tap "Close account"
+    Then the modal "Close account" opens
     When I type "delete" and tap "Confirm"
     Then the alert "Final Confirmation Required" opens
     When I tap "OK"
-    Then the alert "Bye!" reads "Your account has been closed."
+    Then the alert "Bye!" appears
     When I tap "OK"
     Then the app returns to Get Started

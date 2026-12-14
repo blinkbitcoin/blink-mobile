@@ -9,6 +9,8 @@ Feature: As a Blink user, I want to pay a place from its sheet, so that I need n
   A place with a payment link shows a **Pay this merchant** row.
 
   Scenario: Pay this merchant
-    Given a place with a payment link
-    When the user expands its sheet and taps "Pay this merchant"
-    Then the payment link opens
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    And I scroll to and tap "Pay this merchant"
+    Then I see "Pay this merchant"

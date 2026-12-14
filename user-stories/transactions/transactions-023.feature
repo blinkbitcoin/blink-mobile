@@ -9,6 +9,11 @@ Feature: As a non-custodial user, I want deposit actions to run one at a time, s
   While a claim or refund is running, every other **Claim now** and **Refund** button is disabled.
 
   Scenario: Claim in progress
-    Given two cards on "Unclaimed Deposits"
-    When the user taps "Claim now" on the first card
-    Then the "Claim now" and "Refund" buttons on the second card are disabled until the claim finishes
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    And network fault injection is active
+    When I tap "Unclaimed Deposits"
+    And I tap "Claim now"
+    Then I see "Unclaimed Deposits"
+    And "Claim now" is disabled
+    And "Refund" is disabled

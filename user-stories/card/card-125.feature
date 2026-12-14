@@ -12,5 +12,6 @@ Feature: As a cardholder, I want to know what each choice does, so that I pick t
   and "You can unfreeze if you find your card later".
 
   Scenario: What happens next
-    Given I am on "Report card Issue"
-    Then "What happens next?" lists the freeze, the new numbers and the option to unfreeze
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "What happens next?"

@@ -10,7 +10,9 @@ Feature: As a returning user, I want to paste my phrase, so that I do not type i
   every word is checked.
 
   Scenario: Pasting the whole phrase
-    Given my clipboard holds a 12-word phrase
-    When I tap "Paste" on the first step
-    Then all twelve boxes fill
-    And the first step stays open with words 1 to 6 to check
+    Given I am not logged in
+    And network fault injection is active
+    When I tap "Login"
+    And I tap "Manual backup"
+    And I tap "Paste"
+    Then I see "Enter first 6 words of your backup phrase"

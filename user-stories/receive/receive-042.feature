@@ -9,6 +9,9 @@ Feature: As a merchant, I want my paycode back when I return to bitcoin, so that
   Switching to the Bitcoin Balance with no amount and no note returns to the paycode.
 
   Scenario: Back to paycode
-    Given a Dollar invoice with no amount and no note is shown and I have a username
-    When I tap the wallet pill
-    Then the paycode is shown
+    Given I am logged in to a custodial account
+    And my username is "maria"
+    And I am on "Receive"
+    When I tap "Bitcoin"
+    And I tap "Dollar"
+    Then I see "Lightning address"

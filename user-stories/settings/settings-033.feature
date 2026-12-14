@@ -11,6 +11,9 @@ Feature: As a merchant, I want to create a read or receive key, so that my tools
   the dashboard.
 
   Scenario: Creating with the defaults
-    Given I am on "New API key"
-    When I type "BTCPay Server" as the key name and tap "Create API key"
-    Then the "API key created" screen opens for "BTCPay Server"
+    Given I am logged in to a custodial account
+    And I am on "New API key"
+    When I type "BTCPay Server" into "Key name"
+    And I tap "Create API key"
+    Then I see "API key created"
+    And I see text "BTCPay Server"

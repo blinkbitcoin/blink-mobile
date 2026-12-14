@@ -9,6 +9,9 @@ Feature: As a non-custodial user, I want no Dollar send before the rule is known
   While the minimum is being fetched, or when it cannot be, the slider stays disabled.
 
   Scenario: Minimum unknown
-    Given the conversion limits cannot be fetched
-    When review opens for a Dollar send
-    Then the slider stays disabled
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then "Slide to send" is disabled

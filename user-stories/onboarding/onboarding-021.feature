@@ -12,6 +12,8 @@ Feature: As a new user, I want to add an email as a backup login, so that I can 
   ([[security-022]]).
 
   Scenario: Send the code
-    Given I am on the add email screen during onboarding
-    When I type hal@finney.org and press "Send code"
-    Then the code screen opens with "To confirm your email address, enter the code we just sent you on hal@finney.org"
+    Given I am logged in to a custodial account at Level 1
+    When I open Settings and tap "Email"
+    And I type "hal@finney.org" into "hal@finney.org"
+    And I press "Send code"
+    Then I see text "To confirm your email address, enter the code we just sent you on hal@finney.org"

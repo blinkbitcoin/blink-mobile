@@ -11,7 +11,11 @@ Feature: As a Blink user, I want to pick which balance pays, so that I spend bit
   display currency.
 
   Scenario: Switch to Dollar
-    Given the wallet card shows my Bitcoin Balance
-    When I tap it
-    Then it shows my Dollar Balance and its balance
-    And the amount stays the same in my display currency
+    Given I have contacts "maria"
+    And my Bitcoin Balance holds 10000 sats
+    And my Dollar Balance holds $10
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap "Bitcoin Balance"
+    Then I see "Dollar Balance"

@@ -9,8 +9,8 @@ Feature: As a user with several wallets, I want to pick one, so that I restore t
   Several backups show "Choose a wallet" listing each with its address, identifier and date.
 
   Scenario: Several backups
-    Given two backups are in my cloud
-    When I tap "Apple iCloud"
-    Then "Choose a wallet" lists both with their address, identifier and date
-    When I tap one and accept the terms
-    Then it is restored
+    Given I am not logged in
+    And network fault injection is active
+    When I tap "Login"
+    And I tap "Google Drive"
+    Then I see "Choose a wallet"

@@ -9,8 +9,11 @@ Feature: As a non-custodial user, I want to know my dollars will hide, so that I
   Turning it off with a Dollar balance warns that the USD balance will be hidden until reactivated.
 
   Scenario: Deactivating with a Dollar balance
-    Given Stable Balance is active and my USD balance is above zero
-    When I switch "Active" off
-    Then the modal "Deactivate Stable Balance" warns "You still have" my USD amount
+    Given my active account is non-custodial
+    And a Spark dollar token is configured
+    And a funded non-custodial wallet on regtest
+    When I tap "Stable Balance" in Settings
+    And I switch "Active" off
+    Then the modal "Deactivate Stable Balance" opens
     When I tap "Cancel"
-    Then the switch returns to on
+    Then "Active" stays on

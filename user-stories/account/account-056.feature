@@ -10,7 +10,8 @@ Feature: As a Blink user, I want to keep using the app, so that removing one acc
   account, with "You removed account …".
 
   Scenario: Removing the active profile with another saved
-    Given two custodial profiles are saved and "satoshi@blink.sv" is active
-    When I tap the close icon on "satoshi@blink.sv" and tap "Confirm"
-    Then the other profile becomes active
-    And the toast "You removed account satoshi@blink.sv." appears
+    Given network fault injection is active
+    And I am on the profile screen
+    When I tap text "satoshi@blink.sv"
+    And I tap "Confirm"
+    Then I see text "You removed account satoshi@blink.sv."

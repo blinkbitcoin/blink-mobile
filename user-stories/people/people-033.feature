@@ -10,7 +10,8 @@ Feature: As a Blink user, I want a friend to scan my invite, so that they join i
   code and **Copy** and **Share** buttons.
 
   Scenario: Showing the QR code
-    Given a custodial user "maria" on the "People" tab
-    When they tap the QR icon or the card itself
-    Then a modal titled "Invite a friend to Blink" shows a QR code of "https://get.blink.sv/maria"
-    And "Copy" and "Share" buttons
+    Given I am logged in to a custodial account
+    And my username is "maria"
+    And I am on "People"
+    When I scroll to and tap "Invite a friend"
+    Then I see "Invite a friend to Blink", "Copy" and "Share"

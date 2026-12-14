@@ -9,7 +9,8 @@ Feature: As a Blink user, I want to see what I will receive as I type, so that I
   An amount typed in one row shows its equivalent in the other and enables **Review transfer**.
 
   Scenario: An amount enables Review transfer
-    Given the "Transfer funds" screen from Bitcoin to Dollar with 10,000 sats available
-    When the user types 1,000 in the top row
-    Then the bottom row shows the dollar equivalent
+    Given my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I type "1000" into "Bitcoin"
+    Then I see "Dollar"
     And the "Review transfer" button is enabled

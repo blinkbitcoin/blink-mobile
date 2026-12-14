@@ -11,6 +11,8 @@ Feature: As a cardholder, I want closing to check my balance at the last moment,
   stops the closing there.
 
   Scenario: The balance cannot be read
-    Given my Card Balance has not been read
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Close card account"
-    Then the alert "Warning" reads "We couldn't check your card balance. Please try again in a moment."
+    Then I see "Warning"
+    And I see "We couldn't check your card balance. Please try again in a moment."

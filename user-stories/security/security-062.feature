@@ -10,7 +10,9 @@ Feature: As a Blink user without the alternative, I want no dead end, so that I 
   closable, with no count.
 
   Scenario: Non-custodial switched off
-    Given I closed the modal three times and non-custodial accounts are off
-    When the next session starts
-    Then the modal "Set two-factor authentication" opens again without a count
-    And it has no "I don't want to"
+    Given I am logged in to a custodial account at Level 1
+    And the non-custodial feature flag is off
+    And my Bitcoin Balance holds 5000000 sats
+    When I open the app
+    Then I see "Set two-factor authentication"
+    And I do not see "I don't want to"

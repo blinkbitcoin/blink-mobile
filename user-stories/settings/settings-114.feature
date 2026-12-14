@@ -9,6 +9,7 @@ Feature: As a Blink user, I want an empty list explained, so that I know nothing
   With no notifications the screen reads "You don't have any notifications right now".
 
   Scenario: No notifications
-    Given I have no notifications
-    When I open the "Notifications" screen
+    Given I am logged in to a custodial account
+    And I am on Settings
+    When I tap the "Notifications" icon
     Then I see "You don't have any notifications right now"

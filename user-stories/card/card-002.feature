@@ -10,7 +10,11 @@ Feature: As a Blink user, I want the invitation to say what I am invited to, so 
   Blink Orange" and two paragraphs on the Blink Orange membership, with a single button, "Let's go".
 
   Scenario: The welcome
-    Given the app points at the Staging instance and I opened the card onboarding link
-    Then I see "Welcome onboard" and "To Blink Orange"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Let's go"
-    Then I see "The Blink Card" "for" "Bitcoiners" over a sample card
+    Then I see "Welcome onboard"
+    And I see "To Blink Orange"
+    And I see "The Blink Card"
+    And I see "for"
+    And I see "Bitcoiners"

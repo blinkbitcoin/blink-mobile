@@ -10,8 +10,10 @@ Feature: As a returning user without a cloud copy, I want my words instead, so t
   manually instead.") with "Restore wallet" for manual entry and "Try Again".
 
   Scenario: No backup
-    Given no backup is in my cloud
-    When I tap "Apple iCloud"
+    Given I am not logged in
+    And network fault injection is active
+    When I tap "Login"
+    And I tap "Google Drive"
     Then I see "No backup found" and "We couldn't find a backup. You can enter your backup phrase manually instead."
     When I tap "Restore wallet"
-    Then the phrase entry opens
+    Then I see "Enter first 6 words of your backup phrase"

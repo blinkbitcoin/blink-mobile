@@ -9,6 +9,8 @@ Feature: As a Blink user receiving dollars, I want a short-lived invoice, so tha
   A **Dollar Balance** invoice offers only 5 minutes, as its price is fixed for that time.
 
   Scenario: Dollar options
-    Given a Dollar Balance invoice is shown
-    When I tap the expiration link
-    Then the only option is 5 minutes
+    Given I am logged in
+    And I am on "Receive"
+    When I tap "Bitcoin"
+    And I tap "Expiration Time"
+    Then I see text "5 minutes"

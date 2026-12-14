@@ -10,6 +10,7 @@ Feature: As a Blink user, I want to copy with one tap anywhere on the request, s
   clipboard"), the address, or the Lightning address.
 
   Scenario: Copy an invoice
-    Given a Lightning invoice is shown
-    When I tap the QR code
-    Then a toast reads "Invoice has been copied in the clipboard"
+    Given I am logged in
+    And I am on "Receive"
+    When I tap "Copy"
+    Then I see "Invoice has been copied in the clipboard"

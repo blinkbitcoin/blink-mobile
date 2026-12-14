@@ -9,6 +9,12 @@ Feature: As a new non-custodial user, I want my wallet made once I agree, so tha
   In the non-custodial flow "Accept" opens wallet creation.
 
   Scenario: Non-custodial flow
-    Given I arrived in the non-custodial flow
-    When I press "Accept"
-    Then the wallet creation screen opens
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I open the Get Started screen
+    And I press "Create new account"
+    And I tap "Non-custodial"
+    And I press "Continue"
+    And I press "Continue"
+    And I press "Accept"
+    Then I see "Creating your wallet..."

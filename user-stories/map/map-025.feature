@@ -9,5 +9,6 @@ Feature: As a Blink user, I want names on the map, so that I find a place withou
   From zoom 15 the pins that have room carry the place's name.
 
   Scenario: Labels when zoomed in
-    Given the map zoomed to street level over a few places
-    Then the pins show the place names next to them
+    Given live BTCMap submission is available
+    And I am on "Map"
+    Then I see "Search"

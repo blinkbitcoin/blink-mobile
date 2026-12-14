@@ -9,7 +9,9 @@ Feature: As a Blink user, I want all my transactions together by default, so tha
   The dropdown at the top reads **All accounts** and both wallets' transactions are listed.
 
   Scenario: Default filter
-    Given a Blink user with transactions in both wallets
-    When they open the transaction history from the handle on Home
-    Then the dropdown reads "All accounts"
-    And transactions of both wallets are listed
+    Given I am logged in
+    And my Bitcoin Balance holds 1000 sats
+    And my Dollar Balance holds $5
+    When I open the transaction history
+    Then I see "All accounts"
+    And I see "Today"

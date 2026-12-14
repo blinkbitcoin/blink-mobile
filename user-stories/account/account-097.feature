@@ -9,6 +9,8 @@ Feature: As a migrating user, I want to retry a failed check, so that I can go o
   A failed check shows "There was an error." with "Try Again".
 
   Scenario: The checks fail
-    Given the gate's requests fail
-    When I start the migration
-    Then I see "There was an error." with "Try Again"
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
+    Then I see text "There was an error."
+    And I see "Try Again"

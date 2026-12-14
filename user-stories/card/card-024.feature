@@ -11,6 +11,6 @@ Feature: As a Blink user, I want the app to wait for the issuer's answer with me
   application's status every five seconds for up to a minute.
 
   Scenario: Approved while waiting
-    Given I accepted the terms and I am on "Processing your application"
-    When the issuer approves the application
-    Then "Your Blink Card is ready!" opens
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Your Blink Card is ready!"

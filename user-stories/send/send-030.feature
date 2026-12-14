@@ -10,6 +10,9 @@ Feature: As a Blink user, I want a nudge toward Lightning when on-chain is expen
   under the amount and the details card is outlined in amber.
 
   Scenario: Costly
-    Given an on-chain payment of 10,000 sats with a 300 sat fee
-    When review opens
-    Then I see "High fee. We recommend Lightning." and the details card is outlined in amber
+    Given network fault injection is active
+    And my Bitcoin Balance holds 20000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see "High fee. We recommend Lightning."

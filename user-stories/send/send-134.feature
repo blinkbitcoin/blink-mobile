@@ -9,6 +9,12 @@ Feature: As a Blink user, I want to copy the destination on review, so that I ca
   Tapping the destination on review copies it, with "Copied destination to clipboard".
 
   Scenario: Copy destination
-    Given review is shown
-    When I tap the destination
+    Given my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I tap text "maria@blink.sv"
     Then a toast reads "Copied destination to clipboard"

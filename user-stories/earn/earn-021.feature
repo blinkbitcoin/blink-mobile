@@ -9,6 +9,9 @@ Feature: As a non-custodial user, I want to read lessons without registering, so
   A non-custodial account skips the alert and opens the lesson.
 
   Scenario: Non-custodial account
-    Given a non-custodial user on a section
-    When they tap "Continue" on a card
-    Then the lesson opens without an alert
+    Given my active account is non-custodial
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap "Continue"
+    Then I see "So what exactly is Bitcoin?"
+    And I do not see "Need to upgrade your account"

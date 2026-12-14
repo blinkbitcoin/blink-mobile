@@ -10,5 +10,7 @@ Feature: As a trial user, I want no logout that would lose my funds, so that I u
 
   Scenario: A trial account cannot log out
     Given I am logged in to a custodial account at Level 0
+    And I am on the account screen
     When I expand "Danger zone"
-    Then there is no "Log out and clear all local data" button
+    Then I see "Danger zone"
+    And there is no "Log out and clear all local data" button

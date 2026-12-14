@@ -9,6 +9,13 @@ Feature: As a merchant, I want my static code back, so that I can take any amoun
   Setting the amount back to zero, with no note set, returns to the paycode.
 
   Scenario: Clear the amount
-    Given an invoice for $5.00 is shown and no note is set
-    When I set the amount back to zero
-    Then the paycode is shown again
+    Given I am logged in
+    And my username is "maria"
+    And I am on "Receive"
+    When I tap "Set amount"
+    And I tap text "5"
+    And I tap "Set Amount"
+    And I tap text "$5.00"
+    And I tap text "0"
+    And I tap "Set Amount"
+    Then I see "Lightning address"

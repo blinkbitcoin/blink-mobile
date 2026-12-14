@@ -9,7 +9,9 @@ Feature: As a non-custodial user, I want to see a deposit that is still confirmi
   An **immature** deposit shows "Waiting for confirmations..." and no Claim or Refund buttons.
 
   Scenario: Deposit still confirming
-    Given an unclaimed deposit with fewer confirmations than required
-    When the user opens "Unclaimed Deposits"
-    Then its card reads "Waiting for confirmations..."
-    And there is no "Claim now" and no "Refund" button
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    Then I see "Waiting for confirmations..."
+    And I do not see "Claim now"
+    And I do not see "Refund"

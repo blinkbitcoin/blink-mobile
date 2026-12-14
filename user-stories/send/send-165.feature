@@ -9,6 +9,9 @@ Feature: As a Blink user, I want dust refused plainly, so that I know nothing ca
   When the balance cannot cover the fee, review reads "Your balance is too small to cover the fee."
 
   Scenario: Too small
-    Given my balance is smaller than the fee
-    When review quotes my send-all
+    Given network fault injection is active
+    And my Bitcoin Balance holds 200 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
     Then I see "Your balance is too small to cover the fee."

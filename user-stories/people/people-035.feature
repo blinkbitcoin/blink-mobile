@@ -9,6 +9,9 @@ Feature: As a Blink user, I want to share from the modal, so that I do not close
   **Share** in the modal opens the share sheet with the link.
 
   Scenario: Share
-    Given the "Invite a friend to Blink" modal
-    When the user taps "Share"
-    Then the share sheet opens with "https://get.blink.sv/maria"
+    Given I am logged in to a custodial account
+    And my username is "maria"
+    And I am on "People"
+    When I scroll to and tap "Invite a friend"
+    And I tap "Share"
+    Then I see text "https://get.blink.sv/maria"

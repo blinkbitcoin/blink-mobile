@@ -10,6 +10,11 @@ Feature: As a level 1 user, I want a failed start told, so that I try later.
   returns to the previous screen.
 
   Scenario: Verification cannot start
-    Given the verification request fails
-    Then an alert explains there was an error with the submission
-    And OK returns me to the previous screen
+    Given network fault injection is active
+    And I am logged in to a custodial account at Level 1
+    And I am on Full onboarding
+    When I type "Satoshi" into "First name"
+    And I type "Nakamoto" into "Last name"
+    And I press "Next"
+    And I tap "Yes"
+    Then I see "OK"

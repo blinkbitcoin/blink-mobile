@@ -9,5 +9,8 @@ Feature: As a Blink user, I want no empty payment, so that I cannot go on withou
   The button reads "Add amount" and is disabled until an amount is typed.
 
   Scenario: No amount
-    Given I reached the amount step with a no-amount invoice
+    Given I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
     Then the button reads "Add amount" and is disabled

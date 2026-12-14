@@ -9,12 +9,15 @@ Feature: As a Blink user without card access, I want no card row, so that Home s
 
   @any
   Scenario: Main instance
-    Given the app points at Main
+    Given I am on Home
     When Home loads
-    Then no Card row is shown
+    Then I see "Balances"
+    And there is no "Card" row
 
   @non-custodial
   Scenario: A non-custodial session
-    Given the app points at Staging and my active account is non-custodial
+    Given my active account is non-custodial
+    And I am on Home
     When Home loads
-    Then no Card row is shown
+    Then I see "Balances"
+    And there is no "Card" row

@@ -10,6 +10,6 @@ Feature: As a Blink user, I want an email on my account, so that I can log in wi
   "Tap to add email" and opens email registration.
 
   Scenario: Adding an email
-    Given I am logged in to a custodial account at Level 1 with a phone and no email
+    Given I am logged in to a custodial account at Level 1
     When I open Settings and tap "Tap to add email"
-    Then the email registration screen opens
+    Then I see "Set up email login"

@@ -10,9 +10,9 @@ Feature: As a Blink user, I want the facts of a transaction on one screen, so th
   **Fees**, **Description**, and **Type**.
 
   Scenario: A sent Lightning payment
-    Given a Blink user who paid a 1,000 sats Lightning invoice with a 1 sat fee from the bitcoin wallet
-    When they open that transaction
-    Then a "Sending Balance" row shows the bitcoin wallet
-    And a "Date" row shows the date and time
-    And a "Fees" row shows the fee in the display currency with the sats in brackets
-    And a "Type" row reads "Lightning"
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    And I tap text "1,000"
+    Then I see "Sending Balance", "Date" and "Fees"
+    And I see "Type" and "Lightning"

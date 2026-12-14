@@ -11,6 +11,9 @@ Feature: As a cardholder, I want the reliable delivery chosen for me, so that my
   in 3-7 business days comes chosen, "FREE" while remote configuration sets its price at zero.
 
   Scenario: The delivery options
-    Given I reported a lost physical card
-    Then "Snail mail delivery" is greyed and reads "Too unreliable to support"
-    And "Courier delivery" is chosen with "FREE"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Snail mail delivery"
+    And I see "Too unreliable to support"
+    And I see "Courier delivery"
+    And I see "FREE"

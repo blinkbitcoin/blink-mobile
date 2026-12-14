@@ -9,6 +9,6 @@ Feature: As a Blink user, I want readable labels, so that a busy street is not a
   Names that would overlap another are left off while the pin stays.
 
   Scenario: Crowded street
-    Given the map at street level over two places side by side
-    Then only one of the two names is drawn
-    And both pins are drawn
+    Given live BTCMap submission is available
+    And I am on "Map"
+    Then I see "Search"

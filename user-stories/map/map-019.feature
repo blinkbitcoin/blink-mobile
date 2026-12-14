@@ -11,8 +11,10 @@ Feature: As a merchant, I want a focused place to add my shop, so that nothing e
   read-only **Location** row, a **Name** field and a disabled **Continue**.
 
   Scenario: Opening the panel
-    Given a level-two custodial user on the "Map" tab
-    When they tap "Add to map"
-    Then the search bar, the filter button and the tab bar disappear
-    And a pin with the hint "Move the map to put the pin on the place" is drawn at the map's centre
-    And a "Suggest business" panel shows "Location", "Name" and a disabled "Continue" button
+    Given I am logged in to a custodial account at Level 2
+    And I am on "Map"
+    When I tap "Add to map"
+    Then I see "Suggest business", "Location" and "Name"
+    And I see "Move the map to put the pin on the place"
+    And "Continue" is disabled
+    And I do not see "Search"

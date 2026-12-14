@@ -10,7 +10,10 @@ Feature: As a non-custodial user, I want funds protected, so that I do not delet
   "Go back".
 
   Scenario: A funded wallet is refused
-    Given my active account is non-custodial with a balance
-    When I tap "Delete account and data"
-    Then the modal "Warning" explains that accounts with funds cannot be deleted
-    And offers "Go back"
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    And I am on the account screen
+    When I expand "Danger zone"
+    And I scroll to and tap "Delete account and data"
+    Then the modal "Warning" opens
+    And I see "Go back"

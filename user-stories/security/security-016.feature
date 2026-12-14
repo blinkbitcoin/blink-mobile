@@ -11,8 +11,9 @@ Feature: As a Blink user with a growing balance, I want a reminder that does not
   and comes back at every session start.
 
   Scenario: The reminder
-    Given enforcement is on and my custodial account holds 1,250,000 sats with no authenticator
+    Given I am logged in to a custodial account at Level 1
+    And my Bitcoin Balance holds 1250000 sats
     When I open Home
-    Then I see "Add an authenticator to protect your funds" with "Set authenticator"
+    Then I see "Add an authenticator to protect your funds" and "Set authenticator"
     When I tap "Set authenticator"
     Then "Protect your funds with an authenticator" opens

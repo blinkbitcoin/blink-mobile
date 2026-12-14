@@ -10,10 +10,12 @@ Feature: As a Blink user, I want the terms in front of me, so that I subscribe k
   Card Fee Schedule, before "Accept" opens "Verify your identity".
 
   Scenario: Accepting
-    Given I am on "Subscribe"
-    When I tick both boxes and tap "Accept"
-    Then the "Verify your identity" step opens
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Accept"
+    Then I see "Verify your identity"
 
   Scenario: Not all ticked
-    Given I am on "Subscribe" with one box ticked
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     Then "Accept" is disabled

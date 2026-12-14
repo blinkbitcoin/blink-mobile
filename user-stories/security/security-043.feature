@@ -10,5 +10,7 @@ Feature: As a Blink user without a lock, I want no lock screen, so that the app 
 
   Scenario: No lock, no relock
     Given neither biometrics nor a PIN is set
-    When I leave the app for 10 minutes and come back
-    Then Home is showing with no lock
+    When I open Home
+    And I background and return to the app
+    Then Home loads
+    And I do not see "Enter your PIN code"

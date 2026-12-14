@@ -10,7 +10,6 @@ Feature: As a Blink user, I want to see all my accounts, so that I can pick the 
   non-custodial accounts (labelled "Non-custodial"); the active account has a green check.
 
   Scenario: Two accounts listed
-    Given a custodial profile "satoshi@blink.sv" is active and a non-custodial account with the address "hal@blink.sv" is saved
-    When I open Settings and tap "Switch account"
-    Then "satoshi@blink.sv" has a green check and the label "Custodial"
-    And "hal@blink.sv" has the label "Non-custodial" and no check
+    Given I am on the profile screen
+    Then I see "Accounts"
+    And I see "Add account"

@@ -9,6 +9,6 @@ Feature: As a Blink user, I want a failed export reported, so that I retry.
   A failure shows an error toast.
 
   Scenario: The export fails
-    Given the export request fails
-    When I tap "Export all transactions"
+    Given network fault injection is active
+    When I open Settings and tap "Export all transactions"
     Then the toast "Unable to export transactions to csv. Something went wrong. If issue persists please contact support." appears

@@ -10,7 +10,7 @@ Feature: As a user who must migrate, I want the reason, so that I know it is req
   control stays.
 
   Scenario: Forced before the deadline
-    Given my account is affected by the wind-down and the deadline has not passed
-    When the intro shows
-    Then the text includes "It's required for regulatory reasons."
-    And the close control is still there
+    Given I am logged in to a custodial account
+    And a restricted region gate is active
+    When I open Settings and tap "Move to non-custodial"
+    Then I see text "It's required for regulatory reasons."

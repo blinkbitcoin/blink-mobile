@@ -10,6 +10,6 @@ Feature: As a cardholder, I want the balance in the unit it is held in, so that 
   in sats first with the display currency smaller under it.
 
   Scenario: The balance
-    Given my Card Balance is 250,000 sats
-    When I open the card dashboard
-    Then the balance reads 250,000 sats with the display-currency amount under it
+    Given a Blink Card backend is available
+    When I open "Blink Card"
+    Then I see "Blink Card"

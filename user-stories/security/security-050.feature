@@ -10,6 +10,8 @@ Feature: As a Blink user, I want a failed removal told, so that I try again.
   Please try again."
 
   Scenario: Nothing to remove
-    Given only a PIN is set and no non-custodial wallet is stored on the device
-    When I open the app from a cold start
-    Then the keypad shows no "Forgot PIN? Remove wallets"
+    Given I am logged in to a custodial account
+    And I am on "Security and Privacy" with "PIN code" on
+    When I open the app
+    Then I see "Enter your PIN code"
+    And I do not see "Forgot PIN? Remove wallets"

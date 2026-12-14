@@ -9,6 +9,7 @@ Feature: As a non-custodial user, I want a failed load reported, so that I retry
   When it cannot load, the screen reads "Could not load your account information."
 
   Scenario: The information fails to load
-    Given the wallet cannot be read
-    When I open the non-custodial account screen
+    Given my active account is non-custodial
+    And network fault injection is active
+    When I open the account screen
     Then I see "Could not load your account information."

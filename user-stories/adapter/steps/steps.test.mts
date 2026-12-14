@@ -346,6 +346,21 @@ describe("Blink's step library", () => {
       resolution.requirements.map((requirement) => requirement.kind),
       ['backend:spark-dollar-token'],
     );
+    const btc = await steps.resolve('Given my Bitcoin Balance holds 1000 sats', 'non-custodial');
+    assert.equal(btc.kind, 'resolved');
+    assert.deepEqual(
+      btc.requirements.map((requirement) => requirement.kind),
+      ['backend:non-custodial-funding'],
+    );
+    const contacts = await steps.resolve(
+      'Given I have contacts "maria" and "jose"',
+      'non-custodial',
+    );
+    assert.equal(contacts.kind, 'resolved');
+    assert.deepEqual(
+      contacts.requirements.map((requirement) => requirement.kind),
+      ['backend:contacts'],
+    );
   });
 
   it('resolves positional, switch-list, empty-input, and screen-unique assertions', async () => {

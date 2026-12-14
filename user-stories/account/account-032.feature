@@ -12,8 +12,15 @@ Feature: As a Blink user, I want to understand what migrating means, so that I c
   provisioned and opens the terms for the migration.
 
   Scenario: Acknowledging all five
-    Given I am on the explainer
-    When I tick all five statements
+    Given I am logged in to a custodial account
+    And the non-custodial feature flag is on
+    When I open Settings and tap "Move to non-custodial"
+    And I tap "Continue"
+    Then I see "What does it mean to move to non-custodial?"
+    When I tap "You will create a non-custodial account on the Spark protocol"
+    And I tap "We transfer your funds into your new non-custodial account"
+    And I tap "Your current account and all its data including transaction history will be closed"
+    And I tap "Blink API will not be available"
+    And I tap "Your account will be deducted with a Spark network fee"
     And I tap "I understand"
-    Then a spinner shows while the wallet is provisioned
-    And the terms and conditions open for the migration
+    Then I see "Terms and Conditions"

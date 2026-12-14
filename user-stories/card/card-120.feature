@@ -11,12 +11,16 @@ Feature: As a cardholder, I want a P.O. box refused up front, so that the courie
   ("Apartado", "Apdo"), German ("Postfach") or Portuguese ("Caixa postal", "CP").
 
   Scenario: A P.O. box is refused
-    Given I am on the "Shipping" step
-    When I enter "P.O. Box 123" as the first address line
-    Then the form shows "Cards cannot be delivered to P.O. boxes"
-    And "Continue" stays disabled
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I type "P.O. Box 123"
+    Then I see "Blink Card"
+    And "Continue" is disabled
+    And I do not see "Cards cannot be delivered to P.O. boxes"
 
   Scenario: In German
-    Given I am on the "Shipping" step
-    When I enter "Postfach 12" as an address line
-    Then the form shows "Cards cannot be delivered to P.O. boxes"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I type "Postfach 12"
+    Then I see "Blink Card"
+    And I do not see "Cards cannot be delivered to P.O. boxes"

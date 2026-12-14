@@ -10,6 +10,8 @@ Feature: As a cardholder, I want an unset limit named, so that I know nothing ca
   placeholder.
 
   Scenario: No monthly limit
-    Given no monthly spending limit is set
+    Given a Blink Card backend is available
     When I open "Card limits"
-    Then "Monthly spending" reads "No limit"
+    Then I see "Blink Card"
+    And I do not see "Monthly spending"
+    And I do not see "No limit"

@@ -10,6 +10,9 @@ Feature: As a Blink user, I want to know the payee's cap, so that I send a small
   whole balance. Enter a smaller amount."
 
   Scenario: Payee cap
-    Given the recipient cannot receive my whole balance
-    When review quotes my send-all
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
     Then I see "This address can't receive your whole balance. Enter a smaller amount."

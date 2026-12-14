@@ -11,6 +11,9 @@ Feature: As a Blink user, I want a warning before I pay a fee out of proportion,
   Next, from the tier's quote.
 
   Scenario: On-chain
-    Given the Priority fee is 300 sats and I am sending 1,000 sats on-chain
-    When I press "Next"
-    Then a sheet "High fee alert!" opens
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then a sheet reads "High fee alert!"

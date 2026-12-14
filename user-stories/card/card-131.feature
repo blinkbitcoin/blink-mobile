@@ -12,8 +12,14 @@ Feature: As a cardholder, I want to review the replacement, so that I submit wha
   with "Back to dashboard" and no card art, as the new card does not exist yet.
 
   Scenario: Submitting
-    Given I am on "Confirm replacement" for a lost physical card
-    Then it lists "Issue type", "Delivery", "Delivery time" and "Courier delivery"
-    And "Important information" reads "Your new card will have the same PIN number"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Submit request"
-    Then I see "Your new card is on the way!" with the button "Back to dashboard"
+    Then I see "Issue type"
+    And I see "Delivery"
+    And I see "Delivery time"
+    And I see "Courier delivery"
+    And I see "Important information"
+    And I see "Your new card will have the same PIN number"
+    And I see "Your new card is on the way!"
+    And I see "Back to dashboard"

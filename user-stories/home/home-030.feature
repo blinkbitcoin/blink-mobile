@@ -10,6 +10,8 @@ Feature: As a custodial user in a region winding down, I want the dates on my ho
   deadline and names when receiving stops, with a "Migrate" button that starts the migration.
 
   Scenario: Reminder before the cutoff
-    Given my account's wind-down has a deadline and a receive cutoff ahead
+    Given a restricted region gate is active
+    And my account is custodial
+    And I am on Home
     When Home loads
-    Then an "Important" card names both dates and offers "Migrate"
+    Then I see "Migrate"

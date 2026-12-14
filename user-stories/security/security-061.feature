@@ -9,6 +9,9 @@ Feature: As a blocked user, I want to unblock by adding 2FA, so that I get my wa
   "Set authenticator" opens the onboarding; "Move to non-custodial" opens the migration.
 
   Scenario: Choosing the authenticator
-    Given the protection screen is showing
-    When I tap "Set authenticator" and finish the onboarding
-    Then Home opens
+    Given I am logged in to a custodial account at Level 1
+    And the non-custodial feature flag is on
+    And my Bitcoin Balance holds 5000000 sats
+    When I open the app
+    And I tap "Set authenticator"
+    Then "Protect your funds with an authenticator" opens

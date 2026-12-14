@@ -10,7 +10,8 @@ Feature: As a Blink user, I want to know who will contact me after a refusal, so
   "Close" back to Home. It also has its own link, `card/onboarding/declined`.
 
   Scenario: Declined
-    Given I opened the declined link
-    Then I see "We couldn't approve your card application" and "Your account manager will be in touch."
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Close"
-    Then Home opens
+    Then I see "We couldn't approve your card application"
+    And I see "Your account manager will be in touch."

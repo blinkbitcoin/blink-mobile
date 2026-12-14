@@ -9,6 +9,6 @@ Feature: As a non-custodial user, I want my phrase protected, so that a borrowed
   **Backup phrase** opens the phrase behind the security checks.
 
   Scenario: Backup phrase asks for the security checks first
-    Given I am on Settings with a backed-up non-custodial account
-    When I tap "Backup phrase"
-    Then the "Keep your backup phrase secret!" checks open
+    Given my active account is non-custodial
+    When I open Settings and tap "Backup phrase"
+    Then I see "Keep your backup phrase secret!"

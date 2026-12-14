@@ -9,6 +9,6 @@ Feature: As a Blink user, I want a useless paste refused, so that I know what I 
   Clipboard text that is not a destination shows the "Invalid QR Code" alert with the text.
 
   Scenario: Nothing useful
-    Given my clipboard holds plain text
-    When I press the clipboard button
-    Then the "Invalid QR Code" alert shows the text
+    Given the scanner is open
+    When I tap "Paste"
+    Then I see "Invalid QR Code"

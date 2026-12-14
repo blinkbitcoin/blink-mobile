@@ -9,5 +9,10 @@ Feature: As a Blink user, I want a fixed invoice left fixed, so that I pay exact
   An invoice that carries an amount shows it with no keypad and no slider.
 
   Scenario: Fixed amount
-    Given I reached the amount step with an invoice carrying 1,000 sats
-    Then the hero shows its amount with no keypad and no slider
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see "Next"
+    And I do not see "Slide to select amount"

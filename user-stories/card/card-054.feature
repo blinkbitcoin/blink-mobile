@@ -10,6 +10,8 @@ Feature: As an investor, I want a failed invoice explained, so that I know to tr
   support if this problem persists." and the button stays for another try.
 
   Scenario: The invoice fails
-    Given Blink cannot make the investment invoice
-    When I tap "Continue" on "Transfer your investment"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Continue"
+    And I tap "Transfer your investment"
     Then I see "Failed to generate invoice. Please contact support if this problem persists."

@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to see money that is on its way, so that I know
   stays until the funds land. For a custodial account it is inert.
 
   Scenario: Custodial pending receive
-    Given an on-chain receive of $10.00 is unconfirmed
-    When I open Home
-    Then "+$10.00 pending" is shown under the balance
-    And tapping it does nothing
+    Given network fault injection is active
+    And I am on Home
+    When Home loads
+    Then I see text "+$10.00 pending"

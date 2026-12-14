@@ -10,8 +10,8 @@ Feature: As a Blink user, I want to retry a failed download, so that I get the p
   with **Try Again**.
 
   Scenario: First download fails
-    Given a fresh install with no cached places and no connection
-    When the user opens the "Map" tab
-    Then a pill reads "Couldn't load places from BTC Map" with "Try Again"
-    When the connection returns and the user taps the pill
-    Then the pins appear
+    Given no connection
+    When I open "Map"
+    Then I see "Couldn't load places from BTC Map" and "Try Again"
+    When the connection returns and the user taps "Try Again"
+    Then I see "Search"

@@ -10,6 +10,8 @@ Feature: As a Blink user who forgot my PIN, I want a way off the lock screen, so
   offer **Forgot PIN? Remove wallets**.
 
   Scenario: Offered on the PIN keypad
-    Given only a PIN is set and a non-custodial wallet is stored on the device
-    When I open the app from a cold start
-    Then the keypad shows "Forgot PIN? Remove wallets" under the keys
+    Given my active account is non-custodial
+    And I am on "Security and Privacy" with "PIN code" on
+    When I open the app
+    Then I see "Enter your PIN code"
+    And I see "Forgot PIN? Remove wallets"

@@ -9,6 +9,10 @@ Feature: As a Blink user, I want to retry the same name, so that I do not retype
   Pressing Next again once the servers answer goes on as usual.
 
   Scenario: Servers answer again
-    Given "maria" is in my contacts and the lookup failed for her a moment ago
-    When the servers answer again and I press "Next"
-    Then the send details screen opens for maria
+    Given I have contacts "maria"
+    And network fault injection is active
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    Then I see text "maria@blink.sv"
+    And I see "Add amount"

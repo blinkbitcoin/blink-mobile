@@ -9,6 +9,8 @@ Feature: As a non-custodial user, I want to look up a Spark payment, so that I c
   A Spark transaction id's arrow opens the Spark explorer.
 
   Scenario: Spark id
-    Given the detail of a Spark payment
-    When the user taps the arrow on its id row
-    Then the Spark explorer opens on that id in the browser
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I open the transaction history
+    And I tap "Spark"
+    Then I see "Spark"

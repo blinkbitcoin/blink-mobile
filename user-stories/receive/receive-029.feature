@@ -10,5 +10,7 @@ Feature: As a Blink user, I want the ends of the request visible, so that I can 
   checking.
 
   Scenario: A long invoice
-    Given a Lightning invoice is shown
-    Then the text under the QR shows its first and last characters with an ellipsis between
+    Given I am logged in
+    When I open Receive
+    Then I see "Lightning invoice"
+    And I see text "..."

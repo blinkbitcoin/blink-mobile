@@ -9,7 +9,7 @@ Feature: As a Blink user without biometrics, I want the PIN offered, so that I c
   Where biometrics cannot be used, "Set" on Biometrics/PIN opens the PIN setup.
 
   Scenario: Biometrics/PIN falls back to the PIN
-    Given the card shows "Biometrics/PIN" as "Set"
-    And my device has no biometric sensor
-    When I tap "Biometrics/PIN"
-    Then the keypad "Set your PIN code" opens
+    Given I am logged in to a custodial account at Level 1
+    And I am on "Security and Privacy" with "PIN code" off
+    When I scroll to and tap "Biometrics/PIN"
+    Then I see "Set your PIN code"

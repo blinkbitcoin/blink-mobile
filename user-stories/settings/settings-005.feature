@@ -11,8 +11,9 @@ Feature: As a non-custodial user, I want to be reminded to back up, so that I do
   Tapping it opens the backup method screen.
 
   Scenario: The card shows before the first backup
-    Given my active account is non-custodial and has never completed a backup
+    Given my active account is non-custodial
     When I open Settings
-    Then a card titled "Your funds are at risk" sits under the account banner
-    When I tap the card
+    Then I see "Your funds are at risk"
+    And "Your funds are at risk" is below "Non-custodial account"
+    When I tap "Your funds are at risk"
     Then the "Choose your backup method" screen opens

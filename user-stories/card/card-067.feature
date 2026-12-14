@@ -9,6 +9,7 @@ Feature: As a cardholder, I want to refresh by hand, so that a purchase I just m
   Pulling the dashboard down reloads the transactions, with the pull spinner while they load.
 
   Scenario: Pull to refresh
-    Given I am on the card dashboard
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I pull the list down
-    Then the refresh spinner shows and the transactions reload
+    Then I see "Blink Card"

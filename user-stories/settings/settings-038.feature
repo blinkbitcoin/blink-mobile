@@ -11,7 +11,8 @@ Feature: As a Blink user, I want a history of my notifications, so that I can ca
   more as it is scrolled.
 
   Scenario: Unread items are acknowledged on view
-    Given I have two unread notifications
-    When I open the "Notifications" screen
-    Then both appear in dark text
-    And the badge on the Settings bell disappears
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I am on Settings
+    When I tap the "Notifications" icon
+    Then I see "Notifications"

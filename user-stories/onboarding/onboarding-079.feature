@@ -9,6 +9,13 @@ Feature: As a Blink user with 2FA, I want my code to finish the login, so that I
   A correct code opens Home.
 
   Scenario: Correct authenticator code
-    Given I am on the two-factor screen
-    When I type the six digits from my authenticator app
-    Then I land on Home logged in
+    Given network fault injection is active
+    And I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via SMS"
+    And I type "000000" into "6 Digit Code"
+    And I type "000000"
+    Then Home opens

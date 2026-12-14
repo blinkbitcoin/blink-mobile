@@ -9,8 +9,14 @@ Feature: As a Blink user, I want to back out of a secret, so that nothing is sho
   Cancelling the PIN challenge silently returns to the previous screen.
 
   Scenario: Declining the PIN challenge
-    Given only a PIN is set
-    When I open "Backup phrase" from Settings and pass the security checks
-    Then the keypad "Enter your PIN code" opens
-    When I tap the back caret
-    Then I am back on the security checks and no toast is shown
+    Given my active account is non-custodial
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I scroll to and tap "Backup phrase"
+    And I tap "I understand nobody can recover my wallet if I lose this phrase"
+    And I tap "I understand if somebody gets this phrase, they can steal all my funds."
+    And I tap "Nobody is asking me for this information via message or a call"
+    And I tap "Continue"
+    Then I see "Enter your PIN code"
+    When I press back
+    Then I see "Keep your backup phrase secret!"

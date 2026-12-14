@@ -10,7 +10,8 @@ Feature: As a Blink user, I want incoming payments still on their way at the top
   date.
 
   Scenario: A pending incoming payment
-    Given a Blink user with an on-chain deposit still waiting for confirmation
-    When they open the transaction history
-    Then the deposit is listed under "Today" ahead of the settled rows
-    And its date cell reads "PENDING"
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    Then I see "Today"
+    And I see text "PENDING"

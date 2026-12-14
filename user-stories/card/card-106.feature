@@ -10,7 +10,8 @@ Feature: As a cardholder, I want closing to wait for pending payments, so that n
   pending transactions. Please wait until they are settled before closing your card."
 
   Scenario: Pending transactions block closing
-    Given my card has a pending transaction
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Close card account"
-    Then the alert "Warning" reads "You have pending transactions. Please wait until they are settled before closing your card."
-    And no modal opens
+    Then I see "Warning"
+    And I see "You have pending transactions. Please wait until they are settled before closing your card."

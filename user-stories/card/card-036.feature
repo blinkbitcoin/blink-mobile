@@ -10,8 +10,8 @@ Feature: As a Blink user, I want to read the fees before I agree to them, so tha
   schedule without ticking the box.
 
   Scenario: Reading the fee schedule
-    Given I am on "Subscribe"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Blink Card Fee Schedule"
-    Then the "Blink Card Fee Schedule" screen opens
-    When I go back
-    Then the box is still unticked
+    And I press back
+    Then I see "Blink Card Fee Schedule"

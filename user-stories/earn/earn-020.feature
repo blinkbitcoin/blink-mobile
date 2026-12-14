@@ -9,6 +9,10 @@ Feature: As a level-zero user, I want to decline registering, so that I stay whe
   **Cancel** closes the alert and leaves the section unchanged.
 
   Scenario: Cancel
-    Given the "Need to upgrade your account" alert
-    When the user taps "Cancel"
-    Then the section is shown unchanged
+    Given I am logged in to a custodial account at Level 0
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap text "Earn 1 sat"
+    And I tap "Cancel"
+    Then I see "Bitcoin: What is it?"
+    And I do not see "Need to upgrade your account"

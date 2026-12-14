@@ -9,8 +9,11 @@ Feature: As a Blink user whose face is not recognised, I want my PIN instead, so
   "Use PIN" is offered when a PIN is also set and opens the keypad.
 
   Scenario: Falling back to the PIN
-    Given biometrics and a PIN are both on and no non-custodial wallet is stored on the device
-    When I open the app and cancel the device prompt
+    Given a physical device with biometrics is attached
+    And I am on "Security and Privacy" with "PIN code" on
+    When I switch "Biometric" on
+    And I open the app
+    And I press back
     Then I see "Unlock", "Use PIN" and "Log Out"
     When I tap "Use PIN"
-    Then the PIN keypad opens
+    Then I see "Enter your PIN code"

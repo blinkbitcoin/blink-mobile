@@ -10,7 +10,9 @@ Feature: As a new user, I want an unknown region told apart from a refusal, so t
   determine your region. Please check your connection and try again."
 
   Scenario: Region unknown
-    Given the region lookup returns no country
-    When I try to create an account
+    Given a restricted region gate is active
+    And I am not logged in
+    When I open the Get Started screen
+    And I press "Create new account"
     Then I see "Region not determined"
-    And "We could not determine your region. Please check your connection and try again."
+    And I see "We could not determine your region. Please check your connection and try again."

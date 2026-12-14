@@ -11,8 +11,8 @@ Feature: As a Blink user, I want a new login method to need my authenticator, so
   goes on to the email confirmation. Confirming an email again asks the same way ([[settings-019]]).
 
   Scenario: Adding an email
-    Given my custodial account has an authenticator and no email
-    When I type hal@finney.org on the add email screen and tap "Send code"
-    Then "Add email" asks "To add your email, enter the 6-digit code from your authenticator app."
-    When I type the current code
-    Then the email code screen opens for hal@finney.org
+    Given I am logged in to a custodial account at Level 1
+    When I open Settings and tap "Email"
+    And I type "hal@finney.org" and tap "Send code"
+    Then I see "Add email"
+    And I see "To add your email, enter the 6-digit code from your authenticator app."

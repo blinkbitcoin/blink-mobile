@@ -11,7 +11,8 @@ Feature: As a migrating user, I want a new deposit credited first, so that it is
   confirmed the figures are read again.
 
   Scenario: A deposit arrived meanwhile
-    Given an on-chain deposit to my custodial account started confirming after the gate
-    When "Move your balance" shows
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
     Then the modal "There is a pending deposit to your account" opens
-    And "Approve" stays disabled
+    And "Approve" is disabled

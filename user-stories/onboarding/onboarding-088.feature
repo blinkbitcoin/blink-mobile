@@ -11,8 +11,12 @@ Feature: As an Android user, I want my key saved by the system, so that it survi
   manual backup instead."
 
   Scenario: Done
-    Given I started the setup from Settings and I am on "Back up your key"
-    When I tap "I've saved it"
-    Then "Your account is now protected" opens
+    Given network fault injection is active
+    And I am logged in to a custodial account at Level 1
+    When I open Settings and tap "2FA: Disabled"
+    And I tap "Next"
+    And I type "000000"
+    And I tap "I've saved it"
+    Then I see "Your account is now protected"
     When I tap "Done"
-    Then I am back on Settings and the row reads "2FA: Enabled"
+    Then I see "2FA: Enabled"

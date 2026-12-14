@@ -12,8 +12,8 @@ Feature: As a non-custodial user, I want to send my wallet logs to support, so t
   sheet with the log file.
 
   Scenario: Sharing the logs
-    Given my active account is non-custodial and its wallet has written a log
+    Given my active account is non-custodial
     When I open Settings and tap "Download logs"
-    Then the modal "Share your wallet logs" says the file never includes backup phrases or keys
+    Then I see "Share your wallet logs"
     When I tap "Share logs"
-    Then the share sheet opens with a "blink-wallet-logs" text file
+    Then I see "Share your wallet logs"

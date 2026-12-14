@@ -11,7 +11,12 @@ Feature: As a non-custodial user, I want a retry after a lost answer to never pa
   before sending it again." with a "Transaction History" button.
 
   Scenario: Outcome unknown
-    Given my first slide on a non-custodial send lost its answer
-    When I slide to send again
+    Given a funded non-custodial wallet on regtest
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    And I slide to send
     Then I see "This payment may already have gone through. Check your transaction history before sending it again."
-    And a "Transaction History" button opens my history
+    And I see "Transaction History"

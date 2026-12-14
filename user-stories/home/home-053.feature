@@ -9,6 +9,10 @@ Feature: As a Blink user, I want no repeated announcements, so that an old payme
   Each transaction is announced only once, even across restarts.
 
   Scenario: Announced once
-    Given the badge was shown for that payment
-    When I restart the app
-    Then the badge does not come back for it
+    Given my Dollar Balance holds $2
+    And I am on Home
+    When Home loads
+    And I wait 6 seconds
+    And I open the app
+    Then I see "Balances"
+    And I do not see text "+$2.00"

@@ -10,8 +10,9 @@ Feature: As a non-custodial user, I want no transfer before its limits are known
   Please try again." and Review transfer stays disabled.
 
   Scenario: Limits cannot be loaded
-    Given a non-custodial user on "Transfer funds"
-    And the conversion limits request fails
-    When they type 5,000 in the Bitcoin row
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Transfer funds"
+    When I type "5000" into "Bitcoin"
     Then the error line reads "Transfers are temporarily unavailable. Please try again."
     And the "Review transfer" button is disabled

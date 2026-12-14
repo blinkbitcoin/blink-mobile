@@ -10,5 +10,5 @@ Feature: As a Blink user, I want the price one tap away from Home, so that I che
 
   Scenario: Price history
     Given I am on Home
-    When I press the graph button
-    Then the price history screen opens
+    When I tap the "Bitcoin Price" icon
+    Then I see "Bitcoin Price"

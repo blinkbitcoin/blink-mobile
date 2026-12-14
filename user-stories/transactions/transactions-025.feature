@@ -10,7 +10,9 @@ Feature: As a non-custodial user, I want to see a deposit that is on its way, so
   now or Refund buttons, until it reaches the balance.
 
   Scenario: Claimed early
-    Given a non-custodial user with a deposit the wallet is already claiming
-    When they open "Unclaimed Deposits"
-    Then its card reads "Claiming..."
-    And there is no "Claim now" and no "Refund" button
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    Then I see "Claiming..."
+    And I do not see "Claim now"
+    And I do not see "Refund"

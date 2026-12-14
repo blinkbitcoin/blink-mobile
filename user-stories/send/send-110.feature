@@ -10,7 +10,15 @@ Feature: As a Blink user, I want to know my remaining limit and how to raise it,
   problem", which tells what is left with "Upgrade" (Account settings) at levels zero and one.
 
   Scenario: Over the limit
-    Given I am a level 1 user with $50.00 of daily limit left
-    When I type $100
-    Then a sheet reads "Amount exceeds your remaining daily limit of $50.00. To increase your limit, Upgrade"
-    And tapping "Upgrade" opens Account settings
+    Given I am logged in to a custodial account at Level 1
+    And network fault injection is active
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap text "0"
+    And I tap text "0"
+    Then a sheet reads "A small problem"
+    When I tap text "Upgrade"
+    Then I see "Account"

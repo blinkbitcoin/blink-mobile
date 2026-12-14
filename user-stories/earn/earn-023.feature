@@ -10,9 +10,9 @@ Feature: As a Blink user, I want my reward the moment I am right, so that learni
   button appears.
 
   Scenario: Right answer
-    Given the question open
-    When the user taps "Digital money"
-    Then that answer's letter turns green
-    And the feedback "Correct. You just earned 1 “sat”!" is shown
-    And a "Keep digging!" button appears
-    And the header of the "Earn" tab later shows the sat added
+    Given I am logged in to a custodial account
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap text "Earn 1 sat"
+    And I tap "Digital money"
+    Then I see "Correct. You just earned 1 “sat”!" and "Keep digging!"

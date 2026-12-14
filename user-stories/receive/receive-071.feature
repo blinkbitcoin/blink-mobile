@@ -11,6 +11,8 @@ Feature: As a Blink user, I want only live payments announced, so that old ones 
   splash, and each payment gets one at most.
 
   Scenario: Paid while the app was in the background
-    Given a payment settled while Blink was in the background
-    When I bring Blink back to the foreground
-    Then no splash is shown for it
+    Given I am logged in on Home
+    And network fault injection is active
+    When I background and return to the app
+    Then I see "Send" and "Receive"
+    And I do not see "You received"

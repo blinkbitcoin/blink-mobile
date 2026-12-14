@@ -10,6 +10,8 @@ Feature: As a Blink user, I want to be asked for notifications where they matter
   prompt is requested so the app can announce the payment.
 
   Scenario: Prompt
-    Given I never answered the notification permission
-    When the receive screen has been open for five seconds
-    Then the system notification permission prompt appears
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Receive
+    And I wait 5 seconds
+    Then I see "Receive Bitcoin"

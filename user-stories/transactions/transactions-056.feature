@@ -9,5 +9,9 @@ Feature: As a non-custodial user, I want no refund without a destination, so tha
   **Refund now** stays disabled until an address is entered and the fee rates have loaded.
 
   Scenario: No address yet
-    Given the refund panel is open
-    Then the "Refund now" button is disabled
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    And I tap "Refund"
+    Then I see "Bitcoin address for refund"
+    And "Refund now" is disabled

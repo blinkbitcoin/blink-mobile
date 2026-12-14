@@ -10,6 +10,9 @@ Feature: As a Blink user, I want wrong PINs to cost something, so that guessing 
   the right PIN.
 
   Scenario: Unlocking with the PIN
-    Given a PIN "1234" is set and biometrics is off
-    When I open the app from a cold start and enter "1234"
-    Then the Home screen opens
+    Given I am on "Security and Privacy" with "PIN code" on
+    When I open the app
+    Then I see "Enter your PIN code"
+    When I tap "1" and "2"
+    And I tap "3" and "4"
+    Then Home opens

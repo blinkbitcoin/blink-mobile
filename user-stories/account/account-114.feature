@@ -10,7 +10,9 @@ Feature: As a migrating user, I want to retry myself, so that I do not wait for 
   migration from its entry.
 
   Scenario: Self-help retry
-    Given the server refused to start the migration
-    Then I see "Let's try that again" with "Try Again"
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
+    Then I see "Let's try that again" and "Try Again"
     When I tap "Try Again"
-    Then the migration restarts from its entry
+    Then I see "Time to upgrade"

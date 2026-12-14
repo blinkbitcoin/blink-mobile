@@ -10,7 +10,9 @@ Feature: As a non-custodial user, I want to be told when deposits cannot be mana
   Unavailable, it is replaced by the **Wallet is offline** notice with "Try again".
 
   Scenario: Wallet offline
-    Given a non-custodial user whose wallet cannot reach the network
-    When they open "Unclaimed Deposits"
-    Then the screen reads "Wallet is offline" with a "Try again" button
-    And no deposit cards are shown
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I go offline
+    And I tap "Unclaimed Deposits"
+    Then I see "Wallet is offline" and "Try again"
+    And I do not see "Claim now"

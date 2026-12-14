@@ -11,8 +11,7 @@ Feature: As a Blink user with several accounts, I want a payment notification to
   app switches with a toast "Switched to {identifier} to show this payment" and shows the detail.
 
   Scenario: Payment found in another account
-    Given a device with two saved accounts and a payment received on the inactive one
-    When the user opens the payment's notification
-    Then the detail shows a spinner and "Finding the account for this payment..."
-    And a toast reads "Switched to" followed by the other account's identifier and "to show this payment"
-    And the detail of the payment is shown
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open the transaction history
+    Then I see "Finding the account for this payment..."

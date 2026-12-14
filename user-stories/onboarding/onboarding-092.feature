@@ -9,6 +9,8 @@ Feature: As a new user, I want to skip email, so that I set an address instead.
   Without a username "Not now" goes to the Lightning address step.
 
   Scenario: Not now without a username
-    Given my account has no username yet
-    When I press "Not now"
-    Then the Lightning address benefits step opens
+    Given a trial Level 0 device account
+    And I am logged in to a custodial account at Level 1
+    When I open Home
+    And I press "Not now"
+    Then I see "Set up Custom Lightning Address"

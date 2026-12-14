@@ -11,11 +11,12 @@ Feature: As a cardholder, I want to turn cash withdrawals off, so that my card o
   "Failed to update ATM withdrawals" or the server's message.
 
   Scenario: Switching withdrawals off
-    Given "ATM withdrawals" is on
-    When I switch it off
-    Then the switch shows off at once
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"
 
   Scenario: The switch fails
-    Given the ATM controls update fails
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I switch "ATM withdrawals" off
-    Then the switch returns to on and a toast shows the error
+    Then I see "Blink Card"

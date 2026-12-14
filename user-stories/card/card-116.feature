@@ -10,5 +10,6 @@ Feature: As a privacy-minded cardholder, I want to be reminded the card can go e
   envelope. For increased privacy, you may want to send it to a different address than your home."
 
   Scenario: The tip
-    Given I opened "Order physical card"
-    Then "Privacy tip" is above the address form
+    Given a Blink Card backend is available
+    And I am on "Order physical card"
+    Then I see "Privacy tip"

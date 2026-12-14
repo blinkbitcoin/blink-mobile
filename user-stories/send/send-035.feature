@@ -10,6 +10,14 @@ Feature: As a Blink user, I want a receipt of what I just paid, so that I can co
   Time and Type; then the Note. Opened from Sent, it skips its own success animation.
 
   Scenario: Receipt
-    Given I sent $5.00 to maria@blink.sv
-    When the receipt opens from Sent
-    Then it lists Amount, Fee, Sender, Recipient, Time and Type with no success animation first
+    Given my Bitcoin Balance holds 100000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Receipt"
+    Then I see "Amount", "Fee" and "Sender"
+    And I see "Recipient", "Time" and "Type"

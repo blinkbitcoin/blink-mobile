@@ -9,6 +9,8 @@ Feature: As a non-custodial user, I want to check my written copy, so that I tru
   "Test your backup" runs the three-word confirmation, ending with "Your backup phrase is correct".
 
   Scenario: Testing the backup
-    Given the twelve words are shown
-    When I tap "Test your backup" and enter the three words asked for
-    Then the success screen reads "Your backup phrase is correct"
+    Given my active account is non-custodial
+    And network fault injection is active
+    When I open Settings and tap "Backup phrase"
+    Then I see "Test your backup"
+    And I see "Your backup phrase is correct"

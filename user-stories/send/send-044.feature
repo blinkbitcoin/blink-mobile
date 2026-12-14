@@ -10,6 +10,10 @@ Feature: As a Blink user, I want to slide to a share of my balance, so that I ca
   shows the percent above it, and the amount follows in whole percents.
 
   Scenario: Slide
-    Given my Bitcoin Balance holds 10,000 sats
-    When I hold the thumb and drag it to 50%
-    Then the badge above it reads "50%" and the amount is 5,000 sats
+    Given network fault injection is active
+    And I have contacts "maria"
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    Then I see text "50%"

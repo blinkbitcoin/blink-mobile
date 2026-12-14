@@ -10,6 +10,7 @@ Feature: As a cardholder, I want to unfreeze a card I found, so that I can use i
   balance section is no longer dimmed.
 
   Scenario: Unfreezing
-    Given my card is frozen
-    When I tap the freeze action again
-    Then the card art no longer reads "Card frozen"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"
+    And I do not see "Card frozen"

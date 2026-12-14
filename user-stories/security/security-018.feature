@@ -12,9 +12,11 @@ Feature: As a Blink operator, I want an account that keeps declining to choose a
   is back under it.
 
   Scenario: The blocking screen
-    Given I closed the high-balance modal three times and non-custodial accounts are on
-    When the next session starts
-    Then Home is replaced by "Please add additional protection to keep using Blink" or "You have over …, please add additional protection"
+    Given I am logged in to a custodial account at Level 1
+    And the non-custodial feature flag is on
+    And my Bitcoin Balance holds 5000000 sats
+    When I open the app
+    Then I see "Please add additional protection to keep using Blink"
     And I see "Set authenticator" and "Move to non-custodial"
-    When I press the system back button
-    Then the screen stays
+    When I press back
+    Then I see "Please add additional protection to keep using Blink"

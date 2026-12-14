@@ -11,8 +11,8 @@ Feature: As a Blink user, I want a fresh on-chain address on demand, so that I c
   toast "New address ready. Previous addresses still work.".
 
   Scenario: New address
-    Given the on-chain page shows my bitcoin address
-    When I press "New"
-    Then the button shows a spinner and the current address stays on screen
-    And the page shows a new address
-    And a toast reads "New address ready. Previous addresses still work."
+    Given I am logged in
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    And I tap "New"
+    Then I see "New address ready. Previous addresses still work."

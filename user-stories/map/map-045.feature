@@ -9,6 +9,7 @@ Feature: As a Blink user without location, I want addresses instead, so that I s
   Without location the results show the address.
 
   Scenario: Searching without location
-    Given a user without location permission
-    When they search "lolita"
-    Then the row reads "Café Lolita" with its address under it
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I type "lolita" into "Search"
+    Then I see text "Café Lolita"

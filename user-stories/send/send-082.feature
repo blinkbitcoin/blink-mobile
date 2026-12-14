@@ -10,5 +10,7 @@ Feature: As a Blink user, I want to find a contact by typing, so that a long lis
 
   Scenario: Filter
     Given I have contacts "maria" and "jackie"
-    When I type "mar"
-    Then only "maria@blink.sv" remains in the list
+    And I am on "Send"
+    When I type "mar" into "Invoice or Address"
+    Then I see text "maria"
+    And I do not see text "jackie"

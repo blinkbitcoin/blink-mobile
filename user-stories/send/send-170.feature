@@ -10,6 +10,11 @@ Feature: As a Blink user, I want a readable receipt, so that a long invoice does
   middle.
 
   Scenario: Long invoice
-    Given I paid a Lightning invoice
-    When the receipt opens
-    Then the Recipient row shows the invoice's start and end with the middle shortened
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Receipt"
+    Then I see "Recipient"

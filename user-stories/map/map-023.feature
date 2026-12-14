@@ -9,7 +9,6 @@ Feature: As a Blink user, I want a map even when my region is unknown, so that t
   When the region cannot be found, an alert explains and the map opens on El Zonte.
 
   Scenario: Region lookup fails
-    Given a Blink user without location permission whose last-region query fails
-    When they open the "Map" tab
-    Then an alert titled "Error" reads "Oops. Something went wrong while getting your location"
-    And the map opens on El Zonte
+    Given network fault injection is active
+    When I open "Map"
+    Then I see "Error" and "Oops. Something went wrong while getting your location"

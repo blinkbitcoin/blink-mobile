@@ -11,8 +11,7 @@ Feature: As a Blink user who refused location, I want to be shown how to allow i
   settings** and **Back**.
 
   Scenario: Permission blocked
-    Given a user who previously denied location permission permanently
-    When they tap the location button
-    Then a modal titled "Location permissions" explains how to enable it in settings
-    When they tap "Open settings"
-    Then the phone's settings for Blink open
+    Given network fault injection is active
+    And I am on "Map"
+    When I tap the "Show my location" icon
+    Then I see "Location permissions" and "Open settings"

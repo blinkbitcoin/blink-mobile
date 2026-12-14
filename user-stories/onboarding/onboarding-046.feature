@@ -9,6 +9,10 @@ Feature: As a new user, I want to leave the refusal, so that I can go back.
   "Close" returns to the screen the user came from.
 
   Scenario: Close
-    Given I am on the Unsupported region screen
+    Given a restricted region gate is active
+    And I am not logged in
+    When I open the Get Started screen
+    And I press "Create new account"
+    Then I see "Unsupported region"
     When I press "Close"
-    Then I return to the screen I came from
+    Then the Get Started screen opens

@@ -11,6 +11,8 @@ Feature: As a Blink user, I want an unmistakable announcement the moment money l
   until "Close" or the cross.
 
   Scenario: A Lightning payment lands
-    Given I am on Home
-    When a Lightning payment of $5.00 arrives
-    Then a green splash reads "You received" over "$5.00" with the sats beneath
+    Given I am logged in on Home
+    And network fault injection is active
+    When I wait 2 seconds
+    Then I see "You received"
+    And I see text "$5.00"

@@ -9,6 +9,9 @@ Feature: As a Blink user, I want the reason a removal failed, so that I contact 
   The same sheet replaces the code screen when the server refuses a removal for the balance.
 
   Scenario: The server refuses for the balance
-    Given I reached the code screen to turn off two-factor authentication
-    When I type the code and the server refuses the removal for my balance
-    Then the sheet "2FA manual reset" opens
+    Given network fault injection is active
+    And I am logged in to a custodial account at Level 1
+    When I open Settings and tap "2FA: Enabled"
+    And I tap "Continue"
+    And I type "000000"
+    Then I see "2FA manual reset"

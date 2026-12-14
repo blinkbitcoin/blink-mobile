@@ -9,6 +9,8 @@ Feature: As a Blink user, I want the payer's note on the announcement, so that I
   When the payment carries a note, it shows under "Note" on the splash.
 
   Scenario: A note
-    Given I am on Home
-    When a Lightning payment of $5.00 with the note "Coffee" arrives
-    Then a "Note" card reads "Coffee"
+    Given I am logged in on Home
+    And network fault injection is active
+    When I wait 2 seconds
+    Then I see "Note"
+    And I see text "Coffee"

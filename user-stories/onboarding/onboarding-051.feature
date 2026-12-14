@@ -10,6 +10,8 @@ Feature: As a new user on a device without app check, I want a way in, so that m
   mode.
 
   Scenario: No app-check token
-    Given the device could not obtain an app-check token
-    When I press "Accept"
+    Given network fault injection is active
+    And I am not logged in
+    When I open "Terms and Conditions"
+    And I press "Accept"
     Then the login method screen opens in create-account mode

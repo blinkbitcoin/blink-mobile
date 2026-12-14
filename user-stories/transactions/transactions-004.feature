@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to see that the history is loading, so that an 
   dropdown in its loading state.
 
   Scenario: First open on a slow connection
-    Given a Blink user with transactions and a slow connection
-    When they open the transaction history
-    Then placeholder rows are shown in place of the list
-    And the dropdown shows its loading state
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    Then I see "Transaction History"

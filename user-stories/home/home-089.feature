@@ -9,6 +9,9 @@ Feature: As a non-custodial user, I want to switch from the prompt, so that I us
   "Switch to Enhanced" switches the account mode and shows "Switched to Enhanced Non-custodial Mode".
 
   Scenario: Switch
-    Given the prompt is open
-    When I press "Switch to Enhanced"
-    Then the account switches and "Switched to Enhanced Non-custodial Mode" is shown
+    Given my active account is non-custodial in Incognito Mode
+    And a Spark dollar token is configured
+    And I am on Home
+    When I tap "Dollar"
+    And I press "Switch to Enhanced"
+    Then I see text "Switched to Enhanced"

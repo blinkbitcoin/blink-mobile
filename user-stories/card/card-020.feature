@@ -12,9 +12,13 @@ Feature: As a cardholder, I want a physical card, so that I can pay in shops.
   "Create PIN".
 
   Scenario: Ordering
-    Given I hold a virtual card with an approved application
-    When I open "Order physical card" from Card settings and fill in a valid address
+    Given a Blink Card backend is available
+    When I open "Order physical card"
     And I tap "Continue"
-    Then "Confirm your order" shows "Order summary" with "Card design" reading "Blink Orange" and my shipping address
-    When I tap "Place order"
-    Then I see "Your physical card is on the way!" with the button "Create PIN"
+    And I tap "Place order"
+    Then I see "Confirm your order"
+    And I see "Order summary"
+    And I see "Card design"
+    And I see "Blink Orange"
+    And I see "Your physical card is on the way!"
+    And I see "Create PIN"

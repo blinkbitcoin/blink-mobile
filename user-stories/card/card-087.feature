@@ -11,11 +11,13 @@ Feature: As a cardholder, I want a bad limit refused, so that I do not lock my c
   saved.
 
   Scenario: Zero is refused
-    Given I am on "Card limits"
-    When I change "Monthly spending limits" to "0" and leave the field
-    Then the toast "Limit must be greater than zero" appears
+    Given a Blink Card backend is available
+    And I am on "Card limits"
+    When I type "Monthly spending limits" into "0"
+    Then I see "Limit must be greater than zero"
 
   Scenario: Three decimals
-    Given I am on "Card limits"
-    When I enter "10.555" as the daily limit and leave the field
+    Given a Blink Card backend is available
+    And I am on "Card limits"
+    When I type "10.555"
     Then I see "Enter a valid amount with up to 2 decimals"

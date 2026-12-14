@@ -13,8 +13,10 @@ Feature: As an investor, I want to know how much is missing, so that I deposit t
   "Deposit" opens Receive. Dollar figures stop at cents.
 
   Scenario: Short of the amount
-    Given my fullest wallet holds $3,333.76 and I chose $25,000
-    When I tap "Continue" on "Transfer your investment"
-    Then "Insufficient balance" reads "Deposit more than $21,666.24 to your account to reach the investment amount of $25,000."
-    When I tap "Deposit"
-    Then Receive opens
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Continue"
+    And I tap "Transfer your investment"
+    And I tap "Deposit"
+    Then I see "Insufficient balance"
+    And I see text "Deposit more than $21,666.24 to your account to reach the investment amount of $25,000."

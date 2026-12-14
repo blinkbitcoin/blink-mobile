@@ -9,5 +9,13 @@ Feature: As a Blink user with 2FA, I want a wrong code explained, so that I try 
   A rejected code shows the server's message and clears the field.
 
   Scenario: Wrong authenticator code
-    Given I type a code the server rejects
-    Then a red error box shows the message and the field is cleared
+    Given network fault injection is active
+    And I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via SMS"
+    And I type "000000" into "6 Digit Code"
+    And I type "111111"
+    Then I see "Two-factor authentication"

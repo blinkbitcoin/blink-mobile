@@ -9,6 +9,10 @@ Feature: As a privacy-minded user, I want to decline without consequence, so tha
   "Not now" closes the prompt and leaves the account in Incognito mode.
 
   Scenario: Not now
-    Given the prompt is open
-    When I press "Not now"
-    Then the prompt closes and the account stays in Incognito mode
+    Given my active account is non-custodial in Incognito Mode
+    And a Spark dollar token is configured
+    And I am on Home
+    When I tap "Dollar"
+    And I press "Not now"
+    Then I see "not available in Incognito mode"
+    And I do not see "This feature requires Enhanced Mode"

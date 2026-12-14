@@ -9,6 +9,10 @@ Feature: As a non-custodial user, I want to restore my wallet from the first scr
   In restore mode, Non-custodial then Continue opens the wallet restore method screen.
 
   Scenario: Restore a non-custodial wallet
-    Given the non-custodial feature flag is on
-    When I press "Log in / Restore" and choose Non-custodial then Continue
-    Then the restore method screen opens
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I open the Get Started screen
+    And I press "Log in / Restore"
+    And I tap "Non-custodial"
+    And I tap "Continue"
+    Then I see "Restore wallet"

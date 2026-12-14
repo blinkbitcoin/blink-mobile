@@ -11,8 +11,10 @@ Feature: As a cardholder, I want to cap my spending, so that a stolen card canno
   confirms with "Limit updated successfully".
 
   Scenario: Changing the daily limit
-    Given I am on "Card limits" with a daily limit of $100
-    When I change "Daily spending" to "250" and leave the field
-    Then a spinner shows on the field
-    And the toast "Limit updated successfully" appears
-    And "Current limits" reads "$250" for "Daily spending"
+    Given a Blink Card backend is available
+    And I am on "Card limits"
+    When I type "250" into "Daily spending"
+    Then I see "Limit updated successfully"
+    And I see "Current limits"
+    And I see text "$250"
+    And I see "Daily spending"

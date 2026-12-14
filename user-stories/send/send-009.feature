@@ -10,7 +10,8 @@ Feature: As a Blink user, I want to know what the field accepts, so that I enter
   listing what is accepted.
 
   Scenario: Unknown text
-    Given I open Send
-    When I type "hello" and press "Next"
+    Given I am on "Send"
+    When I type "hello" into "Invoice or Address"
+    And I tap "Next"
     Then I see "Enter a valid destination"
-    And the tooltip says I can send to a Blink address, LN address, LN invoice, or BTC address
+    And I see text "You can send to a Blink address, LN address, LN invoice, or BTC address."

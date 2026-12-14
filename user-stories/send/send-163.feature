@@ -10,7 +10,11 @@ Feature: As a Blink user, I want a way on when send-all is off, so that I can st
   available right now. Enter an amount instead." with "Change amount".
 
   Scenario: Send-all unavailable
-    Given sending the whole balance is switched off
-    When review quotes my send-all
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
     Then I see "Sending your whole balance isn't available right now. Enter an amount instead."
-    And "Change amount" takes me back to the amount step
+    And I tap "Change amount"
+    And I see "Add amount"

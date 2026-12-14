@@ -10,7 +10,6 @@ Feature: As a merchant, I want to put my shop on the map, so that Blink users fi
   account at **level two** or above while the BTC Map feed is enabled.
 
   Scenario: Level-two custodial account
-    Given a signed-in custodial user at level two
-    And the remote config flag btcMapPlacesEnabled is on
-    When they open the "Map" tab
-    Then an "Add to map" button is shown at the bottom left
+    Given I am logged in to a custodial account at Level 2
+    When I open "Map"
+    Then I see "Add to map"

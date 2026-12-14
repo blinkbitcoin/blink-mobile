@@ -10,7 +10,9 @@ Feature: As a new user in a restricted region, I want to be told plainly why I c
   users from your current region."
 
   Scenario: Closed region
-    Given my connection resolves to a country Blink cannot serve
-    When I try to create a custodial account
+    Given a restricted region gate is active
+    And I am not logged in
+    When I open the Get Started screen
+    And I press "Create new account"
     Then I see "Unsupported region"
-    And "Unfortunately we can not serve users from your current region."
+    And I see "Unfortunately we can not serve users from your current region."

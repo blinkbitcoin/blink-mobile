@@ -10,6 +10,8 @@ Feature: As a Blink user, I want to find a place by name, so that I can reach on
   With location permission results show "{n} meters away" or "{n} km away", sorted by distance.
 
   Scenario: Searching with location
-    Given a user with location permission viewing a city with "Café Lolita" 300 metres away
-    When they tap the search field and type "lolita"
-    Then a row reads "Café Lolita" with "300 meters away"
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I type "lolita" into "Search"
+    Then I see text "Café Lolita"
+    And I see text "300 meters away"

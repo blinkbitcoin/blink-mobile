@@ -9,6 +9,10 @@ Feature: As a Blink user, I want a request ready the moment I open Receive, so t
   The **receive screen** opens on the Lightning page with a request for the default wallet.
 
   Scenario: Default Dollar Balance
-    Given my default wallet is the Dollar Balance and my region allows it
-    When I open Receive
-    Then the QR encodes a Lightning invoice paid into the Dollar Balance
+    Given I am logged in
+    And I open Settings and tap "Default receive"
+    When I tap "Dollar"
+    And I press back
+    And I press back
+    And I tap "Receive"
+    Then I see "Lightning invoice"

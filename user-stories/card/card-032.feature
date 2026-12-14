@@ -10,7 +10,8 @@ Feature: As a Blink user, I want to see the card before I apply, so that I know 
   "Continue" as its only way forward.
 
   Scenario: The introduction
-    Given I am on "The Blink Card" introduction
-    Then a sample card is shown under "for Bitcoiners"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Continue"
-    Then "What’s included" opens
+    Then I see text "for Bitcoiners"
+    And I see "What’s included"

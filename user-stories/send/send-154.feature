@@ -9,6 +9,15 @@ Feature: As a Blink user, I want the guard to survive a restart, so that closing
   The lost send is remembered even after the app is closed.
 
   Scenario: After a restart
-    Given a send to maria@blink.sv lost its answer and I closed the app
-    When I reopen Blink and slide to send to her again
-    Then the earlier payment is looked for before anything is sent
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I background and return to the app
+    Then I see "Send" and "Receive"

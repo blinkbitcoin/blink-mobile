@@ -10,8 +10,9 @@ Feature: As a returning user, I want suggestions, so that I type twelve words qu
   box and focuses the next.
 
   Scenario: Picking a suggestion
-    Given I am on the phrase entry with the first box focused
-    When I type "aba"
-    Then up to three words starting with "aba" are offered
-    When I tap one
-    Then the box holds that word and the next box is focused
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I tap "Login"
+    And I tap "Manual backup"
+    And I type "aba"
+    Then I see text "abandon"

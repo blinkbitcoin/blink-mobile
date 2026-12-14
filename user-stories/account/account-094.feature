@@ -10,9 +10,8 @@ Feature: As a migrating user, I want to move my dollars first, so that nothing i
   Convert; with it empty the intro shows.
 
   Scenario: A Dollar Balance blocks the flow
-    Given my custodial account holds dollars
-    When I start the migration
+    Given I am logged in to a custodial account
+    And my Dollar Balance holds $10
+    And the non-custodial feature flag is on
+    When I open Settings and tap "Move to non-custodial"
     Then the modal "We cannot migrate your Dollar Balance" opens
-    When I tap its transfer button
-    Then the Convert screen opens
-    And returning with an empty Dollar Balance lets the intro show

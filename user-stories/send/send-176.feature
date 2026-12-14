@@ -9,6 +9,13 @@ Feature: As a Blink user, I want my contacts kept to people, so that the list st
   A payment to a merchant LNURL creates no contact.
 
   Scenario: Merchant
-    Given I paid a merchant LNURL
-    When the payment succeeds
-    Then no contact is created for it
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Close"
+    And I open "Send"
+    Then I see "Send to"
+    And I do not see text "merchant@example.com"

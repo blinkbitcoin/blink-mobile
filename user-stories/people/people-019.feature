@@ -9,6 +9,7 @@ Feature: As a Blink user, I want one person's page, so that I see what we exchan
   Tapping a row opens the contact's detail.
 
   Scenario: Opening a contact
-    Given the "All Contacts" list
-    When the user taps "jose@blink.sv"
-    Then the contact detail for "jose" opens
+    Given I have contacts "jose"
+    And I am on "All Contacts"
+    When I tap text "jose@blink.sv"
+    Then I see text "jose@blink.sv"

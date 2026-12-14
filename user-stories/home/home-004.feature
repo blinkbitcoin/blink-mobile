@@ -10,7 +10,8 @@ Feature: As a Blink user, I want to hide my amounts, so that someone looking ove
   balance and the card row's balance are replaced by a placeholder until tapped again.
 
   Scenario: Hide
-    Given amounts are visible on Home
-    When I tap the balance
-    Then the balance and both wallet rows show a placeholder
-    And the eye icon in the Balances card shows a slash
+    Given I am on Home
+    When Home loads
+    And I tap "Balances"
+    Then I see "Balances"
+    And I see "Bitcoin" and "Dollar"

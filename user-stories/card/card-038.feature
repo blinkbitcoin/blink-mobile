@@ -10,11 +10,12 @@ Feature: As a Blink user, I want the app to notice my finished check, so that I 
   is submitted, under review or approved, **Final step** replaces it.
 
   Scenario: Back from a submitted check
-    Given I submitted the card verification in the web view
-    When I am back on "Verify your identity"
-    Then "Final step" replaces it
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I press back
+    Then I see "Final step"
 
   Scenario: Verification already approved
-    Given my card verification is approved
-    When I reach "Verify your identity"
-    Then "Final step" opens instead
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Final step"

@@ -9,6 +9,11 @@ Feature: As a Blink user, I want to retry the limit check, so that I can go on o
   "Try again" on the sheet reads the limit again.
 
   Scenario: Retry
-    Given the sheet is open and the servers answer again
-    When I press "Try again"
-    Then the limit is read and "Next" is enabled for an amount under it
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap "Try again"
+    Then "Next" is enabled

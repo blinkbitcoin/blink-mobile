@@ -13,7 +13,6 @@ Feature: As a cardholder, I want to change my shipping address, so that a move d
   switched off.
 
   Scenario: Editing the address
-    Given I opened "Shipping address"
-    Then the "Important" notice lists the three delivery rules
-    When I change the city and go back
-    Then I am asked whether to discard my changes
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Important"

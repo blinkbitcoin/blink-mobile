@@ -9,5 +9,11 @@ Feature: As a custodial user, I want to wait for the quote, so that review shows
   The fee itself is shown on review; while a custodial quote is out, Next shows a spinner.
 
   Scenario: Quoting
-    Given I changed the tier on a custodial on-chain send
-    Then "Next" shows a spinner until the quote arrives
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I tap "Transaction priority"
+    And I tap "Economy"
+    Then I see "Transaction priority"

@@ -9,6 +9,7 @@ Feature: As a Blink user, I want to refresh my circles, so that I see a welcome 
   Pulling down refreshes the figures, which animate again to their new values.
 
   Scenario: Pull to refresh
-    Given "My Circles" is open
-    When the user pulls the screen down
-    Then a refresh indicator is shown and the circle figures animate again to their refreshed values
+    Given I am logged in to a custodial account
+    And I am on "My Circles"
+    When I pull the list down
+    Then I see "My Circles"

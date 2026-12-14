@@ -9,6 +9,9 @@ Feature: As a Blink user, I want to search my contacts, so that I can reach one 
   A **Search** bar above the list matches any typed word against a contact's handle.
 
   Scenario: Matching by handle
-    Given the "All Contacts" list with "maria", "mario" and "jose"
-    When the user types "mar" in the search bar
-    Then only "maria@blink.sv" and "mario@blink.sv" are listed
+    Given I have contacts "maria,mario,jose"
+    And I am on "All Contacts"
+    When I type "mar" into "Search"
+    Then I see text "maria@blink.sv"
+    And I see text "mario@blink.sv"
+    And I do not see text "jose@blink.sv"

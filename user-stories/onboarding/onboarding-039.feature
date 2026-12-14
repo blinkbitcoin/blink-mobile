@@ -10,6 +10,10 @@ Feature: As a custodial user, I want my login from the restore choice, so that I
   the login method screen.
 
   Scenario: Restore a custodial account
-    Given the non-custodial feature flag is on
-    When I press "Log in / Restore" and choose Custodial then Continue
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I open the Get Started screen
+    And I press "Log in / Restore"
+    And I tap "Custodial"
+    And I tap "Continue"
     Then the login method screen opens

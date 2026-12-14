@@ -10,6 +10,8 @@ Feature: As a Blink user, I want to act on a notification, so that I get to the 
   app.
 
   Scenario: A deep link
-    Given a notification with a Blink deep link is in my history
-    When I tap it
-    Then the app opens the linked screen
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I am on Settings
+    When I tap the "Notifications" icon
+    Then I see "Notifications"

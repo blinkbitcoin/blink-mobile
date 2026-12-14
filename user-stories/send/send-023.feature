@@ -10,5 +10,10 @@ Feature: As a Blink user, I want to trade speed for fee on an on-chain send, so 
   custodial defaults to Priority at about 10m.
 
   Scenario: Row
-    Given I reached the amount step with a bitcoin address on a custodial account
-    Then "Transaction priority" reads "Priority ~ 10m"
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see "Transaction priority"
+    And I see "Priority"

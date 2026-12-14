@@ -11,7 +11,9 @@ Feature: As a Blink user, I want to type the transfer amount in my own currency,
   typed in a wallet's row ([[convert-016]]).
 
   Scenario: Display currency is EUR
-    Given a Blink user whose display currency is EUR and who never typed in a wallet's row
-    When they open "Transfer funds"
-    Then a third input with the placeholder "€0" is focused under the wallet rows
-    And typing 10 in it fills the Bitcoin and Dollar rows with the equivalents
+    Given I am on "Display currency"
+    When I tap text "EUR"
+    And I open "Transfer funds"
+    And I type "10"
+    Then I see "Bitcoin" and "Dollar"
+    And I see text "€"

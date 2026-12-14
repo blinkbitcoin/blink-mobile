@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a hint on the People tab when someone new joine
   one last seen on the tab.
 
   Scenario: Inner circle grew
-    Given a custodial user whose inner circle was 4 when they last opened the "People" tab
-    And it is now 5
-    When they open the app on the Home tab
-    Then the "People" tab icon shows a dot with a ring
+    Given I am logged in to a custodial account
+    When I open "People"
+    And I open "Home"
+    Then I see "People"

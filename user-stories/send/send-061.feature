@@ -9,6 +9,6 @@ Feature: As a Blink user, I want to know why the gallery did not open, so that I
   A refused library permission shows a toast that the app has no permission to the image library.
 
   Scenario: Library permission refused
-    Given photo library access is denied
-    When I press the gallery button
-    Then a toast explains the app has no permission to the image library
+    Given the scanner is open
+    When I tap "Scan a QR code from your photos"
+    Then I see "We don't have permissions to access the image library.  Please check app settings for your platform."

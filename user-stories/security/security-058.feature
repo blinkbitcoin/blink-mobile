@@ -9,6 +9,7 @@ Feature: As a Blink user, I want to know this is my last chance, so that I am no
   The third time reads "This is the last time you can dismiss this."
 
   Scenario: The last close
-    Given I closed the modal at two session starts
-    When the next session starts
-    Then the modal reads "This is the last time you can dismiss this."
+    Given I am logged in to a custodial account at Level 1
+    And my Bitcoin Balance holds 5000000 sats
+    When I open the app
+    Then I see "This is the last time you can dismiss this."

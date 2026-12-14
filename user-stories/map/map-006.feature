@@ -9,6 +9,7 @@ Feature: As a Blink user, I want to know how recently a place was checked, so th
   A place surveyed within the last year shows **Verified {date}** with a green check.
 
   Scenario: Surveyed this year
-    Given a place surveyed on 3 March of this year
-    When the user opens its sheet
-    Then the status row reads "Verified 3 March" followed by the year with a green check
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    Then I see text "Verified 3 March"

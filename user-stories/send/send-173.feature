@@ -10,5 +10,11 @@ Feature: As a Blink user, I want to know when a batched payment will appear, so 
   should appear in the mempool …" and the estimated time.
 
   Scenario: Queued
-    Given the on-chain payment returns PENDING with a mempool estimate
-    Then the completed screen reads "Your transaction is queued. It should appear in the mempool …"
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Receipt"
+    Then I see text "Your transaction is queued. It should appear in the mempool"

@@ -9,10 +9,13 @@ Feature: As a Blink user, I want to copy an address from another app, so that I 
   Coming back within the grace period does not lock.
 
   Scenario: Back after the grace period
-    Given a PIN is set and the app is open on Home
-    When I switch to another app for 2 minutes and come back
-    Then the PIN keypad is showing
-    When I swipe back or press the system back button
-    Then the keypad stays
-    When I enter my PIN
-    Then I am back on Home where I left
+    Given I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I open the app
+    Then I see "Enter your PIN code"
+    When I press back
+    Then I see "Enter your PIN code"
+    When I tap "1" and "2"
+    And I tap "3" and "4"
+    Then Home loads

@@ -9,7 +9,7 @@ Feature: As a Blink user in a restricted region, I want the reason, so that I un
   In a restricted region the group is greyed and a tap opens the restricted-region notice.
 
   Scenario: A restricted region greys the group
-    Given my active account is non-custodial in Enhanced Mode
-    And the app has detected a restricted region
-    When I tap anywhere in "Ways to get paid"
+    Given my active account is non-custodial
+    And a restricted region gate is active
+    When I open Settings and tap "Create Lightning address"
     Then the "Restricted region detected" modal opens

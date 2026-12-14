@@ -10,6 +10,9 @@ Feature: As a non-custodial user, I want my wallet independent of Blink's server
   offered neither the update line nor the mandatory modal.
 
   Scenario: Non-custodial account
-    Given my active account is non-custodial and my build is below the minimum supported build
+    Given my active account is non-custodial
+    And I am on Home
     When Home loads
-    Then neither the update line nor the mandatory update modal is shown
+    Then I see "Send" and "Receive"
+    And I do not see "This mobile version is no longer supported"
+    And I do not see text "An update is available."

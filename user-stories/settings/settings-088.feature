@@ -10,8 +10,10 @@ Feature: As a non-custodial user, I want a failed switch told, so that I know th
   the switch returns.
 
   Scenario: The toggle fails
-    Given Stable Balance is off and my Bitcoin balance is zero
-    And the activation request fails
-    When I switch "Active" on
+    Given my active account is non-custodial
+    And a Spark dollar token is configured
+    And network fault injection is active
+    When I tap "Stable Balance" in Settings
+    And I switch "Active" on
     Then the toast "Could not update Stable Balance. Please try again." appears
-    And the switch returns to off
+    And "Active" stays off

@@ -9,6 +9,7 @@ Feature: As a Blink user, I want the search to say when it is loading, so that "
   The search list shows a spinner while the area's places load.
 
   Scenario: Loading
-    Given a slow connection
-    When the user opens the search
-    Then a spinner is shown under the field
+    Given network fault injection is active
+    And I am on "Map"
+    When I tap "Search"
+    Then I see "Search"

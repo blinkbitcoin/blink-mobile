@@ -9,6 +9,10 @@ Feature: As a Blink user, I want no nagging when on-chain is cheap, so that revi
   At 2% or less no recommendation is shown.
 
   Scenario: Cheap
-    Given an on-chain payment of 100,000 sats with a 300 sat fee
-    When review opens
-    Then no recommendation is shown
+    Given network fault injection is active
+    And my Bitcoin Balance holds 100000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see "Slide to send"
+    And I do not see "High fee. We recommend Lightning."

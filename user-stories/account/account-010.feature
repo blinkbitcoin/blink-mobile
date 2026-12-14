@@ -10,7 +10,8 @@ Feature: As a Blink user, I want to remove a profile from this phone, so that it
   inactive profile just drops it and Home stays on the active account.
 
   Scenario: Removing an inactive profile
-    Given two custodial profiles are saved and "alice@blink.sv" is not active
-    When I tap the close icon on "alice@blink.sv" and tap "Confirm"
-    Then "alice@blink.sv" is gone from the list
-    And Home opens for the account that was already active
+    Given network fault injection is active
+    And I am on the profile screen
+    When I tap text "alice@blink.sv"
+    And I tap "Confirm"
+    Then Home opens

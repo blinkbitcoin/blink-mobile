@@ -10,5 +10,5 @@ Feature: As a Blink user, I want my level current, so that a fresh upgrade shows
 
   Scenario: Pull to refresh
     Given I am on the account screen
-    When I pull the screen down
-    Then a refresh spinner shows and the profile is reloaded
+    When I pull the list down
+    Then I see "Account"

@@ -10,5 +10,5 @@ Feature: As a Blink user who does not swipe, I want a tap to work, so that the h
 
   Scenario: Tap
     Given I am on Home
-    When I tap the handle
-    Then the transaction history opens
+    When I tap the "Transaction History" icon
+    Then I see "Transaction History"

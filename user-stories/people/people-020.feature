@@ -9,6 +9,6 @@ Feature: As a Blink user, I want to see the list loading, so that I wait for it.
   A large spinner shows while the list loads.
 
   Scenario: Loading
-    Given a slow connection
-    When the user opens "All Contacts"
-    Then a large spinner is shown until the list arrives
+    Given network fault injection is active
+    When I open "All Contacts"
+    Then I see "All Contacts"

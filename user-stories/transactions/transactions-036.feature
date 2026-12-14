@@ -9,6 +9,9 @@ Feature: As a Blink user, I want sends marked as sends, so that I never mistake 
   A sent payment's header reads **You sent**.
 
   Scenario: A sent payment
-    Given a Blink user who paid a Lightning invoice
-    When they open that transaction
-    Then the header reads "You sent"
+    Given I am logged in
+    And my Bitcoin Balance holds 1000 sats
+    And I have contacts "maria"
+    When I open the transaction history
+    And I tap text "maria"
+    Then I see "You sent"

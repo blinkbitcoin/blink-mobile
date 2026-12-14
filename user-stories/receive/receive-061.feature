@@ -10,5 +10,10 @@ Feature: As a non-custodial user, I want to know a small amount stays in bitcoin
   converted to Dollar automatically. You'll receive Bitcoin instead."
 
   Scenario: Below the minimum
-    Given I set an amount below the auto-convert minimum on a Dollar request
-    Then a warning explains the amount will be received as bitcoin instead
+    Given my active account is non-custodial
+    And a Spark dollar token is configured
+    And I am on "Receive"
+    When I tap "Set amount"
+    And I tap text "1"
+    And I tap "Set Amount"
+    Then I see text "Amounts below"

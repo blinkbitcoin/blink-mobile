@@ -11,11 +11,12 @@ Feature: As a non-custodial user, I want to type my phrase, so that I can restor
   ([[onboarding-009]]). A phrase already on the device just activates that account.
 
   Scenario: Typing the phrase
-    Given I am on the phrase entry
-    When I type words 1 to 6 and tap "Next 6 words"
-    And I type words 7 to 12
-    Then "Restore wallet" is enabled
-    When I tap "Restore wallet"
-    Then the Terms and Conditions screen opens
-    When I press "Accept"
-    Then the success screen shows
+    Given I am not logged in
+    And network fault injection is active
+    When I tap "Login"
+    And I tap "Manual backup"
+    Then I see "Restore wallet"
+    When I tap "Next 6 words"
+    And I tap "Restore wallet"
+    And I press "Accept"
+    Then I see "Welcome to non-custodial Blink"

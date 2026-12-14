@@ -10,7 +10,13 @@ Feature: As a Blink user, I want to choose my Lightning address, so that people 
   cannot be changed later!"; a saved name turns the page into a paycode.
 
   Scenario: Saved
-    Given the modal is open
-    When I type "maria" and press "Set Lightning address"
-    Then the modal closes
-    And the page shows the paycode for "maria@blink.sv"
+    Given I am logged in to a custodial account
+    And I am on "Receive"
+    When I tap "Set Username"
+    And I tap text "SatoshiNakamoto"
+    And I type "maria"
+    And I hide the keyboard
+    And I tap "Set Lightning address"
+    Then I see "Lightning address"
+    And I see text "maria@blink.sv"
+    And I do not see "Choose well – it cannot be changed later!"

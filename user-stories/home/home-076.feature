@@ -10,7 +10,9 @@ Feature: As a non-custodial user, I want to know what backs my dollars, so that 
   supported stablecoins; "Learn more" opens the dollar account page.
 
   Scenario: Non-custodial
-    Given my account is non-custodial
-    When I tap the question icon
+    Given my active account is non-custodial
+    And a Spark dollar token is configured
+    And I am on Home
+    When I tap "Dollar"
     Then a modal titled "About your Dollar Balance" opens
-    And "Learn more" opens the dollar account page
+    And I see "Learn more"

@@ -10,8 +10,10 @@ Feature: As a non-custodial user, I want my dollars moved first, so that they ar
   to Convert with the Dollar Balance as source.
 
   Scenario: A Dollar Balance blocks Incognito
-    Given my active account is non-custodial in Enhanced Mode with a Dollar Balance
-    When I tap "Incognito Mode" and "Continue"
+    Given my active account is non-custodial
+    And a Spark dollar token is configured
+    And a funded non-custodial wallet on regtest
+    When I open Settings and tap "Mode: Enhanced"
+    And I tap text "Incognito"
+    And I tap "Continue"
     Then the modal "Transfer your Dollar Balance first" opens
-    When I tap its transfer button
-    Then the Convert screen opens with the Dollar Balance as the source

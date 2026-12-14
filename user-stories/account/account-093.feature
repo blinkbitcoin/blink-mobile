@@ -12,7 +12,7 @@ Feature: As a migrating user, I want to know my funds are coming, so that I keep
   support once a fresh check still finds nothing.
 
   Scenario: The funds are still on their way
-    Given my migration's funds were sent and the new wallet has not received them yet
-    When I tap "Move to non-custodial"
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
     Then the toast "Your funds are on their way to your new account. Keep the app open and we'll finish up automatically." appears
-    And I stay where I was

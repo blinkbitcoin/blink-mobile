@@ -11,7 +11,10 @@ Feature: As a cardholder, I want the secrets fetched only when I look, so that t
   Again", and "Card number" and "CVV" read "—".
 
   Scenario: The number cannot be fetched
-    Given the card secrets request fails
-    When I open the card details
-    Then I see "Unexpected error occurred" and "Try Again"
-    And "Card number" and "CVV" read "—"
+    Given a Blink Card backend is available
+    When I open "Blink Card"
+    Then I see "Unexpected error occurred"
+    And I see "Try Again"
+    And I see "Card number"
+    And I see "CVV"
+    And I see text "—"

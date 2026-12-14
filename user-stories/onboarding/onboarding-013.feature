@@ -10,7 +10,11 @@ Feature: As a Blink user, I want to know why my code was not sent, so that I can
   right number?", followed by a "Need help? Contact us." button, as every phone error is.
 
   Scenario: Invalid number
-    Given I typed a number that is not valid for the selected country
-    When I press "Send via SMS"
+    Given I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "123" into "Phone Number"
+    And I press "Send via SMS"
     Then I see "Invalid phone number. Are you sure you entered the right number?"
-    And a "Need help? Contact us." button
+    And I see "Need help? Contact us."

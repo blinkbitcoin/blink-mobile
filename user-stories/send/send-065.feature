@@ -9,6 +9,10 @@ Feature: As a Blink user, I want to start over in one tap, so that I do not dele
   The clear button empties the field and unfilters the contact list.
 
   Scenario: Clear
-    Given I typed something
-    When I press the clear button
-    Then the field is empty and the contact list is unfiltered again
+    Given I have contacts "maria" and "jackie"
+    And I am on "Send"
+    When I type "mar" into "Invoice or Address"
+    And I tap the "Clear" icon
+    Then I see "Paste"
+    And I see text "maria"
+    And I see text "jackie"

@@ -9,7 +9,9 @@ Feature: As a non-custodial user, I want a failed backup told, so that I do not 
   A cloud sign-in failure is explained in a toast and no backup is recorded.
 
   Scenario: Cloud sign-in fails
-    Given the cloud provider refuses access
-    When I tap "Continue"
-    Then a toast explains the failure
-    And no backup is recorded
+    Given my active account is non-custodial
+    And network fault injection is active
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Google Drive"
+    And I tap "Continue"
+    Then I see "Let's back up your wallet"

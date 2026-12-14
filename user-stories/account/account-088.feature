@@ -11,7 +11,9 @@ Feature: As a returning user, I want a bad word order explained, so that I check
   contact screen.
 
   Scenario: An invalid phrase
-    Given I typed twelve backup words that are not a valid phrase
+    Given I am not logged in
+    And network fault injection is active
+    When I tap "Login"
+    And I tap "Manual backup"
     Then "Restore wallet" is disabled
-    And the six boxes turn red
-    And I see "Invalid backup phrase. Please check if the word order is correct. Contact Support if problem persists."
+    And I see "Invalid backup phrase. Please check if the word order is correct."

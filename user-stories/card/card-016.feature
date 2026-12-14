@@ -10,6 +10,6 @@ Feature: As a cardholder, I want to see what the issuer knows about me, so that 
   keyed to the KYC status, first and last name, and "Contact information" with the email and phone.
 
   Scenario: Verified
-    Given my card KYC is approved
+    Given a Blink Card backend is available
     When I open "Personal details"
-    Then the banner reads "KYC verified information"
+    Then I see "KYC verified information"

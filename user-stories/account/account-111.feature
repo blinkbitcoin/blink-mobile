@@ -10,7 +10,7 @@ Feature: As a migrating user, I want help while waiting, so that I am not alone.
   longer than usual" with "Contact support" while the app keeps watching.
 
   Scenario: The receive is delayed
-    Given the funds have not arrived after the notice window
-    Then I see "Your funds are on their way to your new account. This is taking longer than usual"
-    And a "Contact support" button
-    And the screen keeps waiting
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
+    Then I see "Your funds are on their way to your new account. This is taking longer than usual — keep the app open and we'll finish up automatically." and "Contact support"

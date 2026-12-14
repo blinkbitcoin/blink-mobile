@@ -10,6 +10,8 @@ Feature: As an Android user, I want another way, so that I still back up.
   save your 12-word phrase manually."
 
   Scenario: No password manager
-    Given my Android device has no credential provider
-    When I tap "Password manager"
+    Given my active account is non-custodial
+    And network fault injection is active
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Password manager"
     Then the toast "No password manager available on this device. Use Drive backup or save your 12-word phrase manually." appears

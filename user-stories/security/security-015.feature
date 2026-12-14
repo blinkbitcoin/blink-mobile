@@ -13,8 +13,9 @@ Feature: As a Blink operator, I want accounts with money in them to add an authe
   banner of the same title, both opening the setup screen ([[security-019]]).
 
   Scenario: Over the first threshold
-    Given enforcement is on and I am logged in to a custodial Level 1 account with 60,000 sats and no authenticator
+    Given I am logged in to a custodial account at Level 1
+    And my Bitcoin Balance holds 60000 sats
     When I open Home
-    Then I see the card "Set two-factor authentication" with "Set"
+    Then I see "Set two-factor authentication" and "Set"
     When I tap "Set"
     Then "Set two-factor authentication now" opens

@@ -9,6 +9,9 @@ Feature: As a Blink user with an authenticator, I want to skip ahead, so that I 
   "I have an app" goes on to the setup key ([[onboarding-023]]).
 
   Scenario: I have an app
-    Given I am on "Get an authenticator app"
-    When I tap "I have an app"
-    Then the setup key opens
+    Given I am logged in to a custodial account at Level 1
+    When I open Settings and tap "Set two-factor authentication"
+    And I tap "Set authenticator"
+    And I tap "Get started"
+    And I tap "I have an app"
+    Then I see "Copy this setup key into your authenticator app."

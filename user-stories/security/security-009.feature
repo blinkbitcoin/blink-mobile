@@ -10,6 +10,7 @@ Feature: As a Blink user, I want a storage fault to lock rather than open, so th
   screen, which still has a way out.
 
   Scenario: The lock state cannot be read
-    Given the app cannot read its lock settings on a cold start
-    When the app starts
-    Then the lock screen is shown instead of Home
+    Given network fault injection is active
+    And I am on "Security and Privacy" with "PIN code" on
+    When I open the app
+    Then I see "Enter your PIN code"

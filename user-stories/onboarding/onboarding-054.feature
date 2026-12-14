@@ -9,6 +9,7 @@ Feature: As a trial user, I want the button to say I am adding a login, so that 
   During an upgrade the button reads "Set up SMS login" or the like.
 
   Scenario: Upgrade wording
-    Given I reached the login method screen from the trial account upgrade
-    When I tap "WhatsApp"
+    Given I am logged in to a custodial account at Level 0
+    When I open "Login"
+    And I tap "WhatsApp"
     Then the button reads "Set up WhatsApp login"

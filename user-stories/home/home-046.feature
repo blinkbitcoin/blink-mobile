@@ -10,6 +10,8 @@ Feature: As a Blink user holding a large amount, I want every digit of my total 
   cutting digits.
 
   Scenario: A large total
-    Given my total in the display currency has many digits
+    Given my Bitcoin Balance holds 10,000 sats
+    And I am on Home
     When Home loads
-    Then the balance stays on one line in a smaller size
+    Then I see "Balances"
+    And I see text "10,000 SAT"

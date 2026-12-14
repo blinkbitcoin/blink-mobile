@@ -10,6 +10,6 @@ Feature: As a non-custodial user, I want my address back in Enhanced mode, so th
   when the mode changes to Incognito.
 
   Scenario: Enhanced
-    Given the same account is in Enhanced mode
+    Given my active account is non-custodial
     When I open Receive
-    Then the first page is the paycode
+    Then I see "Lightning address"

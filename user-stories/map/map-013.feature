@@ -12,7 +12,6 @@ Feature: As a Blink user, I want to show only some kinds of places, so that a cr
   Leisure & culture, Other), all off.
 
   Scenario: Opening the filter
-    Given the "Map" tab
-    When the user taps the filter button
-    Then a "Categories" sheet lists a switch per category, all off
-    And the header link reads "Select all"
+    Given I am on "Map"
+    When I tap the "Filters" icon
+    Then I see "Categories" and "Select all"

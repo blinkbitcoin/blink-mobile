@@ -10,7 +10,10 @@ Feature: As a Blink user, I want my most frequent contacts on the People tab, so
   **View all contacts** button.
 
   Scenario: Three frequent contacts
-    Given a custodial user with five contacts of which "maria", "jose" and "ana" have the most transactions
-    When they open the "People" tab
-    Then the "Frequent Contacts" card lists "maria@blink.sv", "jose@blink.sv" and "ana@blink.sv"
-    And a "View all contacts" button is shown under them
+    Given I am logged in to a custodial account
+    And I have contacts "maria,jose,ana,carlos,luis"
+    When I open "People"
+    Then I see "Frequent Contacts" and "View all contacts"
+    And I see text "maria@blink.sv"
+    And I see text "jose@blink.sv"
+    And I see text "ana@blink.sv"

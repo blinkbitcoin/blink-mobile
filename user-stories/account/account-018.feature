@@ -12,7 +12,9 @@ Feature: As a non-custodial user, I want my phrase in my cloud, so that a new ph
   kept current after each payment.
 
   Scenario: Plain cloud backup
-    Given I am on "Let's back up your wallet" on an iPhone signed in to iCloud
-    When I tap "Continue"
-    Then the toast "Backup saved to Apple iCloud" appears
-    And the "Welcome to non-custodial Blink" success screen shows
+    Given my active account is non-custodial
+    And network fault injection is active
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Google Drive"
+    And I tap "Continue"
+    Then I see "Welcome to non-custodial Blink"

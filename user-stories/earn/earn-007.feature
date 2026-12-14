@@ -10,6 +10,8 @@ Feature: As a Blink user, I want to answer a question after each lesson, so that
   slides up the question with three shuffled answers lettered A, B, C.
 
   Scenario: Opening the question
-    Given the lesson "So what exactly is Bitcoin?"
-    When the user taps "Earn 1 sat"
-    Then the question slides up with three answers lettered A, B and C
+    Given I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap text "Earn 1 sat"
+    Then I see "So what exactly is Bitcoin?"
+    And I see "Digital money" and "A video game"

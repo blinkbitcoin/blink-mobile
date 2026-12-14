@@ -11,8 +11,9 @@ Feature: As a non-custodial user, I want to know when a transfer cannot start be
   notice with a "Try again" button.
 
   Scenario: Wallet offline on the transfer screen
-    Given a non-custodial user whose wallet cannot reach the network
-    When they open "Transfer funds"
-    Then the screen shows "Wallet is offline"
-    And the text "Your non-custodial wallet can't reach the network right now. Try again when you're back online."
-    And a "Try again" button
+    Given a Spark dollar token is configured
+    And I am on "Home"
+    When I go offline
+    And I open "Transfer funds"
+    Then I see "Wallet is offline"
+    And I see "Try again"

@@ -9,6 +9,8 @@ Feature: As a merchant, I want a paying card refused, so that a tap never sends 
   A link that would send rather than withdraw reads "Only receive from NFC is available for now".
 
   Scenario: Pay link
-    Given "Scan NFC Now" is open
-    When a card with an lnurl-pay link is tapped
-    Then an alert reads "Only receive from NFC is available for now"
+    Given I am logged in
+    And a physical device with NFC is attached
+    And I am on "Receive"
+    When I tap the "NFC" icon
+    Then I see "Only receive from NFC is available for now"

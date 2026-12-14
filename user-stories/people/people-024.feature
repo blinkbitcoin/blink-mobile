@@ -9,6 +9,9 @@ Feature: As a Blink user, I want to pay a person from their page, so that a repe
   **Send** opens the send flow with the contact's username filled in.
 
   Scenario: Paying the contact
-    Given the detail of "maria"
-    When the user taps "Send"
-    Then the send destination screen opens with "maria" as the destination
+    Given I have contacts "maria"
+    And I am on "All Contacts"
+    When I tap text "maria@blink.sv"
+    And I tap "Send"
+    Then I see "Send to"
+    And I see text "maria"

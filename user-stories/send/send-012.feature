@@ -12,6 +12,8 @@ Feature: As a Blink user, I want to double-check a new recipient, so that I do n
 
   Scenario: New recipient
     Given "jackie" exists and is not in my contacts
-    When I type "jackie" and press "Next"
+    And I am on "Send"
+    When I type "jackie" into "Invoice or Address"
+    And I tap "Next"
     Then a modal titled "You've never sent money to this address" opens
     And "I'm 100% sure" is disabled

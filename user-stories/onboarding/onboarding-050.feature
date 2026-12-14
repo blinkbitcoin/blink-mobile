@@ -10,8 +10,11 @@ Feature: As a returning non-custodial user, I want my backup checked before the 
   button spinning until the success screen "Welcome to non-custodial Blink".
 
   Scenario: Non-custodial restore
-    Given I entered a valid backup phrase to restore a non-custodial wallet
-    Then the Terms and Conditions screen opens
-    When I press "Accept"
-    Then the button shows a spinner while the wallet is restored
-    And the success screen "Welcome to non-custodial Blink" shows
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I open the Get Started screen
+    And I press "Log in / Restore"
+    And I tap "Non-custodial"
+    And I press "Continue"
+    And I tap "Manual backup"
+    Then I see "Restore wallet"

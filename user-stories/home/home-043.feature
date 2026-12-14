@@ -10,6 +10,9 @@ Feature: As a cardholder, I want my card in my total, so that the total is every
   currency.
 
   Scenario: With a card
-    Given the app points at Staging and my active card holds 18,250 sats
+    Given a Blink Card backend is available
+    And my account is custodial
+    And I am on Home
     When Home loads
-    Then the balance adds the card's value in the display currency to both wallets
+    Then I see "Card"
+    And I see text "18,250 SAT"

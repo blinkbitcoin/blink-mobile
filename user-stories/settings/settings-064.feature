@@ -9,6 +9,8 @@ Feature: As a non-custodial user who backed up, I want my address, so that I can
   After a backup the row opens the "Set Lightning address" modal.
 
   Scenario: Creating after a backup
-    Given my active account is non-custodial with a completed backup and no Lightning address
-    When I tap "Create Lightning address", type "satoshi" and tap "Set Lightning address"
-    Then the row shows my new address with a copy icon
+    Given my active account is non-custodial
+    When I open Settings and tap "Create Lightning address"
+    And I type "satoshi" into "SatoshiNakamoto"
+    And I tap "Set Lightning address"
+    Then I see text "satoshi@blink.sv"

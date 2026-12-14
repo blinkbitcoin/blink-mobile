@@ -11,8 +11,9 @@ Feature: As a migrating user, I want my deposit credited first, so that it is no
   credited on this account."), whose "OK" leaves to wait.
 
   Scenario: A deposit still confirming
-    Given an on-chain deposit to my custodial account is not confirmed yet
-    When I start the migration
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
     Then the modal "There is a pending deposit to your account" opens
     When I tap "OK"
-    Then the migration closes
+    Then I see "Settings"

@@ -10,5 +10,6 @@ Feature: As a Blink user, I want to know why a code did not work, so that I can 
 
   Scenario: Expired
     Given the scanner is open
-    When I scan an expired invoice
-    Then an alert "Invalid QR Code" shows the code and "This invoice has expired"
+    When I wait 1 seconds
+    Then I see "Invalid QR Code"
+    And I see text "This invoice has expired"

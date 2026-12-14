@@ -12,11 +12,16 @@ Feature: As a non-custodial user, I want to know when my cloud backup stopped up
   Drive" on Android) with a "Back up again" button that opens the cloud backup.
 
   Scenario: Bulletin
-    Given my wallet is backed up to iCloud and the cloud bundle has trailed the device's for 8 days
+    Given network fault injection is active
+    And my active account is non-custodial
+    And I am on Home
     When Home loads
-    Then a bulletin reads "Update your cloud backup" with "Back up again"
+    Then I see "Update your cloud backup" and "Back up again"
 
   Scenario: Back up again
-    Given the bulletin is shown
-    When I press "Back up again"
-    Then the cloud backup screen opens
+    Given network fault injection is active
+    And my active account is non-custodial
+    And I am on Home
+    When Home loads
+    And I press "Back up again"
+    Then I see "Back up your wallet"

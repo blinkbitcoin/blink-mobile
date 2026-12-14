@@ -9,6 +9,8 @@ Feature: As a merchant on Android, I want a bad read named, so that the customer
   A failed read on Android reads "Error reading NFC tag. Please try again."
 
   Scenario: A bad read
-    Given "Scan NFC Now" is open on Android
-    When the tag cannot be read
+    Given I am logged in
+    And a physical device with NFC is attached
+    And I am on "Receive"
+    When I tap the "NFC" icon
     Then I see "Error reading NFC tag. Please try again."

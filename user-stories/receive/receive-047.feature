@@ -10,6 +10,9 @@ Feature: As a level-zero user, I want to stay on Lightning without upgrading, so
   phone upgrade and brings the modal back on return.
 
   Scenario: Not now
-    Given the modal is open
-    When I press "Not now"
-    Then the modal closes and I stay on the Lightning page
+    Given I am logged in to a custodial account at Level 0
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    And I tap "Not now"
+    Then I see "Lightning invoice"
+    And I do not see "Upgrade for more benefits"

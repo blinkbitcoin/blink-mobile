@@ -10,7 +10,10 @@ Feature: As a Blink user, I want announcements on my home screen, so that I hear
   button opens a deep link or an external link and acknowledges the bulletin.
 
   Scenario: Bulletin with a link
-    Given the server has an unacknowledged bulletin with a "Learn more" external link
+    Given network fault injection is active
+    And my account is custodial
+    And I am on Home
     When Home loads
-    Then a card shows its title and body with a "Learn more" button
-    And pressing it opens the link and removes the card
+    Then I see "Learn more"
+    When I press "Learn more"
+    Then I see "Send" and "Receive"

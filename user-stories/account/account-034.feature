@@ -12,8 +12,9 @@ Feature: As a Blink user, I want to see exactly what moves and what it costs, so
   then opens the transfer.
 
   Scenario: Approving
-    Given my migration reached "Move your balance" with the figures loaded
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
     Then I see "Current Bitcoin Balance", "Network fee" and "New Bitcoin Balance"
-    And "Approve" becomes enabled once the address has moved
     When I tap "Approve"
-    Then the transfer screen opens
+    Then I see "Transferring your funds. It should be done in a few seconds."

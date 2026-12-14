@@ -10,7 +10,11 @@ Feature: As a merchant, I want to fix the name or spot, so that a mistake is not
   again.
 
   Scenario: Back to the first step
-    Given the "Suggest business" panel is on its category step with "Cafés" picked
-    When the user taps the back arrow
-    Then the first step shows "Café Lolita" in "Name"
-    And the pin at the map's centre follows the map again
+    Given I am logged in to a custodial account at Level 2
+    And I am on "Map"
+    When I tap "Add to map"
+    And I type "Café Lolita" into "What the place is called"
+    And I tap "Continue"
+    And I tap "Cafés"
+    And I press back
+    Then I see text "Café Lolita"

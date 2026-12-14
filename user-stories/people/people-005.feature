@@ -10,8 +10,8 @@ Feature: As a Blink user, I want to learn how contacts appear, so that I know th
   "Send or receive a payment using a username and contacts will automatically be added here".
 
   Scenario: No contacts
-    Given a custodial user with no contacts
-    When they open "All Contacts"
-    Then no search bar is shown
-    And the screen reads "No Contacts Found"
-    And the text "Send or receive a payment using a username and contacts will automatically be added here"
+    Given I am logged in to a custodial account
+    When I open "All Contacts"
+    Then I see "No Contacts Found"
+    And I see "Send or receive a payment using a username and contacts will automatically be added here"
+    And I do not see "Search"

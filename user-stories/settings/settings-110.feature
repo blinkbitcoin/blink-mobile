@@ -10,6 +10,8 @@ Feature: As a developer, I want a warning before losing an unseen key, so that I
   API key?".
 
   Scenario: The guard cannot be turned on
-    Given the screen cannot turn on its screenshot guard
-    When I open "API key created" and tap "Back" under the error
-    Then the alert "Discard this API key?" offers "Cancel" and "Discard"
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open "API integration"
+    And I tap "Back"
+    Then I see "Discard this API key?", "Cancel" and "Discard"

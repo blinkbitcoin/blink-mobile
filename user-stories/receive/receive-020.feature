@@ -10,6 +10,8 @@ Feature: As a merchant, I want a clear message when a tap does not work, so that
   compatible lnurl-withdraw link."
 
   Scenario: Not a withdraw link
-    Given "Scan NFC Now" is open
-    When a card with a plain URL is tapped
-    Then an alert reads "The information fetch from the card is not a compatible lnurl-withdraw link."
+    Given I am logged in
+    And a physical device with NFC is attached
+    And I am on "Receive"
+    When I tap the "NFC" icon
+    Then I see "The information fetch from the card is not a compatible lnurl-withdraw link."

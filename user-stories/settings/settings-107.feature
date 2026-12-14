@@ -9,7 +9,9 @@ Feature: As a developer, I want a failure told, so that I retry.
   When creation fails the screen reads "Could not create the API key. Please try again."
 
   Scenario: Creation fails
-    Given I am on "New API key" with a name typed
-    And the create request fails
-    When I tap "Create API key"
+    Given I am logged in to a custodial account
+    And I am on "New API key"
+    And network fault injection is active
+    When I type "Shop" into "Key name"
+    And I tap "Create API key"
     Then I see "Could not create the API key. Please try again."

@@ -10,6 +10,8 @@ Feature: As a cardholder, I want my card number behind my lock, so that a borrow
   as the fallback when biometrics fail, and shows nothing until it passes.
 
   Scenario: Viewing the details
-    Given biometrics is on and I hold an active card
-    When I tap "Details" on the dashboard and pass the device prompt
-    Then "Card number" shows my full card number and "CVV" its code
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Details"
+    Then I see "Card number"
+    And I see "CVV"

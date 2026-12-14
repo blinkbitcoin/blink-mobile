@@ -9,6 +9,8 @@ Feature: As a new user, I want no return to a finished email step, so that I do 
   When the step was reached after confirming an email, going back is blocked.
 
   Scenario: Back blocked after email
-    Given I reached this step after confirming my email
-    When I press back
-    Then I stay on the step
+    Given a trial Level 0 device account
+    And I am logged in to a custodial account at Level 1
+    When I open Home
+    And I press back
+    Then I see "Set up Custom Lightning Address"

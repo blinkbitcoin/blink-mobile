@@ -9,6 +9,9 @@ Feature: As a Blink user with a small balance, I want no pressure, so that the a
   Below the first threshold neither the card nor the banner shows.
 
   Scenario: Under every threshold
-    Given my wallets hold 10,000 sats and $5
+    Given I am logged in to a custodial account at Level 1
+    And my Bitcoin Balance holds 10000 sats
+    And my Dollar Balance holds $5
     When I open Home
-    Then no two-factor card is shown
+    Then Home loads
+    And I do not see "Set two-factor authentication"

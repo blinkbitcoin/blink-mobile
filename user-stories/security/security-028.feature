@@ -11,4 +11,6 @@ Feature: As a trial user, I want a score I can complete, so that it is not out o
   Scenario: A trial account only scores the device
     Given I am logged in to a custodial account at Level 0
     When I open "Security and Privacy"
-    Then the card lists only "Biometrics/PIN" and "Hide balance"
+    Then I see "Biometrics/PIN" and "Hide balance"
+    And I do not see "Two-factor authentication (2FA)"
+    And I do not see "Verified email"

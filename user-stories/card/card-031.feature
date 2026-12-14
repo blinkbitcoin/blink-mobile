@@ -10,8 +10,7 @@ Feature: As a cardholder, I want an outage named as an outage, so that I do not 
   needs Blink's servers, which aren't responding right now. Your wallet and funds are unaffected."
 
   Scenario: Blink's servers are not answering
-    Given I am logged in to a custodial account on the Staging instance
-    And Blink's servers have stopped answering the app's requests
-    When I open the card dashboard
+    Given a Blink Card backend is available
+    When I open "Blink Card"
     Then I see "Blink is unreachable"
-    And it reads "Card needs Blink's servers, which aren't responding right now. Your wallet and funds are unaffected."
+    And I see text "Card needs Blink's servers, which aren't responding right now. Your wallet and funds are unaffected."

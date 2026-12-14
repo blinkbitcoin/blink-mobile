@@ -9,6 +9,8 @@ Feature: As a returning non-custodial user, I want to type my words, so that I r
   "Manual backup" opens the phrase entry with "Enter first 6 words of your backup phrase".
 
   Scenario: Manual restore
-    Given I am on "Restore wallet"
-    When I tap "Manual backup"
-    Then the phrase entry opens with "Enter first 6 words of your backup phrase"
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I tap "Login"
+    And I tap "Manual backup"
+    Then I see "Enter first 6 words of your backup phrase"

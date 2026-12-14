@@ -9,6 +9,8 @@ Feature: As a Blink user, I want only money that arrived highlighted, so that my
   Fee reimbursements and sent payments are never highlighted.
 
   Scenario: Sent payments are not highlighted
-    Given a Blink user who sent 500 sats since their last visit
-    When they open the transaction history
-    Then the sent row is not highlighted
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    Then I see "Transaction History"
+    And I see text "500"

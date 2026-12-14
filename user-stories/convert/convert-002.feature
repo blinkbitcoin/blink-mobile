@@ -10,7 +10,6 @@ Feature: As a Blink user, I want to swap the direction of a transfer with one ta
   focus to the other row.
 
   Scenario: Swapping with no amount
-    Given the "Transfer funds" screen from Bitcoin to Dollar with no amount
-    When the user taps the toggle button between the rows
+    Given I am on "Transfer funds"
+    When I tap text "Switch"
     Then the top row shows "Dollar" and the bottom row shows "Bitcoin"
-    And the focused input moves to the other row

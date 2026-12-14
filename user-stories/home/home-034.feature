@@ -11,11 +11,17 @@ Feature: As a developer switching networks, I want to be told why a wallet will 
   activation of that account.
 
   Scenario: Mismatch
-    Given the active non-custodial account was created on mainnet and the app runs regtest
+    Given network fault injection is active
+    And my active account is non-custodial
+    And I am on Home
     When Home opens
-    Then a toast reads "This account was created on mainnet. Switch to mainnet to use it."
+    Then I see text "This account was created on mainnet. Switch to mainnet to use it."
 
   Scenario: Shown once
-    Given the toast was shown for this account
-    When Home re-renders
-    Then the toast is not repeated
+    Given network fault injection is active
+    And my active account is non-custodial
+    And I am on Home
+    When Home opens
+    And I pull the list down
+    Then I see "Send" and "Receive"
+    And I do not see text "This account was created on mainnet. Switch to mainnet to use it."

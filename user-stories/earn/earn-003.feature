@@ -11,7 +11,9 @@ Feature: As a Blink user, I want to know about the daily limit, so that I choose
   sats rewards." with **Continue (No Rewards)** and **Close**.
 
   Scenario: Next section too early
-    Given a custodial user who completed a section today
-    When they tap the next section
-    Then a modal titled "Continue without rewards?" reads "You can only do one section per day while earning sats rewards."
-    And it offers "Continue (No Rewards)" and "Close"
+    Given I am logged in to a custodial account
+    And I am on "Learn"
+    When I tap "What is Money? "
+    Then I see "Continue without rewards?"
+    And I see "You can only do one section per day while earning sats rewards."
+    And I see "Continue (No Rewards)" and "Close"

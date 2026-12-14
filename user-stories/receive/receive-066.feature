@@ -10,6 +10,8 @@ Feature: As a Blink user, I want to open the payment from its announcement, so t
   non-custodial deposit; it stays inactive until the wallet lists the payment.
 
   Scenario: Details
-    Given the splash is shown for a received payment
-    When I press "Details"
-    Then the splash closes and the transaction detail opens
+    Given I am logged in on Home
+    And network fault injection is active
+    When I tap "Details"
+    Then I see "You received"
+    And I do not see "Close"

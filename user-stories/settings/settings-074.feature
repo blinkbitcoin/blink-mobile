@@ -9,8 +9,10 @@ Feature: As a Blink user, I want to remove an old number, so that it cannot log 
   A verified phone shows the number, with a red remove icon only when a verified email exists.
 
   Scenario: Removing the phone when the email is verified
-    Given my account has a verified phone and a verified email
-    When I tap the remove icon on the phone row
-    Then the alert "Delete phone" asks me to confirm
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings
+    And I scroll to "Login methods"
+    Then the alert "Delete phone" opens
     When I tap "Yes"
     Then the toast "Phone deleted successfully" appears

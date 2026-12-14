@@ -10,7 +10,11 @@ Feature: As a level-zero user, I want the upgrade one tap from the reminder, so 
   user comes back without upgrading. "Not now" closes it.
 
   Scenario: Upgrade
-    Given the modal is open
-    When I press "Upgrade to Level 1"
-    Then the login method screen opens in create-account mode
-    And the modal reopens when I come back without upgrading
+    Given a trial Level 0 device account
+    And I am logged in to a custodial account at Level 0
+    And my Bitcoin Balance holds 3,000 sats
+    And I am on Home
+    When Home is focused
+    And I wait 2 seconds
+    And I tap text "Upgrade to Level 1"
+    Then the login method screen opens

@@ -9,6 +9,8 @@ Feature: As a Blink user, I want the question asked once, so that Receive is not
   Once a default is chosen, Receive opens the receive screen directly.
 
   Scenario: Never again
-    Given I chose a default earlier
+    Given I am logged in to a custodial account with transactions
+    And I am on Home
     When I press "Receive"
-    Then the receive screen opens directly
+    Then I see "Lightning invoice"
+    And I do not see "Set up your default Balance"

@@ -9,6 +9,8 @@ Feature: As a non-custodial user, I want the check done first, so that I am not 
   "Continue" shows a spinner until the balance is known.
 
   Scenario: Continue waits for the balance
-    Given my wallet is still syncing when I open "Mode"
-    When I tap "Incognito Mode"
-    Then "Continue" shows a spinner until the balance is known
+    Given my active account is non-custodial
+    And network fault injection is active
+    When I open Settings and tap "Mode: Enhanced"
+    And I tap text "Incognito"
+    Then I see "Continue"

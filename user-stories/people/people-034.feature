@@ -9,7 +9,9 @@ Feature: As a Blink user, I want to paste my invite anywhere, so that I can send
   **Copy** in the modal toasts "Copied Invite Link".
 
   Scenario: Copying the link
-    Given the "Invite a friend to Blink" modal
-    When the user taps "Copy"
-    Then a toast reads "Copied Invite Link"
-    And the clipboard holds "https://get.blink.sv/maria"
+    Given I am logged in to a custodial account
+    And my username is "maria"
+    And I am on "People"
+    When I scroll to and tap "Invite a friend"
+    And I tap "Copy"
+    Then I see "Copied Invite Link"

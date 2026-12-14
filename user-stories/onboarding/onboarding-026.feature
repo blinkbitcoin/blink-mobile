@@ -10,6 +10,8 @@ Feature: As a new user, I want to pick a Lightning address as part of onboarding
   "Set up Custom Address" opens the **set Lightning address** screen.
 
   Scenario: Set up
-    Given I am on the Lightning address benefits step
-    When I press "Set up Custom Address"
-    Then the set Lightning address screen opens
+    Given a trial Level 0 device account
+    And I am logged in to a custodial account at Level 1
+    When I open Home
+    And I press "Set up Custom Address"
+    Then I see "Choose Lightning Address"

@@ -9,6 +9,9 @@ Feature: As a Blink user, I want to wait for tomorrow's sats, so that I do not l
   **Close** closes the modal and leaves the path.
 
   Scenario: Closing
-    Given the "Continue without rewards?" modal
-    When the user taps "Close"
-    Then the modal closes and the path is shown
+    Given I am logged in to a custodial account
+    And I am on "Learn"
+    When I tap "What is Money? "
+    And I tap "Close"
+    Then I see "Bitcoin: What is it?"
+    And I do not see "Continue without rewards?"

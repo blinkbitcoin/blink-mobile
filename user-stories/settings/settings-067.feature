@@ -9,6 +9,8 @@ Feature: As a Blink user without a phone, I want no row that cannot work, so tha
   Without a verified phone number the row is not shown.
 
   Scenario: No phone, no row
-    Given I am logged in to a custodial account that logs in by email only
+    Given I am logged in to a custodial account
     When I open Settings
-    Then there is no phone address row
+    And I scroll to "Ways to get paid"
+    Then I see "Ways to get paid"
+    And I do not see text "+50370000000@blink.sv"

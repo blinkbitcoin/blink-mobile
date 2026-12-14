@@ -11,7 +11,7 @@ Feature: As a cardholder, I want to see the birth date and address the issuer ho
   shows while it answers, then "Date of birth" and a "Registered address" block.
 
   Scenario: The issuer answers
-    Given the issuer verified my date of birth and address
+    Given a Blink Card backend is available
     When I open "Personal details"
-    Then I see "Date of birth" with my date of birth
-    And "Registered address" with my verified address
+    Then I see "Date of birth"
+    And I see "Registered address"

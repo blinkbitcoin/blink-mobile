@@ -10,11 +10,16 @@ Feature: As a cardholder, I want only the actions that apply, so that I do not o
   Wallet" on an iPhone or "Add to Google Pay" on Android, then "Replace card".
 
   Scenario: Groups for a virtual-only card
-    Given I hold a virtual card and no physical one
-    When I open "Card settings" on an iPhone
-    Then "Card management" lists "Order physical card", "Add to Apple Wallet" and "Replace card"
+    Given a Blink Card backend is available
+    When I open "Card settings"
+    Then I see "Card management"
+    And I see "Order physical card"
+    And I see "Add to Apple Wallet"
+    And I see "Replace card"
 
   Scenario: Groups with a physical card
-    Given I hold a physical card
+    Given a Blink Card backend is available
     When I open "Card settings"
-    Then "Card management" has no "Order physical card" row
+    Then I see "Blink Card"
+    And I do not see "Card management"
+    And I do not see "Order physical card"

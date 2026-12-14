@@ -10,6 +10,8 @@ Feature: As a trial user, I want the one date that matters, so that I act in tim
   before" the deadline, with no receive date.
 
   Scenario: A trial account before the cutoff
-    Given my Level 0 account is in the wind-down before the receive cutoff
+    Given I am logged in to a custodial account at Level 0
+    And a restricted region gate is active
     When I open Home
-    Then the bulletin "Important" reads "Move to a non-custodial account via guided migration, or withdraw, before" the deadline, with no receive date
+    Then I see "Important"
+    And I see text "Move to a non-custodial account via guided migration"

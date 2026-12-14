@@ -10,6 +10,7 @@ Feature: As a cardholder, I want to reach the wallet from the settings, so that 
   shown. The same button appears on the card's status screens.
 
   Scenario: Opening the screen
-    Given I am on "Card settings"
+    Given a Blink Card backend is available
+    And I am on "Card settings"
     When I tap "Add to Apple Wallet"
-    Then I see "Add your card" with my card
+    Then I see "Add your card"

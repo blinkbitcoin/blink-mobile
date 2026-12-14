@@ -9,5 +9,7 @@ Feature: As a migrating user, I want the cause named, so that I fix my phone's t
   A device clock out of sync reads "Your device's date and time are out of sync." with "Try again".
 
   Scenario: The clock is out of sync
-    Given my device's date and time are wrong
-    Then I see "Your device's date and time are out of sync." with "Try again"
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
+    Then I see "Your device's date and time are out of sync. Set them to automatic to continue." and "Try again"

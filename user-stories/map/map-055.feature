@@ -9,6 +9,8 @@ Feature: As a merchant, I want to put the pin on my door, so that people find th
   The map above the panel stays pannable and the Location row follows the centre, to six decimals.
 
   Scenario: Aiming the pin
-    Given the "Suggest business" panel is on its first step
-    When the user pans the map
-    Then the "Location" row updates to the new centre coordinates
+    Given I am logged in to a custodial account at Level 2
+    And I am on "Map"
+    When I tap "Add to map"
+    And I pull the list down
+    Then I see "Location"

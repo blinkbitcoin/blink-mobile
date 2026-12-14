@@ -12,8 +12,9 @@ Feature: As a Blink user, I want clear warnings before my account closes, so tha
   region's time zone.
 
   Scenario: Before the cutoff
-    Given my custodial account is in the wind-down before the receive cutoff
+    Given I am logged in to a custodial account
+    And a restricted region gate is active
     When I open Home
-    Then the bulletin "Important" tells me to migrate or withdraw before the deadline and names the day receiving stops
+    Then I see "Important" and "Migrate"
     When I tap "Migrate"
-    Then the migration opens
+    Then I see "Time to upgrade"

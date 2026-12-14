@@ -11,7 +11,10 @@ Feature: As a Blink user, I want to log in through the channel that works in my 
   supports it. Selecting one shows a button such as "Use SMS".
 
   Scenario: Choosing a channel
-    Given I am on the login method screen
-    When I tap "SMS"
-    Then a button reading "Use SMS" appears
-    And pressing it opens the phone number screen with SMS preselected
+    Given I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    Then I see "Use SMS"
+    When I press "Use SMS"
+    Then I see "Account set up"
+    And I see "Send via SMS"

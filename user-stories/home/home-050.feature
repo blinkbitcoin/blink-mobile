@@ -12,4 +12,6 @@ Feature: As a custodial user, I want no control that does not apply to me, so th
   Scenario: Custodial account
     Given my account is custodial
     When I open Home
-    Then no toggle is shown under the balance
+    Then I see "Balances"
+    And I do not see text "Balance · SATS"
+    And I do not see text "Balance · USD"

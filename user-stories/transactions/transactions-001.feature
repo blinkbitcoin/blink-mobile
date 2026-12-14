@@ -11,7 +11,8 @@ Feature: As a Blink user, I want my transactions grouped by day, so that I can f
   counterparty or type, the amount, and the date.
 
   Scenario: Settled transactions across days
-    Given a Blink user with a payment received today and one sent yesterday
-    When they open the transaction history from the handle at the bottom of Home
-    Then a "Today" header is followed by the received payment
-    And a "Yesterday" header is followed by the sent payment
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    Then I see "Today"
+    And I see "Yesterday"

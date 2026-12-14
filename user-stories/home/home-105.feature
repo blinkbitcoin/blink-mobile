@@ -10,7 +10,9 @@ Feature: As a Blink operator, I want unsupported builds stopped, so that no one 
   supported" with "Update is mandatory" and "Tap here to update now" covers the screen.
 
   Scenario: Update required
-    Given my build is below the minimum supported build
+    Given network fault injection is active
+    And my account is custodial
+    And I am on Home
     When Home loads
-    Then a modal reads "This mobile version is no longer supported" and "Update is mandatory"
-    And "Tap here to update now" opens the app store
+    Then I see "This mobile version is no longer supported" and "Update is mandatory"
+    And I see "Tap here to update now"

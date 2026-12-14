@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a nudge when I hold more, so that my protection
   from a conversion.
 
   Scenario: A new high brings it back
-    Given I closed the reminder three times
-    When bitcoin arrives that lifts my wallet above its highest balance yet
-    And the next session starts
-    Then the reminder is shown again
+    Given I am logged in to a custodial account at Level 1
+    And my Bitcoin Balance holds 1500000 sats
+    When I open Home
+    Then I see "Add an authenticator to protect your funds"

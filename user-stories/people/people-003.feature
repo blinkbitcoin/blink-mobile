@@ -9,6 +9,10 @@ Feature: As a Blink user, I want the full list of my contacts, so that I can fin
   **All Contacts** lists every contact with a user icon and the handle as **handle@domain**.
 
   Scenario: Opening the list
-    Given a custodial user with five contacts
-    When they tap "View all contacts"
-    Then the "All Contacts" screen lists the five handles with the "@blink.sv" suffix
+    Given I am logged in to a custodial account
+    And I have contacts "maria,jose,ana,carlos,luis"
+    When I open "People"
+    And I tap "View all contacts"
+    Then I see "All Contacts"
+    And I see text "maria@blink.sv"
+    And I see text "jose@blink.sv"

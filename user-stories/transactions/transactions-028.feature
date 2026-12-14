@@ -9,6 +9,7 @@ Feature: As a Blink user, I want a wallet's own history from its row, so that I 
   The screen that opens the history can preselect the filter, such as a wallet row on Home.
 
   Scenario: Preselected by the caller
-    Given a Blink user on Home
-    When they tap the BTC wallet row
-    Then the transaction history opens with "BTC" selected in the dropdown
+    Given I am logged in on Home
+    When I tap "Bitcoin"
+    Then I see "Transaction History"
+    And I see text "BTC"

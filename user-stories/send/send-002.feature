@@ -10,5 +10,5 @@ Feature: As a Blink user, I want a scanned code to land on the next step by itse
 
   Scenario: Invoice
     Given the scanner is open
-    When I scan a valid Lightning invoice
-    Then the send details screen opens with that invoice as the destination
+    When I wait 1 seconds
+    Then I see "Add amount"

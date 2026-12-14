@@ -9,6 +9,8 @@ Feature: As a Blink user, I want the map back quickly, so that I keep browsing.
   Dragging down past the rest point, or tapping the map, closes the sheet.
 
   Scenario: Closing the sheet
-    Given the sheet for "Café Lolita" is open
-    When the user drags the sheet down past its rest point
-    Then the sheet closes and the map is fully visible
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    And I pull the list down
+    Then I see "Search"

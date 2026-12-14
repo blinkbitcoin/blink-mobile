@@ -9,6 +9,9 @@ Feature: As a trial user, I want to come back where I was, so that I can choose 
   Leaving the flow without upgrading returns to where the modal was opened, with the modal open again.
 
   Scenario: Coming back without upgrading
-    Given I tapped "Upgrade to Level 1" and then backed out of the phone flow
-    When the account screen is shown again
-    Then the modal "Upgrade for more benefits" is open again
+    Given I am logged in to a custodial account at Level 0
+    And I am on the account screen
+    When I tap "Backup/upgrade account"
+    And I tap text "Upgrade to Level 1"
+    And I press back
+    Then the modal "Upgrade for more benefits" opens

@@ -10,6 +10,6 @@ Feature: As a Blink user, I want a refusal said plainly, so that I am not left w
   application**.
 
   Scenario: Declined while waiting
-    Given I am on "Processing your application"
-    When the issuer denies the application
-    Then "We couldn't approve your card application" opens
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "We couldn't approve your card application"

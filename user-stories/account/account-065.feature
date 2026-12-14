@@ -9,6 +9,10 @@ Feature: As a non-custodial user, I want to keep my privacy, so that I decline t
   "Not now" closes the prompt with the mode unchanged.
 
   Scenario: Staying in Incognito
-    Given the modal "This feature requires Enhanced Mode" is open
+    Given my active account is non-custodial in Incognito Mode
+    When I open Settings and tap "Need help? Contact us."
+    Then the modal "This feature requires Enhanced Mode" opens
     When I tap "Not now"
-    Then the modal closes and the mode is unchanged
+    Then I see "Mode"
+    And I see text "Incognito"
+    And I do not see "This feature requires Enhanced Mode"

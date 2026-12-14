@@ -9,7 +9,9 @@ Feature: As a non-custodial user, I want an outage told apart, so that I do not 
   When the address server does not answer, the modal says so instead of calling the name taken.
 
   Scenario: The address server does not answer
-    Given my active account is non-custodial with a completed backup and no Lightning address
-    And the network fails while the address is registered
-    When I tap "Create Lightning address", type "satoshi" and tap "Set Lightning address"
-    Then the modal stays open with "Couldn't reach the address server. Try again in a moment."
+    Given my active account is non-custodial
+    And network fault injection is active
+    When I open Settings and tap "Create Lightning address"
+    And I type "satoshi" into "SatoshiNakamoto"
+    And I tap "Set Lightning address"
+    Then I see "Couldn't reach the address server. Try again in a moment."

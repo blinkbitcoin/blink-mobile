@@ -10,7 +10,10 @@ Feature: As a new user, I want my pick confirmed, so that I know what I chose.
   region check runs.
 
   Scenario: Selecting a card
-    Given I am on Account type selection
-    When I tap the "Non-custodial" card
-    Then the card is highlighted
-    And the button reads "Continue"
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I open the Get Started screen
+    And I press "Create new account"
+    And I tap "Non-custodial"
+    Then I see "Continue"
+    And "Continue" is enabled

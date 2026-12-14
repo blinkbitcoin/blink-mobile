@@ -9,7 +9,10 @@ Feature: As a Blink user, I want a failed claim reported, so that I can try agai
   Any other claim error goes back to the section with the error as a toast.
 
   Scenario: Other claim error
-    Given a claim that fails for a reason other than a reward refusal
-    When the user answers correctly
-    Then the app goes back to the section
-    And a toast shows the error message
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap text "Earn 1 sat"
+    And I tap "Digital money"
+    Then I see "Bitcoin: What is it?"

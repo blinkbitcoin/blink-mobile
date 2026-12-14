@@ -9,8 +9,11 @@ Feature: As a non-custodial user, I want one deposit decision at a time, so that
   While a refund panel is open, **Claim now** on every card is disabled until it is cancelled.
 
   Scenario: Refund panel open
-    Given two cards on "Unclaimed Deposits"
-    When the user taps "Refund" on the first card
-    Then the "Claim now" button on the second card is disabled
-    When the user taps "Cancel"
-    Then the "Claim now" button on the second card is enabled
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    And I tap "Refund"
+    Then I see "Cancel"
+    And "Claim now" is disabled
+    When I tap "Cancel"
+    Then "Claim now" is enabled

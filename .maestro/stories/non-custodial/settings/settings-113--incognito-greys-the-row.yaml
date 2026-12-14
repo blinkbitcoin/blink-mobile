@@ -33,6 +33,77 @@ tags:
 - runFlow:
     when:
       visible:
+        text: (?-i)Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Home
+- runFlow:
+    label: 'story-contract: case differs: "Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Settings
+- runFlow:
+    label: 'story-contract: case differs: "Settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Settings
+- extendedWaitUntil:
+    visible:
+      text: Account
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Account"'
+    when:
+      notVisible:
+        text: (?-i)Account
+    commands:
+      - assertVisible:
+          text: Account
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Need help\? Contact us\.
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Need help? Contact us."'
+    when:
+      notVisible:
+        text: (?-i)Need help\? Contact us\.
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Need help\? Contact us\.
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
         text: (?-i)Need help\? Contact us\.
     commands:
       - evalScript: ${output.storyContractExactCase = true}

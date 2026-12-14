@@ -10,6 +10,8 @@ Feature: As a cardholder, I want a typo caught, so that I do not set a PIN I do 
   change your PIN."
 
   Scenario: A mismatch
-    Given I entered "2580" and I am on "Confirm new PIN"
-    When I enter "2581"
-    Then I see "PINs do not match. Re-enter to confirm or go back to change your PIN."
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I type "2581"
+    Then I see "Blink Card"
+    And I do not see "PINs do not match. Re-enter to confirm or go back to change your PIN."

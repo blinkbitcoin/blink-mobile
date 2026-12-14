@@ -9,7 +9,8 @@ Feature: As a Blink user, I want the app in my language, so that I understand it
   The **Language** row reads "Language: Set by OS" until a language is picked from the list.
 
   Scenario: Picking a language
-    Given I am on the language screen
-    When I tap "Español"
-    Then "Español" shows the check mark
-    And Settings reads "Language: Español"
+    Given I am on "the language screen"
+    When I tap text "Español"
+    And I press back
+    Then I see "Language"
+    And I see text "Español"

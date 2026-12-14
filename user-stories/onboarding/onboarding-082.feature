@@ -9,6 +9,10 @@ Feature: As a Blink user who has learned already, I want no loop back, so that I
   Reached from the authenticator onboarding, the key screen has no "Learn how".
 
   Scenario: Reached from the onboarding
-    Given I tapped "I have an app" in the authenticator onboarding
-    When the setup key opens
-    Then there is no "Learn how" button
+    Given I am logged in to a custodial account at Level 1
+    When I open Settings and tap "Set two-factor authentication"
+    And I tap "Set authenticator"
+    And I tap "Get started"
+    And I tap "I have an app"
+    Then I see "Copy this setup key into your authenticator app."
+    And I do not see "Learn how"

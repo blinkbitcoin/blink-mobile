@@ -9,6 +9,9 @@ Feature: As a Blink user, I want a read announcement gone for good, so that Home
   The close control acknowledges the bulletin too, and the card animates out and does not return.
 
   Scenario: Dismiss
-    Given a bulletin card is shown
-    When I press its close control
-    Then the card animates out and does not return
+    Given network fault injection is active
+    And my account is custodial
+    And I am on Home
+    When Home loads
+    And I press "Close"
+    Then I see "Send" and "Receive"

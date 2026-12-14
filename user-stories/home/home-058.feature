@@ -10,6 +10,9 @@ Feature: As a non-custodial user hiding amounts, I want no line that hints at my
   balance loads.
 
   Scenario: Hidden amounts
-    Given the balance is shown in sats for want of a rate
-    When I hide amounts
-    Then the "Showing sats — no exchange rate available" line is not shown
+    Given network fault injection is active
+    And my active account is non-custodial
+    And I am on Home
+    When Home loads
+    Then I see "Balances"
+    And I do not see "Showing sats — no exchange rate available"

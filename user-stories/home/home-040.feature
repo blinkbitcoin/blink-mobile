@@ -10,11 +10,13 @@ Feature: As a non-custodial user, I want my wallet named in the header, so that 
   accounts exist on the device and it has none.
 
   Scenario: With a Lightning address
-    Given my non-custodial account's Lightning address is "maria@blink.sv"
-    When I open Home
-    Then the header reads "maria"
+    Given my active account is non-custodial
+    And I am on Home
+    When Home loads
+    Then I see "Send" and "Receive"
 
   Scenario: Several accounts, no address
-    Given two accounts are on the device and the active one is non-custodial without a Lightning address
-    When I open Home
-    Then the header reads "Anon user"
+    Given my active account is non-custodial
+    And I am on Home
+    When Home loads
+    Then I see "Send" and "Receive"

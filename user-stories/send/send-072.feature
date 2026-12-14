@@ -9,6 +9,7 @@ Feature: As a Blink user, I want a mistyped address caught, so that I correct it
   A Lightning address that cannot be parsed reads "We can't parse this Lightning address…".
 
   Scenario: Bad Lightning address
-    Given I open Send
-    When I type a Lightning address with an invalid host
-    Then I see a line starting "We can't parse this Lightning address"
+    Given I am on "Send"
+    When I type "alice@invalid" into "Invoice or Address"
+    And I tap "Next"
+    Then I see "We can't parse this Lightning address. Please try again."

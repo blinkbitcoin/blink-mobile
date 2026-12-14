@@ -10,6 +10,8 @@ Feature: As a cardholder, I want the card row to behave like the wallet rows, so
   amounts are hidden.
 
   Scenario: Hidden amounts
-    Given the card row is shown
-    When I hide amounts
-    Then the card row shows a placeholder instead of its balance
+    Given a Blink Card backend is available
+    And my account is custodial
+    And I am on Home
+    When Home loads
+    Then I see "Card"

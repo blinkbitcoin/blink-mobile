@@ -9,6 +9,10 @@ Feature: As a Blink user, I want even an unexplained refusal shown, so that I kn
   A refusal with an unknown reason reads **Something's Not Right...**.
 
   Scenario: Unknown reason
-    Given a reward refused for a reason the app does not know
-    When the user answers correctly
-    Then a modal titled "Something's Not Right..." is shown
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap text "Earn 1 sat"
+    And I tap "Digital money"
+    Then I see "Something's Not Right..."

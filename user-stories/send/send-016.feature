@@ -10,6 +10,7 @@ Feature: As a Blink user, I want a link someone sends me to open ready to pay, s
   destination screen with the destination filled and validated.
 
   Scenario: Payment link
-    Given the app is unlocked
-    When I open https://pay.blink.sv/maria
-    Then the Send to screen opens with "maria" and validates it
+    Given network fault injection is active
+    When I open "Send"
+    Then I see "Send to"
+    And I see text "maria"

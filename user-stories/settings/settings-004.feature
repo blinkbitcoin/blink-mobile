@@ -10,6 +10,8 @@ Feature: As a non-custodial user, I want my address at the top of Settings, so t
   a **copy** icon; tapping it copies the address in Enhanced Mode.
 
   Scenario: Copying the address in Enhanced Mode
-    Given my active account is non-custodial in Enhanced Mode with a Lightning address
-    When I open Settings and tap the banner
+    Given my active account is non-custodial
+    When I open Settings
+    Then I see "Non-custodial account"
+    When I tap "Non-custodial account"
     Then the toast "Copied Lightning address to clipboard" appears

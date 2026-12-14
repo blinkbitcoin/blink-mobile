@@ -9,7 +9,9 @@ Feature: As a Blink user, I want to dismiss the card, so that Home is clear.
   The Home card closes for good; the Settings banner stays at every tier until an authenticator is on.
 
   Scenario: Closing the card
-    Given Home shows the card "Set two-factor authentication"
-    When I close the card and open the app again
-    Then the card is not shown
-    And Settings still shows the banner "Set two-factor authentication"
+    Given I am logged in to a custodial account at Level 1
+    And my Bitcoin Balance holds 60000 sats
+    When I open Home
+    Then I see "Set two-factor authentication"
+    When I tap the "Settings" icon
+    Then I see "Set two-factor authentication"

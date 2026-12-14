@@ -11,7 +11,8 @@ Feature: As a non-custodial user, I want my requests to follow my Stable Balance
   active.
 
   Scenario: Stable Balance active
-    Given my non-custodial account has Stable Balance active
+    Given my active account is non-custodial
+    And a Spark dollar token is configured
     When I open Receive
-    Then the request is for the Dollar asset
-    And the wallet pill cannot be toggled
+    Then I see "Dollar"
+    And "Dollar" is disabled

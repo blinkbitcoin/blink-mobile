@@ -10,7 +10,9 @@ Feature: As a non-custodial user, I want my phrase in my password manager, so th
   with "Backup saved to password manager".
 
   Scenario: Saving to the password manager
-    Given I am on "Choose your backup method" on an Android device with a password manager
-    When I tap "Password manager" and approve the save
+    Given my active account is non-custodial
+    And network fault injection is active
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Password manager"
     Then the toast "Backup saved to password manager" appears
-    And the success screen shows
+    And I see "Welcome to non-custodial Blink"

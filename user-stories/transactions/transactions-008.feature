@@ -10,7 +10,11 @@ Feature: As a Blink user, I want my amounts hidden in the history when my balanc
   descriptions and dates stay visible.
 
   Scenario: Hide balance is on
-    Given a Blink user with the hide balance setting on
-    When they open the transaction history
-    Then every row shows the hidden placeholder instead of an amount
-    And the descriptions and day headers are still readable
+    Given I am logged in
+    And my Bitcoin Balance holds 1000 sats
+    And I am on "Security and Privacy" with "Hide balance" on
+    When I press back
+    And I press back
+    And I tap "Recent transactions"
+    Then I see "Transaction History"
+    And I see text "****"

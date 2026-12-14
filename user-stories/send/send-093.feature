@@ -10,7 +10,10 @@ Feature: As a custodial user, I want my own address caught before I send, so tha
   amount reads "Something went wrong" and a sheet explains it with "Change destination".
 
   Scenario: Custodial
-    Given I reached the amount step with my custodial account's own on-chain address
-    When the fee is quoted
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
     Then a sheet reads "This is your own wallet's address. You can't send an on-chain payment to yourself."
     And "Change destination" takes me back to the Send to screen with nothing entered

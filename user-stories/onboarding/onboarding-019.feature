@@ -12,8 +12,11 @@ Feature: As a Blink user, I want to log in with Telegram instead of an SMS code,
   steps for an upgrade.
 
   Scenario: Successful authorization
-    Given I chose Telegram and entered my number
-    When the Telegram screen opens
-    Then Telegram opens with a Passport request
-    And after I authorize, the app shows "Waiting for authorization in Telegram..."
-    And I land on Home logged in
+    Given network fault injection is active
+    And I am not logged in
+    When I open "Login"
+    And I tap "Telegram"
+    And I press "Use Telegram"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via Telegram"
+    Then I see "Waiting for authorization in Telegram..."

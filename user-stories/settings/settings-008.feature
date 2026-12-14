@@ -10,6 +10,6 @@ Feature: As a non-custodial user, I want to change my mode from Settings, so tha
   that never chose reads Enhanced). It opens the mode selection screen.
 
   Scenario: The row opens mode selection
-    Given my active account is non-custodial in Enhanced Mode
+    Given my active account is non-custodial
     When I open Settings and tap "Mode: Enhanced"
-    Then the "Select non-custodial mode" screen opens with Enhanced Mode preselected
+    Then I see "Select non-custodial mode"

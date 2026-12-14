@@ -10,6 +10,6 @@ Feature: As a signed-out user, I want to be told the card needs a sign-in, so th
   instead of a card.
 
   Scenario: Signed out
-    Given I am not signed in to a custodial account
-    When I open the card dashboard
+    Given a Blink Card backend is available
+    When I open "Blink Card"
     Then I see "Sign in required"

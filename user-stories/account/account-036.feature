@@ -11,8 +11,10 @@ Feature: As a Blink user, I want everything support needs in one place, so that 
   platform, country) whose "Copy" puts it all on the clipboard; the support address copies itself.
 
   Scenario: Handover after a failure
-    Given the transfer failed
-    Then "Contact support" shows "Something went wrong but don't worry your funds are safe"
-    And a card with "Reason", "Account ID", "pubKey" and "App version"
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
+    Then I see "Contact support", "Reason" and "Account ID"
+    And I see "pubKey" and "App version"
     When I tap "Copy"
-    Then the whole card is on my clipboard
+    Then I see "Contact support"

@@ -9,7 +9,10 @@ Feature: As a non-custodial user, I want a one-tap fix, so that I can move my wh
   Choosing 100% clears it once the quote settles.
 
   Scenario: Taking the whole balance
-    Given the error "Full balance has to be transferred." is shown
-    When the user taps the "100%" chip
-    Then the error line is empty
-    And the "Review transfer" button is enabled once the quote settles
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Transfer funds"
+    When I type "0.99" into "Dollar"
+    And I tap text "100%"
+    Then the "Review transfer" button is enabled
+    And I do not see "Full balance has to be transferred."

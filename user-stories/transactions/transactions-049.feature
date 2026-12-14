@@ -10,9 +10,11 @@ Feature: As a Blink user, I want to retry a failed lookup, so that a bad connect
   with a **Try Again** button.
 
   Scenario: Lookup fails
-    Given a payment id and no network connection
-    When the user opens its notification
-    Then the detail reads "Couldn't load this payment. Check your connection and try again."
-    And a "Try Again" button is shown
-    When the connection returns and the user taps "Try Again"
-    Then the detail of the payment is shown
+    Given I am logged in
+    And network fault injection is active
+    When I go offline
+    And I open the transaction history
+    Then I see "Couldn't load this payment. Check your connection and try again." and "Try Again"
+    When I go back online
+    And I tap "Try Again"
+    Then I see "You received"

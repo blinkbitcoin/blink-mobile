@@ -11,7 +11,9 @@ Feature: As a Blink user, I want a send to my own on-chain address stopped, so t
   send an on-chain payment to yourself." and Next is disabled.
 
   Scenario: Typed on a non-custodial wallet
-    Given my non-custodial wallet showed me an on-chain address to receive
-    When I paste that address on the Send to screen
+    Given my active account is non-custodial
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
     Then I see "This is your own wallet's address. You can't send an on-chain payment to yourself."
     And "Next" is disabled

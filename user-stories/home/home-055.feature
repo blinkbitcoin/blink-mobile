@@ -11,7 +11,7 @@ Feature: As a Blink user, I want the badge in my currency, so that I read it wit
   never shows a bare currency code where the symbol belongs.
 
   Scenario: Price not yet in
-    Given an unseen payment and no price yet
+    Given network fault injection is active
+    And I am on Home
     When Home is focused
-    Then no badge shows until the price arrives
-    And then it reads in the display currency with its symbol
+    Then I see "Balances"

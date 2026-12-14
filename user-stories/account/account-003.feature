@@ -11,8 +11,10 @@ Feature: As a level-zero user, I want to upgrade in one tap, so that my funds be
   titled "Upgrade to Level 1".
 
   Scenario: Starting the upgrade
-    Given I am on the account screen at Level 0
+    Given I am logged in to a custodial account at Level 0
+    And I am on the account screen
     When I tap "Backup/upgrade account"
     Then the modal "Upgrade for more benefits" opens
-    When I tap "Upgrade to Level 1"
-    Then the login method screen opens titled "Upgrade to Level 1"
+    When I tap text "Upgrade to Level 1"
+    Then the login method screen opens
+    And I see text "Upgrade to Level 1"

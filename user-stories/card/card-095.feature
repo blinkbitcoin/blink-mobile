@@ -9,5 +9,6 @@ Feature: As a cardholder, I want each month summed, so that I compare months at 
   Each monthly statement reads its transaction count and amount, "12 transactions, $340.00 spent".
 
   Scenario: A month's line
-    Given my card made 12 transactions totalling $340 in March
-    Then the March statement reads "12 transactions, $340.00 spent"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see text "12 transactions, $340.00 spent"

@@ -9,7 +9,15 @@ Feature: As a non-custodial user, I want a wrong word caught, so that my written
   A wrong word turns its box red with "Incorrect word, please check the order".
 
   Scenario: A wrong word
-    Given I am on "Confirm backup phrase"
-    When I type a word that is not the one asked for
-    Then the box turns red
-    And I see "Incorrect word, please check the order"
+    Given my active account is non-custodial
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Manual backup"
+    And I tap "I understand nobody can recover my wallet if I lose this phrase"
+    And I tap "I understand if somebody gets this phrase, they can steal all my funds."
+    And I tap "Nobody is asking me for this information via message or a call"
+    And I tap "Continue"
+    And I wait 11 seconds
+    And I tap "Continue"
+    And I tap "I have saved it"
+    And I type "zzzzz"
+    Then I see "Incorrect word, please check the order"

@@ -10,7 +10,15 @@ Feature: As a Blink user, I want a full summary before I send, so that nothing a
   the currency I typed in. A details card lists the Fee and the Note when set; "Slide to send" sends.
 
   Scenario: Summary
-    Given I typed $5.00 with note "Lunch" for maria@blink.sv from the Bitcoin Balance
-    When review opens
-    Then "maria@blink.sv" heads "$5.00" with the sats beneath
-    And the details card lists the Fee, Type "Intraledger" and Note "Lunch"
+    Given I am logged in to a custodial account
+    And my Bitcoin Balance holds 100000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I type "Lunch" into "Add note"
+    And I tap "Next"
+    Then I see text "maria@blink.sv"
+    And I see "Fee", "Intraledger" and "Note"
+    And I see text "Lunch"

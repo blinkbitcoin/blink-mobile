@@ -9,6 +9,7 @@ Feature: As a non-custodial user, I want the lessons without a custodial login, 
   A non-custodial account gets the lessons without signing in to a custodial account.
 
   Scenario: Non-custodial account
-    Given a non-custodial account is active and no custodial account is signed in
-    When the user opens the "Earn" tab
-    Then the Learn path is shown
+    Given my active account is non-custodial
+    When I open "Learn"
+    Then I see "Bitcoin: What is it?"
+    And I do not see "Custodial account required"

@@ -9,6 +9,16 @@ Feature: As a merchant, I want the error gone once I change something, so that i
   Changing the category or going back to edit the name clears the message.
 
   Scenario: Changing category
-    Given the panel shows "The place could not be sent. Check your connection and try again."
-    When the user taps another category
-    Then the message disappears
+    Given live BTCMap submission is available
+    And I am logged in to a custodial account at Level 2
+    And I am on "Map"
+    When I tap "Add to map"
+    And I type "Café Lolita" into "What the place is called"
+    And I tap "Continue"
+    And I tap "Cafés"
+    And I go offline
+    And I tap "Submit request"
+    Then I see "The place could not be sent. Check your connection and try again."
+    When I tap "Restaurants"
+    Then I see "Submit request"
+    And I do not see "The place could not be sent. Check your connection and try again."

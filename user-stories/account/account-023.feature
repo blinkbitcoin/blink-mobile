@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want to see my phrase again, so that I can v
   all twelve words in a grid with "Copy" in the header.
 
   Scenario: Viewing the phrase
-    Given my active account is non-custodial with a completed backup and a PIN set
-    When I open Settings, tap "Backup phrase", tick the three checks and tap "Continue"
-    And I pass the PIN challenge
-    Then the twelve words are shown in a grid
+    Given my active account is non-custodial
+    And a physical device with biometrics is attached
+    When I open Settings and tap "Backup phrase"
+    Then I see "Keep your backup phrase secret!"

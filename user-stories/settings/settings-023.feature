@@ -10,8 +10,8 @@ Feature: As a Blink user, I want to choose where incoming money lands, so that i
   (Stablesats)", each with an explanation.
 
   Scenario: Switching the custodial default to Dollar
-    Given I am logged in to a custodial account whose default receive is Bitcoin
+    Given I am logged in to a custodial account
     When I open Settings and tap "Default receive: Bitcoin"
     And I tap "Dollar (Stablesats)"
-    Then "Dollar (Stablesats)" shows the check mark
-    And the info text explains the Dollar Balance is powered by Stablesats
+    Then I see "Dollar (Stablesats)"
+    And I see "Your Dollar Balance is powered by Stablesats — it holds Bitcoin that is hedged to stay stable in USD terms. You're always holding Bitcoin, but the USD value doesn't change."

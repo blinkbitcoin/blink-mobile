@@ -10,8 +10,10 @@ Feature: As a Blink user, I want to reread a lesson I finished, so that I can re
   **Review quiz** link that reopens the question.
 
   Scenario: Review quiz
-    Given a completed lesson worth 1 sat
-    When the user opens it
-    Then the bottom reads "Quiz completed and 1 sat earned"
-    When the user taps "Review quiz"
-    Then the question slides up with the answers
+    Given I am logged in to a custodial account
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap text "1 sat earned"
+    Then I see text "Quiz completed and 1 sat earned"
+    When I tap "Review quiz"
+    Then I see "So what exactly is Bitcoin?"

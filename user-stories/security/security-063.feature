@@ -11,8 +11,10 @@ Feature: As a Blink user, I want the other option explained, so that I pick know
   non-custodial", which starts the migration ([[account-027]]), and "Cancel".
 
   Scenario: The non-custodial alternative
-    Given I am on "Set two-factor authentication now" and non-custodial accounts are on
-    When I tap "Move to non-custodial"
+    Given I am logged in to a custodial account at Level 1
+    And the non-custodial feature flag is on
+    When I open Settings and tap "Set two-factor authentication"
+    And I tap "Move to non-custodial"
     Then "If you don't want to set two-factor authentication" opens
     When I tap "Move to non-custodial"
-    Then the migration opens
+    Then I see "I understand"

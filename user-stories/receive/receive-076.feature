@@ -10,7 +10,10 @@ Feature: As a merchant, I want the amount set before the tap, so that the card i
   Now".
 
   Scenario: Amount first
-    Given the device supports NFC and no amount is set
-    When I press the NFC button
-    Then the amount sheet opens
-    And confirming an amount opens "Scan NFC Now"
+    Given I am logged in
+    And a physical device with NFC is attached
+    And I am on "Receive"
+    When I tap the "NFC" icon
+    And I tap text "5"
+    And I tap "Set Amount"
+    Then I see "Scan NFC Now"

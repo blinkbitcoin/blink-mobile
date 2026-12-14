@@ -10,5 +10,6 @@ Feature: As a Blink user, I want to know a code's service is down, so that I try
 
   Scenario: Service error
     Given the scanner is open
-    When I scan an LNURL whose service does not answer
-    Then an alert "Code Not Available" explains the code could not be processed
+    And network fault injection is active
+    When I wait 1 seconds
+    Then I see "Code Not Available"

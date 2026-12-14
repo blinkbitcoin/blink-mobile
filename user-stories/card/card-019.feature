@@ -11,8 +11,11 @@ Feature: As a cardholder, I want to set my physical card's PIN before it arrives
   has been created successfully" on Card settings.
 
   Scenario: Creating the PIN
-    Given I just placed a physical card order
-    When I tap "Create PIN" on "Your physical card is on the way!"
-    And I enter "2580" twice and tap "Confirm"
-    Then the toast "PIN has been created successfully" appears
-    And I am on "Card settings"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Create PIN"
+    And I tap "Your physical card is on the way!"
+    And I tap text "2580"
+    And I tap "Confirm"
+    Then I see "PIN has been created successfully"
+    And I see "Card settings"

@@ -10,6 +10,7 @@ Feature: As a Blink user, I want a wallet's payments from its row, so that I see
   skeleton while loading.
 
   Scenario: Open the history
-    Given Home is loaded
-    When I tap the Bitcoin row
-    Then the transaction history opens filtered to Bitcoin
+    Given I am on Home
+    When Home loads
+    And I tap "Bitcoin"
+    Then I see "Transaction History"

@@ -10,7 +10,22 @@ Feature: As a Blink user, I want the challenge as strict as the lock, so that se
   ([[security-008]]).
 
   Scenario: Exhausting the attempts on a challenge
-    Given I have entered two wrong PINs on the challenge
-    When I enter a third wrong PIN after the countdown
+    Given my active account is non-custodial
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I scroll to and tap "Backup phrase"
+    And I tap "I understand nobody can recover my wallet if I lose this phrase"
+    And I tap "I understand if somebody gets this phrase, they can steal all my funds."
+    And I tap "Nobody is asking me for this information via message or a call"
+    And I tap "Continue"
+    Then I see "Enter your PIN code"
+    When I tap "9" and "9"
+    And I tap "9" and "9"
+    And I wait 11 seconds
+    And I tap "9" and "9"
+    And I tap "9" and "9"
+    And I wait 31 seconds
+    And I tap "9" and "9"
+    And I tap "9" and "9"
     Then I see "Too many failed attempts. Logging out."
-    And the app logs me out and, with the wallet still on the device, shows the app lock's keypad
+    And I see "Too many failed attempts."

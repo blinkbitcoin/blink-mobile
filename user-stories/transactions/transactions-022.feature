@@ -10,7 +10,11 @@ Feature: As a non-custodial user, I want to be stopped from refunding without a 
   fees. Please check your connection and try again." in red and **Refund now** stays disabled.
 
   Scenario: Rates fail to load
-    Given a card for a confirmed deposit and no network connection
-    When the user taps "Refund" and enters a bitcoin address
-    Then the panel reads "Couldn't load network fees. Please check your connection and try again."
-    And the "Refund now" button is disabled
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    And network fault injection is active
+    When I tap "Unclaimed Deposits"
+    And I tap "Refund"
+    And I type "bc1qtestaddress" into "Bitcoin address for refund"
+    Then I see "Couldn't load network fees. Please check your connection and try again."
+    And "Refund now" is disabled

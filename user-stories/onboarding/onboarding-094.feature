@@ -9,6 +9,8 @@ Feature: As a new user, I want to skip the address, so that I finish onboarding.
   "Not now" goes to the final step.
 
   Scenario: Not now
-    Given I am on the Lightning address benefits step
-    When I press "Not now"
-    Then the "All set!" step opens
+    Given a trial Level 0 device account
+    And I am logged in to a custodial account at Level 1
+    When I open Home
+    And I press "Not now"
+    Then I see "All set!"

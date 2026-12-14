@@ -9,6 +9,9 @@ Feature: As a Blink user, I want the right wallets before I type, so that I do n
   A spinner covers the screen while the wallet list waits for the region to resolve.
 
   Scenario: Region pending
-    Given the region has not resolved yet
-    When the amount step opens
-    Then a spinner is shown instead of the form
+    Given a restricted region gate is active
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    Then I see "Loading"

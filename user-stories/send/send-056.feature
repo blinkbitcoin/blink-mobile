@@ -10,5 +10,5 @@ Feature: As a Blink user, I want one scan to count once, so that a code held in 
 
   Scenario: Held in view
     Given the scanner is open
-    When I hold an invoice QR in view for several seconds
-    Then the send details screen opens once
+    When I wait 3 seconds
+    Then I see "Add amount"

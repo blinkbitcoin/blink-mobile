@@ -9,6 +9,8 @@ Feature: As a non-custodial user, I want the rail named, so that I know how my p
   A non-custodial payment between Spark wallets has the Type "Spark".
 
   Scenario: Spark
-    Given a non-custodial user who paid another Spark wallet
-    When they open that transaction
-    Then the "Type" row reads "Spark"
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I open the transaction history
+    And I tap "Spark"
+    Then I see "Type" and "Spark"

@@ -9,6 +9,8 @@ Feature: As a non-custodial user, I want a scanned own address refused too, so t
   Scanned, the same line shows in the "Invalid QR Code" alert.
 
   Scenario: Scanned
-    Given the scanner is open on my non-custodial wallet
-    When I scan one of my own on-chain addresses
-    Then an alert "Invalid QR Code" says it is my own wallet's address
+    Given my active account is non-custodial
+    And the scanner is open
+    When I wait 1 seconds
+    Then I see "Invalid QR Code"
+    And I see "This is your own wallet's address. You can't send an on-chain payment to yourself."

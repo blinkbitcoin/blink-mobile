@@ -9,6 +9,7 @@ Feature: As a migrating user, I want to resume, so that I do not start over.
   A migration already at its commit point opens "Move your balance" directly.
 
   Scenario: Resuming at the commit point
-    Given my migration reached the balances overview earlier
-    When I tap "Move to non-custodial"
-    Then the balances overview "Move your balance" opens directly
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
+    Then I see "Move your balance"

@@ -11,7 +11,10 @@ Feature: As a user in an offboard-only region, I want to know I must withdraw, s
   and no "Migrate" button.
 
   Scenario: Offboard-only region
-    Given my custodial account is registered in an offboard-only country, the server reports its wind-down, and it has funds
+    Given I am logged in to a custodial account
+    And my Bitcoin Balance holds 1000 sats
+    And a restricted region gate is active
     When I open Home
-    Then the bulletin "Important" starts "Blink cannot offer custodial accounts in your region." and names the deadline
-    And it has no "Migrate" button
+    Then I see "Important"
+    And I see text "Blink cannot offer custodial accounts in your region."
+    And there is no "Migrate" button

@@ -10,6 +10,10 @@ Feature: As a non-custodial user, I want a dismissal to last until something cha
   cloud is still behind.
 
   Scenario: Dismissed for this bundle
-    Given I closed the bulletin
-    When Home is focused again with the same bundle on the device
-    Then the bulletin stays hidden
+    Given network fault injection is active
+    And my active account is non-custodial
+    And I am on Home
+    When Home loads
+    And I press "Close"
+    Then I see "Send" and "Receive"
+    And I do not see "Update your cloud backup"

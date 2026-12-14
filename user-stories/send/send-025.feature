@@ -9,6 +9,13 @@ Feature: As a Blink user, I want to write what a payment is for, so that my hist
   The **note** field reads "Add note"; what I type is listed on review.
 
   Scenario: Note
-    Given I am on the amount step for a Lightning invoice
-    When I type "Lunch" in the "Add note" field
-    Then review lists the Note "Lunch"
+    Given I have contacts "maria"
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I type "Lunch" into "Add note"
+    And I tap "Next"
+    Then I see "Note"
+    And I see text "Lunch"

@@ -10,7 +10,8 @@ Feature: As a Blink user, I want an outage told apart from my account, so that I
   sees **Blink is unreachable** instead, until any request is answered again.
 
   Scenario: Blink's servers are not answering
-    Given a signed-in custodial user whose last two requests to Blink failed with no answer or a server error
-    When the user opens "My Circles"
-    Then the screen reads "Blink is unreachable"
-    And the text "Circles needs Blink's servers, which aren't responding right now. Your wallet and funds are unaffected."
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open "My Circles"
+    Then I see "Blink is unreachable"
+    And I see text "Circles needs Blink's servers, which aren't responding right now. Your wallet and funds are unaffected."

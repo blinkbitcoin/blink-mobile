@@ -9,6 +9,7 @@ Feature: As a cardholder, I want to write to support from the card settings, so 
   The "Support" group's "Contact Support" row opens the mail app to Blink's feedback address.
 
   Scenario: Contacting support
-    Given I am on "Card settings"
+    Given a Blink Card backend is available
+    And I am on "Card settings"
     When I tap "Contact Support"
-    Then my mail app opens to Blink's address
+    Then I see "Blink Card"

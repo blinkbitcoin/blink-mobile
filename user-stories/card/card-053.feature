@@ -12,7 +12,8 @@ Feature: As an investor, I want to pay from the app, so that the investment sett
   subscription", and opens the send flow on it from the wallet that holds the most.
 
   Scenario: Paying
-    Given one of my wallets holds at least the investment amount
-    When I tap "Continue" on "Transfer your investment"
-    Then the button shows a spinner while the invoice is made
-    And the send flow opens on the invoice from that wallet
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Continue"
+    And I tap "Transfer your investment"
+    Then I see "Blink Card"

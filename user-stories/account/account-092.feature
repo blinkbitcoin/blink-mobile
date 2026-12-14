@@ -9,6 +9,8 @@ Feature: As a custodial user, I want a clear stop, so that I know to come back.
   When non-custodial is disabled by remote configuration the entry shows "Temporarily unavailable".
 
   Scenario: Non-custodial disabled
-    Given the non-custodial feature is disabled by remote configuration
-    When I tap "Migrate" on the Home bulletin
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Home
+    And I tap "Migrate"
     Then I see "Temporarily unavailable"

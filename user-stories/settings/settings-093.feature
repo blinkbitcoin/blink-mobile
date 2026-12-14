@@ -11,4 +11,7 @@ Feature: As a non-custodial user, I want no Blink 2FA, so that Settings matches 
   Scenario: Non-custodial has no 2FA row
     Given my active account is non-custodial
     When I open Settings
-    Then there is no "2FA: Disabled" or "2FA: Enabled" row
+    And I scroll to "Security and Privacy"
+    Then I see "Security and Privacy"
+    And there is no "2FA: Disabled" row
+    And there is no "2FA: Enabled" row

@@ -9,6 +9,12 @@ Feature: As a Blink user, I want no duplicate amount, so that the hero stays cle
   The second line folds away when the wallet's unit is my display currency.
 
   Scenario: Dollar wallet, USD display
-    Given my display currency is USD and I send from the Dollar Balance
-    When I type 5
-    Then the hero shows $5 with no second line
+    Given I have contacts "maria"
+    And my Dollar Balance holds $10
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap "Bitcoin Balance"
+    And I tap text "5"
+    Then I see text "$5"
+    And I see "Dollar Balance"

@@ -9,6 +9,10 @@ Feature: As a Blink user, I want to lower the amount without re-entering the rec
   "Change amount" returns to the amount step with the amount empty and the destination kept.
 
   Scenario: Change amount
-    Given the total exceeds my balance
-    When I press "Change amount"
-    Then the amount step opens with the amount empty and the destination kept
+    Given network fault injection is active
+    And my Bitcoin Balance holds 1000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I tap "Change amount"
+    Then the button reads "Add amount" and is disabled

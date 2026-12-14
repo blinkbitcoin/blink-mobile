@@ -9,6 +9,8 @@ Feature: As a Blink user, I want to fix a gap in one tap, so that I raise my sco
   A signal not yet done shows "Set" and opens the flow that sets it.
 
   Scenario: Set opens the matching flow
-    Given the card shows "Hide balance" as "Set"
-    When I tap "Hide balance"
-    Then "Always hide balance" switches on and the row reads "Enabled"
+    Given I am logged in to a custodial account at Level 1
+    And I am on "Security and Privacy" with "Always hide balance" off
+    When I scroll to and tap "Hide balance"
+    Then "Always hide balance" is on
+    And I see "Enabled"

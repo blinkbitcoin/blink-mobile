@@ -10,8 +10,9 @@ Feature: As a Blink user, I want a search result to take me to the place, so tha
   sheet.
 
   Scenario: Selecting a result
-    Given the search screen with "Café Lolita" listed
-    When the user taps "Café Lolita"
-    Then the search closes
-    And the map flies to the place at street-level zoom
-    And the sheet for "Café Lolita" opens
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I type "lolita" into "Search"
+    And I tap text "Café Lolita"
+    Then I see text "Café Lolita"
+    And I see "Navigate"

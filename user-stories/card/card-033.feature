@@ -12,9 +12,12 @@ Feature: As a Blink user, I want to know which benefits exist today, so that I d
   "Subscribe".
 
   Scenario: The included features
-    Given I am on "What’s included"
-    Then I see "Blink Card", "Personal account manager" and "On/Off ramping"
-    And "On/Off ramping" carries the badge "in 12 months"
-    And the footnote reads "Some features will be available within 12 months. The card is ready today."
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Continue"
-    Then the "Subscribe" screen opens
+    Then I see "Blink Card"
+    And I see "Personal account manager"
+    And I see "On/Off ramping"
+    And I see text "in 12 months"
+    And I see text "Some features will be available within 12 months. The card is ready today."
+    And I see "Subscribe"

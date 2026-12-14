@@ -10,6 +10,13 @@ Feature: As a Blink user, I want to know why an amount is refused, so that I can
   button reads "Low funds".
 
   Scenario: Over the balance
-    Given my Bitcoin Balance is 1,000 sats
-    When I type 2,000 sats
-    Then I see "Exceeds available balance" and the button reads "Low funds"
+    Given I have contacts "maria"
+    And my Bitcoin Balance holds 1000 sats
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "9"
+    And I tap text "9"
+    And I tap text "9"
+    Then I see "Exceeds available balance"
+    And the button reads "Low funds"

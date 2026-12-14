@@ -10,8 +10,6 @@ Feature: As a Blink user with 2FA, I want a new phone to need my authenticator, 
   phone with "Phone number confirmed" ([[settings-021]]).
 
   Scenario: Adding a phone number
-    Given my custodial account has an authenticator and no phone number
-    When I enter my number and the SMS code
-    Then "Add phone number" asks for the authenticator code
-    When I type the current code
-    Then the alert "Phone number confirmed" appears and OK returns me to Settings
+    Given I am logged in to a custodial account at Level 1
+    When I open Settings and tap "Phone number"
+    Then I see "Add phone number"

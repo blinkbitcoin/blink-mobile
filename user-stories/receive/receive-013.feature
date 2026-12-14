@@ -10,5 +10,9 @@ Feature: As a Blink user, I want an expired invoice marked, so that no one pays 
   "Regenerate Invoice" button.
 
   Scenario: Expired
-    Given a 5-minute Dollar invoice was generated six minutes ago
-    Then the QR box reads "Invoice has expired" with "Regenerate Invoice"
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Receive"
+    When I tap "Bitcoin"
+    Then I see "Invoice has expired"
+    And I see "Regenerate Invoice"

@@ -9,6 +9,7 @@ Feature: As a non-custodial user, I want to wait for the wallet, so that I do no
   While the non-custodial wallet is still connecting, the destination screen shows a spinner.
 
   Scenario: Connecting
-    Given my non-custodial wallet is still connecting
-    When I press "Send"
-    Then a spinner is shown until it is ready
+    Given my active account is non-custodial
+    And network fault injection is active
+    When I open "Send"
+    Then I see "Send to"

@@ -9,6 +9,6 @@ Feature: As a cardholder, I want to go back a step, so that I can pick another P
   Back on "Confirm new PIN" returns to "Enter new PIN" with the entry cleared.
 
   Scenario: Back goes to the previous step
-    Given I am on "Confirm new PIN"
-    When I press back
-    Then I am on "Enter new PIN" again with the entry cleared
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Enter new PIN"

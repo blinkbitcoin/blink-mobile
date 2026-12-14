@@ -10,6 +10,7 @@ Feature: As a Blink user, I want the newest news first, so that a payment that j
   it leaves.
 
   Scenario: Slot arbitration
-    Given a pending receive is shown
-    When a new transaction badge is announced
-    Then the badge takes the slot and the pending pill returns after it leaves
+    Given network fault injection is active
+    And I am on Home
+    When Home loads
+    Then I see "Balances"

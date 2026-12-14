@@ -10,8 +10,9 @@ Feature: As a Blink user, I want a warning first, so that I do not weaken my acc
   disabling 2FA".
 
   Scenario: Asking to turn 2FA off
-    Given my account has 2FA enabled and the authenticator is not mandatory for it
-    When I tap "2FA: Enabled"
-    Then the modal "We don't recommend disabling 2FA" offers "Keep me protected" and "Continue"
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "2FA: Enabled"
+    Then I see "We don't recommend disabling 2FA", "Keep me protected" and "Continue"
     When I tap "Keep me protected"
-    Then the modal closes and the row still reads "2FA: Enabled"
+    Then the row still reads "2FA: Enabled"

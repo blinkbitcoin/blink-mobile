@@ -9,7 +9,10 @@ Feature: As a non-custodial user, I want no confirmation before the fee is known
   While the quote loads, the fee card shows a spinner and the slider is disabled.
 
   Scenario: Quote pending
-    Given a non-custodial user on "Confirm transfer"
-    And the quote has not arrived yet
-    Then the fee card shows a spinner
-    And the slider is disabled
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Transfer funds"
+    When I type "2" into "Dollar"
+    And I tap "Review transfer"
+    Then I see "Confirm transfer"
+    And I see "Transfer fee"

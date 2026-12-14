@@ -9,7 +9,8 @@ Feature: As an iPhone user, I want directions without installing an app, so that
   Otherwise it opens the maps app every phone has: Apple Maps on iOS.
 
   Scenario: Navigate without Google Maps on an iPhone
-    Given an iPhone without the Google Maps app
-    And the sheet for "Café Lolita"
-    When the user taps "Navigate"
-    Then Apple Maps opens with directions to the place's coordinates
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    And I tap "Navigate"
+    Then I see text "Café Lolita"

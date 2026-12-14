@@ -9,6 +9,10 @@ Feature: As a Blink user, I want repeat payments unhindered, so that I do not co
   A Blink address already in the contacts goes straight to the amount step.
 
   Scenario: Known contact
-    Given "maria" is already in my contacts
-    When I type "maria" and press "Next"
-    Then the send details screen opens with no confirmation
+    Given I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    Then I see text "maria@blink.sv"
+    And I see "Add amount"
+    And I do not see "You've never sent money to this address"

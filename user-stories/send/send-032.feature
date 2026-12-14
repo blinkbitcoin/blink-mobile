@@ -11,7 +11,11 @@ Feature: As a non-custodial user, I want to know when a send will sweep my last 
   a sheet "Before you send" repeats it with "Okay".
 
   Scenario: Sweep
-    Given my Dollar Balance is $1.10 and the conversion minimum is $1.00
-    When review opens for a $0.50 send from it
-    Then a sheet "Before you send" explains the remaining amount will be converted to Bitcoin
-    And "Okay" closes it with the notice still under the amount
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then a sheet reads "Before you send"
+    And I tap "Okay"
+    And I see text "will be converted to Bitcoin"

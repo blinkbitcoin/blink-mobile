@@ -10,9 +10,8 @@ Feature: As a Blink user, I want a failed check of my status to be retryable, so
   which reads again.
 
   Scenario: The status cannot be read
-    Given the card verification status request fails
-    When I open "Verify your identity"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I tap "Try Again"
     Then I see "Unexpected error occurred"
-    And the button reads "Try Again"
-    When I tap "Try Again" and the status answers
-    Then the step continues as normal
+    And I see "Try Again"

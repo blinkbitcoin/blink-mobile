@@ -9,6 +9,9 @@ Feature: As a non-custodial user, I want to snooze the banner, so that I back up
   Dismissing the banner hides it for 24 hours; the Settings warning remains.
 
   Scenario: Dismiss
-    Given the banner is shown
-    When I close it
-    Then it stays hidden for 24 hours
+    Given a funded non-custodial wallet on regtest
+    And I am on Home
+    When Home loads
+    And I press "Close"
+    Then I see "Send" and "Receive"
+    And I do not see "Your funds are at risk"

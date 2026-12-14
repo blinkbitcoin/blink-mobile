@@ -11,7 +11,8 @@ Feature: As a user restoring a wallet, I want no flood of old payments, so that 
   announces the other account's payment.
 
   Scenario: A restored wallet stays quiet
-    Given I restored a non-custodial wallet whose history holds earlier payments
-    When Home loads and the history syncs
-    Then no badge is announced under the balance
-    And no wallet row shows a dot
+    Given a funded non-custodial wallet on regtest
+    And I am on Home
+    When Home loads
+    Then I see "Balances"
+    And I do not see text "+$2.00"

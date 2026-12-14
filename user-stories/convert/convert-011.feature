@@ -10,7 +10,11 @@ Feature: As a non-custodial user, I want to see the fee before I confirm, so tha
   slider is enabled once the quote arrives.
 
   Scenario: Quote arrives
-    Given a non-custodial user on "Confirm transfer" for $2 from Dollar to Bitcoin
-    When the quote arrives with a fee of $0.02
-    Then the "Transfer fee" row shows "$0.02"
-    And the slider is enabled
+    Given a Spark dollar token is configured
+    And a funded non-custodial wallet on regtest
+    And I am on "Transfer funds"
+    When I type "2" into "Dollar"
+    And I tap "Review transfer"
+    Then I see "Confirm transfer"
+    And I see "Transfer fee"
+    And I see text "$0.02"

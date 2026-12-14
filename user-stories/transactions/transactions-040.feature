@@ -10,6 +10,9 @@ Feature: As a non-custodial user, I want the payer's note on the payment, so tha
   when they left one.
 
   Scenario: The payer's note on a Lightning-address payment
-    Given a non-custodial user paid at their Lightning address with the note "Thanks for lunch"
-    When they open that transaction
-    Then the "Description" row reads "Thanks for lunch"
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I open the transaction history
+    And I tap text "Thanks for lunch"
+    Then I see "Description"
+    And I see text "Thanks for lunch"

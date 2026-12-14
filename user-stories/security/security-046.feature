@@ -9,6 +9,12 @@ Feature: As a non-custodial user with no lock, I want my phrase reachable, so th
   The backup phrase is the one screen that opens without a challenge when no lock is set at all.
 
   Scenario: No lock set for the backup phrase
-    Given neither biometrics nor a PIN is set
-    When I open "Backup phrase" from Settings and pass the security checks
-    Then the phrase is shown without a challenge
+    Given my active account is non-custodial
+    And neither biometrics nor a PIN is set
+    When I open Settings and tap "Backup phrase"
+    And I tap "I understand nobody can recover my wallet if I lose this phrase"
+    And I tap "I understand if somebody gets this phrase, they can steal all my funds."
+    And I tap "Nobody is asking me for this information via message or a call"
+    And I tap "Continue"
+    Then I see "Backup phrase"
+    And I do not see "Enter your PIN code"

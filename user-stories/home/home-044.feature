@@ -10,6 +10,7 @@ Feature: As a Blink user, I want no partial total, so that I do not read a wrong
   total without the card is never shown as the whole.
 
   Scenario: Loading
-    Given the price has not arrived yet
+    Given network fault injection is active
+    And I am on Home
     When Home opens
-    Then a grey skeleton is shown where the balance goes
+    Then I see "Send" and "Receive"

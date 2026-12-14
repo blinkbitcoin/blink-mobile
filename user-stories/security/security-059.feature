@@ -9,6 +9,8 @@ Feature: As a Blink user, I want to act from the modal, so that I protect my fun
   "Set now" opens the authenticator onboarding.
 
   Scenario: Setting it now
-    Given the modal is open
-    When I tap "Set now"
+    Given I am logged in to a custodial account at Level 1
+    And my Bitcoin Balance holds 5000000 sats
+    When I open the app
+    And I tap "Set now"
     Then "Protect your funds with an authenticator" opens

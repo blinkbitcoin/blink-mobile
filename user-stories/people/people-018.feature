@@ -10,6 +10,6 @@ Feature: As a non-custodial user, I want my latest recipients, so that I can pay
   contacts by their address.
 
   Scenario: Non-custodial
-    Given a non-custodial user who paid three addresses recently
-    When they open the "People" tab
-    Then a card titled "All Contacts" lists the three most recent addresses
+    Given my active account is non-custodial
+    When I open "People"
+    Then I see "All Contacts"

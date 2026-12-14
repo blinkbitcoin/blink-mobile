@@ -9,6 +9,8 @@ Feature: As a Blink user, I want to refresh an expired request in one tap, so th
   "Regenerate Invoice" requests a fresh invoice with the same amount and note.
 
   Scenario: Regenerate
-    Given the expired state is shown
-    When I press "Regenerate Invoice"
-    Then a new invoice with the same amount and note is shown
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Receive"
+    When I tap "Regenerate Invoice"
+    Then I see "Lightning invoice"

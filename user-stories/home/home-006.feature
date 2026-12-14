@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to notice a payment that arrived while I was aw
   payment, grey for an outgoing one, for five seconds.
 
   Scenario: Incoming
-    Given a payment of $2.00 arrived that I have not seen
+    Given my Dollar Balance holds $2
     When Home is focused
-    Then a green "+$2.00" badge drops in under the balance
-    And the badge leaves after five seconds
+    Then I see "Balances"
+    And I see text "+$2.00"

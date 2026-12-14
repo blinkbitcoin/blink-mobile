@@ -10,6 +10,7 @@ Feature: As a user without a wallet, I want to be told why an action is not avai
   in or create an account to access your wallet".
 
   Scenario: Receive while logged out
-    Given the app shows Home without a logged-in session
+    Given I am not logged in
+    And I am on Home
     When I press "Receive"
     Then a sheet reads "Log in or create an account to access your wallet"

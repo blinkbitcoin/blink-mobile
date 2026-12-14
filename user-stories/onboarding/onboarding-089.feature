@@ -10,6 +10,11 @@ Feature: As a Blink user, I want to know 2FA is on, so that I know logins now ne
   resetting an old phone; "Done" returns to where the setup started.
 
   Scenario: No accidental close
-    Given I am on "Back up your key"
-    When I swipe back from the left edge
-    Then I stay on "Back up your key"
+    Given network fault injection is active
+    And I am logged in to a custodial account at Level 1
+    When I open Settings and tap "2FA: Disabled"
+    And I tap "Next"
+    And I type "000000"
+    Then I see "Back up your key"
+    When I press back
+    Then I see "Back up your key"

@@ -12,9 +12,8 @@ Feature: As a Blink user, I want to understand how to start my circles, so that 
   card.
 
   Scenario: Empty inner circle
-    Given a custodial user who has welcomed nobody
-    When they open "My Circles"
-    Then the screen reads "Your inner circle grows when you send a Blink user their first sats!"
-    And the text "Bitcoin adoption is a group effort."
-    And an "Invite a friend" card is shown at the bottom
-    And no circle figures are shown
+    Given I am logged in to a custodial account
+    When I open "My Circles"
+    Then I see "Your inner circle grows when you send a Blink user their first sats!"
+    And I see "Invite a friend"
+    And I do not see "Inner Circle"

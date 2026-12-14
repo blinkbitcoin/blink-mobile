@@ -10,6 +10,6 @@ Feature: As a Blink user, I want a phone on my account, so that I can log in by 
   registration.
 
   Scenario: Adding a phone
-    Given I am logged in to a custodial account at Level 1 that logs in by email only
+    Given I am logged in to a custodial account at Level 1
     When I open Settings and tap "Tap to add phone number"
-    Then the phone registration screen opens
+    Then I see "Phone Number"

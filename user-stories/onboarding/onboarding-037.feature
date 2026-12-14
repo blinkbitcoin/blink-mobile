@@ -10,6 +10,7 @@ Feature: As a new user, I want no back button that leads nowhere, so that the fi
   hidden.
 
   Scenario: Fresh install
-    Given no account exists on the device
-    When Get Started opens
-    Then no header is shown
+    Given I am not logged in
+    When I open the Get Started screen
+    Then the Get Started screen opens
+    And I do not see "Accounts"

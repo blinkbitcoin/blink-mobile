@@ -10,8 +10,9 @@ Feature: As a Blink user, I want to see my history with one contact, so that I r
   that contact grouped by day.
 
   Scenario: Contact with history
-    Given a custodial user who paid "maria" twice last week
-    When they open "maria" from "All Contacts"
-    Then the header reads "maria@blink.sv"
-    And the two payments are listed under their day headers
-    And a "Send" button is shown at the bottom
+    Given I am logged in to a custodial account
+    And I have contacts "maria"
+    And I am on "All Contacts"
+    When I tap text "maria@blink.sv"
+    Then I see text "maria@blink.sv"
+    And I see "Send"

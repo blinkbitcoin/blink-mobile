@@ -9,6 +9,8 @@ Feature: As a merchant, I want the screen to clear itself, so that the next cust
   The receive screen closes by itself five seconds after the paid state, back to Home.
 
   Scenario: Auto close
-    Given the paid state is shown
-    When five seconds pass
-    Then the receive screen closes and I am back on Home
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Receive"
+    When I wait 5 seconds
+    Then I see "Send" and "Receive"

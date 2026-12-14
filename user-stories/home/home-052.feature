@@ -9,7 +9,8 @@ Feature: As a Blink user, I want to see which wallet got the money, so that I kn
   The wallet row a new transaction belongs to shows a dot until the badge has been shown.
 
   Scenario: The dot
-    Given an unseen payment landed in my Dollar wallet
+    Given my Dollar Balance holds $2
+    And I am on Home
     When Home loads
-    Then a dot marks the Dollar row
-    And it goes once the badge has been shown
+    Then I see "Dollar"
+    And I see text "$2.00"

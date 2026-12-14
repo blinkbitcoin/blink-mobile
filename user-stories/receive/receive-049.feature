@@ -10,6 +10,10 @@ Feature: As a Blink user, I want no copy of an empty request, so that I never pa
   and tapping the readable request copies nothing.
 
   Scenario: Nothing to share yet
-    Given the on-chain address has not loaded
-    Then the "Copy" and "Share" buttons are shown disabled
-    And tapping the readable request copies nothing
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    Then I see "Bitcoin onchain"
+    And "Copy" is disabled
+    And "Share" is disabled

@@ -9,6 +9,10 @@ Feature: As a non-custodial user, I want a typo caught, so that I can decrypt la
   Different entries read "Passwords do not match".
 
   Scenario: Passwords do not match
-    Given I typed a valid password
-    When I type a different confirmation and leave the field
+    Given my active account is non-custodial
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Google Drive"
+    And I tap "Encrypt with additional password"
+    And I type "longenoughpass1" into "(12 characters minimum)"
+    And I type "differentpass12" into "Enter password again"
     Then I see "Passwords do not match"

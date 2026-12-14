@@ -9,6 +9,10 @@ Feature: As a non-custodial user, I want the real cause, so that I fix it.
   A non-custodial failure with a known cause names it.
 
   Scenario: Non-custodial insufficient funds
-    Given my non-custodial wallet cannot cover the amount and fees
-    When I slide to send
+    Given a funded non-custodial wallet on regtest
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
     Then I see "Not enough funds to cover the amount and network fees. Try a smaller amount."

@@ -10,7 +10,11 @@ Feature: As a Blink user, I want the app to fetch the invoice behind a Lightning
   comment when allowed), with a spinner on the button.
 
   Scenario: Fetched
-    Given I typed $5.00 for alice@example.com
-    When I press "Next"
-    Then a spinner shows on the button
-    And review opens with the fetched invoice
+    Given network fault injection is active
+    And my Bitcoin Balance holds 100000 sats
+    And I am on "Send"
+    When I type "alice@example.com" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "5"
+    And I tap "Next"
+    Then I see "Slide to send"

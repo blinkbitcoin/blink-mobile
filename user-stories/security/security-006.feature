@@ -11,7 +11,9 @@ Feature: As a Blink user, I want one score for my security, so that I know what 
   Two-factor authentication (2FA), Verified email, Biometrics/PIN and Hide balance.
 
   Scenario: A custodial Level 1 account with nothing set
-    Given I am logged in to a custodial account at Level 1 with no 2FA, no verified email, no lock and the balance shown
+    Given I am logged in to a custodial account at Level 1
     When I open "Security and Privacy"
-    Then the card reads "Security score 0/4" with the level "low"
-    And "Two-factor authentication (2FA)", "Verified email", "Biometrics/PIN" and "Hide balance" each read "Set"
+    Then I see text "Security score 0/4"
+    And I see "low"
+    And I see "Two-factor authentication (2FA)", "Verified email" and "Biometrics/PIN"
+    And I see "Hide balance" and "Set"

@@ -9,6 +9,9 @@ Feature: As a Blink user who tapped by mistake, I want to keep my wallets, so th
   Declining the confirmation keeps the wallets and the lock.
 
   Scenario: Keeping them
-    Given the alert "Remove wallets from this device?" is open
+    Given I am on "Security and Privacy" with "PIN code" on
+    When I open the app
+    And I tap "Forgot PIN? Remove wallets"
+    Then the alert "Remove wallets from this device?" opens
     When I tap "Cancel"
-    Then the lock screen is still showing
+    Then I see "Enter your PIN code"

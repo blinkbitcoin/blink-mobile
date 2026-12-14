@@ -10,6 +10,9 @@ Feature: As a new user, I want a way forward when the trial account cannot be cr
   screen to register with a phone number instead.
 
   Scenario: Creation fails
-    Given I accepted the terms in the trial flow
-    When the trial account request fails
+    Given a trial Level 0 device account
+    And network fault injection is active
+    And I am not logged in
+    When I open "Terms and Conditions"
+    And I press "Accept"
     Then the login method screen opens in create-account mode

@@ -10,9 +10,13 @@ Feature: As a cardholder, I want the expiry in the form checkouts ask for, so th
   issuer has set one.
 
   Scenario: An expiry set
-    Given the issuer set an expiry of March 2029
-    Then "Expiry date" reads "03/29"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Expiry date"
+    And I see text "03/29"
 
   Scenario: No expiry yet
-    Given the issuer has not set an expiry
-    Then "Expiry date" reads "—"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Expiry date"
+    And I see text "—"

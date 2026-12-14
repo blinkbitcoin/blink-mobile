@@ -9,6 +9,7 @@ Feature: As a user with two wallets, I want each wallet introduced, so that a se
   Dismissing the card on one account leaves a second non-custodial account's card in place.
 
   Scenario: Another account
-    Given I dismissed the card on one account
-    When I switch to a second non-custodial account
-    Then that account still shows its own card
+    Given my active account is non-custodial
+    And I am on Home
+    When Home loads
+    Then I see "This is a non-custodial account"

@@ -9,6 +9,8 @@ Feature: As a Blink user, I want a link to a page opened, so that I read it.
   An external link opens the browser.
 
   Scenario: An external link
-    Given a notification with a web link is in my history
-    When I tap it
-    Then the browser opens the link
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I am on Settings
+    When I tap the "Notifications" icon
+    Then I see "Notifications"

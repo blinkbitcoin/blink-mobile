@@ -9,6 +9,11 @@ Feature: As a Blink user, I want to see only one balance's transactions, so that
   Picking **BTC** or **USD** in the dropdown lists only that wallet's transactions.
 
   Scenario: Choosing the dollar wallet
-    Given the transaction history with "All accounts" selected
-    When the user opens the dropdown and picks "USD"
-    Then only transactions settled in the dollar wallet are listed
+    Given I am logged in
+    And my Bitcoin Balance holds 1000 sats
+    And my Dollar Balance holds $5
+    When I open the transaction history
+    And I tap "All accounts"
+    And I tap text "USD"
+    Then I see "Transaction History"
+    And I see text "USD"

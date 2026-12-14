@@ -10,7 +10,9 @@ Feature: As a cardholder paying with bitcoin, I want to see the rate and the sat
   "Conversion fee" reads "---" for now.
 
   Scenario: The conversion
-    Given a completed card payment
-    When I open its details
-    Then "Bitcoin rate" shows dollars per bitcoin and "Bitcoin spent" the sats the payment took
-    And "Conversion fee" reads "---"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Bitcoin rate"
+    And I see "Bitcoin spent"
+    And I see "Conversion fee"
+    And I see text "---"

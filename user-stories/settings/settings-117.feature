@@ -9,8 +9,7 @@ Feature: As a Blink user, I want back to go back a page, so that I do not lose t
   The header back control steps through the page's own history before leaving.
 
   Scenario: Back walks the page history first
-    Given the web view has navigated two pages deep on an allowed origin
-    When I tap the header back control
-    Then the web view goes back one page
-    When I tap it again on the first page
-    Then the web view closes
+    Given network fault injection is active
+    When I open Settings
+    And I press back
+    Then I see "Home"

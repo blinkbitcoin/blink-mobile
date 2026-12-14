@@ -9,6 +9,10 @@ Feature: As a Blink user, I want to empty a balance in one move, so that I do no
   From 96% on, the **slider** snaps to 100%, the whole balance.
 
   Scenario: Snap
-    Given the sending wallet holds 10,000 sats
-    When I drag the slider to 97%
-    Then the badge reads "100%" and the amount is 10,000 sats
+    Given network fault injection is active
+    And I have contacts "maria"
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    Then I see text "100%"

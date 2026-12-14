@@ -11,7 +11,8 @@ Feature: As an invited member, I want the valuation first, so that I judge the p
   with its superusers. "Got it" moves on.
 
   Scenario: The valuation
-    Given I am on "Company valuation"
-    Then I read "In this investment round the pre-money valuation of Blink is $10 million."
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Got it"
-    Then "How much would you like to invest?" opens
+    Then I see "In this investment round the pre-money valuation of Blink is $10 million."
+    And I see "How much would you like to invest?"

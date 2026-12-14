@@ -10,7 +10,8 @@ Feature: As a Blink user, I want new incoming payments to stand out, so that I n
   the list opens.
 
   Scenario: A payment arrived while away
-    Given a Blink user who last viewed the history before a 2,000 sats payment arrived
-    When they open the transaction history with "All accounts" selected
-    Then the 2,000 sats row is highlighted and bounces once
-    And the older rows are not highlighted
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    Then I see "All accounts"
+    And I see text "2,000"

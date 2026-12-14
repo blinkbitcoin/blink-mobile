@@ -10,6 +10,14 @@ Feature: As a Blink user, I want the receipt without a tap, so that the details 
   screen.
 
   Scenario: Receipt opens by itself
-    Given Sent is shown
-    When I wait four seconds
+    Given my Bitcoin Balance holds 100000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I see "Sent"
+    And I wait 4 seconds
     Then the receipt opens

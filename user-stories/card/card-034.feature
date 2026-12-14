@@ -12,8 +12,10 @@ Feature: As a Blink user, I want to know a fee may come later, so that a future 
   introduced later, with notice".
 
   Scenario: The free offer
-    Given the card price in remote configuration is zero
-    When I open "Subscribe"
-    Then the membership reads "Free" "for now"
-    And "Blink Card" and "Other member benefits" read zero
-    And the first box reads "I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Free"
+    And I see "for now"
+    And I see "Blink Card"
+    And I see "Other member benefits"
+    And I see "I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice"

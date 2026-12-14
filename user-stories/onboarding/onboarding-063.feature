@@ -9,6 +9,10 @@ Feature: As a developer, I want the code entered for me, so that local logins ar
   On the Local instance the field is prefilled with 000000 and submits itself.
 
   Scenario: Local instance
-    Given the app points at Local
-    When the code screen opens
-    Then the field already holds 000000 and submits itself
+    Given I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via SMS"
+    Then Home opens

@@ -9,7 +9,11 @@ Feature: As a developer, I want the safe choice first, so that I do not revoke b
   **Go back** is the main button and closes the modal with the key kept.
 
   Scenario: Going back
-    Given my account has an active key "Shop"
-    When I tap the close icon on "Shop" and tap "Go back"
-    Then the modal closes
-    And "Shop" is still active
+    Given I am logged in to a custodial account
+    And I am on "New API key"
+    When I type "Shop" into "Key name"
+    And I tap "Create API key"
+    And I tap "Done"
+    And I tap text "Shop"
+    And I tap "Go back"
+    Then I see text "Shop"

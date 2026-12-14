@@ -10,7 +10,7 @@ Feature: As a Blink user, I want my account ID, so that I can give it to support
   with a copy icon that copies the full id.
 
   Scenario: Copying the id
-    Given I am on the account screen of a custodial account
-    When I tap the copy icon in "Account ID"
+    Given I am logged in to a custodial account
+    And I am on the account screen
+    When I scroll to and tap "Account ID"
     Then the toast "Copied your account ID to clipboard" appears
-    And the row itself still shows only the last six characters

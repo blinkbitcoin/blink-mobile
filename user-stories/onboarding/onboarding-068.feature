@@ -9,5 +9,12 @@ Feature: As a Blink user, I want a barred number named, so that I use another.
   A number barred from onboarding reads "Accounts may not be created from this phone number."
 
   Scenario: Phone not allowed
-    Given the number is barred from onboarding
+    Given network fault injection is active
+    And I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via SMS"
+    And I type "000000" into "6 Digit Code"
     Then I see "Accounts may not be created from this phone number."

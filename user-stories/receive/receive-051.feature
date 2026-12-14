@@ -10,7 +10,9 @@ Feature: As a Blink user, I want to know why New stopped, so that I wait instead
   screen is unchanged.
 
   Scenario: Rate limited
-    Given I asked for many new addresses in a short time
-    When I press "New"
-    Then a toast reads "Too many new addresses. Please wait a while and try again."
-    And the address on screen is unchanged
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    And I tap "New"
+    Then I see "Too many new addresses. Please wait a while and try again."

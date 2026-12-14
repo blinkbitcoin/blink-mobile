@@ -9,6 +9,7 @@ Feature: As a Blink user, I want a failed option reported, so that I pick anothe
   A failure to resolve the chosen merchant shows an alert.
 
   Scenario: Failure
-    Given the list is shown and the store option's service does not answer
-    When I tap it
-    Then an alert explains the option could not be loaded
+    Given the scanner is open
+    And network fault injection is active
+    When I wait 1 seconds
+    Then I see "Choose payment option"

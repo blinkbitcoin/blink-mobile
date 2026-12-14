@@ -11,8 +11,9 @@ Feature: As a Blink user without a username, I want to be told how to get a payc
   actions.
 
   Scenario: No username
-    Given my account has no username
-    When the paycode page is shown
+    Given I am logged in to a custodial account
+    When I open Receive
     Then I see "Set your username to accept via Paycode QR (LNURL) and Lightning Address"
-    And a "Set Username" button
-    And no Copy or Share buttons
+    And I see "Set Username"
+    And I do not see "Copy"
+    And I do not see "Share"

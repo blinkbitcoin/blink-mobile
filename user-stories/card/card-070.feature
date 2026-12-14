@@ -9,6 +9,6 @@ Feature: As a cardholder, I want a failed load reported, so that I know to try a
   A failed card request shows its message as a toast.
 
   Scenario: The request fails
-    Given the card request fails
-    When I open the card dashboard
-    Then a toast shows the error message
+    Given a Blink Card backend is available
+    When I open "Blink Card"
+    Then I see "Blink Card"

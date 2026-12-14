@@ -10,7 +10,16 @@ Feature: As a Blink user, I want the challenge to be as strict as the lock, so t
   against the same three attempts and the same growing waits.
 
   Scenario: Wrong PIN on a challenge
-    Given only a PIN is set
-    And I opened "Backup phrase" and reached "Enter your PIN code"
-    When I enter a wrong PIN
-    Then I see "Incorrect PIN. 2 attempts remaining." and "Try again in 00:10."
+    Given my active account is non-custodial
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I scroll to and tap "Backup phrase"
+    And I tap "I understand nobody can recover my wallet if I lose this phrase"
+    And I tap "I understand if somebody gets this phrase, they can steal all my funds."
+    And I tap "Nobody is asking me for this information via message or a call"
+    And I tap "Continue"
+    Then I see "Enter your PIN code"
+    When I tap "9" and "9"
+    And I tap "9" and "9"
+    Then I see text "Incorrect PIN. 2 attempts remaining."
+    And I see text "Try again in 00:10."

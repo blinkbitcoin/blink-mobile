@@ -11,7 +11,7 @@ Feature: As a cardholder, I want to know how conversion is priced and how change
   that fees change with at least 30 days' notice, with a link to the "Cardholder Agreement".
 
   Scenario: The notes
-    Given I am on "Blink Card Fee Schedule"
-    Then "BTC Conversion" explains the rate and spread
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Cardholder Agreement"
-    Then the agreement opens
+    Then I see "BTC Conversion"

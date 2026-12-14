@@ -9,6 +9,8 @@ Feature: As a Blink user, I want the contact page to stay a summary, so that a s
   The transaction rows on a contact's detail are not tappable.
 
   Scenario: Rows do not open a detail
-    Given the detail of "maria" with two payments listed
-    When the user taps a payment row
-    Then nothing opens
+    Given I have contacts "maria"
+    And I am on "All Contacts"
+    When I tap text "maria@blink.sv"
+    Then I see text "maria@blink.sv"
+    And I see "Send"

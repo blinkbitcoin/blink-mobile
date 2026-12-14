@@ -11,5 +11,5 @@ Feature: As a Blink user, I want my history one gesture away, so that I can chec
 
   Scenario: Swipe
     Given I am on Home
-    When I drag the handle up past the threshold and release
-    Then the transaction history opens
+    When I tap the "Transaction History" icon
+    Then I see "Transaction History"

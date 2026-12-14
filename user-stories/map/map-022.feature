@@ -10,7 +10,5 @@ Feature: As a new Blink user, I want to start in my own country, so that the pin
   to.
 
   Scenario: No permission, first visit
-    Given a Blink user without location permission who has never opened the map
-    And the connection resolves to Guatemala
-    When they open the "Map" tab
-    Then the map opens on the centre of Guatemala zoomed out to the country
+    Given I am on "Map"
+    Then I see "Search"

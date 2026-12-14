@@ -12,13 +12,17 @@ Feature: As a custodial user in an offboard-only region, I want to know I can le
   Without a wind-down from the server, no such card shows.
 
   Scenario: Offboard-only region
-    Given my account is registered in a region where no account can be opened and has a wind-down
+    Given a restricted region gate is active
+    And my account is custodial
+    And I am on Home
     When Home loads
-    Then an "Important" card asks me to withdraw my funds before the deadline, "free of any Blink charge"
-    And it has no button and no close control
+    Then I see text "free of any Blink charge"
+    And I do not see "Migrate"
 
   Scenario: Offboard-only region without a wind-down
-    Given my account is registered in a region where no account can be opened
-    And the server reports no wind-down for it
+    Given a restricted region gate is active
+    And my account is custodial
+    And I am on Home
     When Home loads
-    Then no withdraw card is shown
+    Then I see "Send" and "Receive"
+    And I do not see text "free of any Blink charge"

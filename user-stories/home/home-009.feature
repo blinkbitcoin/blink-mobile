@@ -10,7 +10,9 @@ Feature: As a Blink user, I want to move money between my Bitcoin and Dollar bal
   network other than mainnet, and for level 2 and 3 accounts. It opens the conversion screen.
 
   Scenario: Android
-    Given I am a level 1 custodial user on Android
+    Given I am logged in to a custodial account at Level 1
     When I open Home
-    Then the row reads Transfer, Receive, Send, Scan
-    And pressing "Transfer" opens the conversion screen
+    Then I see "Transfer", "Receive" and "Send"
+    And I see "Scan"
+    When I press "Transfer"
+    Then I see "Transfer funds"

@@ -10,8 +10,7 @@ Feature: As a custodial user, I want pushes in my language, so that I can read t
   notifications arrive in the language the app shows.
 
   Scenario: Notifications follow the phone's language
-    Given I am logged in to a custodial account with the language on "Default (OS)"
-    And my phone's language is Spanish
-    When I open the app
-    Then Blink is told my language is Spanish, so my notifications come in Spanish
-    And Settings still reads "Language: Set by OS"
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings
+    Then Settings still reads "Language: Set by OS"

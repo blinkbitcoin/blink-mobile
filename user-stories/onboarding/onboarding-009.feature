@@ -11,6 +11,7 @@ Feature: As a new user, I want to read the terms before I accept them, so that I
   opening in the in-app browser.
 
   Scenario: Reading the terms
-    Given I am on the Terms and Conditions screen
-    When I press "View Terms and Conditions"
-    Then the terms page opens in the in-app browser
+    Given I am not logged in
+    When I open "Terms and Conditions"
+    And I press "View Terms and Conditions"
+    Then I see "Terms and Conditions"

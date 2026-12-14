@@ -9,6 +9,8 @@ Feature: As a Blink user, I want to pay a regular in two taps, so that repeat pa
   Each contact has a send icon that opens the send flow with that username filled in.
 
   Scenario: Sending to a frequent contact
-    Given the "Frequent Contacts" card lists "maria@blink.sv"
-    When the user taps the send icon next to "maria@blink.sv"
-    Then the send destination screen opens with "maria" as the destination
+    Given I have contacts "maria"
+    And I am on "People"
+    When I tap text "maria@blink.sv"
+    Then I see "Send to"
+    And I see text "maria"

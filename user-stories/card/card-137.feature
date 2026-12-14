@@ -11,5 +11,7 @@ Feature: As a cardholder, I want each payment's fee, so that I know what spendin
   dollars"), both percentages from remote configuration (1.21% and 2.21% by default).
 
   Scenario: Transaction fees
-    Given remote configuration sets the default fees
-    Then "USD transaction fee" reads 1.21% and "Foreign transaction fee" 2.21%
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "USD transaction fee"
+    And I see "Foreign transaction fee"

@@ -10,6 +10,9 @@ Feature: As a developer, I want a hidden way into the developer screen, so that 
   opens the developer screen where the instance (Main, Staging, Local, Custom) can be switched.
 
   Scenario: Dev build
-    Given I am running a development build on Get Started
-    When I tap the logo three times
-    Then the developer screen opens
+    Given I am not logged in
+    When I open the Get Started screen
+    And I tap the "Blink logo" icon
+    And I tap the "Blink logo" icon
+    And I tap the "Blink logo" icon
+    Then I see text "Developer"

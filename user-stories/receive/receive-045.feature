@@ -9,6 +9,8 @@ Feature: As a Blink user, I want to paste my address, so that I can send it to a
   Tapping the address copies it, with "Bitcoin address has been copied in the clipboard".
 
   Scenario: Copy
-    Given the on-chain page is shown
-    When I tap the address
-    Then a toast reads "Bitcoin address has been copied in the clipboard"
+    Given I am logged in
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    And I tap "Copy"
+    Then I see "Bitcoin address has been copied in the clipboard"

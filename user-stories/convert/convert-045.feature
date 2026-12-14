@@ -10,6 +10,12 @@ Feature: As a user switching to Anon Mode, I want to finish the switch, so that 
   preselected.
 
   Scenario: Success returns to the mode selection
-    Given the drain conversion was started from the switch to Anon Mode in Settings
-    When the "Transfer successful" badge has settled and two seconds pass
-    Then the account experience screen is shown with Anon preselected
+    Given a Spark dollar token is configured
+    And a funded non-custodial wallet on regtest
+    And I am on "Settings"
+    When I open "Transfer funds"
+    And I tap "Review transfer"
+    And I slide to send
+    And I wait 3 seconds
+    Then I see "Select non-custodial mode"
+    And I see "For maximum privacy. Less features."

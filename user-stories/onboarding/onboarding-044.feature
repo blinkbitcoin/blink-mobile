@@ -10,7 +10,12 @@ Feature: As a new user in a restricted region, I want the alternative named, so 
   non-custodial account when the build offers one: "You can use a self-custodial account instead."
 
   Scenario: First custodial signup refused
-    Given my country allows existing custodial accounts but not new ones
-    And the non-custodial option is offered
-    When I try to create a custodial account
-    Then I see "You can use a self-custodial account instead."
+    Given a restricted region gate is active
+    And I am not logged in
+    And the non-custodial feature flag is on
+    When I open the Get Started screen
+    And I press "Create new account"
+    And I tap "Custodial"
+    And I press "Continue"
+    Then I see "Unsupported region"
+    And I see "Unfortunately we can not create new custodial accounts in your current region. You can use a self-custodial account instead."

@@ -10,6 +10,7 @@ Feature: As a non-custodial user, I want to know why a deposit is stuck, so that
   Try again later or refund to an on-chain address." in orange.
 
   Scenario: Fees too high
-    Given an unclaimed deposit whose claim needs 3000 sats in fees
-    When the user opens "Unclaimed Deposits"
-    Then the card reads "Network fees are too high to claim (3000 sats required). Try again later or refund to an on-chain address." in orange
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    Then I see text "Network fees are too high to claim (3000 sats required). Try again later or refund to an on-chain address."

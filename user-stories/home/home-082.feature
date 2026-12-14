@@ -10,6 +10,10 @@ Feature: As a Blink user, I want a failed conversion to be retried, so that my d
   visit to Home. A sanctioned session shows the restriction surfaces instead.
 
   Scenario: Failed quote
-    Given the conversion request fails
-    Then an error box shows in the modal
-    And the modal returns on my next visit to Home
+    Given a restricted region gate is active
+    And network fault injection is active
+    And my Dollar Balance holds $5
+    And I am on Home
+    When Home is focused
+    And I press "Transfer"
+    Then I see "Dollar Balance is not available in your region"

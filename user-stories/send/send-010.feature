@@ -11,7 +11,8 @@ Feature: As a Blink user, I want to be told when a username is unknown, so that 
   BTC address.
 
   Scenario: Unknown username
-    Given no account is called "mariaa"
-    When I type "mariaa" and press "Next"
-    Then I see "mariaa@blink.sv doesn't seem to be a Blink address that exists."
-    And a tooltip advises to check the spelling
+    Given I am on "Send"
+    When I type "mariaa" into "Invoice or Address"
+    And I tap "Next"
+    Then I see text "mariaa@blink.sv doesn't seem to be a Blink address that exists."
+    And I see "Either make sure the spelling is right or ask the recipient for an LN invoice or BTC address instead."

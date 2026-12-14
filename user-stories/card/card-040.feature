@@ -9,5 +9,6 @@ Feature: As a Blink user, I want to see that an answer is missing, so that I do 
   The button reads "Select" and is disabled until all four dropdowns are chosen.
 
   Scenario: Missing an answer
-    Given I am on "Final step" with three dropdowns chosen
-    Then the button reads "Select" and is disabled
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then "Select" is disabled

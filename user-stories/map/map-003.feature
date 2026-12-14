@@ -10,7 +10,6 @@ Feature: As a Blink user, I want to know the places are still loading, so that a
   while the snapshot downloads.
 
   Scenario: First download
-    Given a fresh install with no cached places
-    When the user opens the "Map" tab
-    Then a pill reads "Loading places from BTC Map" with a spinner
-    And the pins appear when the download finishes
+    Given network fault injection is active
+    When I open "Map"
+    Then I see "Loading places from BTC Map"

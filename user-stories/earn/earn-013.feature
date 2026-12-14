@@ -9,7 +9,6 @@ Feature: As a Blink user, I want to see how far into a section I am, so that I k
   The current section carries a progress bar, and the header the sats earned so far.
 
   Scenario: Partly through a section
-    Given a user who completed two of the five quizzes of the first section
-    When they open the "Earn" tab
-    Then the first section's progress bar is partly filled
-    And the header shows the sats earned so far
+    Given I am logged in to a custodial account
+    When I open "Learn"
+    Then I see "You Earned" and "Bitcoin: What is it?"

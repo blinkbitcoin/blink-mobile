@@ -9,6 +9,10 @@ Feature: As a Blink user, I want a way out of a fixed invoice I cannot cover, so
   For an invoice with its own amount the sheet offers "Try again", which starts the send over.
 
   Scenario: Fixed invoice
-    Given an invoice for 2,000 sats and a Bitcoin Balance of 1,000 sats
-    When review opens
-    Then the sheet offers "Try again", which starts the send over
+    Given network fault injection is active
+    And my Bitcoin Balance holds 1000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I tap "Try again"
+    Then the Send to screen opens with nothing entered

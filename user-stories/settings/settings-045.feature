@@ -11,5 +11,7 @@ Feature: As a non-custodial user, I want no phone or email logins shown, so that
   Scenario: A non-custodial account has no Login methods group
     Given my active account is non-custodial
     When I open Settings
-    Then there is no "Login methods" group
-    And the "Account" group has no "Transaction limits" and no "Fee rates" row
+    Then I see "Account"
+    And there is no "Login methods"
+    And there is no "Transaction limits" row
+    And there is no "Fee rates" row

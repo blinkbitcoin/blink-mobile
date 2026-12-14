@@ -9,6 +9,11 @@ Feature: As a Blink user, I want to back out of a new recipient, so that I can c
   Back closes the modal and leaves the address in the field.
 
   Scenario: Back
-    Given the new-recipient modal is open
-    When I press "Back"
-    Then the modal closes and the Send to screen shows the address
+    Given "jackie" exists and is not in my contacts
+    And I am on "Send"
+    When I type "jackie" into "Invoice or Address"
+    And I tap "Next"
+    And I tap "Back"
+    Then I see "Send to"
+    And I see text "jackie"
+    And I do not see "You've never sent money to this address"

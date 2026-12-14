@@ -11,8 +11,18 @@ Feature: As a non-custodial user, I want my wallet locked after the logout, so t
   minutes.
 
   Scenario: The lock outlives the logout over a stored wallet
-    Given a non-custodial wallet is stored on the device and I have entered two wrong PINs
-    When I enter a third wrong PIN after the countdown
+    Given my active account is non-custodial
+    And I am on "Security and Privacy" with "PIN code" on
+    When I open the app
+    Then I see "Enter your PIN code"
+    When I tap "9" and "9"
+    And I tap "9" and "9"
+    And I wait 11 seconds
+    And I tap "9" and "9"
+    And I tap "9" and "9"
+    And I wait 31 seconds
+    And I tap "9" and "9"
+    And I tap "9" and "9"
     Then I see "Too many failed attempts. Logging out."
-    And the keypad comes back reading "Too many failed attempts."
-    And "Try again in 01:00." counts down
+    And I see "Too many failed attempts."
+    And I see text "Try again in 01:00."

@@ -9,7 +9,9 @@ Feature: As a Blink user, I want card secrets to need a lock, so that an unlocke
   A sensor that cannot be used with no PIN to fall back to shows a toast and returns.
 
   Scenario: No lock set for a card screen
-    Given neither biometrics nor a PIN is set and I hold a card
-    When I open "Change PIN" in the card settings
+    Given a Blink Card backend is available
+    And neither biometrics nor a PIN is set
+    When I open "Card settings"
+    And I tap "Change PIN"
     Then the toast "Authentication is required. You can set up a PIN or biometrics in Security settings." appears
-    And I am returned to the card settings
+    And I see "Card settings"

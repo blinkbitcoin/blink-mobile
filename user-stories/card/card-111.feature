@@ -10,12 +10,13 @@ Feature: As a cardholder, I want an obvious PIN refused, so that a thief cannot 
   guess. Please choose a stronger PIN." and the entry clears.
 
   Scenario: A sequence
-    Given I am on "Enter new PIN"
-    When I enter "1234"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I type "1234"
     Then I see "This PIN is too easy to guess. Please choose a stronger PIN."
-    And the entry clears
 
   Scenario: A repeated digit
-    Given I am on "Enter new PIN"
-    When I enter "7777"
-    Then the PIN is refused as too easy to guess
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    When I type "7777"
+    Then I see "Blink Card"

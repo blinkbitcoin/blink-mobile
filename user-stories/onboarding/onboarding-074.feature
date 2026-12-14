@@ -9,6 +9,12 @@ Feature: As a Blink user, I want the code to submit itself, so that login is qui
   Typing the six digits from the email lands on Home logged in.
 
   Scenario: Valid code
-    Given I am on the email code screen
-    When I type the six digits from the email
-    Then I land on Home logged in
+    Given network fault injection is active
+    And I am not logged in
+    When I open "Login"
+    And I tap "Email"
+    And I press "Use Email"
+    And I type "hal@finney.org" into "hal@finney.org"
+    And I press "Send code"
+    And I type "000000" into "6 Digit Code"
+    Then Home opens

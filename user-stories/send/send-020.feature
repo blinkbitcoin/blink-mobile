@@ -10,7 +10,11 @@ Feature: As a Blink user, I want to type how much to send in my own currency, so
   in, with the other one on a second line.
 
   Scenario: Type
-    Given I reached the amount step with a no-amount invoice
-    When I type 5 on the keypad
-    Then the hero shows $5 with its value in sats beneath
+    Given I have contacts "maria"
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "5"
+    Then I see text "$5"
     And the button reads "Next"

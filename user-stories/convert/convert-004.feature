@@ -10,7 +10,8 @@ Feature: As a Blink user, I want to be told when I ask for more than I have, so 
   **Exceeds available balance** appears under the inputs and **Review transfer** is disabled.
 
   Scenario: Amount above the balance
-    Given the "Transfer funds" screen from Bitcoin to Dollar with 10,000 sats available
-    When the user types 20,000 in the Bitcoin row
-    Then the text "Exceeds available balance" is shown in red under the inputs
+    Given my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I type "20000" into "Bitcoin"
+    Then the error line reads "Exceeds available balance"
     And the "Review transfer" button is disabled

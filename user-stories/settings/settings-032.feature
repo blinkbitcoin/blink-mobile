@@ -11,7 +11,8 @@ Feature: As a merchant, I want to see my API keys, so that I know which integrat
   above "Create API key".
 
   Scenario: No keys yet
-    Given I am logged in to a custodial account with no API keys
+    Given I am logged in to a custodial account
     When I open Settings and tap "API integration"
-    Then the "API keys" group reads "No API keys yet" above "Create API key"
-    And there is no "Inactive keys" toggle
+    Then I see "API keys", "No API keys yet" and "Create API key"
+    And "Create API key" is below "No API keys yet"
+    And I do not see text "Inactive keys"

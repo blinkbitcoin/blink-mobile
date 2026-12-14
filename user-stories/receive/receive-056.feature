@@ -10,5 +10,7 @@ Feature: As a Blink user, I want a failed request said plainly, so that I ask th
   support if this problem persists." in red.
 
   Scenario: Error
-    Given the invoice request fails
-    Then the QR box reads "Failed to generate invoice. Please contact support if this problem persists."
+    Given I am logged in
+    And network fault injection is active
+    When I open Receive
+    Then I see "Failed to generate invoice. Please contact support if this problem persists."

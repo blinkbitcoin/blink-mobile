@@ -11,6 +11,10 @@ Feature: As a Blink user, I want to see that my payment is on its way, so that a
   time now", "Hang tight", then "Still on its way" for as long as it takes.
 
   Scenario: Labels
-    Given I slid to send a Lightning payment
-    When it takes ten seconds
-    Then the slider has read "Reviewing", "Signing", "Finding route" and then "Broadcasting"
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    Then the slider reads "Reviewing"

@@ -10,9 +10,10 @@ Feature: As a Blink user, I want amounts in my own currency, so that prices make
   and flag; a search box filters by code or name, and the selected currency stays at the top.
 
   Scenario: Searching and picking a currency
-    Given I am on the display currency screen with "USD" selected
-    When I type "euro" in "Search"
-    Then the list shows "EUR - Euro" and keeps "USD" at the top
-    When I tap "EUR - Euro"
-    Then "EUR" is selected
-    And Settings reads "Display currency: EUR"
+    Given I am on "the display currency screen"
+    When I type "euro" into "Search"
+    Then I see text "EUR - Euro"
+    When I tap text "EUR - Euro"
+    And I press back
+    Then I see "Display currency"
+    And I see text "EUR"

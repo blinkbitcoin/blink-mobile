@@ -9,7 +9,11 @@ Feature: As a non-custodial user, I want to retry from the notice, so that I do 
   "Try again" shows the transfer inputs once the network is back.
 
   Scenario: Wallet back online
-    Given the "Wallet is offline" notice on the transfer screen
-    And the network is reachable again
-    When the user taps "Try again"
-    Then the "Transfer funds" inputs are shown
+    Given a Spark dollar token is configured
+    And I am on "Home"
+    When I go offline
+    And I open "Transfer funds"
+    And I go back online
+    And I tap "Try again"
+    Then I see "Transfer funds"
+    And I see "Bitcoin" and "Dollar"

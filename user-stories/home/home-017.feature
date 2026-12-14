@@ -11,6 +11,9 @@ Feature: As a custodial user, I want to understand what the Dollar Balance is, s
 
   Scenario: Custodial
     Given my account is custodial
-    When I tap the question icon on the Dollar row
+    And I am on Home
+    When I tap "Dollar"
     Then a modal titled "Your Dollar Balance is powered by Stablesats" opens
-    And "Back home" closes it
+    When I tap "Back home"
+    Then I see "Send" and "Receive"
+    And I do not see "Your Dollar Balance is powered by Stablesats"

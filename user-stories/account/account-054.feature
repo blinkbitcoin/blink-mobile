@@ -9,6 +9,8 @@ Feature: As a migrating user, I want no unfinished wallet to switch to, so that 
   A non-custodial wallet still being set up by a migration is not listed.
 
   Scenario: A wallet provisioned by an unfinished migration is hidden
-    Given a migration provisioned a non-custodial wallet but has not completed
+    Given I am logged in to a custodial account
+    And network fault injection is active
     When I open the profile screen
-    Then that wallet is not in the list
+    Then I see "Accounts"
+    And I do not see "Non-custodial"

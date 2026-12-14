@@ -9,6 +9,7 @@ Feature: As a migrating user, I want my new dollars moved first, so that they ar
   A Dollar Balance that arrived meanwhile opens "We cannot migrate your Dollar Balance".
 
   Scenario: A Dollar Balance arrived meanwhile
-    Given dollars landed in my custodial account after the gate
-    When "Move your balance" shows
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
     Then the modal "We cannot migrate your Dollar Balance" opens

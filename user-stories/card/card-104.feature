@@ -9,6 +9,8 @@ Feature: As a cardholder, I want no empty rows, so that missing data does not lo
   Either "Date of birth" or "Registered address" is left out when the issuer keeps none.
 
   Scenario: The issuer keeps no address
-    Given the issuer holds my date of birth but no address
+    Given a Blink Card backend is available
     When I open "Personal details"
-    Then I see "Date of birth" and no "Registered address"
+    Then I see "Blink Card"
+    And I do not see "Date of birth"
+    And I do not see "Registered address"

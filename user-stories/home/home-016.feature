@@ -10,6 +10,8 @@ Feature: As a Blink user in a gated region, I want the Dollar row to say why it 
   nothing.
 
   Scenario: Empty and gated
-    Given my region does not allow the Dollar Balance and it holds $0.00
+    Given a restricted region gate is active
+    And I am on Home
     When Home loads
-    Then the Dollar row is greyed and reads "not available in your region"
+    Then I see "Dollar"
+    And I see "not available in your region"

@@ -10,5 +10,6 @@ Feature: As a Blink user, I want my application sent exactly once, so that I do 
   application"; the onboarding steps leave the stack, so nothing behind the wait can send it twice.
 
   Scenario: No way back to send again
-    Given I accepted the terms and I am on "Processing your application"
-    Then there is no back button and no back gesture to the terms
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"

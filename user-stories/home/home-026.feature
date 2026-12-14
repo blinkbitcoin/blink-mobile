@@ -10,6 +10,7 @@ Feature: As a non-custodial user holding a lot, I want a stronger backup reminde
   funds" instead, with "Secure wallet".
 
   Scenario: Modal
-    Given my non-custodial wallet is not backed up and holds 30,000 sats
+    Given a funded non-custodial wallet on regtest
+    And I am on Home
     When Home is focused
     Then a modal titled "Secure your funds" opens

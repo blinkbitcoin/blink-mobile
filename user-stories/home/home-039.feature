@@ -12,8 +12,9 @@ Feature: As a non-custodial user, I want my balance even when no price can be ha
   rate available".
 
   Scenario: No rate anywhere
-    Given my non-custodial wallet holds 25,000 sats
-    And neither the wallet's own price feed nor Blink can price my display currency
+    Given network fault injection is active
+    And a funded non-custodial wallet on regtest
+    And I am on Home
     When Home loads
-    Then the balance reads "25,000 SAT"
-    And "Showing sats — no exchange rate available" is shown under it
+    Then I see text "25,000 SAT"
+    And I see "Showing sats — no exchange rate available"

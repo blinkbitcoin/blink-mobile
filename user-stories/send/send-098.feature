@@ -9,6 +9,13 @@ Feature: As a Blink user, I want the short wallet marked, so that I switch to th
   The card is outlined in red when the amount cannot be sent from that wallet.
 
   Scenario: Too little
-    Given my Bitcoin Balance holds 1,000 sats
-    When I type 2,000 sats
-    Then the wallet card is outlined in red
+    Given I have contacts "maria"
+    And my Bitcoin Balance holds 1000 sats
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "9"
+    And I tap text "9"
+    And I tap text "9"
+    Then I see "Exceeds available balance"
+    And I see "Bitcoin Balance"

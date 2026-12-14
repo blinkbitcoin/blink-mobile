@@ -9,6 +9,9 @@ Feature: As a merchant, I want a Lightning address, so that people can pay me by
   The first row of Ways to get paid shows the account's **Lightning address** with a copy icon.
 
   Scenario: Copying an existing address
-    Given I am logged in to a custodial account with the username "satoshi"
-    When I open Settings and tap "satoshi@blink.sv" under "Ways to get paid"
+    Given I am logged in to a custodial account
+    And my username is "satoshi"
+    When I open Settings
+    And I scroll to "Ways to get paid"
+    And I tap text "satoshi@blink.sv"
     Then the toast "Copied Lightning address to clipboard" appears

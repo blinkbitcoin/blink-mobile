@@ -10,6 +10,9 @@ Feature: As a cardholder, I want to know where I paid, so that I recognise the m
   MCC code.
 
   Scenario: A merchant in San Salvador
-    Given my card paid "Coffee Shop" in San Salvador, El Salvador
-    When I open the transaction
-    Then "Merchant" reads "Coffee Shop" and "Location" reads "San Salvador, El Salvador"
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Merchant"
+    And I see text "Coffee Shop"
+    And I see "Location"
+    And I see text "San Salvador, El Salvador"

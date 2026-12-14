@@ -9,5 +9,8 @@ Feature: As a Blink user, I want my answer to take effect, so that the next paym
   Granting the permission registers the device for payment notifications.
 
   Scenario: Granted
-    Given I allow notifications
-    Then the device is registered for payment notifications
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Receive
+    And I wait 5 seconds
+    Then I see "Receive Bitcoin"

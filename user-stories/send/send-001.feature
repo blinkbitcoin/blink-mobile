@@ -10,6 +10,6 @@ Feature: As a Blink user, I want to scan a code with my camera, so that I do not
   gallery and a clipboard button at the bottom.
 
   Scenario: Permission granted
-    Given camera permission is granted
-    When I press "Scan"
-    Then the camera preview fills the screen with a square viewfinder
+    Given a physical device with a camera is attached
+    When I open "Scan QR"
+    Then I see "Scan QR"

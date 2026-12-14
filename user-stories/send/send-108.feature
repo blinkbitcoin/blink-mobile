@@ -12,7 +12,9 @@ Feature: As a Blink user, I want the fee taken from the whole, so that a send-al
   amount bounces once to show it changed.
 
   Scenario: Fee taken out
-    Given I slid to 100% for an on-chain address
-    When review opens
-    Then it leads with my balance less the fee
-    And the amount bounces once
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see "Slide to send"

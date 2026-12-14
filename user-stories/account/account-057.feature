@@ -9,6 +9,7 @@ Feature: As a Blink user, I want a clean start, so that nothing of mine remains.
   Removing the last account returns to Get Started.
 
   Scenario: Removing the last account
-    Given only one custodial profile is saved, it is active and no non-custodial wallet is on the device
-    When I tap its close icon and tap "Confirm"
+    Given network fault injection is active
+    And I am on the profile screen
+    When I tap "Confirm"
     Then the app returns to Get Started

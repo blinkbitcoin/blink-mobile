@@ -10,6 +10,7 @@ Feature: As a Blink user with a large balance, I want to know how to reset 2FA, 
   support.
 
   Scenario: A mandatory authenticator is reset by support
-    Given my account has 2FA enabled and has reached the tier where it is mandatory
-    When I tap "2FA: Enabled"
-    Then the "2FA manual reset" sheet opens with a "Close" button
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "2FA: Enabled"
+    Then I see "2FA manual reset" and "Close"

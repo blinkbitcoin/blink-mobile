@@ -9,6 +9,9 @@ Feature: As a non-custodial user, I want a failed switch told, so that I know my
   Offline, the toast "Connection issue." appears and the mode does not change.
 
   Scenario: Offline
-    Given my wallet is offline
-    When I tap "Incognito Mode" and "Continue"
-    Then the toast "Connection issue." appears and the mode does not change
+    Given my active account is non-custodial
+    When I open Settings and tap "Mode: Enhanced"
+    And I go offline
+    And I tap text "Incognito"
+    And I tap "Continue"
+    Then I see text "Connection issue."

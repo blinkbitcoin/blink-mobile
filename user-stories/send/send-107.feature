@@ -9,6 +9,11 @@ Feature: As a Blink user, I want the hint gone once learned, so that the screen 
   "Slide to select amount" sits under the slider until a send whose amount I slid to goes through.
 
   Scenario: Hint learned
-    Given a payment whose amount I picked on the slider went through
-    When I open the amount step again
-    Then "Slide to select amount" is no longer shown
+    Given network fault injection is active
+    And I have contacts "maria"
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    Then I see "Add amount"
+    And I do not see "Slide to select amount"

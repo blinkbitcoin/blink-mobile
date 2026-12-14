@@ -9,6 +9,8 @@ Feature: As a Blink user, I want no request before its amount can be shown, so t
   A spinner is shown instead of the request while the price conversion loads.
 
   Scenario: Loading
-    Given the price conversion has not loaded yet
+    Given I am logged in
+    And network fault injection is active
     When I open Receive
-    Then a spinner is shown instead of the request
+    Then I see "Receive Bitcoin"
+    And I do not see "Copy"

@@ -11,8 +11,10 @@ Feature: As a new user, I want my region checked only when I actually ask for an
   Unsupported region screen.
 
   Scenario: Custodial allowed
-    Given I selected "Custodial" in create mode
-    And my region allows custodial accounts
-    When I press "Continue"
-    Then the button shows a spinner while the check runs
-    And the Terms and Conditions screen opens
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I open the Get Started screen
+    And I press "Create new account"
+    And I tap "Custodial"
+    And I press "Continue"
+    Then the Terms and Conditions screen opens

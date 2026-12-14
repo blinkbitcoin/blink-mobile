@@ -9,6 +9,14 @@ Feature: As a Blink user, I want a failure acknowledged even when unexplained, s
   A custodial failure without a known cause reads "Something went wrong".
 
   Scenario: Unknown
-    Given the server returns an unexpected error
-    When I slide to send
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
     Then I see "Something went wrong"

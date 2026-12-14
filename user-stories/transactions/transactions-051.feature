@@ -9,6 +9,7 @@ Feature: As a non-custodial user, I want an empty screen explained, so that I am
   When there is nothing to claim the screen reads "Unable to claim this deposit".
 
   Scenario: Nothing to claim
-    Given a non-custodial user with no unclaimed deposits
-    When they open "Unclaimed Deposits"
-    Then the screen reads "Unable to claim this deposit"
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    Then I see "Unable to claim this deposit"

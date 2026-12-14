@@ -11,7 +11,8 @@ Feature: As a merchant, I want a QR that never expires, so that I can print it a
   request.
 
   Scenario: Paycode
-    Given my username is "maria" and my default wallet is the Bitcoin Balance
+    Given I am logged in to a custodial account
+    And my username is "maria"
     When I open Receive
-    Then the title reads "Lightning address"
-    And the readable request is "maria@blink.sv"
+    Then I see "Lightning address"
+    And I see text "maria@blink.sv"

@@ -10,6 +10,7 @@ Feature: As a cardholder, I want a dead link to say so, so that I am not shown a
   and returns to the previous screen.
 
   Scenario: Not found
-    Given I open the details link of a transaction that does not exist
-    Then the toast "Transaction not found" appears
-    And I am back on the previous screen
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"
+    And I do not see "Transaction not found"

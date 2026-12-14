@@ -10,5 +10,9 @@ Feature: As a non-custodial user, I want incoming sats converted to my stable ba
   wait until the conversion is done" with a spinner.
 
   Scenario: Converting
-    Given a non-custodial Dollar Balance invoice is paid
-    Then the QR box reads "Please wait until the conversion is done"
+    Given my active account is non-custodial
+    And a Spark dollar token is configured
+    And a funded non-custodial wallet on regtest
+    And I am on "Receive"
+    When I wait 2 seconds
+    Then I see "Please wait until the conversion is done"

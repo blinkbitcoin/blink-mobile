@@ -11,6 +11,11 @@ Feature: As a Blink user, I want the amount sheet to open in the unit I think in
   Balance). With no choice yet it opens in the display currency.
 
   Scenario: First time
-    Given my display currency is EUR and I never swapped an amount keypad
-    When I tap "Set amount"
-    Then the amount is typed in EUR
+    Given I am logged in
+    And I open Settings and tap "Display currency"
+    When I tap text "EUR"
+    And I press back
+    And I press back
+    And I tap "Receive"
+    And I tap "Set amount"
+    Then I see text "EUR"

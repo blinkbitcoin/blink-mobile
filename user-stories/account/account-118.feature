@@ -9,6 +9,8 @@ Feature: As a trial user, I want my case named, so that I understand.
   For a trial account the prompt starts "You can no longer receive funds to this trial account."
 
   Scenario: Receiving disabled on a trial account
-    Given the wind-down has disabled receiving for my Level 0 account
+    Given I am logged in to a custodial account at Level 0
+    And a restricted region gate is active
     When I open the app
-    Then the modal "Migrate now to a non-custodial account" starts "You can no longer receive funds to this trial account."
+    Then the modal "Migrate now to a non-custodial account" opens
+    And I see text "You can no longer receive funds to this trial account."

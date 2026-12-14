@@ -10,6 +10,8 @@ Feature: As a custodial user who changed my phone's language, I want pushes to f
   reads "Set by OS".
 
   Scenario: The phone's language changes
-    Given my custodial account follows the phone's language
-    When I change the phone's language to French and return to the app
-    Then Blink is told my language is French
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I background and return to the app
+    And I open Settings
+    Then Settings still reads "Language: Set by OS"

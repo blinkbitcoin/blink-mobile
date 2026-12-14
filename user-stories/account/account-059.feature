@@ -9,6 +9,8 @@ Feature: As a non-custodial user, I want no removal without a check, so that fun
   A probe that fails toasts "Couldn't verify the wallet's balance. Please try again."
 
   Scenario: The balance check fails
-    Given the wallet cannot be reached
-    When I tap the close icon on "hal@blink.sv"
+    Given my active account is non-custodial
+    And network fault injection is active
+    And I am on the profile screen
+    When I tap text "hal@blink.sv"
     Then the toast "Couldn't verify the wallet's balance. Please try again." appears

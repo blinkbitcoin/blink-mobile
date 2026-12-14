@@ -9,6 +9,9 @@ Feature: As a developer, I want a test number ready, so that local logins are qu
   On the Local instance the phone field is prefilled with 66667777.
 
   Scenario: Local instance prefill
-    Given a dev build points at Local
-    When the phone number screen opens
-    Then the number field already holds 66667777
+    Given I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    Then I see "Account set up"
+    And I see text "66667777"

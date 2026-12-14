@@ -11,6 +11,12 @@ Feature: As a Blink user, I want an unmistakable sign that my payment went throu
   "Sent", with "Receipt" and "Close".
 
   Scenario: Sent
-    Given I slid to send $5.00 to maria@blink.sv
-    When the payment succeeds
-    Then the screen reads "Sent" over the amount with "Receipt" and "Close"
+    Given my Bitcoin Balance holds 100000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    Then I see "Sent", "Receipt" and "Close"

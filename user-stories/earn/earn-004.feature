@@ -10,7 +10,5 @@ Feature: As a Blink user, I want to know when I have finished every lesson, so t
   know when there's more to unearth".
 
   Scenario: All done
-    Given a user who completed every section
-    When they open the "Earn" tab
-    Then the background is orange
-    And the text "That's all for now, we'll let you know when there's more to unearth" is shown at the top
+    Given I am on "Learn"
+    Then I see "That's all for now, we'll let you know when there's more to unearth"

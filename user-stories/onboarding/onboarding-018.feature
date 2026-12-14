@@ -11,6 +11,6 @@ Feature: As a level-zero user, I want to add my phone number to my trial account
   prompt, or back to Home.
 
   Scenario: Upgrade from a prompt
-    Given I am a level-zero user who pressed "Upgrade to Level 1"
-    When I confirm the code sent to my number
-    Then the "Welcome to Level 1" steps open
+    Given I am logged in to a custodial account at Level 0
+    When I open Settings
+    Then I see "Welcome to Level 1"

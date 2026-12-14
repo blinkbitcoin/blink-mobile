@@ -10,7 +10,8 @@ Feature: As a trial user past the deadline, I want reassurance, so that I move m
   control.
 
   Scenario: A trial account after the deadline
-    Given my Level 0 account has been closed by the wind-down
+    Given I am logged in to a custodial account at Level 0
+    And a restricted region gate is active
     When I open the app
-    Then "Account not accessible" starts "Trial accounts are now closed. Your balance is safe."
-    And there is no close control
+    Then I see "Account not accessible"
+    And I see text "Trial accounts are now closed. Your balance is safe."

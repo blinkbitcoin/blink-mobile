@@ -10,6 +10,7 @@ Feature: As a non-custodial user, I want a tiny deposit explained, so that I wai
   refund to an on-chain address."
 
   Scenario: Below the dust limit
-    Given an unclaimed deposit that is below the dust limit after fees
-    When the user opens "Unclaimed Deposits"
-    Then its card reads "This deposit is too small to claim after fees. Wait for lower fees or refund to an on-chain address."
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    Then I see "This deposit is too small to claim after fees. Wait for lower fees or refund to an on-chain address."

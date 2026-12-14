@@ -10,5 +10,7 @@ Feature: As a Blink user, I want my usual recipients one tap away, so that repea
 
   Scenario: List
     Given I have contacts "maria" and "jackie"
-    When I open Send
-    Then both are listed under "Or Saved", the most paid first
+    When I open "Send"
+    Then I see "Or Saved"
+    And I see text "maria"
+    And I see text "jackie"

@@ -9,7 +9,7 @@ Feature: As a Blink user, I want an empty history said plainly, so that I know w
   With no history the list reads **No transaction to show**, with Send still shown.
 
   Scenario: No transactions
-    Given a contact with no transactions
-    When the user opens their detail
-    Then the list reads "No transaction to show"
-    And the "Send" button is shown
+    Given I have contacts "maria"
+    And I am on "All Contacts"
+    When I tap text "maria@blink.sv"
+    Then I see "No transaction to show" and "Send"

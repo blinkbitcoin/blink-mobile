@@ -9,6 +9,9 @@ Feature: As a Blink user, I want my choice kept, so that the phone does not chan
   A language picked in the app is never overwritten by the phone's.
 
   Scenario: A picked language is kept
-    Given I picked "Español" on the language screen
-    When my phone's language is French and I open the app
-    Then Blink keeps Spanish as my language
+    Given I am on "the language screen"
+    When I tap text "Español"
+    And I restart the app
+    And I open Settings
+    Then I see "Language"
+    And I see text "Español"

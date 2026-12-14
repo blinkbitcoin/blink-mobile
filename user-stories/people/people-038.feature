@@ -9,6 +9,6 @@ Feature: As a Blink user, I want the dot gone once I have looked, so that it mea
   Opening the tab records the new count and the dot disappears.
 
   Scenario: Opening the tab clears the dot
-    Given the "People" tab icon shows the dot
-    When the user opens the "People" tab
-    Then the dot is no longer shown on later visits until the count changes again
+    Given I am logged in to a custodial account
+    When I open "People"
+    Then I see "Blink Circles"

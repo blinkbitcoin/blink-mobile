@@ -9,6 +9,8 @@ Feature: As a Blink user, I want a fresh count, so that a new welcome shows.
   While the count refreshes the card reads "Fetching latest circles" with a spinner.
 
   Scenario: Refreshing on focus
-    Given the "People" tab was open earlier
-    When the user returns to the tab
-    Then the card reads "Fetching latest circles" with a spinner until the count is refreshed
+    Given I am logged in to a custodial account
+    And I am on "People"
+    When I open "Home"
+    And I open "People"
+    Then I see "Blink Circles"

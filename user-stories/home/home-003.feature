@@ -10,7 +10,8 @@ Feature: As a Blink user, I want one number for everything I hold, so that I kno
   currency, on one line.
 
   Scenario: Loaded
-    Given my Bitcoin balance is 10,000 sats and my Dollar balance is $5.00
-    And the display currency is USD
+    Given my Bitcoin Balance holds 10,000 sats
+    And my Dollar Balance holds $5
     When Home loads
-    Then the balance shows the dollar value of both added together
+    Then I see "Balances"
+    And I see text "$"

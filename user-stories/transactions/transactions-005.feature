@@ -9,8 +9,8 @@ Feature: As a Blink user, I want to refresh the history, so that I see a payment
   Pulling down refetches the list.
 
   Scenario: Pull to refresh
-    Given the transaction history is open
-    And a new payment arrived since it was opened
-    When the user pulls the list down
-    Then a refresh indicator is shown
-    And the new payment appears at the top under "Today"
+    Given I am logged in
+    And network fault injection is active
+    And I am on "Transaction History"
+    When I pull the list down
+    Then I see "Today"

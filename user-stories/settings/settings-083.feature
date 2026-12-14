@@ -9,6 +9,8 @@ Feature: As a Blink user, I want to follow my phone again, so that I do not set 
   The first entry, "Default (OS)", returns to the phone's language.
 
   Scenario: Back to the OS language
-    Given I have picked a language
-    When I tap "Default (OS)"
+    Given I am on "the language screen"
+    When I tap text "Español"
+    And I tap "Default (OS)"
+    And I press back
     Then Settings reads "Language: Set by OS"

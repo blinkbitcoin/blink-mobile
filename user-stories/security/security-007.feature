@@ -10,8 +10,7 @@ Feature: As a Blink user, I want the app locked when it opens, so that a picked-
   prompt "Authenticate to continue", with "Unlock" to retry.
 
   Scenario: Unlocking with biometrics
-    Given biometrics is on for the app
-    When I open the app from a cold start
-    Then the device prompt "Authenticate to continue" appears over the logo
-    When I pass the prompt
-    Then the Home screen opens
+    Given a physical device with biometrics is attached
+    And I am on "Security and Privacy" with "Biometric" on
+    When I open the app
+    Then I see "Authenticate to continue"

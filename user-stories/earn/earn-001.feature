@@ -11,8 +11,7 @@ Feature: As a Blink user, I want to see my progress through the lessons, so that
   the sats from completed quizzes.
 
   Scenario: Fresh start
-    Given a level-one custodial user who has answered no quiz
-    When they open the "Earn" tab
-    Then the header reads "You Earned" over "0 sats"
-    And the first section "Bitcoin: What is it?" is highlighted at the bottom of the path
-    And every later section is dimmed
+    Given I am logged in to a custodial account at Level 1
+    When I open "Learn"
+    Then I see "You Earned" and "Bitcoin: What is it?"
+    And I see text "0 sats"

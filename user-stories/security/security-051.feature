@@ -10,9 +10,14 @@ Feature: As a non-custodial user, I want my phrase never painted where it can be
   protection could not be turned on." with "Try Again" and "Back".
 
   Scenario: Protection unavailable
-    Given screenshot protection cannot be turned on
-    When I open the backup phrase screen
+    Given network fault injection is active
+    And my active account is non-custodial
+    When I open Settings and tap "Backup phrase"
+    And I tap "I understand nobody can recover my wallet if I lose this phrase"
+    And I tap "I understand if somebody gets this phrase, they can steal all my funds."
+    And I tap "Nobody is asking me for this information via message or a call"
+    And I tap "Continue"
     Then I see "This screen stays hidden because screenshot protection could not be turned on."
-    And "Try Again" and "Back"
+    And I see "Try Again" and "Back"
     When I tap "Back"
-    Then I return to the previous screen
+    Then I see "Keep your backup phrase secret!"

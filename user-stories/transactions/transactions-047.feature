@@ -9,5 +9,8 @@ Feature: As a Blink user, I want a late batch told as imminent, so that I keep w
   Once the estimate is due the box reads "momentarily".
 
   Scenario: Estimate reached
-    Given the queued transaction's estimated time has passed
-    Then the info box reads "Your transaction is queued. It should appear in the mempool momentarily."
+    Given I am logged in
+    And network fault injection is active
+    When I open the transaction history
+    And I tap text "OnChain"
+    Then I see text "Your transaction is queued. It should appear in the mempool momentarily."

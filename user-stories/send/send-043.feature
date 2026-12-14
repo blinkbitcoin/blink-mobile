@@ -11,7 +11,10 @@ Feature: As a non-custodial user, I want to pay an invoice priced in fractions o
   what leaves the wallet.
 
   Scenario: Fractional invoice
-    Given my non-custodial wallet holds 10,000 sats
-    When I open an invoice for 1,000.5 sats
-    Then the amount step shows 1,001 sats with no keypad
-    And sliding to send pays the invoice
+    Given a funded non-custodial wallet on regtest
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see text "1,001"
+    And I see "Slide to send"

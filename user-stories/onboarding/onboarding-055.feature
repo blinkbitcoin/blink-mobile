@@ -9,7 +9,9 @@ Feature: As a Blink user abroad, I want to pick my country, so that the code goe
   Choosing another country updates the calling code and focuses the number field again.
 
   Scenario: Changing the country
-    Given I am on the phone number screen
-    When I open the country picker and choose another country
-    Then the calling code updates
-    And the number field is focused again
+    Given I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    Then I see "Account set up"
+    And I see "Phone Number"

@@ -10,8 +10,10 @@ Feature: As a user with a dollar balance, I want the migration to empty my dolla
   opens from Dollar to Bitcoin with **100%** already applied, ignoring any remembered direction.
 
   Scenario: Arriving from the migration
-    Given a user with $5 in the dollar wallet who started the migration to non-custodial
-    When the migration sends them to "Transfer funds"
+    Given my Dollar Balance holds $5
+    And I am on "Settings"
+    When I scroll to and tap "Move to non-custodial"
     Then the top row shows "Dollar" and the bottom row shows "Bitcoin"
-    And the "100%" chip is highlighted with the full $5.00 in the Dollar row
+    And I see text "100%"
+    And I see text "$5.00"
     And the "Review transfer" button is enabled

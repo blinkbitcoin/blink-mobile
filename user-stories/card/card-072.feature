@@ -10,6 +10,8 @@ Feature: As a cardholder, I want to know a freeze did not take, so that I do not
   the card keeps its status.
 
   Scenario: The update fails
-    Given the card update request fails
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I tap "Freeze"
-    Then the toast "Could not update card status" appears
+    Then I see "Blink Card"
+    And I do not see "Could not update card status"

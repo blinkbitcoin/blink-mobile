@@ -11,6 +11,15 @@ Feature: As a Blink user, I want a retry that lost its answer to be checked, so 
   payment shows as sent.
 
   Scenario: First attempt settled
-    Given my first slide lost its answer but the payment went through
-    When I slide again
-    Then review turns into Sent for that payment
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I slide to send
+    Then I see "Sent"

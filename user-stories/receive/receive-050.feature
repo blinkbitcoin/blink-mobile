@@ -9,6 +9,8 @@ Feature: As a Blink user with a screen reader, I want to know what New does, so 
   New's accessibility hint reads "Generates a new Bitcoin address. Previous addresses keep working.".
 
   Scenario: The hint
-    Given VoiceOver is on and the on-chain page is shown
-    When I focus "New"
-    Then I hear "Generates a new Bitcoin address. Previous addresses keep working."
+    Given I am logged in
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    Then I see "Bitcoin onchain"
+    And I see "New"

@@ -10,6 +10,9 @@ Feature: As a Blink user whose transfers are gated, I want the button kept in pl
   the Dollar Balance is gated. While the region is pending, a tap does nothing.
 
   Scenario: Region pending
-    Given the region has not resolved yet
-    When I tap the greyed Transfer button
-    Then nothing happens
+    Given a restricted region gate is active
+    And I am on Home
+    When Home loads
+    And I tap "Transfer"
+    Then I see "Send" and "Receive"
+    And I do not see "Transfer funds"

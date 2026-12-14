@@ -9,6 +9,7 @@ Feature: As a Blink user, I want a broken on-chain address caught, so that coins
   A bitcoin address that cannot be parsed reads "We can't parse this Bitcoin address…".
 
   Scenario: Bad bitcoin address
-    Given I open Send
-    When I paste a bitcoin address with a wrong checksum
-    Then I see a line starting "We can't parse this Bitcoin address"
+    Given I am on "Send"
+    When I type "bc1qinvalidchecksum000000000000000000000000" into "Invoice or Address"
+    And I tap "Next"
+    Then I see "We can't parse this Bitcoin address. Please try again."

@@ -9,6 +9,7 @@ Feature: As a Blink user, I want to retry a failed setup, so that I can still pr
   A setup that cannot start shows "Error" with "Try Again".
 
   Scenario: The setup cannot start
-    Given the setup request fails
-    When the setup key screen opens
-    Then I see "Error" with "Try Again"
+    Given network fault injection is active
+    And I am logged in to a custodial account at Level 1
+    When I open Settings and tap "2FA: Disabled"
+    Then I see "Error" and "Try Again"

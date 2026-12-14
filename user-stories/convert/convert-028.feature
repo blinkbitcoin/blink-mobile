@@ -9,6 +9,12 @@ Feature: As a Blink user who changed display currency, I want a sensible focus, 
   A remembered display-currency field falls back to the "from" row when that input is hidden.
 
   Scenario: Switched to USD
-    Given I last typed in the display-currency input and then switched my display currency to USD
-    When I open "Transfer funds"
-    Then the "from" row is focused
+    Given I am on "Display currency"
+    When I tap text "EUR"
+    And I open "Transfer funds"
+    And I type "10"
+    And I open "Display currency"
+    And I tap text "USD"
+    And I open "Transfer funds"
+    Then the top row shows "Bitcoin" and the bottom row shows "Dollar"
+    And I do not see text "€0"

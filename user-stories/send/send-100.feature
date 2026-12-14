@@ -9,6 +9,13 @@ Feature: As a Blink user, I want my unit remembered, so that I do not swap every
   The swapped currency is kept for the next amount.
 
   Scenario: Next send
-    Given I swapped the keypad to sats on my last send
-    When I open the amount step again
-    Then the keys type in sats
+    Given I have contacts "maria"
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "5"
+    And I tap text "$5"
+    And I press back
+    And I tap "Next"
+    Then I see text "SAT"

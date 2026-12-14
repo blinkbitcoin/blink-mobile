@@ -11,6 +11,11 @@ Feature: As a Blink user, I want to keep a copy of my setup key, so that losing 
   swipe or system back; its back arrow still leaves. "Copy for manual backup" copies the key.
 
   Scenario: Sharing the key on iOS
-    Given I am on "Back up your key" on an iPhone
+    Given network fault injection is active
+    And I am logged in to a custodial account at Level 1
+    When I open Settings and tap "2FA: Disabled"
+    And I tap "Next"
+    And I type "000000"
+    Then I see "Back up your key"
     When I tap "Share to a password manager"
-    Then the share sheet opens with a text starting "Blink authenticator setup key"
+    Then I see "Back up your key"

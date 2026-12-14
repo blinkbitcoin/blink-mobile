@@ -11,6 +11,6 @@ Feature: As a non-custodial user, I want my emergency bundle one tap from Settin
   move onchain without Blink.
 
   Scenario: The row opens the Emergency exit screen
-    Given my active account is non-custodial and has not completed a backup
+    Given my active account is non-custodial
     When I open Settings and tap "Emergency exit"
-    Then the "Emergency exit" screen opens with "Download bundle" and "Learn more about unilateral exit"
+    Then I see "Emergency exit", "Download bundle" and "Learn more about unilateral exit"

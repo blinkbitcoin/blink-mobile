@@ -9,6 +9,12 @@ Feature: As a Blink user, I want my tier on review, so that I confirm the speed 
   An on-chain review lists "Transaction priority" in the details card.
 
   Scenario: Tier listed
-    Given I chose Economy for an on-chain send
-    When review opens
-    Then the details card lists "Transaction priority" Economy
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I tap "Transaction priority"
+    And I tap "Economy"
+    And I tap "Next"
+    Then the "Transaction priority" row reads "Economy"

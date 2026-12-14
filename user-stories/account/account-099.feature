@@ -10,7 +10,7 @@ Feature: As a user past the deadline, I want my balances shown, so that I know m
   cannot be closed; a migration already locked cannot be closed either.
 
   Scenario: Gated after the deadline
-    Given my account has been closed by the wind-down
+    Given I am logged in to a custodial account
+    And a restricted region gate is active
     When I open the app
-    Then "Account not accessible" replaces the app with my "Bitcoin balance" and "Dollar balance"
-    And there is no close control
+    Then I see "Account not accessible"

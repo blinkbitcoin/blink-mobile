@@ -9,6 +9,12 @@ Feature: As a Blink user, I want my unit remembered after a restart, so that the
   The currency choice is kept per account across restarts.
 
   Scenario: After a restart
-    Given I last swapped the amount keypad to SAT
-    When I restart the app and tap "Set amount" on a Bitcoin request
-    Then the amount is typed in SAT
+    Given I am logged in
+    And I am on "Receive"
+    When I tap "Set amount"
+    And I tap text "SAT"
+    And I press back
+    And I restart the app
+    And I open Receive
+    And I tap "Set amount"
+    Then I see text "SAT"

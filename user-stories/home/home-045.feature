@@ -9,6 +9,10 @@ Feature: As a Blink user offline, I want my last balance kept, so that a dead co
   A loaded account keeps its last balance when a refresh fails offline.
 
   Scenario: Offline refresh
-    Given my balance loaded earlier and I am now offline
-    When I pull to refresh
-    Then the balance I had stays on screen
+    Given my Bitcoin Balance holds 10,000 sats
+    And I am on Home
+    When Home loads
+    And I go offline
+    And I pull the list down
+    Then I see "Balances"
+    And I see text "10,000 SAT"

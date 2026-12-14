@@ -9,6 +9,14 @@ Feature: As a Blink user, I want to see it stayed inside Blink, so that I know w
   The Type row reads "Blink to Blink" for a payment between Blink accounts.
 
   Scenario: Blink to Blink
-    Given the payment went to another Blink account
-    When the receipt opens
-    Then the Type row reads "Blink to Blink"
+    Given I am logged in to a custodial account
+    And my Bitcoin Balance holds 100000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I tap "Receipt"
+    Then the "Type" row reads "Blink to Blink"

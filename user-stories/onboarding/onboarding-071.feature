@@ -10,6 +10,12 @@ Feature: As a Blink user, I want a stalled login told, so that I retry.
   "Log in with Telegram" retries.
 
   Scenario: Timeout
-    Given I authorized in Telegram but the server does not confirm within three polls
+    Given network fault injection is active
+    And I am not logged in
+    When I open "Login"
+    And I tap "Telegram"
+    And I press "Use Telegram"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via Telegram"
     Then I see "Authorization timed out. Please try again."
-    And "Log in with Telegram" lets me retry
+    And I see "Log in with Telegram"

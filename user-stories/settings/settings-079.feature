@@ -11,6 +11,7 @@ Feature: As a non-custodial user, I want to know why Dollar is unavailable, so t
 
   Scenario: Non-custodial can only pick Bitcoin
     Given my active account is non-custodial
-    When I open "Default receive" and tap "Dollar (Stablecoin)"
-    Then "Bitcoin" keeps the check mark
-    And the info text reads "Dollar receive is not available as a default receive option for non-custodial accounts."
+    When I open Settings and tap "Default receive"
+    And I tap "Dollar (Stablecoin)"
+    Then I see "Bitcoin"
+    And I see "Dollar receive is not available as a default receive option for non-custodial accounts."

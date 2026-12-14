@@ -12,7 +12,9 @@ Feature: As a Blink user, I want to type my number with the right country code, 
   channel: "Send via SMS", "Send via WhatsApp" or "Send via Telegram".
 
   Scenario: Country detected
-    Given my device is in El Salvador
-    When the phone number screen opens
-    Then the country picker shows the SV flag and +503
-    And the number field is focused
+    Given I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    Then I see "Account set up"
+    And I see "Phone Number"

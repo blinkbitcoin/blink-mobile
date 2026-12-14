@@ -12,8 +12,13 @@ Feature: As a Blink user new to authenticator apps, I want to be shown what one 
   minutes"; "Get started" opens "Get an authenticator app".
 
   Scenario: The introduction
-    Given Home shows "Add an authenticator to protect your funds"
-    When I tap "Set authenticator"
-    Then I see "Protect your funds with an authenticator" with "Stops account takeovers", "Be safe even if your number is stolen" and "Takes about 2 minutes"
+    Given I am logged in to a custodial account at Level 1
+    When I open Settings and tap "Set two-factor authentication"
+    And I tap "Set authenticator"
+    Then I see "Protect your funds with an authenticator"
+    And I see "Stops account takeovers", "Be safe even if your number is stolen" and "Takes about 2 minutes"
     When I tap "Get started"
-    Then "Get an authenticator app" lists "Google Authenticator", "Proton Authenticator" and "2FAS Auth"
+    Then I see "Get an authenticator app"
+    And I see text "Google Authenticator"
+    And I see text "Proton Authenticator"
+    And I see text "2FAS Auth"

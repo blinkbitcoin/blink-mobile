@@ -9,11 +9,17 @@ Feature: As a user browsing without a wallet, I want to dismiss the prompt, so t
   Swiping the sheet down, or tapping the dimmed area above it, closes it and leaves Home as it was.
 
   Scenario: Swipe down
-    Given the sheet is open
-    When I swipe it down
-    Then it closes and I stay on Home
+    Given I am not logged in
+    And I am on Home
+    When I press "Receive"
+    And I pull the list down
+    Then I see "Send" and "Receive"
+    And I do not see "Log in or create an account to access your wallet"
 
   Scenario: Tap outside
-    Given the sheet is open
-    When I tap above it
-    Then it closes
+    Given I am not logged in
+    And I am on Home
+    When I press "Receive"
+    And I press back
+    Then I see "Send" and "Receive"
+    And I do not see "Log in or create an account to access your wallet"

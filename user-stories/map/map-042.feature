@@ -10,6 +10,7 @@ Feature: As a Blink user, I want a dead tap explained, so that I copy the detail
   open that link".
 
   Scenario: Unopenable link
-    Given a sheet with a phone row on a device without a dialer
-    When the user taps the phone row
-    Then a toast reads "Nothing on this phone can open that link"
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    Then I see "Nothing on this phone can open that link"

@@ -10,6 +10,8 @@ Feature: As a Blink user, I want tiny payments to pass quietly, so that zaps do 
   (SAT)" in Notifications says otherwise, gets no splash.
 
   Scenario: Below the minimum
-    Given my splash minimum is 100 SAT
-    When a payment of 99 SAT lands
-    Then no splash is shown
+    Given I am logged in on Home
+    And network fault injection is active
+    When I wait 2 seconds
+    Then I see "Send" and "Receive"
+    And I do not see "You received"

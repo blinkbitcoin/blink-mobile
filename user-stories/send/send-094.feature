@@ -9,5 +9,8 @@ Feature: As a Blink user, I want a long code shown by its ends, so that I can co
   A raw address or invoice heads the step shortened to its first 10 and last 8 characters.
 
   Scenario: Invoice
-    Given I reached the amount step with a Lightning invoice
-    Then the invoice's first 10 and last 8 characters head the screen
+    Given network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then I see "Add amount"

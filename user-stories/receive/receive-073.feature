@@ -9,5 +9,8 @@ Feature: As a non-custodial user, I want on-chain deposits in bitcoin, so that t
   On a non-custodial account the on-chain page always receives bitcoin and its pill cannot be toggled.
 
   Scenario: On-chain page
-    Given my non-custodial account is on the on-chain page
-    Then the request is for bitcoin and the pill cannot be toggled
+    Given my active account is non-custodial
+    And I am on "Receive"
+    When I tap "Bitcoin onchain"
+    Then I see "Bitcoin onchain"
+    And "Bitcoin" is disabled

@@ -10,6 +10,11 @@ Feature: As a Blink user reading on, I want to be asked once, so that I am not i
   visit.
 
   Scenario: Second section
-    Given I chose "Continue (No Rewards)" earlier on this visit
-    When I tap another section that is past today's limit
-    Then it opens without the modal
+    Given I am logged in to a custodial account
+    And I am on "Learn"
+    When I tap "What is Money? "
+    And I tap "Continue (No Rewards)"
+    And I press back
+    And I tap "How Does Money Work? "
+    Then I see "Continue"
+    And I do not see "Continue without rewards?"

@@ -9,6 +9,7 @@ Feature: As a Blink user, I want the full picture from the card, so that I see m
   Tapping the card or "View My Circles" opens the dashboard.
 
   Scenario: Opening the dashboard
-    Given the "Blink Circles" card
-    When the user taps the card or "View My Circles"
-    Then the "My Circles" screen opens
+    Given I am logged in to a custodial account
+    And I am on "People"
+    When I tap "View My Circles"
+    Then I see "My Circles"

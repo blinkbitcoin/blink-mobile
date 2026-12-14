@@ -11,8 +11,8 @@ Feature: As a Blink user, I want preset percentages of my balance, so that I can
   then the chip stays highlighted.
 
   Scenario: Tapping a chip
-    Given the "Transfer funds" screen from Bitcoin to Dollar with 10,000 sats available
-    When the user taps the "50%" chip
-    Then the chip shows a spinner and the amount inputs are locked briefly
-    And the Bitcoin row shows 5,000 sats
-    And the "50%" chip is highlighted
+    Given my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I tap text "50%"
+    Then I see text "5,000"
+    And the "Review transfer" button is enabled

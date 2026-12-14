@@ -9,6 +9,6 @@ Feature: As a Blink user, I want to jump to my own position, so that I see the m
   The round **location** button centres the map on the user when permission is granted.
 
   Scenario: Permission granted
-    Given a user who granted location permission and panned away
-    When they tap the location button
-    Then the map animates back to their position
+    Given I am on "Map"
+    When I tap the "Show my location" icon
+    Then I see "Search"

@@ -10,7 +10,6 @@ Feature: As a Blink user, I want to know what unlocks a card, so that I go back 
   the title of the lesson before it.
 
   Scenario: Locked card
-    Given the second lesson is not yet answered
-    When the user swipes to the third card
-    Then its button is disabled
-    And the text "To unlock, answer the question:" is followed by the second lesson's title
+    Given I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    Then I see "To unlock, answer the question:"

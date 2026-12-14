@@ -10,6 +10,10 @@ Feature: As a Blink user, I want a repriced send-all shown, so that I check it.
   you send.".
 
   Scenario: Price moved
-    Given I am on review for a send-all and the price moved
-    When I slide to send
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
     Then a toast reads "The price moved, so the amounts were updated. Check them before you send."

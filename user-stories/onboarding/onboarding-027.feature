@@ -10,7 +10,10 @@ Feature: As a new user, I want a clear end to onboarding, so that I know I can s
   when the step was reached after confirming an email.
 
   Scenario: Done
-    Given I am on the "All set!" step
-    When I press "Done"
-    Then I land on Home
-    And pressing back does not return to onboarding
+    Given a trial Level 0 device account
+    And I am logged in to a custodial account at Level 1
+    When I open Home
+    And I press "Done"
+    Then Home loads
+    When I press back
+    Then Home loads

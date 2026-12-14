@@ -10,7 +10,11 @@ Feature: As a Blink user, I want my note to reach the payee, so that they know w
   comments, a note I typed is sent along as the comment.
 
   Scenario: Comment to a Lightning address
-    Given I am on the amount step for a Lightning address that accepts comments
-    And the note field shows the address's own description
-    When I replace it with "Lunch" and press "Next"
-    Then the payee receives "Lunch" as my comment
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I type "alice@example.com" into "Invoice or Address"
+    And I tap "Next"
+    And I type "Lunch" into "Add note"
+    And I tap "Next"
+    Then I see text "Lunch"

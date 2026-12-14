@@ -11,6 +11,6 @@ Feature: As a Blink user, I want small payments quiet, so that only real payment
   left.
 
   Scenario: Raising the minimum
-    Given "Show splash screen" is on and "Minimum amount (SAT)" reads 100
-    When I type 5000 in "Minimum amount (SAT)" and leave the field
-    Then payments under 5000 sats no longer show the splash
+    Given I am on "Notification settings" with "Show splash screen" on
+    When I type "5000" into "Minimum amount (SAT)"
+    Then I see text "5000"

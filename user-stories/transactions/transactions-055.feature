@@ -9,6 +9,7 @@ Feature: As a non-custodial user, I want a vanished deposit marked, so that I st
   A spent output reads "This deposit is no longer available on the network." in red.
 
   Scenario: Output no longer on the network
-    Given an unclaimed deposit whose output has been spent
-    When the user opens "Unclaimed Deposits"
-    Then its card reads "This deposit is no longer available on the network." in red
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    Then I see "This deposit is no longer available on the network."

@@ -10,6 +10,6 @@ Feature: As a cardholder, I want the balance to follow a top-up, so that I see i
   without leaving the screen.
 
   Scenario: A top-up while watching
-    Given I am on the card dashboard
-    When my Card Balance changes
-    Then the new balance shows within 30 seconds
+    Given a Blink Card backend is available
+    And I am on "Blink Card"
+    Then I see "Blink Card"

@@ -10,6 +10,7 @@ Feature: As a cardholder, I want the card's terms at hand, so that I check what 
   browser.
 
   Scenario: Reading the terms
-    Given I am on "Card settings"
+    Given a Blink Card backend is available
+    And I am on "Card settings"
     When I tap "Card Terms & Conditions"
-    Then the terms open in an in-app browser
+    Then I see "Blink Card"

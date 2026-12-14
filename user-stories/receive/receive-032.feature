@@ -10,7 +10,8 @@ Feature: As a merchant, I want to paste my address, so that I can send it in a m
   clipboard".
 
   Scenario: Copy
-    Given the paycode is shown
-    When I press "Copy"
-    Then "maria@blink.sv" is on the clipboard
-    And a toast reads "Lightning address has been copied in the clipboard"
+    Given I am logged in
+    And my username is "maria"
+    And I am on "Receive"
+    When I tap "Copy"
+    Then I see "Lightning address has been copied in the clipboard"

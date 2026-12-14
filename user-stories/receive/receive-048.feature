@@ -9,6 +9,7 @@ Feature: As a Blink user, I want to send the request through any app, so that th
   **Share** opens the system share sheet with the same text Copy would copy.
 
   Scenario: Share
-    Given a Lightning invoice is shown
-    When I press "Share"
-    Then the share sheet opens with the invoice text
+    Given I am logged in
+    And I am on "Receive"
+    When I tap "Share"
+    Then I see "Lightning invoice"

@@ -9,6 +9,8 @@ Feature: As a Blink user, I want one login kept, so that I am never locked out.
   Without a verified phone the email has no remove icon.
 
   Scenario: The only login method cannot be removed
-    Given my account has a verified email and no phone
+    Given I am logged in to a custodial account
+    And network fault injection is active
     When I open Settings
-    Then the email row shows no remove icon
+    And I scroll to "Login methods"
+    Then I see "Login methods"

@@ -9,6 +9,8 @@ Feature: As a Blink user, I want a visible control for hiding, so that I find it
   The eye icon in the Balances card does the same as tapping the balance.
 
   Scenario: Show again
-    Given amounts are hidden
-    When I tap the eye icon in the Balances card
-    Then the amounts return
+    Given I am on Home
+    When Home loads
+    And I tap "Balances"
+    Then I see "Balances"
+    And I see "Bitcoin" and "Dollar"

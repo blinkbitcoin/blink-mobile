@@ -9,6 +9,11 @@ Feature: As a Blink user, I want no extra digits, so that a stray tap does not b
   A seventh digit is ignored.
 
   Scenario: More than six digits
-    Given I typed six digits
-    When I type a seventh
-    Then the field ignores it
+    Given I am not logged in
+    When I open "Login"
+    And I tap "SMS"
+    And I press "Use SMS"
+    And I type "66667777" into "Phone Number"
+    And I press "Send via SMS"
+    And I type "1234567" into "6 Digit Code"
+    Then I see text "123456"

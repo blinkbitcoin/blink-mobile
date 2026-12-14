@@ -9,6 +9,10 @@ Feature: As a Blink user, I want my expiry kept when I switch wallets, so that I
   The chosen expiry is remembered per wallet while the screen is open.
 
   Scenario: Switching back
-    Given I chose 4 hours on a bitcoin invoice
-    When I switch to Dollar and back to Bitcoin
-    Then the link reads "Expiration Time: 4h"
+    Given I am logged in
+    And I am on "Receive"
+    When I tap "Expiration Time"
+    And I tap text "4 hours"
+    And I tap "Bitcoin"
+    And I tap "Dollar"
+    Then I see text "Expiration Time: 4h"

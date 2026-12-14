@@ -9,6 +9,7 @@ Feature: As a Blink user, I want stale places flagged, so that I check before go
   A place surveyed more than a year ago shows **Last verified {date}** with a warning icon.
 
   Scenario: Surveyed more than a year ago
-    Given a place last surveyed two years ago
-    When the user opens its sheet
-    Then the status row reads "Last verified" followed by that date with a warning icon
+    Given live BTCMap submission is available
+    And I am on "Map"
+    When I tap text "Café Lolita"
+    Then I see text "Last verified"

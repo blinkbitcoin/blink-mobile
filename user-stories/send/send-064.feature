@@ -9,7 +9,7 @@ Feature: As a Blink user, I want the field's controls to follow what I type, so 
   Once text is typed the "Paste" link becomes a clear button and the main button reads "Next".
 
   Scenario: Typing
-    Given I open Send
-    When I type "maria" in the field
-    Then the Paste link becomes a clear button
-    And the button reads "Next"
+    Given I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    Then I see "Next"
+    And I do not see "Paste"

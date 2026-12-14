@@ -11,7 +11,12 @@ Feature: As a Blink user, I want to know why a reward was refused, so that I can
   answer without sats.
 
   Scenario: Reward wallet empty
-    Given a custodial user answering correctly while the reward wallet is empty
-    Then a modal titled "Reward wallet empty" reads "We'll add funds soon. Sorry!"
-    When the user taps "Continue (No Rewards)"
-    Then the lesson is marked completed without sats
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I tap text "Earn 1 sat"
+    And I tap "Digital money"
+    Then I see "Reward wallet empty" and "We'll add funds soon. Sorry!"
+    When I tap "Continue (No Rewards)"
+    Then I see "Keep digging!"

@@ -10,7 +10,7 @@ Feature: As a Blink user who refused the camera, I want to be shown how to allow
   Settings".
 
   Scenario: Permission denied
-    Given I denied camera permission
-    When I press "Scan"
+    Given a physical device with a camera is attached
+    When I open "Scan QR"
     Then I see "We need permission to use your camera"
-    And "Open Settings" opens the system settings
+    And I see "Open Settings"

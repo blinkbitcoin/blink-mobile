@@ -10,8 +10,9 @@ Feature: As a Blink user, I want to turn the splash off where I see it, so that 
   is off".
 
   Scenario: Turn it off
-    Given the splash is shown
+    Given I am logged in on Home
+    And network fault injection is active
     When I tick "Don’t show me this again" and press "Close"
-    Then the splash closes
-    And a toast reads "Splash screen is off"
-    And no splash is shown for the next payment
+    Then I see "Splash screen is off"
+    And I see "Send" and "Receive"
+    And I do not see "You received"

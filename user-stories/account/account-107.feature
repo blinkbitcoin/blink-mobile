@@ -10,7 +10,8 @@ Feature: As a migrating user, I want to retry, so that a dropped connection does
   cannot be retried hands over to "Contact support".
 
   Scenario: Connection lost
-    Given the figures cannot be loaded
-    Then I see "Connection issue." with "Try again" in place of "Approve"
-    When I tap "Try again"
-    Then the figures are requested again
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    When I open Settings and tap "Move to non-custodial"
+    Then I see text "Connection issue."
+    And I see "Try again"

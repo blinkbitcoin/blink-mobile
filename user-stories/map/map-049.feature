@@ -10,7 +10,8 @@ Feature: As a Blink user, I want to retry a failed search, so that I still find 
 
   Scenario: Failed
     Given no connection
-    When the user opens the search
-    Then the list reads "Couldn't search this area" with "Try Again"
+    And I am on "Map"
+    When I tap "Search"
+    Then I see "Couldn't search this area" and "Try Again"
     When the connection returns and the user taps "Try Again"
-    Then the places around the view are listed
+    Then I see "Search"

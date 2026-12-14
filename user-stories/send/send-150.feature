@@ -9,6 +9,15 @@ Feature: As a Blink user, I want no second payment while the first is unknown, s
   Not found, it reads the wait message with "Home", and nothing is sent again.
 
   Scenario: Not found yet
-    Given the first attempt is not in my history yet
-    When I slide again
+    Given I am logged in to a custodial account
+    And network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
+    And I am on "Send"
+    When I type "maria" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap "Next"
+    And I slide to send
+    And I slide to send
     Then I see "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you."

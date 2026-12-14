@@ -10,6 +10,8 @@ Feature: As a non-custodial user, I want a deferred claim explained, so that I k
   confirmations...".
 
   Scenario: Claim deferred for fees
-    Given a card "Claim 50,000 sats" whose claim now needs 3000 sats in fees
-    When the user taps "Claim now"
-    Then a toast reads "Network fees are too high to claim (3000 sats required). Try again later or refund to an on-chain address."
+    Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
+    When I tap "Unclaimed Deposits"
+    And I tap "Claim now"
+    Then I see text "Network fees are too high to claim (3000 sats required). Try again later or refund to an on-chain address."

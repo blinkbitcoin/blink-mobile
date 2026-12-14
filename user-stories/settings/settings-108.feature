@@ -9,8 +9,12 @@ Feature: As a developer, I want no accidental exit, so that I do not lose the se
   A swipe or the Android system back cannot leave the screen.
 
   Scenario: Swiping back is blocked
-    Given I am on "API key created"
-    When I swipe back or press the system back button
-    Then I stay on the screen
+    Given I am logged in to a custodial account
+    And I am on "New API key"
+    When I type "Shop" into "Key name"
+    And I tap "Create API key"
+    Then I see "API key created"
+    When I press back
+    Then I see "API key created"
     When I tap "Done"
-    Then the API screen shows the new key in the list
+    Then I see text "Shop"

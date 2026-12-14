@@ -9,6 +9,11 @@ Feature: As a non-custodial user, I want a settled payment recognised, so that I
   A retry of the same payment that did go through shows it as sent.
 
   Scenario: Same payment went through
-    Given my first slide lost its answer but the payment went through
-    When I slide to send again
-    Then review turns into Sent for that payment
+    Given a funded non-custodial wallet on regtest
+    And network fault injection is active
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    And I slide to send
+    And I slide to send
+    Then I see "Sent"

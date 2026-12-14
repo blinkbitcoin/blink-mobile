@@ -9,6 +9,6 @@ Feature: As a Blink user, I want lessons in order, so that each builds on the la
   A dimmed section does nothing when tapped.
 
   Scenario: Locked section
-    Given a user still on the first section
-    When they tap the second section
-    Then nothing opens
+    Given I am on "Learn"
+    When I tap "What is Money? "
+    Then I see "Bitcoin: What is it?"

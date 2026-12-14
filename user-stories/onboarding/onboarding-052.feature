@@ -9,5 +9,8 @@ Feature: As a new user, I want only channels that can create an account, so that
   Email is offered for login but not for account creation.
 
   Scenario: Email during account creation
-    Given I reached the login method screen while creating an account
-    Then the "Email" option is not active
+    Given I am not logged in
+    When I open "Terms and Conditions"
+    And I press "Accept"
+    Then the login method screen opens in create-account mode
+    And "Email" is disabled

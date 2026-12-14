@@ -9,5 +9,9 @@ Feature: As a Blink user, I want the same guard on Lightning, so that a costly r
   A Lightning fee is judged on review, once it is quoted.
 
   Scenario: Lightning
-    Given review quotes a 40 sat fee for a 100 sat Lightning payment
-    Then the "High fee alert!" sheet opens on review
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10000 sats
+    And I am on "Send"
+    When I tap "Paste"
+    And I tap "Next"
+    Then a sheet reads "High fee alert!"

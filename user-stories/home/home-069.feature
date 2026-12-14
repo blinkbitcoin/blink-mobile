@@ -10,7 +10,9 @@ Feature: As a cardholder, I want the card's failure named apart, so that I know 
   message, unless it repeats the home query's; the total stays a skeleton.
 
   Scenario: The card balance fails
-    Given the app points at Staging, my card is active and the card balance request fails
+    Given a Blink Card backend is available
+    And network fault injection is active
+    And my account is custodial
+    And I am on Home
     When Home renders
-    Then a red error box shows the card balance's error message
-    And the balance under the header stays a skeleton
+    Then I see "Error"

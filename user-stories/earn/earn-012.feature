@@ -10,7 +10,7 @@ Feature: As a logged-out user, I want to know why Learn is unavailable, so that 
   account to use Learn." when a custodial account is saved on the device.
 
   Scenario: Logged out with a saved custodial account
-    Given a device with a custodial account saved but logged out
-    When the user opens the "Earn" tab
-    Then the screen reads "Sign in required"
-    And the text "Sign in to your custodial account to use Learn."
+    Given I am not logged in
+    When I open "Learn"
+    Then I see "Sign in required"
+    And I see text "Sign in to your custodial account to use Learn."

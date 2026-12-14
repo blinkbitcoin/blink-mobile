@@ -10,6 +10,10 @@ Feature: As a non-custodial user, I want a differing earlier transfer shown, so 
   through, for a different amount. Check it in your transaction history before transferring again."
 
   Scenario: Earlier transfer went through
-    Given an earlier $2 transfer that lost its answer turned out to have gone through
-    When the user slides to confirm $3 from Dollar to Bitcoin
-    Then "Your earlier transfer already went through, for a different amount. Check it in your transaction history before transferring again." is shown
+    Given a Spark dollar token is configured
+    And network fault injection is active
+    And I am on "Transfer funds"
+    When I type "3" into "Dollar"
+    And I tap "Review transfer"
+    And I slide to send
+    Then I see "Your earlier transfer already went through, for a different amount. Check it in your transaction history before transferring again."

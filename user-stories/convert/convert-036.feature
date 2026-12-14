@@ -9,7 +9,10 @@ Feature: As a Blink user, I want a failure shown even when unexplained, so that 
   A transfer answered without a payment status reads **Error**.
 
   Scenario: No status comes back
-    Given the "Confirm transfer" screen
-    And the server answers without a payment status
-    When the user slides the control to confirm
-    Then "Error" is shown in red under the note
+    Given network fault injection is active
+    And my Bitcoin Balance holds 10,000 sats
+    And I am on "Transfer funds"
+    When I type "1000" into "Bitcoin"
+    And I tap "Review transfer"
+    And I slide to send
+    Then I see "Error"

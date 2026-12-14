@@ -9,7 +9,8 @@ Feature: As a Blink user, I want to know my phone has no sensor, so that I set a
   A device with no sensor explains why in a toast and leaves the switch off.
 
   Scenario: No sensor
-    Given my device has no biometric sensor
+    Given a physical device with biometrics is attached
+    And I am on "Security and Privacy" with "Biometric" off
     When I switch "Biometric" on
     Then the toast "Biometric sensor is not available." appears
     And "Biometric" stays off

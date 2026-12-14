@@ -10,7 +10,10 @@ Feature: As a new user, I want my new address shown, so that I can share it.
   has drawn in the final step opens with no way back.
 
   Scenario: Setting the address
-    Given I opened the set Lightning address screen from the benefits step during onboarding
-    When I type "satoshi" and tap "Set Lightning address"
-    Then the success screen reads "Lightning address set" over "satoshi@blink.sv"
-    And then the "All set!" step opens
+    Given a trial Level 0 device account
+    And I am logged in to a custodial account at Level 1
+    When I open Home
+    And I type "satoshi" and tap "Set Lightning address"
+    Then I see "Lightning address set"
+    And I see text "satoshi@blink.sv"
+    And I see "All set!"

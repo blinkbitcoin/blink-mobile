@@ -10,8 +10,7 @@ Feature: As a visitor without an account, I want to know Learn needs one, so tha
   requires a Blink custodial account."
 
   Scenario: No custodial account
-    Given a device with no custodial account
-    And no non-custodial account active
-    When the user opens the "Earn" tab
-    Then the screen reads "Custodial account required"
-    And the text "Learn requires a Blink custodial account."
+    Given I am not logged in
+    When I open "Learn"
+    Then I see "Custodial account required"
+    And I see text "Learn requires a Blink custodial account."

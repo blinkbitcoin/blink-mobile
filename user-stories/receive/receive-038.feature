@@ -10,5 +10,9 @@ Feature: As a custodial user, I want no amount control that cannot apply, so tha
   and cannot be tapped.
 
   Scenario: Amount fixed on the on-chain Dollar page
-    Given I am on the on-chain page receiving to the Dollar Balance on a custodial account
-    Then the amount row is greyed and cannot be tapped
+    Given I am logged in to a custodial account
+    And I am on "Receive"
+    When I tap "Bitcoin"
+    And I tap "Bitcoin onchain"
+    Then I see "Bitcoin onchain"
+    And "Set amount" is disabled

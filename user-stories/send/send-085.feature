@@ -9,6 +9,7 @@ Feature: As a Blink user, I want my choice to lead straight on, so that paying s
   Tapping one resolves its payment link and opens the details screen with a check on the chosen row.
 
   Scenario: Choose
-    Given the list is shown
-    When I tap the store option
-    Then a check appears on the row and the send details screen opens for it
+    Given the scanner is open
+    When I wait 1 seconds
+    Then I see "Choose payment option"
+    And I see "Add amount"

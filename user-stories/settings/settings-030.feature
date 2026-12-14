@@ -10,6 +10,7 @@ Feature: As a non-custodial user, I want to reach my backup again, so that I can
   up your wallet**.
 
   Scenario: The rows show after a backup
-    Given my active account is non-custodial and has completed a backup
+    Given my active account is non-custodial
     When I open Settings
-    Then "Security and Privacy" lists "Backup phrase" and "Back up your wallet"
+    And I scroll to "Security and Privacy"
+    Then I see "Backup phrase" and "Back up your wallet"
