@@ -9,10 +9,15 @@ import {
   useCardReplaceMutation,
 } from "@app/graphql/generated"
 import { getErrorMessages } from "@app/graphql/utils"
+import { useIsMounted } from "@app/hooks/use-is-mounted"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { toastShow } from "@app/utils/toast"
 
 import { Issue, IssueType } from "../steps/types"
+import {
+  CancelOpenReplacementOutcome,
+  useCancelOpenReplacement,
+} from "./use-cancel-open-replacement"
 
 gql`
   mutation cardReplace($input: CardReplaceInput!) {
@@ -68,10 +73,13 @@ const hasAlreadyRequestedCode = (errors: readonly GraphQLFormattedError[]): bool
  * member chose. Courier is the one delivery the flow offers and blink-card takes, and a
  * virtual card goes with neither address nor delivery. A card has one open request:
  * sending the same one again gets it back, and a different one while it is open is
- * refused as already requested.
+ * refused as already requested. One the member left unpaid is then canceled and the new
+ * one asked for, once; one paid or being paid stays.
  */
 export const useReplaceCard = () => {
-  const [cardReplaceMutation, { loading }] = useCardReplaceMutation()
+  const [cardReplaceMutation, { loading: replaceLoading }] = useCardReplaceMutation()
+  const { cancelOpenReplacement, loading: cancelLoading } = useCancelOpenReplacement()
+  const isMounted = useIsMounted()
   const { LL } = useI18nContext()
 
   const refuseAsAlreadyRequested = useCallback(() => {
@@ -79,7 +87,8 @@ export const useReplaceCard = () => {
     return ALREADY_REQUESTED
   }, [LL])
 
-  const replaceCard = useCallback(
+  /** One cardReplace, with its refusals told; already requested is left to the caller. */
+  const sendReplace = useCallback(
     async ({
       cardId,
       issue,
@@ -96,7 +105,7 @@ export const useReplaceCard = () => {
           },
         })
 
-        if (errors && hasAlreadyRequestedCode(errors)) return refuseAsAlreadyRequested()
+        if (errors && hasAlreadyRequestedCode(errors)) return ALREADY_REQUESTED
 
         if (errors) {
           toastShow({ message: getErrorMessages(errors), LL })
@@ -114,7 +123,7 @@ export const useReplaceCard = () => {
         }
       } catch (err) {
         if (err instanceof ApolloError && hasAlreadyRequestedCode(err.graphQLErrors))
-          return refuseAsAlreadyRequested()
+          return ALREADY_REQUESTED
 
         if (err instanceof Error) {
           toastShow({ message: err.message, LL })
@@ -122,8 +131,43 @@ export const useReplaceCard = () => {
         return FAILED
       }
     },
-    [cardReplaceMutation, refuseAsAlreadyRequested, LL],
+    [cardReplaceMutation, LL],
   )
 
+  const replaceCard = useCallback(
+    async (request: ReplaceCardRequest): Promise<ReplaceCardResult> => {
+      const result = await sendReplace(request)
+      const isAlreadyRequested = result.outcome === ReplaceCardOutcome.AlreadyRequested
+      if (!isAlreadyRequested) return result
+
+      /** A screen left meanwhile cancels nothing: the open request may be one a newer
+       *  visit asked for. */
+      if (!isMounted()) return ALREADY_REQUESTED
+
+      const errorsLL = LL.CardFlow.ReplaceCard.errors
+      const cleared = await cancelOpenReplacement(request.cardId)
+      switch (cleared) {
+        case CancelOpenReplacementOutcome.Cleared: {
+          if (!isMounted()) return FAILED
+          /** Asked once more only: a request opened again meanwhile stays. */
+          const retried = await sendReplace(request)
+          const isStillRequested = retried.outcome === ReplaceCardOutcome.AlreadyRequested
+          if (isStillRequested) return refuseAsAlreadyRequested()
+          return retried
+        }
+        case CancelOpenReplacementOutcome.Kept:
+          return refuseAsAlreadyRequested()
+        case CancelOpenReplacementOutcome.InProgress:
+          toastShow({ message: errorsLL.paymentInProgress(), LL })
+          return ALREADY_REQUESTED
+        case CancelOpenReplacementOutcome.Failed:
+          toastShow({ message: errorsLL.replaceFailed(), LL })
+          return FAILED
+      }
+    },
+    [sendReplace, isMounted, cancelOpenReplacement, refuseAsAlreadyRequested, LL],
+  )
+
+  const loading = replaceLoading || cancelLoading
   return { replaceCard, loading }
 }
