@@ -31,6 +31,7 @@ import { Satoshis, type LnUrlPayServiceResponse } from "lnurl-pay"
 import { createSelfCustodialOnchainPaymentDetails } from "@app/self-custodial/payment-details/onchain"
 import {
   MoneyAmount,
+  toBtcMoneyAmount,
   WalletOrDisplayCurrency,
   ZeroBtcMoneyAmount,
 } from "@app/types/amounts"
@@ -1153,6 +1154,110 @@ describe("a self-custodial on-chain fee", () => {
 
     expect(screen.queryByText(tooLow)).toBeNull()
     expect(isNextDisabled()).toBe(false)
+  })
+})
+
+/** #4504: a BIP-21 QR fixes the on-chain amount, whichever wallet pays it. */
+describe("a self-custodial on-chain amount a BIP-21 QR fixed, across a wallet switch", () => {
+  const ONCHAIN_ADDRESS = "bc1qbip21fixedamount"
+  const FIXED_SATS = 50000
+
+  const fixedOnchainDestination = {
+    valid: true,
+    validDestination: {
+      valid: true,
+      paymentType: PaymentType.Onchain,
+      address: ONCHAIN_ADDRESS,
+      amount: FIXED_SATS,
+    },
+    destinationDirection: DestinationDirection.Send,
+    createPaymentDetail: <T extends WalletCurrency>({
+      convertMoneyAmount,
+      sendingWalletDescriptor,
+    }: CreatePaymentDetailParams<T>) =>
+      recordAmounts(
+        createSelfCustodialOnchainPaymentDetails({
+          sdk: mockSelfCustodialWallet.sdk as never,
+          address: ONCHAIN_ADDRESS,
+          unitOfAccountAmount: ZeroBtcMoneyAmount,
+          destinationSpecifiedAmount: toBtcMoneyAmount(FIXED_SATS),
+          destinationSpecifiedMemo: "Invoice 42",
+          convertMoneyAmount,
+          sendingWalletDescriptor,
+        }),
+      ),
+  } as unknown as PaymentDestination
+
+  const heroAmount = () => screen.getByTestId("send-hero-amount-primary").props.children
+  const switchWallet = async () => {
+    fireEvent.press(screen.getByTestId("choose-wallet-to-send-from"))
+    await settle()
+  }
+  const reviewedDetail = (): PaymentDetail<WalletCurrency> =>
+    mockNavigate.mock.lastCall?.[1].paymentDetail
+
+  beforeEach(() => {
+    mockIsSelfCustodial.current = true
+    mockPrepareSend.mockReset()
+    mockPrepareSend.mockResolvedValue({})
+  })
+
+  afterEach(() => {
+    mockIsSelfCustodial.current = false
+  })
+
+  it("keeps the amount and note, locked, from Bitcoin to Dollar and back", async () => {
+    renderScreen(fixedOnchainDestination)
+    await settle()
+    const onBitcoin = heroAmount()
+
+    await switchWallet()
+    expect(screen.getByTestId(`${WalletCurrency.Usd} Wallet Balance`)).toBeTruthy()
+    expect(heroAmount()).toBe(onBitcoin)
+    await switchWallet()
+
+    expect(screen.getByTestId(`${WalletCurrency.Btc} Wallet Balance`)).toBeTruthy()
+    expect(heroAmount()).toBe(onBitcoin)
+    expect(mockSetAmount).not.toHaveBeenCalled()
+    expect(screen.queryByTestId("Key 1")).toBeNull()
+    expect(screen.queryByTestId(AMOUNT_SLIDER_TEST_ID)).toBeNull()
+    expect(screen.getByTestId("add-note").props.value).toBe("Invoice 42")
+    expect(screen.getByTestId("add-note").props.editable).toBe(false)
+  })
+
+  it("goes to review from the Dollar wallet with the amount the QR asked for", async () => {
+    renderScreen(fixedOnchainDestination)
+    await settle()
+    await switchWallet()
+
+    fireEvent.press(nextButton())
+    await settle()
+
+    expect(mockPrepareSend).toHaveBeenCalledTimes(1)
+    const reviewed = reviewedDetail()
+    expect(reviewed.sendingWalletDescriptor.currency).toBe(WalletCurrency.Usd)
+    expect(reviewed.unitOfAccountAmount).toEqual(toBtcMoneyAmount(FIXED_SATS))
+    expect(reviewed.settlementAmount.currency).toBe(WalletCurrency.Usd)
+    expect(reviewed.canSetAmount).toBe(false)
+    expect(reviewed.isSendingMax).toBe(false)
+  })
+
+  it("goes to review from Bitcoin again with the same sats, after a round trip", async () => {
+    renderScreen(fixedOnchainDestination)
+    await settle()
+    await switchWallet()
+    await switchWallet()
+
+    fireEvent.press(nextButton())
+    await settle()
+
+    const [, { amount }] = mockPrepareSend.mock.calls[0]
+    expect(amount).toBe(BigInt(FIXED_SATS))
+    const reviewed = reviewedDetail()
+    expect(reviewed.sendingWalletDescriptor.currency).toBe(WalletCurrency.Btc)
+    expect(reviewed.settlementAmount).toEqual(
+      expect.objectContaining({ amount: FIXED_SATS, currency: WalletCurrency.Btc }),
+    )
   })
 })
 

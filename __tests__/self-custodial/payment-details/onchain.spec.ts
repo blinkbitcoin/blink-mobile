@@ -4,6 +4,7 @@ import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import { FeePolicy } from "@breeztech/breez-sdk-spark-react-native"
 
+import type { PaymentDetail } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import { DollarQuoteUnavailableError } from "@app/self-custodial/payment-details/dollar-quote"
 import { createSelfCustodialOnchainPaymentDetails } from "@app/self-custodial/payment-details/onchain"
 import {
@@ -477,5 +478,79 @@ describe("createSelfCustodialOnchainPaymentDetails with a BIP-21 amount (#4504)"
 
     expect(switched.canSetAmount).toBe(false)
     expect(switched.destinationSpecifiedAmount).toEqual(fixed)
+  })
+
+  describe("on a wallet switch", () => {
+    const cents = { amount: 4500, currency: WalletCurrency.Usd, currencyCode: "USD" }
+    /** Sats stay sats on Bitcoin; on Dollar they leave the wallet as their value in cents. */
+    const convertMoneyAmount = jest.fn(
+      (amount: typeof fixed, toCurrency: WalletCurrency) =>
+        toCurrency === WalletCurrency.Usd ? cents : amount,
+    )
+    const toDollar = <T extends WalletCurrency>(detail: PaymentDetail<T>) =>
+      detail.setSendingWalletDescriptor({
+        id: "usd",
+        currency: WalletCurrency.Usd,
+      } as never)
+    const toBitcoin = <T extends WalletCurrency>(detail: PaymentDetail<T>) =>
+      detail.setSendingWalletDescriptor({
+        id: "btc",
+        currency: WalletCurrency.Btc,
+      } as never)
+    const lastRequest = () =>
+      jest.mocked(createSendMutationOnchain).mock.lastCall?.[2].requestedAs
+
+    it("pays the same sats from Dollar, asked for as the QR's amount", () => {
+      const onDollar = toDollar(
+        createSelfCustodialOnchainPaymentDetails(
+          fixedParams({ convertMoneyAmount, destinationSpecifiedMemo: "invoice 42" }),
+        ),
+      )
+
+      expect(onDollar.unitOfAccountAmount).toEqual(fixed)
+      expect(onDollar.settlementAmount).toEqual(cents)
+      expect(onDollar.canSetAmount).toBe(false)
+      expect(onDollar.canSendMax).toBe(false)
+      expect(onDollar.isSendingMax).toBe(false)
+      expect(onDollar.memo).toBe("invoice 42")
+      expect(lastRequest()).toEqual({ entered: "BTC:50000", settlement: "USD:4500" })
+    })
+
+    it("pays the same sats from Bitcoin again after a round trip", () => {
+      const back = toBitcoin(
+        toDollar(
+          createSelfCustodialOnchainPaymentDetails(fixedParams({ convertMoneyAmount })),
+        ),
+      )
+
+      expect(back.settlementAmount).toEqual(fixed)
+      expect(jest.mocked(createSendMutationOnchain).mock.lastCall?.[0].amount).toBe(
+        BigInt(50000),
+      )
+      expect(lastRequest()).toEqual({ entered: "BTC:50000", settlement: "BTC:50000" })
+    })
+
+    /** A send from another wallet is another payment: a retry under the old key would be
+     *  refused by the SDK as a duplicate of a payment it never made. */
+    it("starts the payment's key over", () => {
+      const onBitcoin = createSelfCustodialOnchainPaymentDetails(fixedParams())
+      onBitcoin.idempotencyKeyRef!.current = "key-on-bitcoin"
+
+      const onDollar = toDollar(onBitcoin)
+
+      expect(onDollar.idempotencyKeyRef).not.toBe(onBitcoin.idempotencyKeyRef)
+      expect(onDollar.idempotencyKeyRef?.current).toBeUndefined()
+    })
+
+    it("tells a send of the same QR apart from neither wallet", () => {
+      createSelfCustodialOnchainPaymentDetails(fixedParams({ convertMoneyAmount }))
+      const fromBitcoin = lastRequest()
+      toDollar(
+        createSelfCustodialOnchainPaymentDetails(fixedParams({ convertMoneyAmount })),
+      )
+      const fromDollar = lastRequest()
+
+      expect(fromDollar?.entered).toBe(fromBitcoin?.entered)
+    })
   })
 })
