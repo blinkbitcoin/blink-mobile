@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Խնդրում ենք մուտքագրել վավեր հասցե",
     "destinationOptions": "Կարող եք ուղարկել {bankName: string} հասցեին, Lightning ցանցի հասցե, Lightning ցանցի վճարման հարցում, կամ BTC հասցե։ ",
     "expiredInvoice": "Այս վճարման հարցման ժամկետն անցել է։ Խնդրեք ստացողից նորը։",
-    "wrongNetwork": "Սա այլ ցանցի համար է։",
+    "wrongNetwork": "Սա այլ ցանցի համար է։ Ձեր դրամապանակը {network: string} ցանցում է։",
     "invalidAmount": "Սա պարունակում է անվավեր գումար։",
     "usernameDoesNotExist": "{lnAddress: string}, կարծես, գոյություն ունեցող {bankName: string} հասցե չէ։ ",
     "usernameDoesNotExistAdvice": "Կամ համոզվեք, որ ուղղագրությունը ճիշտ է, կամ դրա փոխարեն ստացողից խնդրեք Lightning ցանցի վճարման հարցում կամ BTC հասցե:",

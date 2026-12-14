@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Indtast venligst en gyldig destination",
     "destinationOptions": "Du kan sende til en {bankName: string} adresse, LN adresse, LN faktura eller BTC adresse.",
     "expiredInvoice": "Denne faktura er udløbet. Bed modtageren om en ny.",
-    "wrongNetwork": "Dette er til et andet netværk.",
+    "wrongNetwork": "Dette er til et andet netværk. Din pung er på {network: string}.",
     "invalidAmount": "Denne indeholder et ugyldigt beløb.",
     "usernameDoesNotExist": "{lnAddress: string} synes ikke at være en {bankName: string} adresse, der eksisterer.",
     "usernameDoesNotExistAdvice": "Sørg enten for, at stavningen er korrekt, eller bed modtageren om en LN faktura eller BTC adresse i stedet.",

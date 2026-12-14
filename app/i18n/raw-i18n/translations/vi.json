@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Vui lòng nhập một điểm đến hợp lệ",
     "destinationOptions": "Bạn có thể gửi tới địa chỉ {bank Name: string}, địa chỉ LN, hóa đơn LN hoặc địa chỉ BTC.",
     "expiredInvoice": "Hóa đơn này đã hết hạn. Hãy yêu cầu người nhận gửi hóa đơn mới.",
-    "wrongNetwork": "Mục này dành cho một mạng khác.",
+    "wrongNetwork": "Mục này dành cho một mạng khác. Ví của bạn đang ở {network: string}.",
     "invalidAmount": "Số tiền không hợp lệ.",
     "usernameDoesNotExist": "{lnAddress: string} dường như không phải là địa chỉ {bankName: string} tồn tại.",
     "usernameDoesNotExistAdvice": "Đảm bảo viết đúng chính tả hoặc yêu cầu người nhận cung cấp hóa đơn LN hoặc địa chỉ BTC. ",

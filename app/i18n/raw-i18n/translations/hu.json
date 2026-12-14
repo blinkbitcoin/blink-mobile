@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Kérlek, adj meg érvényes címet.",
     "destinationOptions": "Küldhetsz {bankName: string} címre, LN címre, LN fizetési kérelemre vagy BTC címre.",
     "expiredInvoice": "Ez a fizetési kérelem lejárt. Kérj újat a címzettől.",
-    "wrongNetwork": "Ez egy másik hálózathoz tartozik.",
+    "wrongNetwork": "Ez egy másik hálózathoz tartozik. A pénztárcád a(z) {network: string} hálózaton van.",
     "invalidAmount": "Ez érvénytelen összeget tartalmaz.",
     "usernameDoesNotExist": "{lnAddress: string} úgy tűnik, hogy nem létező {bankName: string} cím.",
     "usernameDoesNotExistAdvice": "Ellenőrizd, hogy helyesen írtad-e be, vagy kérd meg a címzettet, hogy inkább küldjön LN fizetési kérelmet vagy BTC címet.",

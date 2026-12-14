@@ -7716,9 +7716,10 @@ type RootTranslation = {
 		 */
 		expiredInvoice: string
 		/**
-		 * T​h​i​s​ ​i​s​ ​f​o​r​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​n​e​t​w​o​r​k​.
+		 * T​h​i​s​ ​i​s​ ​f​o​r​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​n​e​t​w​o​r​k​.​ ​Y​o​u​r​ ​w​a​l​l​e​t​ ​i​s​ ​o​n​ ​{​n​e​t​w​o​r​k​}​.
+		 * @param {string} network
 		 */
-		wrongNetwork: string
+		wrongNetwork: RequiredParams<'network'>
 		/**
 		 * T​h​i​s​ ​c​o​n​t​a​i​n​s​ ​a​n​ ​i​n​v​a​l​i​d​ ​a​m​o​u​n​t​.
 		 */
@@ -22415,9 +22416,9 @@ export type TranslationFunctions = {
 		 */
 		expiredInvoice: () => LocalizedString
 		/**
-		 * This is for a different network.
+		 * This is for a different network. Your wallet is on {network}.
 		 */
-		wrongNetwork: () => LocalizedString
+		wrongNetwork: (arg: { network: string }) => LocalizedString
 		/**
 		 * This contains an invalid amount.
 		 */

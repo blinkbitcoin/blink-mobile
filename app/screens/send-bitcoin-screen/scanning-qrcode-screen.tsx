@@ -288,6 +288,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
               invalidDestinationInformation(destination, LL, {
                 bankName,
                 lnDomain: lnAddressHostname,
+                bitcoinNetwork,
               })?.error ??
                 LL.ScanningQRCodeScreen.invalidContent({
                   found: data.toString(),

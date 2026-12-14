@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Masukkan destinasi yang tepat",
     "destinationOptions": "Anda boleh hantar kepada alamat {bankName: string} , alamat LN, invois LN, ataupun alamat BTC",
     "expiredInvoice": "Invois ini telah tamat tempoh. Minta invois baharu daripada penerima.",
-    "wrongNetwork": "Ini untuk rangkaian lain.",
+    "wrongNetwork": "Ini untuk rangkaian lain. Dompet anda berada di {network: string}.",
     "invalidAmount": "Ini mengandungi amaun yang tidak sah.",
     "usernameDoesNotExist": "Alamat {lnAddress: string} tak sama macam alamat {bankName: string} yang ada",
     "usernameDoesNotExistAdvice": "Pastikan ejaan betul atau minta penerima invois LN atau alamat BTC",

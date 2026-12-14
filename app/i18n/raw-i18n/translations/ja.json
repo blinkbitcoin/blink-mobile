@@ -2412,7 +2412,7 @@
         "enterValidDestination": "有効な送金先を入力してください",
         "destinationOptions": "{bankName: string}アドレス、ライトニング・アドレス、ライトニング・インボイス、またはビットコイン・アドレスへ送金することができます。",
         "expiredInvoice": "このインボイスは有効期限切れです。受取人に新しいインボイスを依頼してください。",
-        "wrongNetwork": "これは別のネットワーク用です。",
+        "wrongNetwork": "これは別のネットワーク用です。ウォレットは{network: string}上にあります。",
         "invalidAmount": "無効な金額が含まれています。",
         "usernameDoesNotExist": "{lnAddress: string}は、{bankName: string}アドレスとして存在しないようです。",
         "usernameDoesNotExistAdvice": "スペルが正しいことを確認するか、代わりにライトニング・インボイスまたはビットコイン・アドレスを受金者にお尋ねください。",

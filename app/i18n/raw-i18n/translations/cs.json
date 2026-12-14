@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Zadejte prosím platný cíl",
     "destinationOptions": "Můžete odesílat na {bankName: string} adresu, LN adresu, LN fakturu nebo BTC adresu.",
     "expiredInvoice": "Platnost této faktury vypršela. Požádejte příjemce o novou.",
-    "wrongNetwork": "Toto je pro jinou síť.",
+    "wrongNetwork": "Toto je pro jinou síť. Vaše peněženka je na síti {network: string}.",
     "invalidAmount": "Obsahuje neplatnou částku.",
     "usernameDoesNotExist": "Příjemce {lnAddress: string} s adresou {bankName: string} nejspíše neexistuje.",
     "usernameDoesNotExistAdvice": "Ujistěte se, že máte správný text, nebo požádejte příjemce o LN fakturu nebo BTC adresu.",

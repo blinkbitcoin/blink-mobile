@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Ñuqaqa kaniyta rikuyta munanpi ch'usaq kayniyta rikuyta munanpi kawsayniyta qillqata sutichinaqin.",
     "destinationOptions": "Kaniyta rikuyta munanpi, {bankName: string} kawsayniyta qillqata sutichinaqinmi, LN kawsayniyta qillqata sutichinaqinmi, LN invoice kaniyta rikuyta munanpi, kawsayniyta qillqata sutichinaqinmi BTC kaniyta rikuyta munanpi yachanakuyta sutichqin.",
     "expiredInvoice": "Kay factura tukukunñam. Chaskiqmanta musuqta mañakuy.",
-    "wrongNetwork": "Kayqa huk llika-paqmi.",
+    "wrongNetwork": "Kayqa huk llika-paqmi. Walletniykiqa {network: string} llikapim.",
     "invalidAmount": "Kaypiqa mana allin qullqi yupaymi kachkan.",
     "usernameDoesNotExist": "{lnAddress: string} kaniyta rikuyta munanpi, {bankName: string} kawsayniyta qillqata sutichinaqinmi kaniyta rikuyta munanpi impuyta. ",
     "usernameDoesNotExistAdvice": "Kaniyta yachanakuyta sutichinaqinmi k'anchaypi yachanakuyta sutichqinmi, chaynamanta kaniyta rikuyta munanpi kawsayniyta qillqata sutichinaqinmi LN invoice kaniyta rikuyta munanpi kawsayniyta qillqata sutichinaqinmi BTC kaniyta rikuyta munanpi yachanakuyta sutichqinmi.",

@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Nceda ngenisa indawo esebenzayo",
     "destinationOptions": "Ungathumela kwi {bankName: umtya} idilesi, idilesi ye-LN, i-invoyisi ye-LN, okanye idilesi ye-BTC.",
     "expiredInvoice": "Le invoyisi iphelelwe lixesha. Cela umamkeli enye entsha.",
-    "wrongNetwork": "Oku kweyenethiwekhi eyahlukileyo.",
+    "wrongNetwork": "Oku kweyenethiwekhi eyahlukileyo. Isipaji sakho sikwi-{network: string}.",
     "invalidAmount": "Oku kuqulethe isixa esingasebenziyo.",
     "usernameDoesNotExist": " {lnAddress: string} ayibonakali ngathi yi {bankName: string} idilesi ekhoyo.",
     "usernameDoesNotExistAdvice": "Qiniseka ukuba upelo luchanekile okanye ucele umamkeli nge-invoyisi ye-LN okanye idilesi ye-BTC endaweni yoko.",

@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Tafadhali andika mahali pa mwisho halali.",
     "destinationOptions": "Unaweza kutuma kwa anwani ya {bankName: string}, anwani ya LN, ankara ya malipo ya LN, au anwani ya BTC",
     "expiredInvoice": "Muda wa ankara hii umeisha. Muombe mpokeaji akupe mpya.",
-    "wrongNetwork": "Hii ni ya mtandao tofauti.",
+    "wrongNetwork": "Hii ni ya mtandao tofauti. Pochi yako iko kwenye {network: string}.",
     "invalidAmount": "Hii ina kiasi batili.",
     "usernameDoesNotExist": "{lnAddress: string} haionekani kuwa anwani ya {bankName: string} ambayo ipo.",
     "usernameDoesNotExistAdvice": "Hakikisha kwamba tahajia ni sahihi ama uliza anayepokea akupee ankara ya LN au anwani ya BTC badala yake.",

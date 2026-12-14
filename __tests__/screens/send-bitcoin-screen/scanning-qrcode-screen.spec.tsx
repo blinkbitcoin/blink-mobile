@@ -236,7 +236,10 @@ describe("ScanningQRCodeScreen", () => {
       },
       {
         reason: InvalidDestinationReason.WrongNetwork,
-        message: () => i18nObject("en").SendBitcoinDestinationScreen.wrongNetwork(),
+        message: () =>
+          i18nObject("en").SendBitcoinDestinationScreen.wrongNetwork({
+            network: "mainnet",
+          }),
       },
       {
         reason: InvalidDestinationReason.UnknownOnchain,
@@ -280,6 +283,30 @@ describe("ScanningQRCodeScreen", () => {
         expect(mockResolveDestination).toHaveBeenCalledTimes(2)
       }),
     )
+
+    it("names a test network as testnet when the code is for another network", async () => {
+      const LL = i18nObject("en")
+      mockScanContext.mockReturnValue({
+        ...custodialScanContext,
+        bitcoinNetwork: Network.Regtest,
+      })
+      mockResolveDestination.mockResolvedValue({
+        valid: false,
+        invalidReason: InvalidDestinationReason.WrongNetwork,
+        invalidPaymentDestination: {},
+      })
+
+      await renderScreen()
+      await fireScan("lnbc1mainnetinvoice")
+
+      await waitFor(() =>
+        expect(alertSpy).toHaveBeenCalledWith(
+          LL.ScanningQRCodeScreen.invalidTitle(),
+          "This is for a different network. Your wallet is on testnet.",
+          expect.anything(),
+        ),
+      )
+    })
 
     it("names a payee that couldn't be checked rather than calling the code invalid", async () => {
       const LL = i18nObject("en")

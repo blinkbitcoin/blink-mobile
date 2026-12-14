@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Tukusaba oyingize gy'eziraga ewatuufu",
     "destinationOptions": "Osobola okusindika ku ndagiriro ya {bankName: string}, endagiriro ya LN, yinivoyisi ya LN, oba endagiriro ya BTC.",
     "expiredInvoice": "Yinivoyisi eno eweddeko. Saba oyo gw'osasula akuwe empya.",
-    "wrongNetwork": "Kino kya network ya njawulo.",
+    "wrongNetwork": "Kino kya network ya njawulo. Valet yo eri ku {network: string}.",
     "invalidAmount": "Kino kirimu omuwendo ogutali mutuufu.",
     "usernameDoesNotExist": "{lnAddress: string} erabika nga teri ndagiriro ya {bankName: string} eriwo.",
     "usernameDoesNotExistAdvice": "Kakasa nti enjawulo mu mpandiika ntuufu oba saba oyo afuna yinivoyisi oba endagiriro ya BTC",

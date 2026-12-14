@@ -2412,7 +2412,7 @@
     "enterValidDestination": "الرجاء إدخال وجهة صحيحة",
     "destinationOptions": "يمكنك أن ترسل إلى عنوان في {bankName: string}، أو إلى عنوان برق، أو فاتورة برق، أو عنوان بيتكوين.",
     "expiredInvoice": "انتهت صلاحية هذه الفاتورة. اطلب فاتورة جديدة من المستلم.",
-    "wrongNetwork": "هذا لشبكة أخرى.",
+    "wrongNetwork": "هذا لشبكة أخرى. محفظتك على {network: string}.",
     "invalidAmount": "يحتوي هذا على مبلغ غير صالح.",
     "usernameDoesNotExist": "لا يبدو أن عنوان البرق هذا ({lnAddress: string}) عنوان صالح وموجود في {bankName: string}.",
     "usernameDoesNotExistAdvice": "تحقق من الكتابة الصحيحة أو اطلب من المتلقّي فاتورة برق أو عنوان بيتكوين بدلًا من ذلك.",

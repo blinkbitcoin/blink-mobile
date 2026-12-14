@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Unesite važeće odredište",
     "destinationOptions": "Možete slati na adresu {bank name: string}, IN adresu, LN fakturu ili BTC adresu.",
     "expiredInvoice": "Ova faktura je istekla. Zatražite novu od primatelja.",
-    "wrongNetwork": "Ovo je za drugu mrežu.",
+    "wrongNetwork": "Ovo je za drugu mrežu. Vaš novčanik je na mreži {network: string}.",
     "invalidAmount": "Ovo sadrži nevažeći iznos.",
     "usernameDoesNotExist": "Čini se da {lnAddress: string} nije adresa {bankName: string} koja postoji.",
     "usernameDoesNotExistAdvice": "Provjerite je li pravopis točan ili umjesto toga tražite od primatelja LN fakturu ili BTC adresu.",

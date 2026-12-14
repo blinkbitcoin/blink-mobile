@@ -2412,7 +2412,7 @@
         "enterValidDestination": "Por favor, indique um destino válido",
         "destinationOptions": "Você pode enviar para um endereço {bankName: string}, endereço LN, fatura LN ou endereço BTC. ",
         "expiredInvoice": "Esta fatura expirou. Peça uma nova ao destinatário.",
-        "wrongNetwork": "Isto é para uma rede diferente.",
+        "wrongNetwork": "Isto é para uma rede diferente. A tua carteira está em {network: string}.",
         "invalidAmount": "Contém um valor inválido.",
         "usernameDoesNotExist": "{lnAddress: string} não parece ser um {bankName: string} endereço que existe.",
         "usernameDoesNotExistAdvice": "Certifique-se de que a ortografia está correta ou peça ao destinatário uma fatura LN ou um endereço BTC.",

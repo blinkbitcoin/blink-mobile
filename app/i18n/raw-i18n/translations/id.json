@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Silakan masukkan tujuan yang valid",
     "destinationOptions": "Anda dapat mengirim ke alamat {bankName: string}, alamat LN, faktur LN, atau alamat BTC.",
     "expiredInvoice": "Faktur ini telah kedaluwarsa. Minta faktur baru kepada penerima.",
-    "wrongNetwork": "Ini untuk jaringan yang berbeda.",
+    "wrongNetwork": "Ini untuk jaringan yang berbeda. Dompet Anda ada di {network: string}.",
     "invalidAmount": "Ini mengandung jumlah yang tidak valid.",
     "usernameDoesNotExist": "{lnAddress: string} tampaknya bukan alamat {bankName: string} yang ada.",
     "usernameDoesNotExistAdvice": "Pastikan ejaan benar atau minta penerima memberikan faktur LN atau alamat BTC.",

@@ -797,7 +797,10 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           )}
         </View>
         {activeInputRef.current === InputType.Search ? (
-          <DestinationInformation destinationState={destinationState} />
+          <DestinationInformation
+            destinationState={destinationState}
+            bitcoinNetwork={bitcoinNetwork}
+          />
         ) : (
           <View style={styles.spacerStyle} />
         )}

@@ -2412,7 +2412,7 @@
         "enterValidDestination": "Bitte gib ein gültiges Ziel an.",
         "destinationOptions": "Du kannst an eine {bankName: string} Adresse, Lightning Adresse, Lightning Invoice oder BTC Adresse senden.",
         "expiredInvoice": "Diese Invoice ist abgelaufen. Bitte den Empfänger um eine neue.",
-        "wrongNetwork": "Das ist für ein anderes Netzwerk.",
+        "wrongNetwork": "Das ist für ein anderes Netzwerk. Deine Wallet ist im {network: string}.",
         "invalidAmount": "Dies enthält einen ungültigen Betrag.",
         "usernameDoesNotExist": "{lnAddress: string} scheint keine existierende {bankName: string} Adresse zu sein.",
         "usernameDoesNotExistAdvice": "Gehe sicher, dass Du alles richtig geschrieben hast oder frage den Empfänger nach einer Lightning Invoice oder BTC Adresse.",

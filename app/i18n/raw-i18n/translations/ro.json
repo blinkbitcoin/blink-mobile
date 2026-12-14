@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Vă rugăm să introduceți o destinație validă",
     "destinationOptions": "Puteți trimite la o adresă {bankName: string}, o adresă LN, o factură LN sau o adresă BTC.",
     "expiredInvoice": "Această factură a expirat. Cereți una nouă destinatarului.",
-    "wrongNetwork": "Acesta este pentru o altă rețea.",
+    "wrongNetwork": "Acesta este pentru o altă rețea. Portofelul tău este pe {network: string}.",
     "invalidAmount": "Aceasta conține o sumă nevalidă.",
     "usernameDoesNotExist": "{lnAddress: string} nu pare a fi o adresă {bankName: string} care există.",
     "usernameDoesNotExistAdvice": "Asigurați-vă că ortografia este corectă sau cereți destinatarului o factură LN sau o adresă BTC.",

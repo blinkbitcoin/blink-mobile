@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Παρακαλούμε εισάγετε έναν έγκυρο προορισμό",
     "destinationOptions": "Μπορείτε να στείλετε σε διεύθυνση {bankName: string}, διεύθυνση LN, τιμολόγιο LN ή διεύθυνση BTC.",
     "expiredInvoice": "Αυτό το τιμολόγιο έχει λήξει. Ζητήστε ένα νέο από τον παραλήπτη.",
-    "wrongNetwork": "Αυτό αφορά διαφορετικό δίκτυο.",
+    "wrongNetwork": "Αυτό αφορά διαφορετικό δίκτυο. Το πορτοφόλι σας είναι στο {network: string}.",
     "invalidAmount": "Αυτό περιέχει ένα άκυρο ποσό.",
     "usernameDoesNotExist": "{lnAddress: string} δεν φαίνεται να υπάρχει αυτή η διεύθυνση {bankName: string}.",
     "usernameDoesNotExistAdvice": "Είτε βεβαιωθείτε ότι η ορθογραφία είναι σωστή είτε ζητήστε από τον παραλήπτη μια διεύθυνση τιμολογίου LN ή μια διεύθυνση BTC.",

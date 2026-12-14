@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Молимо вас унесите важећу дестинацију",
     "destinationOptions": "Можете послати на {bankName: string} адресу, „LN“ адресу, „LN“ рачун или „BTC“ адресу.",
     "expiredInvoice": "Овај рачун је истекао. Затражите нови од примаоца.",
-    "wrongNetwork": "Ово је за другу мрежу.",
+    "wrongNetwork": "Ово је за другу мрежу. Ваш новчаник је на мрежи {network: string}.",
     "invalidAmount": "Ово садржи неважећи износ.",
     "usernameDoesNotExist": "{lnAddress: string} не изгледа као {bankName: string} адреса која постоји.",
     "usernameDoesNotExistAdvice": "Или проверите да ли је правилно написано или замените адресом „LN“ рачуна или „BTC“ адресом.",

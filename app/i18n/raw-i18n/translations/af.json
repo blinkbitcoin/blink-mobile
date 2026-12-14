@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Verskaf asseblief 'n geldige bestemming",
     "destinationOptions": "Jy kan na 'n {bankName: string} adres, LN adres, LN faktuur of BTC adres stuur. ",
     "expiredInvoice": "Hierdie faktuur het verval. Vra die ontvanger vir 'n nuwe een.",
-    "wrongNetwork": "Dit is vir 'n ander netwerk.",
+    "wrongNetwork": "Dit is vir 'n ander netwerk. Jou beursie is op {network: string}.",
     "invalidAmount": "Hierdie bevat 'n ongeldige bedrag.",
     "usernameDoesNotExist": "{lnAddress: string} blyk nie 'n {bankName: string}  adres te wees wat bestaan nie.",
     "usernameDoesNotExistAdvice": "Maak seker die spelling is reg of vra die ontvanger vir 'n LN-faktuur of BTC-adres. ",

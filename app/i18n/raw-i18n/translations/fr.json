@@ -2412,7 +2412,7 @@
         "enterValidDestination": "Merci d’indiquer une adresse de destination valide",
         "destinationOptions": "Vous pouvez envoyer à une adresse {bankName: string}, une adresse LN, une facture LN, ou une adresse BTC.",
         "expiredInvoice": "Cette facture a expiré. Demandez-en une nouvelle au destinataire.",
-        "wrongNetwork": "Ceci est pour un réseau différent.",
+        "wrongNetwork": "Ceci est pour un réseau différent. Votre portefeuille est sur {network: string}.",
         "invalidAmount": "Ceci contient un montant non valide.",
         "usernameDoesNotExist": "{lnAddress: string} ne semble pas être une adresse {bankName: string} existante.",
         "usernameDoesNotExistAdvice": "Assurez-vous que l’orthographe est correcte ou bien demandez au bénéficiaire une facture Lightning Network LN ou une adresse BTC à la place.",

@@ -2456,8 +2456,7 @@ const en: BaseTranslation = {
     destinationOptions:
       "You can send to a {bankName: string} address, LN address, LN invoice, or BTC address.",
     expiredInvoice: "This invoice has expired. Ask the recipient for a new one.",
-    wrongNetwork:
-      "This is for a different network.",
+    wrongNetwork: "This is for a different network. Your wallet is on {network: string}.",
     invalidAmount: "This contains an invalid amount.",
     usernameDoesNotExist:
       "{lnAddress: string} doesn't seem to be a {bankName: string} address that exists.",

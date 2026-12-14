@@ -2412,7 +2412,7 @@
     "enterValidDestination": "Si us plau introdueix una destinació vàlida",
     "destinationOptions": "Pots enviar a {bankName: string} adreça, adreça LN, factura LN, o a adreça BTC.",
     "expiredInvoice": "Aquesta factura ha caducat. Demana'n una de nova al destinatari.",
-    "wrongNetwork": "Això és per a una altra xarxa.",
+    "wrongNetwork": "Això és per a una altra xarxa. La teva cartera és a {network: string}.",
     "invalidAmount": "Això conté un import invàlid.",
     "usernameDoesNotExist": "{lnAddress: string} no sembla ser una {bankName: string} adreça existent.",
     "usernameDoesNotExistAdvice": "Assegurat que l'ortografia sigui correcta o demana al destinatari una factura LN o una adreça BTC.",
