@@ -438,12 +438,34 @@ describe("createSelfCustodialOnchainPaymentDetails with a BIP-21 amount (#4504)"
     expect(detail.canSendPayment).toBe(true)
   })
 
-  it("records no sender request, as the payee fixed the amount", () => {
+  /** An address takes any amount: the request is all a lost send to it is told by. */
+  it("records the fixed amount as the request, as an address does not bind it", () => {
     createSelfCustodialOnchainPaymentDetails(fixedParams())
 
     expect(jest.mocked(createSendMutationOnchain).mock.lastCall?.[2]).toEqual(
-      expect.objectContaining({ requestedAs: undefined }),
+      expect.objectContaining({
+        requestedAs: { entered: "BTC:50000", settlement: "BTC:50000" },
+      }),
     )
+  })
+
+  it("keeps the amount, memo and request through a fee tier change", () => {
+    const rebuilt = createSelfCustodialOnchainPaymentDetails(
+      fixedParams({ feeTier: "slow", destinationSpecifiedMemo: "invoice 42" }),
+    )
+
+    expect(rebuilt.unitOfAccountAmount).toEqual(fixed)
+    expect(rebuilt.canSetAmount).toBe(false)
+    expect(rebuilt.memo).toBe("invoice 42")
+    expect(rebuilt.canSetMemo).toBe(false)
+    const [sendParams, feeTier, options] =
+      jest.mocked(createSendMutationOnchain).mock.lastCall ?? []
+    expect(sendParams?.amount).toBe(BigInt(50000))
+    expect(feeTier).toBe("slow")
+    expect(options?.requestedAs).toEqual({
+      entered: "BTC:50000",
+      settlement: "BTC:50000",
+    })
   })
 
   it("keeps the amount through a wallet switch", () => {
