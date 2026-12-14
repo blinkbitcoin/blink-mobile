@@ -3,6 +3,7 @@
 // @ts-nocheck — SendPaymentMutation expects the custodial GQL mutate fns, unused here
 import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
 
+import { createSelfCustodialOnchainPaymentDetails } from "@app/self-custodial/payment-details/onchain"
 import { createSelfCustodialSparkPaymentDetails } from "@app/self-custodial/payment-details/spark"
 import {
   lostAttemptsTo,
@@ -2454,5 +2455,130 @@ describe("a fee-included send found after it threw", () => {
 
     expect(result.status).toBe(PaymentSendResult.Success)
     expect(result.extraInfo?.settled).toEqual({ amountSats: 99_000, feeSats: 1_000 })
+  })
+})
+
+/** #4504: a BIP-21 QR fixes the amount, but the address takes any amount, so a lost send
+ *  to it is told apart from the next one by what each QR asked for. */
+describe("a BIP-21 send with a fixed amount, sent again to the same address", () => {
+  beforeEach(() => {
+    resetSendMocks()
+    mockListPayments.mockResolvedValue({ payments: [] })
+    mockPrepareSendPayment.mockResolvedValue(onchainQuote)
+  })
+
+  const address = "bc1qfixed"
+  /** An estimate, which the SDK replaces at send: no quote clock to hold the send to. */
+  const onchainQuote = {
+    paymentMethod: { tag: "BitcoinAddress", inner: { feeQuote: { isEstimate: true } } },
+  }
+  const scanned = (sats: number) => {
+    const fixed = { amount: sats, currency: WalletCurrency.Btc, currencyCode: "BTC" }
+    return createSelfCustodialOnchainPaymentDetails({
+      sdk: mockSdk,
+      address,
+      unitOfAccountAmount: fixed,
+      destinationSpecifiedAmount: fixed,
+      convertMoneyAmount: (amount) => amount,
+      sendingWalletDescriptor: { id: "btc", currency: WalletCurrency.Btc },
+    })
+  }
+  const send = (detail: ReturnType<typeof scanned>, key = KEY) =>
+    attempt(detail.sendPaymentMutation, detail.idempotencyKeyRef, key)
+
+  /** The first QR's send went out under KEY and its answer was lost. */
+  const lostFirstSend = async (sats: number) => {
+    mockSendPayment.mockRejectedValueOnce(lostResponse()).mockResolvedValue(sent())
+    await send(scanned(sats))
+  }
+  const heldUnderFirstKey = (sats: number) =>
+    mockFindPaymentUnderKey.mockResolvedValue({
+      status: "found",
+      payment: heldPayment(KEY, BigInt(sats)),
+      failed: [],
+    })
+
+  it("reports the earlier payment, and sends nothing, when the next QR asks for another amount", async () => {
+    await lostFirstSend(50_000)
+    heldUnderFirstKey(50_000)
+
+    const result = await send(scanned(60_000), NEXT_KEY)
+
+    expect(result.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentFound)
+    expect(result.extraInfo?.earlierPaymentId).toBe(KEY)
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+  })
+
+  it("sends the other amount once the sender confirms it again", async () => {
+    await lostFirstSend(50_000)
+    heldUnderFirstKey(50_000)
+    const next = scanned(60_000)
+    await send(next, NEXT_KEY)
+
+    const confirmedAgain = await send(next)
+
+    expect(confirmedAgain.status).toBe(PaymentSendResult.Success)
+    expect(sentKeys()).toEqual([KEY, NEXT_KEY])
+    expect(mockPrepareSendPayment.mock.lastCall?.[0].amount).toBe(BigInt(60_000))
+  })
+
+  it("reports the same QR scanned again as sent, and does not pay it twice", async () => {
+    await lostFirstSend(50_000)
+    heldUnderFirstKey(50_000)
+
+    const result = await send(scanned(50_000), NEXT_KEY)
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+    expect(lostAttemptsTo(address)).toEqual({})
+  })
+
+  it("sends the same QR scanned again once the wallet shows the first never went out", async () => {
+    await lostFirstSend(50_000)
+    mockFindPaymentUnderKey.mockResolvedValue({ status: "not-found", failed: [] })
+
+    const result = await send(scanned(50_000), NEXT_KEY)
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(sentKeys()).toEqual([KEY, NEXT_KEY])
+    expect(lostAttemptsTo(address)).toEqual({})
+  })
+
+  it("refuses the same QR scanned again while the wallet's history cannot be read", async () => {
+    await lostFirstSend(50_000)
+    mockFindPaymentUnderKey.mockResolvedValue({
+      status: "unreadable",
+      error: new Error("off"),
+    })
+
+    const result = await send(scanned(50_000), NEXT_KEY)
+
+    expect(result.errors?.[0].message).toBe(SelfCustodialErrorCode.OutcomeUnknown)
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+  })
+
+  it("sends the same QR again after its payment failed for good", async () => {
+    mockSendPayment.mockResolvedValueOnce(sent(FAILED)).mockResolvedValue(sent())
+    const failed = await send(scanned(50_000))
+
+    const result = await send(scanned(50_000), NEXT_KEY)
+
+    expect(failed.status).toBe(PaymentSendResult.Failure)
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(sentKeys()).toEqual([KEY, NEXT_KEY])
+    expect(mockFindPaymentUnderKey).not.toHaveBeenCalled()
+  })
+
+  it("sends the same QR again after the SDK refused it before dispatch", async () => {
+    mockSendPayment
+      .mockRejectedValueOnce(sdkError("InsufficientFunds"))
+      .mockResolvedValue(sent())
+    const refused = await send(scanned(50_000))
+
+    const result = await send(scanned(50_000), NEXT_KEY)
+
+    expect(refused.status).toBe(PaymentSendResult.Failure)
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(mockFindPaymentUnderKey).not.toHaveBeenCalled()
   })
 })

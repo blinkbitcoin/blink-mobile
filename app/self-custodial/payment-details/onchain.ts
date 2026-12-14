@@ -93,10 +93,9 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
             sendingWallet: sendingWalletDescriptor.currency,
           },
           idempotencyKeyRef,
-          /** A BIP-21 amount fixes it: there is no other amount to tell a send by. */
-          requestedAs: destinationSpecifiedAmount
-            ? undefined
-            : requestedAsOf(unitOfAccountAmount, settlementAmount),
+          /** Kept for a BIP-21 amount too: an address, unlike an invoice, can be paid any
+           *  amount, so a lost send to it is told apart from the next by this alone. */
+          requestedAs: requestedAsOf(unitOfAccountAmount, settlementAmount),
         }),
       }
     : { canSendPayment: false, canGetFee: false }
