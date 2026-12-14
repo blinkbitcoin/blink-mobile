@@ -11,9 +11,9 @@ Feature: As a non-custodial user, I want the same address until it is used, so t
   Scenario: Unused address
     Given my active account is non-custodial
     And I am on "Receive"
-    When I tap "Bitcoin onchain"
+    When I swipe left
     And I press back
     And I tap "Receive"
-    And I tap "Bitcoin onchain"
+    And I swipe left
     Then I see "Bitcoin onchain"
     And I see "Copy"

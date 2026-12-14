@@ -71,6 +71,28 @@ tags:
     commands:
       - tapOn:
           text: View My Circles
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)View My Circles
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)View My Circles
+- runFlow:
+    label: 'story-contract: case differs: "View My Circles"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: View My Circles
 - extendedWaitUntil:
     visible:
       text: My Circles

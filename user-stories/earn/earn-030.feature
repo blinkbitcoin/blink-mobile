@@ -12,10 +12,12 @@ Feature: As a non-custodial user, I want my place kept, so that I do not redo le
     Given my active account is non-custodial
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
-    And I tap "Continue"
+    And I start the first lesson
+    And I open the quiz question
     And I tap "Digital money"
     And I tap "Keep digging!"
-    And I open the app
+    And I restart the app
     And I open "Learn"
     And I tap "Bitcoin: What is it?"
+    And I swipe right
     Then I see "Correct"

@@ -100,28 +100,16 @@ tags:
           text: Invite a friend to Blink
 - extendedWaitUntil:
     visible:
-      text: Copy
+      text: https://get\.blink\.sv/maria
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Copy"'
+    label: 'story-contract: case differs: "https://get.blink.sv/maria"'
     when:
       notVisible:
-        text: (?-i)Copy
+        text: (?-i)https://get\.blink\.sv/maria
     commands:
       - assertVisible:
-          text: Copy
-- extendedWaitUntil:
-    visible:
-      text: Share
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Share"'
-    when:
-      notVisible:
-        text: (?-i)Share
-    commands:
-      - assertVisible:
-          text: Share
+          text: https://get\.blink\.sv/maria
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

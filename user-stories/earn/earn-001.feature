@@ -13,5 +13,7 @@ Feature: As a Blink user, I want to see my progress through the lessons, so that
   Scenario: Fresh start
     Given I am logged in to a custodial account at Level 1
     When I open "Learn"
-    Then I see "You Earned" and "Bitcoin: What is it?"
+    Then I see "Bitcoin: What is it?"
+    When I scroll up to "You Earned"
+    Then I see "You Earned"
     And I see text "0 sats"

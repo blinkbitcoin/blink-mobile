@@ -10,12 +10,14 @@ import {
   expectVisible,
   hideKeyboard,
   launch,
+  openLink,
   runFixture,
   scroll,
   setNetwork,
   swipe,
   tap,
   text,
+  textStartsWith,
   type,
   wait,
 } from '../../../tools/story-contract/src/dsl/index.mts';
@@ -43,8 +45,13 @@ describe('canonical step matchers', () => {
       ['When I tap text "maria"', [tap(dynamicText('maria'))], null],
       ['When I tap the "Home" icon', [tap(a11y('Home'))], null],
       ['When I scroll to "Send"', [scroll(text('Send'))], null],
+      ['When I scroll up to "You Earned"', [scroll(text('You Earned'), 'up')], null],
       ['When I scroll to and tap "Send"', [scroll(text('Send')), tap(text('Send'))], null],
       ['When I expand "Send"', [scroll(text('Send')), tap(text('Send'))], null],
+      ['When I start the first lesson', [tap(textStartsWith('Earn '))], 'custodial'],
+      ['When I start the first lesson', [tap(text('Continue'))], 'non-custodial'],
+      ['When I open the quiz question', [tap(textStartsWith('Earn '))], 'custodial'],
+      ['When I open the quiz question', [tap(text('Continue'))], 'non-custodial'],
       ['When I swipe left', [swipe('left')], null],
       ['When I pull to refresh', [swipe('down')], null],
       [
@@ -61,6 +68,11 @@ describe('canonical step matchers', () => {
       ['When I go back online', [setNetwork(true)], null],
       ['When I wait 2 seconds', [wait(2000)], null],
       ['When I hide the keyboard', [hideKeyboard()], null],
+      [
+        'When I open the deep link "blink://people/circles"',
+        [openLink('blink://people/circles')],
+        null,
+      ],
       [
         'Then I see text "satoshi@blink.sv"',
         [expectVisible(dynamicText('satoshi@blink.sv'))],
@@ -80,9 +92,25 @@ describe('canonical step matchers', () => {
       ['Then "PIN code" is switched on', [expectSwitch(text('PIN code'), true)], null],
       ['Then "PIN code" is switched off', [expectSwitch(text('PIN code'), false)], null],
       ['Then "PIN code" is a switch', [expectSwitch(text('PIN code'))], null],
+      [
+        'Then I see the lesson marked completed',
+        [expectVisible(dynamicText('1 sat earned'))],
+        'custodial',
+      ],
+      ['Then I see the lesson marked completed', [expectVisible(text('Correct'))], 'non-custodial'],
     ];
     for (const [line, expected, namespace] of cases)
       assert.deepEqual(await steps.actions(line, namespace), expected, line);
+    const completeCustodial = await steps.actions(
+      'When I complete the first Learn section',
+      'custodial',
+    );
+    assert.equal(completeCustodial.length, 24);
+    const completeNonCustodial = await steps.actions(
+      'When I complete the first Learn section',
+      'non-custodial',
+    );
+    assert.equal(completeNonCustodial.length, 24);
   });
 
   it('declares explicit capability requirements for non-local/hardware preconditions', async () => {
@@ -114,6 +142,10 @@ describe('canonical step matchers', () => {
         ['physical-device:camera'],
         'custodial',
       ],
+      ['Given a second custodial profile is saved', ['backend:multi-account'], 'non-custodial'],
+      ['Given I have completed every Learn section', ['backend:quiz-progress'], 'custodial'],
+      ['Given a logged-out tab session is open', ['backend:logged-out-tab-session'], 'logged-out'],
+      ['Given my Inner Circle has welcomed people', ['backend:circles-referrals'], 'custodial'],
     ];
     for (const [line, expected, namespace] of cases) {
       const resolution = await steps.resolve(line, namespace);

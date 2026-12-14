@@ -12,6 +12,6 @@ Feature: As a Blink user, I want to share from the modal, so that I do not close
     Given I am logged in to a custodial account
     And my username is "maria"
     And I am on "People"
-    When I scroll to and tap "Invite a friend"
-    And I tap "Share"
+    When I scroll to "Invite a friend"
+    And I tap the "Share" icon
     Then I see text "https://get.blink.sv/maria"

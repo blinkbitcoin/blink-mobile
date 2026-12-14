@@ -70,28 +70,6 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Invite a friend
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Invite a friend
-- runFlow:
-    label: 'story-contract: case differs: "Invite a friend"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Invite a friend
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
         text: (?-i)Share
     commands:
       - evalScript: ${output.storyContractExactCase = true}

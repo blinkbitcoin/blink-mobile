@@ -12,4 +12,5 @@ Feature: As a Blink user, I want the full picture from the card, so that I see m
     Given I am logged in to a custodial account
     And I am on "People"
     When I tap "View My Circles"
+    And I tap "View My Circles"
     Then I see "My Circles"

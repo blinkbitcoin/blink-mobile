@@ -51,18 +51,6 @@ tags:
           text: Learn
 - extendedWaitUntil:
     visible:
-      text: You Earned
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "You Earned"'
-    when:
-      notVisible:
-        text: (?-i)You Earned
-    commands:
-      - assertVisible:
-          text: You Earned
-- extendedWaitUntil:
-    visible:
       text: "Bitcoin: What is it\\?"
     timeout: 15000
 - runFlow:
@@ -73,6 +61,37 @@ tags:
     commands:
       - assertVisible:
           text: "Bitcoin: What is it\\?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)You Earned
+    direction: UP
+    speed: 90
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "You Earned"'
+    when:
+      notVisible:
+        text: (?-i)You Earned
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: You Earned
+          direction: UP
+          speed: 90
+- extendedWaitUntil:
+    visible:
+      text: You Earned
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "You Earned"'
+    when:
+      notVisible:
+        text: (?-i)You Earned
+    commands:
+      - assertVisible:
+          text: You Earned
 - extendedWaitUntil:
     visible:
       text: 0 sats

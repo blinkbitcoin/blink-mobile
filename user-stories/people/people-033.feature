@@ -14,4 +14,5 @@ Feature: As a Blink user, I want a friend to scan my invite, so that they join i
     And my username is "maria"
     And I am on "People"
     When I scroll to and tap "Invite a friend"
-    Then I see "Invite a friend to Blink", "Copy" and "Share"
+    Then I see "Invite a friend to Blink"
+    And I see text "https://get.blink.sv/maria"

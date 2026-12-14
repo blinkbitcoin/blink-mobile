@@ -2500,6 +2500,13 @@
               "kind": "text",
               "value": "View My Circles"
             }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "View My Circles"
+            }
           }
         ]
       },

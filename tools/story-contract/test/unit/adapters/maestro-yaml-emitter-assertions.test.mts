@@ -9,6 +9,7 @@ import {
   expectBelow,
   expectSwitch,
   expectVisible,
+  scroll,
   text,
 } from '../../../src/dsl/index.mts';
 
@@ -60,5 +61,11 @@ describe('MaestroYamlEmitter positional and state-agnostic assertions', () => {
   it('emits dynamicText as a literal text selector', () => {
     const yaml = emit([expectVisible(dynamicText('satoshi@blink.sv'))]);
     assert.ok(yaml.includes('text: satoshi@blink\\.sv'), yaml);
+  });
+
+  it('emits scrollUntilVisible with direction UP when scrolling up', () => {
+    const yaml = emit([scroll(text('You Earned'), 'up')]);
+    assert.ok(yaml.includes('direction: UP'), yaml);
+    assert.ok(yaml.includes('speed: 90'), yaml);
   });
 });

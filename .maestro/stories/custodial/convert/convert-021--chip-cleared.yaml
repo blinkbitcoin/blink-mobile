@@ -126,7 +126,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Switch
+        text: (?-i)Swap accounts
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -134,14 +134,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Switch
+          text: (?-i)Swap accounts
 - runFlow:
-    label: 'story-contract: case differs: "Switch"'
+    label: 'story-contract: case differs: "Swap accounts"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Switch
+          text: Swap accounts
 - extendedWaitUntil:
     visible:
       text: Dollar

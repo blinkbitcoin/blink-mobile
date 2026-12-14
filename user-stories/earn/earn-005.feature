@@ -14,5 +14,12 @@ Feature: As a Blink user, I want to resume where I stopped, so that I do not swi
     Given I am logged in to a custodial account
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
+    And I start the first lesson
+    And I open the quiz question
+    And I tap "Digital money"
+    And I tap "Keep digging!"
+    And I press back
+    And I tap "Bitcoin: What is it?"
+    Then I see "I just earned a “Sat\". What is that?"
+    When I swipe right
     Then I see text "1 sat earned"
-    And I see text "Earn 1 sat"

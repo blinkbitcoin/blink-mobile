@@ -120,28 +120,8 @@ tags:
     commands:
       - tapOn:
           text: Bitcoin
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Bitcoin onchain
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Bitcoin onchain
-- runFlow:
-    label: 'story-contract: case differs: "Bitcoin onchain"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Bitcoin onchain
+- swipe:
+    direction: LEFT
 - extendedWaitUntil:
     visible:
       text: Bitcoin onchain

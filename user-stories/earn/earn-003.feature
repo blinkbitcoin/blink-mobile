@@ -13,7 +13,11 @@ Feature: As a Blink user, I want to know about the daily limit, so that I choose
   Scenario: Next section too early
     Given I am logged in to a custodial account
     And I am on "Learn"
-    When I tap "What is Money? "
+    When I tap "Bitcoin: What is it?"
+    And I complete the first Learn section
+    And I tap "Keep digging!"
+    And I open "Learn"
+    And I tap "What is Money? "
     Then I see "Continue without rewards?"
     And I see "You can only do one section per day while earning sats rewards."
     And I see "Continue (No Rewards)" and "Close"

@@ -10,6 +10,7 @@ Feature: As a Blink user, I want no zero growth shown, so that the screen stays 
 
   Scenario: Quiet month
     Given I am logged in to a custodial account
+    And my Inner Circle has welcomed people
     When I open "My Circles"
     Then I see "Inner Circle"
     And I do not see "this month"

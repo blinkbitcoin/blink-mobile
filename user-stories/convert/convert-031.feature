@@ -12,7 +12,7 @@ Feature: As a Blink user, I want the note to match my direction, so that I know 
   Scenario: Reviewing a dollar to bitcoin transfer
     Given my Dollar Balance holds $5
     And I am on "Transfer funds"
-    When I tap text "Switch"
+    When I tap the "Swap accounts" icon
     And I type "2" into "Dollar"
     And I tap "Review transfer"
     Then I see "Bitcoin amount is only approximate. It can vary by a small amount."

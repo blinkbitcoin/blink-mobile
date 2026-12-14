@@ -12,7 +12,11 @@ Feature: As a Blink user reading on, I want to be asked once, so that I am not i
   Scenario: Second section
     Given I am logged in to a custodial account
     And I am on "Learn"
-    When I tap "What is Money? "
+    When I tap "Bitcoin: What is it?"
+    And I complete the first Learn section
+    And I tap "Keep digging!"
+    And I open "Learn"
+    And I tap "What is Money? "
     And I tap "Continue (No Rewards)"
     And I press back
     And I tap "How Does Money Work? "

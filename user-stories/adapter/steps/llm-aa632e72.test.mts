@@ -39,6 +39,13 @@ const CASES: readonly (readonly [string, unknown])[] = [
         },
       },
       {
+        kind: 'tap',
+        target: {
+          kind: 'text',
+          value: 'View My Circles',
+        },
+      },
+      {
         kind: 'expectVisible',
         target: {
           kind: 'text',

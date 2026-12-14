@@ -12,4 +12,5 @@ Feature: As a Blink user, I want to know what unlocks a card, so that I go back 
   Scenario: Locked card
     Given I am on "Learn"
     When I tap "Bitcoin: What is it?"
+    And I swipe left
     Then I see "To unlock, answer the question:"

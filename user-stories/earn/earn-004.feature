@@ -10,5 +10,6 @@ Feature: As a Blink user, I want to know when I have finished every lesson, so t
   know when there's more to unearth".
 
   Scenario: All done
-    Given I am on "Learn"
+    Given I have completed every Learn section
+    And I am on "Learn"
     Then I see "That's all for now, we'll let you know when there's more to unearth"

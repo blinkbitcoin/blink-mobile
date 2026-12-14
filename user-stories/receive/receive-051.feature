@@ -13,6 +13,6 @@ Feature: As a Blink user, I want to know why New stopped, so that I wait instead
     Given I am logged in
     And network fault injection is active
     And I am on "Receive"
-    When I tap "Bitcoin onchain"
+    When I swipe left
     And I tap "New"
     Then I see "Too many new addresses. Please wait a while and try again."

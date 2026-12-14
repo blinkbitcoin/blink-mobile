@@ -11,7 +11,11 @@ Feature: As a Blink user, I want to wait for tomorrow's sats, so that I do not l
   Scenario: Closing
     Given I am logged in to a custodial account
     And I am on "Learn"
-    When I tap "What is Money? "
+    When I tap "Bitcoin: What is it?"
+    And I complete the first Learn section
+    And I tap "Keep digging!"
+    And I open "Learn"
+    And I tap "What is Money? "
     And I tap "Close"
     Then I see "Bitcoin: What is it?"
     And I do not see "Continue without rewards?"

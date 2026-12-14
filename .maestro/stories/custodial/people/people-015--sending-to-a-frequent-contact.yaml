@@ -55,7 +55,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)maria@blink\.sv
+        text: (?-i)Send
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -63,14 +63,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)maria@blink\.sv
+          text: (?-i)Send
 - runFlow:
-    label: 'story-contract: case differs: "maria@blink.sv"'
+    label: 'story-contract: case differs: "Send"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: maria@blink\.sv
+          text: Send
 - extendedWaitUntil:
     visible:
       text: Send to

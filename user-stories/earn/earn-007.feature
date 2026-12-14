@@ -12,6 +12,7 @@ Feature: As a Blink user, I want to answer a question after each lesson, so that
   Scenario: Opening the question
     Given I am on "Learn"
     When I tap "Bitcoin: What is it?"
-    And I tap text "Earn 1 sat"
+    And I start the first lesson
+    And I open the quiz question
     Then I see "So what exactly is Bitcoin?"
     And I see "Digital money" and "A video game"

@@ -13,6 +13,7 @@ Feature: As a Blink user, I want a celebration when a section is done, so that f
   Scenario: Last question answered
     Given I am on "Learn"
     When I tap "Bitcoin: What is it?"
-    Then I see "You Earned", "You've completed" and "Bitcoin: What is it?"
+    And I complete the first Learn section
+    Then I see "You've completed" and "Bitcoin: What is it?"
     When I tap "Keep digging!"
     Then I see "Learn"

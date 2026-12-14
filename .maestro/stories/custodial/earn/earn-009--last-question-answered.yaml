@@ -71,18 +71,254 @@ tags:
     commands:
       - tapOn:
           text: "Bitcoin: What is it\\?"
-- extendedWaitUntil:
-    visible:
-      text: You Earned
-    timeout: 15000
+- tapOn:
+    text: Earn .*
+- tapOn:
+    text: Earn .*
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "You Earned"'
     when:
-      notVisible:
-        text: (?-i)You Earned
+      visible:
+        text: (?-i)Digital money
     commands:
-      - assertVisible:
-          text: You Earned
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Digital money
+- runFlow:
+    label: 'story-contract: case differs: "Digital money"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Digital money
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Keep digging!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Keep digging!
+- runFlow:
+    label: 'story-contract: case differs: "Keep digging!"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Keep digging!
+- swipe:
+    direction: LEFT
+- tapOn:
+    text: Earn .*
+- tapOn:
+    text: Earn .*
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)The smallest unit of Bitcoin
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)The smallest unit of Bitcoin
+- runFlow:
+    label: 'story-contract: case differs: "The smallest unit of Bitcoin"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: The smallest unit of Bitcoin
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Keep digging!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Keep digging!
+- runFlow:
+    label: 'story-contract: case differs: "Keep digging!"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Keep digging!
+- swipe:
+    direction: LEFT
+- tapOn:
+    text: Earn .*
+- tapOn:
+    text: Earn .*
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)On the Internet
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)On the Internet
+- runFlow:
+    label: 'story-contract: case differs: "On the Internet"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: On the Internet
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Keep digging!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Keep digging!
+- runFlow:
+    label: 'story-contract: case differs: "Keep digging!"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Keep digging!
+- swipe:
+    direction: LEFT
+- tapOn:
+    text: Earn .*
+- tapOn:
+    text: Earn .*
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)A voluntary community of users around the world
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)A voluntary community of users around the world
+- runFlow:
+    label: 'story-contract: case differs: "A voluntary community of users around the world"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: A voluntary community of users around the world
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Keep digging!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Keep digging!
+- runFlow:
+    label: 'story-contract: case differs: "Keep digging!"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Keep digging!
+- swipe:
+    direction: LEFT
+- tapOn:
+    text: Earn .*
+- tapOn:
+    text: Earn .*
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)No — it is impossible to copy or duplicate the value of bitcoin
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)No — it is impossible to copy or duplicate the value of bitcoin
+- runFlow:
+    label: 'story-contract: case differs: "No — it is impossible to copy or duplicate the value of bitcoin"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: No — it is impossible to copy or duplicate the value of bitcoin
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Keep digging!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Keep digging!
+- runFlow:
+    label: 'story-contract: case differs: "Keep digging!"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Keep digging!
 - extendedWaitUntil:
     visible:
       text: You've completed

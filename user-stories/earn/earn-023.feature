@@ -13,6 +13,7 @@ Feature: As a Blink user, I want my reward the moment I am right, so that learni
     Given I am logged in to a custodial account
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
-    And I tap text "Earn 1 sat"
+    And I start the first lesson
+    And I open the quiz question
     And I tap "Digital money"
     Then I see "Correct. You just earned 1 “sat”!" and "Keep digging!"

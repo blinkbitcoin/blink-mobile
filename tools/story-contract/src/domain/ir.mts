@@ -36,8 +36,8 @@ export type Action =
   /** Checks `target` is visible below `anchor` on screen. */
   | { readonly kind: 'expectBelow'; readonly target: Selector; readonly anchor: Selector }
   | { readonly kind: 'expectEnabled'; readonly target: Selector; readonly enabled: boolean }
-  /** Scrolls down once, or until `until` is on screen. */
-  | { readonly kind: 'scroll'; readonly until: Selector | null }
+  /** Scrolls down once, or until `until` is on screen in `direction` (default down). */
+  | { readonly kind: 'scroll'; readonly until: Selector | null; readonly direction?: 'up' | 'down' }
   /** Swipes from `from` (a slider's handle), or across the screen (a list pulled down). */
   | { readonly kind: 'swipe'; readonly from: Selector | null; readonly direction: SwipeDirection }
   /**

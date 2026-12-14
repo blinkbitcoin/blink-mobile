@@ -81,17 +81,24 @@ export const caseCheck = (target: Selector, context: CaseContext): readonly Comm
 };
 
 /** Scrolls to the text in the story's case; failing that, to it in any case, warned. */
-export const scrollCommands = (until: Selector, context: CaseContext): readonly Command[] => {
+export const scrollCommands = (
+  until: Selector,
+  context: CaseContext,
+  direction?: 'up' | 'down',
+): readonly Command[] => {
+  const dir = direction === 'up' ? { direction: 'UP', speed: 90 } : {};
   const exact = context.exact(until);
-  if (exact === null) return [SETTLE, { scrollUntilVisible: { element: context.select(until) } }];
+  if (exact === null) {
+    return [SETTLE, { scrollUntilVisible: { element: context.select(until), ...dir } }];
+  }
   return [
     SETTLE,
-    { scrollUntilVisible: { element: exact.select, optional: true } },
+    { scrollUntilVisible: { element: exact.select, ...dir, optional: true } },
     {
       runFlow: {
         label: caseLabel(exact.text),
         when: { notVisible: exact.select },
-        commands: [{ scrollUntilVisible: { element: context.select(until) } }],
+        commands: [{ scrollUntilVisible: { element: context.select(until), ...dir } }],
       },
     },
   ];

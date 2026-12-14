@@ -11,6 +11,6 @@ Feature: As a Blink user with a screen reader, I want to know what New does, so 
   Scenario: The hint
     Given I am logged in
     And I am on "Receive"
-    When I tap "Bitcoin onchain"
+    When I swipe left
     Then I see "Bitcoin onchain"
     And I see "New"

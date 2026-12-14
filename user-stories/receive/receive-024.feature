@@ -13,7 +13,7 @@ Feature: As a Blink user, I want a failed address load to say so, so that I can 
     Given I am logged in
     And network fault injection is active
     And I am on "Receive"
-    When I tap "Bitcoin onchain"
+    When I swipe left
     Then I see "Couldn't load your Bitcoin address. Tap New to try again."
     And "Copy" is disabled
     And "Share" is disabled

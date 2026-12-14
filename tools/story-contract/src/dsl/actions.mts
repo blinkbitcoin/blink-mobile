@@ -52,8 +52,12 @@ export const expectEnabled = (target: Selector, enabled = true): Action => ({
   enabled,
 });
 export const expectDisabled = (target: Selector): Action => expectEnabled(target, false);
-/** Scrolls down once, or until `until` is on screen. */
-export const scroll = (until: Selector | null = null): Action => ({ kind: 'scroll', until });
+/** Scrolls down once, or until `until` is on screen in `direction` (default down). */
+export const scroll = (until: Selector | null = null, direction?: 'up' | 'down'): Action => ({
+  kind: 'scroll',
+  until,
+  ...(direction === undefined ? {} : { direction }),
+});
 /** Swipes from `from` (a slider's handle), or across the screen when there is none. */
 export const swipe = (direction: SwipeDirection, from: Selector | null = null): Action => ({
   kind: 'swipe',

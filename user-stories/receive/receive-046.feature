@@ -12,6 +12,6 @@ Feature: As a custodial user, I want the deposit fee before I give out the addre
   Scenario: Deposit fee
     Given I am logged in to a custodial account
     And I am on "Receive"
-    When I tap "Bitcoin onchain"
+    When I swipe left
     Then I see "Bitcoin onchain"
     And I see text "Deposit fee:"

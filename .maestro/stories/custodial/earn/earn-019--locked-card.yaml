@@ -71,6 +71,8 @@ tags:
     commands:
       - tapOn:
           text: "Bitcoin: What is it\\?"
+- swipe:
+    direction: LEFT
 - extendedWaitUntil:
     visible:
       text: "To unlock, answer the question:"

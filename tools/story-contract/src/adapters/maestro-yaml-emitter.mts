@@ -135,7 +135,8 @@ const COMMANDS: Commands = {
   expectEnabled: ({ target, enabled }, { select }) => [
     { assertVisible: { ...select(target), enabled } },
   ],
-  scroll: ({ until }, context) => (until === null ? ['scroll'] : scrollCommands(until, context)),
+  scroll: ({ until, direction }, context) =>
+    until === null ? ['scroll'] : scrollCommands(until, context, direction),
   swipe: ({ from, direction }, { select }) => [
     {
       swipe: {

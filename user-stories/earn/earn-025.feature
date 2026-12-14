@@ -12,5 +12,9 @@ Feature: As a Blink user learning without rewards, I want completion without sat
     Given my active account is non-custodial
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
+    And I start the first lesson
+    And I open the quiz question
+    And I tap "Digital money"
+    And I tap "Keep digging!"
     And I tap "Correct"
     Then I see "You've completed"

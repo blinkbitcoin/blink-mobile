@@ -12,7 +12,7 @@ Feature: As a Blink user, I want the full list of my contacts, so that I can fin
     Given I am logged in to a custodial account
     And I have contacts "maria,jose,ana,carlos,luis"
     When I open "People"
-    And I tap "View all contacts"
+    And I scroll to and tap "View all contacts"
     Then I see "All Contacts"
-    And I see text "maria@blink.sv"
-    And I see text "jose@blink.sv"
+    And I see text "maria@10.0.2.2:3000"
+    And I see text "jose@10.0.2.2:3000"

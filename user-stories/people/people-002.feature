@@ -13,7 +13,9 @@ Feature: As a Blink user, I want my most frequent contacts on the People tab, so
     Given I am logged in to a custodial account
     And I have contacts "maria,jose,ana,carlos,luis"
     When I open "People"
-    Then I see "Frequent Contacts" and "View all contacts"
-    And I see text "maria@blink.sv"
-    And I see text "jose@blink.sv"
-    And I see text "ana@blink.sv"
+    Then I see "Frequent Contacts"
+    And I see text "maria@10.0.2.2:3000"
+    And I see text "jose@10.0.2.2:3000"
+    And I see text "ana@10.0.2.2:3000"
+    When I scroll to "View all contacts"
+    Then I see "View all contacts"

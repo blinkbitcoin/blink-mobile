@@ -13,5 +13,5 @@ Feature: As a Blink user, I want to paste my invite anywhere, so that I can send
     And my username is "maria"
     And I am on "People"
     When I scroll to and tap "Invite a friend"
-    And I tap "Copy"
+    And I tap the "Copy invite link" icon
     Then I see "Copied Invite Link"

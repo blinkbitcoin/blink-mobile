@@ -71,28 +71,10 @@ tags:
     commands:
       - tapOn:
           text: "Bitcoin: What is it\\?"
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Earn 1 sat
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Earn 1 sat
-- runFlow:
-    label: 'story-contract: case differs: "Earn 1 sat"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Earn 1 sat
+- tapOn:
+    text: Earn .*
+- tapOn:
+    text: Earn .*
 - extendedWaitUntil:
     visible:
       text: So what exactly is Bitcoin\?

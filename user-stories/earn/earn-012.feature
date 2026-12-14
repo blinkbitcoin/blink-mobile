@@ -11,6 +11,7 @@ Feature: As a logged-out user, I want to know why Learn is unavailable, so that 
 
   Scenario: Logged out with a saved custodial account
     Given I am not logged in
+    And a logged-out tab session is open
     When I open "Learn"
     Then I see "Sign in required"
     And I see text "Sign in to your custodial account to use Learn."

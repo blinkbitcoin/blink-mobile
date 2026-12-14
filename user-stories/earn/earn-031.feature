@@ -11,6 +11,7 @@ Feature: As a visitor without an account, I want to know Learn needs one, so tha
 
   Scenario: No custodial account
     Given I am not logged in
+    And a logged-out tab session is open
     When I open "Learn"
     Then I see "Custodial account required"
     And I see text "Learn requires a Blink custodial account."

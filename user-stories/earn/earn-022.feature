@@ -11,7 +11,8 @@ Feature: As a Blink user, I want to learn from a wrong answer, so that I find th
   Scenario: Wrong answer
     Given I am on "Learn"
     When I tap "Bitcoin: What is it?"
-    And I tap text "Earn 1 sat"
+    And I start the first lesson
+    And I open the quiz question
     And I tap "A video game"
     Then I see "Incorrect, please try again."
     And I see "Digital money"

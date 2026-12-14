@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want to know circles are a custodial feature
   Blink custodial account."
 
   Scenario: No custodial account on the device
-    Given a device with only a non-custodial account
-    When the user opens "My Circles"
-    Then the screen reads "Custodial account required"
-    And the text "Circles requires a Blink custodial account."
+    Given my active account is non-custodial
+    When I open the deep link "blink://people/circles"
+    Then I see "Custodial account required"
+    And I see text "Circles requires a Blink custodial account."

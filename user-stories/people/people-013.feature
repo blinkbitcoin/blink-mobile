@@ -12,6 +12,7 @@ Feature: As a Blink user without a custodial session, I want to know why circles
 
   Scenario: Non-custodial account with a saved custodial account
     Given my active account is non-custodial
+    And a second custodial profile is saved
     When I open "My Circles"
     Then I see "Sign in required"
     And I see text "Sign in to your custodial account to use Circles."

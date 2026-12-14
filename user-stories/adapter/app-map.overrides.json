@@ -377,6 +377,29 @@
           "text": "LoginMethodScreen.title"
         }
       ]
+    },
+    "circlesDashboard": {
+      "$comment": "First tap on View My Circles opens the Introducing Circles modal on a fresh account; the second tap enters My Circles.",
+      "reach": {
+        "from": "peopleHome",
+        "via": [
+          {
+            "scroll": {
+              "text": "Circles.viewMyCircles"
+            }
+          },
+          {
+            "tap": {
+              "text": "Circles.viewMyCircles"
+            }
+          },
+          {
+            "tap": {
+              "text": "Circles.viewMyCircles"
+            }
+          }
+        ]
+      }
     }
   }
 }

@@ -11,7 +11,8 @@ Feature: As a Blink user, I want to go on to the next lesson, so that I keep my 
   Scenario: Back to the section
     Given I am on "Learn"
     When I tap "Bitcoin: What is it?"
-    And I tap text "Earn 1 sat"
+    And I start the first lesson
+    And I open the quiz question
     And I tap "Digital money"
     And I tap "Keep digging!"
-    Then I see text "1 sat earned"
+    Then I see the lesson marked completed

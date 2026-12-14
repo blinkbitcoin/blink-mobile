@@ -11,6 +11,10 @@ Feature: As a Blink user, I want to keep learning after today's rewarded section
   Scenario: Continuing without rewards
     Given I am logged in to a custodial account
     And I am on "Learn"
-    When I tap "What is Money? "
+    When I tap "Bitcoin: What is it?"
+    And I complete the first Learn section
+    And I tap "Keep digging!"
+    And I open "Learn"
+    And I tap "What is Money? "
     And I tap "Continue (No Rewards)"
     Then I see "Continue"

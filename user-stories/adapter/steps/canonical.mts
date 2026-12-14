@@ -14,6 +14,7 @@ import {
   Given,
   hideKeyboard,
   launch,
+  openLink,
   runFixture,
   scroll,
   setNetwork,
@@ -22,6 +23,7 @@ import {
   Then,
   tap,
   text,
+  textStartsWith,
   type,
   When,
   wait,
@@ -30,6 +32,15 @@ import {
 const absent = (label: string) => [expectNotVisible(text(label))];
 const DIRECTIONS = new Set(['up', 'down', 'left', 'right'] as const);
 type Direction = 'up' | 'down' | 'left' | 'right';
+const FIRST_SECTION_ANSWERS = [
+  'Digital money',
+  'The smallest unit of Bitcoin',
+  'On the Internet',
+  'A voluntary community of users around the world',
+  'No — it is impossible to copy or duplicate the value of bitcoin',
+] as const;
+const learnAction = (namespace: string | null) =>
+  namespace === 'non-custodial' ? text('Continue') : textStartsWith('Earn ');
 
 export default [
   // Composable account & user preconditions
@@ -60,8 +71,21 @@ export default [
   step('I tap text {string}', (value) => [tap(dynamicText(value))]),
   When('I tap the {string} icon', (label) => [tap(a11y(label))]),
   When('I scroll to {string}', (label) => [scroll(text(label))]),
+  When('I scroll up to {string}', (label) => [scroll(text(label), 'up')]),
   When('I scroll to and tap {string}', (label) => [scroll(text(label)), tap(text(label))]),
   When('I expand {string}', (label) => [scroll(text(label)), tap(text(label))]),
+  When('I start the first lesson', ({ namespace }) => [tap(learnAction(namespace))]),
+  When('I open the quiz question', ({ namespace }) => [tap(learnAction(namespace))]),
+  When('I complete the first Learn section', ({ namespace }) => {
+    const button = learnAction(namespace);
+    return FIRST_SECTION_ANSWERS.flatMap((answer, index) => [
+      tap(button),
+      tap(button),
+      tap(text(answer)),
+      tap(text('Keep digging!')),
+      ...(index < FIRST_SECTION_ANSWERS.length - 1 ? [swipe('left')] : []),
+    ]);
+  }),
   When('I swipe {word}', (direction) =>
     DIRECTIONS.has(direction as Direction) ? [swipe(direction as Direction)] : null,
   ),
@@ -75,6 +99,7 @@ export default [
   When('I go back online', () => [setNetwork(true)]),
   When('I wait {int} seconds', (seconds) => [wait(Number(seconds) * 1000)]),
   When('I hide the keyboard', () => [hideKeyboard()]),
+  When('I open the deep link {string}', (url) => [openLink(url)]),
 
   // Canonical assertions
   Then('I see text {string}', (value) => [expectVisible(dynamicText(value))]),
@@ -88,6 +113,9 @@ export default [
   Then('{string} is switched on', (label) => [expectSwitch(text(label), true)]),
   Then('{string} is switched off', (label) => [expectSwitch(text(label), false)]),
   Then('{string} is a switch', (label) => [expectSwitch(text(label))]),
+  Then('I see the lesson marked completed', ({ namespace }) => [
+    expectVisible(namespace === 'non-custodial' ? text('Correct') : dynamicText('1 sat earned')),
+  ]),
 
   // Explicit capability requirements for stories that cannot run on local backend + emulator
   Given('a Blink Card backend is available', () => [], { requires: [backend('card')] }),
@@ -107,4 +135,14 @@ export default [
     requires: [device('biometrics')],
   }),
   Given('a physical device with a camera is attached', () => [], { requires: [device('camera')] }),
+  Given('a second custodial profile is saved', () => [], { requires: [backend('multi-account')] }),
+  Given('I have completed every Learn section', () => [], {
+    requires: [backend('quiz-progress')],
+  }),
+  Given('a logged-out tab session is open', () => [], {
+    requires: [backend('logged-out-tab-session')],
+  }),
+  Given('my Inner Circle has welcomed people', () => [], {
+    requires: [backend('circles-referrals')],
+  }),
 ];

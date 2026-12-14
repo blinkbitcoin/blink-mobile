@@ -92,7 +92,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Copy
+        text: (?-i)Copy invite link
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -100,14 +100,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Copy
+          text: (?-i)Copy invite link
 - runFlow:
-    label: 'story-contract: case differs: "Copy"'
+    label: 'story-contract: case differs: "Copy invite link"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Copy
+          text: Copy invite link
 - extendedWaitUntil:
     visible:
       text: Copied Invite Link

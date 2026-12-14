@@ -13,7 +13,7 @@ Feature: As a Blink user, I want no copy of an empty request, so that I never pa
     Given I am logged in
     And network fault injection is active
     And I am on "Receive"
-    When I tap "Bitcoin onchain"
+    When I swipe left
     Then I see "Bitcoin onchain"
     And "Copy" is disabled
     And "Share" is disabled

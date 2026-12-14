@@ -12,6 +12,6 @@ Feature: As a Blink user, I want no stale preset after a swap, so that the highl
     Given my Bitcoin Balance holds 10,000 sats
     And I am on "Transfer funds"
     When I tap text "50%"
-    And I tap text "Switch"
+    And I tap the "Swap accounts" icon
     Then the top row shows "Dollar" and the bottom row shows "Bitcoin"
     And I see text "50%"

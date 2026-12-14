@@ -13,6 +13,10 @@ Feature: As a Blink user, I want to reread a lesson I finished, so that I can re
     Given I am logged in to a custodial account
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
+    And I start the first lesson
+    And I open the quiz question
+    And I tap "Digital money"
+    And I tap "Keep digging!"
     And I tap text "1 sat earned"
     Then I see text "Quiz completed and 1 sat earned"
     When I tap "Review quiz"

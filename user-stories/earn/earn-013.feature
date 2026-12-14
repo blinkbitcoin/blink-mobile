@@ -10,5 +10,14 @@ Feature: As a Blink user, I want to see how far into a section I am, so that I k
 
   Scenario: Partly through a section
     Given I am logged in to a custodial account
-    When I open "Learn"
-    Then I see "You Earned" and "Bitcoin: What is it?"
+    And I am on "Learn"
+    When I tap "Bitcoin: What is it?"
+    And I start the first lesson
+    And I open the quiz question
+    And I tap "Digital money"
+    And I tap "Keep digging!"
+    And I press back
+    Then I see "Bitcoin: What is it?"
+    When I scroll up to "You Earned"
+    Then I see "You Earned"
+    And I see text "1 sats"

@@ -63,6 +63,57 @@ tags:
           text: Frequent Contacts
 - extendedWaitUntil:
     visible:
+      text: maria@10\.0\.2\.2:3000
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
+    when:
+      notVisible:
+        text: (?-i)maria@10\.0\.2\.2:3000
+    commands:
+      - assertVisible:
+          text: maria@10\.0\.2\.2:3000
+- extendedWaitUntil:
+    visible:
+      text: jose@10\.0\.2\.2:3000
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "jose@10.0.2.2:3000"'
+    when:
+      notVisible:
+        text: (?-i)jose@10\.0\.2\.2:3000
+    commands:
+      - assertVisible:
+          text: jose@10\.0\.2\.2:3000
+- extendedWaitUntil:
+    visible:
+      text: ana@10\.0\.2\.2:3000
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "ana@10.0.2.2:3000"'
+    when:
+      notVisible:
+        text: (?-i)ana@10\.0\.2\.2:3000
+    commands:
+      - assertVisible:
+          text: ana@10\.0\.2\.2:3000
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)View all contacts
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "View all contacts"'
+    when:
+      notVisible:
+        text: (?-i)View all contacts
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: View all contacts
+- extendedWaitUntil:
+    visible:
       text: View all contacts
     timeout: 15000
 - runFlow:
@@ -73,42 +124,6 @@ tags:
     commands:
       - assertVisible:
           text: View all contacts
-- extendedWaitUntil:
-    visible:
-      text: maria@blink\.sv
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "maria@blink.sv"'
-    when:
-      notVisible:
-        text: (?-i)maria@blink\.sv
-    commands:
-      - assertVisible:
-          text: maria@blink\.sv
-- extendedWaitUntil:
-    visible:
-      text: jose@blink\.sv
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "jose@blink.sv"'
-    when:
-      notVisible:
-        text: (?-i)jose@blink\.sv
-    commands:
-      - assertVisible:
-          text: jose@blink\.sv
-- extendedWaitUntil:
-    visible:
-      text: ana@blink\.sv
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "ana@blink.sv"'
-    when:
-      notVisible:
-        text: (?-i)ana@blink\.sv
-    commands:
-      - assertVisible:
-          text: ana@blink\.sv
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

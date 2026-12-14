@@ -13,6 +13,6 @@ Feature: As a Blink user, I want a fresh on-chain address on demand, so that I c
   Scenario: New address
     Given I am logged in
     And I am on "Receive"
-    When I tap "Bitcoin onchain"
+    When I swipe left
     And I tap "New"
     Then I see "New address ready. Previous addresses still work."
