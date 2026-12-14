@@ -2778,7 +2778,7 @@
         "blinkInternalId": "ID interne Blink",
         "receivedTo": "Reçu sur",
         "sentFrom": "Envoyé depuis",
-        "addNoteToSelf": "Ajouter une note pour vous",
+        "addNoteToSelf": "Ajouter une note personnelle",
         "openInExplorer": "Ouvrir dans l'explorateur",
         "openInDecoder": "Ouvrir dans le décodeur",
         "sparkTransferId": "ID du transfert Spark",
