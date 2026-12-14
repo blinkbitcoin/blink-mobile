@@ -7712,11 +7712,11 @@ type RootTranslation = {
 		 */
 		destinationOptions: RequiredParams<'bankName'>
 		/**
-		 * T​h​i​s​ ​i​n​v​o​i​c​e​ ​h​a​s​ ​e​x​p​i​r​e​d​.​ ​P​l​e​a​s​e​ ​g​e​n​e​r​a​t​e​ ​a​ ​n​e​w​ ​i​n​v​o​i​c​e​.
+		 * T​h​i​s​ ​i​n​v​o​i​c​e​ ​h​a​s​ ​e​x​p​i​r​e​d​.​ ​A​s​k​ ​t​h​e​ ​r​e​c​i​p​i​e​n​t​ ​f​o​r​ ​a​ ​n​e​w​ ​o​n​e​.
 		 */
 		expiredInvoice: string
 		/**
-		 * T​h​i​s​ ​i​n​v​o​i​c​e​ ​i​s​ ​f​o​r​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​n​e​t​w​o​r​k​.​ ​P​l​e​a​s​e​ ​g​e​n​e​r​a​t​e​ ​a​ ​n​e​w​ ​i​n​v​o​i​c​e​.
+		 * T​h​i​s​ ​i​s​ ​f​o​r​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​n​e​t​w​o​r​k​.
 		 */
 		wrongNetwork: string
 		/**
@@ -7770,11 +7770,11 @@ type RootTranslation = {
 		 */
 		lnAddressAdvice: string
 		/**
-		 * W​e​ ​c​a​n​'​t​ ​p​a​r​s​e​ ​t​h​i​s​ ​L​i​g​h​t​n​i​n​g​ ​a​d​d​r​e​s​s​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
+		 * W​e​ ​c​a​n​'​t​ ​r​e​a​d​ ​t​h​i​s​ ​L​i​g​h​t​n​i​n​g​ ​i​n​v​o​i​c​e​.
 		 */
 		unknownLightning: string
 		/**
-		 * W​e​ ​c​a​n​'​t​ ​p​a​r​s​e​ ​t​h​i​s​ ​B​i​t​c​o​i​n​ ​a​d​d​r​e​s​s​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
+		 * W​e​ ​c​a​n​'​t​ ​r​e​a​d​ ​t​h​i​s​ ​B​i​t​c​o​i​n​ ​a​d​d​r​e​s​s​.
 		 */
 		unknownOnchain: string
 		/**
@@ -22411,11 +22411,11 @@ export type TranslationFunctions = {
 		 */
 		destinationOptions: (arg: { bankName: string }) => LocalizedString
 		/**
-		 * This invoice has expired. Please generate a new invoice.
+		 * This invoice has expired. Ask the recipient for a new one.
 		 */
 		expiredInvoice: () => LocalizedString
 		/**
-		 * This invoice is for a different network. Please generate a new invoice.
+		 * This is for a different network.
 		 */
 		wrongNetwork: () => LocalizedString
 		/**
@@ -22463,11 +22463,11 @@ export type TranslationFunctions = {
 		 */
 		lnAddressAdvice: () => LocalizedString
 		/**
-		 * We can't parse this Lightning address. Please try again.
+		 * We can't read this Lightning invoice.
 		 */
 		unknownLightning: () => LocalizedString
 		/**
-		 * We can't parse this Bitcoin address. Please try again.
+		 * We can't read this Bitcoin address.
 		 */
 		unknownOnchain: () => LocalizedString
 		/**
