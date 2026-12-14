@@ -85,6 +85,21 @@ tags:
           text: Account
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Stable Balance
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Stable Balance"'
+    when:
+      notVisible:
+        text: (?-i)Stable Balance
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Stable Balance
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:

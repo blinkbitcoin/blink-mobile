@@ -7,6 +7,7 @@ import {
   launch,
   type Selector,
   type StepContext,
+  scroll,
   step,
   tap,
   text,
@@ -55,7 +56,12 @@ const settingsRow = (label: string, { navigateTo }: StepContext) => {
   const settings = navigateTo('Settings');
   if (settings === null) return null;
   const [head, ...value] = composedText(label);
-  return [...settings, ...value.map((selector) => expectVisible(selector)), tap(head as Selector)];
+  return [
+    ...settings,
+    scroll(head as Selector),
+    ...value.map((selector) => expectVisible(selector)),
+    tap(head as Selector),
+  ];
 };
 
 export default [

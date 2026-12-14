@@ -47,6 +47,7 @@ export default [
       ...settings,
       tap(text(appString('SettingsScreen.createAddress'))),
       expectVisible(text(appString('SetAddressModal.setLightningAddress'))),
+      tap(text('SatoshiNakamoto')),
     ];
   }),
   Given('the "Share your wallet logs" modal is open', ({ navigateTo }) => {

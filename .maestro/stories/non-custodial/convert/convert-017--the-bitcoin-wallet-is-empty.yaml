@@ -23,13 +23,6 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
-    env:
-      FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","usdCents":"500"}'
-- runFlow:
-    file: ../../../../user-stories/adapter/fixtures/account.yaml
-- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/convert/convert-017--the-bitcoin-wallet-is-empty

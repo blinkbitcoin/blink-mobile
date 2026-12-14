@@ -15,7 +15,10 @@ export const appString = (path: string): string => {
  * Texts the app draws without translating them, which a step may still name: the digits of
  * the PIN keypad.
  */
-const DRAWN = { keypadDigits: [...'0123456789'] };
+const DRAWN = {
+  keypadDigits: [...'0123456789'],
+  lightningAddressPlaceholder: 'SatoshiNakamoto',
+};
 
 /** The locale, and the texts drawn untranslated, for the story-contract config's string check. */
 export default { ...en, storyContractDrawn: DRAWN };

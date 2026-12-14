@@ -131,6 +131,7 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
     'When I open Settings and tap "Default receive: Bitcoin"',
     [
       ...openSettings(),
+      scroll(textStartsWith('Default receive: ')),
       expectVisible(textMatches('.*Bitcoin')),
       tap(textStartsWith(`${appString('SettingsScreen.defaultWallet')}: `)),
     ],
@@ -157,8 +158,8 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   ['When they open the transaction history', route('transactionHistory')],
   ['Given I am on the card dashboard', route('cardDashboardScreen', 'custodial'), 'custodial'],
   ['When I open the "Security and Privacy" screen', route('security')],
-  ['When I open Settings and tap "Send"', [...openSettings(), tap(text(SEND))]],
-  ['When I tap "Send" in Settings', [...openSettings(), tap(text(SEND))]],
+  ['When I open Settings and tap "Send"', [...openSettings(), scroll(text(SEND)), tap(text(SEND))]],
+  ['When I tap "Send" in Settings', [...openSettings(), scroll(text(SEND)), tap(text(SEND))]],
   // A screen the app map knows is reached; any other label is tapped.
   ['When I open "Send"', route('Send')],
   ['When they open "Send"', route('Send')],
@@ -419,9 +420,10 @@ describe("Blink's step library", () => {
       hideKeyboard(),
     ]);
     const lnModal = await steps.actions('Given the "Set Lightning address" modal is open');
-    assert.deepEqual(lnModal.slice(-2), [
+    assert.deepEqual(lnModal.slice(-3), [
       tap(text(appString('SettingsScreen.createAddress'))),
       expectVisible(text(appString('SetAddressModal.setLightningAddress'))),
+      tap(text('SatoshiNakamoto')),
     ]);
     const logsModal = await steps.actions(
       'Given the "Share your wallet logs" modal is open',

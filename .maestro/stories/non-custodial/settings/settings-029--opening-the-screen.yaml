@@ -85,6 +85,21 @@ tags:
           text: Account
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Security and privacy
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Security and privacy"'
+    when:
+      notVisible:
+        text: (?-i)Security and privacy
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Security and privacy
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:

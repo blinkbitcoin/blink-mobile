@@ -117,6 +117,28 @@ tags:
     commands:
       - assertVisible:
           text: Set Lightning address
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)SatoshiNakamoto
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)SatoshiNakamoto
+- runFlow:
+    label: 'story-contract: case differs: "SatoshiNakamoto"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: SatoshiNakamoto
 - inputText: ab
 - waitForAnimationToEnd:
     timeout: 5000
