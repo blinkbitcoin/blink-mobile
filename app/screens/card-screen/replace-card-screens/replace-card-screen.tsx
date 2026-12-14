@@ -35,7 +35,6 @@ import {
   forgetUnpaidReplacement,
   keepUnpaidReplacement,
   PayReplacementOutcome,
-  type PayReplacementOutcomeType,
   ReplaceCardOutcome,
   readUnpaidReplacement,
   Step,
@@ -46,12 +45,6 @@ import {
   useReplaceCardFlow,
 } from './hooks';
 import { ConfirmStep, DeliveryStep, Issue, ReportIssueStep } from './steps';
-
-/** A payment that leaves the request waiting to be paid: paying again takes it. */
-const WAITING_OUTCOMES: readonly PayReplacementOutcomeType[] = [
-  PayReplacementOutcome.ShortOfBalance,
-  PayReplacementOutcome.NotPaid,
-];
 
 type StepConfig = {
   icon: 'report-flag' | 'delivery' | 'approved';
@@ -89,8 +82,8 @@ export const ReplaceCardScreen: React.FC = () => {
   const isVirtualCard = replacedCard?.cardType === CardType.Virtual;
 
   /** A Card Balance known to be short of the fee, at the price the app has, holds the
-   *  payment before anything is asked for: a request kept unpaid can't be changed, so the
-   *  member adds funds first. Unknown, blink-card decides. */
+   *  payment before anything is asked for, so the member adds funds first. Unknown,
+   *  blink-card decides. */
   const { availableSats, refetch: refetchBalance } = useCardBalance({
     skip: isVirtualCard,
   });
@@ -167,6 +160,29 @@ export const ReplaceCardScreen: React.FC = () => {
   const isTypedAddressSent = !isVirtualCard && chosenKycAddress === null;
   const isRequestReady = !isTypedAddressSent || isCustomAddressValid;
 
+  /** What the member asks for, once there's a reason, and the key its kept request is
+   *  found by. A virtual card has nothing to ship, so its request goes without an
+   *  address. */
+  const chosenRequest = useMemo(() => {
+    if (!state.selectedIssue) return undefined;
+    const shippingAddressInput = isVirtualCard
+      ? undefined
+      : toShippingAddressInput(shippingAddress, phone, { includeFullName: false });
+    const request = {
+      cardId,
+      issue: state.selectedIssue,
+      shippingAddress: shippingAddressInput,
+    };
+    return { request, key: JSON.stringify(request) };
+  }, [state.selectedIssue, isVirtualCard, shippingAddress, phone, cardId]);
+  /** A request kept from a payment that didn't go through may be charged already, and
+   *  paying it again never charges twice: the balance the app reads doesn't hold it, and
+   *  blink-card decides. */
+  const keptReplacementId = chosenRequest
+    ? readUnpaidReplacement(cardId, chosenRequest.key)
+    : undefined;
+  const hasKeptRequest = keptReplacementId !== undefined;
+  const isPaymentHeld = isBalanceShortOfFee && !hasKeptRequest;
   /** Once the card is seen unlocked, the flow's lock is gone for good: a later freeze is
    *  the member's own. */
   const isReplacedCardKnown = replacedCard !== undefined;
@@ -335,17 +351,18 @@ export const ReplaceCardScreen: React.FC = () => {
   );
 
   /** A physical card's replacement is paid from the Card Balance as it's asked for. A
-   *  payment that doesn't go through keeps the request, and paying again takes it. */
+   *  payment that didn't go through, or whose answer was lost, keeps the request: it may
+   *  be charged, and paying again takes it without charging twice. */
   const handleSubmit = useCallback(async () => {
-    if (!state.selectedIssue) return;
+    if (!chosenRequest) return;
     /** Fails closed on the same checks that enable the button. */
     if (!isRequestReady) return;
-    if (isBalanceShortOfFee) return;
+    if (isPaymentHeld) return;
 
     /** A lost or stolen card is read again right before its request goes, and locked
      *  again if it's active: an earlier decision's unlock may have landed since the
      *  first step. One that can't be shown locked asks for nothing yet. */
-    const isLockWanted = state.selectedIssue !== Issue.Damaged;
+    const isLockWanted = chosenRequest.request.issue !== Issue.Damaged;
     if (isLockWanted) {
       const isLocked = await queueFlowLockDecision(true, (decision) =>
         decideReportIssue(false, decision),
@@ -353,17 +370,7 @@ export const ReplaceCardScreen: React.FC = () => {
       if (!isLocked) return;
     }
 
-    /** A virtual card has nothing to ship, so its request goes without an address. */
-    const shippingAddressInput = isVirtualCard
-      ? undefined
-      : toShippingAddressInput(shippingAddress, phone, { includeFullName: false });
-    const request = {
-      cardId,
-      issue: state.selectedIssue,
-      shippingAddress: shippingAddressInput,
-    };
-    const requestKey = JSON.stringify(request);
-
+    const { request, key: requestKey } = chosenRequest;
     const replacementId = await requestReplacement(requestKey, request);
     if (!replacementId) return;
 
@@ -373,17 +380,21 @@ export const ReplaceCardScreen: React.FC = () => {
       return;
     }
 
+    /** A screen left meanwhile pays nothing: the request waits unpaid, and the same
+     *  choices get it back from blink-card. */
+    if (!isMounted()) return;
+
     keepUnpaidReplacement(cardId, requestKey, replacementId);
     const outcome = await payReplacement(replacementId);
-    const isRequestWaiting = WAITING_OUTCOMES.includes(outcome);
+    const isRequestWaiting = outcome === PayReplacementOutcome.NotPaid;
     if (!isRequestWaiting) forgetUnpaidReplacement(cardId);
 
     switch (outcome) {
       case PayReplacementOutcome.Paid:
         finishRequest();
         break;
-      /** blink-card found the balance short at its own price: the step reads it again
-       *  and holds the payment until funds are added. */
+      /** blink-card found the balance short at its own price and charged nothing: the
+       *  step reads it again and holds the payment until funds are added. */
       case PayReplacementOutcome.ShortOfBalance:
         toastShow({
           message: LL.CardFlow.ReplaceCard.Confirm.shortOfBalanceDescription({
@@ -393,20 +404,25 @@ export const ReplaceCardScreen: React.FC = () => {
         });
         refetchBalance().catch(() => undefined);
         break;
+      /** The payment told the member why: the next tap pays the kept request again, or
+       *  asks for a new one. */
+      case PayReplacementOutcome.NotPaid:
+      case PayReplacementOutcome.Refunded:
+      case PayReplacementOutcome.NotFound:
+        break;
     }
   }, [
     queueFlowLockDecision,
     decideReportIssue,
-    state.selectedIssue,
+    chosenRequest,
     isRequestReady,
-    isBalanceShortOfFee,
-    isVirtualCard,
-    shippingAddress,
-    phone,
-    cardId,
+    isPaymentHeld,
     requestReplacement,
-    payReplacement,
+    isVirtualCard,
     finishRequest,
+    isMounted,
+    cardId,
+    payReplacement,
     LL,
     replacementFee,
     refetchBalance,
@@ -446,7 +462,7 @@ export const ReplaceCardScreen: React.FC = () => {
   );
 
   const loading = replaceLoading || payLoading || lockLoading || isReportIssueBusy || isSubmitBusy;
-  const isConfirmDisabled = !isRequestReady || isBalanceShortOfFee;
+  const isConfirmDisabled = !isRequestReady || isPaymentHeld;
   const confirmButtonLabel = isVirtualCard
     ? LL.CardFlow.ReplaceCard.Confirm.submitRequest()
     : LL.CardFlow.ReplaceCard.Confirm.pay({ fee: replacementFee });
@@ -528,7 +544,7 @@ export const ReplaceCardScreen: React.FC = () => {
             isVirtualCard={isVirtualCard}
             shippingAddress={shippingAddress}
             replacementFee={replacementFee}
-            isShortOfBalance={isBalanceShortOfFee}
+            isShortOfBalance={isPaymentHeld}
             onAddFunds={addFunds}
           />
         );
@@ -545,7 +561,7 @@ export const ReplaceCardScreen: React.FC = () => {
     isVirtualCard,
     shippingAddress,
     replacementFee,
-    isBalanceShortOfFee,
+    isPaymentHeld,
     addFunds,
   ]);
 
