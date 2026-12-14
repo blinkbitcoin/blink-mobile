@@ -88,6 +88,11 @@ const noRetryOperations = [
   // address differs from the first attempt's, and it carries no idempotency key.
   "cardReplace",
 
+  // Pays the replacement fee from the Card Balance. blink-card never charges twice, but
+  // a resend while the first is still moving the request is refused as in progress,
+  // which would read as a failed payment. The confirm step pays again on a tap.
+  "cardReplacementDispatch",
+
   // Closing a card follows a Card Balance read of zero, so a resend would cancel it on that
   // old read. Freezing and locking, as cardUpdate, keep their retries: setting the same
   // status again is harmless.
