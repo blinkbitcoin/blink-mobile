@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -199,6 +201,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Your earlier payment to this destination already went through, for a different amount. Check it before sending again."'
     when:
+      visible:
+        text: Your earlier payment to this destination already went through, for a different amount\. Check it before sending again\.
       notVisible:
         text: (?-i)Your earlier payment to this destination already went through, for a different amount\. Check it before sending again\.
     commands:
@@ -211,6 +215,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "View transaction"'
     when:
+      visible:
+        text: View transaction
       notVisible:
         text: (?-i)View transaction
     commands:

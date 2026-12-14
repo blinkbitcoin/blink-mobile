@@ -12,8 +12,8 @@ Feature: As a Blink user, I want to see which Blink user I paid or was paid by, 
     Given I am logged in to a custodial account
     And my Bitcoin Balance holds 1000 sats
     And I have contacts "maria"
-    When I open the transaction history
-    And I tap text "maria"
+    When I tap "Recent transactions"
+    And I tap text "To maria"
     Then I see "Paid to/from"
     And I see text "maria"
     And I see "Type"

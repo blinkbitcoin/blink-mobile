@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "API integration"'
     when:
+      visible:
+        text: API integration
       notVisible:
         text: (?-i)API integration
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Could not load your API keys. Please try again later."'
     when:
+      visible:
+        text: Could not load your API keys\. Please try again later\.
       notVisible:
         text: (?-i)Could not load your API keys\. Please try again later\.
     commands:

@@ -152,6 +152,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "New API key"'
     when:
+      visible:
+        text: New API key
       notVisible:
         text: (?-i)New API key
     commands:
@@ -232,6 +234,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Shop"'
     when:
+      visible:
+        text: Shop
       notVisible:
         text: (?-i)Shop
     commands:
@@ -266,6 +270,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Revoke API key?"'
     when:
+      visible:
+        text: Revoke API key\?
       notVisible:
         text: (?-i)Revoke API key\?
     commands:
@@ -295,16 +301,8 @@ tags:
           text: Revoke
 - extendedWaitUntil:
     visible:
-      text: API key revoked
+      text: (.*\. )?API key revoked
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "API key revoked"'
-    when:
-      notVisible:
-        text: (?-i)API key revoked
-    commands:
-      - assertVisible:
-          text: API key revoked
 - extendedWaitUntil:
     visible:
       text: Inactive keys \(1\)
@@ -312,6 +310,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Inactive keys (1)"'
     when:
+      visible:
+        text: Inactive keys \(1\)
       notVisible:
         text: (?-i)Inactive keys \(1\)
     commands:

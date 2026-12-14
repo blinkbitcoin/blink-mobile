@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Boosted"'
     when:
+      visible:
+        text: Boosted
       notVisible:
         text: (?-i)Boosted
     commands:

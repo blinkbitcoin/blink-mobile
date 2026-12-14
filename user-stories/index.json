@@ -17,7 +17,7 @@
       "scenarios": [
         {
           "name": "A Level 1 account",
-          "hash": "sha256:5f9636b286e209c98526495094d363bae1c3a18634483f7ca67ae881d64d9376"
+          "hash": "sha256:fccb2519154a34100fc63ea3af082490bd95121c27a40ad9cb146e8c77ed3e3f"
         }
       ],
       "hash": "sha256:488c75ebbbf5aa597d65f0ee39c7a55ac1427ec5c691fa706172e2a780deac90",
@@ -610,7 +610,7 @@
       "scenarios": [
         {
           "name": "Switching to a custodial profile",
-          "hash": "sha256:c3b4d1cc0a9a49f2576e28cf6965ef41a2e9688a1c0fe37809d04e570a03fd8f"
+          "hash": "sha256:dcc5a48f5208959616e9a98a6662f67f95815b8b73f4c8f37d017d5a38d33fe4"
         }
       ],
       "hash": "sha256:45442ccf56fddca5ab9abc25298db8018e8e8eacb819bbb502c1a3cd6385d2a0",
@@ -664,7 +664,7 @@
       "scenarios": [
         {
           "name": "Removing an inactive profile",
-          "hash": "sha256:f27d7af32168c09fbcea8e37fa25b3274af7fbe23b098ead07b429770a77ba03"
+          "hash": "sha256:0d018cdf79f1aac8fc59ae6ae0b815b8bdd31fbafc62651de575a9e455e5fdb3"
         }
       ],
       "hash": "sha256:f152da8f87b4139cc2ca67f18e146a54bab1048cff65b8a7fe977711b09109d3",
@@ -691,7 +691,7 @@
       "scenarios": [
         {
           "name": "Removing the active profile with another saved",
-          "hash": "sha256:173daa33dd37e183daa59ac317acf24efef93ab93f4468f26715091d4552e3cd"
+          "hash": "sha256:dbcca89b49a4853034518b27702487ef3509020d75c5c676e0c849ac1563c4e6"
         }
       ],
       "hash": "sha256:e8b7357835247f1769138da558926e8cb98bf0ac05e5ee313653710347b73eb3",
@@ -745,7 +745,7 @@
       "scenarios": [
         {
           "name": "A funded wallet cannot be removed",
-          "hash": "sha256:ff3e09c34dfb855bdf9e6ca2edc72697d7498ed58dcefee384e1af9f8396c21b"
+          "hash": "sha256:9bdc9fd7258add4e728e325b82b2b95b56f989292e71828094b43447024a8fb0"
         }
       ],
       "hash": "sha256:18b97801f4ae9bf0baf4330579bf1d6a09ff666edc05101d538622cc67b1384b",
@@ -771,7 +771,7 @@
       "scenarios": [
         {
           "name": "An empty wallet is removed after typing delete",
-          "hash": "sha256:5c33ebf9679d1044b727f9f8cc8963345267dc29ceb0a4e2928fdad70c0655c1"
+          "hash": "sha256:3492ccb2c625c3be55faaf60aef8529ba6975af78c25a2f63151fea5b9f196d4"
         }
       ],
       "hash": "sha256:1a0912cd9ca34459eb44eb5d83c5e58cde74b860aabd3b88fedb8f09dfaea8f9",
@@ -798,7 +798,7 @@
       "scenarios": [
         {
           "name": "The balance check fails",
-          "hash": "sha256:a1fdbaba978304271e788ae5560ff75c706d6a51f08003c82bd65638d09d14be"
+          "hash": "sha256:8d485b3e2766cd1ff64eebff73457c033f873b7ab63b1552d029cd1dff26c49a"
         }
       ],
       "hash": "sha256:452fe2104b49776bdc20c7a08d218ae6ad40082c81d650513bcc215aa8185f9b",
@@ -2496,7 +2496,7 @@
       "scenarios": [
         {
           "name": "With an address",
-          "hash": "sha256:ee6535442679f892833cc1b0c524646495fb9f75a968e41b067bf4dc719207a7"
+          "hash": "sha256:c3968895fcd873eb5941028e4db666f958597ccfcac1a3796c2d514a82b1b8de"
         }
       ],
       "hash": "sha256:af8b1b923c3dd2452ddb69540d709682b0c1107deab84e38657e4f2614e1d25e",
@@ -17396,7 +17396,7 @@
       "scenarios": [
         {
           "name": "Copying the link",
-          "hash": "sha256:9a464a06ec0515b60b3d488816670b77a2de16faad34240cea063b360e625ec0"
+          "hash": "sha256:3592aca57b0712fb4fa7d7956d3977b91abf19808ccbc85fb2b44fe417b55456"
         }
       ],
       "hash": "sha256:e8021f9d829a6b653ed11cf9470c4e53bfee46e14cee0565ac527fa771f4dbb3",
@@ -17719,7 +17719,7 @@
       "scenarios": [
         {
           "name": "Paycode",
-          "hash": "sha256:d55ffb056908341e971fa343c8525a3b7e1d6acd90e002e2ff6b1b6d99c401e1"
+          "hash": "sha256:853af4e4382f75dfb1f6fea0946f10081904c307357a8f43a214b231aac6c48d"
         }
       ],
       "hash": "sha256:c22fa01da58266042a0c01c3a98a67f416b81e7f353cff1fef4a4f5676bf8551",
@@ -17827,7 +17827,7 @@
       "scenarios": [
         {
           "name": "Saved",
-          "hash": "sha256:fdacb470be150c52e0239004e4ea9d1ea57c03ceadea62326ed221c02cb03e62"
+          "hash": "sha256:2417faa4d47ec88362a359f884044980aa0919a8776ce7386124e270fa727a86"
         }
       ],
       "hash": "sha256:458a73c281141daefc0434210695c7e04c30e7d6b31bc87892041c4a22ebdea7",
@@ -19094,7 +19094,7 @@
       "scenarios": [
         {
           "name": "Hidden amounts",
-          "hash": "sha256:9edf5b469c04cf95919ad40e3e5ec75d28517a6609725e784ca8a841f1bfd297"
+          "hash": "sha256:6c3cd94d2356fdfbf10a5847a63e3ac0997e8ea7bf4f325f30e2cc7b9850b2cc"
         }
       ],
       "hash": "sha256:1bca44711d9a1274eff01e60e23b9db36fb8178f4554abde898b71e0096935aa",
@@ -22520,7 +22520,7 @@
       "scenarios": [
         {
           "name": "Unknown username",
-          "hash": "sha256:540a0e6c2caae345d9c83c6773ca30eec4f18d983c78403f45bbc4cb32be386e"
+          "hash": "sha256:222e34b8885e6a847f3e949a72b46d81eb95b71c19f2cdda365452f7130b6a24"
         }
       ],
       "hash": "sha256:68d0310945a9df4f3c4b4600b887df8719b9b0b06787ee5b9512c194e62eaa2e",
@@ -22547,7 +22547,7 @@
       "scenarios": [
         {
           "name": "Own address",
-          "hash": "sha256:8deae71a13f58f59c0976d38bcc17c591b5d6b9434e86001523d672e823bdcfb"
+          "hash": "sha256:5ab595658433c2d9fbbff4cf6a1e1cc2c2d72c0a5230cc6587750d06054f7ded"
         }
       ],
       "hash": "sha256:ac7cf6a2b51c2dc91aa20c7dddfae62c2fdb4beb0e66656a7f027e6e1e5fc7e5",
@@ -22627,7 +22627,7 @@
       "scenarios": [
         {
           "name": "Confirm",
-          "hash": "sha256:dbfce289c05e8d9145e74ab4324f156b798c9c64818745710126a2cfa1a12cf2"
+          "hash": "sha256:2dddfdcaf534e35427df8394e7ae8932a8231d46fea9dcde51ca1cee3ae5ce5a"
         }
       ],
       "hash": "sha256:22ed8b3179b747e6f4d83b2ddf3c154c586f81e0a6280306ef1a9e7551074947",
@@ -22654,7 +22654,7 @@
       "scenarios": [
         {
           "name": "Known contact",
-          "hash": "sha256:feb74ad90fabe46ac7599d21d829878bc732b7bab6a1232f10d87d9a15c9df05"
+          "hash": "sha256:e2167a6022d806c0aa1ace97f02c1df58b914d2af61cdd0673f21e2b8da91810"
         }
       ],
       "hash": "sha256:5339efb888bf33328220ce498ec39f1a5d3a1b25ebacef01b729bc8468ff2f6a",
@@ -22870,7 +22870,7 @@
       "scenarios": [
         {
           "name": "Tap a contact",
-          "hash": "sha256:b05498c9a4b9ba813b46d6cad020905e95933e91663b22d371a498adc424573a"
+          "hash": "sha256:05045772047da1814495699175a6169779a7c9898a37496ca82b4847462d7060"
         }
       ],
       "hash": "sha256:491d99feae2e25361de819e6ed3f22ce1564d346ac5de2c669c590867a3ded1a",
@@ -23167,7 +23167,7 @@
       "scenarios": [
         {
           "name": "Lookup does not answer",
-          "hash": "sha256:0b7571bea42e6abde61b307764adf4aa9cb223dc1f60884fb3598b6941f0da27"
+          "hash": "sha256:d8c38efc8b5930cb229e21d932bf813d66f44ebdc4ba691877a64b14d6456e14"
         }
       ],
       "hash": "sha256:c26d86ca83b7b10271bf775c2b2b7dc9f678b6f3f45544e16559b3aafc83ac0b",
@@ -23194,7 +23194,7 @@
       "scenarios": [
         {
           "name": "Servers answer again",
-          "hash": "sha256:86139f84cbee3f92b6a7d840ba0d53ebaa7eaaf9849039b733f8e8c075451ae7"
+          "hash": "sha256:397e47457be211c6ec51f84ab4cb5c5219b5caf96c4408498e499fbba453cfe4"
         }
       ],
       "hash": "sha256:3d37dd8cf7cea60f234507316c801aa472d229186423af26ae02c9d50425e051",
@@ -23302,7 +23302,7 @@
       "scenarios": [
         {
           "name": "Username",
-          "hash": "sha256:6946a77021a7cd0728cdf7accfbd86e6c5324d54314b737f96734c13af47202d"
+          "hash": "sha256:4ca52de722f9bda28b8e4f30e88a0741c54aa35a629608726c5c5ffa2029042c"
         }
       ],
       "hash": "sha256:2a8dbb25dc89080b6325bb1f2b9b2b93b1d8d92110cdd762937b6dc91863d627",
@@ -23356,7 +23356,7 @@
       "scenarios": [
         {
           "name": "Copy",
-          "hash": "sha256:2167628f7c25cae5ca63c0fa8c876379197676f0cd484871f4cf8a119e3f4583"
+          "hash": "sha256:9cdf8352a3da09066c588cfa10a4bea9bc1598a122d3fce9ce220fabc553f491"
         }
       ],
       "hash": "sha256:609bf2e97d9266c99ecf2352534d3d76eef69760e2101296c9e71e15f7eedf31",
@@ -24678,7 +24678,7 @@
       "scenarios": [
         {
           "name": "Summary",
-          "hash": "sha256:f6bdc5ffae95bd87c7c5cf1ea76b77d3fed3e428d9a6399beca9103a0a710252"
+          "hash": "sha256:df3a6f37438ba8e0c3b4647888e8e1d87559414f0439f422fb1f1534e749361b"
         }
       ],
       "hash": "sha256:73b5fffc85812fafe89c458e92292f3c6b28d8dfa68cff240e45ed3ef9870977",
@@ -24759,7 +24759,7 @@
       "scenarios": [
         {
           "name": "Copy destination",
-          "hash": "sha256:e7a4b6a971bdde589df04c09f75a08f35aafde71b24fb6a4d84a07a658a80d9a"
+          "hash": "sha256:f144bc4e4e09b806bae4d87318a551f2799a8756d4cf744ce18c36fc6bed94f8"
         }
       ],
       "hash": "sha256:8d3d1aab3cb0470be1fe01e8065f42cae72d962be94d2fdbd62ab4b1a6bb3379",
@@ -26535,7 +26535,7 @@
       "scenarios": [
         {
           "name": "An account with a username shows its Lightning address",
-          "hash": "sha256:33033ad26f24d44e5630870de12ccbb331cc6bb01d3d399c1a60d7a4a423ef53"
+          "hash": "sha256:fb49ef916ba90757a324286c32dfe1579dd6d32abd92a5b59652adfebeb2ad92"
         }
       ],
       "hash": "sha256:5805c89b9fa1db237ab6b43bf7b07c4580b8935f78604858c4c47dd87f39ed66",
@@ -27209,7 +27209,7 @@
       "scenarios": [
         {
           "name": "Copying an existing address",
-          "hash": "sha256:957e30021c48376b5306d61aeabb9635855f29ab092bb13bb141ad38bb784c06"
+          "hash": "sha256:83f6f92317287ec2e35d99fcc1c4f519455c942fb88ea0c5d6bfb59bf4c74efe"
         }
       ],
       "hash": "sha256:e582cd5a2c405ae8d76330eb4a7cc36408a3f8571ce94f8f94522830b55350c0",
@@ -27236,7 +27236,7 @@
       "scenarios": [
         {
           "name": "Creating an address",
-          "hash": "sha256:7c05d9341d181809382c50a11a62036833f637fd80df5160a993bdb739bc1e9c"
+          "hash": "sha256:8f5d6d46ba9a801c46058624148b450a550f9a4e179ecef50c5a6bc8f351c112"
         }
       ],
       "hash": "sha256:c0d9aa4fac874fcc65e107ca90b3c0c6a06e1331793e0960cd131288883264c1",
@@ -27344,7 +27344,7 @@
       "scenarios": [
         {
           "name": "Creating after a backup",
-          "hash": "sha256:3772c75906a0a8489222e377d46d272976ea8c8b2f5635c8fcde3dcece6db24c"
+          "hash": "sha256:40b245e0c24aedd657ec80ba6f38be4c1d4f99242704fb5300b2d435183af654"
         }
       ],
       "hash": "sha256:de70afa93ab2abf783ca45b3f3a89b4dc39402ebc5f9b0be8cb7e19530e595b6",
@@ -27425,7 +27425,7 @@
       "scenarios": [
         {
           "name": "Copying the phone address",
-          "hash": "sha256:07d27d555fe4ffd53293522c8a1504855da773719c6ec3fb24b9655ae6b981d1"
+          "hash": "sha256:5420cf39aa8d01ee56045f48ced46747331d9ac242f07077200af4544cc77bae"
         }
       ],
       "hash": "sha256:2d1d17287904537e03071f03c1cfc8074cc88055974b202f58da02665566f0e4",
@@ -27452,7 +27452,7 @@
       "scenarios": [
         {
           "name": "No phone, no row",
-          "hash": "sha256:f0d4e775133a4616fe36a9a1cfb6b856e7b58112edf0a8f5bafe5b5b321cf0f7"
+          "hash": "sha256:cfa9b8817542ce1e877d60dbc93a6551cc4be602108ee614eb012a7c30d827b6"
         }
       ],
       "hash": "sha256:ed98183177ef8683fd0501db9a111676fb88da61ceff2e2e937783e0db06a57f",
@@ -29632,7 +29632,7 @@
       "scenarios": [
         {
           "name": "Default filter",
-          "hash": "sha256:64f0056180ae6f09c7fa5e6f8a36fa2aa69f9f42c6569991335383dabb5c0aa2"
+          "hash": "sha256:97e75f69815b6741e60e618eec3c745422f5bdacd4ce09c510d1ff2c29b13cd7"
         }
       ],
       "hash": "sha256:a5a932dd8589b3695810e744555d200e0c601339a7c3d3dad26e84922b5ed822",
@@ -29659,7 +29659,7 @@
       "scenarios": [
         {
           "name": "Choosing the dollar wallet",
-          "hash": "sha256:c5ce6bee2468f5b18a5967361602814aab7aad7fb8d7ca027d1eeec720b98962"
+          "hash": "sha256:528fda6e80d85689e04b3a8455b8df25f7060cac407c429ad789f76a62b93938"
         }
       ],
       "hash": "sha256:c3466928e4280b5d44c519e69b7fc68ec058b847b768d1e9888b894f6b220713",
@@ -29686,7 +29686,7 @@
       "scenarios": [
         {
           "name": "Preselected by the caller",
-          "hash": "sha256:ecb566034b6ece32426c684debb2802faf79e034aac8a8afff6ec3a01a524807"
+          "hash": "sha256:4e9a2122c4984abaef94a492272f9cd9ffffb8dc70ae32d122e22c1c3a983e2c"
         }
       ],
       "hash": "sha256:8cff8490ac58b750d594aac636a62accdcd28bb6ebb908c2cc47771c68ba2424",
@@ -29739,7 +29739,7 @@
       "scenarios": [
         {
           "name": "Empty for one wallet only",
-          "hash": "sha256:46e342fbb1605021745174061d5779d7f83b091ea10e785fd48a4017308d29e6"
+          "hash": "sha256:0c9201665bc7131346397a069beafec0e92c66726492f8af20615c33babf7dfe"
         }
       ],
       "hash": "sha256:127f108db047ee44071f32c6607530f15c4cbf32b0e18bf8dc3a4c7f4fb9566a",
@@ -30033,7 +30033,7 @@
       "scenarios": [
         {
           "name": "Hide balance is on",
-          "hash": "sha256:2c41c0272b68e5196f176ffaac36df86bade8855e4a95356dad45056f76e1193"
+          "hash": "sha256:1f412a656c66f1fcddf5b93f34bde2a19d800d1b81139426321aab924817f7db"
         }
       ],
       "hash": "sha256:de550ded0b85c3c7bd058e8ecd5d6d7c4327a2fc047f7ab74ee1f825890d215a",
@@ -30060,7 +30060,7 @@
       "scenarios": [
         {
           "name": "A received payment",
-          "hash": "sha256:a70a054ced1d3de315db3327e06523854b3ef2675c037266a7b44f1748cdb7fe"
+          "hash": "sha256:f723ec509bc3113ae51993b83647f8565ae666109e00eb3fb85c63634e5bd2c3"
         }
       ],
       "hash": "sha256:170b1c6a86d4636dca734dffda5bf3032b4bb419e02b3bc4bf0644ade99fd6b6",
@@ -30087,7 +30087,7 @@
       "scenarios": [
         {
           "name": "A sent payment",
-          "hash": "sha256:8793d8ccadb790d61916dd331bf8a22c199c4cf1e8df2fcdf7c8e70de9a63c67"
+          "hash": "sha256:8995458fd92b451730ec889f0e80a06f4a51ba5dbc57261cf55ea9ffd40703eb"
         }
       ],
       "hash": "sha256:8a49c7fc94bc1e774411cc342a0389b5ba242b8ac68650b3f119a8b6d08d0ae2",
@@ -30114,7 +30114,7 @@
       "scenarios": [
         {
           "name": "Toggling hidden amounts from the header",
-          "hash": "sha256:108c7f180afc76c16af74162246e3d3b4b803b931f095edb8d885b4035c52133"
+          "hash": "sha256:43c1e08a383e828e36a1a41adddc79fff766b8e51fcfb0642d919bddb4c57cde"
         }
       ],
       "hash": "sha256:1a9f1ea55226af5a53fba1a5bb1b181e77a030bdfb2198502e01d73b10b4f48a",
@@ -30276,7 +30276,7 @@
       "scenarios": [
         {
           "name": "Copying the description",
-          "hash": "sha256:dc1988414a59c2773461dde083dec13ee65c79fb77ea4b48a5c916ccebf0e3ea"
+          "hash": "sha256:a9d8c78036b420f5b9ad3d8663b935f366b97aea0abc1df0e4826fbf26bb52e8"
         }
       ],
       "hash": "sha256:3c4016e01a0dd24d07c68dd069119ae0b0b271accf43177e0f458a91e1784075",
@@ -30303,7 +30303,7 @@
       "scenarios": [
         {
           "name": "The internal id on a custodial account",
-          "hash": "sha256:3b65937ccb34e8fbf9c262f71e146adc0e5050d6bf71db5476e0dee014a523e7"
+          "hash": "sha256:a346c6a574dfbd27798b2346551cd14088c662da9d47b9b7c8017112d8ebfa4f"
         }
       ],
       "hash": "sha256:c62b3fb0d2f50fba524bb7cd1cac2f593c6c8fa1c26f229859040890f7409479",
@@ -30438,7 +30438,7 @@
       "scenarios": [
         {
           "name": "Payment to a username",
-          "hash": "sha256:babad35fdba662c29798201b3b366363ffe94e2f0372cc80f26b75d2fa9f4622"
+          "hash": "sha256:dae481005e393cadb5aabdca88770b1524ad358cfbfadefd857fd29fa23d8bdb"
         }
       ],
       "hash": "sha256:b6670f03a1686cfc65a04e7f2bc018719189ed2e5de7cb0349b4e05df238b391",

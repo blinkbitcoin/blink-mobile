@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -153,6 +155,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transaction pending"'
     when:
+      visible:
+        text: Transaction pending
       notVisible:
         text: (?-i)Transaction pending
     commands:
@@ -165,6 +169,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Give it a moment, it should go through soon."'
     when:
+      visible:
+        text: Give it a moment, it should go through soon\.
       notVisible:
         text: (?-i)Give it a moment, it should go through soon\.
     commands:
@@ -179,6 +185,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -191,6 +199,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
     when:
+      visible:
+        text: Receive
       notVisible:
         text: (?-i)Receive
     commands:

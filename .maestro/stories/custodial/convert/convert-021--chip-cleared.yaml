@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
+      visible:
+        text: Transfer funds
       notVisible:
         text: (?-i)Transfer funds
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Dollar"'
     when:
+      visible:
+        text: Dollar
       notVisible:
         text: (?-i)Dollar
     commands:
@@ -167,6 +171,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "50%"'
     when:
+      visible:
+        text: 50%
       notVisible:
         text: (?-i)50%
     commands:

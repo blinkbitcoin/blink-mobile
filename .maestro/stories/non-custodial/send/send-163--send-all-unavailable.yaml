@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"Sending your whole balance isn't available right now. Enter an amount instead.\""
     when:
+      visible:
+        text: Sending your whole balance isn't available right now\. Enter an amount instead\.
       notVisible:
         text: (?-i)Sending your whole balance isn't available right now\. Enter an amount instead\.
     commands:
@@ -183,6 +187,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Add amount"'
     when:
+      visible:
+        text: Add amount
       notVisible:
         text: (?-i)Add amount
     commands:

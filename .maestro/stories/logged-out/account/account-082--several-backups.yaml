@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Choose a wallet"'
     when:
+      visible:
+        text: Choose a wallet
       notVisible:
         text: (?-i)Choose a wallet
     commands:

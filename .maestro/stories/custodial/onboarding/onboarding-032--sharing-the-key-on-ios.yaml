@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -150,6 +152,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Back up your key"'
     when:
+      visible:
+        text: Back up your key
       notVisible:
         text: (?-i)Back up your key
     commands:
@@ -184,6 +188,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Back up your key"'
     when:
+      visible:
+        text: Back up your key
       notVisible:
         text: (?-i)Back up your key
     commands:

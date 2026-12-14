@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Personal account manager"'
     when:
+      visible:
+        text: Personal account manager
       notVisible:
         text: (?-i)Personal account manager
     commands:
@@ -136,6 +142,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "On/Off ramping"'
     when:
+      visible:
+        text: On/Off ramping
       notVisible:
         text: (?-i)On/Off ramping
     commands:
@@ -148,6 +156,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "in 12 months"'
     when:
+      visible:
+        text: in 12 months
       notVisible:
         text: (?-i)in 12 months
     commands:
@@ -160,6 +170,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Some features will be available within 12 months. The card is ready today."'
     when:
+      visible:
+        text: Some features will be available within 12 months\. The card is ready today\.
       notVisible:
         text: (?-i)Some features will be available within 12 months\. The card is ready today\.
     commands:
@@ -172,6 +184,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Subscribe"'
     when:
+      visible:
+        text: Subscribe
       notVisible:
         text: (?-i)Subscribe
     commands:

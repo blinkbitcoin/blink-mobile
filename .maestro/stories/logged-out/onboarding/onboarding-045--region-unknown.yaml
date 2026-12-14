@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Region not determined"'
     when:
+      visible:
+        text: Region not determined
       notVisible:
         text: (?-i)Region not determined
     commands:
@@ -68,6 +70,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "We could not determine your region. Please check your connection and try again."'
     when:
+      visible:
+        text: We could not determine your region\. Please check your connection and try again\.
       notVisible:
         text: (?-i)We could not determine your region\. Please check your connection and try again\.
     commands:

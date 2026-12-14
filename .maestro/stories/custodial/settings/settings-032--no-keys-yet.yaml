@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "API keys"'
     when:
+      visible:
+        text: API keys
       notVisible:
         text: (?-i)API keys
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "No API keys yet"'
     when:
+      visible:
+        text: No API keys yet
       notVisible:
         text: (?-i)No API keys yet
     commands:
@@ -151,6 +157,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Create API key"'
     when:
+      visible:
+        text: Create API key
       notVisible:
         text: (?-i)Create API key
     commands:

@@ -58,6 +58,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -183,6 +185,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "The place could not be sent. Check your connection and try again."'
     when:
+      visible:
+        text: The place could not be sent\. Check your connection and try again\.
       notVisible:
         text: (?-i)The place could not be sent\. Check your connection and try again\.
     commands:
@@ -217,6 +221,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Submit request"'
     when:
+      visible:
+        text: Submit request
       notVisible:
         text: (?-i)Submit request
     commands:

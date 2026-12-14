@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "https://get.blink.sv/maria"'
     when:
+      visible:
+        text: https://get\.blink\.sv/maria
       notVisible:
         text: (?-i)https://get\.blink\.sv/maria
     commands:

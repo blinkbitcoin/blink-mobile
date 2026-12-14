@@ -80,6 +80,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "So what exactly is Bitcoin?"'
     when:
+      visible:
+        text: So what exactly is Bitcoin\?
       notVisible:
         text: (?-i)So what exactly is Bitcoin\?
     commands:
@@ -144,6 +146,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "I just earned a “Sat\". What is that?"'
     when:
+      visible:
+        text: I just earned a “Sat"\. What is that\?
       notVisible:
         text: (?-i)I just earned a “Sat"\. What is that\?
     commands:
@@ -208,6 +212,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Where do the bitcoins exist?"'
     when:
+      visible:
+        text: Where do the bitcoins exist\?
       notVisible:
         text: (?-i)Where do the bitcoins exist\?
     commands:
@@ -272,6 +278,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Who controls Bitcoin?"'
     when:
+      visible:
+        text: Who controls Bitcoin\?
       notVisible:
         text: (?-i)Who controls Bitcoin\?
     commands:
@@ -336,6 +344,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "If Bitcoin is digital money, can’t someone just copy it — and create free money?"'
     when:
+      visible:
+        text: If Bitcoin is digital money, can’t someone just copy it — and create free money\?
       notVisible:
         text: (?-i)If Bitcoin is digital money, can’t someone just copy it — and create free money\?
     commands:
@@ -482,6 +492,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Continue"'
     when:
+      visible:
+        text: Continue
       notVisible:
         text: (?-i)Continue
     commands:

@@ -144,6 +144,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Incorrect, please try again."'
     when:
+      visible:
+        text: Incorrect, please try again\.
       notVisible:
         text: (?-i)Incorrect, please try again\.
     commands:
@@ -156,6 +158,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Digital money"'
     when:
+      visible:
+        text: Digital money
       notVisible:
         text: (?-i)Digital money
     commands:

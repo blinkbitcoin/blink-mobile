@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Processing your application"'
     when:
+      visible:
+        text: Processing your application
       notVisible:
         text: (?-i)Processing your application
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "This can take up to a minute"'
     when:
+      visible:
+        text: This can take up to a minute
       notVisible:
         text: (?-i)This can take up to a minute
     commands:

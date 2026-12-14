@@ -80,6 +80,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -148,6 +150,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Connection issue."'
     when:
+      visible:
+        text: Connection issue\.
       notVisible:
         text: (?-i)Connection issue\.
     commands:

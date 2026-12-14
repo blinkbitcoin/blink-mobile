@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Connection issue."'
     when:
+      visible:
+        text: Connection issue\.
       notVisible:
         text: (?-i)Connection issue\.
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Try again"'
     when:
+      visible:
+        text: Try again
       notVisible:
         text: (?-i)Try again
     commands:

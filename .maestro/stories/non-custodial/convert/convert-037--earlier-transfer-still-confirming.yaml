@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
+      visible:
+        text: Transfer funds
       notVisible:
         text: (?-i)Transfer funds
     commands:
@@ -155,6 +157,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Your earlier transfer is still being confirmed. Try again in a few minutes."'
     when:
+      visible:
+        text: Your earlier transfer is still being confirmed\. Try again in a few minutes\.
       notVisible:
         text: (?-i)Your earlier transfer is still being confirmed\. Try again in a few minutes\.
     commands:

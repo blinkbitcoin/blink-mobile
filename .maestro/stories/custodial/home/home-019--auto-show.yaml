@@ -34,6 +34,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -46,6 +48,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
     when:
+      visible:
+        text: Receive
       notVisible:
         text: (?-i)Receive
     commands:
@@ -60,6 +64,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Upgrade for more benefits"'
     when:
+      visible:
+        text: Upgrade for more benefits
       notVisible:
         text: (?-i)Upgrade for more benefits
     commands:

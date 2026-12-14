@@ -12,7 +12,7 @@ Feature: As a custodial user, I want Blink's id for a payment, so that support c
     Given I am logged in to a custodial account
     And my Bitcoin Balance holds 1000 sats
     And I have contacts "maria"
-    When I open the transaction history
-    And I tap text "maria"
+    When I tap "Recent transactions"
+    And I tap text "To maria"
     Then I see "You sent"
     And I see text "Blink Internal Id"

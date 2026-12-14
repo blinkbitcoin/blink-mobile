@@ -43,6 +43,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Set two-factor authentication"'
     when:
+      visible:
+        text: Set two-factor authentication
       notVisible:
         text: (?-i)Set two-factor authentication
     commands:

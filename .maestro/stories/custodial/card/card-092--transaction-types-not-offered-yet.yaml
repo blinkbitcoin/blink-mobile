@@ -100,6 +100,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Card limits"'
     when:
+      visible:
+        text: Card limits
       notVisible:
         text: (?-i)Card limits
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Online purchases"'
     when:
+      visible:
+        text: Online purchases
       notVisible:
         text: (?-i)Online purchases
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Contactless payments"'
     when:
+      visible:
+        text: Contactless payments
       notVisible:
         text: (?-i)Contactless payments
     commands:
@@ -136,6 +142,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Coming soon!"'
     when:
+      visible:
+        text: Coming soon!
       notVisible:
         text: (?-i)Coming soon!
     commands:

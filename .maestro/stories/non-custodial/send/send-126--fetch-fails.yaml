@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -195,6 +197,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"Couldn't reach the recipient\""
     when:
+      visible:
+        text: Couldn't reach the recipient
       notVisible:
         text: (?-i)Couldn't reach the recipient
     commands:
@@ -207,6 +211,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Failed to fetch lnurl invoice"'
     when:
+      visible:
+        text: Failed to fetch lnurl invoice
       notVisible:
         text: (?-i)Failed to fetch lnurl invoice
     commands:
@@ -219,6 +225,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Try again"'
     when:
+      visible:
+        text: Try again
       notVisible:
         text: (?-i)Try again
     commands:

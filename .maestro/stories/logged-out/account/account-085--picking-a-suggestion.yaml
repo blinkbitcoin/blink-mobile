@@ -86,6 +86,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "abandon"'
     when:
+      visible:
+        text: abandon
       notVisible:
         text: (?-i)abandon
     commands:

@@ -41,6 +41,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Log in / Restore"'
     when:
+      visible:
+        text: Log in / Restore
       notVisible:
         text: (?-i)Log in / Restore
     commands:

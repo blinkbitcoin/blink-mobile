@@ -63,6 +63,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Custodial"'
     when:
+      visible:
+        text: Custodial
       notVisible:
         text: (?-i)Custodial
     commands:
@@ -75,6 +77,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Non-custodial is temporarily unavailable."'
     when:
+      visible:
+        text: Non-custodial is temporarily unavailable\.
       notVisible:
         text: (?-i)Non-custodial is temporarily unavailable\.
     commands:

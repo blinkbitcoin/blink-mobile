@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
+      visible:
+        text: Transaction History
       notVisible:
         text: (?-i)Transaction History
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"This payment couldn't be found in any account on this device. It may belong to an account that was logged out.\""
     when:
+      visible:
+        text: This payment couldn't be found in any account on this device\. It may belong to an account that was logged out\.
       notVisible:
         text: (?-i)This payment couldn't be found in any account on this device\. It may belong to an account that was logged out\.
     commands:

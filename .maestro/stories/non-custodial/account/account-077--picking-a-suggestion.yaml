@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -284,6 +286,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "abandon"'
     when:
+      visible:
+        text: abandon
       notVisible:
         text: (?-i)abandon
     commands:

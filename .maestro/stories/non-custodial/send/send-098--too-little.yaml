@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -217,6 +219,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Exceeds available balance"'
     when:
+      visible:
+        text: Exceeds available balance
       notVisible:
         text: (?-i)Exceeds available balance
     commands:
@@ -229,6 +233,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin Balance"'
     when:
+      visible:
+        text: Bitcoin Balance
       notVisible:
         text: (?-i)Bitcoin Balance
     commands:

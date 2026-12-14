@@ -65,6 +65,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Protect your funds with an authenticator"'
     when:
+      visible:
+        text: Protect your funds with an authenticator
       notVisible:
         text: (?-i)Protect your funds with an authenticator
     commands:

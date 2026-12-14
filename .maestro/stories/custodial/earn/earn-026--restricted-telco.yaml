@@ -122,6 +122,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Telco restricted"'
     when:
+      visible:
+        text: Telco restricted
       notVisible:
         text: (?-i)Telco restricted
     commands:
@@ -156,6 +158,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Learn"'
     when:
+      visible:
+        text: Learn
       notVisible:
         text: (?-i)Learn
     commands:

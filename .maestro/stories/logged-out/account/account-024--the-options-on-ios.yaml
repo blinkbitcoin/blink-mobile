@@ -63,6 +63,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Manual backup"'
     when:
+      visible:
+        text: Manual backup
       notVisible:
         text: (?-i)Manual backup
     commands:

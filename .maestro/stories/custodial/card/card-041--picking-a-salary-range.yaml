@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Less than $25,000"'
     when:
+      visible:
+        text: Less than \$25,000
       notVisible:
         text: (?-i)Less than \$25,000
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "$250,000 or more"'
     when:
+      visible:
+        text: \$250,000 or more
       notVisible:
         text: (?-i)\$250,000 or more
     commands:
@@ -136,6 +142,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Annual salary"'
     when:
+      visible:
+        text: Annual salary
       notVisible:
         text: (?-i)Annual salary
     commands:
@@ -148,6 +156,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "$50,000 - $74,999"'
     when:
+      visible:
+        text: \$50,000 - \$74,999
       notVisible:
         text: (?-i)\$50,000 - \$74,999
     commands:

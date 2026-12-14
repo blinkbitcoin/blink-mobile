@@ -116,6 +116,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Invalid QR Code"'
     when:
+      visible:
+        text: Invalid QR Code
       notVisible:
         text: (?-i)Invalid QR Code
     commands:

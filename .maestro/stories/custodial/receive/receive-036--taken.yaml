@@ -98,6 +98,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Lightning invoice"'
     when:
+      visible:
+        text: Lightning invoice
       notVisible:
         text: (?-i)Lightning invoice
     commands:
@@ -178,6 +180,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Sorry, this address is already taken"'
     when:
+      visible:
+        text: Sorry, this address is already taken
       notVisible:
         text: (?-i)Sorry, this address is already taken
     commands:

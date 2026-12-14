@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "not available in Incognito mode"'
     when:
+      visible:
+        text: not available in Incognito mode
       notVisible:
         text: (?-i)not available in Incognito mode
     commands:

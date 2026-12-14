@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -68,6 +70,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -80,6 +84,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
     when:
+      visible:
+        text: Receive
       notVisible:
         text: (?-i)Receive
     commands:
@@ -92,6 +98,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "This account was created on mainnet. Switch to mainnet to use it."'
     when:
+      visible:
+        text: This account was created on mainnet\. Switch to mainnet to use it\.
       notVisible:
         text: (?-i)This account was created on mainnet\. Switch to mainnet to use it\.
     commands:

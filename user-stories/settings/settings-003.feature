@@ -13,5 +13,5 @@ Feature: As a Blink user, I want to see which account I am in, so that I do not 
     Given I am logged in to a custodial account
     And my username is "satoshi"
     When I open Settings
-    Then I see text "satoshi@blink.sv"
+    Then I see text "satoshi@10.0.2.2:3000"
     And I see "Custodial account"

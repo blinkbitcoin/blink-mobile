@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Frequent Contacts"'
     when:
+      visible:
+        text: Frequent Contacts
       notVisible:
         text: (?-i)Frequent Contacts
     commands:
@@ -68,6 +70,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
     when:
+      visible:
+        text: maria@10\.0\.2\.2:3000
       notVisible:
         text: (?-i)maria@10\.0\.2\.2:3000
     commands:
@@ -80,6 +84,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "jose@10.0.2.2:3000"'
     when:
+      visible:
+        text: jose@10\.0\.2\.2:3000
       notVisible:
         text: (?-i)jose@10\.0\.2\.2:3000
     commands:
@@ -92,6 +98,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "ana@10.0.2.2:3000"'
     when:
+      visible:
+        text: ana@10\.0\.2\.2:3000
       notVisible:
         text: (?-i)ana@10\.0\.2\.2:3000
     commands:
@@ -119,6 +127,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "View all contacts"'
     when:
+      visible:
+        text: View all contacts
       notVisible:
         text: (?-i)View all contacts
     commands:

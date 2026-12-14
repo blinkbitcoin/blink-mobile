@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Welcome to become part of Blink"'
     when:
+      visible:
+        text: Welcome to become part of Blink
       notVisible:
         text: (?-i)Welcome to become part of Blink
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Company valuation"'
     when:
+      visible:
+        text: Company valuation
       notVisible:
         text: (?-i)Company valuation
     commands:

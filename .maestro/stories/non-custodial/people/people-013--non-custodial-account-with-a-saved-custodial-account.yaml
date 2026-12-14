@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "My Circles"'
     when:
+      visible:
+        text: My Circles
       notVisible:
         text: (?-i)My Circles
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Sign in required"'
     when:
+      visible:
+        text: Sign in required
       notVisible:
         text: (?-i)Sign in required
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Sign in to your custodial account to use Circles."'
     when:
+      visible:
+        text: Sign in to your custodial account to use Circles\.
       notVisible:
         text: (?-i)Sign in to your custodial account to use Circles\.
     commands:

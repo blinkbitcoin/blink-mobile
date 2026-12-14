@@ -96,6 +96,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Choose payment option"'
     when:
+      visible:
+        text: Choose payment option
       notVisible:
         text: (?-i)Choose payment option
     commands:

@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin address for refund"'
     when:
+      visible:
+        text: Bitcoin address for refund
       notVisible:
         text: (?-i)Bitcoin address for refund
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Network fee"'
     when:
+      visible:
+        text: Network fee
       notVisible:
         text: (?-i)Network fee
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Priority"'
     when:
+      visible:
+        text: Priority
       notVisible:
         text: (?-i)Priority
     commands:
@@ -114,6 +120,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Standard"'
     when:
+      visible:
+        text: Standard
       notVisible:
         text: (?-i)Standard
     commands:
@@ -126,6 +134,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Economy"'
     when:
+      visible:
+        text: Economy
       notVisible:
         text: (?-i)Economy
     commands:

@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
+      visible:
+        text: Transfer funds
       notVisible:
         text: (?-i)Transfer funds
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "100%"'
     when:
+      visible:
+        text: 100%
       notVisible:
         text: (?-i)100%
     commands:

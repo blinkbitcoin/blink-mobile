@@ -100,6 +100,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Card settings"'
     when:
+      visible:
+        text: Card settings
       notVisible:
         text: (?-i)Card settings
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Card management"'
     when:
+      visible:
+        text: Card management
       notVisible:
         text: (?-i)Card management
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Order physical card"'
     when:
+      visible:
+        text: Order physical card
       notVisible:
         text: (?-i)Order physical card
     commands:
@@ -136,6 +142,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Add to Apple Wallet"'
     when:
+      visible:
+        text: Add to Apple Wallet
       notVisible:
         text: (?-i)Add to Apple Wallet
     commands:
@@ -148,6 +156,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Replace card"'
     when:
+      visible:
+        text: Replace card
       notVisible:
         text: (?-i)Replace card
     commands:

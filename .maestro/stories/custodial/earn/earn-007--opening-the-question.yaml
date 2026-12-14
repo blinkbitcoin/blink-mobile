@@ -82,6 +82,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "So what exactly is Bitcoin?"'
     when:
+      visible:
+        text: So what exactly is Bitcoin\?
       notVisible:
         text: (?-i)So what exactly is Bitcoin\?
     commands:
@@ -94,6 +96,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Digital money"'
     when:
+      visible:
+        text: Digital money
       notVisible:
         text: (?-i)Digital money
     commands:
@@ -106,6 +110,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "A video game"'
     when:
+      visible:
+        text: A video game
       notVisible:
         text: (?-i)A video game
     commands:

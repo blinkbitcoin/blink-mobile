@@ -94,6 +94,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Lightning invoice"'
     when:
+      visible:
+        text: Lightning invoice
       notVisible:
         text: (?-i)Lightning invoice
     commands:
@@ -128,6 +130,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "The information fetch from the card is not a compatible lnurl-withdraw link."'
     when:
+      visible:
+        text: The information fetch from the card is not a compatible lnurl-withdraw link\.
       notVisible:
         text: (?-i)The information fetch from the card is not a compatible lnurl-withdraw link\.
     commands:

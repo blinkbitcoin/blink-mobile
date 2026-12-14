@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -153,6 +155,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "This invoice has already been paid"'
     when:
+      visible:
+        text: This invoice has already been paid
       notVisible:
         text: (?-i)This invoice has already been paid
     commands:
@@ -187,6 +191,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -199,6 +205,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
     when:
+      visible:
+        text: Receive
       notVisible:
         text: (?-i)Receive
     commands:

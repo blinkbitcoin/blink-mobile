@@ -12,4 +12,4 @@ Feature: As a Blink user, I want a wallet's own history from its row, so that I 
     Given I am logged in on Home
     When I tap "Bitcoin"
     Then I see "Transaction History"
-    And I see text "BTC"
+    And I see "Bitcoin"

@@ -96,6 +96,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Code Not Available"'
     when:
+      visible:
+        text: Code Not Available
       notVisible:
         text: (?-i)Code Not Available
     commands:

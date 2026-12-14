@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Card type"'
     when:
+      visible:
+        text: Card type
       notVisible:
         text: (?-i)Card type
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Virtual Visa debit"'
     when:
+      visible:
+        text: Virtual Visa debit
       notVisible:
         text: (?-i)Virtual Visa debit
     commands:
@@ -114,6 +120,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Status"'
     when:
+      visible:
+        text: Status
       notVisible:
         text: (?-i)Status
     commands:
@@ -126,6 +134,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Active"'
     when:
+      visible:
+        text: Active
       notVisible:
         text: (?-i)Active
     commands:
@@ -138,6 +148,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Network"'
     when:
+      visible:
+        text: Network
       notVisible:
         text: (?-i)Network
     commands:
@@ -150,6 +162,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Visa"'
     when:
+      visible:
+        text: Visa
       notVisible:
         text: (?-i)Visa
     commands:

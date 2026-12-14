@@ -94,6 +94,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "No camera found"'
     when:
+      visible:
+        text: No camera found
       notVisible:
         text: (?-i)No camera found
     commands:

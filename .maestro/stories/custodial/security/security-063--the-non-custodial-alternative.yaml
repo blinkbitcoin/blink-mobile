@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -156,6 +158,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"If you don't want to set two-factor authentication\""
     when:
+      visible:
+        text: If you don't want to set two-factor authentication
       notVisible:
         text: (?-i)If you don't want to set two-factor authentication
     commands:
@@ -190,6 +194,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "I understand"'
     when:
+      visible:
+        text: I understand
       notVisible:
         text: (?-i)I understand
     commands:

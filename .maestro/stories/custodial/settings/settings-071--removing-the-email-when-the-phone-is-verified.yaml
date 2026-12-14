@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -105,6 +107,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Delete email"'
     when:
+      visible:
+        text: Delete email
       notVisible:
         text: (?-i)Delete email
     commands:
@@ -134,16 +138,8 @@ tags:
           text: Yes
 - extendedWaitUntil:
     visible:
-      text: Email deleted successfully
+      text: (.*\. )?Email deleted successfully
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Email deleted successfully"'
-    when:
-      notVisible:
-        text: (?-i)Email deleted successfully
-    commands:
-      - assertVisible:
-          text: Email deleted successfully
 - extendedWaitUntil:
     visible:
       text: Tap to add email
@@ -151,6 +147,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Tap to add email"'
     when:
+      visible:
+        text: Tap to add email
       notVisible:
         text: (?-i)Tap to add email
     commands:

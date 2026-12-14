@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "All Contacts"'
     when:
+      visible:
+        text: All Contacts
       notVisible:
         text: (?-i)All Contacts
     commands:
@@ -128,6 +130,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "No contacts matching your search were found."'
     when:
+      visible:
+        text: No contacts matching your search were found\.
       notVisible:
         text: (?-i)No contacts matching your search were found\.
     commands:

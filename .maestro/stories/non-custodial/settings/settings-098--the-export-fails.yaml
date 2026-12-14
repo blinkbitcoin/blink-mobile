@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -122,16 +124,8 @@ tags:
           text: Export all transactions
 - extendedWaitUntil:
     visible:
-      text: Unable to export transactions to csv\. Something went wrong\. If issue persists please contact support\.
+      text: (.*\. )?Unable to export transactions to csv\. Something went wrong\. If issue persists please contact support\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Unable to export transactions to csv. Something went wrong. If issue persists please contact support."'
-    when:
-      notVisible:
-        text: (?-i)Unable to export transactions to csv\. Something went wrong\. If issue persists please contact support\.
-    commands:
-      - assertVisible:
-          text: Unable to export transactions to csv\. Something went wrong\. If issue persists please contact support\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

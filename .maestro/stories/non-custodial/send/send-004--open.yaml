@@ -94,6 +94,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Open Link"'
     when:
+      visible:
+        text: Open Link
       notVisible:
         text: (?-i)Open Link
     commands:
@@ -128,6 +130,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Scan QR"'
     when:
+      visible:
+        text: Scan QR
       notVisible:
         text: (?-i)Scan QR
     commands:

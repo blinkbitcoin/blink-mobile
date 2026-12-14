@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Before you send"'
     when:
+      visible:
+        text: Before you send
       notVisible:
         text: (?-i)Before you send
     commands:
@@ -183,6 +187,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "will be converted to Bitcoin"'
     when:
+      visible:
+        text: will be converted to Bitcoin
       notVisible:
         text: (?-i)will be converted to Bitcoin
     commands:

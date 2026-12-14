@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -221,6 +223,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Sender"'
     when:
+      visible:
+        text: Sender
       notVisible:
         text: (?-i)Sender
     commands:
@@ -233,6 +237,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink User"'
     when:
+      visible:
+        text: Blink User
       notVisible:
         text: (?-i)Blink User
     commands:

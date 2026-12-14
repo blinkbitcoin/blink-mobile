@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "No backup found"'
     when:
+      visible:
+        text: No backup found
       notVisible:
         text: (?-i)No backup found
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"We couldn't find a backup. You can enter your backup phrase manually instead.\""
     when:
+      visible:
+        text: We couldn't find a backup\. You can enter your backup phrase manually instead\.
       notVisible:
         text: (?-i)We couldn't find a backup\. You can enter your backup phrase manually instead\.
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Enter first 6 words of your backup phrase"'
     when:
+      visible:
+        text: Enter first 6 words of your backup phrase
       notVisible:
         text: (?-i)Enter first 6 words of your backup phrase
     commands:

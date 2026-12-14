@@ -100,6 +100,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Card limits"'
     when:
+      visible:
+        text: Card limits
       notVisible:
         text: (?-i)Card limits
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Daily spending"'
     when:
+      visible:
+        text: Daily spending
       notVisible:
         text: (?-i)Daily spending
     commands:

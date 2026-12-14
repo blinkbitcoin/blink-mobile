@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -197,6 +199,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Email verified"'
     when:
+      visible:
+        text: Email verified
       notVisible:
         text: (?-i)Email verified
     commands:
@@ -209,6 +213,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "hal@finney.org"'
     when:
+      visible:
+        text: hal@finney\.org
       notVisible:
         text: (?-i)hal@finney\.org
     commands:

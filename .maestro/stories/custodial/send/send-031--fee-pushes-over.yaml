@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Total exceeds your balance of 1,000 SAT"'
     when:
+      visible:
+        text: Total exceeds your balance of 1,000 SAT
       notVisible:
         text: (?-i)Total exceeds your balance of 1,000 SAT
     commands:

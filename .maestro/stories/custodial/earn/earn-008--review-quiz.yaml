@@ -148,6 +148,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Quiz completed and 1 sat earned"'
     when:
+      visible:
+        text: Quiz completed and 1 sat earned
       notVisible:
         text: (?-i)Quiz completed and 1 sat earned
     commands:
@@ -182,6 +184,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "So what exactly is Bitcoin?"'
     when:
+      visible:
+        text: So what exactly is Bitcoin\?
       notVisible:
         text: (?-i)So what exactly is Bitcoin\?
     commands:

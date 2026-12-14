@@ -152,6 +152,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Full onboarding"'
     when:
+      visible:
+        text: Full onboarding
       notVisible:
         text: (?-i)Full onboarding
     commands:
@@ -234,6 +236,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Name confirmation"'
     when:
+      visible:
+        text: Name confirmation
       notVisible:
         text: (?-i)Name confirmation
     commands:
@@ -246,6 +250,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Satoshi Nakamoto"'
     when:
+      visible:
+        text: Satoshi Nakamoto
       notVisible:
         text: (?-i)Satoshi Nakamoto
     commands:

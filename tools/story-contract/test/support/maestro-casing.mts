@@ -37,6 +37,8 @@ export const caseCheck = (shown: string) =>
     '- runFlow:',
     `    label: 'story-contract: case differs: "${shown}"'`,
     '    when:',
+    '      visible:',
+    `        text: ${shown}`,
     '      notVisible:',
     `        text: (?-i)${shown}`,
     '    commands:',

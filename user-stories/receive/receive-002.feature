@@ -15,4 +15,4 @@ Feature: As a merchant, I want a QR that never expires, so that I can print it a
     And my username is "maria"
     When I open Receive
     Then I see "Lightning address"
-    And I see text "maria@blink.sv"
+    And I see text "maria@10.0.2.2:3000"

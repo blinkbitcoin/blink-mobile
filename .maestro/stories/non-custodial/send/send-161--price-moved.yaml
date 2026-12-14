@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -148,16 +150,8 @@ tags:
     direction: RIGHT
 - extendedWaitUntil:
     visible:
-      text: The price moved, so the amounts were updated\. Check them before you send\.
+      text: (.*\. )?The price moved, so the amounts were updated\. Check them before you send\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "The price moved, so the amounts were updated. Check them before you send."'
-    when:
-      notVisible:
-        text: (?-i)The price moved, so the amounts were updated\. Check them before you send\.
-    commands:
-      - assertVisible:
-          text: The price moved, so the amounts were updated\. Check them before you send\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

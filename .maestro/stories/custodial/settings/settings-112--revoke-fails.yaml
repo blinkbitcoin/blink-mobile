@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "API integration"'
     when:
+      visible:
+        text: API integration
       notVisible:
         text: (?-i)API integration
     commands:
@@ -166,16 +168,8 @@ tags:
           text: Revoke
 - extendedWaitUntil:
     visible:
-      text: Could not revoke the API key\. Please try again\.
+      text: (.*\. )?Could not revoke the API key\. Please try again\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Could not revoke the API key. Please try again."'
-    when:
-      notVisible:
-        text: (?-i)Could not revoke the API key\. Please try again\.
-    commands:
-      - assertVisible:
-          text: Could not revoke the API key\. Please try again\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

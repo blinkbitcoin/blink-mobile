@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
+      visible:
+        text: Transfer funds
       notVisible:
         text: (?-i)Transfer funds
     commands:
@@ -155,6 +157,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Confirm transfer"'
     when:
+      visible:
+        text: Confirm transfer
       notVisible:
         text: (?-i)Confirm transfer
     commands:
@@ -167,6 +171,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transfer fee"'
     when:
+      visible:
+        text: Transfer fee
       notVisible:
         text: (?-i)Transfer fee
     commands:

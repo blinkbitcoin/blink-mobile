@@ -152,6 +152,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "New API key"'
     when:
+      visible:
+        text: New API key
       notVisible:
         text: (?-i)New API key
     commands:
@@ -210,6 +212,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "API key created"'
     when:
+      visible:
+        text: API key created
       notVisible:
         text: (?-i)API key created
     commands:
@@ -222,6 +226,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "BTCPay Server"'
     when:
+      visible:
+        text: BTCPay Server
       notVisible:
         text: (?-i)BTCPay Server
     commands:

@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -68,6 +70,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Important"'
     when:
+      visible:
+        text: Important
       notVisible:
         text: (?-i)Important
     commands:
@@ -80,6 +84,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Migrate"'
     when:
+      visible:
+        text: Migrate
       notVisible:
         text: (?-i)Migrate
     commands:
@@ -114,6 +120,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Time to upgrade"'
     when:
+      visible:
+        text: Time to upgrade
       notVisible:
         text: (?-i)Time to upgrade
     commands:

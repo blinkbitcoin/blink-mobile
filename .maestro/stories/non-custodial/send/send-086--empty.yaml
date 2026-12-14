@@ -96,6 +96,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "No payment options are available."'
     when:
+      visible:
+        text: No payment options are available\.
       notVisible:
         text: (?-i)No payment options are available\.
     commands:

@@ -116,6 +116,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
+      visible:
+        text: Security and Privacy
       notVisible:
         text: (?-i)Security and Privacy
     commands:
@@ -181,6 +183,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -193,6 +197,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
     when:
+      visible:
+        text: Receive
       notVisible:
         text: (?-i)Receive
     commands:

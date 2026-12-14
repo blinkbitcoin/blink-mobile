@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Lightning invoice"'
     when:
+      visible:
+        text: Lightning invoice
       notVisible:
         text: (?-i)Lightning invoice
     commands:
@@ -211,6 +213,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Lightning invoice"'
     when:
+      visible:
+        text: Lightning invoice
       notVisible:
         text: (?-i)Lightning invoice
     commands:
@@ -245,6 +249,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "SAT"'
     when:
+      visible:
+        text: SAT
       notVisible:
         text: (?-i)SAT
     commands:

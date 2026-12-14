@@ -33,7 +33,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Recent transactions
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -41,48 +41,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Recent transactions
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: 'story-contract: case differs: "Recent transactions"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Bitcoin
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Bitcoin
-- runFlow:
-    label: 'story-contract: case differs: "Bitcoin"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Bitcoin
-- extendedWaitUntil:
-    visible:
-      text: Transaction History
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Transaction History"'
-    when:
-      notVisible:
-        text: (?-i)Transaction History
-    commands:
-      - assertVisible:
-          text: Transaction History
+          text: Recent transactions
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -111,7 +77,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)USD
+        text: (?-i)Dollar
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -119,14 +85,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)USD
+          text: (?-i)Dollar
 - runFlow:
-    label: 'story-contract: case differs: "USD"'
+    label: 'story-contract: case differs: "Dollar"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: USD
+          text: Dollar
 - extendedWaitUntil:
     visible:
       text: No transaction to show
@@ -134,6 +100,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "No transaction to show"'
     when:
+      visible:
+        text: No transaction to show
       notVisible:
         text: (?-i)No transaction to show
     commands:

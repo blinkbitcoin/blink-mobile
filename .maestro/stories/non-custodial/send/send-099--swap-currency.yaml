@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -195,6 +197,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "SAT"'
     when:
+      visible:
+        text: SAT
       notVisible:
         text: (?-i)SAT
     commands:

@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transaction limits"'
     when:
+      visible:
+        text: Transaction limits
       notVisible:
         text: (?-i)Transaction limits
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Full onboarding"'
     when:
+      visible:
+        text: Full onboarding
       notVisible:
         text: (?-i)Full onboarding
     commands:

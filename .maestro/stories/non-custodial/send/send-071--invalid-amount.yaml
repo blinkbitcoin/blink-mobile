@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "This contains an invalid amount. Please regenerate with a valid amount."'
     when:
+      visible:
+        text: This contains an invalid amount\. Please regenerate with a valid amount\.
       notVisible:
         text: (?-i)This contains an invalid amount\. Please regenerate with a valid amount\.
     commands:

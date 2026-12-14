@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin address for refund"'
     when:
+      visible:
+        text: Bitcoin address for refund
       notVisible:
         text: (?-i)Bitcoin address for refund
     commands:

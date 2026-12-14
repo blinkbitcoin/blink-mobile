@@ -58,6 +58,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -95,6 +97,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -107,6 +111,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:

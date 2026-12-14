@@ -100,6 +100,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Card limits"'
     when:
+      visible:
+        text: Card limits
       notVisible:
         text: (?-i)Card limits
     commands:
@@ -136,6 +138,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Limit updated successfully"'
     when:
+      visible:
+        text: Limit updated successfully
       notVisible:
         text: (?-i)Limit updated successfully
     commands:
@@ -148,6 +152,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Current limits"'
     when:
+      visible:
+        text: Current limits
       notVisible:
         text: (?-i)Current limits
     commands:
@@ -160,6 +166,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "$250"'
     when:
+      visible:
+        text: \$250
       notVisible:
         text: (?-i)\$250
     commands:
@@ -172,6 +180,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Daily spending"'
     when:
+      visible:
+        text: Daily spending
       notVisible:
         text: (?-i)Daily spending
     commands:

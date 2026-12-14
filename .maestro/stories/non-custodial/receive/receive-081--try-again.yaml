@@ -96,6 +96,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Lightning invoice"'
     when:
+      visible:
+        text: Lightning invoice
       notVisible:
         text: (?-i)Lightning invoice
     commands:
@@ -108,6 +110,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Wallet is offline"'
     when:
+      visible:
+        text: Wallet is offline
       notVisible:
         text: (?-i)Wallet is offline
     commands:

@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Circles"'
     when:
+      visible:
+        text: Blink Circles
       notVisible:
         text: (?-i)Blink Circles
     commands:
@@ -68,6 +70,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Frequent Contacts"'
     when:
+      visible:
+        text: Frequent Contacts
       notVisible:
         text: (?-i)Frequent Contacts
     commands:
@@ -80,6 +84,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Invite a friend"'
     when:
+      visible:
+        text: Invite a friend
       notVisible:
         text: (?-i)Invite a friend
     commands:

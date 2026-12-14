@@ -63,6 +63,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
+      visible:
+        text: Select preferred login method\.
       notVisible:
         text: (?-i)Select preferred login method\.
     commands:

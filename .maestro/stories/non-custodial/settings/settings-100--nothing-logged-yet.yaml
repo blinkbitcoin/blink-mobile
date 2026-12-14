@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Share your wallet logs"'
     when:
+      visible:
+        text: Share your wallet logs
       notVisible:
         text: (?-i)Share your wallet logs
     commands:
@@ -156,16 +160,8 @@ tags:
           text: Share logs
 - extendedWaitUntil:
     visible:
-      text: There are no logs to share yet\. Open your wallet and try again\.
+      text: (.*\. )?There are no logs to share yet\. Open your wallet and try again\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "There are no logs to share yet. Open your wallet and try again."'
-    when:
-      notVisible:
-        text: (?-i)There are no logs to share yet\. Open your wallet and try again\.
-    commands:
-      - assertVisible:
-          text: There are no logs to share yet\. Open your wallet and try again\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

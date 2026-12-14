@@ -137,6 +137,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Personal details"'
     when:
+      visible:
+        text: Personal details
       notVisible:
         text: (?-i)Personal details
     commands:
@@ -171,6 +173,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Unexpected error occurred"'
     when:
+      visible:
+        text: Unexpected error occurred
       notVisible:
         text: (?-i)Unexpected error occurred
     commands:
@@ -183,6 +187,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Try Again"'
     when:
+      visible:
+        text: Try Again
       notVisible:
         text: (?-i)Try Again
     commands:
@@ -195,6 +201,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Date of birth"'
     when:
+      visible:
+        text: Date of birth
       notVisible:
         text: (?-i)Date of birth
     commands:

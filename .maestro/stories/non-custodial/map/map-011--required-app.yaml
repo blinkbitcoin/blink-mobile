@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Needs a specific app to pay"'
     when:
+      visible:
+        text: Needs a specific app to pay
       notVisible:
         text: (?-i)Needs a specific app to pay
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "example.app/pay"'
     when:
+      visible:
+        text: example\.app/pay
       notVisible:
         text: (?-i)example\.app/pay
     commands:
@@ -136,6 +142,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "example.app/pay"'
     when:
+      visible:
+        text: example\.app/pay
       notVisible:
         text: (?-i)example\.app/pay
     commands:

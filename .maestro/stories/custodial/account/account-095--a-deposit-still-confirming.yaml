@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "There is a pending deposit to your account"'
     when:
+      visible:
+        text: There is a pending deposit to your account
       notVisible:
         text: (?-i)There is a pending deposit to your account
     commands:
@@ -161,6 +165,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Settings"'
     when:
+      visible:
+        text: Settings
       notVisible:
         text: (?-i)Settings
     commands:

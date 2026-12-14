@@ -94,6 +94,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "We need permission to use your camera"'
     when:
+      visible:
+        text: We need permission to use your camera
       notVisible:
         text: (?-i)We need permission to use your camera
     commands:
@@ -106,6 +108,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Open Settings"'
     when:
+      visible:
+        text: Open Settings
       notVisible:
         text: (?-i)Open Settings
     commands:

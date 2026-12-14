@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Custodial account required"'
     when:
+      visible:
+        text: Custodial account required
       notVisible:
         text: (?-i)Custodial account required
     commands:
@@ -68,6 +70,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Learn requires a Blink custodial account."'
     when:
+      visible:
+        text: Learn requires a Blink custodial account\.
       notVisible:
         text: (?-i)Learn requires a Blink custodial account\.
     commands:

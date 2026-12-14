@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -156,6 +158,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Insufficient balance"'
     when:
+      visible:
+        text: Insufficient balance
       notVisible:
         text: (?-i)Insufficient balance
     commands:
@@ -168,6 +172,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Deposit more than $21,666.24 to your account to reach the investment amount of $25,000."'
     when:
+      visible:
+        text: Deposit more than \$21,666\.24 to your account to reach the investment amount of \$25,000\.
       notVisible:
         text: (?-i)Deposit more than \$21,666\.24 to your account to reach the investment amount of \$25,000\.
     commands:

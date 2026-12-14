@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Language preference"'
     when:
+      visible:
+        text: Language preference
       notVisible:
         text: (?-i)Language preference
     commands:

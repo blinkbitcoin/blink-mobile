@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Non-custodial account"'
     when:
+      visible:
+        text: Non-custodial account
       notVisible:
         text: (?-i)Non-custodial account
     commands:
@@ -119,16 +123,8 @@ tags:
           text: Non-custodial account
 - extendedWaitUntil:
     visible:
-      text: Copied Lightning address to clipboard
+      text: (.*\. )?Copied Lightning address to clipboard
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Copied Lightning address to clipboard"'
-    when:
-      notVisible:
-        text: (?-i)Copied Lightning address to clipboard
-    commands:
-      - assertVisible:
-          text: Copied Lightning address to clipboard
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

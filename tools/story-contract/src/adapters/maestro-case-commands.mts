@@ -73,7 +73,7 @@ export const caseCheck = (target: Selector, context: CaseContext): readonly Comm
         {
           runFlow: {
             label: caseLabel(exact.text),
-            when: { notVisible: exact.select },
+            when: { visible: context.select(target), notVisible: exact.select },
             commands: [{ assertVisible: context.select(target) }],
           },
         },

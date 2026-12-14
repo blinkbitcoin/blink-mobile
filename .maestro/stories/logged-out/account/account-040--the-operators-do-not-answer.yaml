@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Operator unreachable"'
     when:
+      visible:
+        text: Operator unreachable
       notVisible:
         text: (?-i)Operator unreachable
     commands:
@@ -68,6 +70,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Try again later"'
     when:
+      visible:
+        text: Try again later
       notVisible:
         text: (?-i)Try again later
     commands:
@@ -80,6 +84,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Close"'
     when:
+      visible:
+        text: Close
       notVisible:
         text: (?-i)Close
     commands:

@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Lightning invoice"'
     when:
+      visible:
+        text: Lightning invoice
       notVisible:
         text: (?-i)Lightning invoice
     commands:
@@ -129,6 +131,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"Couldn't generate a new address. Please try again.\""
     when:
+      visible:
+        text: Couldn't generate a new address\. Please try again\.
       notVisible:
         text: (?-i)Couldn't generate a new address\. Please try again\.
     commands:

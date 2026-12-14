@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Fee"'
     when:
+      visible:
+        text: Fee
       notVisible:
         text: (?-i)Fee
     commands:
@@ -161,6 +165,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "This is the maximum fee you will be charged for this transaction.  It may end up being less once the payment has been made."'
     when:
+      visible:
+        text: This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
       notVisible:
         text: (?-i)This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
     commands:

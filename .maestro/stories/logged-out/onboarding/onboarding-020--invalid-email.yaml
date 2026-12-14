@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
+      visible:
+        text: Select preferred login method\.
       notVisible:
         text: (?-i)Select preferred login method\.
     commands:
@@ -158,6 +160,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Invalid email address. Are you sure you entered the right email?"'
     when:
+      visible:
+        text: Invalid email address\. Are you sure you entered the right email\?
       notVisible:
         text: (?-i)Invalid email address\. Are you sure you entered the right email\?
     commands:

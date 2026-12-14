@@ -137,6 +137,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Order physical card"'
     when:
+      visible:
+        text: Order physical card
       notVisible:
         text: (?-i)Order physical card
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Privacy tip"'
     when:
+      visible:
+        text: Privacy tip
       notVisible:
         text: (?-i)Privacy tip
     commands:

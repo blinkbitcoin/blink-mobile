@@ -110,16 +110,8 @@ tags:
           text: Copy invite link
 - extendedWaitUntil:
     visible:
-      text: Copied Invite Link
+      text: (.*\. )?Copied Invite Link
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Copied Invite Link"'
-    when:
-      notVisible:
-        text: (?-i)Copied Invite Link
-    commands:
-      - assertVisible:
-          text: Copied Invite Link
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

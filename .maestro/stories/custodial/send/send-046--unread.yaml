@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -173,6 +175,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"We couldn't check your daily limit. Try again in a moment.\""
     when:
+      visible:
+        text: We couldn't check your daily limit\. Try again in a moment\.
       notVisible:
         text: (?-i)We couldn't check your daily limit\. Try again in a moment\.
     commands:

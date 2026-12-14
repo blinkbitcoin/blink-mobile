@@ -137,6 +137,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Replace card"'
     when:
+      visible:
+        text: Replace card
       notVisible:
         text: (?-i)Replace card
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:

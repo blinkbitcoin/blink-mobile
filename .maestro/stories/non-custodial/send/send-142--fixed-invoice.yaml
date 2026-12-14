@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -171,6 +173,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -183,6 +187,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Invoice or Address"'
     when:
+      visible:
+        text: Invoice or Address
       notVisible:
         text: (?-i)Invoice or Address
     commands:

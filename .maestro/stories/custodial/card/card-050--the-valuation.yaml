@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "In this investment round the pre-money valuation of Blink is $10 million."'
     when:
+      visible:
+        text: In this investment round the pre-money valuation of Blink is \$10 million\.
       notVisible:
         text: (?-i)In this investment round the pre-money valuation of Blink is \$10 million\.
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "How much would you like to invest?"'
     when:
+      visible:
+        text: How much would you like to invest\?
       notVisible:
         text: (?-i)How much would you like to invest\?
     commands:

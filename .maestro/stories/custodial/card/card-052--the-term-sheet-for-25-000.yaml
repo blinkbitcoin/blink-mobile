@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Term Sheet"'
     when:
+      visible:
+        text: Term Sheet
       notVisible:
         text: (?-i)Term Sheet
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "$25,000 Investment"'
     when:
+      visible:
+        text: \$25,000 Investment
       notVisible:
         text: (?-i)\$25,000 Investment
     commands:
@@ -136,6 +142,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "You receive 25,000 units ~0.25% of Blink"'
     when:
+      visible:
+        text: You receive 25,000 units ~0\.25% of Blink
       notVisible:
         text: (?-i)You receive 25,000 units ~0\.25% of Blink
     commands:
@@ -148,6 +156,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transfer your investment"'
     when:
+      visible:
+        text: Transfer your investment
       notVisible:
         text: (?-i)Transfer your investment
     commands:

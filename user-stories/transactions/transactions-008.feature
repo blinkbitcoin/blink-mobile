@@ -12,7 +12,7 @@ Feature: As a Blink user, I want my amounts hidden in the history when my balanc
   Scenario: Hide balance is on
     Given I am logged in
     And my Bitcoin Balance holds 1000 sats
-    And I am on "Security and Privacy" with "Hide balance" on
+    And I am on "Security and Privacy" with "Always hide balance" on
     When I press back
     And I press back
     And I tap "Recent transactions"

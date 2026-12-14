@@ -116,6 +116,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"We don't have permissions to access the image library.  Please check app settings for your platform.\""
     when:
+      visible:
+        text: We don't have permissions to access the image library\.  Please check app settings for your platform\.
       notVisible:
         text: (?-i)We don't have permissions to access the image library\.  Please check app settings for your platform\.
     commands:

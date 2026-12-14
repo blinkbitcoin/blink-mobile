@@ -96,6 +96,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Invalid QR Code"'
     when:
+      visible:
+        text: Invalid QR Code
       notVisible:
         text: (?-i)Invalid QR Code
     commands:
@@ -108,6 +110,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "This invoice has expired"'
     when:
+      visible:
+        text: This invoice has expired
       notVisible:
         text: (?-i)This invoice has expired
     commands:

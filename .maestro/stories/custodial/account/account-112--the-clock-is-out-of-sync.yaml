@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"Your device's date and time are out of sync. Set them to automatic to continue.\""
     when:
+      visible:
+        text: Your device's date and time are out of sync\. Set them to automatic to continue\.
       notVisible:
         text: (?-i)Your device's date and time are out of sync\. Set them to automatic to continue\.
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Try again"'
     when:
+      visible:
+        text: Try again
       notVisible:
         text: (?-i)Try again
     commands:

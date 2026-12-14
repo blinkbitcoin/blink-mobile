@@ -83,6 +83,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Biometric"'
     when:
+      visible:
+        text: Biometric
       notVisible:
         text: (?-i)Biometric
     commands:
@@ -117,6 +119,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Use biometric to authenticate"'
     when:
+      visible:
+        text: Use biometric to authenticate
       notVisible:
         text: (?-i)Use biometric to authenticate
     commands:

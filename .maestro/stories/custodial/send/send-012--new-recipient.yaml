@@ -98,6 +98,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -156,6 +158,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"You've never sent money to this address\""
     when:
+      visible:
+        text: You've never sent money to this address
       notVisible:
         text: (?-i)You've never sent money to this address
     commands:

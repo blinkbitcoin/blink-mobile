@@ -116,6 +116,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
+      visible:
+        text: Security and Privacy
       notVisible:
         text: (?-i)Security and Privacy
     commands:
@@ -153,6 +155,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Forgot PIN? Remove wallets"'
     when:
+      visible:
+        text: Forgot PIN\? Remove wallets
       notVisible:
         text: (?-i)Forgot PIN\? Remove wallets
     commands:

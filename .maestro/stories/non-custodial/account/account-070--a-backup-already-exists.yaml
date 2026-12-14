@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -171,6 +173,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Backup found"'
     when:
+      visible:
+        text: Backup found
       notVisible:
         text: (?-i)Backup found
     commands:
@@ -183,6 +187,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Overwrite"'
     when:
+      visible:
+        text: Overwrite
       notVisible:
         text: (?-i)Overwrite
     commands:

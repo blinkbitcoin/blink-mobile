@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Display currency"'
     when:
+      visible:
+        text: Display currency
       notVisible:
         text: (?-i)Display currency
     commands:
@@ -97,6 +99,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Display currency"'
     when:
+      visible:
+        text: Display currency
       notVisible:
         text: (?-i)Display currency
     commands:

@@ -116,6 +116,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
+      visible:
+        text: Security and Privacy
       notVisible:
         text: (?-i)Security and Privacy
     commands:
@@ -152,6 +154,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Authenticate to continue"'
     when:
+      visible:
+        text: Authenticate to continue
       notVisible:
         text: (?-i)Authenticate to continue
     commands:

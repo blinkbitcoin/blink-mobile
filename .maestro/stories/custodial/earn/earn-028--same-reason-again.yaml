@@ -122,6 +122,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Keep digging!"'
     when:
+      visible:
+        text: Keep digging!
       notVisible:
         text: (?-i)Keep digging!
     commands:

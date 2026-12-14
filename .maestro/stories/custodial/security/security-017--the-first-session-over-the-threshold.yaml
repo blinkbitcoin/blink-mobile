@@ -43,6 +43,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Set two-factor authentication"'
     when:
+      visible:
+        text: Set two-factor authentication
       notVisible:
         text: (?-i)Set two-factor authentication
     commands:
@@ -55,6 +57,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "You can dismiss this two more times."'
     when:
+      visible:
+        text: You can dismiss this two more times\.
       notVisible:
         text: (?-i)You can dismiss this two more times\.
     commands:
@@ -67,6 +71,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Set now"'
     when:
+      visible:
+        text: Set now
       notVisible:
         text: (?-i)Set now
     commands:
@@ -79,6 +85,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"I don't want to\""
     when:
+      visible:
+        text: I don't want to
       notVisible:
         text: (?-i)I don't want to
     commands:

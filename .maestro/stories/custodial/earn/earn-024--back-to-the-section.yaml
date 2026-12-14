@@ -126,6 +126,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "1 sat earned"'
     when:
+      visible:
+        text: 1 sat earned
       notVisible:
         text: (?-i)1 sat earned
     commands:

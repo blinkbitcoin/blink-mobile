@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Card used"'
     when:
+      visible:
+        text: Card used
       notVisible:
         text: (?-i)Card used
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card •••• 4242"'
     when:
+      visible:
+        text: Blink Card •••• 4242
       notVisible:
         text: (?-i)Blink Card •••• 4242
     commands:
@@ -114,6 +120,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Payment method"'
     when:
+      visible:
+        text: Payment method
       notVisible:
         text: (?-i)Payment method
     commands:
@@ -126,6 +134,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Contactless"'
     when:
+      visible:
+        text: Contactless
       notVisible:
         text: (?-i)Contactless
     commands:

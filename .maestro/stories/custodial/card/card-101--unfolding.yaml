@@ -100,6 +100,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Card settings"'
     when:
+      visible:
+        text: Card settings
       notVisible:
         text: (?-i)Card settings
     commands:
@@ -134,6 +136,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Close card account"'
     when:
+      visible:
+        text: Close card account
       notVisible:
         text: (?-i)Close card account
     commands:
@@ -146,6 +150,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Permanently close your Blink Card"'
     when:
+      visible:
+        text: Permanently close your Blink Card
       notVisible:
         text: (?-i)Permanently close your Blink Card
     commands:

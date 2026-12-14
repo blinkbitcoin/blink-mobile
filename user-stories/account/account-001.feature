@@ -15,5 +15,5 @@ Feature: As a Blink user, I want to see my account at a glance, so that I know m
     And my username is "satoshi"
     When I open Settings and tap "Your account: Level ONE"
     Then I see text "s"
-    And I see text "satoshi@blink.sv"
+    And I see text "satoshi@10.0.2.2:3000"
     And I see text "Level ONE"

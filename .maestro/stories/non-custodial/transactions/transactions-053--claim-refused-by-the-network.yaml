@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Claim failed: timeout"'
     when:
+      visible:
+        text: "Claim failed: timeout"
       notVisible:
         text: "(?-i)Claim failed: timeout"
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Claim 50,000 sats"'
     when:
+      visible:
+        text: Claim 50,000 sats
       notVisible:
         text: (?-i)Claim 50,000 sats
     commands:

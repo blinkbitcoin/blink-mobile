@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "A small problem"'
     when:
+      visible:
+        text: A small problem
       notVisible:
         text: (?-i)A small problem
     commands:
@@ -161,6 +165,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Change amount"'
     when:
+      visible:
+        text: Change amount
       notVisible:
         text: (?-i)Change amount
     commands:

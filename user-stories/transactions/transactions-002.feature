@@ -12,6 +12,6 @@ Feature: As a Blink user, I want all my transactions together by default, so tha
     Given I am logged in
     And my Bitcoin Balance holds 1000 sats
     And my Dollar Balance holds $5
-    When I open the transaction history
+    When I tap "Recent transactions"
     Then I see "All accounts"
     And I see "Today"

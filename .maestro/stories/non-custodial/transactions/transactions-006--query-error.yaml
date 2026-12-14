@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
+      visible:
+        text: Transaction History
       notVisible:
         text: (?-i)Transaction History
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Error loading transactions"'
     when:
+      visible:
+        text: Error loading transactions
       notVisible:
         text: (?-i)Error loading transactions
     commands:

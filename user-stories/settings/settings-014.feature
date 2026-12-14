@@ -13,5 +13,5 @@ Feature: As a merchant, I want a Lightning address, so that people can pay me by
     And my username is "satoshi"
     When I open Settings
     And I scroll to "Ways to get paid"
-    And I tap text "satoshi@blink.sv"
+    And I tap text "satoshi@10.0.2.2:3000"
     Then the toast "Copied Lightning address to clipboard" appears

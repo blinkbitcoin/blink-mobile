@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
+      visible:
+        text: Transaction History
       notVisible:
         text: (?-i)Transaction History
     commands:
@@ -92,6 +94,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Today"'
     when:
+      visible:
+        text: Today
       notVisible:
         text: (?-i)Today
     commands:

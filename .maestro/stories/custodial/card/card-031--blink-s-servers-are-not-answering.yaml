@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink is unreachable"'
     when:
+      visible:
+        text: Blink is unreachable
       notVisible:
         text: (?-i)Blink is unreachable
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"Card needs Blink's servers, which aren't responding right now. Your wallet and funds are unaffected.\""
     when:
+      visible:
+        text: Card needs Blink's servers, which aren't responding right now\. Your wallet and funds are unaffected\.
       notVisible:
         text: (?-i)Card needs Blink's servers, which aren't responding right now\. Your wallet and funds are unaffected\.
     commands:

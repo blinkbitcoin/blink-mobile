@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
+      visible:
+        text: Security and Privacy
       notVisible:
         text: (?-i)Security and Privacy
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Security score 0/4"'
     when:
+      visible:
+        text: Security score 0/4
       notVisible:
         text: (?-i)Security score 0/4
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "low"'
     when:
+      visible:
+        text: low
       notVisible:
         text: (?-i)low
     commands:
@@ -151,6 +157,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Two-factor authentication (2FA)"'
     when:
+      visible:
+        text: Two-factor authentication \(2FA\)
       notVisible:
         text: (?-i)Two-factor authentication \(2FA\)
     commands:
@@ -163,6 +171,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Verified email"'
     when:
+      visible:
+        text: Verified email
       notVisible:
         text: (?-i)Verified email
     commands:
@@ -175,6 +185,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Biometrics/PIN"'
     when:
+      visible:
+        text: Biometrics/PIN
       notVisible:
         text: (?-i)Biometrics/PIN
     commands:
@@ -187,6 +199,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Hide balance"'
     when:
+      visible:
+        text: Hide balance
       notVisible:
         text: (?-i)Hide balance
     commands:
@@ -199,6 +213,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Set"'
     when:
+      visible:
+        text: Set
       notVisible:
         text: (?-i)Set
     commands:

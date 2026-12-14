@@ -124,6 +124,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Refund initiated successfully"'
     when:
+      visible:
+        text: Refund initiated successfully
       notVisible:
         text: (?-i)Refund initiated successfully
     commands:

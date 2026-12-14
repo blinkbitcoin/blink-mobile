@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -153,6 +155,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Not enough funds to cover the amount and network fees. Try a smaller amount."'
     when:
+      visible:
+        text: Not enough funds to cover the amount and network fees\. Try a smaller amount\.
       notVisible:
         text: (?-i)Not enough funds to cover the amount and network fees\. Try a smaller amount\.
     commands:

@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Courier delivery"'
     when:
+      visible:
+        text: Courier delivery
       notVisible:
         text: (?-i)Courier delivery
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "3-7 business days"'
     when:
+      visible:
+        text: 3-7 business days
       notVisible:
         text: (?-i)3-7 business days
     commands:
@@ -114,6 +120,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "FREE"'
     when:
+      visible:
+        text: FREE
       notVisible:
         text: (?-i)FREE
     commands:

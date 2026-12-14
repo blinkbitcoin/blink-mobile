@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Snail mail delivery"'
     when:
+      visible:
+        text: Snail mail delivery
       notVisible:
         text: (?-i)Snail mail delivery
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Too unreliable to support"'
     when:
+      visible:
+        text: Too unreliable to support
       notVisible:
         text: (?-i)Too unreliable to support
     commands:
@@ -114,6 +120,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Courier delivery"'
     when:
+      visible:
+        text: Courier delivery
       notVisible:
         text: (?-i)Courier delivery
     commands:
@@ -126,6 +134,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "FREE"'
     when:
+      visible:
+        text: FREE
       notVisible:
         text: (?-i)FREE
     commands:

@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -200,6 +202,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Final Confirmation"'
     when:
+      visible:
+        text: Final Confirmation
       notVisible:
         text: (?-i)Final Confirmation
     commands:
@@ -212,6 +216,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Card Account Closed"'
     when:
+      visible:
+        text: Card Account Closed
       notVisible:
         text: (?-i)Card Account Closed
     commands:
@@ -224,6 +230,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Your Blink Card has been permanently closed."'
     when:
+      visible:
+        text: Your Blink Card has been permanently closed\.
       notVisible:
         text: (?-i)Your Blink Card has been permanently closed\.
     commands:

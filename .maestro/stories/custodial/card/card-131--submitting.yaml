@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Issue type"'
     when:
+      visible:
+        text: Issue type
       notVisible:
         text: (?-i)Issue type
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Delivery"'
     when:
+      visible:
+        text: Delivery
       notVisible:
         text: (?-i)Delivery
     commands:
@@ -136,6 +142,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Delivery time"'
     when:
+      visible:
+        text: Delivery time
       notVisible:
         text: (?-i)Delivery time
     commands:
@@ -148,6 +156,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Courier delivery"'
     when:
+      visible:
+        text: Courier delivery
       notVisible:
         text: (?-i)Courier delivery
     commands:
@@ -160,6 +170,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Important information"'
     when:
+      visible:
+        text: Important information
       notVisible:
         text: (?-i)Important information
     commands:
@@ -172,6 +184,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Your new card will have the same PIN number"'
     when:
+      visible:
+        text: Your new card will have the same PIN number
       notVisible:
         text: (?-i)Your new card will have the same PIN number
     commands:
@@ -184,6 +198,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Your new card is on the way!"'
     when:
+      visible:
+        text: Your new card is on the way!
       notVisible:
         text: (?-i)Your new card is on the way!
     commands:
@@ -196,6 +212,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Back to dashboard"'
     when:
+      visible:
+        text: Back to dashboard
       notVisible:
         text: (?-i)Back to dashboard
     commands:

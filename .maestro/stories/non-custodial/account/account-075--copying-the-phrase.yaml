@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -254,16 +256,8 @@ tags:
           text: Copy
 - extendedWaitUntil:
     visible:
-      text: Backup phrase copied into clipboard
+      text: (.*\. )?Backup phrase copied into clipboard
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Backup phrase copied into clipboard"'
-    when:
-      notVisible:
-        text: (?-i)Backup phrase copied into clipboard
-    commands:
-      - assertVisible:
-          text: Backup phrase copied into clipboard
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

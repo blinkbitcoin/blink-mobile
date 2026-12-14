@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Pay this merchant"'
     when:
+      visible:
+        text: Pay this merchant
       notVisible:
         text: (?-i)Pay this merchant
     commands:

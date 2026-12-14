@@ -95,16 +95,8 @@ tags:
           text: Accept
 - extendedWaitUntil:
     visible:
-      text: Failed to restore wallet\. Please try again\.
+      text: (.*\. )?Failed to restore wallet\. Please try again\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Failed to restore wallet. Please try again."'
-    when:
-      notVisible:
-        text: (?-i)Failed to restore wallet\. Please try again\.
-    commands:
-      - assertVisible:
-          text: Failed to restore wallet\. Please try again\.
 - assertVisible:
     text: Accept
     enabled: true

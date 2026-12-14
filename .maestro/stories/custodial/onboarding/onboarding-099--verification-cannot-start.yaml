@@ -152,6 +152,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Full onboarding"'
     when:
+      visible:
+        text: Full onboarding
       notVisible:
         text: (?-i)Full onboarding
     commands:
@@ -256,6 +258,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "OK"'
     when:
+      visible:
+        text: OK
       notVisible:
         text: (?-i)OK
     commands:

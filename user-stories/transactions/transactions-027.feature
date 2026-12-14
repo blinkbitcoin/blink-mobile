@@ -12,8 +12,8 @@ Feature: As a Blink user, I want to see only one balance's transactions, so that
     Given I am logged in
     And my Bitcoin Balance holds 1000 sats
     And my Dollar Balance holds $5
-    When I open the transaction history
+    When I tap "Recent transactions"
     And I tap "All accounts"
-    And I tap text "USD"
+    And I tap "Dollar"
     Then I see "Transaction History"
-    And I see text "USD"
+    And I see "Dollar"

@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -123,6 +125,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Dollar (Stablesats)"'
     when:
+      visible:
+        text: Dollar \(Stablesats\)
       notVisible:
         text: (?-i)Dollar \(Stablesats\)
     commands:
@@ -135,6 +139,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"Your Dollar Balance is powered by Stablesats — it holds Bitcoin that is hedged to stay stable in USD terms. You're always holding Bitcoin, but the USD value doesn't change.\""
     when:
+      visible:
+        text: Your Dollar Balance is powered by Stablesats — it holds Bitcoin that is hedged to stay stable in USD terms\. You're always holding Bitcoin, but the USD value doesn't change\.
       notVisible:
         text: (?-i)Your Dollar Balance is powered by Stablesats — it holds Bitcoin that is hedged to stay stable in USD terms\. You're always holding Bitcoin, but the USD value doesn't change\.
     commands:

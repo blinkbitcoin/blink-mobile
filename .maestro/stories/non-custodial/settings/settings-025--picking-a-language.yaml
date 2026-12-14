@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Language preference"'
     when:
+      visible:
+        text: Language preference
       notVisible:
         text: (?-i)Language preference
     commands:
@@ -120,6 +122,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Language"'
     when:
+      visible:
+        text: Language
       notVisible:
         text: (?-i)Language
     commands:
@@ -132,6 +136,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Español"'
     when:
+      visible:
+        text: Español
       notVisible:
         text: (?-i)Español
     commands:

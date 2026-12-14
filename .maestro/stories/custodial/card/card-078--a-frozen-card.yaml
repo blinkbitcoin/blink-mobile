@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Status"'
     when:
+      visible:
+        text: Status
       notVisible:
         text: (?-i)Status
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Frozen"'
     when:
+      visible:
+        text: Frozen
       notVisible:
         text: (?-i)Frozen
     commands:

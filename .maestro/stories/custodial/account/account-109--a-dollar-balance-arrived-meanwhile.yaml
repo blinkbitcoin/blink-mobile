@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "We cannot migrate your Dollar Balance"'
     when:
+      visible:
+        text: We cannot migrate your Dollar Balance
       notVisible:
         text: (?-i)We cannot migrate your Dollar Balance
     commands:

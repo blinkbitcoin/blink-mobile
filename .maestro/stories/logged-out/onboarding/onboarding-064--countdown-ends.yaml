@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
+      visible:
+        text: Select preferred login method\.
       notVisible:
         text: (?-i)Select preferred login method\.
     commands:
@@ -182,6 +184,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send Again"'
     when:
+      visible:
+        text: Send Again
       notVisible:
         text: (?-i)Send Again
     commands:
@@ -194,6 +198,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "You selected to receive the code via SMS. You can try receiving via WhatsApp instead"'
     when:
+      visible:
+        text: You selected to receive the code via SMS\. You can try receiving via WhatsApp instead
       notVisible:
         text: (?-i)You selected to receive the code via SMS\. You can try receiving via WhatsApp instead
     commands:

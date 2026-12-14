@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "API integration"'
     when:
+      visible:
+        text: API integration
       notVisible:
         text: (?-i)API integration
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Discard this API key?"'
     when:
+      visible:
+        text: Discard this API key\?
       notVisible:
         text: (?-i)Discard this API key\?
     commands:
@@ -161,6 +165,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Cancel"'
     when:
+      visible:
+        text: Cancel
       notVisible:
         text: (?-i)Cancel
     commands:
@@ -173,6 +179,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Discard"'
     when:
+      visible:
+        text: Discard
       notVisible:
         text: (?-i)Discard
     commands:

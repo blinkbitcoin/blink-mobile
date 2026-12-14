@@ -80,6 +80,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "To unlock, answer the question:"'
     when:
+      visible:
+        text: "To unlock, answer the question:"
       notVisible:
         text: "(?-i)To unlock, answer the question:"
     commands:

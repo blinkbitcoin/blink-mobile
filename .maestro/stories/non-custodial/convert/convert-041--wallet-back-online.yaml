@@ -58,6 +58,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -116,6 +118,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
+      visible:
+        text: Transfer funds
       notVisible:
         text: (?-i)Transfer funds
     commands:
@@ -128,6 +132,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin"'
     when:
+      visible:
+        text: Bitcoin
       notVisible:
         text: (?-i)Bitcoin
     commands:
@@ -140,6 +146,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Dollar"'
     when:
+      visible:
+        text: Dollar
       notVisible:
         text: (?-i)Dollar
     commands:

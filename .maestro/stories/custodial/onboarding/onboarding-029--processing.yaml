@@ -152,6 +152,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Full onboarding"'
     when:
+      visible:
+        text: Full onboarding
       notVisible:
         text: (?-i)Full onboarding
     commands:
@@ -164,6 +166,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Your onboarding status is: Processing."'
     when:
+      visible:
+        text: "Your onboarding status is: Processing\\."
       notVisible:
         text: "(?-i)Your onboarding status is: Processing\\."
     commands:
@@ -176,6 +180,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Need help? Contact us."'
     when:
+      visible:
+        text: Need help\? Contact us\.
       notVisible:
         text: (?-i)Need help\? Contact us\.
     commands:

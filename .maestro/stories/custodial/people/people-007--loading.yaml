@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "All Contacts"'
     when:
+      visible:
+        text: All Contacts
       notVisible:
         text: (?-i)All Contacts
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "maria@blink.sv"'
     when:
+      visible:
+        text: maria@blink\.sv
       notVisible:
         text: (?-i)maria@blink\.sv
     commands:

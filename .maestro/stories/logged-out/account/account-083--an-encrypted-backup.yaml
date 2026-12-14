@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Enter your encryption password"'
     when:
+      visible:
+        text: Enter your encryption password
       notVisible:
         text: (?-i)Enter your encryption password
     commands:
@@ -113,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Incorrect password. Please try again."'
     when:
+      visible:
+        text: Incorrect password\. Please try again\.
       notVisible:
         text: (?-i)Incorrect password\. Please try again\.
     commands:

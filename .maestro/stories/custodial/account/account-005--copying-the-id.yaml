@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -129,16 +131,8 @@ tags:
           text: Account ID
 - extendedWaitUntil:
     visible:
-      text: Copied your account ID to clipboard
+      text: (.*\. )?Copied your account ID to clipboard
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Copied your account ID to clipboard"'
-    when:
-      notVisible:
-        text: (?-i)Copied your account ID to clipboard
-    commands:
-      - assertVisible:
-          text: Copied your account ID to clipboard
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Warning"'
     when:
+      visible:
+        text: Warning
       notVisible:
         text: (?-i)Warning
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"We couldn't check your card balance. Please try again in a moment.\""
     when:
+      visible:
+        text: We couldn't check your card balance\. Please try again in a moment\.
       notVisible:
         text: (?-i)We couldn't check your card balance\. Please try again in a moment\.
     commands:

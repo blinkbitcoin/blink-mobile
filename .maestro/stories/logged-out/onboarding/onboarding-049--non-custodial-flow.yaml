@@ -151,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Creating your wallet..."'
     when:
+      visible:
+        text: Creating your wallet\.\.\.
       notVisible:
         text: (?-i)Creating your wallet\.\.\.
     commands:

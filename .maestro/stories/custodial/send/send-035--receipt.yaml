@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -221,6 +223,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Amount"'
     when:
+      visible:
+        text: Amount
       notVisible:
         text: (?-i)Amount
     commands:
@@ -233,6 +237,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Fee"'
     when:
+      visible:
+        text: Fee
       notVisible:
         text: (?-i)Fee
     commands:
@@ -245,6 +251,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Sender"'
     when:
+      visible:
+        text: Sender
       notVisible:
         text: (?-i)Sender
     commands:
@@ -257,6 +265,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Recipient"'
     when:
+      visible:
+        text: Recipient
       notVisible:
         text: (?-i)Recipient
     commands:
@@ -269,6 +279,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Time"'
     when:
+      visible:
+        text: Time
       notVisible:
         text: (?-i)Time
     commands:
@@ -281,6 +293,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Type"'
     when:
+      visible:
+        text: Type
       notVisible:
         text: (?-i)Type
     commands:

@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -97,6 +99,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Trial Account"'
     when:
+      visible:
+        text: Trial Account
       notVisible:
         text: (?-i)Trial Account
     commands:
@@ -109,6 +113,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Your account has more than $5"'
     when:
+      visible:
+        text: Your account has more than \$5
       notVisible:
         text: (?-i)Your account has more than \$5
     commands:

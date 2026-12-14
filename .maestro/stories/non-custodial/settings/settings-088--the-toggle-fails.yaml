@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -144,16 +146,8 @@ tags:
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: Could not update Stable Balance\. Please try again\.
+      text: (.*\. )?Could not update Stable Balance\. Please try again\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Could not update Stable Balance. Please try again."'
-    when:
-      notVisible:
-        text: (?-i)Could not update Stable Balance\. Please try again\.
-    commands:
-      - assertVisible:
-          text: Could not update Stable Balance\. Please try again\.
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:

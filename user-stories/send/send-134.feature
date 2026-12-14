@@ -16,5 +16,5 @@ Feature: As a Blink user, I want to copy the destination on review, so that I ca
     And I tap "Next"
     And I tap text "1"
     And I tap "Next"
-    And I tap text "maria@blink.sv"
+    And I tap text "maria@10.0.2.2:3000"
     Then a toast reads "Copied destination to clipboard"

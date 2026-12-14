@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -178,6 +180,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "PIN has been created successfully"'
     when:
+      visible:
+        text: PIN has been created successfully
       notVisible:
         text: (?-i)PIN has been created successfully
     commands:
@@ -190,6 +194,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Card settings"'
     when:
+      visible:
+        text: Card settings
       notVisible:
         text: (?-i)Card settings
     commands:

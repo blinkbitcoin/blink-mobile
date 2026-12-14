@@ -137,6 +137,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Personal details"'
     when:
+      visible:
+        text: Personal details
       notVisible:
         text: (?-i)Personal details
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Date of birth"'
     when:
+      visible:
+        text: Date of birth
       notVisible:
         text: (?-i)Date of birth
     commands:
@@ -161,6 +165,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Registered address"'
     when:
+      visible:
+        text: Registered address
       notVisible:
         text: (?-i)Registered address
     commands:

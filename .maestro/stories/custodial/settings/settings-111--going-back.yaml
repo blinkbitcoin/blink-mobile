@@ -152,6 +152,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "New API key"'
     when:
+      visible:
+        text: New API key
       notVisible:
         text: (?-i)New API key
     commands:
@@ -276,6 +278,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Shop"'
     when:
+      visible:
+        text: Shop
       notVisible:
         text: (?-i)Shop
     commands:

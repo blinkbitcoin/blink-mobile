@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Fee rates"'
     when:
+      visible:
+        text: Fee rates
       notVisible:
         text: (?-i)Fee rates
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Unable to fetch fees at this time"'
     when:
+      visible:
+        text: Unable to fetch fees at this time
       notVisible:
         text: (?-i)Unable to fetch fees at this time
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Try Again"'
     when:
+      visible:
+        text: Try Again
       notVisible:
         text: (?-i)Try Again
     commands:
@@ -173,6 +179,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Fee rates"'
     when:
+      visible:
+        text: Fee rates
       notVisible:
         text: (?-i)Fee rates
     commands:

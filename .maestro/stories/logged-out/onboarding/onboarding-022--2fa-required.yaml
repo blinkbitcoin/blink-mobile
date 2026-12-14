@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
+      visible:
+        text: Select preferred login method\.
       notVisible:
         text: (?-i)Select preferred login method\.
     commands:
@@ -182,6 +184,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Two-factor authentication"'
     when:
+      visible:
+        text: Two-factor authentication
       notVisible:
         text: (?-i)Two-factor authentication
     commands:
@@ -194,6 +198,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Enter the 6-digit code from your authenticator app to log in. This code changes every 30 seconds."'
     when:
+      visible:
+        text: Enter the 6-digit code from your authenticator app to log in\. This code changes every 30 seconds\.
       notVisible:
         text: (?-i)Enter the 6-digit code from your authenticator app to log in\. This code changes every 30 seconds\.
     commands:

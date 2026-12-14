@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Lightning invoice"'
     when:
+      visible:
+        text: Lightning invoice
       notVisible:
         text: (?-i)Lightning invoice
     commands:
@@ -173,6 +175,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Lightning address"'
     when:
+      visible:
+        text: Lightning address
       notVisible:
         text: (?-i)Lightning address
     commands:
@@ -180,16 +184,18 @@ tags:
           text: Lightning address
 - extendedWaitUntil:
     visible:
-      text: maria@blink\.sv
+      text: maria@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "maria@blink.sv"'
+    label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
     when:
+      visible:
+        text: maria@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)maria@blink\.sv
+        text: (?-i)maria@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: maria@blink\.sv
+          text: maria@10\.0\.2\.2:3000
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

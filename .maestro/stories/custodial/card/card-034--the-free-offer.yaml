@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Free"'
     when:
+      visible:
+        text: Free
       notVisible:
         text: (?-i)Free
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "for now"'
     when:
+      visible:
+        text: for now
       notVisible:
         text: (?-i)for now
     commands:
@@ -114,6 +120,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -126,6 +134,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Other member benefits"'
     when:
+      visible:
+        text: Other member benefits
       notVisible:
         text: (?-i)Other member benefits
     commands:
@@ -138,6 +148,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice"'
     when:
+      visible:
+        text: I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice
       notVisible:
         text: (?-i)I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice
     commands:

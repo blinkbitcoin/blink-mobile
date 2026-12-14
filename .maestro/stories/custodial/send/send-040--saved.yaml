@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -243,6 +245,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Or Saved"'
     when:
+      visible:
+        text: Or Saved
       notVisible:
         text: (?-i)Or Saved
     commands:
@@ -255,6 +259,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "alice@example.com"'
     when:
+      visible:
+        text: alice@example\.com
       notVisible:
         text: (?-i)alice@example\.com
     commands:

@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -214,16 +216,18 @@ tags:
           text: Next
 - extendedWaitUntil:
     visible:
-      text: maria@blink\.sv
+      text: maria@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "maria@blink.sv"'
+    label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
     when:
+      visible:
+        text: maria@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)maria@blink\.sv
+        text: (?-i)maria@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: maria@blink\.sv
+          text: maria@10\.0\.2\.2:3000
 - extendedWaitUntil:
     visible:
       text: Fee
@@ -231,6 +235,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Fee"'
     when:
+      visible:
+        text: Fee
       notVisible:
         text: (?-i)Fee
     commands:
@@ -243,6 +249,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Intraledger"'
     when:
+      visible:
+        text: Intraledger
       notVisible:
         text: (?-i)Intraledger
     commands:
@@ -255,6 +263,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Note"'
     when:
+      visible:
+        text: Note
       notVisible:
         text: (?-i)Note
     commands:
@@ -267,6 +277,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Lunch"'
     when:
+      visible:
+        text: Lunch
       notVisible:
         text: (?-i)Lunch
     commands:

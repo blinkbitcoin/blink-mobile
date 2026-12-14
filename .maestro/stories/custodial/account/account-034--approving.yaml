@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Current Bitcoin Balance"'
     when:
+      visible:
+        text: Current Bitcoin Balance
       notVisible:
         text: (?-i)Current Bitcoin Balance
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Network fee"'
     when:
+      visible:
+        text: Network fee
       notVisible:
         text: (?-i)Network fee
     commands:
@@ -151,6 +157,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "New Bitcoin Balance"'
     when:
+      visible:
+        text: New Bitcoin Balance
       notVisible:
         text: (?-i)New Bitcoin Balance
     commands:
@@ -185,6 +193,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transferring your funds. It should be done in a few seconds."'
     when:
+      visible:
+        text: Transferring your funds\. It should be done in a few seconds\.
       notVisible:
         text: (?-i)Transferring your funds\. It should be done in a few seconds\.
     commands:

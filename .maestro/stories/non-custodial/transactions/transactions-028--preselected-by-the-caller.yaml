@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
+      visible:
+        text: Transaction History
       notVisible:
         text: (?-i)Transaction History
     commands:
@@ -97,16 +101,18 @@ tags:
           text: Transaction History
 - extendedWaitUntil:
     visible:
-      text: BTC
+      text: Bitcoin
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "BTC"'
+    label: 'story-contract: case differs: "Bitcoin"'
     when:
+      visible:
+        text: Bitcoin
       notVisible:
-        text: (?-i)BTC
+        text: (?-i)Bitcoin
     commands:
       - assertVisible:
-          text: BTC
+          text: Bitcoin
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

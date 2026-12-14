@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Activate Stable Balance"'
     when:
+      visible:
+        text: Activate Stable Balance
       notVisible:
         text: (?-i)Activate Stable Balance
     commands:
@@ -192,6 +196,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Your wallet is holding USD via USDB."'
     when:
+      visible:
+        text: Your wallet is holding USD via USDB\.
       notVisible:
         text: (?-i)Your wallet is holding USD via USDB\.
     commands:

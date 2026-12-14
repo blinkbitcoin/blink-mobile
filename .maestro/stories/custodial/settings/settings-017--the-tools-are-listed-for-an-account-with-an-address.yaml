@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -105,6 +107,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Point of Sale"'
     when:
+      visible:
+        text: Point of Sale
       notVisible:
         text: (?-i)Point of Sale
     commands:
@@ -117,6 +121,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Printable static QR"'
     when:
+      visible:
+        text: Printable static QR
       notVisible:
         text: (?-i)Printable static QR
     commands:
@@ -129,6 +135,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Donate Button"'
     when:
+      visible:
+        text: Donate Button
       notVisible:
         text: (?-i)Donate Button
     commands:
@@ -156,6 +164,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "BTCPay Server"'
     when:
+      visible:
+        text: BTCPay Server
       notVisible:
         text: (?-i)BTCPay Server
     commands:
@@ -168,6 +178,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "WooCommerce"'
     when:
+      visible:
+        text: WooCommerce
       notVisible:
         text: (?-i)WooCommerce
     commands:

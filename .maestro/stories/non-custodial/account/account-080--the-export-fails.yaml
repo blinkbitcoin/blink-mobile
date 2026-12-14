@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -166,16 +168,8 @@ tags:
           text: Download
 - extendedWaitUntil:
     visible:
-      text: Could not download the emergency bundle\.
+      text: (.*\. )?Could not download the emergency bundle\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Could not download the emergency bundle."'
-    when:
-      notVisible:
-        text: (?-i)Could not download the emergency bundle\.
-    commands:
-      - assertVisible:
-          text: Could not download the emergency bundle\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

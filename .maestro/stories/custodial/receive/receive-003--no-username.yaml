@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Lightning invoice"'
     when:
+      visible:
+        text: Lightning invoice
       notVisible:
         text: (?-i)Lightning invoice
     commands:
@@ -105,6 +107,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Set your username to accept via Paycode QR (LNURL) and Lightning Address"'
     when:
+      visible:
+        text: Set your username to accept via Paycode QR \(LNURL\) and Lightning Address
       notVisible:
         text: (?-i)Set your username to accept via Paycode QR \(LNURL\) and Lightning Address
     commands:
@@ -117,6 +121,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Set Username"'
     when:
+      visible:
+        text: Set Username
       notVisible:
         text: (?-i)Set Username
     commands:

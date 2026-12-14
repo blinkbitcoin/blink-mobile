@@ -100,6 +100,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Developer"'
     when:
+      visible:
+        text: Developer
       notVisible:
         text: (?-i)Developer
     commands:

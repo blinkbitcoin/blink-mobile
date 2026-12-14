@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Accounts"'
     when:
+      visible:
+        text: Accounts
       notVisible:
         text: (?-i)Accounts
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Accounts"'
     when:
+      visible:
+        text: Accounts
       notVisible:
         text: (?-i)Accounts
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Add account"'
     when:
+      visible:
+        text: Add account
       notVisible:
         text: (?-i)Add account
     commands:

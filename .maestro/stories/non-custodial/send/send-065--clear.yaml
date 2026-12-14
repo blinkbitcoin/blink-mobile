@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -151,6 +153,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Paste"'
     when:
+      visible:
+        text: Paste
       notVisible:
         text: (?-i)Paste
     commands:
@@ -163,6 +167,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "maria"'
     when:
+      visible:
+        text: maria
       notVisible:
         text: (?-i)maria
     commands:
@@ -175,6 +181,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "jackie"'
     when:
+      visible:
+        text: jackie
       notVisible:
         text: (?-i)jackie
     commands:

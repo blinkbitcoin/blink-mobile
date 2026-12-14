@@ -137,6 +137,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Order physical card"'
     when:
+      visible:
+        text: Order physical card
       notVisible:
         text: (?-i)Order physical card
     commands:
@@ -193,6 +195,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Confirm your order"'
     when:
+      visible:
+        text: Confirm your order
       notVisible:
         text: (?-i)Confirm your order
     commands:
@@ -205,6 +209,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Order summary"'
     when:
+      visible:
+        text: Order summary
       notVisible:
         text: (?-i)Order summary
     commands:
@@ -217,6 +223,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Card design"'
     when:
+      visible:
+        text: Card design
       notVisible:
         text: (?-i)Card design
     commands:
@@ -229,6 +237,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Orange"'
     when:
+      visible:
+        text: Blink Orange
       notVisible:
         text: (?-i)Blink Orange
     commands:
@@ -241,6 +251,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Your physical card is on the way!"'
     when:
+      visible:
+        text: Your physical card is on the way!
       notVisible:
         text: (?-i)Your physical card is on the way!
     commands:
@@ -253,6 +265,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Create PIN"'
     when:
+      visible:
+        text: Create PIN
       notVisible:
         text: (?-i)Create PIN
     commands:

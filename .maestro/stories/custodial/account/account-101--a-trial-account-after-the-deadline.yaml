@@ -36,6 +36,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account not accessible"'
     when:
+      visible:
+        text: Account not accessible
       notVisible:
         text: (?-i)Account not accessible
     commands:
@@ -48,6 +50,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Trial accounts are now closed. Your balance is safe."'
     when:
+      visible:
+        text: Trial accounts are now closed\. Your balance is safe\.
       notVisible:
         text: (?-i)Trial accounts are now closed\. Your balance is safe\.
     commands:

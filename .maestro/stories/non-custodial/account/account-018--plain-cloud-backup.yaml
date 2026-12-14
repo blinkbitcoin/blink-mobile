@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -171,6 +173,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Welcome to non-custodial Blink"'
     when:
+      visible:
+        text: Welcome to non-custodial Blink
       notVisible:
         text: (?-i)Welcome to non-custodial Blink
     commands:

@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Personal spending"'
     when:
+      visible:
+        text: Personal spending
       notVisible:
         text: (?-i)Personal spending
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Business card"'
     when:
+      visible:
+        text: Business card
       notVisible:
         text: (?-i)Business card
     commands:
@@ -114,6 +120,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Other"'
     when:
+      visible:
+        text: Other
       notVisible:
         text: (?-i)Other
     commands:

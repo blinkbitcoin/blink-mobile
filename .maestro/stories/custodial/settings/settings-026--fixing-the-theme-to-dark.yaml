@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Theme"'
     when:
+      visible:
+        text: Theme
       notVisible:
         text: (?-i)Theme
     commands:

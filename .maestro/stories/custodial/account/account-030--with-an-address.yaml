@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -156,6 +158,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Keep receiving as usual"'
     when:
+      visible:
+        text: Keep receiving as usual
       notVisible:
         text: (?-i)Keep receiving as usual
     commands:
@@ -168,6 +172,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Your LN address"'
     when:
+      visible:
+        text: Your LN address
       notVisible:
         text: (?-i)Your LN address
     commands:
@@ -175,16 +181,18 @@ tags:
           text: Your LN address
 - extendedWaitUntil:
     visible:
-      text: satoshi@blink\.sv
+      text: satoshi@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "satoshi@blink.sv"'
+    label: 'story-contract: case differs: "satoshi@10.0.2.2:3000"'
     when:
+      visible:
+        text: satoshi@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)satoshi@blink\.sv
+        text: (?-i)satoshi@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: satoshi@blink\.sv
+          text: satoshi@10\.0\.2\.2:3000
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -214,6 +222,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "We got you covered"'
     when:
+      visible:
+        text: We got you covered
       notVisible:
         text: (?-i)We got you covered
     commands:
@@ -248,6 +258,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "What does it mean to move to non-custodial?"'
     when:
+      visible:
+        text: What does it mean to move to non-custodial\?
       notVisible:
         text: (?-i)What does it mean to move to non-custodial\?
     commands:

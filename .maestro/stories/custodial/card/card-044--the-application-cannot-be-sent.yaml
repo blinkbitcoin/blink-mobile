@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Unexpected error occurred"'
     when:
+      visible:
+        text: Unexpected error occurred
       notVisible:
         text: (?-i)Unexpected error occurred
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Terms and conditions"'
     when:
+      visible:
+        text: Terms and conditions
       notVisible:
         text: (?-i)Terms and conditions
     commands:

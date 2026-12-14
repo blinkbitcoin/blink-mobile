@@ -36,6 +36,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "This is the last time you can dismiss this."'
     when:
+      visible:
+        text: This is the last time you can dismiss this\.
       notVisible:
         text: (?-i)This is the last time you can dismiss this\.
     commands:

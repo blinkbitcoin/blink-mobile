@@ -14,7 +14,7 @@ Feature: As a non-custodial user, I want deletion blocked while I have funds, so
     Given my active account is non-custodial
     And a funded non-custodial wallet on regtest
     And I am on the profile screen
-    When I tap text "hal@blink.sv"
+    When I tap text "hal@10.0.2.2:3000"
     Then the modal "Warning" opens
     When I tap "Go back"
-    Then I see text "hal@blink.sv"
+    Then I see text "hal@10.0.2.2:3000"

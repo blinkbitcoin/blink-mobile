@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
+      visible:
+        text: Security and Privacy
       notVisible:
         text: (?-i)Security and Privacy
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Biometrics/PIN"'
     when:
+      visible:
+        text: Biometrics/PIN
       notVisible:
         text: (?-i)Biometrics/PIN
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Hide balance"'
     when:
+      visible:
+        text: Hide balance
       notVisible:
         text: (?-i)Hide balance
     commands:

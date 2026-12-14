@@ -19,6 +19,6 @@ Feature: As a Blink user, I want a full summary before I send, so that nothing a
     And I tap text "1"
     And I type "Lunch" into "Add note"
     And I tap "Next"
-    Then I see text "maria@blink.sv"
+    Then I see text "maria@10.0.2.2:3000"
     And I see "Fee", "Intraledger" and "Note"
     And I see text "Lunch"

@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Orange"'
     when:
+      visible:
+        text: Blink Orange
       notVisible:
         text: (?-i)Blink Orange
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "per year"'
     when:
+      visible:
+        text: per year
       notVisible:
         text: (?-i)per year
     commands:
@@ -114,6 +120,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "First year free"'
     when:
+      visible:
+        text: First year free
       notVisible:
         text: (?-i)First year free
     commands:
@@ -126,6 +134,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Renewal date"'
     when:
+      visible:
+        text: Renewal date
       notVisible:
         text: (?-i)Renewal date
     commands:
@@ -138,6 +148,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "I understand my subscription will automatically renew in 12 months"'
     when:
+      visible:
+        text: I understand my subscription will automatically renew in 12 months
       notVisible:
         text: (?-i)I understand my subscription will automatically renew in 12 months
     commands:

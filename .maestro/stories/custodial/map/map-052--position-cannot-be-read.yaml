@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Error"'
     when:
+      visible:
+        text: Error
       notVisible:
         text: (?-i)Error
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Oops. Something went wrong while getting your location"'
     when:
+      visible:
+        text: Oops\. Something went wrong while getting your location
       notVisible:
         text: (?-i)Oops\. Something went wrong while getting your location
     commands:

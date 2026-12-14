@@ -100,6 +100,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Card settings"'
     when:
+      visible:
+        text: Card settings
       notVisible:
         text: (?-i)Card settings
     commands:
@@ -156,6 +158,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Confirm"'
     when:
+      visible:
+        text: Confirm
       notVisible:
         text: (?-i)Confirm
     commands:
@@ -168,6 +172,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Card settings"'
     when:
+      visible:
+        text: Card settings
       notVisible:
         text: (?-i)Card settings
     commands:
@@ -180,6 +186,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "PIN has been changed successfully"'
     when:
+      visible:
+        text: PIN has been changed successfully
       notVisible:
         text: (?-i)PIN has been changed successfully
     commands:

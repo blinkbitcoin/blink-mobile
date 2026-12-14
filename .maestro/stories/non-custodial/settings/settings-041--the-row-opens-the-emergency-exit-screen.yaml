@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Emergency exit"'
     when:
+      visible:
+        text: Emergency exit
       notVisible:
         text: (?-i)Emergency exit
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Download bundle"'
     when:
+      visible:
+        text: Download bundle
       notVisible:
         text: (?-i)Download bundle
     commands:
@@ -151,6 +157,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Learn more about unilateral exit"'
     when:
+      visible:
+        text: Learn more about unilateral exit
       notVisible:
         text: (?-i)Learn more about unilateral exit
     commands:

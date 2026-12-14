@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
+      visible:
+        text: Transfer funds
       notVisible:
         text: (?-i)Transfer funds
     commands:
@@ -151,6 +153,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Confirm transfer"'
     when:
+      visible:
+        text: Confirm transfer
       notVisible:
         text: (?-i)Confirm transfer
     commands:
@@ -163,6 +167,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "1 BTC = $"'
     when:
+      visible:
+        text: 1 BTC = \$
       notVisible:
         text: (?-i)1 BTC = \$
     commands:
@@ -175,6 +181,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "1,000 SAT"'
     when:
+      visible:
+        text: 1,000 SAT
       notVisible:
         text: (?-i)1,000 SAT
     commands:
@@ -187,6 +195,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Dollar amount is only approximate. It can vary by a small amount."'
     when:
+      visible:
+        text: Dollar amount is only approximate\. It can vary by a small amount\.
       notVisible:
         text: (?-i)Dollar amount is only approximate\. It can vary by a small amount\.
     commands:
@@ -199,6 +209,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transfer Bitcoin to Dollar"'
     when:
+      visible:
+        text: Transfer Bitcoin to Dollar
       notVisible:
         text: (?-i)Transfer Bitcoin to Dollar
     commands:

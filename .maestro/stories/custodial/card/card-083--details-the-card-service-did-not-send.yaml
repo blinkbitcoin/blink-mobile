@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Category"'
     when:
+      visible:
+        text: Category
       notVisible:
         text: (?-i)Category
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Location"'
     when:
+      visible:
+        text: Location
       notVisible:
         text: (?-i)Location
     commands:
@@ -114,6 +120,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "MCC code"'
     when:
+      visible:
+        text: MCC code
       notVisible:
         text: (?-i)MCC code
     commands:
@@ -126,6 +134,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "---"'
     when:
+      visible:
+        text: ---
       notVisible:
         text: (?-i)---
     commands:

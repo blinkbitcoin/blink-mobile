@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Welcome onboard"'
     when:
+      visible:
+        text: Welcome onboard
       notVisible:
         text: (?-i)Welcome onboard
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "To Blink Orange"'
     when:
+      visible:
+        text: To Blink Orange
       notVisible:
         text: (?-i)To Blink Orange
     commands:
@@ -136,6 +142,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "The Blink Card"'
     when:
+      visible:
+        text: The Blink Card
       notVisible:
         text: (?-i)The Blink Card
     commands:
@@ -148,6 +156,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "for"'
     when:
+      visible:
+        text: for
       notVisible:
         text: (?-i)for
     commands:
@@ -160,6 +170,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Bitcoiners"'
     when:
+      visible:
+        text: Bitcoiners
       notVisible:
         text: (?-i)Bitcoiners
     commands:

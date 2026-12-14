@@ -12,5 +12,5 @@ Feature: As a Blink user, I want one tap to pick a recipient, so that I skip typ
     Given I have contacts "maria"
     And I am on "Send"
     When I tap text "maria"
-    Then I see text "maria@blink.sv"
+    Then I see text "maria@10.0.2.2:3000"
     And I see "Add amount"

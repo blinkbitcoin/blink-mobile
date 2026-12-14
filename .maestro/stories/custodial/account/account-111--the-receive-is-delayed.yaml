@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"Your funds are on their way to your new account. This is taking longer than usual — keep the app open and we'll finish up automatically.\""
     when:
+      visible:
+        text: Your funds are on their way to your new account\. This is taking longer than usual — keep the app open and we'll finish up automatically\.
       notVisible:
         text: (?-i)Your funds are on their way to your new account\. This is taking longer than usual — keep the app open and we'll finish up automatically\.
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Contact support"'
     when:
+      visible:
+        text: Contact support
       notVisible:
         text: (?-i)Contact support
     commands:

@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "2FA manual reset"'
     when:
+      visible:
+        text: 2FA manual reset
       notVisible:
         text: (?-i)2FA manual reset
     commands:
@@ -165,6 +169,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "2FA: Enabled"'
     when:
+      visible:
+        text: "2FA: Enabled"
       notVisible:
         text: "(?-i)2FA: Enabled"
     commands:

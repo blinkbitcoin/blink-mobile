@@ -36,6 +36,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account not accessible"'
     when:
+      visible:
+        text: Account not accessible
       notVisible:
         text: (?-i)Account not accessible
     commands:

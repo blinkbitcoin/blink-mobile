@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "People"'
     when:
+      visible:
+        text: People
       notVisible:
         text: (?-i)People
     commands:

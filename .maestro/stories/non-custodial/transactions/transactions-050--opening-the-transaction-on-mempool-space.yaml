@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Unclaimed Deposits"'
     when:
+      visible:
+        text: Unclaimed Deposits
       notVisible:
         text: (?-i)Unclaimed Deposits
     commands:

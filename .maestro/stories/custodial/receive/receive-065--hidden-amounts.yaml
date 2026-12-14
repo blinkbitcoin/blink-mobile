@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
+      visible:
+        text: Security and Privacy
       notVisible:
         text: (?-i)Security and Privacy
     commands:
@@ -125,22 +127,22 @@ tags:
 - runFlow:
     when:
       visible:
-        text: Hide balance
+        text: Always hide balance
         checked: false
         rightOf:
-          text: Hide balance
+          text: Always hide balance
     commands:
       - tapOn:
-          text: Hide balance
+          text: Always hide balance
           checked: false
           rightOf:
-            text: Hide balance
+            text: Always hide balance
 - extendedWaitUntil:
     visible:
-      text: Hide balance
+      text: Always hide balance
       checked: true
       rightOf:
-        text: Hide balance
+        text: Always hide balance
     timeout: 15000
 - back
 - back
@@ -153,6 +155,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Tap to show"'
     when:
+      visible:
+        text: Tap to show
       notVisible:
         text: (?-i)Tap to show
     commands:
@@ -187,6 +191,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "You received"'
     when:
+      visible:
+        text: You received
       notVisible:
         text: (?-i)You received
     commands:

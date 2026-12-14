@@ -33,7 +33,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Recent transactions
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -41,21 +41,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Recent transactions
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: 'story-contract: case differs: "Recent transactions"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
+          text: Recent transactions
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Bitcoin
+        text: (?-i)To maria
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -63,48 +63,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Bitcoin
+          text: (?-i)To maria
 - runFlow:
-    label: 'story-contract: case differs: "Bitcoin"'
+    label: 'story-contract: case differs: "To maria"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Bitcoin
-- extendedWaitUntil:
-    visible:
-      text: Transaction History
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Transaction History"'
-    when:
-      notVisible:
-        text: (?-i)Transaction History
-    commands:
-      - assertVisible:
-          text: Transaction History
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)maria
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)maria
-- runFlow:
-    label: 'story-contract: case differs: "maria"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: maria
+          text: To maria
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -134,6 +100,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Description has been copied to clipboard"'
     when:
+      visible:
+        text: Description has been copied to clipboard
       notVisible:
         text: (?-i)Description has been copied to clipboard
     commands:

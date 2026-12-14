@@ -107,6 +107,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Restore wallet"'
     when:
+      visible:
+        text: Restore wallet
       notVisible:
         text: (?-i)Restore wallet
     commands:

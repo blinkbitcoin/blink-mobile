@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Enter first 6 words of your backup phrase"'
     when:
+      visible:
+        text: Enter first 6 words of your backup phrase
       notVisible:
         text: (?-i)Enter first 6 words of your backup phrase
     commands:

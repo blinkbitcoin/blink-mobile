@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -144,16 +146,8 @@ tags:
           text: Download bundle
 - extendedWaitUntil:
     visible:
-      text: No emergency bundle yet\. It's created after your first transaction\.
+      text: (.*\. )?No emergency bundle yet\. It's created after your first transaction\.
     timeout: 15000
-- runFlow:
-    label: "story-contract: case differs: \"No emergency bundle yet. It's created after your first transaction.\""
-    when:
-      notVisible:
-        text: (?-i)No emergency bundle yet\. It's created after your first transaction\.
-    commands:
-      - assertVisible:
-          text: No emergency bundle yet\. It's created after your first transaction\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

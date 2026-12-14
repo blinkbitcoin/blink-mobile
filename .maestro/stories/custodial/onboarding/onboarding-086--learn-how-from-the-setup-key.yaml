@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -193,6 +195,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Copy this setup key into your authenticator app."'
     when:
+      visible:
+        text: Copy this setup key into your authenticator app\.
       notVisible:
         text: (?-i)Copy this setup key into your authenticator app\.
     commands:

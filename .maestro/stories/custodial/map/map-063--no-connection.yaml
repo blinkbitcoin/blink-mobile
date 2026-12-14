@@ -58,6 +58,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -183,6 +185,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "The place could not be sent. Check your connection and try again."'
     when:
+      visible:
+        text: The place could not be sent\. Check your connection and try again\.
       notVisible:
         text: (?-i)The place could not be sent\. Check your connection and try again\.
     commands:
@@ -218,6 +222,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Place sent to BTC Map — thanks for adding it. New places can take a while to appear on the map."'
     when:
+      visible:
+        text: Place sent to BTC Map — thanks for adding it\. New places can take a while to appear on the map\.
       notVisible:
         text: (?-i)Place sent to BTC Map — thanks for adding it\. New places can take a while to appear on the map\.
     commands:

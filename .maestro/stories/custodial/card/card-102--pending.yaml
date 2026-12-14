@@ -137,6 +137,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Personal details"'
     when:
+      visible:
+        text: Personal details
       notVisible:
         text: (?-i)Personal details
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "KYC verification pending"'
     when:
+      visible:
+        text: KYC verification pending
       notVisible:
         text: (?-i)KYC verification pending
     commands:

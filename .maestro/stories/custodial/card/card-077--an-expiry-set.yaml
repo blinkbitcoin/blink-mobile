@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Expiry date"'
     when:
+      visible:
+        text: Expiry date
       notVisible:
         text: (?-i)Expiry date
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "03/29"'
     when:
+      visible:
+        text: 03/29
       notVisible:
         text: (?-i)03/29
     commands:

@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -142,6 +144,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Upgrade for more benefits"'
     when:
+      visible:
+        text: Upgrade for more benefits
       notVisible:
         text: (?-i)Upgrade for more benefits
     commands:

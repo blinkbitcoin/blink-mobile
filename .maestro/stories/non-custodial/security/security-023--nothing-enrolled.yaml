@@ -116,6 +116,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
+      visible:
+        text: Security and Privacy
       notVisible:
         text: (?-i)Security and Privacy
     commands:
@@ -172,6 +174,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Please register at least one biometric sensor in order to use biometric based authentication."'
     when:
+      visible:
+        text: Please register at least one biometric sensor in order to use biometric based authentication\.
       notVisible:
         text: (?-i)Please register at least one biometric sensor in order to use biometric based authentication\.
     commands:

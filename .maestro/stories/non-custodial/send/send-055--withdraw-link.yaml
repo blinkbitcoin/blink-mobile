@@ -96,6 +96,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Redeem Bitcoin"'
     when:
+      visible:
+        text: Redeem Bitcoin
       notVisible:
         text: (?-i)Redeem Bitcoin
     commands:

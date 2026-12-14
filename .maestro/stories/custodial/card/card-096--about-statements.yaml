@@ -100,6 +100,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Statements"'
     when:
+      visible:
+        text: Statements
       notVisible:
         text: (?-i)Statements
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Monthly statements are generated on the last day of each month"'
     when:
+      visible:
+        text: Monthly statements are generated on the last day of each month
       notVisible:
         text: (?-i)Monthly statements are generated on the last day of each month
     commands:

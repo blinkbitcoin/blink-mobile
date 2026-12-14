@@ -18,5 +18,5 @@ Feature: As a Blink user, I want to choose my Lightning address, so that people 
     And I hide the keyboard
     And I tap "Set Lightning address"
     Then I see "Lightning address"
-    And I see text "maria@blink.sv"
+    And I see text "maria@10.0.2.2:3000"
     And I do not see "Choose well – it cannot be changed later!"

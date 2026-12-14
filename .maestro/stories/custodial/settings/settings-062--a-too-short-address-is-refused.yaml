@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Set Lightning address"'
     when:
+      visible:
+        text: Set Lightning address
       notVisible:
         text: (?-i)Set Lightning address
     commands:
@@ -169,6 +173,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Address must be at least 3 characters long"'
     when:
+      visible:
+        text: Address must be at least 3 characters long
       notVisible:
         text: (?-i)Address must be at least 3 characters long
     commands:

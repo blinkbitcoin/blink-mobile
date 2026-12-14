@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -119,6 +121,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Upgrade for more benefits"'
     when:
+      visible:
+        text: Upgrade for more benefits
       notVisible:
         text: (?-i)Upgrade for more benefits
     commands:
@@ -153,6 +157,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
+      visible:
+        text: Select preferred login method\.
       notVisible:
         text: (?-i)Select preferred login method\.
     commands:
@@ -165,6 +171,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Upgrade to Level 1"'
     when:
+      visible:
+        text: Upgrade to Level 1
       notVisible:
         text: (?-i)Upgrade to Level 1
     commands:

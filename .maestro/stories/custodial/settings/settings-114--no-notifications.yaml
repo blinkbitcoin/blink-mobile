@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"You don't have any notifications right now\""
     when:
+      visible:
+        text: You don't have any notifications right now
       notVisible:
         text: (?-i)You don't have any notifications right now
     commands:

@@ -36,6 +36,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Migrate now to a non-custodial account"'
     when:
+      visible:
+        text: Migrate now to a non-custodial account
       notVisible:
         text: (?-i)Migrate now to a non-custodial account
     commands:
@@ -48,6 +50,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "You can no longer receive funds to this trial account."'
     when:
+      visible:
+        text: You can no longer receive funds to this trial account\.
       notVisible:
         text: (?-i)You can no longer receive funds to this trial account\.
     commands:

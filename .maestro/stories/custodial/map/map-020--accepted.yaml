@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -180,6 +182,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Place sent to BTC Map — thanks for adding it. New places can take a while to appear on the map."'
     when:
+      visible:
+        text: Place sent to BTC Map — thanks for adding it\. New places can take a while to appear on the map\.
       notVisible:
         text: (?-i)Place sent to BTC Map — thanks for adding it\. New places can take a while to appear on the map\.
     commands:

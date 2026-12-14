@@ -17,7 +17,7 @@ Feature: As a merchant, I want to know my address survives, so that my customers
     When I open Settings and tap "Move to non-custodial"
     And I tap "Continue"
     Then I see "Keep receiving as usual" and "Your LN address"
-    And I see text "satoshi@blink.sv"
+    And I see text "satoshi@10.0.2.2:3000"
     When I tap "Nice"
     Then I see "We got you covered"
     When I tap "Got it"

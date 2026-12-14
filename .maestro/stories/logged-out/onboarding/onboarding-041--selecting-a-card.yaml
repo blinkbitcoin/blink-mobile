@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Continue"'
     when:
+      visible:
+        text: Continue
       notVisible:
         text: (?-i)Continue
     commands:

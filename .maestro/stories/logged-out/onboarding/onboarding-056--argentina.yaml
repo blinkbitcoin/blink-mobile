@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
+      visible:
+        text: Select preferred login method\.
       notVisible:
         text: (?-i)Select preferred login method\.
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account set up"'
     when:
+      visible:
+        text: Account set up
       notVisible:
         text: (?-i)Account set up
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Argentinian phone numbers require adding a 9 to the beginning of the number."'
     when:
+      visible:
+        text: Argentinian phone numbers require adding a 9 to the beginning of the number\.
       notVisible:
         text: (?-i)Argentinian phone numbers require adding a 9 to the beginning of the number\.
     commands:

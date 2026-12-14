@@ -188,6 +188,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"You've completed\""
     when:
+      visible:
+        text: You've completed
       notVisible:
         text: (?-i)You've completed
     commands:

@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Lightning"'
     when:
+      visible:
+        text: Lightning
       notVisible:
         text: (?-i)Lightning
     commands:
@@ -151,6 +157,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Intraledger"'
     when:
+      visible:
+        text: Intraledger
       notVisible:
         text: (?-i)Intraledger
     commands:
@@ -163,6 +171,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Lightning below 100 SAT"'
     when:
+      visible:
+        text: Lightning below 100 SAT
       notVisible:
         text: (?-i)Lightning below 100 SAT
     commands:
@@ -175,6 +185,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Onchain Priority (~10m)"'
     when:
+      visible:
+        text: Onchain Priority \(~10m\)
       notVisible:
         text: (?-i)Onchain Priority \(~10m\)
     commands:
@@ -187,6 +199,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Onchain Standard (~4h)"'
     when:
+      visible:
+        text: Onchain Standard \(~4h\)
       notVisible:
         text: (?-i)Onchain Standard \(~4h\)
     commands:
@@ -199,6 +213,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Onchain Economy (~24h)"'
     when:
+      visible:
+        text: Onchain Economy \(~24h\)
       notVisible:
         text: (?-i)Onchain Economy \(~24h\)
     commands:
@@ -211,6 +227,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Intraledger"'
     when:
+      visible:
+        text: Intraledger
       notVisible:
         text: (?-i)Intraledger
     commands:
@@ -223,6 +241,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "no fee"'
     when:
+      visible:
+        text: no fee
       notVisible:
         text: (?-i)no fee
     commands:
@@ -250,6 +270,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Lightning transactions"'
     when:
+      visible:
+        text: Lightning transactions
       notVisible:
         text: (?-i)Lightning transactions
     commands:
@@ -262,6 +284,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "no fee"'
     when:
+      visible:
+        text: no fee
       notVisible:
         text: (?-i)no fee
     commands:

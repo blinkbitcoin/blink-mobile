@@ -86,6 +86,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Invalid word, please check the spelling"'
     when:
+      visible:
+        text: Invalid word, please check the spelling
       notVisible:
         text: (?-i)Invalid word, please check the spelling
     commands:

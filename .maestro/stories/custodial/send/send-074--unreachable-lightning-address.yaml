@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -151,6 +153,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"We can't reach this Lightning address. If you are sure it exists, you can try again later.\""
     when:
+      visible:
+        text: We can't reach this Lightning address\. If you are sure it exists, you can try again later\.
       notVisible:
         text: (?-i)We can't reach this Lightning address\. If you are sure it exists, you can try again later\.
     commands:

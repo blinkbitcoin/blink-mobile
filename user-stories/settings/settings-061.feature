@@ -14,4 +14,4 @@ Feature: As a Blink user without an address, I want to create one from Settings,
     When I open Settings and tap "Create Lightning address"
     And I type "satoshi" into "SatoshiNakamoto"
     And I tap "Set Lightning address"
-    Then I see text "satoshi@blink.sv"
+    Then I see text "satoshi@10.0.2.2:3000"

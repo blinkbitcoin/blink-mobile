@@ -116,6 +116,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
+      visible:
+        text: Security and Privacy
       notVisible:
         text: (?-i)Security and Privacy
     commands:
@@ -197,6 +199,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink logo"'
     when:
+      visible:
+        text: Blink logo
       notVisible:
         text: (?-i)Blink logo
     commands:
@@ -209,6 +213,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Create new account"'
     when:
+      visible:
+        text: Create new account
       notVisible:
         text: (?-i)Create new account
     commands:

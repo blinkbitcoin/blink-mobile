@@ -14,7 +14,7 @@ Feature: As a non-custodial user, I want an empty wallet removed, so that the li
     Given my active account is non-custodial
     And network fault injection is active
     And I am on the profile screen
-    When I tap text "hal@blink.sv"
+    When I tap text "hal@10.0.2.2:3000"
     Then the modal "Confirm account removal" opens
     When I type "delete" and tap "Confirm"
-    Then I see text "You removed account hal@blink.sv."
+    Then I see text "You removed account hal@10.0.2.2:3000."

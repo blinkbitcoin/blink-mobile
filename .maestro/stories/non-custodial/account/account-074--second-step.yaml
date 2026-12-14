@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -261,6 +263,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "I have saved it"'
     when:
+      visible:
+        text: I have saved it
       notVisible:
         text: (?-i)I have saved it
     commands:
@@ -295,6 +299,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Confirm backup phrase"'
     when:
+      visible:
+        text: Confirm backup phrase
       notVisible:
         text: (?-i)Confirm backup phrase
     commands:

@@ -36,6 +36,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Restricted region detected"'
     when:
+      visible:
+        text: Restricted region detected
       notVisible:
         text: (?-i)Restricted region detected
     commands:
@@ -48,6 +50,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Contact support"'
     when:
+      visible:
+        text: Contact support
       notVisible:
         text: (?-i)Contact support
     commands:
@@ -60,6 +64,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Learn more"'
     when:
+      visible:
+        text: Learn more
       notVisible:
         text: (?-i)Learn more
     commands:

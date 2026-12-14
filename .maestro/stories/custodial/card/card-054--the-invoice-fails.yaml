@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -134,6 +136,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Failed to generate invoice. Please contact support if this problem persists."'
     when:
+      visible:
+        text: Failed to generate invoice\. Please contact support if this problem persists\.
       notVisible:
         text: (?-i)Failed to generate invoice\. Please contact support if this problem persists\.
     commands:

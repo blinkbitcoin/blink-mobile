@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Merchant"'
     when:
+      visible:
+        text: Merchant
       notVisible:
         text: (?-i)Merchant
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Coffee Shop"'
     when:
+      visible:
+        text: Coffee Shop
       notVisible:
         text: (?-i)Coffee Shop
     commands:
@@ -114,6 +120,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Location"'
     when:
+      visible:
+        text: Location
       notVisible:
         text: (?-i)Location
     commands:
@@ -126,6 +134,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "San Salvador, El Salvador"'
     when:
+      visible:
+        text: San Salvador, El Salvador
       notVisible:
         text: (?-i)San Salvador, El Salvador
     commands:

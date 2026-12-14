@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Notification settings"'
     when:
+      visible:
+        text: Notification settings
       notVisible:
         text: (?-i)Notification settings
     commands:
@@ -136,16 +138,8 @@ tags:
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: Splash screen is off
+      text: (.*\. )?Splash screen is off
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Splash screen is off"'
-    when:
-      notVisible:
-        text: (?-i)Splash screen is off
-    commands:
-      - assertVisible:
-          text: Splash screen is off
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

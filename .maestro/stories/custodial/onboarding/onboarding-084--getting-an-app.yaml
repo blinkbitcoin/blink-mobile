@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -171,6 +173,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Get an authenticator app"'
     when:
+      visible:
+        text: Get an authenticator app
       notVisible:
         text: (?-i)Get an authenticator app
     commands:
@@ -183,6 +187,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Google Authenticator"'
     when:
+      visible:
+        text: Google Authenticator
       notVisible:
         text: (?-i)Google Authenticator
     commands:
@@ -195,6 +201,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Get"'
     when:
+      visible:
+        text: Get
       notVisible:
         text: (?-i)Get
     commands:

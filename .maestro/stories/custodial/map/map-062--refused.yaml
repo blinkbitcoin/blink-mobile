@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -180,6 +182,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "BTC Map could not accept this place — it may already be on the map. Nothing was changed."'
     when:
+      visible:
+        text: BTC Map could not accept this place — it may already be on the map\. Nothing was changed\.
       notVisible:
         text: (?-i)BTC Map could not accept this place — it may already be on the map\. Nothing was changed\.
     commands:

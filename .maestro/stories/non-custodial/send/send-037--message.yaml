@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -175,6 +177,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Note"'
     when:
+      visible:
+        text: Note
       notVisible:
         text: (?-i)Note
     commands:
@@ -187,6 +191,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Thanks, order 42"'
     when:
+      visible:
+        text: Thanks, order 42
       notVisible:
         text: (?-i)Thanks, order 42
     commands:

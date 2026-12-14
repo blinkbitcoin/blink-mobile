@@ -98,6 +98,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -155,7 +157,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)jackie@blink\.sv is the right address\.
+        text: (?-i)jackie@10\.0\.2\.2:3000 is the right address\.
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -163,14 +165,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)jackie@blink\.sv is the right address\.
+          text: (?-i)jackie@10\.0\.2\.2:3000 is the right address\.
 - runFlow:
-    label: 'story-contract: case differs: "jackie@blink.sv is the right address."'
+    label: 'story-contract: case differs: "jackie@10.0.2.2:3000 is the right address."'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: jackie@blink\.sv is the right address\.
+          text: jackie@10\.0\.2\.2:3000 is the right address\.
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -195,16 +197,18 @@ tags:
           text: I'm 100% sure
 - extendedWaitUntil:
     visible:
-      text: jackie@blink\.sv
+      text: jackie@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "jackie@blink.sv"'
+    label: 'story-contract: case differs: "jackie@10.0.2.2:3000"'
     when:
+      visible:
+        text: jackie@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)jackie@blink\.sv
+        text: (?-i)jackie@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: jackie@blink\.sv
+          text: jackie@10\.0\.2\.2:3000
 - extendedWaitUntil:
     visible:
       text: Add amount
@@ -212,6 +216,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Add amount"'
     when:
+      visible:
+        text: Add amount
       notVisible:
         text: (?-i)Add amount
     commands:

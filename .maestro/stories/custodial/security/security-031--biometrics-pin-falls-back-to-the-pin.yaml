@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
+      visible:
+        text: Security and Privacy
       notVisible:
         text: (?-i)Security and Privacy
     commands:
@@ -186,6 +188,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Set your PIN code"'
     when:
+      visible:
+        text: Set your PIN code
       notVisible:
         text: (?-i)Set your PIN code
     commands:

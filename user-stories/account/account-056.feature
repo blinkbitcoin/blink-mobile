@@ -12,6 +12,6 @@ Feature: As a Blink user, I want to keep using the app, so that removing one acc
   Scenario: Removing the active profile with another saved
     Given network fault injection is active
     And I am on the profile screen
-    When I tap text "satoshi@blink.sv"
+    When I tap text "satoshi@10.0.2.2:3000"
     And I tap "Confirm"
-    Then I see text "You removed account satoshi@blink.sv."
+    Then I see text "You removed account satoshi@10.0.2.2:3000."

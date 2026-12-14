@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -148,16 +150,8 @@ tags:
     direction: RIGHT
 - extendedWaitUntil:
     visible:
-      text: The fee changed, so the amounts were updated\.
+      text: (.*\. )?The fee changed, so the amounts were updated\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "The fee changed, so the amounts were updated."'
-    when:
-      notVisible:
-        text: (?-i)The fee changed, so the amounts were updated\.
-    commands:
-      - assertVisible:
-          text: The fee changed, so the amounts were updated\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

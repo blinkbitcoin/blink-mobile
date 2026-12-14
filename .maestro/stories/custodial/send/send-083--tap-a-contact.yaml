@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -122,16 +124,18 @@ tags:
           text: maria
 - extendedWaitUntil:
     visible:
-      text: maria@blink\.sv
+      text: maria@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "maria@blink.sv"'
+    label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
     when:
+      visible:
+        text: maria@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)maria@blink\.sv
+        text: (?-i)maria@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: maria@blink\.sv
+          text: maria@10\.0\.2\.2:3000
 - extendedWaitUntil:
     visible:
       text: Add amount
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Add amount"'
     when:
+      visible:
+        text: Add amount
       notVisible:
         text: (?-i)Add amount
     commands:

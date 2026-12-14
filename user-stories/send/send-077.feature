@@ -13,6 +13,6 @@ Feature: As a Blink user, I want repeat payments unhindered, so that I do not co
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    Then I see text "maria@blink.sv"
+    Then I see text "maria@10.0.2.2:3000"
     And I see "Add amount"
     And I do not see "You've never sent money to this address"

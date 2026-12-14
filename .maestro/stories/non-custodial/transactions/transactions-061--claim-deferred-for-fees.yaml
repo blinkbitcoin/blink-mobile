@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Network fees are too high to claim (3000 sats required). Try again later or refund to an on-chain address."'
     when:
+      visible:
+        text: Network fees are too high to claim \(3000 sats required\)\. Try again later or refund to an on-chain address\.
       notVisible:
         text: (?-i)Network fees are too high to claim \(3000 sats required\)\. Try again later or refund to an on-chain address\.
     commands:

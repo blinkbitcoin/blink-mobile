@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Categories"'
     when:
+      visible:
+        text: Categories
       notVisible:
         text: (?-i)Categories
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Select all"'
     when:
+      visible:
+        text: Select all
       notVisible:
         text: (?-i)Select all
     commands:

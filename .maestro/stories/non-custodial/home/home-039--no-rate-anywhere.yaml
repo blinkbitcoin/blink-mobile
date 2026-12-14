@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -68,6 +70,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -80,6 +84,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
     when:
+      visible:
+        text: Receive
       notVisible:
         text: (?-i)Receive
     commands:
@@ -92,6 +98,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "25,000 SAT"'
     when:
+      visible:
+        text: 25,000 SAT
       notVisible:
         text: (?-i)25,000 SAT
     commands:
@@ -104,6 +112,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Showing sats — no exchange rate available"'
     when:
+      visible:
+        text: Showing sats — no exchange rate available
       notVisible:
         text: (?-i)Showing sats — no exchange rate available
     commands:

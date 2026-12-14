@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -173,6 +175,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "To confirm your email address, enter the code we just sent you on hal@finney.org"'
     when:
+      visible:
+        text: To confirm your email address, enter the code we just sent you on hal@finney\.org
       notVisible:
         text: (?-i)To confirm your email address, enter the code we just sent you on hal@finney\.org
     commands:

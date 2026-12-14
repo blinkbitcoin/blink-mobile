@@ -100,6 +100,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Statements"'
     when:
+      visible:
+        text: Statements
       notVisible:
         text: (?-i)Statements
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Current statement"'
     when:
+      visible:
+        text: Current statement
       notVisible:
         text: (?-i)Current statement
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Statement period"'
     when:
+      visible:
+        text: Statement period
       notVisible:
         text: (?-i)Statement period
     commands:
@@ -136,6 +142,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Total spent"'
     when:
+      visible:
+        text: Total spent
       notVisible:
         text: (?-i)Total spent
     commands:

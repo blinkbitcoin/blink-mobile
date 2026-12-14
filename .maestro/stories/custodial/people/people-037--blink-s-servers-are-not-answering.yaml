@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "My Circles"'
     when:
+      visible:
+        text: My Circles
       notVisible:
         text: (?-i)My Circles
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink is unreachable"'
     when:
+      visible:
+        text: Blink is unreachable
       notVisible:
         text: (?-i)Blink is unreachable
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"Circles needs Blink's servers, which aren't responding right now. Your wallet and funds are unaffected.\""
     when:
+      visible:
+        text: Circles needs Blink's servers, which aren't responding right now\. Your wallet and funds are unaffected\.
       notVisible:
         text: (?-i)Circles needs Blink's servers, which aren't responding right now\. Your wallet and funds are unaffected\.
     commands:

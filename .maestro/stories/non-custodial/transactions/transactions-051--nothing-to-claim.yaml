@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Unable to claim this deposit"'
     when:
+      visible:
+        text: Unable to claim this deposit
       notVisible:
         text: (?-i)Unable to claim this deposit
     commands:

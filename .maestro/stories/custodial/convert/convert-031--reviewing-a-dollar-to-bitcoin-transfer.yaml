@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
+      visible:
+        text: Transfer funds
       notVisible:
         text: (?-i)Transfer funds
     commands:
@@ -173,6 +175,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin amount is only approximate. It can vary by a small amount."'
     when:
+      visible:
+        text: Bitcoin amount is only approximate\. It can vary by a small amount\.
       notVisible:
         text: (?-i)Bitcoin amount is only approximate\. It can vary by a small amount\.
     commands:
@@ -185,6 +189,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transfer Dollar to Bitcoin"'
     when:
+      visible:
+        text: Transfer Dollar to Bitcoin
       notVisible:
         text: (?-i)Transfer Dollar to Bitcoin
     commands:

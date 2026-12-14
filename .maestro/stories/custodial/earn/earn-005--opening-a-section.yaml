@@ -149,6 +149,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "I just earned a “Sat\". What is that?"'
     when:
+      visible:
+        text: I just earned a “Sat"\. What is that\?
       notVisible:
         text: (?-i)I just earned a “Sat"\. What is that\?
     commands:
@@ -163,6 +165,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "1 sat earned"'
     when:
+      visible:
+        text: 1 sat earned
       notVisible:
         text: (?-i)1 sat earned
     commands:

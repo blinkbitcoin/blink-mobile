@@ -124,6 +124,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Claim now"'
     when:
+      visible:
+        text: Claim now
       notVisible:
         text: (?-i)Claim now
     commands:
@@ -136,6 +138,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Refund"'
     when:
+      visible:
+        text: Refund
       notVisible:
         text: (?-i)Refund
     commands:
@@ -170,6 +174,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Standard"'
     when:
+      visible:
+        text: Standard
       notVisible:
         text: (?-i)Standard
     commands:

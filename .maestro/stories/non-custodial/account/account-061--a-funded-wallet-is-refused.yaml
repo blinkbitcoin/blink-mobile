@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -171,6 +173,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Warning"'
     when:
+      visible:
+        text: Warning
       notVisible:
         text: (?-i)Warning
     commands:
@@ -183,6 +187,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Go back"'
     when:
+      visible:
+        text: Go back
       notVisible:
         text: (?-i)Go back
     commands:

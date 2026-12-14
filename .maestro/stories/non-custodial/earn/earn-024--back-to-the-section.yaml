@@ -166,6 +166,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Correct"'
     when:
+      visible:
+        text: Correct
       notVisible:
         text: (?-i)Correct
     commands:

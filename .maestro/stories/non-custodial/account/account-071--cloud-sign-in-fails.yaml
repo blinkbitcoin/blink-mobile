@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -171,6 +173,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"Let's back up your wallet\""
     when:
+      visible:
+        text: Let's back up your wallet
       notVisible:
         text: (?-i)Let's back up your wallet
     commands:

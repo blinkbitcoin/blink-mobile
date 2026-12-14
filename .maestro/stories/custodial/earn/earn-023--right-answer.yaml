@@ -104,6 +104,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Correct. You just earned 1 “sat”!"'
     when:
+      visible:
+        text: Correct\. You just earned 1 “sat”!
       notVisible:
         text: (?-i)Correct\. You just earned 1 “sat”!
     commands:
@@ -116,6 +118,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Keep digging!"'
     when:
+      visible:
+        text: Keep digging!
       notVisible:
         text: (?-i)Keep digging!
     commands:

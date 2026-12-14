@@ -81,6 +81,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
+      visible:
+        text: Transaction History
       notVisible:
         text: (?-i)Transaction History
     commands:
@@ -93,6 +95,8 @@ onFlowComplete:
 - runFlow:
     label: "story-contract: case differs: \"Couldn't load this payment. Check your connection and try again.\""
     when:
+      visible:
+        text: Couldn't load this payment\. Check your connection and try again\.
       notVisible:
         text: (?-i)Couldn't load this payment\. Check your connection and try again\.
     commands:
@@ -105,6 +109,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Try Again"'
     when:
+      visible:
+        text: Try Again
       notVisible:
         text: (?-i)Try Again
     commands:
@@ -140,6 +146,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "You received"'
     when:
+      visible:
+        text: You received
       notVisible:
         text: (?-i)You received
     commands:

@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -199,6 +201,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Something went wrong"'
     when:
+      visible:
+        text: Something went wrong
       notVisible:
         text: (?-i)Something went wrong
     commands:

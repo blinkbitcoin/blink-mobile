@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Sign in required"'
     when:
+      visible:
+        text: Sign in required
       notVisible:
         text: (?-i)Sign in required
     commands:
@@ -68,6 +70,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Sign in to your custodial account to use Learn."'
     when:
+      visible:
+        text: Sign in to your custodial account to use Learn\.
       notVisible:
         text: (?-i)Sign in to your custodial account to use Learn\.
     commands:

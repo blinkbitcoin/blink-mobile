@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transferring your funds. It should be done in a few seconds."'
     when:
+      visible:
+        text: Transferring your funds\. It should be done in a few seconds\.
       notVisible:
         text: (?-i)Transferring your funds\. It should be done in a few seconds\.
     commands:
@@ -161,6 +165,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Welcome to non-custodial Blink"'
     when:
+      visible:
+        text: Welcome to non-custodial Blink
       notVisible:
         text: (?-i)Welcome to non-custodial Blink
     commands:
@@ -173,6 +179,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -185,6 +193,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
     when:
+      visible:
+        text: Receive
       notVisible:
         text: (?-i)Receive
     commands:

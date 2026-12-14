@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Share your wallet logs"'
     when:
+      visible:
+        text: Share your wallet logs
       notVisible:
         text: (?-i)Share your wallet logs
     commands:
@@ -161,6 +165,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Download logs"'
     when:
+      visible:
+        text: Download logs
       notVisible:
         text: (?-i)Download logs
     commands:

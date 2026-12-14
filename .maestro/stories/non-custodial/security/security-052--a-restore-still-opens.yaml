@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Keep your backup phrase secret!"'
     when:
+      visible:
+        text: Keep your backup phrase secret!
       notVisible:
         text: (?-i)Keep your backup phrase secret!
     commands:

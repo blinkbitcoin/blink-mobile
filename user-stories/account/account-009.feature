@@ -12,6 +12,6 @@ Feature: As a Blink user, I want to switch accounts in one tap, so that I can us
   Scenario: Switching to a custodial profile
     Given network fault injection is active
     And I am on the profile screen
-    When I tap text "satoshi@blink.sv"
+    When I tap text "satoshi@10.0.2.2:3000"
     Then the toast "You switched to another account" appears
     And Home opens

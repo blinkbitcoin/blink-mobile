@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -68,6 +70,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Loading places from BTC Map"'
     when:
+      visible:
+        text: Loading places from BTC Map
       notVisible:
         text: (?-i)Loading places from BTC Map
     commands:

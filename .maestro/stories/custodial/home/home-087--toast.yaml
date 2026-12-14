@@ -63,6 +63,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -97,6 +99,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Receiving is currently disabled."'
     when:
+      visible:
+        text: Receiving is currently disabled\.
       notVisible:
         text: (?-i)Receiving is currently disabled\.
     commands:

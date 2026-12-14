@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transaction limits"'
     when:
+      visible:
+        text: Transaction limits
       notVisible:
         text: (?-i)Transaction limits
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Unable to fetch limits at this time"'
     when:
+      visible:
+        text: Unable to fetch limits at this time
       notVisible:
         text: (?-i)Unable to fetch limits at this time
     commands:

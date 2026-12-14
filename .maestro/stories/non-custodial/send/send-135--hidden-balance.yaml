@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
+      visible:
+        text: Security and Privacy
       notVisible:
         text: (?-i)Security and Privacy
     commands:
@@ -285,6 +287,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin Balance"'
     when:
+      visible:
+        text: Bitcoin Balance
       notVisible:
         text: (?-i)Bitcoin Balance
     commands:

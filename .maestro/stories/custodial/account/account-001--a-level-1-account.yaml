@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -101,6 +103,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "s"'
     when:
+      visible:
+        text: s
       notVisible:
         text: (?-i)s
     commands:
@@ -108,16 +112,18 @@ tags:
           text: s
 - extendedWaitUntil:
     visible:
-      text: satoshi@blink\.sv
+      text: satoshi@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "satoshi@blink.sv"'
+    label: 'story-contract: case differs: "satoshi@10.0.2.2:3000"'
     when:
+      visible:
+        text: satoshi@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)satoshi@blink\.sv
+        text: (?-i)satoshi@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: satoshi@blink\.sv
+          text: satoshi@10\.0\.2\.2:3000
 - extendedWaitUntil:
     visible:
       text: Level ONE
@@ -125,6 +131,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Level ONE"'
     when:
+      visible:
+        text: Level ONE
       notVisible:
         text: (?-i)Level ONE
     commands:

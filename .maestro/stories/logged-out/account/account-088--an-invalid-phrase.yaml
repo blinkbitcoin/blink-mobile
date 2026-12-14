@@ -81,6 +81,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Invalid backup phrase. Please check if the word order is correct."'
     when:
+      visible:
+        text: Invalid backup phrase\. Please check if the word order is correct\.
       notVisible:
         text: (?-i)Invalid backup phrase\. Please check if the word order is correct\.
     commands:

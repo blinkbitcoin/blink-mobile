@@ -11,12 +11,16 @@ import {
   Then,
   tap,
   text,
+  textMatches,
 } from '../../../tools/story-contract/src/dsl/index.mts';
 import { appString } from '../app-strings.mts';
 import { composedText } from '../composed-text.mts';
 
 const visible = (...labels: string[]) => labels.map((label) => expectVisible(text(label)));
 const shows = (label: string) => visible(label);
+const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** BlinkToast merges title + message into accessibilityLabel ("Success. <message>"). */
+const toast = (label: string) => [expectVisible(textMatches(`(.*\\. )?${escapeRegex(label)}`))];
 /** A row the app composes from its label and value ("Language: Español"). */
 const reads = (label: string) => composedText(label).map((selector) => expectVisible(selector));
 /** Get Started's unique logo accessibility label plus its Create button (unlike Login). */
@@ -39,8 +43,8 @@ export default [
   step('I see {string} with {string}', (first, second) => visible(first, second)),
   Then('{string} is shown', shows),
   Then('the text {string}', shows),
-  Then('the toast {string} appears', shows),
-  Then('a toast reads {string}', shows),
+  Then('the toast {string} appears', toast),
+  Then('a toast reads {string}', toast),
   Then('the alert {string} appears', shows),
   Then('the alert {string} opens', shows),
   Then('an alert reads {string}', shows),

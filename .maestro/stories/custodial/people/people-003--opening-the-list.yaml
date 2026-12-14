@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "All Contacts"'
     when:
+      visible:
+        text: All Contacts
       notVisible:
         text: (?-i)All Contacts
     commands:
@@ -105,6 +107,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
     when:
+      visible:
+        text: maria@10\.0\.2\.2:3000
       notVisible:
         text: (?-i)maria@10\.0\.2\.2:3000
     commands:
@@ -117,6 +121,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "jose@10.0.2.2:3000"'
     when:
+      visible:
+        text: jose@10\.0\.2\.2:3000
       notVisible:
         text: (?-i)jose@10\.0\.2\.2:3000
     commands:

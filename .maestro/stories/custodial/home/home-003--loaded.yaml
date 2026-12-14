@@ -34,6 +34,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -46,6 +48,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
     when:
+      visible:
+        text: Receive
       notVisible:
         text: (?-i)Receive
     commands:
@@ -58,6 +62,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Balances"'
     when:
+      visible:
+        text: Balances
       notVisible:
         text: (?-i)Balances
     commands:
@@ -70,6 +76,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "$"'
     when:
+      visible:
+        text: \$
       notVisible:
         text: (?-i)\$
     commands:

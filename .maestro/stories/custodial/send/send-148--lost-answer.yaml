@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -199,6 +201,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you."'
     when:
+      visible:
+        text: Wait a moment, it will probably go through soon\. Your money will arrive safely or stay with you\.
       notVisible:
         text: (?-i)Wait a moment, it will probably go through soon\. Your money will arrive safely or stay with you\.
     commands:

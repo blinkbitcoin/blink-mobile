@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Invite a friend to Blink"'
     when:
+      visible:
+        text: Invite a friend to Blink
       notVisible:
         text: (?-i)Invite a friend to Blink
     commands:
@@ -105,6 +107,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "https://get.blink.sv/maria"'
     when:
+      visible:
+        text: https://get\.blink\.sv/maria
       notVisible:
         text: (?-i)https://get\.blink\.sv/maria
     commands:

@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
+      visible:
+        text: Transaction History
       notVisible:
         text: (?-i)Transaction History
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Your transaction is queued. It should appear in the mempool momentarily."'
     when:
+      visible:
+        text: Your transaction is queued\. It should appear in the mempool momentarily\.
       notVisible:
         text: (?-i)Your transaction is queued\. It should appear in the mempool momentarily\.
     commands:

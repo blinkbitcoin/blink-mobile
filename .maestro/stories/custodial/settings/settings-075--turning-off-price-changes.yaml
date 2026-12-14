@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Notification settings"'
     when:
+      visible:
+        text: Notification settings
       notVisible:
         text: (?-i)Notification settings
     commands:

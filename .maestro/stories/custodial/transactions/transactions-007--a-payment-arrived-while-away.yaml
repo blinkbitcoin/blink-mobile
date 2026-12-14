@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
+      visible:
+        text: Transaction History
       notVisible:
         text: (?-i)Transaction History
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "All accounts"'
     when:
+      visible:
+        text: All accounts
       notVisible:
         text: (?-i)All accounts
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "2,000"'
     when:
+      visible:
+        text: 2,000
       notVisible:
         text: (?-i)2,000
     commands:

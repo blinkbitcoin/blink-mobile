@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Wallet identifier"'
     when:
+      visible:
+        text: Wallet identifier
       notVisible:
         text: (?-i)Wallet identifier
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Backup status"'
     when:
+      visible:
+        text: Backup status
       notVisible:
         text: (?-i)Backup status
     commands:

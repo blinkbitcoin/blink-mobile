@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
+      visible:
+        text: Transaction History
       notVisible:
         text: (?-i)Transaction History
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Sending Balance"'
     when:
+      visible:
+        text: Sending Balance
       notVisible:
         text: (?-i)Sending Balance
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Date"'
     when:
+      visible:
+        text: Date
       notVisible:
         text: (?-i)Date
     commands:
@@ -136,6 +142,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Fees"'
     when:
+      visible:
+        text: Fees
       notVisible:
         text: (?-i)Fees
     commands:
@@ -148,6 +156,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Type"'
     when:
+      visible:
+        text: Type
       notVisible:
         text: (?-i)Type
     commands:
@@ -160,6 +170,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Lightning"'
     when:
+      visible:
+        text: Lightning
       notVisible:
         text: (?-i)Lightning
     commands:

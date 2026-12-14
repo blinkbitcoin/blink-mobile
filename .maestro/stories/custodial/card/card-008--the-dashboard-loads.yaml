@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Details"'
     when:
+      visible:
+        text: Details
       notVisible:
         text: (?-i)Details
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Freeze"'
     when:
+      visible:
+        text: Freeze
       notVisible:
         text: (?-i)Freeze
     commands:
@@ -114,6 +120,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Set limits"'
     when:
+      visible:
+        text: Set limits
       notVisible:
         text: (?-i)Set limits
     commands:
@@ -126,6 +134,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Statements"'
     when:
+      visible:
+        text: Statements
       notVisible:
         text: (?-i)Statements
     commands:

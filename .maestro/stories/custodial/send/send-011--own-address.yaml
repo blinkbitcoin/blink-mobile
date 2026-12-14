@@ -27,7 +27,7 @@ tags:
     env:
       STORY: custodial/send/send-011--own-address
       PHASE: steps
-- inputText: maria@blink.sv
+- inputText: maria@10.0.2.2:3000
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -57,6 +57,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
+      visible:
+        text: Transfer funds
       notVisible:
         text: (?-i)Transfer funds
     commands:

@@ -116,6 +116,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "We could not find a QR code in the image"'
     when:
+      visible:
+        text: We could not find a QR code in the image
       notVisible:
         text: (?-i)We could not find a QR code in the image
     commands:

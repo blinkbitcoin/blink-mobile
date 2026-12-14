@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Terms and Conditions"'
     when:
+      visible:
+        text: Terms and Conditions
       notVisible:
         text: (?-i)Terms and Conditions
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Terms and Conditions"'
     when:
+      visible:
+        text: Terms and Conditions
       notVisible:
         text: (?-i)Terms and Conditions
     commands:

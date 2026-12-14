@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
+      visible:
+        text: Blink Card
       notVisible:
         text: (?-i)Blink Card
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Select year"'
     when:
+      visible:
+        text: Select year
       notVisible:
         text: (?-i)Select year
     commands:
@@ -124,6 +128,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "3 statements"'
     when:
+      visible:
+        text: 3 statements
       notVisible:
         text: (?-i)3 statements
     commands:
@@ -136,6 +142,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Monthly statements"'
     when:
+      visible:
+        text: Monthly statements
       notVisible:
         text: (?-i)Monthly statements
     commands:

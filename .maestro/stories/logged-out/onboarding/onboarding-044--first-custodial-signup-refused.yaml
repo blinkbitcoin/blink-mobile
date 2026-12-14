@@ -107,6 +107,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Unsupported region"'
     when:
+      visible:
+        text: Unsupported region
       notVisible:
         text: (?-i)Unsupported region
     commands:
@@ -119,6 +121,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Unfortunately we can not create new custodial accounts in your current region. You can use a self-custodial account instead."'
     when:
+      visible:
+        text: Unfortunately we can not create new custodial accounts in your current region\. You can use a self-custodial account instead\.
       notVisible:
         text: (?-i)Unfortunately we can not create new custodial accounts in your current region\. You can use a self-custodial account instead\.
     commands:

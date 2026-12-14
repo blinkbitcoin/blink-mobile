@@ -115,6 +115,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
+      visible:
+        text: Security and Privacy
       notVisible:
         text: (?-i)Security and Privacy
     commands:
@@ -142,6 +144,8 @@ tags:
       - runFlow:
           label: 'story-contract: case differs: "Set your PIN code"'
           when:
+            visible:
+              text: Set your PIN code
             notVisible:
               text: (?-i)Set your PIN code
           commands:
@@ -242,6 +246,8 @@ tags:
       - runFlow:
           label: 'story-contract: case differs: "Verify your PIN code"'
           when:
+            visible:
+              text: Verify your PIN code
             notVisible:
               text: (?-i)Verify your PIN code
           commands:
@@ -351,6 +357,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Enter your PIN code"'
     when:
+      visible:
+        text: Enter your PIN code
       notVisible:
         text: (?-i)Enter your PIN code
     commands:
@@ -451,6 +459,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Incorrect PIN. 2 attempts remaining."'
     when:
+      visible:
+        text: Incorrect PIN\. 2 attempts remaining\.
       notVisible:
         text: (?-i)Incorrect PIN\. 2 attempts remaining\.
     commands:
@@ -463,6 +473,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Try again in 00:10."'
     when:
+      visible:
+        text: Try again in 00:10\.
       notVisible:
         text: (?-i)Try again in 00:10\.
     commands:

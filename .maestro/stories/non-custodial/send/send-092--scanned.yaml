@@ -96,6 +96,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Invalid QR Code"'
     when:
+      visible:
+        text: Invalid QR Code
       notVisible:
         text: (?-i)Invalid QR Code
     commands:
@@ -108,6 +110,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"This is your own wallet's address. You can't send an on-chain payment to yourself.\""
     when:
+      visible:
+        text: This is your own wallet's address\. You can't send an on-chain payment to yourself\.
       notVisible:
         text: (?-i)This is your own wallet's address\. You can't send an on-chain payment to yourself\.
     commands:

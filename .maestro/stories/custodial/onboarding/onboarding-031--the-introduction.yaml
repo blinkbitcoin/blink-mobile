@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Protect your funds with an authenticator"'
     when:
+      visible:
+        text: Protect your funds with an authenticator
       notVisible:
         text: (?-i)Protect your funds with an authenticator
     commands:
@@ -161,6 +165,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Stops account takeovers"'
     when:
+      visible:
+        text: Stops account takeovers
       notVisible:
         text: (?-i)Stops account takeovers
     commands:
@@ -173,6 +179,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Be safe even if your number is stolen"'
     when:
+      visible:
+        text: Be safe even if your number is stolen
       notVisible:
         text: (?-i)Be safe even if your number is stolen
     commands:
@@ -185,6 +193,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Takes about 2 minutes"'
     when:
+      visible:
+        text: Takes about 2 minutes
       notVisible:
         text: (?-i)Takes about 2 minutes
     commands:
@@ -219,6 +229,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Get an authenticator app"'
     when:
+      visible:
+        text: Get an authenticator app
       notVisible:
         text: (?-i)Get an authenticator app
     commands:
@@ -231,6 +243,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Google Authenticator"'
     when:
+      visible:
+        text: Google Authenticator
       notVisible:
         text: (?-i)Google Authenticator
     commands:
@@ -243,6 +257,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Proton Authenticator"'
     when:
+      visible:
+        text: Proton Authenticator
       notVisible:
         text: (?-i)Proton Authenticator
     commands:
@@ -255,6 +271,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "2FAS Auth"'
     when:
+      visible:
+        text: 2FAS Auth
       notVisible:
         text: (?-i)2FAS Auth
     commands:

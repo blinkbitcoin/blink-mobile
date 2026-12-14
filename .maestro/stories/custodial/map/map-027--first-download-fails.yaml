@@ -59,6 +59,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -71,6 +73,8 @@ onFlowComplete:
 - runFlow:
     label: "story-contract: case differs: \"Couldn't load places from BTC Map\""
     when:
+      visible:
+        text: Couldn't load places from BTC Map
       notVisible:
         text: (?-i)Couldn't load places from BTC Map
     commands:
@@ -83,6 +87,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Try Again"'
     when:
+      visible:
+        text: Try Again
       notVisible:
         text: (?-i)Try Again
     commands:
@@ -118,6 +124,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:

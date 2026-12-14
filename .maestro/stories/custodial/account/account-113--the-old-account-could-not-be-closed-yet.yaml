@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Your funds are safe in your new wallet."'
     when:
+      visible:
+        text: Your funds are safe in your new wallet\.
       notVisible:
         text: (?-i)Your funds are safe in your new wallet\.
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Try Again"'
     when:
+      visible:
+        text: Try Again
       notVisible:
         text: (?-i)Try Again
     commands:

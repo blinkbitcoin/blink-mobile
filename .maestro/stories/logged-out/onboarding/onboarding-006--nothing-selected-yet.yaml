@@ -63,6 +63,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Please choose your preferred type of Blink."'
     when:
+      visible:
+        text: Please choose your preferred type of Blink\.
       notVisible:
         text: (?-i)Please choose your preferred type of Blink\.
     commands:

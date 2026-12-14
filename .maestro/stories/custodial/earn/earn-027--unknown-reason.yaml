@@ -122,6 +122,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"Something's Not Right...\""
     when:
+      visible:
+        text: Something's Not Right\.\.\.
       notVisible:
         text: (?-i)Something's Not Right\.\.\.
     commands:

@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -156,6 +158,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Download your transaction history"'
     when:
+      visible:
+        text: Download your transaction history
       notVisible:
         text: (?-i)Download your transaction history
     commands:
@@ -168,6 +172,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Download"'
     when:
+      visible:
+        text: Download
       notVisible:
         text: (?-i)Download
     commands:
@@ -180,6 +186,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Skip"'
     when:
+      visible:
+        text: Skip
       notVisible:
         text: (?-i)Skip
     commands:

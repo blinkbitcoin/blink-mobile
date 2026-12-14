@@ -85,6 +85,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
+      visible:
+        text: Account
       notVisible:
         text: (?-i)Account
     commands:
@@ -156,6 +158,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "What does it mean to move to non-custodial?"'
     when:
+      visible:
+        text: What does it mean to move to non-custodial\?
       notVisible:
         text: (?-i)What does it mean to move to non-custodial\?
     commands:

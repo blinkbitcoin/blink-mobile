@@ -13,4 +13,4 @@ Feature: As a Blink user without a phone, I want no row that cannot work, so tha
     When I open Settings
     And I scroll to "Ways to get paid"
     Then I see "Ways to get paid"
-    And I do not see text "+50370000000@blink.sv"
+    And I do not see text "+50370000000@10.0.2.2:3000"

@@ -122,6 +122,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Reward wallet empty"'
     when:
+      visible:
+        text: Reward wallet empty
       notVisible:
         text: (?-i)Reward wallet empty
     commands:
@@ -134,6 +136,8 @@ tags:
 - runFlow:
     label: "story-contract: case differs: \"We'll add funds soon. Sorry!\""
     when:
+      visible:
+        text: We'll add funds soon\. Sorry!
       notVisible:
         text: (?-i)We'll add funds soon\. Sorry!
     commands:
@@ -168,6 +172,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Keep digging!"'
     when:
+      visible:
+        text: Keep digging!
       notVisible:
         text: (?-i)Keep digging!
     commands:

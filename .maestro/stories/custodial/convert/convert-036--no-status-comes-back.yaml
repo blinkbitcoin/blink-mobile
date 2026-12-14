@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
+      visible:
+        text: Transfer funds
       notVisible:
         text: (?-i)Transfer funds
     commands:
@@ -155,6 +157,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Error"'
     when:
+      visible:
+        text: Error
       notVisible:
         text: (?-i)Error
     commands:

@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -149,6 +151,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Network error. Please check your connection and try again."'
     when:
+      visible:
+        text: Network error\. Please check your connection and try again\.
       notVisible:
         text: (?-i)Network error\. Please check your connection and try again\.
     commands:
@@ -161,6 +165,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Try again"'
     when:
+      visible:
+        text: Try again
       notVisible:
         text: (?-i)Try again
     commands:

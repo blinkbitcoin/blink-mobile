@@ -78,6 +78,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Restoring your wallet..."'
     when:
+      visible:
+        text: Restoring your wallet\.\.\.
       notVisible:
         text: (?-i)Restoring your wallet\.\.\.
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Welcome to non-custodial Blink"'
     when:
+      visible:
+        text: Welcome to non-custodial Blink
       notVisible:
         text: (?-i)Welcome to non-custodial Blink
     commands:

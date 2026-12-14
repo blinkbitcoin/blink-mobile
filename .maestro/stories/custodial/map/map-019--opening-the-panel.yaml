@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
+      visible:
+        text: Search
       notVisible:
         text: (?-i)Search
     commands:
@@ -90,6 +92,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Suggest business"'
     when:
+      visible:
+        text: Suggest business
       notVisible:
         text: (?-i)Suggest business
     commands:
@@ -102,6 +106,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Location"'
     when:
+      visible:
+        text: Location
       notVisible:
         text: (?-i)Location
     commands:
@@ -114,6 +120,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Name"'
     when:
+      visible:
+        text: Name
       notVisible:
         text: (?-i)Name
     commands:
@@ -126,6 +134,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Move the map to put the pin on the place"'
     when:
+      visible:
+        text: Move the map to put the pin on the place
       notVisible:
         text: (?-i)Move the map to put the pin on the place
     commands:

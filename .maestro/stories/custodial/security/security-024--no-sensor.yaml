@@ -116,6 +116,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
+      visible:
+        text: Security and Privacy
       notVisible:
         text: (?-i)Security and Privacy
     commands:
@@ -172,6 +174,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Biometric sensor is not available."'
     when:
+      visible:
+        text: Biometric sensor is not available\.
       notVisible:
         text: (?-i)Biometric sensor is not available\.
     commands:

@@ -43,6 +43,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Please add additional protection to keep using Blink"'
     when:
+      visible:
+        text: Please add additional protection to keep using Blink
       notVisible:
         text: (?-i)Please add additional protection to keep using Blink
     commands:
@@ -55,6 +57,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Set authenticator"'
     when:
+      visible:
+        text: Set authenticator
       notVisible:
         text: (?-i)Set authenticator
     commands:
@@ -67,6 +71,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Move to non-custodial"'
     when:
+      visible:
+        text: Move to non-custodial
       notVisible:
         text: (?-i)Move to non-custodial
     commands:
@@ -80,6 +86,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Please add additional protection to keep using Blink"'
     when:
+      visible:
+        text: Please add additional protection to keep using Blink
       notVisible:
         text: (?-i)Please add additional protection to keep using Blink
     commands:

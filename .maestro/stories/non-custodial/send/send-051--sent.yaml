@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
+      visible:
+        text: Send to
       notVisible:
         text: (?-i)Send to
     commands:
@@ -199,6 +201,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Sent"'
     when:
+      visible:
+        text: Sent
       notVisible:
         text: (?-i)Sent
     commands:
@@ -211,6 +215,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Receipt"'
     when:
+      visible:
+        text: Receipt
       notVisible:
         text: (?-i)Receipt
     commands:
@@ -223,6 +229,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Close"'
     when:
+      visible:
+        text: Close
       notVisible:
         text: (?-i)Close
     commands:

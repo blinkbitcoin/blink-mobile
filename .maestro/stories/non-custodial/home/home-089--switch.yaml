@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:
@@ -112,6 +114,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Switched to Enhanced"'
     when:
+      visible:
+        text: Switched to Enhanced
       notVisible:
         text: (?-i)Switched to Enhanced
     commands:

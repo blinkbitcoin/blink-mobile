@@ -93,6 +93,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "All Contacts"'
     when:
+      visible:
+        text: All Contacts
       notVisible:
         text: (?-i)All Contacts
     commands:
@@ -127,6 +129,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "No transaction to show"'
     when:
+      visible:
+        text: No transaction to show
       notVisible:
         text: (?-i)No transaction to show
     commands:
@@ -139,6 +143,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
+      visible:
+        text: Send
       notVisible:
         text: (?-i)Send
     commands:

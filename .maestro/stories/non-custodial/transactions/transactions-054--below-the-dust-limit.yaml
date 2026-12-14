@@ -56,6 +56,8 @@ tags:
 - runFlow:
     label: 'story-contract: case differs: "This deposit is too small to claim after fees. Wait for lower fees or refund to an on-chain address."'
     when:
+      visible:
+        text: This deposit is too small to claim after fees\. Wait for lower fees or refund to an on-chain address\.
       notVisible:
         text: (?-i)This deposit is too small to claim after fees\. Wait for lower fees or refund to an on-chain address\.
     commands:

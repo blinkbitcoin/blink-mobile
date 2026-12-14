@@ -59,6 +59,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Wallet is offline"'
     when:
+      visible:
+        text: Wallet is offline
       notVisible:
         text: (?-i)Wallet is offline
     commands:
@@ -71,6 +73,8 @@ onFlowComplete:
 - runFlow:
     label: 'story-contract: case differs: "Try again"'
     when:
+      visible:
+        text: Try again
       notVisible:
         text: (?-i)Try again
     commands:
