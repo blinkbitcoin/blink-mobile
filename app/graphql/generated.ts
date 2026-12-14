@@ -4500,6 +4500,18 @@ export type CardPinUpdateMutationVariables = Exact<{
 
 export type CardPinUpdateMutation = { readonly __typename: 'Mutation', readonly cardPinUpdate: boolean };
 
+export type CardOpenReplacementQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CardOpenReplacementQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly openReplacement?: { readonly __typename: 'CardReplacement', readonly id: string, readonly status: CardReplacementStatus } | null }> } } | null };
+
+export type CardReplacementCancelMutationVariables = Exact<{
+  input: CardReplacementCancelInput;
+}>;
+
+
+export type CardReplacementCancelMutation = { readonly __typename: 'Mutation', readonly cardReplacementCancel: { readonly __typename: 'CardReplacement', readonly id: string, readonly status: CardReplacementStatus } };
+
 export type CardReplacementDispatchMutationVariables = Exact<{
   input: CardReplacementDispatchInput;
 }>;
@@ -8695,6 +8707,91 @@ export function useCardPinUpdateMutation(baseOptions?: Apollo.MutationHookOption
 export type CardPinUpdateMutationHookResult = ReturnType<typeof useCardPinUpdateMutation>;
 export type CardPinUpdateMutationResult = Apollo.MutationResult<CardPinUpdateMutation>;
 export type CardPinUpdateMutationOptions = Apollo.BaseMutationOptions<CardPinUpdateMutation, CardPinUpdateMutationVariables>;
+export const CardOpenReplacementDocument = gql`
+    query cardOpenReplacement {
+  me {
+    id
+    defaultAccount {
+      id
+      ... on ConsumerAccount {
+        cards {
+          id
+          openReplacement {
+            id
+            status
+          }
+        }
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useCardOpenReplacementQuery__
+ *
+ * To run a query within a React component, call `useCardOpenReplacementQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCardOpenReplacementQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCardOpenReplacementQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useCardOpenReplacementQuery(baseOptions?: Apollo.QueryHookOptions<CardOpenReplacementQuery, CardOpenReplacementQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<CardOpenReplacementQuery, CardOpenReplacementQueryVariables>(CardOpenReplacementDocument, options);
+      }
+export function useCardOpenReplacementLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardOpenReplacementQuery, CardOpenReplacementQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<CardOpenReplacementQuery, CardOpenReplacementQueryVariables>(CardOpenReplacementDocument, options);
+        }
+export function useCardOpenReplacementSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardOpenReplacementQuery, CardOpenReplacementQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<CardOpenReplacementQuery, CardOpenReplacementQueryVariables>(CardOpenReplacementDocument, options);
+        }
+export type CardOpenReplacementQueryHookResult = ReturnType<typeof useCardOpenReplacementQuery>;
+export type CardOpenReplacementLazyQueryHookResult = ReturnType<typeof useCardOpenReplacementLazyQuery>;
+export type CardOpenReplacementSuspenseQueryHookResult = ReturnType<typeof useCardOpenReplacementSuspenseQuery>;
+export type CardOpenReplacementQueryResult = Apollo.QueryResult<CardOpenReplacementQuery, CardOpenReplacementQueryVariables>;
+export const CardReplacementCancelDocument = gql`
+    mutation cardReplacementCancel($input: CardReplacementCancelInput!) {
+  cardReplacementCancel(input: $input) {
+    id
+    status
+  }
+}
+    `;
+export type CardReplacementCancelMutationFn = Apollo.MutationFunction<CardReplacementCancelMutation, CardReplacementCancelMutationVariables>;
+
+/**
+ * __useCardReplacementCancelMutation__
+ *
+ * To run a mutation, you first call `useCardReplacementCancelMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardReplacementCancelMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardReplacementCancelMutation, { data, loading, error }] = useCardReplacementCancelMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardReplacementCancelMutation(baseOptions?: Apollo.MutationHookOptions<CardReplacementCancelMutation, CardReplacementCancelMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CardReplacementCancelMutation, CardReplacementCancelMutationVariables>(CardReplacementCancelDocument, options);
+      }
+export type CardReplacementCancelMutationHookResult = ReturnType<typeof useCardReplacementCancelMutation>;
+export type CardReplacementCancelMutationResult = Apollo.MutationResult<CardReplacementCancelMutation>;
+export type CardReplacementCancelMutationOptions = Apollo.BaseMutationOptions<CardReplacementCancelMutation, CardReplacementCancelMutationVariables>;
 export const CardReplacementDispatchDocument = gql`
     mutation cardReplacementDispatch($input: CardReplacementDispatchInput!) {
   cardReplacementDispatch(input: $input) {
