@@ -1,7 +1,6 @@
 import { LNURL_DOMAINS } from '@app/config/appinfo';
 import type { BlinkInstanceName } from '@app/config/blink-instances';
 import { getDevScenario } from '@app/config/dev-scenario';
-import { FlagOverride, getFeatureFlagOverrides } from '@app/config/feature-flag-overrides';
 import { Network } from '@breeztech/breez-sdk-spark-react-native';
 import RNConfig from 'react-native-config';
 import { CachesDirectoryPath, DocumentDirectoryPath } from 'react-native-fs';
@@ -183,11 +182,7 @@ export const hasDevSparkTokenScenario = (scenario: string | null): boolean =>
 
 export const sparkTokenIdentifierFor = (network: Network): string | null => {
   if (network === Network.Mainnet) return requireMainnetTokenIdentifier();
-  if (
-    __DEV__ &&
-    (hasDevSparkTokenScenario(getDevScenario()) ||
-      getFeatureFlagOverrides().restrictedRegion === FlagOverride.Off)
-  ) {
+  if (__DEV__ && hasDevSparkTokenScenario(getDevScenario())) {
     return DEV_REGTEST_SPARK_TOKEN;
   }
   return RNConfig.SPARK_REGTEST_TOKEN_IDENTIFIER || null;
