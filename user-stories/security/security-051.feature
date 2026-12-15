@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want my phrase never painted where it can be
   protection could not be turned on." with "Try Again" and "Back".
 
   Scenario: Protection unavailable
-    Given network fault injection is active
+    Given dev scenario "security:screen-capture-fail" is active
     And my active account is non-custodial
     When I open Settings and tap "Backup phrase"
     And I tap "I understand nobody can recover my wallet if I lose this phrase"

@@ -1,6 +1,7 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BackendFeatureGate } from '@app/components/backend-feature-gate';
 import CustomModal from '@app/components/custom-modal/custom-modal';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
@@ -287,6 +288,12 @@ const EarnMapScreenContent: React.FC = () => {
       // oxlint-disable-next-line react/purity -- keep the per-render clock check, any fix changes when the gate opens
       canDoNextSection = !notBefore || new Date() > notBefore;
     }
+  }
+
+  const devScenario = useDevScenario();
+  if (__DEV__ && devScenario === 'earn:all-completed') {
+    currSection = sectionsData.length;
+    progress = 1;
   }
 
   const onPressSection = (section: EarnSectionType, nextSectionNotYetAvailable: boolean) => {

@@ -11,7 +11,7 @@ Feature: As a developer, I want a warning before losing an unseen key, so that I
 
   Scenario: The guard cannot be turned on
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "security:screen-capture-fail" is active
     When I open "API integration"
     And I tap "Back"
     Then I see "Discard this API key?", "Cancel" and "Discard"

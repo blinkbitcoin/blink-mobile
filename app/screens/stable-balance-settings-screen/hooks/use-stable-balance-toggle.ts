@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useDollarBalanceGate } from '@app/hooks/use-dollar-balance-restricted';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { logSelfCustodialStableBalanceActivated } from '@app/self-custodial/analytics';
@@ -72,6 +73,9 @@ export const useStableBalanceToggle = ({
       setBusy(true);
       setPendingValue(activate);
       try {
+        if (__DEV__ && getDevScenario() === 'settings:stable-balance-fail') {
+          throw new Error('Stable Balance toggle failed');
+        }
         if (activate) {
           await activateStableBalance(sdk, SparkToken.Label);
           logSelfCustodialStableBalanceActivated({ label: SparkToken.Label });
