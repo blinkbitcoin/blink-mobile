@@ -965,6 +965,50 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
           },
         })
       : null,
+  'onboarding:kyc-start-fail': (op) =>
+    op.operationName === 'kycFlowStart' ? networkError() : null,
+  'onboarding:email-verify-ok': (op) => {
+    if (op.operationName === 'userEmailRegistrationInitiate') {
+      return of({
+        data: {
+          userEmailRegistrationInitiate: {
+            __typename: 'UserEmailRegistrationInitiatePayload',
+            emailRegistrationId: 'fixture-email-reg-1',
+            errors: [],
+            me: {
+              __typename: 'User',
+              id: 'fixture-user-1',
+              email: {
+                __typename: 'Email',
+                address: 'hal@finney.org',
+                verified: false,
+              },
+            },
+          },
+        },
+      });
+    }
+    if (op.operationName === 'userEmailRegistrationValidate') {
+      return of({
+        data: {
+          userEmailRegistrationValidate: {
+            __typename: 'UserEmailRegistrationValidatePayload',
+            errors: [],
+            me: {
+              __typename: 'User',
+              id: 'fixture-user-1',
+              email: {
+                __typename: 'Email',
+                address: 'hal@finney.org',
+                verified: true,
+              },
+            },
+          },
+        },
+      });
+    }
+    return null;
+  },
 };
 
 export const isDevScenarioAvailable = (instanceId: string): boolean =>

@@ -9,7 +9,7 @@ Feature: As a Blink user, I want to know Telegram did not open, so that I instal
   A failure to open the link reads "Failed to open Telegram. Please make sure the app is installed."
 
   Scenario: Cannot open Telegram
-    Given network fault injection is active
+    Given dev scenario "onboarding:telegram-open-error" is active
     And I am not logged in
     When I open "Login"
     And I tap "Telegram"

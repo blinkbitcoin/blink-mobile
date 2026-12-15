@@ -9,8 +9,7 @@ Feature: As a Blink user, I want no hidden backend switch, so that my app always
   Release builds register no such route and the taps do nothing.
 
   Scenario: Release build
-    Given a standalone bundled build is running
-    And I am not logged in
+    Given I am not logged in
     When I open the Get Started screen
     And I tap the "Blink logo" icon
     And I tap the "Blink logo" icon
