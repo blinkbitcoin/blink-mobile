@@ -16,6 +16,6 @@ Feature: As a Blink user, I want a warning before I pay a fee out of proportion,
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I tap text "1000"
+    And I enter "1000" on the keypad
     And I tap "Next"
     Then a sheet reads "High fee alert!"

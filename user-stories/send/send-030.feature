@@ -15,6 +15,6 @@ Feature: As a Blink user, I want a nudge toward Lightning when on-chain is expen
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I tap text "5000"
+    And I enter "5000" on the keypad
     And I tap "Next"
     Then I see "High fee. We recommend Lightning."

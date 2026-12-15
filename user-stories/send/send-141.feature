@@ -14,7 +14,7 @@ Feature: As a Blink user, I want to lower the amount without re-entering the rec
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I tap text "900"
+    And I enter "900" on the keypad
     And I tap "Next"
     And I tap "Change amount"
     Then the button reads "Add amount" and is disabled

@@ -14,7 +14,7 @@ Feature: As a Blink user, I want no alert on dust, so that a small tip is not in
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I tap text "50"
+    And I enter "50" on the keypad
     And I tap "Next"
     Then I see "Slide to send"
     And I do not see "High fee alert!"

@@ -60,6 +60,7 @@ describe('canonical step matchers', () => {
       ['When I swipe left', [swipe('left')], null],
       ['When I swipe the QR code left', [swipe('left', a11y('QR-Code'))], null],
       ['When I tap the unclaimed deposits banner', [tap(textStartsWith('Total: '))], null],
+      ['When I enter "50" on the keypad', [tap(text('5')), tap(text('0'))], null],
       ['When I pull to refresh', [swipe('down')], null],
       ['When I slide to transfer', [swipe('right', textStartsWith('Transfer '))], null],
       [
