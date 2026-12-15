@@ -44,7 +44,7 @@ the fee comes on top, as from the Bitcoin wallet (ruled 2026-12-08, #2503).
 | Lightning invoice, no amount | sats; USDB base units on a send-all | `ToBitcoin`; USDB named on a send-all | fee on top; `FeesIncluded` on a send-all | yes | as a Lightning address | as a Lightning address |
 | Lightning invoice with an amount | none (the invoice's) | `ToBitcoin`, sized by the SDK | fee on top | no | the conversion's cost and the routing fee | the USDB it spends moved ≤ 1¢ |
 | Spark address | USDB base units | USDB transfer, no conversion | none | yes | 0 | send-all: the USDB it spends differs; a typed amount: no |
-| Bitcoin address (on-chain) | sats | `ToBitcoin` | fee on top | no | the conversion's cost and the chosen speed's fee | the USDB it spends moved ≤ 1¢, and a quote the SDK won't replace |
+| Bitcoin address (on-chain) | sats | `ToBitcoin` | fee on top | no | the conversion's cost and the chosen speed's fee | the USDB it spends moved ≤ 1¢; no quote expiry, as the SDK prices the on-chain leg after converting |
 
 - **Send-all** sends the exact USDB balance, read from the SDK (`fetchUsdbBalance`) each
   time the send is prepared, for the quote and for the send. The balance on screen is
