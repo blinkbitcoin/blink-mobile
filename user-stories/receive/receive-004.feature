@@ -11,12 +11,10 @@ Feature: As a Blink user, I want to choose my Lightning address, so that people 
 
   Scenario: Saved
     Given I am logged in to a custodial account
-    And I am on "Receive"
-    When I tap "Set Username"
+    When I open Settings and tap "Create Lightning address"
     And I tap text "SatoshiNakamoto"
     And I type "maria"
     And I hide the keyboard
     And I tap "Set Lightning address"
-    Then I see "Lightning address"
-    And I see text "maria@10.0.2.2:3000"
+    Then I see text "maria@10.0.2.2:3000"
     And I do not see "Choose well – it cannot be changed later!"

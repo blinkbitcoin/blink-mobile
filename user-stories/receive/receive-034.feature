@@ -11,8 +11,7 @@ Feature: As a Blink user, I want the length rule stated, so that I fix the name 
 
   Scenario: Too short
     Given I am logged in to a custodial account
-    And I am on "Receive"
-    When I tap "Set Username"
+    When I open Settings and tap "Create Lightning address"
     And I tap text "SatoshiNakamoto"
     And I type "ab"
     And I hide the keyboard

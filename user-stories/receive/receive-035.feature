@@ -11,8 +11,7 @@ Feature: As a Blink user, I want the allowed characters stated, so that my addre
 
   Scenario: Invalid character
     Given I am logged in to a custodial account
-    And I am on "Receive"
-    When I tap "Set Username"
+    When I open Settings and tap "Create Lightning address"
     And I tap text "SatoshiNakamoto"
     And I type "maria!"
     And I hide the keyboard
