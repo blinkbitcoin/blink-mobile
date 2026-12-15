@@ -19,6 +19,7 @@ const DRAWN = {
   keypadDigits: [...'0123456789'],
   lightningAddressPlaceholder: 'SatoshiNakamoto',
   qrCodeA11y: 'QR-Code',
+  unclaimedDepositBannerA11y: 'unclaimed-deposit-banner',
   copiedDescription: 'Description has been copied to clipboard',
   depositFeePrefix: 'Deposit fee:',
   tryAgainInPrefix: 'Try again in',

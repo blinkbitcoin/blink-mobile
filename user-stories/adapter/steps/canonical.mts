@@ -107,6 +107,7 @@ export default [
       ? [swipe(direction as Direction, a11y('QR-Code'))]
       : null,
   ),
+  When('I tap the unclaimed deposits banner', () => [tap(a11y('unclaimed-deposit-banner'))]),
   When('I pull to refresh', () => [swipe('down')]),
   When('I slide to transfer', () => [swipe('right', textStartsWith('Transfer '))]),
   When('I type {string} into {string}', (value, field) =>

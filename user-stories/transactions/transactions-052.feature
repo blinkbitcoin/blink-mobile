@@ -11,6 +11,6 @@ Feature: As a non-custodial user, I want finished deposits gone, so that the lis
   Scenario: Refunded
     Given my active account is non-custodial
     And dev scenario "sc:unclaimed:refunded" is active
-    When I tap text "unclaimed deposit"
+    When I tap the unclaimed deposits banner
     Then I see "Unclaimed Deposits"
     And I do not see text "Claim 50,000 sats"

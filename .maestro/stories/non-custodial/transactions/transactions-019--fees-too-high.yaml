@@ -40,7 +40,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)unclaimed deposit
+        text: (?-i)unclaimed-deposit-banner
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -48,14 +48,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)unclaimed deposit
+          text: (?-i)unclaimed-deposit-banner
 - runFlow:
-    label: 'story-contract: case differs: "unclaimed deposit"'
+    label: 'story-contract: case differs: "unclaimed-deposit-banner"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: unclaimed deposit
+          text: unclaimed-deposit-banner
 - extendedWaitUntil:
     visible:
       text: Network fees are too high to claim \(3000 sats required\)\. Try again later or refund to an on-chain address\.

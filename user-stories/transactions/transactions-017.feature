@@ -12,6 +12,6 @@ Feature: As a non-custodial user, I want to see deposits that did not land in my
   Scenario: Two deposits waiting
     Given my active account is non-custodial
     And dev scenario "sc:unclaimed" is active
-    When I tap text "unclaimed deposit"
+    When I tap the unclaimed deposits banner
     Then I see text "Claim 50,000 sats"
     And I see text "Claim 2,000 sats"
