@@ -12,6 +12,7 @@ Feature: As a Blink user, I want my choice kept, so that the phone does not chan
     Given I am on "the language screen"
     When I tap text "Español"
     And I restart the app
-    And I open Settings
-    Then I see "Language"
+    And I tap text "Configuración"
+    And I scroll to text "Idioma"
+    Then I see text "Idioma"
     And I see text "Español"

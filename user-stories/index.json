@@ -13197,7 +13197,7 @@
       "scenarios": [
         {
           "name": "Clearing and closing",
-          "hash": "sha256:4d0b757c567e2fd972b13ecbf5435e836268f25034f80d6997c83c00f2c14526"
+          "hash": "sha256:0f013a371b05ededba296f21a182c91947a09fccbbc0859608edf3d643fda830"
         }
       ],
       "hash": "sha256:f53488a2bfd93c2694c5ce47a49b6af8fd657e2677d0e2ceb4fdffd7e4b3e549",
@@ -28044,7 +28044,7 @@
       "scenarios": [
         {
           "name": "Searching and picking a currency",
-          "hash": "sha256:40bf1590bea56756f9843a527dd9c8d784dd6fe2a75e95c55f7c873854d139d7"
+          "hash": "sha256:e1d6bad1f52a7f939c4bfd6de02f41299efd989b5a14f7152f91b37902204a3f"
         }
       ],
       "hash": "sha256:da8afd1ac90b939bfa2ae675be2e8a034c36a88a8d558bb46915d4e8c6cb7c0d",
@@ -28125,7 +28125,7 @@
       "scenarios": [
         {
           "name": "Picking a language",
-          "hash": "sha256:0897c682f7fb9a7e14effc0f5fc213e2016984c76791fa9b217812839aa7203f"
+          "hash": "sha256:5308de3ca6cbd819869d5a1edeefabc8126d2f3004a1e3b1eb28a4d32f027494"
         }
       ],
       "hash": "sha256:bec087c8f1089164f3f7881740075d5a8b8b0888656dc29f5577c42a21c3bfb2",
@@ -28151,7 +28151,7 @@
       "scenarios": [
         {
           "name": "Back to the OS language",
-          "hash": "sha256:d716b4fd02dc37ce59bc946a2ed380d74a4161f8da14d13b573707aa6deb134b"
+          "hash": "sha256:854c4f35b73ba03e905652896241de4ebf7f160a6e91241a1fd759aa49038215"
         }
       ],
       "hash": "sha256:6f261e7e798b21f45011ac0932167b7503c05849f85a408cb92d9e385257b19c",
@@ -28232,7 +28232,7 @@
       "scenarios": [
         {
           "name": "A picked language is kept",
-          "hash": "sha256:9c5375f6e18c515e90752d19376af29d2b5e0a8f9b708500b26e39a0a5dbfbee"
+          "hash": "sha256:590a8ee980510c281bdd95259944531b1c733dbbd469f1bb0a532841310c0963"
         }
       ],
       "hash": "sha256:e152a2e3e5dc120a6db5c0a24d94b8c40b5b5dd794ec8b816f4bf90e19a0d555",
@@ -28932,7 +28932,7 @@
       "scenarios": [
         {
           "name": "Active and inactive keys",
-          "hash": "sha256:9814af24cfcb8d441cac8896b69b732ee46fccb480b98790dd98b4205675af4e"
+          "hash": "sha256:123dfb13ce007141e593c0e13beeb2ce25b7548349f3e0d300eeb72bc43eb92d"
         }
       ],
       "hash": "sha256:bff2c06fc9b92c27ae5cd5e73c10766803d5585b6cc5f98eb1f874c68dc027a2",
@@ -28959,7 +28959,7 @@
       "scenarios": [
         {
           "name": "Only inactive keys",
-          "hash": "sha256:39f4fa51eeeca56e638bab8791d2ed5097021e0607f5e40510f1e04cbddad54f"
+          "hash": "sha256:f09c2c9f8ce528d5b93a9f614665882e523433288ad3d505530f3e7251440d7a"
         }
       ],
       "hash": "sha256:0612a91a41ebd40bdf15a66982ef7dc6e8e920eb6e6b5968f31be912948a6f7b",
@@ -29202,7 +29202,7 @@
       "scenarios": [
         {
           "name": "Revoking",
-          "hash": "sha256:36269142d621995158182497f15c7baff22868877985733327ae912afe4f161f"
+          "hash": "sha256:dcbd05e46aef3bd07cf5b550bcc4a6c87ab9c9856c14f0e9253c0588459576f3"
         }
       ],
       "hash": "sha256:f1766cb228de4bd9dd2424b236ff349b5801f84cc65498753cf0809cda53ef9b",
@@ -29229,7 +29229,7 @@
       "scenarios": [
         {
           "name": "Going back",
-          "hash": "sha256:3c6bd7fce23f572a52e54575abaf3aeead2dc513e5126018c0e9b11773ab8ba5"
+          "hash": "sha256:72d1453d3bd83eb8dac9c9653c59ad0538ce5e52b3c1605c1f68adbea6b4f8f6"
         }
       ],
       "hash": "sha256:e574d936d5d382e8a5382ac46f04652f0f1251fdb9e120b3e4766b2a79189229",

@@ -15,5 +15,6 @@ Feature: As a Blink user, I want amounts in my own currency, so that prices make
     Then I see text "EUR - Euro - 🇪🇺"
     When I tap text "EUR - Euro - 🇪🇺"
     And I press back
+    And I scroll to "Display currency"
     Then I see "Display currency"
     And I see text "EUR"

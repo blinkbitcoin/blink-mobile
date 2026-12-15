@@ -14,6 +14,6 @@ Feature: As a developer, I want the safe choice first, so that I do not revoke b
     When I type "Shop" into "Key name"
     And I tap "Create API key"
     And I scroll to and tap "Done"
-    And I tap text "Shop"
+    And I tap the "Revoke" icon
     And I tap "Go back"
     Then I see text "Shop"

@@ -15,7 +15,7 @@ Feature: As a developer, I want my keys in order, so that I find the latest.
     When I type "Old" into "Key name"
     And I tap "Create API key"
     And I scroll to and tap "Done"
-    And I tap text "Old"
+    And I tap the "Revoke" icon
     And I tap "Revoke"
     And I tap "Create API key"
     And I type "Shop" into "Key name"

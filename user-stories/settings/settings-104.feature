@@ -14,7 +14,7 @@ Feature: As a developer, I want to see why a key stopped, so that I know whether
     When I type "Old" into "Key name"
     And I tap "Create API key"
     And I scroll to and tap "Done"
-    And I tap text "Old"
+    And I tap the "Revoke" icon
     And I tap "Revoke"
     Then I see "Create API key"
     And I see text "Inactive keys (1)"

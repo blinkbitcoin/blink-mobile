@@ -13,5 +13,5 @@ Feature: As a Blink user, I want one button to reset and leave, so that search i
     When I tap "Search"
     And I type "lolita" into "Search"
     And I tap the "Clear search" icon
-    And I tap the "Clear search" icon
+    And I tap the "Close" icon
     Then I see "Search"

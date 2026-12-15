@@ -17,7 +17,7 @@ Feature: As a merchant, I want to revoke a key, so that a leaked integration sto
     And I tap "Create API key"
     And I scroll to and tap "Done"
     Then I see text "Shop"
-    When I tap text "Shop"
+    When I tap the "Revoke" icon
     Then the modal "Revoke API key?" opens
     When I tap "Revoke"
     Then the toast "API key revoked" appears
