@@ -18,6 +18,5 @@ Feature: As a Blink user, I want to retry from review, so that a passing failure
     And I tap text "1"
     And I tap "Next"
     And I slide to send
-    And I see "Something went wrong"
-    And I press back
+    And I see text "Network request failed"
     Then "Slide to send" is enabled
