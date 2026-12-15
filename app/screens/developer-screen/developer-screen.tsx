@@ -318,6 +318,16 @@ export const DeveloperScreen: React.FC = () => {
             <DevScenarioControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
           )}
           {__DEV__ && (
+            <FeatureFlagOverrideControls
+              overrides={flagOverrides}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {__DEV__ && (
             <Button
               title="Open logged-out tabs"
               containerStyle={styles.button}
@@ -365,16 +375,6 @@ export const DeveloperScreen: React.FC = () => {
             onChangeText={setNewToken}
             selectTextOnFocus
           />
-          {__DEV__ && (
-            <FeatureFlagOverrideControls
-              overrides={flagOverrides}
-              buttonStyles={{
-                selected: styles.selectedInstanceButton,
-                notSelected: styles.notSelectedInstanceButton,
-              }}
-              headerStyle={styles.textHeader}
-            />
-          )}
           {__DEV__ && (
             <BtcMapFixtureControls
               mode={btcMapFixtureMode}
