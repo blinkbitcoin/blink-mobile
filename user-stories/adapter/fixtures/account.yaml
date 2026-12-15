@@ -21,19 +21,20 @@ appId: ${APP_ID}
           timeout: 180000
       - tapOn:
           text: 'Blink logo'
-          repeat: 3
-          delay: 200
+          repeat: 4
+          delay: 120
       - scrollUntilVisible:
           element: '^Local$'
-          speed: 65
+          speed: 90
           timeout: 60000
-          centerElement: true
       - tapOn: '^Local$'
       - scrollUntilVisible:
-          element: 'Access token'
-          speed: 65
-          centerElement: true
-      - tapOn: 'Access token'
+          element:
+            id: 'Input access token'
+          speed: 75
+          timeout: 20000
+      - tapOn:
+          id: 'Input access token'
       - inputText: ${output.account.token}
       # Closes the keyboard (hideKeyboard presses Back on Android, which would leave the
       # screen unsaved); a tap on a button while it is open only closes it.
@@ -58,13 +59,12 @@ appId: ${APP_ID}
           timeout: 180000
       - tapOn:
           text: 'Blink logo'
-          repeat: 3
-          delay: 200
+          repeat: 4
+          delay: 120
       - scrollUntilVisible:
           element: '^Local$'
-          speed: 65
+          speed: 90
           timeout: 60000
-          centerElement: true
       - tapOn: '^Local$'
       - scrollUntilVisible:
           element: 'Save changes'
@@ -96,15 +96,16 @@ appId: ${APP_ID}
                 delay: 200
             - scrollUntilVisible:
                 element: '^Local$'
-                speed: 65
+                speed: 90
                 timeout: 60000
-                centerElement: true
             - tapOn: '^Local$'
             - scrollUntilVisible:
-                element: 'Access token'
-                speed: 65
-                centerElement: true
-            - tapOn: 'Access token'
+                element:
+                  id: 'Input access token'
+                speed: 75
+                timeout: 20000
+            - tapOn:
+                id: 'Input access token'
             - inputText: ${output.account.extraToken}
             - pressKey: Enter
             - scrollUntilVisible:
@@ -146,15 +147,19 @@ appId: ${APP_ID}
           commands:
             - tapOn: 'Settings'
             - scrollUntilVisible:
-                element: '.*Detected: .*'
+                element:
+                  id: 'Version Build Text'
+                speed: 75
+                timeout: 60000
                 centerElement: true
             - tapOn:
-                text: '.*Detected: .*'
+                id: 'Version Build Text'
                 repeat: 3
                 delay: 200
             - scrollUntilVisible:
                 element: 'Seed contacts'
-                speed: 90
+                speed: 75
+                timeout: 60000
                 centerElement: true
             - tapOn: 'Seed contacts input'
             - inputText: ${output.account.contacts}

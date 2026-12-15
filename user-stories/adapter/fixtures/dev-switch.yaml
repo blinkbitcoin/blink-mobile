@@ -16,8 +16,8 @@ appId: ${APP_ID}
     commands:
       - tapOn:
           text: 'Blink logo'
-          repeat: 3
-          delay: 200
+          repeat: 4
+          delay: 120
       - runFlow: dev-switch-set.yaml
 - runFlow:
     when:
