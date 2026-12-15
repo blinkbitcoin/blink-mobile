@@ -34,28 +34,8 @@ tags:
     env:
       STORY: non-custodial/transactions/transactions-019--fees-too-high
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)unclaimed-deposit-banner
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)unclaimed-deposit-banner
-- runFlow:
-    label: 'story-contract: case differs: "unclaimed-deposit-banner"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: unclaimed-deposit-banner
+- tapOn:
+    text: You have .*
 - extendedWaitUntil:
     visible:
       text: Network fees are too high to claim \(3000 sats required\)\. Try again later or refund to an on-chain address\.
