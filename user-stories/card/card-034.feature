@@ -13,7 +13,7 @@ Feature: As a Blink user, I want to know a fee may come later, so that a future 
 
   Scenario: The free offer
     Given a Blink Card backend is available
-    And I am on "Blink Card"
+    When I open the deep link "blink://card/onboarding/subscribe"
     Then I see "Free"
     And I see "for now"
     And I see "Blink Card"

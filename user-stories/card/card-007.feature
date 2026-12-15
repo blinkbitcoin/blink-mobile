@@ -12,7 +12,7 @@ Feature: As a Blink user, I want the approval to feel like one, so that I know I
 
   Scenario: Ready
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Close"
+    When I open the deep link "blink://card/onboarding/approved"
     Then I see "Your Blink Card is ready!"
     And I see "You can now activate your card and start using it"
+    When I tap "Close"

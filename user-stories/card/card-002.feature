@@ -11,10 +11,10 @@ Feature: As a Blink user, I want the invitation to say what I am invited to, so 
 
   Scenario: The welcome
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Let's go"
+    When I open the deep link "blink://card/onboarding"
     Then I see "Welcome onboard"
     And I see "To Blink Orange"
     And I see "The Blink Card"
     And I see "for"
     And I see "Bitcoiners"
+    When I tap "Let's go"

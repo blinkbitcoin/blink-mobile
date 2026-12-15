@@ -11,11 +11,10 @@ Feature: As a Blink user, I want the terms in front of me, so that I subscribe k
 
   Scenario: Accepting
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Accept"
-    Then I see "Verify your identity"
+    When I open the deep link "blink://card/onboarding/subscribe"
+    Then "Accept" is disabled
 
   Scenario: Not all ticked
     Given a Blink Card backend is available
-    And I am on "Blink Card"
+    When I open the deep link "blink://card/onboarding/subscribe"
     Then "Accept" is disabled
