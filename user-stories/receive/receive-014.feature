@@ -14,4 +14,4 @@ Feature: As a merchant, I want an unmistakable signal that the payment arrived, 
     And dev scenario "receive:paid" is active
     And I am on "Receive"
     When I wait 1 seconds
-    Then I see the "Success Icon" icon
+    Then I see text "Success Icon"
