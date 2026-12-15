@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Need help\? Contact us\.
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Need help? Contact us."'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Need help\? Contact us\.
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

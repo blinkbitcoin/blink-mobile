@@ -108,7 +108,9 @@ const switchIn = (selector: Readonly<Record<string, string>>, on: boolean | null
 const ONLINE: Command = { setAirplaneMode: 'disabled' };
 
 const COMMANDS: Commands = {
-  launch: ({ clearState }) => [{ launchApp: { clearState } }],
+  launch: ({ clearState, stopApp }) => [
+    { launchApp: { clearState, ...(stopApp === undefined ? {} : { stopApp }) } },
+  ],
   tap: ({ target }, context) => tapCommands(target, context),
   type: ({ text, target }, context) => [
     ...(target === null ? [] : tapCommands(target, context)),

@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Switch account
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Switch account"'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Switch account
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

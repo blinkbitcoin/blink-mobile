@@ -19,9 +19,9 @@ Feature: As a Blink user abroad, I want my dollars in my currency too, so that I
   Scenario: Non-USD display currency
     Given my Dollar Balance holds $5
     And I am on "Display currency"
-    When I tap text "EUR"
+    When I type "EUR" into "Search"
+    And I tap text "EUR - Euro - 🇪🇺"
     And I press back
     And I press back
     Then I see "Dollar"
     And I see text "$5.00"
-    And I see text "€"

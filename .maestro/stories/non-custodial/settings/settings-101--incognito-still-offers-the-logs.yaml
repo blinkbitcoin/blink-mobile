@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Advanced
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Advanced"'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Advanced
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Download logs

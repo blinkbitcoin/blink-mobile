@@ -13,6 +13,6 @@ Feature: As a Blink user, I want an abandoned drain forgotten, so that my next t
     And my Bitcoin Balance holds 10,000 sats
     And I am on "Transfer funds"
     When I press back
-    And I open "Transfer funds"
+    And I tap "Transfer"
     Then the top row shows "Bitcoin" and the bottom row shows "Dollar"
     And I see text "25%"

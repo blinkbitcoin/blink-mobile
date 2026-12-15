@@ -94,7 +94,7 @@ export default [
     ...open(first, context),
     tap(text(second)),
   ]),
-  step('I open the app', () => [launch({ clearState: false })]),
+  step('I open the app', () => [launch({ clearState: false, stopApp: true })]),
   step('Home loads', homeLoaded),
   step('Home opens', homeLoaded),
   step('Home is focused', homeLoaded),

@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Export all transactions
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Export all transactions"'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Export all transactions
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

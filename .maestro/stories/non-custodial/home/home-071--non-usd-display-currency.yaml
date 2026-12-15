@@ -76,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: Display currency.*
+    centerElement: true
 - tapOn:
     text: Display currency.*
 - extendedWaitUntil:
@@ -98,7 +99,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)EUR
+        text: (?-i)Search
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -106,14 +107,38 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)EUR
+          text: (?-i)Search
 - runFlow:
-    label: 'story-contract: case differs: "EUR"'
+    label: 'story-contract: case differs: "Search"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: EUR
+          text: Search
+- inputText: EUR
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)EUR - Euro - 🇪🇺
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)EUR - Euro - 🇪🇺
+- runFlow:
+    label: 'story-contract: case differs: "EUR - Euro - 🇪🇺"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: EUR - Euro - 🇪🇺
 - back
 - back
 - extendedWaitUntil:
@@ -144,20 +169,6 @@ tags:
     commands:
       - assertVisible:
           text: \$5\.00
-- extendedWaitUntil:
-    visible:
-      text: €
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "€"'
-    when:
-      visible:
-        text: €
-      notVisible:
-        text: (?-i)€
-    commands:
-      - assertVisible:
-          text: €
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

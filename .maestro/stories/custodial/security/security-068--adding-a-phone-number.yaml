@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Phone number
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Phone number"'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Phone number
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

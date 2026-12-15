@@ -76,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Security and privacy
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Security and privacy"'
@@ -86,6 +87,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Security and privacy
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -350,6 +352,7 @@ tags:
     timeout: 15000
 - launchApp:
     clearState: false
+    stopApp: true
 - extendedWaitUntil:
     visible:
       text: Enter your PIN code

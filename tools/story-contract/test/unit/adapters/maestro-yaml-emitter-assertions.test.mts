@@ -9,6 +9,7 @@ import {
   expectBelow,
   expectSwitch,
   expectVisible,
+  launch,
   scroll,
   text,
 } from '../../../src/dsl/index.mts';
@@ -67,5 +68,10 @@ describe('MaestroYamlEmitter positional and state-agnostic assertions', () => {
     const yaml = emit([scroll(text('You Earned'), 'up')]);
     assert.ok(yaml.includes('direction: UP'), yaml);
     assert.ok(yaml.includes('speed: 90'), yaml);
+  });
+
+  it('emits stopApp on launch when requested', () => {
+    const yaml = emit([launch({ clearState: false, stopApp: true })]);
+    assert.ok(yaml.includes('stopApp: true'), yaml);
   });
 });

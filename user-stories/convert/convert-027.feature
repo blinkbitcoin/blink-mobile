@@ -15,5 +15,5 @@ Feature: As a Blink user, I want the field I type in focused, so that I start ty
     When I type "1" into "Dollar"
     And I tap the "Swap accounts" icon
     And I press back
-    And I open "Transfer funds"
+    And I tap "Transfer"
     Then the top row shows "Dollar" and the bottom row shows "Bitcoin"

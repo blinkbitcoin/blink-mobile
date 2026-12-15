@@ -171,7 +171,7 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   ['When the user opens the "Send" tab', route('Send')],
   ['When I open "Send" and tap "Receive"', [...route('Send'), tap(text(RECEIVE))]],
   ['When I open "Cancel" and tap "Receive"', [tap(text('Cancel')), tap(text(RECEIVE))]],
-  ['When I open the app', [launch({ clearState: false })]],
+  ['When I open the app', [launch({ clearState: false, stopApp: true })]],
   ['When Home loads', HOME_LOADED],
   ['When Home opens', HOME_LOADED],
   ['When Home is focused', HOME_LOADED],

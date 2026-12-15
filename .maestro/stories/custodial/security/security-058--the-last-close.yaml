@@ -29,6 +29,7 @@ tags:
       PHASE: steps
 - launchApp:
     clearState: false
+    stopApp: true
 - extendedWaitUntil:
     visible:
       text: This is the last time you can dismiss this\.

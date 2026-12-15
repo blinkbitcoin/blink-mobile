@@ -15,6 +15,7 @@ const CASES: readonly (readonly [string, unknown])[] = [
       {
         kind: 'launch',
         clearState: false,
+        stopApp: true,
       },
     ],
   ],

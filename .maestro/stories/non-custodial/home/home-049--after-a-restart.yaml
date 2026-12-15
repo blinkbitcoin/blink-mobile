@@ -115,6 +115,7 @@ tags:
           text: Balance · SATS
 - launchApp:
     clearState: false
+    stopApp: true
 - extendedWaitUntil:
     visible:
       text: Balance · USD

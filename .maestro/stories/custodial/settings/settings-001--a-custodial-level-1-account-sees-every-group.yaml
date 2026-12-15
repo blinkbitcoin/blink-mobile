@@ -132,6 +132,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Preferences
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Preferences"'
@@ -142,6 +143,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Preferences
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Preferences
@@ -175,6 +177,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Support
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Support"'
@@ -185,6 +188,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Support
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Advanced

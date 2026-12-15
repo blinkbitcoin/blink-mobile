@@ -76,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: Language.*
+    centerElement: true
 - tapOn:
     text: Language.*
 - extendedWaitUntil:
@@ -116,6 +117,7 @@ tags:
           text: Español
 - launchApp:
     clearState: false
+    stopApp: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

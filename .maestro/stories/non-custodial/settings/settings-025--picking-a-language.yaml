@@ -76,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: Language.*
+    centerElement: true
 - tapOn:
     text: Language.*
 - extendedWaitUntil:

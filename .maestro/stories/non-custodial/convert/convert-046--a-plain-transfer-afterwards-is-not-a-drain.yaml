@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Transfer
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Transfer"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Transfer
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -107,7 +109,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Transfer funds
+        text: (?-i)Transfer
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -115,14 +117,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Transfer funds
+          text: (?-i)Transfer
 - runFlow:
-    label: 'story-contract: case differs: "Transfer funds"'
+    label: 'story-contract: case differs: "Transfer"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Transfer funds
+          text: Transfer
 - extendedWaitUntil:
     visible:
       text: Bitcoin

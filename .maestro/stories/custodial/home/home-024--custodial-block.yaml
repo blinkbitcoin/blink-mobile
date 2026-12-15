@@ -29,6 +29,7 @@ tags:
       PHASE: steps
 - launchApp:
     clearState: false
+    stopApp: true
 - extendedWaitUntil:
     visible:
       text: Restricted region detected

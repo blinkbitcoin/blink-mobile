@@ -20,6 +20,7 @@ const CASES: readonly (readonly [string, unknown, string | null])[] = [
       {
         kind: 'launch',
         clearState: false,
+        stopApp: true,
       },
     ],
     'non-custodial',

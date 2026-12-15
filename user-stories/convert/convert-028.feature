@@ -10,11 +10,19 @@ Feature: As a Blink user who changed display currency, I want a sensible focus, 
 
   Scenario: Switched to USD
     Given I am on "Display currency"
-    When I tap text "EUR"
-    And I open "Transfer funds"
-    And I type "10"
-    And I open "Display currency"
-    And I tap text "USD"
-    And I open "Transfer funds"
-    Then the top row shows "Bitcoin" and the bottom row shows "Dollar"
+    When I type "EUR" into "Search"
+    And I tap text "EUR - Euro - 🇪🇺"
+    And I press back
+    And I press back
+    And I tap "Transfer"
+    And I press back
+    And I tap "Settings"
+    And I scroll to text "Display currency"
+    And I tap text "Display currency"
+    And I type "USD" into "Search"
+    And I tap text "USD - US Dollar - 🇺🇸"
+    And I press back
+    And I press back
+    And I tap "Transfer"
+    Then I see "Bitcoin" and "Dollar"
     And I do not see text "€0"

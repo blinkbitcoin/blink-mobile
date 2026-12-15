@@ -2,4 +2,4 @@
 // Not part of the step library until reviewed and accepted: story-contract accept <this file>.
 import { launch, When } from '../../../tools/story-contract/src/dsl/index.mts';
 
-export default [When('I restart the app', () => [launch({ clearState: false })])];
+export default [When('I restart the app', () => [launch({ clearState: false, stopApp: true })])];

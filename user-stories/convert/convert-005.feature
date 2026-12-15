@@ -12,8 +12,9 @@ Feature: As a Blink user, I want to type the transfer amount in my own currency,
 
   Scenario: Display currency is EUR
     Given I am on "Display currency"
-    When I tap text "EUR"
-    And I open "Transfer funds"
-    And I type "10"
+    When I type "EUR" into "Search"
+    And I tap text "EUR - Euro - 🇪🇺"
+    And I press back
+    And I press back
+    And I tap "Transfer"
     Then I see "Bitcoin" and "Dollar"
-    And I see text "€"

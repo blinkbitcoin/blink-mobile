@@ -27,7 +27,7 @@ export type SwipeDirection = 'up' | 'down' | 'left' | 'right';
 export type FixtureParams = Readonly<Record<string, string>>;
 
 export type Action =
-  | { readonly kind: 'launch'; readonly clearState: boolean }
+  | { readonly kind: 'launch'; readonly clearState: boolean; readonly stopApp?: boolean }
   | { readonly kind: 'tap'; readonly target: Selector }
   /** Types into the focused field, or into `target` after tapping it. */
   | { readonly kind: 'type'; readonly text: string; readonly target: Selector | null }

@@ -27,7 +27,17 @@ export const a11y = (value: string): Selector => ({ kind: 'a11yLabel', value });
 /** An id in a design export; no strategy resolves it yet (docs/roadmap.md). */
 export const designId = (value: string): Selector => ({ kind: 'designId', value });
 
-export const launch = ({ clearState = true } = {}): Action => ({ kind: 'launch', clearState });
+export const launch = ({
+  clearState = true,
+  stopApp,
+}: {
+  clearState?: boolean;
+  stopApp?: boolean;
+} = {}): Action => ({
+  kind: 'launch',
+  clearState,
+  ...(stopApp === undefined ? {} : { stopApp }),
+});
 export const tap = (target: Selector): Action => ({ kind: 'tap', target });
 /** Types into the focused field, or into `target` after tapping it. */
 export const type = (value: string, target: Selector | null = null): Action => ({

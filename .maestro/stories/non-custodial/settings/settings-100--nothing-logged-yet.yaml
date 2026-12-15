@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Download logs
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Download logs"'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Download logs
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

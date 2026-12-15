@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Point of Sale
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Point of Sale"'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Point of Sale
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -43,7 +43,7 @@ const CASES: readonly (readonly [string, unknown, string | null])[] = [
         kind: 'expectVisible',
         target: {
           kind: 'text',
-          value: 'Lightning invoice',
+          value: 'Share',
         },
       },
       {

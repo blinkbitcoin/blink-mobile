@@ -76,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Fee rates
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Fee rates"'
@@ -86,6 +87,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Fee rates
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

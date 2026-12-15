@@ -7434,7 +7434,7 @@
       "scenarios": [
         {
           "name": "Display currency is EUR",
-          "hash": "sha256:aec836417e3568e501e63a41646ef1d40b5eb1b9a66985a509719ede904135d3"
+          "hash": "sha256:5cc25e345751f30ff8b8040f7b8f7c93b9f24507364986a35a7002b9b1a0fff8"
         }
       ],
       "hash": "sha256:865e8f3b08dbb113a5357ccd1846ebe05239ed4b071a9889034ff426a3ad88a3",
@@ -7487,7 +7487,7 @@
       "scenarios": [
         {
           "name": "The direction is remembered",
-          "hash": "sha256:5c586a3962333376d00477c2aee5972ab45209775df07793799846e063aefa76"
+          "hash": "sha256:0fcbae69182b13e6a616452a1f6c26a071e0993bb111792a138038c45d8816c4"
         }
       ],
       "hash": "sha256:96a0dc17056a932406ead202a97a45f58d94e7295b972748dae8f27988631382",
@@ -7514,7 +7514,7 @@
       "scenarios": [
         {
           "name": "Even from an empty balance",
-          "hash": "sha256:396af9b17532f20a74e9dfb201fb33cc955ef11e31d5210e5e0930414b38bd33"
+          "hash": "sha256:cb6aab8ac4e51b54fa64337b8808cbfc22318d9ae063716b05bbdc4152ababe9"
         }
       ],
       "hash": "sha256:67fab7485dad4240ffa8f3e88c617c76bb22532d7d6663eddc173638b7936d3d",
@@ -7541,7 +7541,7 @@
       "scenarios": [
         {
           "name": "The typing field is remembered",
-          "hash": "sha256:af9cab501e3071f7be529752d6bd91987120abc6474d6229be7c7be09ff661b5"
+          "hash": "sha256:d7d531168cd5ffb593aba8f18a0bc939a874921bc7233eb53189f8b47411f84f"
         }
       ],
       "hash": "sha256:b4b47a5e934991734b26f0e459485af409c8b876eb7033b2a59b41670f3aff0f",
@@ -7568,7 +7568,7 @@
       "scenarios": [
         {
           "name": "Switched to USD",
-          "hash": "sha256:d17902a1ab3bfbfdeee4a2a8cc0d6cc43a4d972fde90be0284eda368d9139222"
+          "hash": "sha256:74ff47ec00c3157e7651a3b3f268006ee033d3168b1213be081e4427743505b2"
         }
       ],
       "hash": "sha256:65082c5b1982d698af394efe4a99f77a5563da413182aa66c25dd3edd98688fb",
@@ -8322,7 +8322,7 @@
       "scenarios": [
         {
           "name": "A plain transfer afterwards is not a drain",
-          "hash": "sha256:b9e1b2e7668dbe5b8d03b621eb5fc9335adcd03563dd5b9e15eb0c7c47acf2ba"
+          "hash": "sha256:ad9746779a1a96acef4a33c7a76bac2fe564fcba8c1396351c465ed6e0532315"
         }
       ],
       "hash": "sha256:7ec8ada525050308b737e86e77b0da1755a72ba34a13a948f6c1179990c2bfbd",
@@ -10526,7 +10526,7 @@
         },
         {
           "name": "Non-USD display currency",
-          "hash": "sha256:df424af1b2cacf61dfbc46d68f76d23300f6ed68713091ef1e579ae68b67722f"
+          "hash": "sha256:15f174edf05a89a7d01b6a2e66904ceb5cbf7ed837c0e5dee2c52724407e3aa0"
         }
       ],
       "hash": "sha256:c04be50b8704a4b3b0188d63e45566b154a0e4046ef417a33f47d69ea692e583",

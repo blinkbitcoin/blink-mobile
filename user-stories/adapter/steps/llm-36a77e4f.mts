@@ -3,7 +3,7 @@
 import { launch, step, tap, text, type } from '../../../tools/story-contract/src/dsl/index.mts';
 
 export default [
-  step('I open the app from a cold start', () => [launch({ clearState: false })]),
+  step('I open the app from a cold start', () => [launch({ clearState: false, stopApp: true })]),
   step('I tap {string}, type {string} and tap {string}', (first, value, second) => [
     tap(text(first)),
     type(value),

@@ -95,6 +95,7 @@ tags:
     timeout: 6000
 - launchApp:
     clearState: false
+    stopApp: true
 - extendedWaitUntil:
     visible:
       text: Balances
