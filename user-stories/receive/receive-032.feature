@@ -14,4 +14,4 @@ Feature: As a merchant, I want to paste my address, so that I can send it in a m
     And my username is "maria"
     And I am on "Receive"
     When I tap "Copy"
-    Then I see "Lightning address has been copied in the clipboard"
+    Then the toast "Lightning address has been copied in the clipboard" appears

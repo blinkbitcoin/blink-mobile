@@ -14,5 +14,6 @@ Feature: As a Blink user, I want to know who maintains the map, so that I know w
     When I tap "Search"
     And I type "lolita" into "Search"
     And I tap text "Café Lolita"
-    And I tap text "OpenStreetMap"
-    Then I see text "OpenStreetMap"
+    And I swipe up
+    And I scroll to text "Places from BTC Map, © OpenStreetMap contributors"
+    Then I see text "Places from BTC Map, © OpenStreetMap contributors"
