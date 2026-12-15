@@ -19,6 +19,6 @@ Feature: As a Blink user reading on, I want to be asked once, so that I am not i
     And I tap "What is Money? "
     And I tap "Continue (No Rewards)"
     And I press back
-    And I tap "How Does Money Work? "
+    And I scroll to and tap "How Does Money Work? "
     Then I see "Continue"
     And I do not see "Continue without rewards?"
