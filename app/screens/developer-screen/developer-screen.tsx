@@ -307,6 +307,15 @@ export const DeveloperScreen: React.FC = () => {
           {__DEV__ && (
             <DevScenarioControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
           )}
+          {__DEV__ && (
+            <SeedContactsControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
+          )}
+          {__DEV__ && (
+            <NonCustodialUsernameControls
+              buttonStyle={styles.button}
+              headerStyle={styles.textHeader}
+            />
+          )}
           <Button
             title="Log out"
             containerStyle={styles.button}
@@ -614,9 +623,6 @@ export const DeveloperScreen: React.FC = () => {
             )}
             <Text selectable>{appCheckToken}</Text>
             {__DEV__ && (
-              <SeedContactsControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
-            )}
-            {__DEV__ && (
               <BtcMapFixtureControls
                 mode={btcMapFixtureMode}
                 buttonStyles={{
@@ -643,12 +649,6 @@ export const DeveloperScreen: React.FC = () => {
                   selected: styles.selectedInstanceButton,
                   notSelected: styles.notSelectedInstanceButton,
                 }}
-                headerStyle={styles.textHeader}
-              />
-            )}
-            {__DEV__ && (
-              <NonCustodialUsernameControls
-                buttonStyle={styles.button}
                 headerStyle={styles.textHeader}
               />
             )}
