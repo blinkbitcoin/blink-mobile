@@ -9,10 +9,12 @@ Feature: As a Blink user, I want to accept a high fee knowingly, so that an urge
   "Accept fee" closes the alert and goes on.
 
   Scenario: Accept
-    Given network fault injection is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:onchain-fee:500" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I tap text "1000"
     And I tap "Next"
     And I tap "Accept fee"
     Then I see "Slide to send"

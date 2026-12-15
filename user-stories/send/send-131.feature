@@ -9,10 +9,12 @@ Feature: As a Blink user, I want no alert on dust, so that a small tip is not in
   The alert applies only to amounts of 100 sats or more.
 
   Scenario: Below 100 sats
-    Given network fault injection is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:onchain-fee:500" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I tap text "50"
     And I tap "Next"
     Then I see "Slide to send"
     And I do not see "High fee alert!"
