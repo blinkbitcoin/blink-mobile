@@ -44,6 +44,8 @@ export type AccountResult = {
   readonly extraToken?: string;
   /** Comma-separated contacts for account.yaml to seed into a non-custodial wallet. */
   readonly contacts?: string;
+  /** 'true' when account.yaml should upgrade the trial Level 0 account to Level 1 via local SMS. */
+  readonly upgradeToLevel1?: string;
 };
 
 export type AccountDeps = {
@@ -164,6 +166,10 @@ const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<Acco
       await setUsername(deps.backend, token, username);
     }
     await fill(deps, token, params);
+    if (params.upgradeToLevel1 === 'true') {
+      const nationalNumber = deps.newNationalNumber();
+      return { kind: 'custodial', token, nationalNumber, upgradeToLevel1: 'true' };
+    }
     return { kind: 'custodial', token };
   }
   const nationalNumber = deps.newNationalNumber();

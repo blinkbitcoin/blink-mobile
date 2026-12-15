@@ -156,6 +156,9 @@ export default [
   Given('a trial Level 0 device account', () => [], {
     fixtures: [fixture('account', { kind: 'custodial', level: '0' })],
   }),
+  Given('I just upgraded a trial account to Level 1', () => [], {
+    fixtures: [fixture('account', { kind: 'custodial', level: '0', upgradeToLevel1: 'true' })],
+  }),
   Given('a Spark dollar token is configured', () => [], {
     requires: [backend('spark-dollar-token')],
   }),

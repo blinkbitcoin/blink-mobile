@@ -54,7 +54,8 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)That's all for now, we'll let you know when there's more to unearth
-    centerElement: true
+    direction: UP
+    speed: 90
     optional: true
 - runFlow:
     label: "story-contract: case differs: \"That's all for now, we'll let you know when there's more to unearth\""
@@ -65,7 +66,8 @@ tags:
       - scrollUntilVisible:
           element:
             text: That's all for now, we'll let you know when there's more to unearth
-          centerElement: true
+          direction: UP
+          speed: 90
 - extendedWaitUntil:
     visible:
       text: That's all for now, we'll let you know when there's more to unearth

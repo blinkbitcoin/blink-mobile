@@ -9,8 +9,7 @@ Feature: As a new user, I want to skip email for now, so that onboarding is not 
   "Not now" appears only during onboarding and goes on to the Lightning address benefits step.
 
   Scenario: Not now
-    Given a trial Level 0 device account
-    And I am logged in to a custodial account at Level 1
-    When I open Settings
+    Given I just upgraded a trial account to Level 1
+    When I press "Next"
     And I press "Not now"
     Then I see "Set up Custom Lightning Address"

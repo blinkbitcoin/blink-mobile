@@ -10,8 +10,9 @@ Feature: As a new user, I want to know where to send feedback, so that I can rea
   from remote config.
 
   Scenario: Feedback address
-    Given a trial Level 0 device account
-    And I am logged in to a custodial account at Level 1
-    When I open Home
+    Given I just upgraded a trial account to Level 1
+    When I press "Next"
+    And I press "Not now"
+    And I press "Not now"
     Then I see "All set!"
     And I see text "feedback@blink.sv"

@@ -19,14 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","level":"0"}'
-- runFlow:
-    file: ../../../../user-stories/adapter/fixtures/account.yaml
-- runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
-    env:
-      FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","level":"1"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","level":"0","upgradeToLevel1":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -40,7 +33,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Next
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -48,28 +41,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Next
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: 'story-contract: case differs: "Next"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
-- extendedWaitUntil:
-    visible:
-      text: Send
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Send"'
-    when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
-    commands:
-      - assertVisible:
-          text: Send
+          text: Next
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

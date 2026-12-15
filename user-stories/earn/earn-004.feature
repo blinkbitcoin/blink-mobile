@@ -12,5 +12,5 @@ Feature: As a Blink user, I want to know when I have finished every lesson, so t
   Scenario: All done
     Given I have completed every Learn section
     And I am on "Learn"
-    When I scroll to "That's all for now, we'll let you know when there's more to unearth"
+    When I scroll up to "That's all for now, we'll let you know when there's more to unearth"
     Then I see "That's all for now, we'll let you know when there's more to unearth"

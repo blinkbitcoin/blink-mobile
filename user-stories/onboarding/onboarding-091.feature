@@ -9,8 +9,6 @@ Feature: As a new level 1 user, I want to move on, so that I set up the rest.
   Next opens the email step.
 
   Scenario: Next
-    Given a trial Level 0 device account
-    And I am logged in to a custodial account at Level 1
-    When I open Home
-    And I press "Next"
+    Given I just upgraded a trial account to Level 1
+    When I press "Next"
     Then I see "Add email login"

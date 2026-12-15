@@ -9,9 +9,8 @@ Feature: As a new user with an address already, I want no redundant step, so tha
   With a username "Not now" goes to the final step.
 
   Scenario: Not now with a username
-    Given a trial Level 0 device account
-    And I am logged in to a custodial account at Level 1
+    Given I just upgraded a trial account to Level 1
     And my username is "satoshi"
-    When I open Home
+    When I press "Next"
     And I press "Not now"
     Then I see "All set!"

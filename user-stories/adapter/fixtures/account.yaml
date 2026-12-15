@@ -50,6 +50,31 @@ appId: ${APP_ID}
       - extendedWaitUntil:
           visible: 'Balances|Set two-factor authentication.*'
           timeout: 120000
+      - runFlow:
+          when:
+            true: ${output.account.upgradeToLevel1 == 'true'}
+          commands:
+            - tapOn: 'Settings'
+            - tapOn: 'Account'
+            - tapOn: 'Backup/upgrade account'
+            - tapOn: 'Upgrade to Level 1'
+            - tapOn: '^SMS$'
+            - tapOn: 'Use SMS'
+            - extendedWaitUntil:
+                visible: 'Enter your phone number.*'
+                timeout: 30000
+            - tapOn: '\+[0-9]{1,4}'
+            - inputText: 'salv'
+            - tapOn: 'El Salvador \(\+503\)'
+            - tapOn:
+                id: 'telephoneNumber'
+            - eraseText: 20
+            - inputText: ${output.account.nationalNumber}
+            - hideKeyboard
+            - tapOn: 'Send via SMS'
+            - extendedWaitUntil:
+                visible: 'Welcome to Level 1'
+                timeout: 60000
 - runFlow:
     when:
       true: ${output.account.kind == 'logged-out'}

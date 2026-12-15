@@ -21,6 +21,8 @@ export default {
         'true: mark the custodial phone account eligible for Learn quiz rewards on the local backend',
       allQuizzes:
         'true: mark every Learn quiz question completed for a custodial account in MongoDB',
+      upgradeToLevel1:
+        'true: upgrade the trial Level 0 device account to Level 1 via local phone login, landing on Welcome to Level 1',
     },
   },
   user: {

@@ -10,9 +10,10 @@ Feature: As a new user, I want a clear end to onboarding, so that I know I can s
   when the step was reached after confirming an email.
 
   Scenario: Done
-    Given a trial Level 0 device account
-    And I am logged in to a custodial account at Level 1
-    When I open Home
+    Given I just upgraded a trial account to Level 1
+    When I press "Next"
+    And I press "Not now"
+    And I press "Not now"
     And I press "Done"
     Then Home loads
     When I press back

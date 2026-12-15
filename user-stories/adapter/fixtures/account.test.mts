@@ -229,6 +229,19 @@ describe('account fixture', () => {
       await accountFixture(depsWith(backend))({ kind: 'custodial', level: '0', username: 'trial' }),
       { kind: 'custodial', token: 'device-token-1' },
     );
+    assert.deepEqual(
+      await accountFixture(depsWith(backend))({
+        kind: 'custodial',
+        level: '0',
+        upgradeToLevel1: 'true',
+      }),
+      {
+        kind: 'custodial',
+        token: 'device-token-1',
+        nationalNumber: '70001234',
+        upgradeToLevel1: 'true',
+      },
+    );
     assert.ok(calls.some((call) => call.api === 'device'));
   });
 

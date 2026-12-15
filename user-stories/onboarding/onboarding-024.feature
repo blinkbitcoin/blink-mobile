@@ -10,8 +10,6 @@ Feature: As a new level 1 user, I want to see what my upgrade unlocked, so that 
   bitcoin by phone number, the **daily send limit** in USD, and on-chain receiving.
 
   Scenario: Reading the step
-    Given a trial Level 0 device account
-    And I am logged in to a custodial account at Level 1
-    When I open Home
+    Given I just upgraded a trial account to Level 1
     Then I see "Receive Bitcoin using your phone number"
     And I see "Receive on-chain payments"

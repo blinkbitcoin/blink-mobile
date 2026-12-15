@@ -9,8 +9,6 @@ Feature: As a new level 1 user, I want no return to the code screen, so that I d
   The back gesture and back button are blocked.
 
   Scenario: No way back
-    Given a trial Level 0 device account
-    And I am logged in to a custodial account at Level 1
-    When I open Home
-    And I press back
+    Given I just upgraded a trial account to Level 1
+    When I press back
     Then I see "Welcome to Level 1"
