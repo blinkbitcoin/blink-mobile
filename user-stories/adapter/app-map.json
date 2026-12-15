@@ -2495,9 +2495,7 @@
           "value": "All Contacts"
         }
       ],
-      "requires": [
-        "backend:contacts"
-      ]
+      "requires": []
     },
     {
       "route": "circlesDashboard",

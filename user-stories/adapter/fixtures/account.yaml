@@ -140,6 +140,7 @@ appId: ${APP_ID}
                 delay: 200
             - scrollUntilVisible:
                 element: 'Seed contacts'
+                speed: 90
                 centerElement: true
             - tapOn: 'Seed contacts input'
             - inputText: ${output.account.contacts}
