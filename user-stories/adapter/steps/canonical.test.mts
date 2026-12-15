@@ -44,6 +44,7 @@ describe('canonical step matchers', () => {
       ['Given the user "maria" exists', [runFixture('user', { username: 'maria' })], null],
       ['When I tap text "maria"', [tap(dynamicText('maria'))], null],
       ['When I tap the "Home" icon', [tap(a11y('Home'))], null],
+      ['When I tap the "Set Lightning address" button', [tap(a11y('Set Lightning address'))], null],
       ['When I scroll to "Send"', [scroll(text('Send'))], null],
       [
         'When I scroll to text "Blink Internal Id"',

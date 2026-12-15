@@ -14,6 +14,6 @@ Feature: As a Blink user, I want to choose my Lightning address, so that people 
     When I open Settings and tap "Create Lightning address"
     And I tap text "SatoshiNakamoto"
     And I type "maria"
-    And I tap "Set Lightning address"
+    And I tap the "Set Lightning address" button
     Then I see text "maria@10.0.2.2:3000"
     And I do not see "Choose well – it cannot be changed later!"

@@ -76,6 +76,7 @@ export default [
   // Canonical actions
   step('I tap text {string}', (value, { namespace }) => [tap(localDynamicText(value, namespace))]),
   When('I tap the {string} icon', (label) => [tap(a11y(label))]),
+  When('I tap the {string} button', (label) => [tap(a11y(label))]),
   When('I scroll to {string}', (label) => [scroll(text(label))]),
   When('I scroll to text {string}', (value, { namespace }) => [
     scroll(localDynamicText(value, namespace)),
