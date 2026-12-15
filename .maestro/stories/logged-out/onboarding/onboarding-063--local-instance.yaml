@@ -203,6 +203,7 @@ tags:
       - tapOn:
           text: Phone Number
 - inputText: "66667777"
+- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

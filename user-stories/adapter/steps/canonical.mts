@@ -127,6 +127,7 @@ export default [
         tap(dynamicText('El Salvador (+503)')),
         wait(500),
         type(value, text(field)),
+        hideKeyboard(),
       ];
     }
     return [type(value, text(field)), hideKeyboard()];
