@@ -11,6 +11,7 @@ Feature: As a Blink user, I want stale places flagged, so that I check before go
   Scenario: Surveyed more than a year ago
     Given live BTCMap submission is available
     And I am on "Map"
-    When I type "lolita" into "Search"
+    When I tap "Search"
+    And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     Then I see text "Last verified"

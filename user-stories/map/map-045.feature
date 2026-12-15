@@ -11,5 +11,6 @@ Feature: As a Blink user without location, I want addresses instead, so that I s
   Scenario: Searching without location
     Given live BTCMap submission is available
     And I am on "Map"
-    When I type "lolita" into "Search"
+    When I tap "Search"
+    And I type "lolita" into "Search"
     Then I see text "Café Lolita"

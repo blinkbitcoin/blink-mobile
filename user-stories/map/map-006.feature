@@ -11,6 +11,7 @@ Feature: As a Blink user, I want to know how recently a place was checked, so th
   Scenario: Surveyed this year
     Given live BTCMap submission is available
     And I am on "Map"
-    When I type "lolita" into "Search"
+    When I tap "Search"
+    And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     Then I see text "Verified 3 March"

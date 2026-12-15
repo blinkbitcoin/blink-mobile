@@ -11,7 +11,8 @@ Feature: As a Blink user, I want to share a place, so that a friend can find the
   Scenario: Share
     Given live BTCMap submission is available
     And I am on "Map"
-    When I type "lolita" into "Search"
+    When I tap "Search"
+    And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     And I tap the "Share" icon
     Then I see text "btcmap.org"

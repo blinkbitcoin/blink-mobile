@@ -11,6 +11,7 @@ Feature: As a Blink user, I want boosted places marked, so that I know why they 
   Scenario: Boosted place
     Given live BTCMap submission is available
     And I am on "Map"
-    When I type "lolita" into "Search"
+    When I tap "Search"
+    And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     Then I see "Boosted"

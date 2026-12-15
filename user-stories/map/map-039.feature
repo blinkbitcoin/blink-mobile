@@ -12,6 +12,7 @@ Feature: As a Blink user, I want to read a contact detail even when it is malfor
   Scenario: Malformed phone number
     Given live BTCMap submission is available
     And I am on "Map"
-    When I type "lolita" into "Search"
+    When I tap "Search"
+    And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     Then I see "Close"

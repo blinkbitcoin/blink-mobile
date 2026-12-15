@@ -12,7 +12,8 @@ Feature: As a Blink user, I want a search result to take me to the place, so tha
   Scenario: Selecting a result
     Given live BTCMap submission is available
     And I am on "Map"
-    When I type "lolita" into "Search"
+    When I tap "Search"
+    And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     Then I see text "Café Lolita"
     And I see "Navigate"

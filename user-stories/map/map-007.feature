@@ -12,6 +12,7 @@ Feature: As a Blink user, I want to know if a place is open right now, so that I
   Scenario: Open in the user's time zone
     Given live BTCMap submission is available
     And I am on "Map"
-    When I type "lolita" into "Search"
+    When I tap "Search"
+    And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     Then I see "Open now"

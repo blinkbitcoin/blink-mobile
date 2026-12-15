@@ -11,7 +11,8 @@ Feature: As a Blink user, I want the badge current, so that a place that just cl
   Scenario: Closing time passes
     Given live BTCMap submission is available
     And I am on "Map"
-    When I type "lolita" into "Search"
+    When I tap "Search"
+    And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     And I wait 60 seconds
     Then I see "Closed"

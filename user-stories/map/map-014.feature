@@ -12,6 +12,7 @@ Feature: As a Blink user, I want to find a place by name, so that I can reach on
   Scenario: Searching with location
     Given live BTCMap submission is available
     And I am on "Map"
-    When I type "lolita" into "Search"
+    When I tap "Search"
+    And I type "lolita" into "Search"
     Then I see text "Café Lolita"
     And I see text "300 meters away"

@@ -13,7 +13,8 @@ Feature: As a Blink user, I want the essentials of a place without reading a ful
   Scenario: Opening a place
     Given live BTCMap submission is available
     And I am on "Map"
-    When I type "lolita" into "Search"
+    When I tap "Search"
+    And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     Then I see text "Café Lolita"
     And I see "Navigate"

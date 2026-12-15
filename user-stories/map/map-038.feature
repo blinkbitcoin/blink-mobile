@@ -11,7 +11,8 @@ Feature: As a Blink user, I want to know who maintains the map, so that I know w
   Scenario: Attribution links
     Given live BTCMap submission is available
     And I am on "Map"
-    When I type "lolita" into "Search"
+    When I tap "Search"
+    And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     And I tap text "OpenStreetMap"
     Then I see text "OpenStreetMap"
