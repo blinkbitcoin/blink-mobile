@@ -14,5 +14,6 @@ Feature: As a Blink user, I want search and filter to agree, so that results mat
     When I tap the "Filters" icon
     And I switch "Cafés" on
     And I press back
+    And I tap "Search"
     And I type "lolita" into "Search"
     Then I see text "Café Lolita"
