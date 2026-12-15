@@ -97,7 +97,7 @@
       "scenarios": [
         {
           "name": "More than five dollars",
-          "hash": "sha256:28b28615a5457248de9cdac2a88b07f5d316712dde4613675d25a0aaac79d42f"
+          "hash": "sha256:e2ec51ec74a2cb1609ad79407b0593caab5f2de7974bbdc67bf8f8818a94a845"
         }
       ],
       "hash": "sha256:fbcaf85b5d2f8ea12403e8932d78164a62b73cfff62b909c10eb0df569594efb",
@@ -178,7 +178,7 @@
       "scenarios": [
         {
           "name": "Not now",
-          "hash": "sha256:261369353192cc17a4d5f430922c52ded67419fb9ea47e6c82ff062f128e6d37"
+          "hash": "sha256:b8fe7a7ea5300f05106b2db3bd92c88115310f6f627bed89950cce644059b5ba"
         }
       ],
       "hash": "sha256:604da6f824688bd1ff4ea54ee5d808038e4e84832867c5370c91b6beb3012b85",
@@ -18339,7 +18339,7 @@
       "scenarios": [
         {
           "name": "Swipe blocked",
-          "hash": "sha256:3504f0c76a07673ce90390777022dd8be95dd53f4ce05f5e0dca61f477c5b252"
+          "hash": "sha256:8dae9228b904fcb4bf6fa131b42baf3907b9387d555cf8e1592a158b91ac1b51"
         }
       ],
       "hash": "sha256:0397fba27f0bafcb73197101395fc8e85b79b720c08da86f9438a4fcd4253201",
@@ -18366,7 +18366,7 @@
       "scenarios": [
         {
           "name": "Not now",
-          "hash": "sha256:ee8e3b1a58f8143eb7ab3049c181d7182d95cfd07e5aa3d0b32e3f19e57d3328"
+          "hash": "sha256:3ed7ff41ee9d61660e54aaec3dda3afeed8026ef7a6876b7bcc163a6efcfb09b"
         }
       ],
       "hash": "sha256:23dd5e0083a6c515dc860b98ae9ed1f82efaa2e75090724a2bb0dc2c1a60a0c8",

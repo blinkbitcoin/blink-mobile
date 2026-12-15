@@ -12,6 +12,6 @@ Feature: As a level-zero user, I want to learn that on-chain needs an upgrade, s
   Scenario: Swipe blocked
     Given I am logged in to a custodial account at Level 0
     And I am on "Receive"
-    When I swipe left
+    When I swipe the QR code left
     Then I see "Upgrade for more benefits"
     And I see "Lightning invoice"

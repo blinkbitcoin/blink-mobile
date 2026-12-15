@@ -14,5 +14,5 @@ Feature: As a trial user, I want to decline for now, so that I keep using my acc
     When I tap "Backup/upgrade account"
     Then the modal "Upgrade for more benefits" opens
     When I tap "Not now"
-    Then I see "Account"
+    Then I see "Trial Account"
     And I do not see "Upgrade for more benefits"

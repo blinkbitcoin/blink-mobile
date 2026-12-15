@@ -10,5 +10,6 @@ Feature: As a trial user holding money, I want a stronger warning, so that I pro
 
   Scenario: More than five dollars
     Given I am logged in to a custodial account at Level 0
+    And my Dollar Balance holds $6
     When I open the account screen
     Then I see "Trial Account" and "Your account has more than $5"

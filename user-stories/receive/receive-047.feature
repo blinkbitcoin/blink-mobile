@@ -12,7 +12,7 @@ Feature: As a level-zero user, I want to stay on Lightning without upgrading, so
   Scenario: Not now
     Given I am logged in to a custodial account at Level 0
     And I am on "Receive"
-    When I swipe left
+    When I swipe the QR code left
     And I tap "Not now"
     Then I see "Lightning invoice"
     And I do not see "Upgrade for more benefits"
