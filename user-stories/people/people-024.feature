@@ -14,4 +14,4 @@ Feature: As a Blink user, I want to pay a person from their page, so that a repe
     When I tap text "maria@blink.sv"
     And I tap "Send"
     Then I see "Send to"
-    And I see text starting with "maria"
+    And I see contact handle "maria"

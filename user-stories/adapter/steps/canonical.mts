@@ -126,6 +126,9 @@ export default [
   Then('I see text {string}', (value, { namespace }) => [
     expectVisible(localDynamicText(value, namespace)),
   ]),
+  Then('I see contact handle {string}', (name, { namespace }) => [
+    expectVisible(dynamicText(namespace === 'non-custodial' ? `${name}@blink.sv` : name)),
+  ]),
   Then('I see text starting with {string}', (prefix) => [expectVisible(textStartsWith(prefix))]),
   Then('I see the {string} icon', (label) => [expectVisible(a11y(label))]),
   Then('the PIN keypad is shown', () => [
