@@ -10,9 +10,10 @@ Feature: As a Blink user, I want to be told once, so that every lesson is not in
 
   Scenario: Same reason again
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "earn:empty-reward" is active
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
+    And I tap "So what exactly is Bitcoin?"
     And I tap text "Earn 1 sat"
     And I tap "Digital money"
     Then I see "Keep digging!"

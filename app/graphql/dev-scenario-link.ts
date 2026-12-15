@@ -54,6 +54,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
   'earn:empty-reward': quizClaimError('NOT_ENOUGH_BALANCE_FOR_QUIZ', 'Not enough balance for quiz'),
   'earn:telco-restricted': quizClaimError('INVALID_PHONE_FOR_QUIZ', 'Invalid phone for quiz'),
   'earn:claim-error': quizClaimError('CLAIM_FAILED', 'Claim failed'),
+  'earn:unknown-refusal': quizClaimError('UNKNOWN_REFUSAL', 'Unknown refusal'),
   'convert:refused': (op) => {
     if (!CONVERT_OPS.has(op.operationName ?? '')) return null;
     const field = op.operationName ?? 'intraLedgerPaymentSend';
@@ -114,8 +115,215 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
   },
   'settings:csv-error': (op) =>
     op.operationName === 'walletCsvTransactions' ? networkError() : null,
+  'settings:api-revoke-error': (op) => {
+    if (op.operationName === 'apiKeys') {
+      return of({
+        data: {
+          me: {
+            __typename: 'User',
+            id: 'fixture-apikey-user',
+            apiKeys: [
+              {
+                __typename: 'ApiKey',
+                id: 'fixture-apikey-1',
+                name: 'Shop',
+                createdAt: 1700000000,
+                revoked: false,
+                expired: false,
+                lastUsedAt: null,
+                expiresAt: null,
+                scopes: ['READ', 'RECEIVE'],
+                readOnly: false,
+              },
+            ],
+          },
+        },
+      });
+    }
+    if (op.operationName === 'apiKeyRevoke') return networkError();
+    return null;
+  },
+  'settings:notifications': (op) => {
+    if (op.operationName === 'UnacknowledgedNotificationCount') {
+      return of({
+        data: {
+          me: {
+            __typename: 'User',
+            id: 'fixture-notif-user',
+            unacknowledgedStatefulNotificationsWithoutBulletinEnabledCount: 1,
+          },
+        },
+      });
+    }
+    if (op.operationName === 'StatefulNotifications') {
+      return of({
+        data: {
+          me: {
+            __typename: 'User',
+            id: 'fixture-notif-user',
+            statefulNotificationsWithoutBulletinEnabled: {
+              __typename: 'StatefulNotificationConnection',
+              edges: [
+                {
+                  __typename: 'StatefulNotificationEdge',
+                  cursor: 'fixture-notif-1',
+                  node: {
+                    __typename: 'StatefulNotification',
+                    id: 'fixture-notif-1',
+                    title: 'Security update',
+                    body: 'Review your account security.',
+                    createdAt: 1700000000,
+                    acknowledgedAt: null,
+                    bulletinEnabled: false,
+                    dismissible: true,
+                    icon: null,
+                    action: {
+                      __typename: 'OpenExternalLinkAction',
+                      url: 'https://blink.sv',
+                      label: 'Learn more',
+                    },
+                  },
+                },
+              ],
+              pageInfo: {
+                __typename: 'PageInfo',
+                hasNextPage: false,
+                hasPreviousPage: false,
+                startCursor: 'fixture-notif-1',
+                endCursor: 'fixture-notif-1',
+              },
+            },
+          },
+        },
+      });
+    }
+    if (op.operationName === 'statefulNotificationAcknowledge') {
+      return of({
+        data: {
+          statefulNotificationAcknowledge: {
+            __typename: 'StatefulNotificationAcknowledgePayload',
+            notification: {
+              __typename: 'StatefulNotification',
+              id: 'fixture-notif-1',
+              acknowledgedAt: Math.floor(Date.now() / 1000),
+            },
+          },
+        },
+      });
+    }
+    return null;
+  },
+  'settings:totp-enabled': (op, forward) => {
+    if (op.operationName !== 'SettingsScreen') return null;
+    return forward(op).pipe(
+      map((result) => {
+        const data = result.data as { me?: Record<string, unknown> } | undefined;
+        if (!data?.me) return result;
+        return {
+          ...result,
+          data: { ...data, me: { ...data.me, totpEnabled: true } },
+        };
+      }),
+    );
+  },
   'home:update-available': mobileUpdateOverride(999999, 1),
   'home:update-required': mobileUpdateOverride(1, 999999),
+  'home:bulletin': (op) => {
+    if (op.operationName === 'Bulletins') {
+      return of({
+        data: {
+          me: {
+            __typename: 'User',
+            id: 'fixture-bulletin-user',
+            unacknowledgedStatefulNotificationsWithBulletinEnabled: {
+              __typename: 'StatefulNotificationConnection',
+              edges: [
+                {
+                  __typename: 'StatefulNotificationEdge',
+                  cursor: 'fixture-bulletin-1',
+                  node: {
+                    __typename: 'StatefulNotification',
+                    id: 'fixture-bulletin-1',
+                    title: 'Welcome to Blink',
+                    body: 'Check out what is new in Blink.',
+                    createdAt: 1700000000,
+                    acknowledgedAt: null,
+                    bulletinEnabled: true,
+                    dismissible: true,
+                    icon: null,
+                    action: {
+                      __typename: 'OpenDeepLinkAction',
+                      deepLink: '/home',
+                      label: 'Learn more',
+                    },
+                  },
+                },
+              ],
+              pageInfo: {
+                __typename: 'PageInfo',
+                hasNextPage: false,
+                hasPreviousPage: false,
+                startCursor: 'fixture-bulletin-1',
+                endCursor: 'fixture-bulletin-1',
+              },
+            },
+          },
+        },
+      });
+    }
+    if (op.operationName === 'statefulNotificationAcknowledge') {
+      return of({
+        data: {
+          statefulNotificationAcknowledge: {
+            __typename: 'StatefulNotificationAcknowledgePayload',
+            notification: {
+              __typename: 'StatefulNotification',
+              id: 'fixture-bulletin-1',
+              acknowledgedAt: Math.floor(Date.now() / 1000),
+            },
+          },
+        },
+      });
+    }
+    return null;
+  },
+  'home:pending-receive': (op, forward) => {
+    if (op.operationName !== 'homeAuthed') return null;
+    return forward(op).pipe(
+      map((result) => {
+        const data = result.data as
+          | {
+              me?: {
+                defaultAccount?: Record<string, unknown>;
+              } & Record<string, unknown>;
+            }
+          | undefined;
+        if (!data?.me?.defaultAccount) return result;
+        const [basePending] = buildFixtureTransactionList().pendingIncomingTransactions;
+        return {
+          ...result,
+          data: {
+            ...data,
+            me: {
+              ...data.me,
+              defaultAccount: {
+                ...data.me.defaultAccount,
+                pendingIncomingTransactions: [
+                  {
+                    ...basePending,
+                    settlementAmount: 1000,
+                    settlementCurrency: 'USD',
+                    settlementDisplayAmount: '10.00',
+                    settlementDisplayCurrency: 'USD',
+                  },
+                ],
+              },
+            },
+          },
+        };
+      }),
+    );
+  },
   'home:wallet-count': (op, forward) => {
     if (op.operationName !== 'homeAuthed') return null;
     return forward(op).pipe(

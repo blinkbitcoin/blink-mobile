@@ -10,7 +10,7 @@ Feature: As a Blink user, I want announcements on my home screen, so that I hear
   button opens a deep link or an external link and acknowledges the bulletin.
 
   Scenario: Bulletin with a link
-    Given network fault injection is active
+    Given dev scenario "home:bulletin" is active
     And my account is custodial
     And I am on Home
     When Home loads

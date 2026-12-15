@@ -12,7 +12,5 @@ Feature: As a Blink operator, I want unsupported builds stopped, so that no one 
   Scenario: Update required
     Given dev scenario "home:update-required" is active
     And my account is custodial
-    And I am on Home
-    When Home loads
     Then I see "This mobile version is no longer supported" and "Update is mandatory"
     And I see "Tap here to update now"

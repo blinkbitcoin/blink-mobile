@@ -916,7 +916,7 @@ const DevScenarioControls: React.FC<{
         containerStyle={buttonStyle}
         onPress={() => {
           setDevScenario(value.trim() || null);
-          void client.refetchQueries({ include: ['homeAuthed', 'bulletins'] }).catch(() => {});
+          void client.refetchQueries({ include: ['homeAuthed', 'Bulletins'] }).catch(() => {});
         }}
         {...testProps('Apply dev scenario')}
       />

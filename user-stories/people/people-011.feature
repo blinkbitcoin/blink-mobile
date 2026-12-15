@@ -18,5 +18,4 @@ Feature: As a Blink user, I want to share my circles as an image, so that I can 
     When I scroll to and tap "View My Circles"
     And I tap "View My Circles"
     And I scroll to and tap "Share your circles"
-    Then I see "My Blink Circles"
-    And I see text "maria@blink.sv"
+    Then I see text starting with "I'm driving Bitcoin adoption"

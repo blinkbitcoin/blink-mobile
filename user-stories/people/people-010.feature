@@ -17,4 +17,6 @@ Feature: As a Blink user, I want to see my inner and outer circles and my rank, 
     And I scroll to and tap "View My Circles"
     And I tap "View My Circles"
     Then I see "Inner Circle", "people welcomed by you" and "Outer Circle"
-    And I see "people welcomed by your circle" and "Share your circles"
+    And I see "people welcomed by your circle"
+    When I scroll to "Share your circles"
+    Then I see "Share your circles"

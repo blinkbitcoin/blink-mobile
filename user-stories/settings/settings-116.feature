@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a link to a page opened, so that I read it.
 
   Scenario: An external link
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "settings:notifications" is active
     And I am on Settings
     When I tap the "Notifications" icon
     Then I see "Notifications"

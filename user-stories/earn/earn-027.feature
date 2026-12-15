@@ -10,9 +10,10 @@ Feature: As a Blink user, I want even an unexplained refusal shown, so that I kn
 
   Scenario: Unknown reason
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "earn:unknown-refusal" is active
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
+    And I tap "So what exactly is Bitcoin?"
     And I tap text "Earn 1 sat"
     And I tap "Digital money"
     Then I see "Something's Not Right..."

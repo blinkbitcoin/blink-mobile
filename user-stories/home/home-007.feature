@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to see money that is on its way, so that I know
   stays until the funds land. For a custodial account it is inert.
 
   Scenario: Custodial pending receive
-    Given network fault injection is active
+    Given dev scenario "home:pending-receive" is active
     And I am on Home
     When Home loads
     Then I see text "+$10.00 pending"

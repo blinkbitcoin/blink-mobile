@@ -1,5 +1,5 @@
 import type { ApolloLink } from '@apollo/client';
-import { type Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 const FIXTURE_CARD = {
   __typename: 'Card',
@@ -100,6 +100,11 @@ export const handleCardScenario = (
         },
       });
     case 'cardCollateralBalance':
+      if (scenario === 'card:balance-error') {
+        return new Observable((observer) => {
+          observer.error(new TypeError('Error'));
+        });
+      }
       return of({
         data: {
           cardCollateralBalance: {
