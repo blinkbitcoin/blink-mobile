@@ -302,7 +302,10 @@ export const DeveloperScreen: React.FC = () => {
 
   return (
     <Screen>
-      <ScrollView {...testProps('developer-screen-scroll-view')}>
+      <ScrollView
+        {...testProps('developer-screen-scroll-view')}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.screenContainer}>
           <Button
             {...testProps('Save Changes')}
