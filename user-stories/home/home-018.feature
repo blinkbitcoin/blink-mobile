@@ -11,7 +11,7 @@ Feature: As a cardholder on Staging, I want my card on the home screen, so that 
   beneath; tapping it opens the card dashboard.
 
   Scenario: Card row
-    Given a Blink Card backend is available
+    Given dev scenario "card:home-row" is active
     And I am on Home
     When Home loads
     Then I see "Card"

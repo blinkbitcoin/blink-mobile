@@ -117,7 +117,7 @@ export const handleCardScenario = (
         data: {
           cardCollateralBalance: {
             __typename: 'CardCollateralBalance',
-            availableSats: 250_000,
+            availableSats: scenario === 'card:home-row' ? 18_250 : 250_000,
             pendingSats: 0,
           },
         },

@@ -9,7 +9,6 @@ Feature: As a Blink user, I want back to go back a page, so that I do not lose t
   The header back control steps through the page's own history before leaving.
 
   Scenario: Back walks the page history first
-    Given network fault injection is active
     When I open Settings
     And I press back
     Then I see "Home"

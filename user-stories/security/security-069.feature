@@ -9,8 +9,10 @@ Feature: As a Blink user with 2FA, I want a wrong code refused, so that nothing 
   A wrong code reads "That code is incorrect. Enter the current code from your authenticator app."
 
   Scenario: A wrong code
-    Given network fault injection is active
-    And I am logged in to a custodial account at Level 1
+    Given I am logged in to a custodial account at Level 1
+    And dev scenario "security:login-method-code-invalid" is active
     When I open Settings and tap "Email"
+    And I type "wrong@example.com"
+    And I tap "Send code"
     And I type "000000"
     Then I see "That code is incorrect. Enter the current code from your authenticator app."

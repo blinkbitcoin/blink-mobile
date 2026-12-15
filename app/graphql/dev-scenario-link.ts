@@ -10,6 +10,7 @@ type ScenarioHandler = (
 ) => Observable<ApolloLink.Result> | null;
 
 let totpValidatedInSession = false;
+let onchainBroadcastFetches = 0;
 
 const networkError = (): Observable<ApolloLink.Result> =>
   new Observable((observer) => {
@@ -514,6 +515,97 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
     if (op.operationName === 'transactionListForDefaultAccount') return NEVER;
     return null;
   },
+  'tx:onchain-broadcast': (op, forward) => {
+    if (op.operationName !== 'transactionListForDefaultAccount') return null;
+    const isRefetch = onchainBroadcastFetches > 0;
+    onchainBroadcastFetches += 1;
+    const nowSec = Math.floor(Date.now() / 1000);
+    const tx = {
+      __typename: 'Transaction',
+      id: 'fixture-tx-onchain-broadcast',
+      direction: 'SEND',
+      status: isRefetch ? 'SUCCESS' : 'PENDING',
+      memo: 'OnChain queued send',
+      createdAt: nowSec - 10,
+      settlementAmount: -1000,
+      settlementFee: 50,
+      settlementDisplayFee: '0.05',
+      settlementCurrency: 'BTC',
+      settlementDisplayAmount: '-1.00',
+      settlementDisplayCurrency: 'USD',
+      settlementPrice: {
+        __typename: 'PriceOfOneSettlementMinorUnitInDisplay',
+        base: 100000,
+        offset: 6,
+        currencyUnit: 'USDCENT',
+        formattedAmount: '0.1',
+      },
+      initiationVia: {
+        __typename: 'InitiationViaOnChain',
+        address: 'bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080',
+      },
+      settlementVia: {
+        __typename: 'SettlementViaOnChain',
+        transactionHash: isRefetch
+          ? '4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b'
+          : null,
+        vout: isRefetch ? 0 : null,
+      },
+    };
+    return forward(op).pipe(
+      map((result) => {
+        const data = result.data as
+          | { me?: { defaultAccount?: Record<string, unknown> } & Record<string, unknown> }
+          | undefined;
+        if (!data?.me?.defaultAccount) return result;
+        return {
+          ...result,
+          data: {
+            ...data,
+            me: {
+              ...data.me,
+              defaultAccount: {
+                ...data.me.defaultAccount,
+                pendingIncomingTransactions: [],
+                transactions: {
+                  __typename: 'TransactionConnection',
+                  edges: [{ __typename: 'TransactionEdge', cursor: tx.id, node: tx }],
+                  pageInfo: {
+                    __typename: 'PageInfo',
+                    hasNextPage: false,
+                    hasPreviousPage: false,
+                    startCursor: tx.id,
+                    endCursor: tx.id,
+                  },
+                },
+              },
+            },
+          },
+        };
+      }),
+    );
+  },
+  'security:login-method-code-invalid': (op) => {
+    if (op.operationName !== 'userEmailRegistrationInitiate') return null;
+    const input = (op.variables as { input?: { totpCode?: string } } | undefined)?.input;
+    const hasTotpCode = Boolean(input?.totpCode);
+    return of({
+      data: {
+        userEmailRegistrationInitiate: {
+          __typename: 'UserEmailRegistrationInitiatePayload',
+          emailRegistrationId: null,
+          errors: [
+            {
+              __typename: 'GraphQLApplicationError',
+              code: hasTotpCode ? 'TOTP_CODE_INVALID' : 'TOTP_CODE_REQUIRED',
+              message: hasTotpCode ? 'Invalid TOTP code' : 'TOTP code required',
+            },
+          ],
+          me: null,
+        },
+      },
+    });
+  },
   'security:totp-delete-wrong': (op, forward) => {
     if (op.operationName === 'userTotpDelete') {
       return of({
@@ -881,6 +973,7 @@ export const isDevScenarioAvailable = (instanceId: string): boolean =>
 const createDevScenarioLink = (): ApolloLink =>
   new ApolloLink((operation, forward) => {
     const key = getDevScenario();
+    if (key !== 'tx:onchain-broadcast') onchainBroadcastFetches = 0;
     if (!key) return forward(operation);
     if (key.startsWith('send:onchain-fee:') || key.startsWith('send:outcome:')) {
       const amount = key.startsWith('send:onchain-fee:')

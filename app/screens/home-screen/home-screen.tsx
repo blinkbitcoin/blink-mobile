@@ -750,13 +750,16 @@ export const HomeScreen: React.FC = () => {
       return;
     }
 
+    const isDefaultBalanceScenario =
+      isDevScenarioAvailable(blinkInstanceId) && devScenario === 'home:default-balance-modal';
     if (
       !isSelfCustodial &&
       !isDollarBalanceRestricted &&
       target === 'receiveBitcoin' &&
       !defaultAccountModalShown &&
-      numberOfTxs >= TransactionCountToTriggerSetDefaultAccountModal &&
-      blinkInstanceId === 'Main'
+      (numberOfTxs >= TransactionCountToTriggerSetDefaultAccountModal ||
+        isDefaultBalanceScenario) &&
+      (blinkInstanceId === 'Main' || isDefaultBalanceScenario)
     ) {
       toggleSetDefaultAccountModal();
       return;

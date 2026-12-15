@@ -5,11 +5,14 @@ import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-
 import { RestrictedRegionBanner, useRestrictedRegion } from '@app/components/restricted-region';
 import { Screen } from '@app/components/screen';
 import { VersionComponent } from '@app/components/version';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
+import { isDevScenarioAvailable } from '@app/graphql/dev-scenario-link';
 import { useUnacknowledgedNotificationCountQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useLevel } from '@app/graphql/level-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useAppConfig } from '@app/hooks/use-app-config';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
@@ -19,7 +22,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { TouchableOpacity } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { AccountBanner } from './account/banner';
@@ -114,6 +117,13 @@ export const SettingsScreen: React.FC = () => {
   const { isAnonMode } = useSelfCustodialAccountMode();
   const { promptEnhancedMode } = useEnhancedModePrompt();
   const { isRestrictedRegion, presentRestrictedRegionModal } = useRestrictedRegion();
+  const {
+    appConfig: {
+      blinkInstance: { id: blinkInstanceId },
+    },
+  } = useAppConfig();
+  const devScenario = useDevScenario();
+  const triggeredWebViewScenario = useRef(false);
 
   const isWaysToGetPaidDisabled = isAnonMode || isRestrictedRegion;
   /** Anon comes first: with no lookup running, the region can never read as restricted. */
@@ -160,6 +170,17 @@ export const SettingsScreen: React.FC = () => {
   };
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  useEffect(() => {
+    if (
+      !triggeredWebViewScenario.current &&
+      isDevScenarioAvailable(blinkInstanceId) &&
+      devScenario === 'settings:webview-wrong-origin'
+    ) {
+      triggeredWebViewScenario.current = true;
+      navigation.navigate('webView', { url: 'https://untrusted.example/phish' });
+    }
+  }, [blinkInstanceId, devScenario, navigation]);
 
   useEffect(() => {
     const count =
