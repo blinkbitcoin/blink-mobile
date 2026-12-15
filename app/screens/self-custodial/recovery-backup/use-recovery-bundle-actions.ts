@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { networkLabelFor } from '@app/self-custodial/config';
@@ -125,6 +126,9 @@ export const useRecoveryBundleActions = (): RecoveryBundleActions => {
     if (sharing) return false;
     setSharing(true);
     try {
+      if (__DEV__ && getDevScenario() === 'account:bundle-export-fail') {
+        throw new Error('Bundle export failed');
+      }
       const json = await loadBundleForExport();
       if (!json) return false;
       // `useInternalStorage` is honored by the Android native module

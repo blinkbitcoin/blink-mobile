@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want a failed download told, so that I retry
 
   Scenario: The export fails
     Given my active account is non-custodial
-    And network fault injection is active
+    And dev scenario "account:bundle-export-fail" is active
     When I open Settings and tap "Emergency exit"
     And I tap "Download bundle"
     And I tap "Download"

@@ -11,6 +11,7 @@ Feature: As a new non-custodial user, I want to retry, so that a hiccup does not
 
   Scenario: Creation fails
     Given I am not logged in
-    And network fault injection is active
+    And non-custodial accounts are enabled
+    And dev scenario "account:wallet-create-fail" is active
     When I tap "Create new account"
     Then I see "Wallet creation failed", "Something went wrong. Please try again." and "Try again"

@@ -1,5 +1,6 @@
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { testProps } from '@app/utils/testProps';
@@ -17,6 +18,7 @@ export const WalletCreationScreen: React.FC = () => {
   const route = useRoute<RouteProp<RootStackParamList, 'selfCustodialWalletCreation'>>();
   const mode = route.params?.mode;
   const { status, create } = useCreateWallet();
+  const devScenario = useDevScenario();
   const autoTriggeredRef = useRef(false);
 
   useEffect(() => {
@@ -25,7 +27,10 @@ export const WalletCreationScreen: React.FC = () => {
     create(mode);
   }, [create, mode]);
 
-  if (status === CreationStatus.Error) {
+  if (
+    status === CreationStatus.Error ||
+    (__DEV__ && devScenario === 'account:wallet-create-fail')
+  ) {
     return (
       <Screen>
         <View style={styles.wrapper}>
