@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","quizRewards":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -486,6 +486,23 @@ tags:
       - tapOn:
           text: Continue \(No Rewards\)
 - back
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "(?-i)How Does Money Work\\? "
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "How Does Money Work? "'
+    when:
+      notVisible:
+        text: "(?-i)How Does Money Work\\? "
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "How Does Money Work\\? "
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

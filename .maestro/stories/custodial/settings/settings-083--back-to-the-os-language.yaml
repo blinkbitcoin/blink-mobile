@@ -121,7 +121,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Default \(OS\)
+        text: (?-i)Predeterminado \(OS\)
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -129,23 +129,29 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Default \(OS\)
+          text: (?-i)Predeterminado \(OS\)
 - runFlow:
-    label: 'story-contract: case differs: "Default (OS)"'
+    label: 'story-contract: case differs: "Predeterminado (OS)"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Default \(OS\)
+          text: Predeterminado \(OS\)
 - back
 - extendedWaitUntil:
     visible:
-      text: "Language: .*"
+      text: "Language: Set by OS"
     timeout: 15000
-- extendedWaitUntil:
-    visible:
-      text: .*Set by OS
-    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Language: Set by OS"'
+    when:
+      visible:
+        text: "Language: Set by OS"
+      notVisible:
+        text: "(?-i)Language: Set by OS"
+    commands:
+      - assertVisible:
+          text: "Language: Set by OS"
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

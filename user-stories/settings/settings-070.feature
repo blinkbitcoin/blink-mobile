@@ -10,6 +10,6 @@ Feature: As a Blink user in a restricted region, I want the reason, so that I un
 
   Scenario: A restricted region greys the group
     Given my active account is non-custodial
-    And a restricted region gate is active
+    And a sanctioned region is active
     When I open Settings and tap "Create Lightning address"
     Then the "Restricted region detected" modal opens

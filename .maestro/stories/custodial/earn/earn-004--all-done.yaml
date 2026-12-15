@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","allQuizzes":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -49,6 +49,23 @@ tags:
     commands:
       - tapOn:
           text: Learn
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)That's all for now, we'll let you know when there's more to unearth
+    centerElement: true
+    optional: true
+- runFlow:
+    label: "story-contract: case differs: \"That's all for now, we'll let you know when there's more to unearth\""
+    when:
+      notVisible:
+        text: (?-i)That's all for now, we'll let you know when there's more to unearth
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: That's all for now, we'll let you know when there's more to unearth
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: That's all for now, we'll let you know when there's more to unearth

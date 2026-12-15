@@ -5,6 +5,11 @@ import {
   getFeatureFlagOverrides,
   useFeatureFlagOverrides,
 } from '@app/config/feature-flag-overrides';
+import {
+  isSanctionedRegionActive,
+  SanctionedRegionMode,
+  useSanctionedRegionMode,
+} from '@app/config/sanctioned-region-override';
 import { updateCountryCode } from '@app/graphql/client-only-query';
 import {
   RegionCheckDocument,
@@ -66,8 +71,18 @@ const UNRESTRICTED_OVERRIDE_VERDICT: RegionCheckVerdict = Object.freeze({
   restricted: false,
 });
 
-const devRegionVerdictOverride = (override: FlagOverride): RegionCheckVerdict | undefined => {
+const SANCTIONED_OVERRIDE_VERDICT: RegionCheckVerdict = Object.freeze({
+  countryCode: 'CU',
+  custodialCreationAllowed: false,
+  restricted: true,
+});
+
+const devRegionVerdictOverride = (
+  override: FlagOverride,
+  sanctioned: boolean,
+): RegionCheckVerdict | undefined => {
   if (!__DEV__) return undefined;
+  if (sanctioned) return SANCTIONED_OVERRIDE_VERDICT;
   if (override === FlagOverride.On) return RESTRICTED_OVERRIDE_VERDICT;
   if (override === FlagOverride.Off) return UNRESTRICTED_OVERRIDE_VERDICT;
   return undefined;
@@ -98,7 +113,11 @@ const toVerdict = (
  */
 export const useRegionCheck = (enabled: boolean): RegionCheck => {
   const { isAnonMode } = useSelfCustodialAccountMode();
-  const devOverride = devRegionVerdictOverride(useFeatureFlagOverrides().restrictedRegion);
+  const sanctionedMode = useSanctionedRegionMode();
+  const devOverride = devRegionVerdictOverride(
+    useFeatureFlagOverrides().restrictedRegion,
+    sanctionedMode === SanctionedRegionMode.On,
+  );
   const isQueryEnabled = enabled && !isAnonMode && !devOverride;
 
   const { data, loading } = useRegionCheckQuery({
@@ -140,7 +159,10 @@ export const useRegionCheckLazy = (): (() => Promise<RegionCheckVerdict>) => {
   const client = useApolloClient();
 
   return useCallback(async () => {
-    const devOverride = devRegionVerdictOverride(getFeatureFlagOverrides().restrictedRegion);
+    const devOverride = devRegionVerdictOverride(
+      getFeatureFlagOverrides().restrictedRegion,
+      isSanctionedRegionActive(),
+    );
     if (devOverride) {
       if (devOverride.countryCode) {
         updateCountryCode(client, devOverride.countryCode as CountryCode);

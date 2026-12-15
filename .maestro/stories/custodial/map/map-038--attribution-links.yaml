@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"btcmap-fixture","on":"true"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/map/map-038--attribution-links
@@ -69,6 +76,51 @@ tags:
 - runFlow:
     when:
       visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Search
+- runFlow:
+    label: 'story-contract: case differs: "Search"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Search
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Search
+- runFlow:
+    label: 'story-contract: case differs: "Search"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Search
+- inputText: lolita
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
         text: (?-i)Café Lolita
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -85,42 +137,41 @@ tags:
     commands:
       - tapOn:
           text: Café Lolita
+- swipe:
+    from:
+      text: Navigate
+    direction: UP
 - waitForAnimationToEnd:
     timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
+- scrollUntilVisible:
+    element:
+      text: (?-i)Places from BTC Map, © OpenStreetMap contributors
+    centerElement: true
+    optional: true
 - runFlow:
+    label: 'story-contract: case differs: "Places from BTC Map, © OpenStreetMap contributors"'
     when:
-      visible:
-        text: (?-i)OpenStreetMap
+      notVisible:
+        text: (?-i)Places from BTC Map, © OpenStreetMap contributors
     commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)OpenStreetMap
-- runFlow:
-    label: 'story-contract: case differs: "OpenStreetMap"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: OpenStreetMap
+      - scrollUntilVisible:
+          element:
+            text: Places from BTC Map, © OpenStreetMap contributors
+          centerElement: true
 - extendedWaitUntil:
     visible:
-      text: OpenStreetMap
+      text: Places from BTC Map, © OpenStreetMap contributors
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "OpenStreetMap"'
+    label: 'story-contract: case differs: "Places from BTC Map, © OpenStreetMap contributors"'
     when:
       visible:
-        text: OpenStreetMap
+        text: Places from BTC Map, © OpenStreetMap contributors
       notVisible:
-        text: (?-i)OpenStreetMap
+        text: (?-i)Places from BTC Map, © OpenStreetMap contributors
     commands:
       - assertVisible:
-          text: OpenStreetMap
+          text: Places from BTC Map, © OpenStreetMap contributors
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -126,18 +126,8 @@ tags:
           text: Copy
 - extendedWaitUntil:
     visible:
-      text: Lightning address has been copied in the clipboard
+      text: (.*\. )?Lightning address has been copied in the clipboard
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Lightning address has been copied in the clipboard"'
-    when:
-      visible:
-        text: Lightning address has been copied in the clipboard
-      notVisible:
-        text: (?-i)Lightning address has been copied in the clipboard
-    commands:
-      - assertVisible:
-          text: Lightning address has been copied in the clipboard
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

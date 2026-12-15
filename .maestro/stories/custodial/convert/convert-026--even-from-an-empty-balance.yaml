@@ -102,6 +102,28 @@ tags:
     commands:
       - assertVisible:
           text: Transfer funds
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Swap accounts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Swap accounts
+- runFlow:
+    label: 'story-contract: case differs: "Swap accounts"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Swap accounts
 - back
 - waitForAnimationToEnd:
     timeout: 5000

@@ -128,6 +128,16 @@ describe('canonical step matchers', () => {
       ],
       ['Then I see contact handle "maria"', [expectVisible(dynamicText('maria'))], 'custodial'],
       [
+        'Given a sanctioned region is active',
+        [runFixture('dev-switch', { name: 'sanctioned-region', on: 'true' })],
+        null,
+      ],
+      [
+        'Given live BTCMap submission is available near El Zonte',
+        [runFixture('dev-switch', { name: 'btcmap-fixture', on: 'nearby' })],
+        null,
+      ],
+      [
         'Then I see contact handle "maria"',
         [expectVisible(dynamicText('maria@blink.sv'))],
         'non-custodial',

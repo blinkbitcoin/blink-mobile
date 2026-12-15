@@ -205,19 +205,18 @@ tags:
     direction: RIGHT
 - extendedWaitUntil:
     visible:
-      text: Something went wrong
+      text: Network request failed
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Something went wrong"'
+    label: 'story-contract: case differs: "Network request failed"'
     when:
       visible:
-        text: Something went wrong
+        text: Network request failed
       notVisible:
-        text: (?-i)Something went wrong
+        text: (?-i)Network request failed
     commands:
       - assertVisible:
-          text: Something went wrong
-- back
+          text: Network request failed
 - assertVisible:
     text: Slide to send
     enabled: true

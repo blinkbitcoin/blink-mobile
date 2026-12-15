@@ -75,10 +75,10 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: Notifications.*
+      text: "Notifications: .*"
     centerElement: true
 - tapOn:
-    text: Notifications.*
+    text: "Notifications: .*"
 - extendedWaitUntil:
     visible:
       text: Notification settings

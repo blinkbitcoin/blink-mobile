@@ -57,6 +57,7 @@ const perState = (
 export default [
   step('I slide to send', () => [swipe('right', SLIDER)]),
   step('I pull the list down', () => [swipe('down')]),
+  step('I expand the place sheet', () => [swipe('up', text(appString('MapScreen.navigate')))]),
   ...perState((word, on) => [
     step(`I switch {string} ${word}`, (label) => [turn(label, word)]),
     Then(`{string} is ${word}`, (label) => [expectSwitch(a11y(label), on)]),

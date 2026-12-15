@@ -24,6 +24,15 @@ describe('dev-switch fixture', () => {
       flag: 'Break custodial sends (staging)',
       choice: 'Drop the answer',
     });
+    assert.deepEqual(await devSwitchFixture({ name: 'sanctioned-region', on: 'true' }), {
+      flag: 'Sanctioned region',
+      choice: 'On',
+    });
+    assert.deepEqual(await devSwitchFixture({ name: 'btcmap-fixture', on: 'nearby' }), {
+      flag: 'BTC Map fixture',
+      choice: 'On',
+      nearby: 'true',
+    });
   });
 
   it('refuses a switch it does not know, or a state that is not true or false', async () => {

@@ -10,6 +10,11 @@ import type { FixtureParams } from '../../../tools/story-contract/src/dsl/index.
 type SwitchSpec = { readonly flag: string; readonly choices: Readonly<Record<string, string>> };
 
 const BOOL_CHOICES: Readonly<Record<string, string>> = { true: 'On', false: 'Off' };
+const BTCMAP_CHOICES: Readonly<Record<string, string>> = {
+  true: 'On',
+  false: 'Off',
+  nearby: 'On',
+};
 const OUTAGE_CHOICES: Readonly<Record<string, string>> = { true: 'Refused', false: 'Up' };
 const SEND_FAULT_CHOICES: Readonly<Record<string, string>> = {
   off: 'Off',
@@ -23,13 +28,18 @@ const SWITCHES: Readonly<Record<string, SwitchSpec>> = {
   'non-custodial': { flag: 'nonCustodialEnabled', choices: BOOL_CHOICES },
   'stable-balance': { flag: 'stableBalanceEnabled', choices: BOOL_CHOICES },
   'region-gate': { flag: 'restrictedRegion', choices: BOOL_CHOICES },
+  'sanctioned-region': { flag: 'Sanctioned region', choices: BOOL_CHOICES },
   'graphql-outage': { flag: 'GraphQL API', choices: OUTAGE_CHOICES },
   'lnurl-outage': { flag: 'LNURL server', choices: OUTAGE_CHOICES },
   'send-fault': { flag: 'Break custodial sends (staging)', choices: SEND_FAULT_CHOICES },
-  'btcmap-fixture': { flag: 'BTC Map fixture', choices: BOOL_CHOICES },
+  'btcmap-fixture': { flag: 'BTC Map fixture', choices: BTCMAP_CHOICES },
 };
 
-export type DevSwitchResult = { readonly flag: string; readonly choice: string };
+export type DevSwitchResult = {
+  readonly flag: string;
+  readonly choice: string;
+  readonly nearby?: string;
+};
 
 export const devSwitchFixture = async ({ name, on }: FixtureParams): Promise<DevSwitchResult> => {
   const spec = name === undefined ? undefined : SWITCHES[name];
@@ -40,5 +50,7 @@ export const devSwitchFixture = async ({ name, on }: FixtureParams): Promise<Dev
   const choice = on === undefined ? undefined : spec.choices[on];
   if (choice === undefined)
     throw new Error(`dev-switch: on must be true or false, not "${String(on)}"`);
-  return { flag: spec.flag, choice };
+  return on === 'nearby'
+    ? { flag: spec.flag, choice, nearby: 'true' }
+    : { flag: spec.flag, choice };
 };

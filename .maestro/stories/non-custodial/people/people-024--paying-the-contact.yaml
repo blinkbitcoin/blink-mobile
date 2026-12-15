@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","contacts":"maria"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -162,18 +162,18 @@ tags:
           text: Send to
 - extendedWaitUntil:
     visible:
-      text: maria
+      text: maria@blink\.sv
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "maria"'
+    label: 'story-contract: case differs: "maria@blink.sv"'
     when:
       visible:
-        text: maria
+        text: maria@blink\.sv
       notVisible:
-        text: (?-i)maria
+        text: (?-i)maria@blink\.sv
     commands:
       - assertVisible:
-          text: maria
+          text: maria@blink\.sv
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

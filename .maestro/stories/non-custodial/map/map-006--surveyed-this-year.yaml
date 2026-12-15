@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"btcmap-fixture","on":"true"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/map/map-006--surveyed-this-year
@@ -69,6 +76,51 @@ tags:
 - runFlow:
     when:
       visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Search
+- runFlow:
+    label: 'story-contract: case differs: "Search"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Search
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Search
+- runFlow:
+    label: 'story-contract: case differs: "Search"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Search
+- inputText: lolita
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
         text: (?-i)Café Lolita
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -87,18 +139,18 @@ tags:
           text: Café Lolita
 - extendedWaitUntil:
     visible:
-      text: Verified 3 March
+      text: Verified March 3, 2026
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Verified 3 March"'
+    label: 'story-contract: case differs: "Verified March 3, 2026"'
     when:
       visible:
-        text: Verified 3 March
+        text: Verified March 3, 2026
       notVisible:
-        text: (?-i)Verified 3 March
+        text: (?-i)Verified March 3, 2026
     commands:
       - assertVisible:
-          text: Verified 3 March
+          text: Verified March 3, 2026
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

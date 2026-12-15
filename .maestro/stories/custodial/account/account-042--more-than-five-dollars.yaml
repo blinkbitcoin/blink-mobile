@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","level":"0"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","level":"0","usdCents":"600"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -109,18 +109,8 @@ tags:
           text: Trial Account
 - extendedWaitUntil:
     visible:
-      text: Your account has more than \$5
+      text: .*Your account has more than \$5
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Your account has more than $5"'
-    when:
-      visible:
-        text: Your account has more than \$5
-      notVisible:
-        text: (?-i)Your account has more than \$5
-    commands:
-      - assertVisible:
-          text: Your account has more than \$5
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

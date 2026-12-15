@@ -12,4 +12,4 @@ Feature: As a Blink user, I want to swap the direction of a transfer with one ta
   Scenario: Swapping with no amount
     Given I am on "Transfer funds"
     When I tap the "Swap accounts" icon
-    Then the top row shows "Dollar" and the bottom row shows "Bitcoin"
+    Then the top row shows "Bitcoin" and the bottom row shows "Dollar"

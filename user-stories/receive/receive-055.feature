@@ -12,9 +12,9 @@ Feature: As a Blink user, I want my unit remembered after a restart, so that the
     Given I am logged in
     And I am on "Receive"
     When I tap "Set amount"
-    And I tap text "SAT"
+    And I tap text "Switch currencies"
     And I press back
     And I restart the app
     And I open Receive
     And I tap "Set amount"
-    Then I see text "SAT"
+    Then the top row shows text "BTC" and the bottom row shows text "USD"

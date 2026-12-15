@@ -268,7 +268,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Shop
+        text: (?-i)Revoke
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -276,14 +276,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Shop
+          text: (?-i)Revoke
 - runFlow:
-    label: 'story-contract: case differs: "Shop"'
+    label: 'story-contract: case differs: "Revoke"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Shop
+          text: Revoke
 - extendedWaitUntil:
     visible:
       text: Revoke API key\?

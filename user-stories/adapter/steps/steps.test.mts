@@ -6,6 +6,7 @@ import {
   back,
   credentials,
   device,
+  dynamicText,
   expectBelow,
   expectDisabled,
   expectEnabled,
@@ -396,6 +397,13 @@ describe("Blink's step library", () => {
       await steps.actions('Then the top row shows "Bitcoin" and the bottom row shows "Dollar"'),
       [expectVisible(text('Bitcoin')), expectBelow(text('Dollar'), text('Bitcoin'))],
     );
+    assert.deepEqual(
+      await steps.actions('Then the top row shows text "BTC" and the bottom row shows text "EUR"'),
+      [expectVisible(dynamicText('BTC')), expectBelow(dynamicText('EUR'), dynamicText('BTC'))],
+    );
+    assert.deepEqual(await steps.actions('When I expand the place sheet'), [
+      swipe('up', text(appString('MapScreen.navigate'))),
+    ]);
     assert.deepEqual(
       await steps.actions(
         'Then the profile screen opens with an "Add account" button at the bottom',

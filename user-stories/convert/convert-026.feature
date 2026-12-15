@@ -10,6 +10,7 @@ Feature: As a Blink user, I want my habit kept even with an empty wallet, so tha
 
   Scenario: Even from an empty balance
     Given I am on "Transfer funds"
-    When I press back
+    When I tap the "Swap accounts" icon
+    And I press back
     And I tap "Transfer"
     Then the top row shows "Bitcoin" and the bottom row shows "Dollar"

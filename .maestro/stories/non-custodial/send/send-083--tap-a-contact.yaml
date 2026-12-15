@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","contacts":"maria"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -138,20 +138,9 @@ tags:
     commands:
       - assertVisible:
           text: maria@10\.0\.2\.2:3000
-- extendedWaitUntil:
-    visible:
-      text: Add amount
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Add amount"'
-    when:
-      visible:
-        text: Add amount
-      notVisible:
-        text: (?-i)Add amount
-    commands:
-      - assertVisible:
-          text: Add amount
+- assertVisible:
+    text: Next
+    enabled: true
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

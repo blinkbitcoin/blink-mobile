@@ -89,41 +89,10 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Your account
+      text: "Your account: .*"
     centerElement: true
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Your account"'
-    when:
-      notVisible:
-        text: (?-i)Your account
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Your account
-          centerElement: true
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Your account
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Your account
-- runFlow:
-    label: 'story-contract: case differs: "Your account"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Your account
+- tapOn:
+    text: "Your account: .*"
 - extendedWaitUntil:
     visible:
       text: Wallet identifier

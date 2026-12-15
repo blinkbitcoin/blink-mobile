@@ -34,13 +34,10 @@ tags:
     env:
       STORY: custodial/security/security-017--the-first-session-over-the-threshold
       PHASE: steps
-- launchApp:
-    clearState: false
-    stopApp: true
 - extendedWaitUntil:
     visible:
       text: Set two-factor authentication
-    timeout: 180000
+    timeout: 15000
 - runFlow:
     label: 'story-contract: case differs: "Set two-factor authentication"'
     when:
@@ -53,18 +50,8 @@ tags:
           text: Set two-factor authentication
 - extendedWaitUntil:
     visible:
-      text: You can dismiss this two more times\.
+      text: .*You can dismiss this two more times\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "You can dismiss this two more times."'
-    when:
-      visible:
-        text: You can dismiss this two more times\.
-      notVisible:
-        text: (?-i)You can dismiss this two more times\.
-    commands:
-      - assertVisible:
-          text: You can dismiss this two more times\.
 - extendedWaitUntil:
     visible:
       text: Set now

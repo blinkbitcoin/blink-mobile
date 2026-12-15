@@ -154,7 +154,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)1
+        text: (?-i)9
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -162,21 +162,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)1
+          text: (?-i)9
 - runFlow:
-    label: 'story-contract: case differs: "1"'
+    label: 'story-contract: case differs: "9"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "1"
+          text: "9"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)0
+        text: (?-i)9
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -184,21 +184,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)0
+          text: (?-i)9
 - runFlow:
-    label: 'story-contract: case differs: "0"'
+    label: 'story-contract: case differs: "9"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "0"
+          text: "9"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)0
+        text: (?-i)9
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -206,14 +206,80 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)0
+          text: (?-i)9
 - runFlow:
-    label: 'story-contract: case differs: "0"'
+    label: 'story-contract: case differs: "9"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "0"
+          text: "9"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)9
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)9
+- runFlow:
+    label: 'story-contract: case differs: "9"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "9"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)9
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)9
+- runFlow:
+    label: 'story-contract: case differs: "9"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "9"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)9
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)9
+- runFlow:
+    label: 'story-contract: case differs: "9"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "9"
 - extendedWaitUntil:
     visible:
       text: A small problem

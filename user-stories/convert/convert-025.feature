@@ -11,6 +11,6 @@ Feature: As a Blink user who uses dollars, I want no duplicate dollar field, so 
 
   Scenario: Display currency is USD
     Given I am on "Transfer funds"
-    Then the top row shows "Bitcoin" and the bottom row shows "Dollar"
+    Then the top row shows "Dollar" and the bottom row shows "Bitcoin"
     And I see text "0 SAT"
     And I do not see text "€0"

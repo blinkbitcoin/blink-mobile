@@ -116,7 +116,6 @@ tags:
       - tapOn:
           text: Search
 - inputText: euro
-- hideKeyboard
 - extendedWaitUntil:
     visible:
       text: EUR - Euro - 🇪🇺
@@ -156,32 +155,18 @@ tags:
 - back
 - extendedWaitUntil:
     visible:
-      text: Display currency
+      text: "Display currency: EUR"
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Display currency"'
+    label: 'story-contract: case differs: "Display currency: EUR"'
     when:
       visible:
-        text: Display currency
+        text: "Display currency: EUR"
       notVisible:
-        text: (?-i)Display currency
+        text: "(?-i)Display currency: EUR"
     commands:
       - assertVisible:
-          text: Display currency
-- extendedWaitUntil:
-    visible:
-      text: EUR
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "EUR"'
-    when:
-      visible:
-        text: EUR
-      notVisible:
-        text: (?-i)EUR
-    commands:
-      - assertVisible:
-          text: EUR
+          text: "Display currency: EUR"
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

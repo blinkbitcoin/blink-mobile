@@ -149,23 +149,23 @@ tags:
           text: Transfer
 - extendedWaitUntil:
     visible:
-      text: Dollar
+      text: Bitcoin
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Dollar"'
+    label: 'story-contract: case differs: "Bitcoin"'
     when:
       visible:
-        text: Dollar
+        text: Bitcoin
       notVisible:
-        text: (?-i)Dollar
+        text: (?-i)Bitcoin
     commands:
       - assertVisible:
-          text: Dollar
+          text: Bitcoin
 - extendedWaitUntil:
     visible:
-      text: Bitcoin
+      text: Dollar
       below:
-        text: Dollar
+        text: Bitcoin
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

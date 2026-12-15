@@ -125,21 +125,20 @@ tags:
       - tapOn:
           text: Search
 - inputText: uncle
-- hideKeyboard
 - extendedWaitUntil:
     visible:
-      text: jose@blink\.sv
+      text: jose@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "jose@blink.sv"'
+    label: 'story-contract: case differs: "jose@10.0.2.2:3000"'
     when:
       visible:
-        text: jose@blink\.sv
+        text: jose@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)jose@blink\.sv
+        text: (?-i)jose@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: jose@blink\.sv
+          text: jose@10\.0\.2\.2:3000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

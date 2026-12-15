@@ -125,7 +125,6 @@ tags:
       - tapOn:
           text: Search
 - inputText: mar
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -150,32 +149,32 @@ tags:
           text: Clear
 - extendedWaitUntil:
     visible:
-      text: maria@blink\.sv
+      text: maria@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "maria@blink.sv"'
+    label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
     when:
       visible:
-        text: maria@blink\.sv
+        text: maria@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)maria@blink\.sv
+        text: (?-i)maria@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: maria@blink\.sv
+          text: maria@10\.0\.2\.2:3000
 - extendedWaitUntil:
     visible:
-      text: jose@blink\.sv
+      text: jose@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "jose@blink.sv"'
+    label: 'story-contract: case differs: "jose@10.0.2.2:3000"'
     when:
       visible:
-        text: jose@blink\.sv
+        text: jose@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)jose@blink\.sv
+        text: (?-i)jose@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: jose@blink\.sv
+          text: jose@10\.0\.2\.2:3000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

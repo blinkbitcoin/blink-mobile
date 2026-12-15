@@ -254,7 +254,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Old
+        text: (?-i)Revoke
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -262,14 +262,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Old
+          text: (?-i)Revoke
 - runFlow:
-    label: 'story-contract: case differs: "Old"'
+    label: 'story-contract: case differs: "Revoke"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Old
+          text: Revoke
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -358,18 +358,18 @@ tags:
           text: Old
 - extendedWaitUntil:
     visible:
-      text: Revoked
+      text: Read, Receive · Revoked
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Revoked"'
+    label: 'story-contract: case differs: "Read, Receive · Revoked"'
     when:
       visible:
-        text: Revoked
+        text: Read, Receive · Revoked
       notVisible:
-        text: (?-i)Revoked
+        text: (?-i)Read, Receive · Revoked
     commands:
       - assertVisible:
-          text: Revoked
+          text: Read, Receive · Revoked
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

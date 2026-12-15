@@ -23,6 +23,11 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: user
+      FIXTURE_PARAMS: '{"username":"alice"}'
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/send/send-026--fetched
@@ -124,7 +129,7 @@ tags:
     commands:
       - tapOn:
           text: Invoice or Address
-- inputText: alice@example.com
+- inputText: alice@10.0.2.2:3000
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000

@@ -108,7 +108,6 @@ tags:
       - tapOn:
           text: Search
 - inputText: zzzz
-- hideKeyboard
 - extendedWaitUntil:
     visible:
       text: Nothing to show

@@ -23,6 +23,11 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: user
+      FIXTURE_PARAMS: '{"username":"alice"}'
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/send/send-040--saved
@@ -124,7 +129,7 @@ tags:
     commands:
       - tapOn:
           text: Invoice or Address
-- inputText: alice@example.com
+- inputText: alice@10.0.2.2:3000
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
@@ -256,18 +261,18 @@ tags:
           text: Or Saved
 - extendedWaitUntil:
     visible:
-      text: alice@example\.com
+      text: alice@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "alice@example.com"'
+    label: 'story-contract: case differs: "alice@10.0.2.2:3000"'
     when:
       visible:
-        text: alice@example\.com
+        text: alice@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)alice@example\.com
+        text: (?-i)alice@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: alice@example\.com
+          text: alice@10\.0\.2\.2:3000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

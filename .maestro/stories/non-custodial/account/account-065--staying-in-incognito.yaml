@@ -162,32 +162,18 @@ tags:
           text: Not now
 - extendedWaitUntil:
     visible:
-      text: Mode
+      text: "Mode: Incognito"
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Mode"'
+    label: 'story-contract: case differs: "Mode: Incognito"'
     when:
       visible:
-        text: Mode
+        text: "Mode: Incognito"
       notVisible:
-        text: (?-i)Mode
+        text: "(?-i)Mode: Incognito"
     commands:
       - assertVisible:
-          text: Mode
-- extendedWaitUntil:
-    visible:
-      text: Incognito
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Incognito"'
-    when:
-      visible:
-        text: Incognito
-      notVisible:
-        text: (?-i)Incognito
-    commands:
-      - assertVisible:
-          text: Incognito
+          text: "Mode: Incognito"
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

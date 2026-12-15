@@ -124,7 +124,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Configuración
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -132,78 +132,45 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Configuración
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: 'story-contract: case differs: "Configuración"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
+          text: Configuración
 - waitForAnimationToEnd:
     timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
+- scrollUntilVisible:
+    element:
+      text: "(?-i)Idioma: Español"
+    centerElement: true
+    optional: true
 - runFlow:
+    label: 'story-contract: case differs: "Idioma: Español"'
     when:
-      visible:
-        text: (?-i)Settings
+      notVisible:
+        text: "(?-i)Idioma: Español"
     commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Settings
-- runFlow:
-    label: 'story-contract: case differs: "Settings"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Settings
+      - scrollUntilVisible:
+          element:
+            text: "Idioma: Español"
+          centerElement: true
 - extendedWaitUntil:
     visible:
-      text: Account
+      text: "Idioma: Español"
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Account"'
+    label: 'story-contract: case differs: "Idioma: Español"'
     when:
       visible:
-        text: Account
+        text: "Idioma: Español"
       notVisible:
-        text: (?-i)Account
+        text: "(?-i)Idioma: Español"
     commands:
       - assertVisible:
-          text: Account
-- extendedWaitUntil:
-    visible:
-      text: Language
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Language"'
-    when:
-      visible:
-        text: Language
-      notVisible:
-        text: (?-i)Language
-    commands:
-      - assertVisible:
-          text: Language
-- extendedWaitUntil:
-    visible:
-      text: Español
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Español"'
-    when:
-      visible:
-        text: Español
-      notVisible:
-        text: (?-i)Español
-    commands:
-      - assertVisible:
-          text: Español
+          text: "Idioma: Español"
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

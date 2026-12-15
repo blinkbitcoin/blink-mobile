@@ -19,7 +19,14 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","level":"1","username":"satoshi"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","level":"0","username":"satoshi"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/account.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: account
+      FIXTURE_PARAMS: '{"kind":"custodial","level":"1"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:

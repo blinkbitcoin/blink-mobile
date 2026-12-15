@@ -116,7 +116,6 @@ tags:
       - tapOn:
           text: Search
 - inputText: EUR
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

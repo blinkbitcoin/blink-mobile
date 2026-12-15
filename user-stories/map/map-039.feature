@@ -15,4 +15,6 @@ Feature: As a Blink user, I want to read a contact detail even when it is malfor
     When I tap "Search"
     And I type "lolita" into "Search"
     And I tap text "Café Lolita"
+    And I expand the place sheet
+    And I scroll to text "Close"
     Then I see "Close"

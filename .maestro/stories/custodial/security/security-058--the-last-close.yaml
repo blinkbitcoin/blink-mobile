@@ -32,18 +32,8 @@ tags:
     stopApp: true
 - extendedWaitUntil:
     visible:
-      text: This is the last time you can dismiss this\.
+      text: .*This is the last time you can dismiss this\.
     timeout: 180000
-- runFlow:
-    label: 'story-contract: case differs: "This is the last time you can dismiss this."'
-    when:
-      visible:
-        text: This is the last time you can dismiss this\.
-      notVisible:
-        text: (?-i)This is the last time you can dismiss this\.
-    commands:
-      - assertVisible:
-          text: This is the last time you can dismiss this\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

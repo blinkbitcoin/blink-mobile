@@ -118,32 +118,18 @@ tags:
 - back
 - extendedWaitUntil:
     visible:
-      text: Language
+      text: "Idioma: Español"
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Language"'
+    label: 'story-contract: case differs: "Idioma: Español"'
     when:
       visible:
-        text: Language
+        text: "Idioma: Español"
       notVisible:
-        text: (?-i)Language
+        text: "(?-i)Idioma: Español"
     commands:
       - assertVisible:
-          text: Language
-- extendedWaitUntil:
-    visible:
-      text: Español
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Español"'
-    when:
-      visible:
-        text: Español
-      notVisible:
-        text: (?-i)Español
-    commands:
-      - assertVisible:
-          text: Español
+          text: "Idioma: Español"
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

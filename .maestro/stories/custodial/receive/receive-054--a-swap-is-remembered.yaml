@@ -89,26 +89,17 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Display currency
+      text: "Display currency: .*"
     centerElement: true
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Display currency"'
-    when:
-      notVisible:
-        text: (?-i)Display currency
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Display currency
-          centerElement: true
+- tapOn:
+    text: "Display currency: .*"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Display currency
+        text: (?-i)Search
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -116,21 +107,22 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Display currency
+          text: (?-i)Search
 - runFlow:
-    label: 'story-contract: case differs: "Display currency"'
+    label: 'story-contract: case differs: "Search"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Display currency
+          text: Search
+- inputText: euro
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)EUR
+        text: (?-i)EUR - Euro - 🇪🇺
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -138,14 +130,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)EUR
+          text: (?-i)EUR - Euro - 🇪🇺
 - runFlow:
-    label: 'story-contract: case differs: "EUR"'
+    label: 'story-contract: case differs: "EUR - Euro - 🇪🇺"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: EUR
+          text: EUR - Euro - 🇪🇺
 - back
 - back
 - waitForAnimationToEnd:
@@ -198,7 +190,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)SAT
+        text: (?-i)Switch currencies
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -206,14 +198,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)SAT
+          text: (?-i)Switch currencies
 - runFlow:
-    label: 'story-contract: case differs: "SAT"'
+    label: 'story-contract: case differs: "Switch currencies"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: SAT
+          text: Switch currencies
 - back
 - waitForAnimationToEnd:
     timeout: 5000
@@ -239,18 +231,24 @@ tags:
           text: Set amount
 - extendedWaitUntil:
     visible:
-      text: SAT
+      text: BTC
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "SAT"'
+    label: 'story-contract: case differs: "BTC"'
     when:
       visible:
-        text: SAT
+        text: BTC
       notVisible:
-        text: (?-i)SAT
+        text: (?-i)BTC
     commands:
       - assertVisible:
-          text: SAT
+          text: BTC
+- extendedWaitUntil:
+    visible:
+      text: EUR
+      below:
+        text: BTC
+    timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

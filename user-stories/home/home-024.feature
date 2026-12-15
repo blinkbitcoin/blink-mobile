@@ -11,7 +11,7 @@ Feature: As a Blink operator, I want a sanctioned connection told so plainly, so
   more". The verdict is waited for before Home is revealed.
 
   Scenario: Custodial block
-    Given a restricted region gate is active
+    Given a sanctioned region is active
     And my account is custodial
     When I open the app
     Then I see "Restricted region detected"

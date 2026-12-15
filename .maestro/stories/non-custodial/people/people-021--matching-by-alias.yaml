@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","contacts":"jose"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -125,7 +125,6 @@ tags:
       - tapOn:
           text: Search
 - inputText: uncle
-- hideKeyboard
 - extendedWaitUntil:
     visible:
       text: jose@blink\.sv

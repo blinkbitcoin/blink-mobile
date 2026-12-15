@@ -108,7 +108,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)maria@blink\.sv
+        text: (?-i)maria@10\.0\.2\.2:3000
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -116,28 +116,28 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)maria@blink\.sv
+          text: (?-i)maria@10\.0\.2\.2:3000
 - runFlow:
-    label: 'story-contract: case differs: "maria@blink.sv"'
+    label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: maria@blink\.sv
+          text: maria@10\.0\.2\.2:3000
 - extendedWaitUntil:
     visible:
-      text: maria@blink\.sv
+      text: maria@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "maria@blink.sv"'
+    label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
     when:
       visible:
-        text: maria@blink\.sv
+        text: maria@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)maria@blink\.sv
+        text: (?-i)maria@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: maria@blink\.sv
+          text: maria@10\.0\.2\.2:3000
 - extendedWaitUntil:
     visible:
       text: Send

@@ -14,5 +14,5 @@ Feature: As a Blink user, I want to pay a place from its sheet, so that I need n
     When I tap "Search"
     And I type "lolita" into "Search"
     And I tap text "Café Lolita"
-    And I scroll to and tap "Pay this merchant"
+    And I expand the place sheet
     Then I see "Pay this merchant"

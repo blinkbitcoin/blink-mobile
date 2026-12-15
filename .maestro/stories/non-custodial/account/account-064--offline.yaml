@@ -106,7 +106,7 @@ onFlowComplete:
 - runFlow:
     when:
       visible:
-        text: (?-i)Incognito
+        text: (?-i)Incognito Mode
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -114,14 +114,14 @@ onFlowComplete:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Incognito
+          text: (?-i)Incognito Mode
 - runFlow:
-    label: 'story-contract: case differs: "Incognito"'
+    label: 'story-contract: case differs: "Incognito Mode"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Incognito
+          text: Incognito Mode
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

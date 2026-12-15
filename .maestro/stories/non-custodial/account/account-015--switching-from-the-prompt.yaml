@@ -162,18 +162,8 @@ tags:
           text: Switch to Enhanced
 - extendedWaitUntil:
     visible:
-      text: Switched to Enhanced
+      text: Switched to Enhanced.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Switched to Enhanced"'
-    when:
-      visible:
-        text: Switched to Enhanced
-      notVisible:
-        text: (?-i)Switched to Enhanced
-    commands:
-      - assertVisible:
-          text: Switched to Enhanced
 - waitForAnimationToEnd:
     timeout: 3000
 - extendedWaitUntil:

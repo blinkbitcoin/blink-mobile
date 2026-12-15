@@ -104,23 +104,23 @@ tags:
           text: Transfer funds
 - extendedWaitUntil:
     visible:
-      text: Bitcoin
+      text: Dollar
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Bitcoin"'
+    label: 'story-contract: case differs: "Dollar"'
     when:
       visible:
-        text: Bitcoin
+        text: Dollar
       notVisible:
-        text: (?-i)Bitcoin
+        text: (?-i)Dollar
     commands:
       - assertVisible:
-          text: Bitcoin
+          text: Dollar
 - extendedWaitUntil:
     visible:
-      text: Dollar
+      text: Bitcoin
       below:
-        text: Bitcoin
+        text: Dollar
     timeout: 15000
 - extendedWaitUntil:
     visible:

@@ -153,18 +153,18 @@ tags:
           text: Not now
 - extendedWaitUntil:
     visible:
-      text: Account
+      text: Trial Account
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Account"'
+    label: 'story-contract: case differs: "Trial Account"'
     when:
       visible:
-        text: Account
+        text: Trial Account
       notVisible:
-        text: (?-i)Account
+        text: (?-i)Trial Account
     commands:
       - assertVisible:
-          text: Account
+          text: Trial Account
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

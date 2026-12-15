@@ -103,7 +103,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Incognito
+        text: (?-i)Incognito Mode
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -111,14 +111,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Incognito
+          text: (?-i)Incognito Mode
 - runFlow:
-    label: 'story-contract: case differs: "Incognito"'
+    label: 'story-contract: case differs: "Incognito Mode"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Incognito
+          text: Incognito Mode
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -143,48 +143,24 @@ tags:
           text: Continue
 - extendedWaitUntil:
     visible:
-      text: Switched to Incognito
+      text: Switched to Incognito.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Switched to Incognito"'
-    when:
-      visible:
-        text: Switched to Incognito
-      notVisible:
-        text: (?-i)Switched to Incognito
-    commands:
-      - assertVisible:
-          text: Switched to Incognito
 - waitForAnimationToEnd:
     timeout: 3000
 - extendedWaitUntil:
     visible:
-      text: Mode
+      text: "Mode: Incognito"
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Mode"'
+    label: 'story-contract: case differs: "Mode: Incognito"'
     when:
       visible:
-        text: Mode
+        text: "Mode: Incognito"
       notVisible:
-        text: (?-i)Mode
+        text: "(?-i)Mode: Incognito"
     commands:
       - assertVisible:
-          text: Mode
-- extendedWaitUntil:
-    visible:
-      text: Incognito
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Incognito"'
-    when:
-      visible:
-        text: Incognito
-      notVisible:
-        text: (?-i)Incognito
-    commands:
-      - assertVisible:
-          text: Incognito
+          text: "Mode: Incognito"
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

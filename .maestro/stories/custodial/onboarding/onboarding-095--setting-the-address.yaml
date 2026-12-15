@@ -19,6 +19,13 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
+      FIXTURE_PARAMS: '{"kind":"custodial","level":"0"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/account.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: account
       FIXTURE_PARAMS: '{"kind":"custodial","level":"1"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
@@ -102,18 +109,18 @@ tags:
           text: Lightning address set
 - extendedWaitUntil:
     visible:
-      text: satoshi@blink\.sv
+      text: satoshi@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "satoshi@blink.sv"'
+    label: 'story-contract: case differs: "satoshi@10.0.2.2:3000"'
     when:
       visible:
-        text: satoshi@blink\.sv
+        text: satoshi@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)satoshi@blink\.sv
+        text: (?-i)satoshi@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: satoshi@blink\.sv
+          text: satoshi@10\.0\.2\.2:3000
 - extendedWaitUntil:
     visible:
       text: All set!

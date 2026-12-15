@@ -15,5 +15,7 @@ Feature: As a Blink user, I want a place's contact details, so that I can reach 
     When I tap "Search"
     And I type "lolita" into "Search"
     And I tap text "Café Lolita"
+    And I expand the place sheet
     Then I see text "Instagram"
-    And I see "Close"
+    When I scroll to "Close"
+    Then I see "Close"

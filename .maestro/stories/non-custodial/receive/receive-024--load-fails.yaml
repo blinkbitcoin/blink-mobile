@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"graphql-outage","on":"true"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/receive/receive-024--load-fails
@@ -103,6 +110,8 @@ tags:
       - assertVisible:
           text: Share
 - swipe:
+    from:
+      text: QR-Code
     direction: LEFT
 - extendedWaitUntil:
     visible:

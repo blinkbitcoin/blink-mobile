@@ -1,6 +1,7 @@
 // What a person sees: text on screen, toasts, modals, screens, and the state of a button.
 import {
   a11y,
+  dynamicText,
   expectBelow,
   expectDisabled,
   expectEnabled,
@@ -101,6 +102,10 @@ export default [
   Then('the top row shows {string} and the bottom row shows {string}', (top, bottom) => [
     expectVisible(text(top)),
     expectBelow(text(bottom), text(top)),
+  ]),
+  Then('the top row shows text {string} and the bottom row shows text {string}', (top, bottom) => [
+    expectVisible(dynamicText(top)),
+    expectBelow(dynamicText(bottom), dynamicText(top)),
   ]),
   Then('the profile screen opens with an {string} button at the bottom', (label) => [
     expectVisible(text(appString('common.accounts'))),

@@ -89,41 +89,10 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Default receive
+      text: "Default receive: .*"
     centerElement: true
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Default receive"'
-    when:
-      notVisible:
-        text: (?-i)Default receive
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Default receive
-          centerElement: true
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Default receive
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Default receive
-- runFlow:
-    label: 'story-contract: case differs: "Default receive"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Default receive
+- tapOn:
+    text: "Default receive: .*"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

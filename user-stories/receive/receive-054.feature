@@ -17,7 +17,7 @@ Feature: As a Blink user, I want my swap kept even when I cancel, so that I do n
     And I press back
     And I tap "Receive"
     And I tap "Set amount"
-    And I tap text "SAT"
+    And I tap text "Switch currencies"
     And I press back
     And I tap "Set amount"
-    Then I see text "SAT"
+    Then the top row shows text "BTC" and the bottom row shows text "EUR"

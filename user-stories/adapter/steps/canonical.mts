@@ -185,8 +185,14 @@ export default [
   Given('an unrestricted region is active', () => [], {
     fixtures: [fixture('dev-switch', { name: 'region-gate', on: 'false' })],
   }),
+  Given('a sanctioned region is active', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'sanctioned-region', on: 'true' })],
+  }),
   Given('live BTCMap submission is available', () => [], {
     fixtures: [fixture('dev-switch', { name: 'btcmap-fixture', on: 'true' })],
+  }),
+  Given('live BTCMap submission is available near El Zonte', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'btcmap-fixture', on: 'nearby' })],
   }),
   Given('a physical device with NFC is attached', () => [], { requires: [device('nfc')] }),
   Given('a physical device with biometrics is attached', () => [], {

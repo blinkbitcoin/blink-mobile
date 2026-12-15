@@ -9,7 +9,7 @@ Feature: As a Blink user, I want closed places marked, so that I go elsewhere.
   Outside its hours the sheet shows **Closed** in red.
 
   Scenario: Closed
-    Given live BTCMap submission is available
+    Given live BTCMap submission is available near El Zonte
     And I am on "Map"
     When I tap "Search"
     And I type "night owl" into "Search"

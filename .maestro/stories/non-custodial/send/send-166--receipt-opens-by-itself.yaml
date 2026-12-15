@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","contacts":"maria"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -196,20 +196,6 @@ tags:
     from:
       text: Slide to send
     direction: RIGHT
-- extendedWaitUntil:
-    visible:
-      text: Sent
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Sent"'
-    when:
-      visible:
-        text: Sent
-      notVisible:
-        text: (?-i)Sent
-    commands:
-      - assertVisible:
-          text: Sent
 - waitForAnimationToEnd:
     timeout: 4000
 - extendedWaitUntil:

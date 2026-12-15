@@ -27,6 +27,12 @@ import {
   useFeatureFlagOverrides,
 } from '@app/config/feature-flag-overrides';
 import {
+  SANCTIONED_REGION_MODES,
+  SanctionedRegionMode,
+  setSanctionedRegionMode,
+  useSanctionedRegionMode,
+} from '@app/config/sanctioned-region-override';
+import {
   SEND_FAULT_MODES,
   SendFaultMode,
   setSendFaultMode,
@@ -106,6 +112,7 @@ export const DeveloperScreen: React.FC = () => {
   const canInjectSendFaults = isSendFaultInjectionAvailable(appConfig.blinkInstance.id);
   const fakeDeviceWalletMode = useFakeDeviceWalletMode();
   const btcMapFixtureMode = useBtcMapFixtureMode();
+  const sanctionedRegionMode = useSanctionedRegionMode();
 
   const { data: dataLevel } = useLevelQuery({ fetchPolicy: 'cache-only' });
   const level = String(dataLevel?.me?.defaultAccount?.level);
@@ -603,6 +610,16 @@ export const DeveloperScreen: React.FC = () => {
                 headerStyle={styles.textHeader}
               />
             )}
+            {__DEV__ && (
+              <SanctionedRegionControls
+                mode={sanctionedRegionMode}
+                buttonStyles={{
+                  selected: styles.selectedInstanceButton,
+                  notSelected: styles.notSelectedInstanceButton,
+                }}
+                headerStyle={styles.textHeader}
+              />
+            )}
           </View>
         </View>
       </ScrollView>
@@ -822,6 +839,36 @@ const BtcMapFixtureControls: React.FC<{
           title={BTCMAP_FIXTURE_LABELS[option]}
           onPress={() => setBtcMapFixtureMode(option)}
           {...testProps(`btcmap fixture ${option}`)}
+          buttonStyle={style}
+          titleStyle={style}
+          containerStyle={style}
+        />
+      );
+    })}
+  </View>
+);
+
+const SANCTIONED_REGION_LABELS: Record<SanctionedRegionMode, string> = {
+  [SanctionedRegionMode.Off]: 'Off',
+  [SanctionedRegionMode.On]: 'On',
+};
+
+const SanctionedRegionControls: React.FC<{
+  mode: SanctionedRegionMode;
+  buttonStyles: OutageButtonStyles;
+  headerStyle: StyleProp<TextStyle>;
+}> = ({ mode, buttonStyles, headerStyle }) => (
+  <View>
+    <Text style={headerStyle}>Sanctioned region</Text>
+    {SANCTIONED_REGION_MODES.map((option) => {
+      const isSelected = mode === option;
+      const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
+      return (
+        <Button
+          key={option}
+          title={SANCTIONED_REGION_LABELS[option]}
+          onPress={() => setSanctionedRegionMode(option)}
+          {...testProps(`sanctioned region ${option}`)}
           buttonStyle={style}
           titleStyle={style}
           containerStyle={style}

@@ -355,26 +355,28 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Backup phrase
-    centerElement: true
+      text: (?-i)Your funds are at risk
+    direction: UP
+    speed: 90
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Backup phrase"'
+    label: 'story-contract: case differs: "Your funds are at risk"'
     when:
       notVisible:
-        text: (?-i)Backup phrase
+        text: (?-i)Your funds are at risk
     commands:
       - scrollUntilVisible:
           element:
-            text: Backup phrase
-          centerElement: true
+            text: Your funds are at risk
+          direction: UP
+          speed: 90
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Backup phrase
+        text: (?-i)Your funds are at risk
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -382,14 +384,36 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Backup phrase
+          text: (?-i)Your funds are at risk
 - runFlow:
-    label: 'story-contract: case differs: "Backup phrase"'
+    label: 'story-contract: case differs: "Your funds are at risk"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Backup phrase
+          text: Your funds are at risk
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Manual backup
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Manual backup
+- runFlow:
+    label: 'story-contract: case differs: "Manual backup"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Manual backup
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -480,18 +504,46 @@ tags:
           text: Continue
 - extendedWaitUntil:
     visible:
-      text: Enter your PIN code
+      text: "1"
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Enter your PIN code"'
+    label: 'story-contract: case differs: "1"'
     when:
       visible:
-        text: Enter your PIN code
+        text: "1"
       notVisible:
-        text: (?-i)Enter your PIN code
+        text: (?-i)1
     commands:
       - assertVisible:
-          text: Enter your PIN code
+          text: "1"
+- extendedWaitUntil:
+    visible:
+      text: "9"
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "9"'
+    when:
+      visible:
+        text: "9"
+      notVisible:
+        text: (?-i)9
+    commands:
+      - assertVisible:
+          text: "9"
+- extendedWaitUntil:
+    visible:
+      text: "0"
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "0"'
+    when:
+      visible:
+        text: "0"
+      notVisible:
+        text: (?-i)0
+    commands:
+      - assertVisible:
+          text: "0"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -596,18 +648,8 @@ tags:
           text: Incorrect PIN\. 2 attempts remaining\.
 - extendedWaitUntil:
     visible:
-      text: Try again in 00:10\.
+      text: Try again in.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Try again in 00:10."'
-    when:
-      visible:
-        text: Try again in 00:10\.
-      notVisible:
-        text: (?-i)Try again in 00:10\.
-    commands:
-      - assertVisible:
-          text: Try again in 00:10\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

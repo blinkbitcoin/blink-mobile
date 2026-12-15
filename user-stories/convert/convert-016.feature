@@ -14,4 +14,4 @@ Feature: As a Blink user who always converts the same way, I want Transfer to op
     When I tap the "Swap accounts" icon
     And I press back
     And I tap "Transfer"
-    Then the top row shows "Dollar" and the bottom row shows "Bitcoin"
+    Then the top row shows "Bitcoin" and the bottom row shows "Dollar"

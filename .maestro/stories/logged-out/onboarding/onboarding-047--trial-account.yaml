@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: account
+      FIXTURE_PARAMS: '{"kind":"custodial","level":"0"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/account.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: logged-out/onboarding/onboarding-047--trial-account

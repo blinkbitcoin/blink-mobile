@@ -217,18 +217,18 @@ tags:
           text: Next
 - extendedWaitUntil:
     visible:
-      text: SAT
+      text: 0 SAT
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "SAT"'
+    label: 'story-contract: case differs: "0 SAT"'
     when:
       visible:
-        text: SAT
+        text: 0 SAT
       notVisible:
-        text: (?-i)SAT
+        text: (?-i)0 SAT
     commands:
       - assertVisible:
-          text: SAT
+          text: 0 SAT
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

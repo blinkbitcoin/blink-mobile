@@ -108,7 +108,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)jose@blink\.sv
+        text: (?-i)jose@10\.0\.2\.2:3000
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -116,28 +116,28 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)jose@blink\.sv
+          text: (?-i)jose@10\.0\.2\.2:3000
 - runFlow:
-    label: 'story-contract: case differs: "jose@blink.sv"'
+    label: 'story-contract: case differs: "jose@10.0.2.2:3000"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: jose@blink\.sv
+          text: jose@10\.0\.2\.2:3000
 - extendedWaitUntil:
     visible:
-      text: jose@blink\.sv
+      text: jose@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "jose@blink.sv"'
+    label: 'story-contract: case differs: "jose@10.0.2.2:3000"'
     when:
       visible:
-        text: jose@blink\.sv
+        text: jose@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)jose@blink\.sv
+        text: (?-i)jose@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: jose@blink\.sv
+          text: jose@10\.0\.2\.2:3000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

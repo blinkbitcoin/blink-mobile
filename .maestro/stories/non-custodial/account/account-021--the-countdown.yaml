@@ -236,18 +236,8 @@ tags:
           text: Continue
 - extendedWaitUntil:
     visible:
-      text: Save it now
+      text: Save it now.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Save it now"'
-    when:
-      visible:
-        text: Save it now
-      notVisible:
-        text: (?-i)Save it now
-    commands:
-      - assertVisible:
-          text: Save it now
 - waitForAnimationToEnd:
     timeout: 11000
 - extendedWaitUntil:

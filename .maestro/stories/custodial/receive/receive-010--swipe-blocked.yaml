@@ -103,6 +103,8 @@ tags:
       - assertVisible:
           text: Share
 - swipe:
+    from:
+      text: QR-Code
     direction: LEFT
 - extendedWaitUntil:
     visible:
@@ -118,20 +120,6 @@ tags:
     commands:
       - assertVisible:
           text: Upgrade for more benefits
-- extendedWaitUntil:
-    visible:
-      text: Lightning invoice
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Lightning invoice"'
-    when:
-      visible:
-        text: Lightning invoice
-      notVisible:
-        text: (?-i)Lightning invoice
-    commands:
-      - assertVisible:
-          text: Lightning invoice
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

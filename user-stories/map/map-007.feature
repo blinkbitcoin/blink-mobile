@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to know if a place is open right now, so that I
   sheet shows **Open now** in green during its hours.
 
   Scenario: Open in the user's time zone
-    Given live BTCMap submission is available
+    Given live BTCMap submission is available near El Zonte
     And I am on "Map"
     When I tap "Search"
     And I type "lolita" into "Search"
