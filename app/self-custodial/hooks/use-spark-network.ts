@@ -1,4 +1,5 @@
 import { useDevScenario } from '@app/config/dev-scenario';
+import { FlagOverride, useFeatureFlagOverrides } from '@app/config/feature-flag-overrides';
 import { useAppConfig } from '@app/hooks/use-app-config';
 import type { Network } from '@breeztech/breez-sdk-spark-react-native';
 
@@ -13,6 +14,9 @@ export const useSparkNetwork = (): Network => {
 export const useHasSparkToken = (): boolean => {
   const network = useSparkNetwork();
   const devScenario = useDevScenario();
-  if (__DEV__ && hasDevSparkTokenScenario(devScenario)) return true;
+  const { restrictedRegion } = useFeatureFlagOverrides();
+  if (__DEV__ && (hasDevSparkTokenScenario(devScenario) || restrictedRegion === FlagOverride.Off)) {
+    return true;
+  }
   return hasSparkTokenFor(network);
 };
