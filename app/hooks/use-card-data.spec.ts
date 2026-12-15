@@ -308,7 +308,7 @@ describe('useCardData against the Apollo client', () => {
       defaultAccount: {
         __typename: 'ConsumerAccount',
         id: 'acct-1',
-        cards: [{ ...mockCard, dailyLimitCents: null, monthlyLimitCents: null }],
+        cards: [mockCard],
         cardConsumerApplications: [],
       },
     },
