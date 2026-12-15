@@ -11,6 +11,5 @@ Feature: As a Blink user, I want to set my name where I need it, so that I do no
   Scenario: Set Username
     Given I am logged in to a custodial account
     And I am on "Receive"
-    When I swipe the QR code left
-    And I tap "Set Username"
+    When I tap "Set Username"
     Then I see "Set Lightning address"
