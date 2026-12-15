@@ -591,11 +591,7 @@ export const DeveloperScreen: React.FC = () => {
             )}
             <Text selectable>{appCheckToken}</Text>
             {__DEV__ && (
-              <SeedContactsControls
-                lnAddressHostname={appConfig.blinkInstance.lnAddressHostname}
-                buttonStyle={styles.button}
-                headerStyle={styles.textHeader}
-              />
+              <SeedContactsControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
             )}
             {__DEV__ && (
               <BtcMapFixtureControls

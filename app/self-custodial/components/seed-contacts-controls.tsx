@@ -6,10 +6,9 @@ import * as React from 'react';
 import { type StyleProp, type TextStyle, View, type ViewStyle } from 'react-native';
 
 export const SeedContactsControls: React.FC<{
-  lnAddressHostname: string;
   buttonStyle: StyleProp<ViewStyle>;
   headerStyle: StyleProp<TextStyle>;
-}> = ({ lnAddressHostname, buttonStyle, headerStyle }) => {
+}> = ({ buttonStyle, headerStyle }) => {
   const { sdk } = useSelfCustodialWallet();
   const [contactsInput, setContactsInput] = React.useState('');
   const [status, setStatus] = React.useState<string | null>(null);
@@ -22,7 +21,7 @@ export const SeedContactsControls: React.FC<{
       .map((item) => item.trim())
       .filter(Boolean);
     for (const name of names) {
-      const handle = name.includes('@') ? name : `${name}@${lnAddressHostname}`;
+      const handle = name.includes('@') ? name : `${name}@blink.sv`;
       await bridgeFindOrCreateContact(sdk, handle, name);
     }
     setStatus('Contacts seeded');
