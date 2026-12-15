@@ -56,7 +56,7 @@ export const SwitchAccount: React.FC = () => {
           {
             accountId: 'fixture-satoshi',
             userId: 'fixture-user-satoshi',
-            identifier: 'satoshi@10.0.2.2:3000',
+            identifier: 'satoshi',
             token: currentToken || 'fixture-token-1',
             selected: true,
             hasUsername: true,
@@ -65,7 +65,7 @@ export const SwitchAccount: React.FC = () => {
           {
             accountId: 'fixture-alice',
             userId: 'fixture-user-alice',
-            identifier: 'alice@10.0.2.2:3000',
+            identifier: 'alice',
             token: currentToken || 'fixture-token-2',
             selected: false,
             hasUsername: true,
