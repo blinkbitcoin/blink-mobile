@@ -1,5 +1,10 @@
 import { gql } from '@apollo/client';
 import { useApolloClient } from '@apollo/client/react';
+import {
+  FlagOverride,
+  getFeatureFlagOverrides,
+  useFeatureFlagOverrides,
+} from '@app/config/feature-flag-overrides';
 import { updateCountryCode } from '@app/graphql/client-only-query';
 import {
   RegionCheckDocument,
@@ -49,6 +54,25 @@ const UNRESOLVED_VERDICT: RegionCheckVerdict = Object.freeze({
   restricted: false,
 });
 
+const RESTRICTED_OVERRIDE_VERDICT: RegionCheckVerdict = Object.freeze({
+  countryCode: 'US',
+  custodialCreationAllowed: false,
+  restricted: true,
+});
+
+const UNRESTRICTED_OVERRIDE_VERDICT: RegionCheckVerdict = Object.freeze({
+  countryCode: 'SV',
+  custodialCreationAllowed: true,
+  restricted: false,
+});
+
+const devRegionVerdictOverride = (override: FlagOverride): RegionCheckVerdict | undefined => {
+  if (!__DEV__) return undefined;
+  if (override === FlagOverride.On) return RESTRICTED_OVERRIDE_VERDICT;
+  if (override === FlagOverride.Off) return UNRESTRICTED_OVERRIDE_VERDICT;
+  return undefined;
+};
+
 /**
  * The server separates "closed to new accounts" from "sanctioned", so the two fields are
  * read as given rather than derived from one another. A verdict with no country is one the
@@ -74,7 +98,8 @@ const toVerdict = (
  */
 export const useRegionCheck = (enabled: boolean): RegionCheck => {
   const { isAnonMode } = useSelfCustodialAccountMode();
-  const isQueryEnabled = enabled && !isAnonMode;
+  const devOverride = devRegionVerdictOverride(useFeatureFlagOverrides().restrictedRegion);
+  const isQueryEnabled = enabled && !isAnonMode && !devOverride;
 
   const { data, loading } = useRegionCheckQuery({
     skip: !isQueryEnabled,
@@ -82,6 +107,10 @@ export const useRegionCheck = (enabled: boolean): RegionCheck => {
      *  could speak for a network the user has since left. */
     fetchPolicy: 'no-cache',
   });
+
+  if (enabled && !isAnonMode && devOverride) {
+    return { ...devOverride, isSettled: true };
+  }
 
   /** Read only while the query is live: a skip keeps Apollo's last data around, and
    *  returning it would leak a verdict from before the caller stopped asking. */
@@ -111,6 +140,14 @@ export const useRegionCheckLazy = (): (() => Promise<RegionCheckVerdict>) => {
   const client = useApolloClient();
 
   return useCallback(async () => {
+    const devOverride = devRegionVerdictOverride(getFeatureFlagOverrides().restrictedRegion);
+    if (devOverride) {
+      if (devOverride.countryCode) {
+        updateCountryCode(client, devOverride.countryCode as CountryCode);
+      }
+      return devOverride;
+    }
+
     /** An unreachable server leaves the region unread, which account creation refuses on
      *  rather than guesses at: it is the one caller that must not proceed without one. */
     const verdict = await client
