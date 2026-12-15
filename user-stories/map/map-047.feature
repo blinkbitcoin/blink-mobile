@@ -10,5 +10,6 @@ Feature: As a Blink user, I want a failed search said plainly, so that I try ano
 
   Scenario: Nothing found
     Given I am on "Map"
-    When I type "zzzz" into "Search"
+    When I tap "Search"
+    And I type "zzzz" into "Search"
     Then I see "Nothing to show"

@@ -16,5 +16,5 @@ Feature: As a merchant, I want to fix the name or spot, so that a mistake is not
     And I type "Cafe Lolita" into "What the place is called"
     And I tap "Continue"
     And I tap "Cafés"
-    And I press back
+    And I tap the "Back" icon
     Then I see text "Cafe Lolita"

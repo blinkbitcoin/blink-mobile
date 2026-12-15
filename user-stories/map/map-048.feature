@@ -10,7 +10,8 @@ Feature: As a Blink user, I want one button to reset and leave, so that search i
 
   Scenario: Clearing and closing
     Given I am on "Map"
-    When I type "lolita" into "Search"
+    When I tap "Search"
+    And I type "lolita" into "Search"
     And I tap the "Clear search" icon
     And I tap the "Clear search" icon
     Then I see "Search"
