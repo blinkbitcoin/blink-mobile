@@ -10,11 +10,17 @@ Feature: As a Blink user, I want to be told once, so that every lesson is not in
 
   Scenario: Same reason again
     Given I am logged in to a custodial account
+    And quiz rewards are enabled on the backend
     And dev scenario "earn:empty-reward" is active
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
-    And I tap "So what exactly is Bitcoin?"
-    And I tap text "Earn 1 sat"
+    And I start the first lesson
+    And I open the quiz question
     And I tap "Digital money"
+    And I tap "Continue (No Rewards)"
+    And I tap "Keep digging!"
+    And I tap "I just earned a “Sat\". What is that?"
+    And I open the quiz question
+    And I tap "The smallest unit of Bitcoin"
     Then I see "Keep digging!"
     And I do not see "Reward wallet empty"

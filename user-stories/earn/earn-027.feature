@@ -10,10 +10,11 @@ Feature: As a Blink user, I want even an unexplained refusal shown, so that I kn
 
   Scenario: Unknown reason
     Given I am logged in to a custodial account
+    And quiz rewards are enabled on the backend
     And dev scenario "earn:unknown-refusal" is active
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
-    And I tap "So what exactly is Bitcoin?"
-    And I tap text "Earn 1 sat"
+    And I start the first lesson
+    And I open the quiz question
     And I tap "Digital money"
     Then I see "Something's Not Right..."

@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to see whether my request is ready, so that I d
 
   Scenario: Generating
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "receive:invoice-pending" is active
     And I am on "Receive"
     When I tap "Set amount"
     And I tap text "5"

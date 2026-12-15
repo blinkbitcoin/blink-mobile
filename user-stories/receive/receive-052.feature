@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a failed New reported, so that I do not hand ou
 
   Scenario: Failure
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "receive:address-error" is active
     And I am on "Receive"
     When I swipe left
     And I tap "New"

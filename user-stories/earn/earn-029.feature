@@ -10,9 +10,11 @@ Feature: As a Blink user, I want a failed claim reported, so that I can try agai
 
   Scenario: Other claim error
     Given I am logged in to a custodial account
+    And quiz rewards are enabled on the backend
     And dev scenario "earn:claim-error" is active
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
-    And I tap text "Earn 1 sat"
+    And I start the first lesson
+    And I open the quiz question
     And I tap "Digital money"
     Then I see "Bitcoin: What is it?"

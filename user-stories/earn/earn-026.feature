@@ -11,10 +11,12 @@ Feature: As a Blink user in a restricted place, I want the reason named, so that
 
   Scenario: Restricted telco
     Given I am logged in to a custodial account
+    And quiz rewards are enabled on the backend
     And dev scenario "earn:telco-restricted" is active
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
-    And I tap text "Earn 1 sat"
+    And I start the first lesson
+    And I open the quiz question
     And I tap "Digital money"
     Then I see "Telco restricted"
     When I tap "Close"

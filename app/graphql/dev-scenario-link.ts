@@ -45,6 +45,14 @@ const mobileUpdateOverride =
     });
   };
 
+const INVOICE_OPS: ReadonlySet<string> = new Set([
+  'lnNoAmountInvoiceCreate',
+  'lnInvoiceCreate',
+  'lnUsdInvoiceCreate',
+]);
+
+const pendingForever = (): Observable<ApolloLink.Result> => new Observable(() => {});
+
 const CONVERT_OPS: ReadonlySet<string> = new Set([
   'intraLedgerPaymentSend',
   'intraLedgerUsdPaymentSend',
@@ -55,6 +63,36 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
   'earn:telco-restricted': quizClaimError('INVALID_PHONE_FOR_QUIZ', 'Invalid phone for quiz'),
   'earn:claim-error': quizClaimError('CLAIM_FAILED', 'Claim failed'),
   'earn:unknown-refusal': quizClaimError('UNKNOWN_REFUSAL', 'Unknown refusal'),
+  'receive:address-rate-limit': (op) =>
+    op.operationName === 'onChainAddressCreate'
+      ? of({
+          data: {
+            onChainAddressCreate: {
+              __typename: 'OnChainAddressPayload',
+              address: null,
+              errors: [
+                {
+                  __typename: 'GraphQLApplicationError',
+                  code: 'TOO_MANY_REQUEST',
+                  message: 'Too many requests',
+                },
+              ],
+            },
+          },
+        })
+      : null,
+  'receive:address-error': (op) =>
+    op.operationName === 'onChainAddressCreate' || op.operationName === 'onChainAddressCurrent'
+      ? networkError()
+      : null,
+  'receive:address-pending': (op) =>
+    op.operationName === 'onChainAddressCreate' || op.operationName === 'onChainAddressCurrent'
+      ? pendingForever()
+      : null,
+  'receive:invoice-error': (op) =>
+    INVOICE_OPS.has(op.operationName ?? '') ? networkError() : null,
+  'receive:invoice-pending': (op) =>
+    INVOICE_OPS.has(op.operationName ?? '') ? pendingForever() : null,
   'convert:refused': (op) => {
     if (!CONVERT_OPS.has(op.operationName ?? '')) return null;
     const field = op.operationName ?? 'intraLedgerPaymentSend';
@@ -163,6 +201,24 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
             id: 'fixture-notif-user',
             statefulNotificationsWithoutBulletinEnabled: {
               __typename: 'StatefulNotificationConnection',
+              nodes: [
+                {
+                  __typename: 'StatefulNotification',
+                  id: 'fixture-notif-1',
+                  title: 'Security update',
+                  body: 'Review your account security.',
+                  createdAt: 1700000000,
+                  acknowledgedAt: null,
+                  bulletinEnabled: false,
+                  dismissible: true,
+                  icon: null,
+                  action: {
+                    __typename: 'OpenExternalLinkAction',
+                    url: 'https://blink.sv',
+                    label: 'Learn more',
+                  },
+                },
+              ],
               edges: [
                 {
                   __typename: 'StatefulNotificationEdge',

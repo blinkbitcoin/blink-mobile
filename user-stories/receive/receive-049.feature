@@ -11,7 +11,7 @@ Feature: As a Blink user, I want no copy of an empty request, so that I never pa
 
   Scenario: Nothing to share yet
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "receive:address-pending" is active
     And I am on "Receive"
     When I swipe left
     Then I see "Bitcoin onchain"
