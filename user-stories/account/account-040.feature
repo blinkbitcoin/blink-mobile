@@ -12,7 +12,9 @@ Feature: As a non-custodial user restoring during an outage, I want to be told i
 
   Scenario: The operators do not answer
     Given I am not logged in
+    And the non-custodial feature flag is on
     And dev scenario "account:restore-outage" is active
     When I tap "Log in / Restore"
-    And I tap "Restore wallet"
+    And I tap "Non-custodial"
+    And I tap "Continue"
     Then I see "Operator unreachable", "Try again later" and "Close"

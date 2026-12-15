@@ -10,9 +10,11 @@ Feature: As a returning user, I want to stop for now, so that I come back later.
 
   Scenario: Giving up for now
     Given I am not logged in
+    And the non-custodial feature flag is on
     And dev scenario "account:restore-outage" is active
     When I tap "Log in / Restore"
-    And I tap "Restore wallet"
+    And I tap "Non-custodial"
+    And I tap "Continue"
     Then I see "Operator unreachable"
     When I tap "Close"
     Then I see "Restore wallet"
