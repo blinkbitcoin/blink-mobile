@@ -192,8 +192,8 @@ const CONFIG = 'config.yaml';
 const APP_ID = '${APP_ID}';
 /** A flow under its area, or under its namespace and area: both, so a switch cleans up. */
 const FLOW = /^(?:[a-z0-9-]+\/)?[a-z0-9-]+\/[^/]+\.yaml$/;
-/** Every command written out in full: Maestro reads no YAML aliases (`*a1`). */
-const DUMP = { lineWidth: 0, aliasDuplicateObjects: false } as const;
+/** Every command written out in full: Maestro reads no YAML aliases (`*a1`) and parses YAML 1.1 booleans (`Yes`/`No`/`On`/`Off`). */
+const DUMP = { lineWidth: 0, aliasDuplicateObjects: false, version: '1.1' } as const;
 
 const commandsOf = (action: Action, context: Context): readonly Command[] =>
   (COMMANDS[action.kind] as (action: Action, context: Context) => readonly Command[])(
