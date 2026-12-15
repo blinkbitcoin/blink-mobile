@@ -12,5 +12,7 @@ Feature: As a non-custodial user, I want to restore on a new phone, so that I ge
   Scenario: The options on iOS
     Given I am not logged in
     And the non-custodial feature flag is on
-    When I tap "Login"
+    When I tap "Log in / Restore"
+    And I tap "Non-custodial"
+    And I tap "Continue"
     Then I see "Manual backup"

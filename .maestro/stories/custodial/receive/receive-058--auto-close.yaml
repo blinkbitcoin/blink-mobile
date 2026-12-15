@@ -88,18 +88,18 @@ tags:
           text: Receive
 - extendedWaitUntil:
     visible:
-      text: Lightning invoice
+      text: Share
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Lightning invoice"'
+    label: 'story-contract: case differs: "Share"'
     when:
       visible:
-        text: Lightning invoice
+        text: Share
       notVisible:
-        text: (?-i)Lightning invoice
+        text: (?-i)Share
     commands:
       - assertVisible:
-          text: Lightning invoice
+          text: Share
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:

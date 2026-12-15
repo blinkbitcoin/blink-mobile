@@ -11,6 +11,8 @@ Feature: As a returning non-custodial user, I want to type my words, so that I r
   Scenario: Manual restore
     Given I am not logged in
     And the non-custodial feature flag is on
-    When I tap "Login"
+    When I tap "Log in / Restore"
+    And I tap "Non-custodial"
+    And I tap "Continue"
     And I tap "Manual backup"
     Then I see "Enter first 6 words of your backup phrase"

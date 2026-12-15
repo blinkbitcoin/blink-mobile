@@ -1740,7 +1740,7 @@
       "scenarios": [
         {
           "name": "The options on iOS",
-          "hash": "sha256:7adf2631905bd34e9694d1093f3e1e0e384573b49a52c618e56c8fd7919a034a"
+          "hash": "sha256:5038b4ea2e9a42317a88f4147e1390b69486cded08e12bcc9575e0e0a75222bb"
         }
       ],
       "hash": "sha256:f17a024db58b060f508c15181c5f6123d4ebdd5131046989ef7754f36fb4a11d",
@@ -1767,7 +1767,7 @@
       "scenarios": [
         {
           "name": "Manual restore",
-          "hash": "sha256:8c2dd86fd913e9577e0fd9706450de8ed88a90aa1c7bf6bda9c8618c0cc10214"
+          "hash": "sha256:3d89dd10836b34994f4669fdf102732f6e2ea8573e278629cbe7cc4c57ff4d16"
         }
       ],
       "hash": "sha256:4a2b47653da224037e35285a235aaea6fd196b59ff9550d59c5dac0758869cfe",
@@ -1929,7 +1929,7 @@
       "scenarios": [
         {
           "name": "Picking a suggestion",
-          "hash": "sha256:924b70a1b026b1c9d61558057e023ebb62fb36c0cc91be915f8cdda21edade77"
+          "hash": "sha256:b71fd4dca252d5ec917d74ecc6f305021c8a6835dcb666b1f6ee335317c05978"
         }
       ],
       "hash": "sha256:0408af027955bf5b1392b556e43132d05f6dc6cf5b26168a72bbbfbfcae6ccc6",
@@ -1956,7 +1956,7 @@
       "scenarios": [
         {
           "name": "A misspelt word",
-          "hash": "sha256:bef11e0898c8f69efb92081286ca596d8780f05c64bddc3ed12d6890d56e35e3"
+          "hash": "sha256:85c9c8185bb488ed7e736f319116b88969efe0fd752424d7480c4a30724fdb02"
         }
       ],
       "hash": "sha256:0dd0f15a56928c3fabf7964d4442836ab491a225d690e1630bd717b18a14ed18",
@@ -7703,7 +7703,7 @@
       "scenarios": [
         {
           "name": "Reviewing a bitcoin to dollar transfer",
-          "hash": "sha256:68abbce6608de9b77e746341a29d697ce6598be34b9bdce6571090521224393f"
+          "hash": "sha256:a1ec80ef3a197c25c756eba79e9806eea5fff79f1b34078abdf4d3585d64786f"
         }
       ],
       "hash": "sha256:a98311c4ad095ccc4aeae16c38397f9f02a7408071e423b6101170c4bdbdff2a",
@@ -7730,7 +7730,7 @@
       "scenarios": [
         {
           "name": "Reviewing a dollar to bitcoin transfer",
-          "hash": "sha256:43afc0846f977c46635e45e4db750a554a8b2d7924762573c896dc399db480b2"
+          "hash": "sha256:c0a0e49f39349b184e746a9e5e8629a03e678ba89ad0c5e2081dff0215c6c164"
         }
       ],
       "hash": "sha256:b1f4e870233154d0833ccc8d6200f4c99567f53dcf5988b3ac8edc21f11a4d43",
@@ -7865,7 +7865,7 @@
       "scenarios": [
         {
           "name": "Successful transfer",
-          "hash": "sha256:c05be9c3dd23e4e8da5ed7a555842e7f940c5e02580eba3112832d83a418e270"
+          "hash": "sha256:33c639b471ab686bada5d3f901cddd7ad7e9f6a109d9d3c5b73dcf2db0f87f99"
         }
       ],
       "hash": "sha256:fa8f62cdbaa674865e5040d08d1a422b9e34255282b3c9d0a096ef41d2b27edc",
@@ -7891,7 +7891,7 @@
       "scenarios": [
         {
           "name": "Return to Home",
-          "hash": "sha256:26d040d38e4d718bdb2f933e1db3b663461bf515cff4dd684812e6897c745398"
+          "hash": "sha256:281c7a2ccf686e9b255022ba5874a7e0e22ed39ba859fe589765cb2e47bc7b60"
         }
       ],
       "hash": "sha256:d44428e77ace3246657b042b03a316d5b4006b52f518403602dcf322816c1ed8",
@@ -18393,7 +18393,7 @@
       "scenarios": [
         {
           "name": "Copy an invoice",
-          "hash": "sha256:0eeaf325b8304f05136067d614218ad3c33970773bd7fc6659df99741bf3ba76"
+          "hash": "sha256:da0e7a8dcd05f2907db4b7873d0bdd51fdb8fe36d897baaec76a0556414b7c5b"
         }
       ],
       "hash": "sha256:92c0dd59adbcfeef584d5c33f475db22b1dc178a79bd752c444a8c9a1c54b97d",
@@ -30276,7 +30276,7 @@
       "scenarios": [
         {
           "name": "Copying the description",
-          "hash": "sha256:6e44e3d8b219c89868e9655168344f36cfe767fd0b02455009df5b5fdb1de803"
+          "hash": "sha256:68494e7eee9f4becef79cba997f4e63d155c30f9bbc9adef2e7fea88631a3e2d"
         }
       ],
       "hash": "sha256:3c4016e01a0dd24d07c68dd069119ae0b0b271accf43177e0f458a91e1784075",

@@ -12,7 +12,9 @@ Feature: As a returning user, I want suggestions, so that I type twelve words qu
   Scenario: Picking a suggestion
     Given I am not logged in
     And the non-custodial feature flag is on
-    When I tap "Login"
+    When I tap "Log in / Restore"
+    And I tap "Non-custodial"
+    And I tap "Continue"
     And I tap "Manual backup"
     And I type "aba"
     Then I see text "abandon"

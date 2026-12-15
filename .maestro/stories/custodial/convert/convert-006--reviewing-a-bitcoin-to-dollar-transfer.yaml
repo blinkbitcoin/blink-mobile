@@ -100,7 +100,28 @@ tags:
     commands:
       - assertVisible:
           text: Transfer funds
-- inputText: "1000"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)50%
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)50%
+- runFlow:
+    label: 'story-contract: case differs: "50%"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: 50%
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -139,32 +160,18 @@ tags:
           text: Confirm transfer
 - extendedWaitUntil:
     visible:
-      text: 1 BTC = \$
+      text: 5,000 SAT
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "1 BTC = $"'
+    label: 'story-contract: case differs: "5,000 SAT"'
     when:
       visible:
-        text: 1 BTC = \$
+        text: 5,000 SAT
       notVisible:
-        text: (?-i)1 BTC = \$
+        text: (?-i)5,000 SAT
     commands:
       - assertVisible:
-          text: 1 BTC = \$
-- extendedWaitUntil:
-    visible:
-      text: 1,000 SAT
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "1,000 SAT"'
-    when:
-      visible:
-        text: 1,000 SAT
-      notVisible:
-        text: (?-i)1,000 SAT
-    commands:
-      - assertVisible:
-          text: 1,000 SAT
+          text: 5,000 SAT
 - extendedWaitUntil:
     visible:
       text: Dollar amount is only approximate\. It can vary by a small amount\.

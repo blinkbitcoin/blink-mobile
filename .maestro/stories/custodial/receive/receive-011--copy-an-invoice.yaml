@@ -88,18 +88,18 @@ tags:
           text: Receive
 - extendedWaitUntil:
     visible:
-      text: Lightning invoice
+      text: Share
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Lightning invoice"'
+    label: 'story-contract: case differs: "Share"'
     when:
       visible:
-        text: Lightning invoice
+        text: Share
       notVisible:
-        text: (?-i)Lightning invoice
+        text: (?-i)Share
     commands:
       - assertVisible:
-          text: Lightning invoice
+          text: Share
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -124,18 +124,8 @@ tags:
           text: Copy
 - extendedWaitUntil:
     visible:
-      text: Invoice has been copied in the clipboard
+      text: (.*\. )?Invoice has been copied in the clipboard
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Invoice has been copied in the clipboard"'
-    when:
-      visible:
-        text: Invoice has been copied in the clipboard
-      notVisible:
-        text: (?-i)Invoice has been copied in the clipboard
-    commands:
-      - assertVisible:
-          text: Invoice has been copied in the clipboard
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

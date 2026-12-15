@@ -36,13 +36,13 @@
       ]
     },
     "receiveBitcoin": {
-      "$comment": "Stories call it by Home's button. Its title is the route's only until it names the invoice it shows, Lightning by default, so that is its landmark.",
+      "$comment": "Stories call it by Home's button. Share is always visible whether Receive opens on Lightning invoice, Paycode, or On-chain.",
       "titles": [
         "Receive"
       ],
       "landmarks": [
         {
-          "text": "ReceiveScreen.lightningInvoice"
+          "text": "common.share"
         }
       ]
     },
@@ -355,7 +355,7 @@
       }
     },
     "login": {
-      "$comment": "Reached from Get Started by tapping Login.",
+      "$comment": "Reached from Get Started by tapping Login or restore, then Custodial and Continue.",
       "titles": [
         "the login method screen"
       ],
@@ -367,7 +367,17 @@
         "via": [
           {
             "tap": {
-              "text": "GetStartedScreen.login"
+              "text": "GetStartedScreen.loginOrRestore"
+            }
+          },
+          {
+            "tap": {
+              "text": "AccountTypeSelectionScreen.custodialLabel"
+            }
+          },
+          {
+            "tap": {
+              "text": "AccountTypeSelectionScreen.continueButton"
             }
           }
         ]

@@ -13,4 +13,4 @@ Feature: As a Blink user, I want to copy with one tap anywhere on the request, s
     Given I am logged in
     And I am on "Receive"
     When I tap "Copy"
-    Then I see "Invoice has been copied in the clipboard"
+    Then the toast "Invoice has been copied in the clipboard" appears

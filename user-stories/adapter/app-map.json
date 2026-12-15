@@ -334,7 +334,21 @@
             "kind": "tap",
             "target": {
               "kind": "text",
-              "value": "Login"
+              "value": "Log in / Restore"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Custodial"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Continue"
             }
           }
         ],
@@ -511,7 +525,7 @@
       "landmarks": [
         {
           "kind": "text",
-          "value": "Lightning invoice"
+          "value": "Share"
         }
       ],
       "requires": []
