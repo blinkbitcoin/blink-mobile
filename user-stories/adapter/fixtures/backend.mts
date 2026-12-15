@@ -20,4 +20,6 @@ export type Backend = {
   releaseUsername(accountId: string): Promise<void>;
   /** Creates a fresh Level 0 trial (device) account via /auth/create/device-account and returns its session token. */
   createDeviceAccount(): Promise<string>;
+  /** Marks a local custodial phone user eligible for quiz rewards (mobile carrier + SV residential IP). */
+  enableQuizRewards(phone: string): Promise<void>;
 };

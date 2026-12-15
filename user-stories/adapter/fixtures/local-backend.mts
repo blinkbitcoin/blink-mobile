@@ -186,6 +186,26 @@ export const localBackend = ({ gateway, project, fetch, exec }: LocalBackendOpti
         throw new Error(`createDeviceAccount: HTTP ${response.status}`);
       return body.result;
     },
+    enableQuizRewards: async (phone) => {
+      if (!/^\+[0-9]{8,15}$/.test(phone))
+        throw new Error(`enableQuizRewards: "${phone}" is not an E.164 phone number`);
+      const script = [
+        `const u = db.users.findOne({ phone: ${JSON.stringify(phone)} });`,
+        `if (!u) throw new Error('user not found');`,
+        `db.users.updateOne({ _id: u._id }, { $set: { phoneMetadata: { carrier: { type: 'mobile', name: 'Tigo', mobile_country_code: '706', mobile_network_code: '03', error_code: null }, countryCode: 'SV' } } });`,
+        `const a = db.accounts.findOne({ kratosUserId: u.userId });`,
+        `if (a) db.accountips.updateOne({ accountId: a.id }, { $set: { accountId: a.id, metadata: { asn: 'AS27773', isoCode: 'SV', type: 'Residential', proxy: false, provider: 'Tigo' } } }, { upsert: true });`,
+      ].join(' ');
+      await exec('docker', [
+        'exec',
+        `${project}-mongodb-1`,
+        'mongosh',
+        '--quiet',
+        'galoy',
+        '--eval',
+        script,
+      ]);
+    },
     payInvoice: async (paymentRequest) => {
       await exec('docker', [
         'exec',

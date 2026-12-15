@@ -168,6 +168,7 @@ const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<Acco
   const phone = `${COUNTRY_CODE}${nationalNumber}`;
   const token = await login(deps.backend, phone);
   if (level !== undefined) await setLevel(deps.backend, phone, level);
+  if (params.quizRewards === 'true') await deps.backend.enableQuizRewards(phone);
   if (username !== 'none') {
     await claimUsername(deps.backend, username);
     await setUsername(deps.backend, token, username);

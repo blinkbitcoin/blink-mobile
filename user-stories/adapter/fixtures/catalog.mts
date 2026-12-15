@@ -9,7 +9,7 @@ export default {
       'The account a flow starts in, made fresh for every flow and logged in. A step asks for what it needs; its requests are merged into the account the variant starts in.',
     params: {
       kind: 'custodial | non-custodial | logged-out: the variant’s namespace',
-      level: '1 | 2 (a phone login starts at 1; a trial Level 0 account cannot be made)',
+      level: '0 | 1 | 2 (0 creates a device account; a phone login starts at 1)',
       mode: 'enhanced | incognito: a non-custodial wallet’s mode (the default: enhanced); a non-custodial wallet takes kind and mode alone',
       username: 'a username to give the account (a fresh account each run, whoever held it)',
       bitcoinSats: 'whole sats paid into the Bitcoin wallet over lightning: a received transaction',
@@ -17,6 +17,8 @@ export default {
       contacts: 'usernames, comma-separated, the account has paid a sat each: its contacts',
       extraCustodial:
         'true: also save a custodial profile on the device for non-custodial multi-account flows',
+      quizRewards:
+        'true: mark the custodial phone account eligible for Learn quiz rewards on the local backend',
     },
   },
   user: {

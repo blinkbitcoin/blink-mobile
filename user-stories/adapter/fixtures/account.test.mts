@@ -28,6 +28,9 @@ const fakeBackend = (answers: Record<string, unknown[]>) => {
       calls.push({ api: 'device', query: 'createDeviceAccount' });
       return 'device-token-1';
     },
+    enableQuizRewards: async (phone) => {
+      calls.push({ api: 'quizRewards', query: phone });
+    },
   };
   return { backend, calls, paid };
 };
@@ -224,6 +227,12 @@ describe('account fixture', () => {
       { kind: 'custodial', token: 'device-token-1' },
     );
     assert.ok(calls.some((call) => call.api === 'device'));
+  });
+
+  it('enables quiz rewards on a custodial phone account when requested', async () => {
+    const { backend, calls } = fakeBackend({ login: [LOGGED_IN] });
+    await accountFixture(depsWith(backend))({ kind: 'custodial', quizRewards: 'true' });
+    assert.ok(calls.some((call) => call.api === 'quizRewards' && call.query === '+50370001234'));
   });
 
   it('fails on the errors a mutation reports, or no answer', async () => {

@@ -108,7 +108,10 @@ describe('canonical step matchers', () => {
       ['Then "PIN code" is a switch', [expectSwitch(text('PIN code'))], null],
       [
         'Then I see the lesson marked completed',
-        [expectVisible(dynamicText('1 sat earned'))],
+        [
+          runFixture('account', { quizRewards: 'true' }),
+          expectVisible(dynamicText('1 sat earned')),
+        ],
         'custodial',
       ],
       ['Then I see the lesson marked completed', [expectVisible(text('Correct'))], 'non-custodial'],
@@ -119,7 +122,7 @@ describe('canonical step matchers', () => {
       'When I complete the first Learn section',
       'custodial',
     );
-    assert.equal(completeCustodial.length, 33);
+    assert.equal(completeCustodial.length, 34);
     const completeNonCustodial = await steps.actions(
       'When I complete the first Learn section',
       'non-custodial',
@@ -167,9 +170,9 @@ describe('canonical step matchers', () => {
       ['Given I have completed every Learn section', ['backend:quiz-progress'], 'custodial'],
       ['Given a logged-out tab session is open', ['backend:logged-out-tab-session'], 'logged-out'],
       ['Given my Inner Circle has welcomed people', ['backend:circles-referrals'], 'custodial'],
-      ['Given quiz rewards are enabled on the backend', ['backend:quiz-rewards'], 'custodial'],
-      ['When I complete the first Learn section', ['backend:quiz-rewards'], 'custodial'],
-      ['Then I see the lesson marked completed', ['backend:quiz-rewards'], 'custodial'],
+      ['Given quiz rewards are enabled on the backend', [], 'custodial'],
+      ['When I complete the first Learn section', [], 'custodial'],
+      ['Then I see the lesson marked completed', [], 'custodial'],
     ];
     for (const [line, expected, namespace] of cases) {
       const resolution = await steps.resolve(line, namespace);

@@ -161,4 +161,23 @@ describe('localBackend', () => {
     await assert.rejects(backend.createDeviceAccount(), /createDeviceAccount: HTTP 502/);
     await assert.rejects(backend.createDeviceAccount(), /createDeviceAccount: HTTP 200/);
   });
+
+  it('marks a custodial phone user eligible for quiz rewards in MongoDB', async () => {
+    const runs: string[][] = [];
+    const exec: Exec = async (file, args) => {
+      runs.push([file, ...args]);
+      return '';
+    };
+    const backend = localBackend({ ...OPTIONS, ...fakeFetch([]), exec });
+    await backend.enableQuizRewards('+50370001234');
+    assert.deepEqual(runs[0]?.slice(0, 5), [
+      'docker',
+      'exec',
+      'stack-mongodb-1',
+      'mongosh',
+      '--quiet',
+    ]);
+    assert.match(String(runs[0]?.at(-1)), /\+50370001234/);
+    await assert.rejects(backend.enableQuizRewards('bad-phone'), /is not an E\.164 phone number/);
+  });
 });

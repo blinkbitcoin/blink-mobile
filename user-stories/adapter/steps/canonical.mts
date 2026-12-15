@@ -81,17 +81,19 @@ export default [
   When('I expand {string}', (label) => [scroll(text(label)), tap(text(label))]),
   When('I start the first lesson', ({ namespace }) => [tap(learnAction(namespace))]),
   When('I open the quiz question', ({ namespace }) => [tap(learnAction(namespace))]),
-  When('I complete the first Learn section', ({ namespace, require }) => {
-    if (namespace === 'custodial') require(backend('quiz-rewards'));
+  When('I complete the first Learn section', ({ namespace }) => {
     const button = learnAction(namespace);
-    return FIRST_SECTION_LESSONS.flatMap(([title, answer], index) => [
-      tap(button),
-      expectVisible(text(title)),
-      tap(button),
-      tap(text(answer)),
-      tap(text('Keep digging!')),
-      ...(index < FIRST_SECTION_LESSONS.length - 1 ? [wait(500), swipe('left')] : []),
-    ]);
+    return [
+      ...(namespace === 'custodial' ? [runFixture('account', { quizRewards: 'true' })] : []),
+      ...FIRST_SECTION_LESSONS.flatMap(([title, answer], index) => [
+        tap(button),
+        expectVisible(text(title)),
+        tap(button),
+        tap(text(answer)),
+        tap(text('Keep digging!')),
+        ...(index < FIRST_SECTION_LESSONS.length - 1 ? [wait(500), swipe('left')] : []),
+      ]),
+    ];
   }),
   When('I swipe {word}', (direction) =>
     DIRECTIONS.has(direction as Direction) ? [swipe(direction as Direction)] : null,
@@ -133,12 +135,10 @@ export default [
   Then('{string} is switched on', (label) => [expectSwitch(text(label), true)]),
   Then('{string} is switched off', (label) => [expectSwitch(text(label), false)]),
   Then('{string} is a switch', (label) => [expectSwitch(text(label))]),
-  Then('I see the lesson marked completed', ({ namespace, require }) => {
-    if (namespace === 'custodial') require(backend('quiz-rewards'));
-    return [
-      expectVisible(namespace === 'non-custodial' ? text('Correct') : dynamicText('1 sat earned')),
-    ];
-  }),
+  Then('I see the lesson marked completed', ({ namespace }) => [
+    ...(namespace === 'custodial' ? [runFixture('account', { quizRewards: 'true' })] : []),
+    expectVisible(namespace === 'non-custodial' ? text('Correct') : dynamicText('1 sat earned')),
+  ]),
 
   // Explicit capability requirements for stories that cannot run on local backend + emulator
   Given('a Blink Card backend is available', () => [], { requires: [backend('card')] }),
@@ -193,6 +193,6 @@ export default [
     requires: [backend('circles-referrals')],
   }),
   Given('quiz rewards are enabled on the backend', () => [], {
-    requires: [backend('quiz-rewards')],
+    fixtures: [fixture('account', { quizRewards: 'true' })],
   }),
 ];
