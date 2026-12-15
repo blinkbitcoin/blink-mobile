@@ -13,6 +13,6 @@ Feature: As a non-custodial user, I want to be told when deposits cannot be mana
     Given my active account is non-custodial
     And a funded non-custodial wallet on regtest
     When I go offline
-    And I tap "Unclaimed Deposits"
+    And I tap the unclaimed deposits banner
     Then I see "Wallet is offline" and "Try again"
     And I do not see "Claim now"

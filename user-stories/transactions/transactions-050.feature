@@ -11,5 +11,5 @@ Feature: As a non-custodial user, I want to check a deposit on the chain, so tha
   Scenario: Opening the transaction on mempool.space
     Given my active account is non-custodial
     And a funded non-custodial wallet on regtest
-    When I tap "Unclaimed Deposits"
+    When I tap the unclaimed deposits banner
     Then I see "Unclaimed Deposits"

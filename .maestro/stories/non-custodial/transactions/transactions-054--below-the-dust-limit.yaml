@@ -27,28 +27,8 @@ tags:
     env:
       STORY: non-custodial/transactions/transactions-054--below-the-dust-limit
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Unclaimed Deposits
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Unclaimed Deposits
-- runFlow:
-    label: 'story-contract: case differs: "Unclaimed Deposits"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Unclaimed Deposits
+- tapOn:
+    text: "Total: .*"
 - extendedWaitUntil:
     visible:
       text: This deposit is too small to claim after fees\. Wait for lower fees or refund to an on-chain address\.

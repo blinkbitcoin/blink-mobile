@@ -12,6 +12,6 @@ Feature: As a non-custodial user, I want a deferred claim explained, so that I k
   Scenario: Claim deferred for fees
     Given my active account is non-custodial
     And a funded non-custodial wallet on regtest
-    When I tap "Unclaimed Deposits"
+    When I tap the unclaimed deposits banner
     And I tap "Claim now"
     Then I see text "Network fees are too high to claim (3000 sats required). Try again later or refund to an on-chain address."

@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want no refund without a destination, so tha
   Scenario: No address yet
     Given my active account is non-custodial
     And a funded non-custodial wallet on regtest
-    When I tap "Unclaimed Deposits"
+    When I tap the unclaimed deposits banner
     And I tap "Refund"
     Then I see "Bitcoin address for refund"
     And "Refund now" is disabled

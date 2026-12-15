@@ -27,28 +27,8 @@ tags:
     env:
       STORY: non-custodial/transactions/transactions-055--output-no-longer-on-the-network
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Unclaimed Deposits
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Unclaimed Deposits
-- runFlow:
-    label: 'story-contract: case differs: "Unclaimed Deposits"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Unclaimed Deposits
+- tapOn:
+    text: "Total: .*"
 - extendedWaitUntil:
     visible:
       text: This deposit is no longer available on the network\.

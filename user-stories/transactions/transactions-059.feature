@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want one deposit decision at a time, so that
   Scenario: Refund panel open
     Given my active account is non-custodial
     And a funded non-custodial wallet on regtest
-    When I tap "Unclaimed Deposits"
+    When I tap the unclaimed deposits banner
     And I tap "Refund"
     Then I see "Cancel"
     And "Claim now" is disabled
