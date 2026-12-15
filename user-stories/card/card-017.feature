@@ -13,7 +13,8 @@ Feature: As a cardholder, I want to close my card for good, so that it can never
   Scenario: Closing an empty card
     Given a Blink Card backend is available
     And I am on "Blink Card"
-    When I tap "Close card account"
+    When I tap the "Card settings" icon
+    And I scroll to and tap "Close card account"
     And I tap "close"
     And I tap "Confirm"
     And I tap "OK"
