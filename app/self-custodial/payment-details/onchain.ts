@@ -12,16 +12,25 @@ import {
   BaseCreatePaymentDetailsParams,
   IdempotencyKeyRef,
 } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
-import { MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
+import {
+  MoneyAmount,
+  toUsdMoneyAmount,
+  WalletOrDisplayCurrency,
+} from "@app/types/amounts"
 import { FeeTierOption } from "@app/types/fee-tiers"
+import { tokenBaseUnitsToCentsExact } from "@app/utils/amounts"
 
+import { usdToBtcSendConversion } from "../bridge"
+import { SparkToken } from "../config"
 import { ScRail } from "../measurement"
 
+import { centMovedSats, dollarSatsAmount } from "./dollar-quote"
 import {
   createGetFeeOnchain,
   createSendMutationOnchain,
   requestedAsOf,
   sendAllFeePolicy,
+  type DollarQuotePolicy,
 } from "./send-helpers"
 
 type CreateOnchainParams<T extends WalletCurrency> = {
@@ -53,7 +62,9 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
    * Same holder for every rebuild, as the LNURL detail keeps it: the send hook mints the
    * key into it on the first attempt and reads it back on a retry, so a bitcoin send
    * retried after a throw is refused by the SDK as a duplicate rather than paid twice.
-   * What a lost attempt leaves behind is kept by destination, apart from the detail.
+   * A dollar send converts on the way out and goes without the key (`hasTokenLeg`), so
+   * its retry is held by what a lost attempt leaves behind, kept by destination, apart
+   * from the detail.
    */
   const idempotencyKeyRef: IdempotencyKeyRef = params.idempotencyKeyRef ?? {}
   const paramsWithKey: CreateOnchainParams<T> = {
@@ -67,13 +78,41 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
     sendingWalletDescriptor.currency,
   )
 
+  /**
+   * A Bitcoin address is paid in sats, so the SDK is always asked for sats. From dollars,
+   * the settlement amount is in cents: the send converts USDB to the sats it needs on the
+   * way out, as a Lightning invoice does (blink-wip#1602).
+   */
+  const btcAmount = convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc)
+  const isUsdSend = sendingWalletDescriptor.currency === WalletCurrency.Usd
+  const usdbToSats = (baseUnits: bigint) =>
+    convertMoneyAmount(
+      toUsdMoneyAmount(
+        tokenBaseUnitsToCentsExact(Number(baseUnits), SparkToken.DefaultDecimals),
+      ),
+      WalletCurrency.Btc,
+    ).amount
+  /** The address fixes nothing, but the amount is in sats as an invoice's is: review's
+   *  fee is what the conversion takes and the tier's fee (SA5-IA). Its quote is held at
+   *  the slide by the USDB it spends (blink-wip#2503). */
+  const dollarPolicy: DollarQuotePolicy = {
+    kind: "fixedAmount",
+    usdbToSats,
+    quoteRef: { movedSats: centMovedSats(convertMoneyAmount) },
+  }
+
   const feePolicy = sendAllFeePolicy(sendMax, sendingWalletDescriptor.currency)
   const isSendingMax = feePolicy !== undefined
 
   const prepareParams = {
     sdk,
     paymentRequest: address,
-    amount: BigInt(settlementAmount.amount),
+    /** From dollars, the sats are read at the send: with no display price (sats-only
+     *  mode) they are not finite, and the quote fails instead of the detail. */
+    amount: isUsdSend ? undefined : BigInt(btcAmount.amount),
+    readAmount: isUsdSend ? () => dollarSatsAmount(btcAmount.amount) : undefined,
+    dollar: isUsdSend ? dollarPolicy : undefined,
+    conversionOptions: isUsdSend ? usdToBtcSendConversion() : undefined,
     feePolicy,
     quoteRef: isSendingMax ? {} : undefined,
     quoteClockRef: {},

@@ -1,6 +1,7 @@
 import {
   ConversionType,
   type BreezSdkInterface,
+  type ConversionOptions,
 } from "@breeztech/breez-sdk-spark-react-native"
 
 import { ConvertDirection, type ConversionLimits } from "@app/types/payment"
@@ -17,6 +18,14 @@ export const buildConversionType = (direction: ConvertDirection) =>
     : new ConversionType.ToBitcoin({
         fromTokenIdentifier: requireSparkTokenIdentifier(),
       })
+
+/** A send paid from dollars converts USDB to the sats it needs on the way out, held by
+ *  the SDK's own slippage guard. Its quote and its send must ask for the same. */
+export const usdToBtcSendConversion = (): ConversionOptions => ({
+  conversionType: buildConversionType(ConvertDirection.UsdToBtc),
+  maxSlippageBps: undefined,
+  completionTimeoutSecs: undefined,
+})
 
 const toWalletUnit = (
   raw: bigint | null | undefined,

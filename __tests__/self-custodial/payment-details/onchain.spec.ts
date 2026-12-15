@@ -1,14 +1,20 @@
 import { WalletCurrency } from "@app/graphql/generated"
+import { ConvertDirection } from "@app/types/payment"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import { FeePolicy } from "@breeztech/breez-sdk-spark-react-native"
 
+import { DollarQuoteUnavailableError } from "@app/self-custodial/payment-details/dollar-quote"
 import { createSelfCustodialOnchainPaymentDetails } from "@app/self-custodial/payment-details/onchain"
 import {
   createGetFeeOnchain,
   createSendMutationOnchain,
   sendAllFeePolicy,
 } from "@app/self-custodial/payment-details/send-helpers"
+import {
+  createPriceConverters,
+  satsOnlyPriceOfCurrencyInCurrency,
+} from "@app/utils/price-conversion"
 
 jest.mock("@app/self-custodial/payment-details/send-helpers", () => ({
   sendAllFeePolicy: jest.requireActual("@app/self-custodial/payment-details/send-helpers")
@@ -24,6 +30,21 @@ jest.mock("@app/self-custodial/payment-details/send-helpers", () => ({
     entered: `${entered.currencyCode}:${entered.amount}`,
     settlement: `${settlement.currency}:${settlement.amount}`,
   }),
+}))
+
+jest.mock("@app/self-custodial/bridge", () => ({
+  usdToBtcSendConversion: () => ({
+    conversionType: {
+      tag: "ToBitcoin",
+      direction: jest.requireActual("@app/types/payment").ConvertDirection.UsdToBtc,
+    },
+    maxSlippageBps: undefined,
+    completionTimeoutSecs: undefined,
+  }),
+}))
+
+jest.mock("@app/self-custodial/config", () => ({
+  SparkToken: { DefaultDecimals: 6 },
 }))
 
 jest.mock("@app/screens/send-bitcoin-screen/fee-tier-selector", () => ({
@@ -262,5 +283,110 @@ describe("createSelfCustodialOnchainPaymentDetails send-all", () => {
     })
 
     expect(switched.isSendingMax).toBe(false)
+  })
+})
+
+/** blink-wip#1602: $50 from the Dollar wallet went to the SDK as 5,000 sats, the cents. */
+describe("createSelfCustodialOnchainPaymentDetails from the Dollar wallet", () => {
+  const fiftyDollars = {
+    amount: 5_000,
+    currency: WalletCurrency.Usd,
+    currencyCode: WalletCurrency.Usd,
+  }
+  /** $50 is 5,000 cents and 50,000 sats. */
+  const convertMoneyAmount = jest.fn((_amount: unknown, currency: WalletCurrency) => ({
+    amount: currency === WalletCurrency.Usd ? 5_000 : 50_000,
+    currency,
+    currencyCode: currency,
+  }))
+  const usdParams = () =>
+    createParams({
+      unitOfAccountAmount: fiftyDollars,
+      convertMoneyAmount,
+      sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
+    })
+  const lastPrepareParams = (mock: unknown) => {
+    const { calls } = (mock as jest.Mock).mock
+    return calls[calls.length - 1][0]
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  it("asks the SDK for the amount in sats, never the cents", async () => {
+    const detail = createSelfCustodialOnchainPaymentDetails(usdParams())
+
+    expect(detail.settlementAmount.amount).toBe(5_000)
+    expect(await lastPrepareParams(createGetFeeOnchain).readAmount()).toBe(BigInt(50_000))
+    expect(await lastPrepareParams(createSendMutationOnchain).readAmount()).toBe(
+      BigInt(50_000),
+    )
+  })
+
+  /** With no display price (sats-only mode) the sats are not finite: the quote fails,
+   *  never the detail the send screen builds. */
+  it("builds the detail and quotes nothing without a display price", async () => {
+    const satsOnly = createPriceConverters(satsOnlyPriceOfCurrencyInCurrency, "SAT")
+    const detail = createSelfCustodialOnchainPaymentDetails(
+      createParams({
+        unitOfAccountAmount: fiftyDollars,
+        convertMoneyAmount: satsOnly.convertMoneyAmount,
+        sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
+      }),
+    )
+
+    expect(detail.canGetFee).toBe(true)
+    await expect(lastPrepareParams(createGetFeeOnchain).readAmount()).rejects.toThrow(
+      DollarQuoteUnavailableError,
+    )
+  })
+
+  it("converts USDB to sats on the way out, for review's quote and the send alike", () => {
+    createSelfCustodialOnchainPaymentDetails(usdParams())
+
+    const conversion = {
+      conversionType: { tag: "ToBitcoin", direction: ConvertDirection.UsdToBtc },
+    }
+    expect(lastPrepareParams(createGetFeeOnchain).conversionOptions).toEqual(
+      expect.objectContaining(conversion),
+    )
+    expect(lastPrepareParams(createSendMutationOnchain).conversionOptions).toEqual(
+      expect.objectContaining(conversion),
+    )
+  })
+
+  it("quotes review's fee by what the conversion spends, in sats at the display price", () => {
+    createSelfCustodialOnchainPaymentDetails(usdParams())
+
+    const { dollar } = lastPrepareParams(createGetFeeOnchain)
+    expect(dollar.kind).toBe("fixedAmount")
+    // The send is held to the quote review records, by a cent.
+    expect(dollar.quoteRef).toEqual({ movedSats: expect.any(Number) })
+    expect(lastPrepareParams(createSendMutationOnchain).dollar).toBe(dollar)
+    // USDB has 6 decimals: 50,000,000 base units are $50, 5,000 cents.
+    expect(dollar.usdbToSats(BigInt(50_000_000))).toBe(50_000)
+    expect(convertMoneyAmount).toHaveBeenLastCalledWith(
+      expect.objectContaining({ amount: 5_000, currency: WalletCurrency.Usd }),
+      WalletCurrency.Btc,
+    )
+  })
+
+  it("keeps the dollars the sender entered as what they asked for", () => {
+    createSelfCustodialOnchainPaymentDetails(usdParams())
+
+    expect(jest.mocked(createSendMutationOnchain).mock.lastCall?.[2]).toEqual(
+      expect.objectContaining({
+        requestedAs: { entered: "USD:5000", settlement: "USD:5000" },
+      }),
+    )
+  })
+
+  it("leaves a Bitcoin wallet send unconverted", () => {
+    createSelfCustodialOnchainPaymentDetails(createParams())
+
+    expect(lastPrepareParams(createSendMutationOnchain).amount).toBe(BigInt(1_000))
+    expect(lastPrepareParams(createSendMutationOnchain).conversionOptions).toBeUndefined()
+    expect(lastPrepareParams(createGetFeeOnchain).dollar).toBeUndefined()
   })
 })
