@@ -9,7 +9,7 @@ Feature: As a Blink user, I want no note that would be lost, so that I do not wr
   The note field is greyed when the destination does not allow a note.
 
   Scenario: Not allowed
-    Given network fault injection is active
+    Given dev scenario "send:lnurl:no-comment" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

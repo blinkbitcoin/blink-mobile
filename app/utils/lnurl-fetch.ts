@@ -35,15 +35,21 @@ export const fetchLnurlPayJson = async ({
         if (scenario === 'send:lnurl:fetch-fail') {
           throw lnurlServiceFailure('Failed to fetch lnurl invoice');
         }
+        if (scenario === 'send:lnurl:wrong-amount') {
+          return {
+            pr: 'lnbcrt1m1p0examplewrongamountinvoice000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+            routes: [],
+          };
+        }
         return { pr: '', routes: [] };
       }
       return {
         tag: 'payRequest',
         callback: 'https://example.com/dev-callback',
-        minSendable: 1_000_000,
+        minSendable: 1_000,
         maxSendable: 100_000_000,
         metadata: JSON.stringify([['text/plain', 'Pay alice']]),
-        commentAllowed: 255,
+        commentAllowed: scenario === 'send:lnurl:no-comment' ? 0 : 255,
       };
     }
   }

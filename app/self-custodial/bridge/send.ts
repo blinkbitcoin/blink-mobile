@@ -119,6 +119,15 @@ export type PrepareSendOptions = {
 export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions) => {
   if (__DEV__) {
     const scenario = getDevScenario();
+    if (scenario === 'send:fee-insufficient') {
+      return Promise.reject(new Error('Insufficient funds'));
+    }
+    if (scenario === 'send:fee-network-error') {
+      return Promise.reject(new Error('Network error'));
+    }
+    if (scenario === 'send:fee-other-error') {
+      return Promise.reject(new Error('Fee estimation failed'));
+    }
     if (scenario?.startsWith('send:onchain-fee:') || scenario?.startsWith('send:outcome:')) {
       const fee = BigInt(
         scenario.startsWith('send:onchain-fee:')

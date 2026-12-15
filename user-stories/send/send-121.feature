@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want a way forward after a failed quote, so 
 
   Scenario: Other failure
     Given my active account is non-custodial
-    And network fault injection is active
+    And dev scenario "send:fee-other-error" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

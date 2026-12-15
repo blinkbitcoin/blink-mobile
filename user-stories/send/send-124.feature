@@ -10,7 +10,7 @@ Feature: As a Blink user, I want my note to reach the payee, so that they know w
   comments, a note I typed is sent along as the comment.
 
   Scenario: Comment to a Lightning address
-    Given network fault injection is active
+    Given dev scenario "send:lnurl:comment" is active
     And my Bitcoin Balance holds 10000 sats
     And I am on "Send"
     When I type "alice@example.com" into "Invoice or Address"

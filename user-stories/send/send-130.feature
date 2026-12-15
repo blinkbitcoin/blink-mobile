@@ -9,7 +9,7 @@ Feature: As a Blink user, I want the same guard on Lightning, so that a costly r
   A Lightning fee is judged on review, once it is quoted.
 
   Scenario: Lightning
-    Given network fault injection is active
+    Given dev scenario "send:onchain-fee:5000" is active
     And my Bitcoin Balance holds 10000 sats
     And I am on "Send"
     When I tap "Paste"
