@@ -35,7 +35,7 @@ tags:
       STORY: non-custodial/transactions/transactions-052--refunded
       PHASE: steps
 - tapOn:
-    text: You have .*
+    text: "Total: .*"
 - extendedWaitUntil:
     visible:
       text: Unclaimed Deposits

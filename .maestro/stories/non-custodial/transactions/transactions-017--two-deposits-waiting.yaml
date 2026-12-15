@@ -35,7 +35,7 @@ tags:
       STORY: non-custodial/transactions/transactions-017--two-deposits-waiting
       PHASE: steps
 - tapOn:
-    text: You have .*
+    text: "Total: .*"
 - extendedWaitUntil:
     visible:
       text: Claim 50,000 sats

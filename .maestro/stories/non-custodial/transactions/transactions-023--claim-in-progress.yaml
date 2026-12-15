@@ -35,7 +35,7 @@ tags:
       STORY: non-custodial/transactions/transactions-023--claim-in-progress
       PHASE: steps
 - tapOn:
-    text: You have .*
+    text: "Total: .*"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

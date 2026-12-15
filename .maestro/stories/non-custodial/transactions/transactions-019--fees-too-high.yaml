@@ -35,7 +35,7 @@ tags:
       STORY: non-custodial/transactions/transactions-019--fees-too-high
       PHASE: steps
 - tapOn:
-    text: You have .*
+    text: "Total: .*"
 - extendedWaitUntil:
     visible:
       text: Network fees are too high to claim \(3000 sats required\)\. Try again later or refund to an on-chain address\.
