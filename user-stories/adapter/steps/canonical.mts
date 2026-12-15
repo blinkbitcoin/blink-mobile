@@ -116,6 +116,7 @@ export default [
 
   // Canonical assertions
   Then('I see text {string}', (value) => [expectVisible(dynamicText(value))]),
+  Then('I see text starting with {string}', (prefix) => [expectVisible(textStartsWith(prefix))]),
   Then('I see the {string} icon', (label) => [expectVisible(a11y(label))]),
   Then('the PIN keypad is shown', () => [
     expectVisible(text('1')),

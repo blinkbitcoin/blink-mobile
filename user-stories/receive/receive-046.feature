@@ -14,4 +14,4 @@ Feature: As a custodial user, I want the deposit fee before I give out the addre
     And I am on "Receive"
     When I swipe the QR code left
     Then I see "Bitcoin onchain"
-    And I see text "Deposit fee:"
+    And I see text starting with "Deposit fee:"

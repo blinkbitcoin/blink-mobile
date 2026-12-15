@@ -20,6 +20,7 @@ const DRAWN = {
   lightningAddressPlaceholder: 'SatoshiNakamoto',
   qrCodeA11y: 'QR-Code',
   copiedDescription: 'Description has been copied to clipboard',
+  depositFeePrefix: 'Deposit fee:',
 };
 
 /** The locale, and the texts drawn untranslated, for the story-contract config's string check. */

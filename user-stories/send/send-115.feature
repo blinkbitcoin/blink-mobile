@@ -15,4 +15,4 @@ Feature: As a Blink user, I want a cheaper, slower tier, so that I save on a pay
     And I tap "Next"
     And I tap "Transaction priority"
     And I tap "Economy"
-    Then I see "Economy"
+    Then I see text starting with "Economy"

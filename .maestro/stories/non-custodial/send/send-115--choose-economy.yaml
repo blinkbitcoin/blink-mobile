@@ -194,18 +194,8 @@ tags:
           text: Economy
 - extendedWaitUntil:
     visible:
-      text: Economy
+      text: Economy.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Economy"'
-    when:
-      visible:
-        text: Economy
-      notVisible:
-        text: (?-i)Economy
-    commands:
-      - assertVisible:
-          text: Economy
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

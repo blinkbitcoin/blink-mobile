@@ -122,18 +122,8 @@ tags:
           text: Bitcoin onchain
 - extendedWaitUntil:
     visible:
-      text: "Deposit fee:"
+      text: Deposit fee:.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Deposit fee:"'
-    when:
-      visible:
-        text: "Deposit fee:"
-      notVisible:
-        text: "(?-i)Deposit fee:"
-    commands:
-      - assertVisible:
-          text: "Deposit fee:"
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

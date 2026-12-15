@@ -18312,7 +18312,7 @@
       "scenarios": [
         {
           "name": "Deposit fee",
-          "hash": "sha256:26bcc866d730a53aa4553b3226aa8b7a224f802c939ccb510789a764714fd757"
+          "hash": "sha256:90006d087b99f3e13744a93eb54b33fb01600868a05c47b986c06f76b98844f4"
         }
       ],
       "hash": "sha256:1e3e2493440d8dba6e2a8328f0d8eb8febb397cdcc1b62144d2abddf3114e601",
@@ -24084,7 +24084,7 @@
       "scenarios": [
         {
           "name": "Choose Economy",
-          "hash": "sha256:e73141f234a3adb621e9bf46c05d525bc28418ee3505eb2c495fbe3b8b216930"
+          "hash": "sha256:23f27629f91eb4777316b67f89a717c1aa1d6ff03dcd159de25a543e208ec840"
         }
       ],
       "hash": "sha256:29edb2ccee1c8cb1f4579a4213bb6fafd79a9a3942b7491ddeead9867242e170",
