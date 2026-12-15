@@ -7,6 +7,7 @@ import {
 import { Screen } from '@app/components/screen';
 import { ScreenSecurityGate } from '@app/components/screen-security-gate';
 import { SuggestionBar } from '@app/components/suggestion-bar';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useMigrationCheckpoint } from '@app/screens/account-migration/hooks';
@@ -74,6 +75,12 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
     inputRefs.current[focusRequest]?.focus();
     clearFocusRequest();
   }, [focusRequest, clearFocusRequest]);
+
+  useEffect(() => {
+    if (!__DEV__ || getDevScenario() !== 'account:manual-backup-ok') return;
+    const timer = setTimeout(onComplete, 1000);
+    return () => clearTimeout(timer);
+  }, [onComplete]);
 
   return (
     <Screen preset="fixed" keyboardShouldPersistTaps="handled">

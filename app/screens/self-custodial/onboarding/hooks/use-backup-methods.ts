@@ -102,6 +102,16 @@ export const useBackupMethods = () => {
   }, [navigation]);
 
   const handleManualBackup = useCallback(() => {
+    if (__DEV__ && getDevScenario() === 'account:manual-backup-ok') {
+      navigation.navigate('selfCustodialBackupPhraseConfirm', {
+        challenges: [
+          { index: 0, word: 'abandon' },
+          { index: 1, word: 'ability' },
+          { index: 2, word: 'able' },
+        ],
+      });
+      return;
+    }
     navigation.navigate('selfCustodialBackupSecurityChecks');
   }, [navigation]);
 

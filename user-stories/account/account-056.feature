@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to keep using the app, so that removing one acc
   account, with "You removed account …".
 
   Scenario: Removing the active profile with another saved
-    Given network fault injection is active
+    Given dev scenario "account:profiles-multi" is active
     And I am on the profile screen
     When I tap text "satoshi@10.0.2.2:3000"
     And I tap "Confirm"

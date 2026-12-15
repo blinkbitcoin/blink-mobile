@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to remove a profile from this phone, so that it
   inactive profile just drops it and Home stays on the active account.
 
   Scenario: Removing an inactive profile
-    Given network fault injection is active
+    Given dev scenario "account:profiles-multi" is active
     And I am on the profile screen
     When I tap text "alice@10.0.2.2:3000"
     And I tap "Confirm"

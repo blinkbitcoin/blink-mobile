@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want an empty wallet removed, so that the li
 
   Scenario: An empty wallet is removed after typing delete
     Given my active account is non-custodial
-    And network fault injection is active
+    And dev scenario "account:profiles-sc-empty" is active
     And I am on the profile screen
     When I tap text "hal@10.0.2.2:3000"
     Then the modal "Confirm account removal" opens

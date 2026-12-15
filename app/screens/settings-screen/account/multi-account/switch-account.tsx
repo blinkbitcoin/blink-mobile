@@ -1,5 +1,6 @@
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -28,12 +29,20 @@ export const SwitchAccount: React.FC = () => {
 
   const { selfCustodialEntries, activeAccount } = useAccountRegistry();
   const { pendingAccountIds } = usePendingMigrationAccounts();
+  const devScenario = useDevScenario();
 
   /** Wallets provisioned mid-migration stay hidden until the flow activates them: an
    *  empty, unbacked account must never be switchable from here. */
-  const visibleSelfCustodialEntries = selfCustodialEntries.filter(
+  const baseVisibleSelfCustodialEntries = selfCustodialEntries.filter(
     (entry) => entry.id === activeAccount?.id || !pendingAccountIds.has(entry.id),
   );
+  const visibleSelfCustodialEntries =
+    __DEV__ && devScenario === 'account:profiles-sc'
+      ? [
+          ...baseVisibleSelfCustodialEntries,
+          { id: 'fixture-sc-hal', name: 'hal', username: 'hal', type: 'self-custodial' as const },
+        ]
+      : baseVisibleSelfCustodialEntries;
 
   const [profiles, setProfiles] = useState<ProfileProps[]>([]);
   const [nextProfileToken, setNextProfileToken] = useState<string>();
@@ -42,6 +51,33 @@ export const SwitchAccount: React.FC = () => {
     let isMounted = true;
 
     const loadProfiles = async () => {
+      if (__DEV__ && devScenario === 'account:profiles-multi') {
+        const fixtureProfiles: ProfileProps[] = [
+          {
+            accountId: 'fixture-satoshi',
+            userId: 'fixture-user-satoshi',
+            identifier: 'satoshi@10.0.2.2:3000',
+            token: currentToken || 'fixture-token-1',
+            selected: true,
+            hasUsername: true,
+            lnAddressHostname: '10.0.2.2:3000',
+          },
+          {
+            accountId: 'fixture-alice',
+            userId: 'fixture-user-alice',
+            identifier: 'alice@10.0.2.2:3000',
+            token: currentToken || 'fixture-token-2',
+            selected: false,
+            hasUsername: true,
+            lnAddressHostname: '10.0.2.2:3000',
+          },
+        ];
+        if (isMounted) {
+          setProfiles(fixtureProfiles);
+          setNextProfileToken(fixtureProfiles[1].token);
+        }
+        return;
+      }
       let profilesList = await fetchProfiles(currentToken);
       if (profilesList.length === 0 && currentToken) {
         await saveProfile(currentToken);
@@ -57,7 +93,7 @@ export const SwitchAccount: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [saveProfile, currentToken]);
+  }, [saveProfile, currentToken, devScenario]);
 
   const handleAddNew = () => {
     navigation.navigate('getStarted');

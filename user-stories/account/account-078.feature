@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want to check my written copy, so that I tru
 
   Scenario: Testing the backup
     Given my active account is non-custodial
-    And network fault injection is active
+    And dev scenario "account:manual-backup-ok" is active
     When I open Settings and tap "Backup phrase"
     Then I see "Test your backup"
     And I see "Your backup phrase is correct"
