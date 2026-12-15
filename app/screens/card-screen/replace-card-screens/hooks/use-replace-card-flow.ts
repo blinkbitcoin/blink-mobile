@@ -164,6 +164,9 @@ export const forgetFlowLock = (cardId: string) => {
   applyFlowLockEvent(cardId, { type: "RELEASED" })
 }
 
+/** The navigation actions a back gesture, button or header arrow sends. */
+const BACK_ACTIONS: readonly string[] = ["GO_BACK", "POP"]
+
 const PHYSICAL_STEPS: StepName[] = [Step.ReportIssue, Step.Delivery, Step.Confirm]
 const VIRTUAL_STEPS: StepName[] = [Step.ReportIssue, Step.Confirm]
 
@@ -264,9 +267,14 @@ export const useReplaceCardFlow = ({
     forgetFlowLock(cardId)
   }, [cardId])
 
+  /** Back steps through the flow. Any other way off the screen, such as a finished
+   *  top-up resetting to Home, goes through. */
   useEffect(() => {
     return navigation.addListener("beforeRemove", (e) => {
       if (isCompleteRef.current) return
+
+      const isBack = BACK_ACTIONS.includes(e.data.action.type)
+      if (!isBack) return
 
       if (goToPreviousStep()) {
         e.preventDefault()

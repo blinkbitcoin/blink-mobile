@@ -3712,6 +3712,11 @@
         "requestSummary": "Anmodningsoversigt",
         "delivery": "Levering",
         "submitRequest": "Indsend anmodning",
+        "replacementFee": "Gebyr for erstatning",
+        "paidFromCardBalance": "Gebyret på {fee} betales fra din kortsaldo",
+        "pay": "Betal {fee}",
+        "shortOfBalanceTitle": "Ikke nok på din kortsaldo",
+        "shortOfBalanceDescription": "Tilføj midler, så gebyret på {fee} er dækket, og betal så igen.",
         "importantInformation": "Vigtig information",
         "samePin": "Dit nye kort får den samme pinkode",
         "shippingAddress": "Leveringsadresse",
@@ -3729,7 +3734,13 @@
         "lockFailed": "Kunne ikke låse dit kort. Prøv venligst igen.",
         "replaceFailed": "Kunne ikke erstatte dit kort. Prøv venligst igen.",
         "replaceFailedCardLocked": "Dit kort blev låst, men udskiftningen mislykkedes. Kontakt venligst support for hjælp.",
-        "alreadyRequested": "Du har allerede bedt om at få dette kort udskiftet. Kontakt support for at ændre anmodningen."
+        "alreadyRequested": "Du har allerede bedt om at få dette kort udskiftet. Kontakt support for at ændre anmodningen.",
+        "paymentUnavailable": "Din erstatning er ikke færdig endnu. Prøv igen om et par minutter. Du bliver ikke trukket to gange.",
+        "paymentInProgress": "Din erstatning er stadig i gang. Vent et øjeblik, og prøv igen. Du bliver ikke trukket to gange.",
+        "paymentCardBlocked": "Denne kortkonto kan ikke betale for en erstatning. Kontakt support.",
+        "paymentFailed": "Din erstatning kunne ikke gøres færdig. Prøv igen, eller kontakt support, hvis det bliver ved med at fejle. Du bliver ikke trukket to gange.",
+        "paymentUnconfirmed": "Vi kunne ikke bekræfte din betaling. Prøv igen. Du bliver ikke trukket to gange.",
+        "paymentRefunded": "Dit nye kort kunne ikke bestilles, og gebyret er sat tilbage på din kortsaldo. Prøv igen senere."
       }
     },
     "OrderPhysicalCard": {

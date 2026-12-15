@@ -3712,6 +3712,11 @@
         "requestSummary": "Kérelem összefoglalása",
         "delivery": "Szállítás",
         "submitRequest": "Kérelem beküldése",
+        "replacementFee": "Csere díja",
+        "paidFromCardBalance": "A(z) {fee} díjat a kártyaegyenlegből fizeted",
+        "pay": "{fee} fizetése",
+        "shortOfBalanceTitle": "Nincs elég pénz a kártyaegyenlegen",
+        "shortOfBalanceDescription": "Adj hozzá pénzt a(z) {fee} díj fedezésére, majd fizess újra.",
         "importantInformation": "Fontos információk",
         "samePin": "Az új kártyádnak ugyanaz lesz a PIN-kódja",
         "shippingAddress": "Szállítási cím",
@@ -3729,7 +3734,13 @@
         "lockFailed": "Nem sikerült zárolni a kártyádat. Kérjük, próbáld újra.",
         "replaceFailed": "Nem sikerült lecserélni a kártyádat. Kérjük, próbáld újra.",
         "replaceFailedCardLocked": "A kártyád zárolva lett, de a csere sikertelen volt. Kérjük, lépj kapcsolatba az ügyfélszolgálattal segítségért.",
-        "alreadyRequested": "Már kérted ennek a kártyának a cseréjét. A kérés módosításához lépj kapcsolatba az ügyfélszolgálattal."
+        "alreadyRequested": "Már kérted ennek a kártyának a cseréjét. A kérés módosításához lépj kapcsolatba az ügyfélszolgálattal.",
+        "paymentUnavailable": "A csere még nem fejeződött be. Próbáld újra néhány perc múlva. Nem terhelünk meg kétszer.",
+        "paymentInProgress": "A csere még folyamatban van. Várj egy kicsit, és próbáld újra. Nem terhelünk meg kétszer.",
+        "paymentCardBlocked": "Ez a kártyaszámla nem tud cserét fizetni. Fordulj az ügyfélszolgálathoz.",
+        "paymentFailed": "A cserét nem sikerült befejezni. Próbáld újra, vagy fordulj az ügyfélszolgálathoz, ha továbbra sem sikerül. Nem terhelünk meg kétszer.",
+        "paymentUnconfirmed": "Nem tudtuk megerősíteni a fizetést. Próbáld újra. Nem terhelünk meg kétszer.",
+        "paymentRefunded": "Az új kártyát nem sikerült megrendelni, és a díj visszakerült a kártyaegyenlegre. Próbáld újra később."
       }
     },
     "OrderPhysicalCard": {

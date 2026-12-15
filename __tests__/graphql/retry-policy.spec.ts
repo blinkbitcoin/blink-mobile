@@ -48,6 +48,7 @@ const IRREVERSIBLE_OPERATIONS = [
   "cardConsumerApplicationCreate",
   "cardCreate",
   "cardReplace",
+  "cardReplacementDispatch",
   "cardClose",
   "cardCollateralDepositIntentCreate",
   "cardCollateralWithdraw",

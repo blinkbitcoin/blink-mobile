@@ -3718,7 +3718,12 @@
                 "importantInformation": "Informazioni importanti",
                 "samePin": "La tua nuova carta avrà lo stesso PIN",
                 "shippingAddress": "Indirizzo di spedizione",
-                "submitRequest": "Invia richiesta"
+                "submitRequest": "Invia richiesta",
+                "replacementFee": "Costo di sostituzione",
+                "paidFromCardBalance": "Il costo di {fee} viene pagato con il saldo della carta",
+                "pay": "Paga {fee}",
+                "shortOfBalanceTitle": "Saldo della carta insufficiente",
+                "shortOfBalanceDescription": "Aggiungi fondi per coprire il costo di {fee}, poi paga di nuovo."
             },
             "Status": {
                 "title": "La tua nuova carta è in arrivo!",
@@ -3729,7 +3734,13 @@
                 "lockFailed": "Impossibile bloccare la tua carta. Per favore riprova.",
                 "replaceFailed": "Impossibile sostituire la tua carta. Per favore riprova.",
                 "replaceFailedCardLocked": "La tua carta è stata bloccata ma la sostituzione è fallita. Contatta il supporto per assistenza.",
-                "alreadyRequested": "Hai già chiesto di sostituire questa carta. Contatta il supporto per modificare la richiesta."
+                "alreadyRequested": "Hai già chiesto di sostituire questa carta. Contatta il supporto per modificare la richiesta.",
+                "paymentUnavailable": "La sostituzione non è ancora completata. Riprova tra qualche minuto. Non ti verrà addebitato due volte.",
+                "paymentInProgress": "La sostituzione è ancora in corso. Attendi un momento e riprova. Non ti verrà addebitato due volte.",
+                "paymentCardBlocked": "Questo conto della carta non può pagare una sostituzione. Contatta l'assistenza.",
+                "paymentFailed": "Non è stato possibile completare la sostituzione. Riprova, o contatta l'assistenza se continua a non riuscire. Non ti verrà addebitato due volte.",
+                "paymentUnconfirmed": "Non siamo riusciti a confermare il pagamento. Riprova. Non ti verrà addebitato due volte.",
+                "paymentRefunded": "Non è stato possibile ordinare la nuova carta e il costo è tornato sul saldo della carta. Riprova più tardi."
             }
         },
         "OrderPhysicalCard": {

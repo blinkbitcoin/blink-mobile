@@ -1,6 +1,6 @@
 import React from "react"
-import { Text as RNText, View } from "react-native"
-import { render } from "@testing-library/react-native"
+import { Pressable, Text as RNText, View } from "react-native"
+import { fireEvent, render } from "@testing-library/react-native"
 
 import { ConfirmStep } from "@app/screens/card-screen/replace-card-screens/steps/confirm-step"
 import { ShippingAddress } from "@app/screens/card-screen/types"
@@ -36,7 +36,16 @@ jest.mock("@app/i18n/i18n-react", () => ({
             importantInformation: () => "Important information",
             samePin: () => "Your new card will have the same PIN number",
             shippingAddress: () => "Shipping address",
+            replacementFee: () => "Replacement fee",
+            paidFromCardBalance: ({ fee }: { fee: string }) =>
+              `The ${fee} fee is paid from your Card Balance`,
+            shortOfBalanceTitle: () => "Not enough in your Card Balance",
+            shortOfBalanceDescription: ({ fee }: { fee: string }) =>
+              `Add funds to cover the ${fee} fee, then pay again.`,
           },
+        },
+        CardDashboard: {
+          addFunds: () => "Add funds",
         },
       },
     },
@@ -82,13 +91,38 @@ jest.mock("@app/components/card-screen", () => ({
       ))}
     </View>
   ),
-  InfoCard: ({ title, bulletItems }: { title: string; bulletItems?: string[] }) => (
-    <View testID="info-card">
+  InfoCard: ({
+    title,
+    description,
+    bulletItems,
+  }: {
+    title: string
+    description?: string
+    bulletItems?: string[]
+  }) => (
+    <View testID={description ? "notice-card" : "info-card"}>
       <RNText>{title}</RNText>
+      {description && <RNText>{description}</RNText>}
       {bulletItems?.map((item: string) => <RNText key={item}>{item}</RNText>)}
     </View>
   ),
 }))
+
+jest.mock("@app/components/atomic/galoy-secondary-button", () => ({
+  GaloySecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
+    <Pressable onPress={onPress}>
+      <RNText>{title}</RNText>
+    </Pressable>
+  ),
+}))
+
+const mockAddFunds = jest.fn()
+
+const PAYMENT = {
+  replacementFee: "$100.00",
+  isShortOfBalance: false,
+  onAddFunds: mockAddFunds,
+}
 
 const address: ShippingAddress = {
   firstName: "José",
@@ -107,7 +141,12 @@ describe("ConfirmStep", () => {
   describe("physical card", () => {
     it("renders without crashing", () => {
       const { toJSON } = render(
-        <ConfirmStep issueType="lost" isVirtualCard={false} shippingAddress={address} />,
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={false}
+          shippingAddress={address}
+          {...PAYMENT}
+        />,
       )
 
       expect(toJSON()).toBeTruthy()
@@ -115,7 +154,12 @@ describe("ConfirmStep", () => {
 
     it("displays request summary title", () => {
       const { getByText } = render(
-        <ConfirmStep issueType="lost" isVirtualCard={false} shippingAddress={address} />,
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={false}
+          shippingAddress={address}
+          {...PAYMENT}
+        />,
       )
 
       expect(getByText("Request summary")).toBeTruthy()
@@ -123,7 +167,12 @@ describe("ConfirmStep", () => {
 
     it("displays all summary labels including delivery", () => {
       const { getByText, getByTestId } = render(
-        <ConfirmStep issueType="lost" isVirtualCard={false} shippingAddress={address} />,
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={false}
+          shippingAddress={address}
+          {...PAYMENT}
+        />,
       )
 
       expect(getByText("Issue type")).toBeTruthy()
@@ -132,11 +181,16 @@ describe("ConfirmStep", () => {
       expect(getByTestId("info-item-Courier delivery")).toBeTruthy()
     })
 
-    /** The cost row is labelled with the courier itself (D126); the replacement is
-     *  free until its payment step exists. */
+    /** The cost row is labelled with the courier itself (D126); shipping is free, and
+     *  the replacement fee is its own row. */
     it("shows the courier, its business days and its price", () => {
       const { getByTestId } = render(
-        <ConfirmStep issueType="lost" isVirtualCard={false} shippingAddress={address} />,
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={false}
+          shippingAddress={address}
+          {...PAYMENT}
+        />,
       )
 
       expect(getByTestId("info-value-Issue type").props.children).toBe("Lost card")
@@ -161,6 +215,7 @@ describe("ConfirmStep", () => {
           issueType="stolen"
           isVirtualCard={false}
           shippingAddress={address}
+          {...PAYMENT}
         />,
       )
 
@@ -177,7 +232,12 @@ describe("ConfirmStep", () => {
   describe("shipping address", () => {
     it("shows where the new card goes, romanized as it is sent", () => {
       const { getByText, getByTestId } = render(
-        <ConfirmStep issueType="lost" isVirtualCard={false} shippingAddress={address} />,
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={false}
+          shippingAddress={address}
+          {...PAYMENT}
+        />,
       )
 
       expect(getByText("Shipping address")).toBeTruthy()
@@ -188,7 +248,12 @@ describe("ConfirmStep", () => {
 
     it("leaves the name out, which the replacement does not ask for", () => {
       const { queryByText } = render(
-        <ConfirmStep issueType="lost" isVirtualCard={false} shippingAddress={address} />,
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={false}
+          shippingAddress={address}
+          {...PAYMENT}
+        />,
       )
 
       expect(queryByText(/Jose/)).toBeNull()
@@ -196,7 +261,12 @@ describe("ConfirmStep", () => {
 
     it("has no address for a virtual card, which ships nothing", () => {
       const { queryByText, queryByTestId } = render(
-        <ConfirmStep issueType="lost" isVirtualCard={true} shippingAddress={address} />,
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={true}
+          shippingAddress={address}
+          {...PAYMENT}
+        />,
       )
 
       expect(queryByText("Shipping address")).toBeNull()
@@ -207,7 +277,12 @@ describe("ConfirmStep", () => {
   describe("virtual card", () => {
     it("displays only issue type without delivery info", () => {
       const { getByTestId, queryByTestId } = render(
-        <ConfirmStep issueType="lost" isVirtualCard={true} shippingAddress={address} />,
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={true}
+          shippingAddress={address}
+          {...PAYMENT}
+        />,
       )
 
       expect(getByTestId("info-value-Issue type").props.children).toBe("Lost card")
@@ -217,33 +292,121 @@ describe("ConfirmStep", () => {
     })
   })
 
-  /** The confirmation says only that the PIN stays (D122, D126). Whether the numbers
-   *  change and what happens to the current card wait for the issuer's answer (P5). */
+  /** The confirmation says the fee is paid from the Card Balance (D124), and that the PIN
+   *  stays (D122, D126). Whether the numbers change and what happens to the current card
+   *  wait for the issuer's answer (P5). */
   describe("important information", () => {
     const reasons = ["lost", "stolen", "damaged"] as const
 
     reasons.forEach((issueType) => {
-      it(`says only that the new card keeps the PIN for a ${issueType} card`, () => {
+      it(`says where the fee comes from and that the PIN stays for a ${issueType} card`, () => {
         const { getByText, getByTestId } = render(
           <ConfirmStep
             issueType={issueType}
             isVirtualCard={false}
             shippingAddress={address}
+            {...PAYMENT}
           />,
         )
 
         expect(getByText("Important information")).toBeTruthy()
+        expect(getByText("The $100.00 fee is paid from your Card Balance")).toBeTruthy()
         expect(getByText("Your new card will have the same PIN number")).toBeTruthy()
-        expect(getByTestId("info-card").children).toHaveLength(2)
+        expect(getByTestId("info-card").children).toHaveLength(3)
       })
     })
 
-    it("says the same for a virtual card", () => {
-      const { getByText } = render(
-        <ConfirmStep issueType="lost" isVirtualCard={true} shippingAddress={address} />,
+    it("says only that the PIN stays for a virtual card, which pays nothing here", () => {
+      const { getByText, queryByText } = render(
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={true}
+          shippingAddress={address}
+          {...PAYMENT}
+        />,
       )
 
       expect(getByText("Your new card will have the same PIN number")).toBeTruthy()
+      expect(queryByText(/fee is paid/)).toBeNull()
+    })
+  })
+
+  describe("the fee", () => {
+    it("shows what the replacement costs for a physical card", () => {
+      const { getByTestId } = render(
+        <ConfirmStep
+          issueType="damaged"
+          isVirtualCard={false}
+          shippingAddress={address}
+          {...PAYMENT}
+        />,
+      )
+
+      expect(getByTestId("info-value-Replacement fee").props.children).toBe("$100.00")
+    })
+
+    it("has no fee row for a virtual card", () => {
+      const { queryByTestId } = render(
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={true}
+          shippingAddress={address}
+          {...PAYMENT}
+        />,
+      )
+
+      expect(queryByTestId("info-item-Replacement fee")).toBeNull()
+    })
+  })
+
+  describe("a Card Balance short of the fee", () => {
+    it("says so and offers to add funds", () => {
+      const { getByText, getByTestId } = render(
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={false}
+          shippingAddress={address}
+          {...PAYMENT}
+          isShortOfBalance={true}
+        />,
+      )
+
+      expect(getByTestId("notice-card")).toBeTruthy()
+      expect(getByText("Not enough in your Card Balance")).toBeTruthy()
+      expect(
+        getByText("Add funds to cover the $100.00 fee, then pay again."),
+      ).toBeTruthy()
+
+      fireEvent.press(getByText("Add funds"))
+      expect(mockAddFunds).toHaveBeenCalledTimes(1)
+    })
+
+    it("shows nothing while the balance isn't known to be short", () => {
+      const { queryByTestId, queryByText } = render(
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={false}
+          shippingAddress={address}
+          {...PAYMENT}
+        />,
+      )
+
+      expect(queryByTestId("notice-card")).toBeNull()
+      expect(queryByText("Add funds")).toBeNull()
+    })
+
+    it("shows nothing for a virtual card, which pays nothing here", () => {
+      const { queryByTestId } = render(
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={true}
+          shippingAddress={address}
+          {...PAYMENT}
+          isShortOfBalance={true}
+        />,
+      )
+
+      expect(queryByTestId("notice-card")).toBeNull()
     })
   })
 })

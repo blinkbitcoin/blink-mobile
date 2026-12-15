@@ -261,7 +261,8 @@ export const defaultRemoteConfig: RemoteConfig = {
     "https://legal.raincards.xyz/legal/electronic-communications-notice",
   cardIssuerPrivacyPolicyUrl: "https://www.third-national.com/privacypolicy",
   cardSubscriptionPriceUsd: 0,
-  cardReplacementFeeUsd: 10,
+  /** What blink-card charges for a replacement, shipping included. */
+  cardReplacementFeeUsd: 100,
   cardUsdTransactionFeePercent: 1.21,
   cardForeignTransactionFeePercent: 2.21,
   cardFeeScheduleEffectiveDate: "2026-07-01",
@@ -646,7 +647,9 @@ const readRemoteConfig = (): RemoteConfig => {
     defaultRemoteConfig.cardSubscriptionPriceUsd,
   )
 
-  const cardReplacementFeeUsd = readNumber(
+  /** The Pay button shows it, so an empty or malformed console value, which `asNumber()`
+   *  reads as 0, keeps the shipped fee rather than offering the replacement for nothing. */
+  const cardReplacementFeeUsd = readParsedNumber(
     CardReplacementFeeUsdKey,
     defaultRemoteConfig.cardReplacementFeeUsd,
   )

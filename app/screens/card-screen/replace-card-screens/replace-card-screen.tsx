@@ -5,13 +5,19 @@ import { useNavigation, useRoute, RouteProp } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
 import { Screen } from "@app/components/screen"
-import { CardStatus, CardType } from "@app/graphql/generated"
+import { useRemoteConfig } from "@app/config/feature-flags-context"
+import { CardStatus, CardType, WalletCurrency } from "@app/graphql/generated"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { CARD, toUsdMoneyAmount } from "@app/types/amounts"
 import { toastShow } from "@app/utils/toast"
 
 import { useCardData } from "@app/hooks"
+import { useCardBalance } from "@app/hooks/use-card-balance"
+import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
+import { useIsMounted } from "@app/hooks/use-is-mounted"
+import { usePriceConversion } from "@app/hooks/use-price-conversion"
 import { useShippingAddressData } from "../card-shipping-address-screen/hooks"
 import { SteppedCardLayout } from "../stepped-card-layout"
 import { isAddressValid, toShippingAddressInput } from "../utils"
@@ -26,8 +32,13 @@ import {
 import { ReportIssueStep, DeliveryStep, ConfirmStep, Issue } from "./steps"
 import {
   CardStatusChange,
+  forgetUnpaidReplacement,
+  keepUnpaidReplacement,
+  PayReplacementOutcome,
+  readUnpaidReplacement,
   ReplaceCardOutcome,
   useLockCard,
+  usePayReplacement,
   useReplaceCard,
   useReplaceCardFlow,
   Step,
@@ -63,9 +74,33 @@ export const ReplaceCardScreen: React.FC = () => {
     loading: addressLoading,
   } = useShippingAddressData()
   const { replaceCard, loading: replaceLoading } = useReplaceCard()
+  const { payReplacement, loading: payLoading } = usePayReplacement()
+  const isMounted = useIsMounted()
+  const { cardReplacementFeeUsd } = useRemoteConfig()
+  const { formatCurrency } = useDisplayCurrency()
+  const replacementFee = formatCurrency({
+    amountInMajorUnits: cardReplacementFeeUsd,
+    currency: WalletCurrency.Usd,
+  })
   /** The card being replaced, which need not be the account's first one. */
   const replacedCard = cards?.find(({ id }) => id === cardId) ?? card
   const isVirtualCard = replacedCard?.cardType === CardType.Virtual
+
+  /** A Card Balance known to be short of the fee, at the price the app has, holds the
+   *  payment before anything is asked for, so the member adds funds first. Unknown,
+   *  blink-card decides. */
+  const { availableSats, refetch: refetchBalance } = useCardBalance({
+    skip: isVirtualCard,
+  })
+  const { convertMoneyAmount } = usePriceConversion()
+  const feeSats = convertMoneyAmount?.(
+    toUsdMoneyAmount(cardReplacementFeeUsd * 100),
+    WalletCurrency.Btc,
+  ).amount
+  const isBalanceKnown = availableSats !== undefined
+  const isFeeKnown = feeSats !== undefined
+  const isBalanceShortOfFee =
+    !isVirtualCard && isBalanceKnown && isFeeKnown && availableSats < feeSats
   const isReplacedCardFrozen = replacedCard?.status === CardStatus.Locked
 
   /** The card's status as blink-card has it now, or none when it can't be read. */
@@ -118,6 +153,30 @@ export const ReplaceCardScreen: React.FC = () => {
   /** A virtual card ships nothing; a typed address has to pass the form's checks. */
   const isTypedAddressSent = !isVirtualCard && chosenKycAddress === null
   const isRequestReady = !isTypedAddressSent || isCustomAddressValid
+
+  /** What the member asks for, once there's a reason, and the key its kept request is
+   *  found by. A virtual card has nothing to ship, so its request goes without an
+   *  address. */
+  const chosenRequest = useMemo(() => {
+    if (!state.selectedIssue) return undefined
+    const shippingAddressInput = isVirtualCard
+      ? undefined
+      : toShippingAddressInput(shippingAddress, phone, { includeFullName: false })
+    const request = {
+      cardId,
+      issue: state.selectedIssue,
+      shippingAddress: shippingAddressInput,
+    }
+    return { request, key: JSON.stringify(request) }
+  }, [state.selectedIssue, isVirtualCard, shippingAddress, phone, cardId])
+  /** A request kept from a payment that didn't go through may be charged already, and
+   *  paying it again never charges twice: the balance the app reads doesn't hold it, and
+   *  blink-card decides. */
+  const keptReplacementId = chosenRequest
+    ? readUnpaidReplacement(cardId, chosenRequest.key)
+    : undefined
+  const hasKeptRequest = keptReplacementId !== undefined
+  const isPaymentHeld = isBalanceShortOfFee && !hasKeptRequest
 
   /** The flow's lock counts only while the card is locked: one unlocked since, here or
    *  elsewhere, has no lock of the flow's to undo. */
@@ -214,34 +273,10 @@ export const ReplaceCardScreen: React.FC = () => {
     goToNextStep,
   ])
 
-  const handleSubmit = useCallback(async () => {
-    if (!state.selectedIssue) return
-    /** Fails closed on the same check that enables the buttons. */
-    if (!isRequestReady) return
-
-    /** A virtual card has nothing to ship, so its request goes without an address. */
-    const shippingAddressInput = isVirtualCard
-      ? undefined
-      : toShippingAddressInput(shippingAddress, phone, { includeFullName: false })
-
-    const outcome = await replaceCard({
-      cardId,
-      issue: state.selectedIssue,
-      shippingAddress: shippingAddressInput,
-    })
-    if (outcome === ReplaceCardOutcome.AlreadyRequested) return
-
-    if (outcome === ReplaceCardOutcome.Failed) {
-      if (isLockHeldByFlow) {
-        toastShow({
-          message: LL.CardFlow.ReplaceCard.errors.replaceFailedCardLocked(),
-          LL,
-        })
-      }
-      return
-    }
-
+  /** The request is done with: the lock, if any, belongs to the replacement now. */
+  const finishRequest = useCallback(() => {
     completeFlow()
+    if (!isMounted()) return
     navigation.replace("cardStatusScreen", {
       title: LL.CardFlow.ReplaceCard.Status.title(),
       subtitle: LL.CardFlow.ReplaceCard.Status.subtitle(),
@@ -249,24 +284,103 @@ export const ReplaceCardScreen: React.FC = () => {
       navigateTo: "cardDashboardScreen",
       iconName: "delivery",
       iconColor: colors.success,
-      /** blink-card keeps the request and makes the new card later: none to show yet. */
+      /** blink-card orders the new card at Rain: none to show yet. */
       showCard: false,
       showAddToWallet: false,
     })
+  }, [completeFlow, isMounted, navigation, LL, colors.success])
+
+  /** Asks for the replacement, or takes the one kept for the same choices whose payment
+   *  didn't go through. None when it couldn't be asked for. */
+  const requestReplacement = useCallback(
+    async (requestKey: string, request: Parameters<typeof replaceCard>[0]) => {
+      const keptId = readUnpaidReplacement(cardId, requestKey)
+      if (keptId) return keptId
+
+      const result = await replaceCard(request)
+      if (result.outcome === ReplaceCardOutcome.Requested) return result.replacementId
+
+      const isFailed = result.outcome === ReplaceCardOutcome.Failed
+      const isFailedWithLockHeld = isFailed && isLockHeldByFlow
+      if (isFailedWithLockHeld) {
+        toastShow({
+          message: LL.CardFlow.ReplaceCard.errors.replaceFailedCardLocked(),
+          LL,
+        })
+      }
+      return undefined
+    },
+    [cardId, replaceCard, isLockHeldByFlow, LL],
+  )
+
+  /** A physical card's replacement is paid from the Card Balance as it's asked for. A
+   *  payment that didn't go through, or whose answer was lost, keeps the request: it may
+   *  be charged, and paying again takes it without charging twice. */
+  const handleSubmit = useCallback(async () => {
+    if (!chosenRequest) return
+    /** Fails closed on the same checks that enable the button. */
+    if (!isRequestReady) return
+    if (isPaymentHeld) return
+
+    const { request, key: requestKey } = chosenRequest
+    const replacementId = await requestReplacement(requestKey, request)
+    if (!replacementId) return
+
+    /** blink-card doesn't charge or send a virtual card's replacement yet. */
+    if (isVirtualCard) {
+      finishRequest()
+      return
+    }
+
+    /** A screen left meanwhile pays nothing: the request waits unpaid, and the same
+     *  choices get it back from blink-card. */
+    if (!isMounted()) return
+
+    keepUnpaidReplacement(cardId, requestKey, replacementId)
+    const outcome = await payReplacement(replacementId)
+    const isRequestWaiting = outcome === PayReplacementOutcome.NotPaid
+    if (!isRequestWaiting) forgetUnpaidReplacement(cardId)
+
+    switch (outcome) {
+      case PayReplacementOutcome.Paid:
+        finishRequest()
+        break
+      /** blink-card found the balance short at its own price and charged nothing: the
+       *  step reads it again and holds the payment until funds are added. */
+      case PayReplacementOutcome.ShortOfBalance:
+        toastShow({
+          message: LL.CardFlow.ReplaceCard.Confirm.shortOfBalanceDescription({
+            fee: replacementFee,
+          }),
+          LL,
+        })
+        refetchBalance().catch(() => undefined)
+        break
+      /** The payment told the member why: the next tap pays the kept request again, or
+       *  asks for a new one. */
+      case PayReplacementOutcome.NotPaid:
+      case PayReplacementOutcome.Refunded:
+      case PayReplacementOutcome.NotFound:
+        break
+    }
   }, [
-    replaceCard,
-    cardId,
-    state.selectedIssue,
-    isLockHeldByFlow,
+    chosenRequest,
     isRequestReady,
+    isPaymentHeld,
+    requestReplacement,
     isVirtualCard,
-    shippingAddress,
-    phone,
-    completeFlow,
-    navigation,
+    finishRequest,
+    isMounted,
+    cardId,
+    payReplacement,
     LL,
-    colors.success,
+    replacementFee,
+    refetchBalance,
   ])
+
+  const addFunds = useCallback(() => {
+    navigation.navigate("conversionDetails", { destination: CARD })
+  }, [navigation])
 
   /** A second tap can land before the loading state disables the button. */
   const { run: runSubmitOnce } = useInFlightGuard()
@@ -286,7 +400,11 @@ export const ReplaceCardScreen: React.FC = () => {
     reportIssueGuard.isRunning,
   )
 
-  const loading = replaceLoading || lockLoading || isReportIssueBusy
+  const loading = replaceLoading || payLoading || lockLoading || isReportIssueBusy
+  const isConfirmDisabled = !isRequestReady || isPaymentHeld
+  const confirmButtonLabel = isVirtualCard
+    ? LL.CardFlow.ReplaceCard.Confirm.submitRequest()
+    : LL.CardFlow.ReplaceCard.Confirm.pay({ fee: replacementFee })
 
   const stepConfig = useMemo((): StepConfig => {
     switch (currentStep) {
@@ -317,9 +435,9 @@ export const ReplaceCardScreen: React.FC = () => {
           iconColor: colors.success,
           title: LL.CardFlow.ReplaceCard.Confirm.title(),
           subtitle: LL.CardFlow.ReplaceCard.Confirm.subtitle(),
-          buttonLabel: LL.CardFlow.ReplaceCard.Confirm.submitRequest(),
+          buttonLabel: confirmButtonLabel,
           onButtonPress: submitOnce,
-          isButtonDisabled: !isRequestReady,
+          isButtonDisabled: isConfirmDisabled,
         }
     }
   }, [
@@ -331,6 +449,8 @@ export const ReplaceCardScreen: React.FC = () => {
     isRequestReady,
     goToNextStep,
     submitOnce,
+    confirmButtonLabel,
+    isConfirmDisabled,
   ])
 
   const stepContent = useMemo((): React.ReactNode => {
@@ -362,6 +482,9 @@ export const ReplaceCardScreen: React.FC = () => {
             issueType={state.selectedIssue}
             isVirtualCard={isVirtualCard}
             shippingAddress={shippingAddress}
+            replacementFee={replacementFee}
+            isShortOfBalance={isPaymentHeld}
+            onAddFunds={addFunds}
           />
         )
     }
@@ -376,6 +499,9 @@ export const ReplaceCardScreen: React.FC = () => {
     setCustomAddress,
     isVirtualCard,
     shippingAddress,
+    replacementFee,
+    isPaymentHeld,
+    addFunds,
   ])
 
   if (cardLoading || addressLoading) {

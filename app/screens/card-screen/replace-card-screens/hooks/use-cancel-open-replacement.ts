@@ -1,0 +1,125 @@
+import { useCallback } from "react"
+import { ApolloError, gql } from "@apollo/client"
+
+import {
+  CardReplacementStatus,
+  useCardOpenReplacementLazyQuery,
+  useCardReplacementCancelMutation,
+} from "@app/graphql/generated"
+
+import { firstErrorCode, forgetUnpaidReplacement } from "./use-pay-replacement"
+
+gql`
+  query cardOpenReplacement {
+    me {
+      id
+      defaultAccount {
+        id
+        ... on ConsumerAccount {
+          cards {
+            id
+            openReplacement {
+              id
+              status
+            }
+          }
+        }
+      }
+    }
+  }
+`
+
+gql`
+  mutation cardReplacementCancel($input: CardReplacementCancelInput!) {
+    cardReplacementCancel(input: $input) {
+      id
+      status
+    }
+  }
+`
+
+export const CancelOpenReplacementOutcome = {
+  /** The card has no open request now: the unpaid one was canceled, or none was left. */
+  Cleared: "cleared",
+  /** The open request is paid, or its new card ordered: it can't be changed. */
+  Kept: "kept",
+  /** The open request's fee is being charged right now. */
+  InProgress: "inProgress",
+  /** The open request couldn't be read or canceled. */
+  Failed: "failed",
+} as const
+
+export type CancelOpenReplacementOutcomeType =
+  (typeof CancelOpenReplacementOutcome)[keyof typeof CancelOpenReplacementOutcome]
+
+const ErrorCode = {
+  ReplacementInProgress: "REPLACEMENT_IN_PROGRESS",
+  OperationNotPermitted: "OPERATION_NOT_PERMITTED",
+} as const
+
+/** What a refused cancel means, by blink-card's error code: a request being paid is in
+ *  progress, and one paid or closed since it was read can't be changed. */
+export const outcomeOfCancelErrorCode = (
+  code: unknown,
+): CancelOpenReplacementOutcomeType => {
+  if (code === ErrorCode.ReplacementInProgress)
+    return CancelOpenReplacementOutcome.InProgress
+  if (code === ErrorCode.OperationNotPermitted) return CancelOpenReplacementOutcome.Kept
+  return CancelOpenReplacementOutcome.Failed
+}
+
+/**
+ * Cancels the card's open replacement request while it isn't paid, so the member can ask
+ * again with another reason, address or delivery. blink-card keeps one open request per
+ * card and refuses other choices while it's open. It decides what can be canceled: one
+ * whose fee is being charged is in progress, and one paid or closed is kept. Nothing is
+ * charged for a canceled request, and canceling one already canceled returns it as it is.
+ */
+export const useCancelOpenReplacement = () => {
+  /** Read fresh each time and kept out of the cache: the cached card would still point at
+   *  a request canceled since. */
+  const [readOpenReplacement, { loading: readLoading }] = useCardOpenReplacementLazyQuery(
+    { fetchPolicy: "no-cache" },
+  )
+  const [cancelMutation, { loading: cancelLoading }] = useCardReplacementCancelMutation()
+
+  const cancelOpenReplacement = useCallback(
+    async (cardId: string): Promise<CancelOpenReplacementOutcomeType> => {
+      try {
+        const { data, error } = await readOpenReplacement()
+        if (error) return CancelOpenReplacementOutcome.Failed
+
+        const card = data?.me?.defaultAccount?.cards?.find(({ id }) => id === cardId)
+        if (!card) return CancelOpenReplacementOutcome.Failed
+
+        const open = card.openReplacement
+        if (!open) {
+          /** A request kept unpaid for the card is closed by now. */
+          forgetUnpaidReplacement(cardId)
+          return CancelOpenReplacementOutcome.Cleared
+        }
+
+        const { data: canceledData, errors } = await cancelMutation({
+          variables: { input: { replacementId: open.id } },
+        })
+        if (errors?.length) return outcomeOfCancelErrorCode(firstErrorCode(errors))
+
+        const isCanceled =
+          canceledData?.cardReplacementCancel.status === CardReplacementStatus.Canceled
+        if (!isCanceled) return CancelOpenReplacementOutcome.Failed
+
+        forgetUnpaidReplacement(cardId)
+        return CancelOpenReplacementOutcome.Cleared
+      } catch (err) {
+        const graphQLErrors = err instanceof ApolloError ? err.graphQLErrors : []
+        const isRefused = graphQLErrors.length > 0
+        if (isRefused) return outcomeOfCancelErrorCode(firstErrorCode(graphQLErrors))
+        return CancelOpenReplacementOutcome.Failed
+      }
+    },
+    [readOpenReplacement, cancelMutation],
+  )
+
+  const loading = readLoading || cancelLoading
+  return { cancelOpenReplacement, loading }
+}
