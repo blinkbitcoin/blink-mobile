@@ -53,6 +53,35 @@ const INVOICE_OPS: ReadonlySet<string> = new Set([
 
 const pendingForever = (): Observable<ApolloLink.Result> => new Observable(() => {});
 
+const SEND_FEE_OPS: ReadonlySet<string> = new Set([
+  'lnNoAmountInvoiceFeeProbe',
+  'lnInvoiceFeeProbe',
+  'lnUsdInvoiceFeeProbe',
+  'lnInvoiceSendAllFeeProbe',
+  'lnNoAmountUsdInvoiceFeeProbe',
+  'onChainTxFee',
+  'onChainUsdTxFee',
+  'onChainUsdTxFeeAsBtcDenominated',
+]);
+
+const SEND_LIMIT_OPS: ReadonlySet<string> = new Set([
+  'sendBitcoinWithdrawalLimits',
+  'sendBitcoinInternalLimits',
+]);
+
+const SEND_PAYMENT_OPS: ReadonlySet<string> = new Set([
+  'intraLedgerPaymentSend',
+  'intraLedgerUsdPaymentSend',
+  'lnNoAmountInvoicePaymentSend',
+  'lnInvoicePaymentSend',
+  'lnInvoicePaymentSendAll',
+  'lnNoAmountUsdInvoicePaymentSend',
+  'onChainPaymentSend',
+  'onChainPaymentSendAll',
+  'onChainUsdPaymentSend',
+  'onChainUsdPaymentSendAsBtcDenominated',
+]);
+
 const CONVERT_OPS: ReadonlySet<string> = new Set([
   'intraLedgerPaymentSend',
   'intraLedgerUsdPaymentSend',
@@ -93,6 +122,24 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
     INVOICE_OPS.has(op.operationName ?? '') ? networkError() : null,
   'receive:invoice-pending': (op) =>
     INVOICE_OPS.has(op.operationName ?? '') ? pendingForever() : null,
+  'send:fee-error': (op) => (SEND_FEE_OPS.has(op.operationName ?? '') ? networkError() : null),
+  'send:fee-pending': (op) => (SEND_FEE_OPS.has(op.operationName ?? '') ? pendingForever() : null),
+  'send:limit-error': (op) => (SEND_LIMIT_OPS.has(op.operationName ?? '') ? networkError() : null),
+  'send:payment-pending': (op) =>
+    SEND_PAYMENT_OPS.has(op.operationName ?? '') ? pendingForever() : null,
+  'send:payment-status-pending': (op) => {
+    const field = op.operationName ?? '';
+    if (!SEND_PAYMENT_OPS.has(field)) return null;
+    return of({
+      data: {
+        [field]: {
+          __typename: 'PaymentSendPayload',
+          status: 'PENDING',
+          errors: [],
+        },
+      },
+    });
+  },
   'convert:refused': (op) => {
     if (!CONVERT_OPS.has(op.operationName ?? '')) return null;
     const field = op.operationName ?? 'intraLedgerPaymentSend';

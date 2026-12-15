@@ -10,7 +10,7 @@ Feature: As a custodial user, I want to wait for the quote, so that review shows
 
   Scenario: Quoting
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "send:fee-pending" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

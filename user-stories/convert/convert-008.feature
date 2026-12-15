@@ -15,6 +15,6 @@ Feature: As a Blink user, I want to see why a transfer failed, so that I can try
     And I am on "Transfer funds"
     When I type "1000" into "Bitcoin"
     And I tap "Review transfer"
-    And I slide to send
-    Then I see text "Insufficient balance"
+    And I slide to transfer
+    Then I see text "Transfer refused by server"
     And I see text "Transfer Bitcoin to Dollar"

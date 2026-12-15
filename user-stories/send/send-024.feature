@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to know when the fee could not be worked out, s
 
   Scenario: Custodial
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "send:fee-error" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

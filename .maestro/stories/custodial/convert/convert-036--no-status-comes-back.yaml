@@ -157,7 +157,7 @@ tags:
           text: Review transfer
 - swipe:
     from:
-      text: Slide to send
+      text: Transfer .*
     direction: RIGHT
 - extendedWaitUntil:
     visible:

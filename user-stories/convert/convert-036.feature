@@ -14,5 +14,5 @@ Feature: As a Blink user, I want a failure shown even when unexplained, so that 
     And I am on "Transfer funds"
     When I type "1000" into "Bitcoin"
     And I tap "Review transfer"
-    And I slide to send
+    And I slide to transfer
     Then I see "Error"

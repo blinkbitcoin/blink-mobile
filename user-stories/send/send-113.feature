@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to retry the limit check, so that I can go on o
 
   Scenario: Retry
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "send:limit-error" is active
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"

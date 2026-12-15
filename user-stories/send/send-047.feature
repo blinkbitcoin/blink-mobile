@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to see that my payment is on its way, so that a
   time now", "Hang tight", then "Still on its way" for as long as it takes.
 
   Scenario: Labels
-    Given network fault injection is active
+    Given dev scenario "send:payment-pending" is active
     And my Bitcoin Balance holds 10000 sats
     And I am on "Send"
     When I tap "Paste"

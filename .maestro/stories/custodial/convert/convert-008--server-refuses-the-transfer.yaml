@@ -157,22 +157,22 @@ tags:
           text: Review transfer
 - swipe:
     from:
-      text: Slide to send
+      text: Transfer .*
     direction: RIGHT
 - extendedWaitUntil:
     visible:
-      text: Insufficient balance
+      text: Transfer refused by server
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Insufficient balance"'
+    label: 'story-contract: case differs: "Transfer refused by server"'
     when:
       visible:
-        text: Insufficient balance
+        text: Transfer refused by server
       notVisible:
-        text: (?-i)Insufficient balance
+        text: (?-i)Transfer refused by server
     commands:
       - assertVisible:
-          text: Insufficient balance
+          text: Transfer refused by server
 - extendedWaitUntil:
     visible:
       text: Transfer Bitcoin to Dollar
