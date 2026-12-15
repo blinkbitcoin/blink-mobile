@@ -14,6 +14,5 @@ Feature: As a Blink user, I want the allowed characters stated, so that my addre
     When I open Settings and tap "Create Lightning address"
     And I tap text "SatoshiNakamoto"
     And I type "maria!"
-    And I hide the keyboard
     And I tap "Set Lightning address"
     Then I see "Address can only contain letters, numbers, and underscores"

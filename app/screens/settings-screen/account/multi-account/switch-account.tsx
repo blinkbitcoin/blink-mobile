@@ -52,6 +52,7 @@ export const SwitchAccount: React.FC = () => {
 
     const loadProfiles = async () => {
       if (__DEV__ && devScenario === 'account:profiles-multi') {
+        const hostname = activeAccount?.type === 'self-custodial' ? 'blink.sv' : '10.0.2.2:3000';
         const fixtureProfiles: ProfileProps[] = [
           {
             accountId: 'fixture-satoshi',
@@ -60,7 +61,7 @@ export const SwitchAccount: React.FC = () => {
             token: currentToken || 'fixture-token-1',
             selected: true,
             hasUsername: true,
-            lnAddressHostname: '10.0.2.2:3000',
+            lnAddressHostname: hostname,
           },
           {
             accountId: 'fixture-alice',
@@ -69,7 +70,7 @@ export const SwitchAccount: React.FC = () => {
             token: currentToken || 'fixture-token-2',
             selected: false,
             hasUsername: true,
-            lnAddressHostname: '10.0.2.2:3000',
+            lnAddressHostname: hostname,
           },
         ];
         if (isMounted) {
@@ -93,7 +94,7 @@ export const SwitchAccount: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [saveProfile, currentToken, devScenario]);
+  }, [saveProfile, currentToken, devScenario, activeAccount?.type]);
 
   const handleAddNew = () => {
     navigation.navigate('getStarted');

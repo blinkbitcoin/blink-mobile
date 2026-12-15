@@ -14,6 +14,5 @@ Feature: As a Blink user, I want to know a name is taken, so that I pick another
     When I open Settings and tap "Create Lightning address"
     And I tap text "SatoshiNakamoto"
     And I type "satoshi"
-    And I hide the keyboard
     And I tap "Set Lightning address"
     Then I see "Sorry, this address is already taken"
