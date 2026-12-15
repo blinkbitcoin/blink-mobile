@@ -906,14 +906,6 @@ const DevScenarioControls: React.FC<{
   return (
     <View>
       <Text style={headerStyle}>Dev scenario</Text>
-      <BlinkInput
-        value={value}
-        onChangeText={setValue}
-        placeholder={current ?? 'scenario-key'}
-        autoCapitalize="none"
-        autoCorrect={false}
-        {...testProps('Input dev scenario')}
-      />
       <Button
         title="Apply dev scenario"
         containerStyle={buttonStyle}
@@ -922,6 +914,14 @@ const DevScenarioControls: React.FC<{
           void client.refetchQueries({ include: ['homeAuthed', 'Bulletins'] }).catch(() => {});
         }}
         {...testProps('Apply dev scenario')}
+      />
+      <BlinkInput
+        value={value}
+        onChangeText={setValue}
+        placeholder={current ?? 'scenario-key'}
+        autoCapitalize="none"
+        autoCorrect={false}
+        {...testProps('Input dev scenario')}
       />
     </View>
   );

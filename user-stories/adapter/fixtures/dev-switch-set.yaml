@@ -1,6 +1,9 @@
 appId: ${APP_ID}
 ---
 # On the developer screen: the fixture's switch to the state it asked for, then back out.
+- extendedWaitUntil:
+    visible: 'Dev scenario|Apply dev scenario|Update Environment'
+    timeout: 15000
 - runFlow:
     when:
       true: ${output['dev-switch'].scenario != null}
