@@ -903,25 +903,32 @@ const DevScenarioControls: React.FC<{
   const current = useDevScenario();
   const [value, setValue] = React.useState('');
 
+  const applyScenario = React.useCallback(
+    (nextValue: string) => {
+      setDevScenario(nextValue.trim() || null);
+      void client.refetchQueries({ include: ['homeAuthed', 'Bulletins'] }).catch(() => {});
+    },
+    [client],
+  );
+
   return (
     <View>
       <Text style={headerStyle}>Dev scenario</Text>
-      <Button
-        title="Apply dev scenario"
-        containerStyle={buttonStyle}
-        onPress={() => {
-          setDevScenario(value.trim() || null);
-          void client.refetchQueries({ include: ['homeAuthed', 'Bulletins'] }).catch(() => {});
-        }}
-        {...testProps('Apply dev scenario')}
-      />
       <BlinkInput
         value={value}
         onChangeText={setValue}
         placeholder={current ?? 'scenario-key'}
         autoCapitalize="none"
         autoCorrect={false}
+        returnKeyType="done"
+        onSubmitEditing={() => applyScenario(value)}
         {...testProps('Input dev scenario')}
+      />
+      <Button
+        title="Apply dev scenario"
+        containerStyle={buttonStyle}
+        onPress={() => applyScenario(value)}
+        {...testProps('Apply dev scenario')}
       />
     </View>
   );

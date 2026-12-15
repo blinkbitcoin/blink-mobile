@@ -15,7 +15,7 @@ appId: ${APP_ID}
       - tapOn:
           id: 'Input dev scenario'
       - inputText: ${output['dev-switch'].scenario}
-      - tapOn: 'Apply dev scenario'
+      - pressKey: Enter
 - runFlow:
     when:
       true: ${output['dev-switch'].scenario == null}
