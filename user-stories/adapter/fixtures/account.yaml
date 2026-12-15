@@ -214,16 +214,19 @@ appId: ${APP_ID}
             true: ${output.account.contacts != null}
           commands:
             - tapOn: 'Settings'
+            - extendedWaitUntil:
+                visible: 'Settings'
+                timeout: 15000
             - scrollUntilVisible:
                 element:
                   id: 'Version Build Text'
-                speed: 75
+                speed: 55
                 timeout: 60000
                 centerElement: true
             - tapOn:
                 id: 'Version Build Text'
-                repeat: 3
-                delay: 200
+                repeat: 5
+                delay: 120
             - scrollUntilVisible:
                 element: 'Seed contacts'
                 speed: 40
@@ -242,16 +245,19 @@ appId: ${APP_ID}
             true: ${output.account.username != null}
           commands:
             - tapOn: 'Settings'
+            - extendedWaitUntil:
+                visible: 'Settings'
+                timeout: 15000
             - scrollUntilVisible:
                 element:
                   id: 'Version Build Text'
-                speed: 75
+                speed: 55
                 timeout: 60000
                 centerElement: true
             - tapOn:
                 id: 'Version Build Text'
-                repeat: 3
-                delay: 200
+                repeat: 5
+                delay: 120
             - scrollUntilVisible:
                 element: 'Set non-custodial username'
                 speed: 40
@@ -268,16 +274,19 @@ appId: ${APP_ID}
             true: ${output.account.devScenario != null}
           commands:
             - tapOn: 'Settings'
+            - extendedWaitUntil:
+                visible: 'Settings'
+                timeout: 15000
             - scrollUntilVisible:
                 element:
                   id: 'Version Build Text'
-                speed: 75
+                speed: 55
                 timeout: 60000
                 centerElement: true
             - tapOn:
                 id: 'Version Build Text'
-                repeat: 3
-                delay: 200
+                repeat: 5
+                delay: 120
             - scrollUntilVisible:
                 element: 'Apply dev scenario'
                 speed: 40
