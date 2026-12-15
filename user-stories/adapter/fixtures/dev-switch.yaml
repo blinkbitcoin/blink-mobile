@@ -31,7 +31,7 @@ appId: ${APP_ID}
       - scrollUntilVisible:
           element:
             id: 'Version Build Text'
-          speed: 55
+          speed: 85
           timeout: 60000
           centerElement: true
       - tapOn:

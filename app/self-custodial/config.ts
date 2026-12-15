@@ -1,5 +1,6 @@
 import { LNURL_DOMAINS } from '@app/config/appinfo';
 import type { BlinkInstanceName } from '@app/config/blink-instances';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { Network } from '@breeztech/breez-sdk-spark-react-native';
 import RNConfig from 'react-native-config';
 import { CachesDirectoryPath, DocumentDirectoryPath } from 'react-native-fs';
@@ -168,8 +169,22 @@ const requireMainnetTokenIdentifier = (): string => {
  * refuses to connect with a token minted on another network, and USDB exists on mainnet
  * only, so regtest carries a token only when the build names a regtest one.
  */
+const DEV_REGTEST_SPARK_TOKEN = 'btknrt1devfixturetoken0000000000000000000000000000000000000000000';
+
+export const hasDevSparkTokenScenario = (scenario: string | null): boolean =>
+  scenario === 'sc:dollar' ||
+  scenario === 'sc:both' ||
+  scenario === 'sc:fund' ||
+  (scenario?.startsWith('convert:') ?? false) ||
+  scenario === 'send:outcome:quote-moved' ||
+  scenario === 'send:outcome:converted-not-sent' ||
+  scenario === 'send:outcome:converted-reverting';
+
 export const sparkTokenIdentifierFor = (network: Network): string | null => {
   if (network === Network.Mainnet) return requireMainnetTokenIdentifier();
+  if (__DEV__ && hasDevSparkTokenScenario(getDevScenario())) {
+    return DEV_REGTEST_SPARK_TOKEN;
+  }
   return RNConfig.SPARK_REGTEST_TOKEN_IDENTIFIER || null;
 };
 
