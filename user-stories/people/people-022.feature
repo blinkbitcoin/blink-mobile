@@ -9,6 +9,7 @@ Feature: As a Blink user, I want a failed search said plainly, so that I try ano
   With no match the list reads "No contacts matching your search were found."
 
   Scenario: No match
-    Given the "All Contacts" list
-    When the user types "zzz" in the search bar
-    Then the list reads "No contacts matching your search were found."
+    Given I have contacts "maria"
+    And I am on "All Contacts"
+    When I type "zzz" into "Search"
+    Then I see "No contacts matching your search were found."
