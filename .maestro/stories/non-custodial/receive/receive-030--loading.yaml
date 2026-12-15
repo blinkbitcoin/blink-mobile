@@ -111,18 +111,18 @@ tags:
           text: Set amount
 - extendedWaitUntil:
     visible:
-      text: Receive Bitcoin
+      text: Receive
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Receive Bitcoin"'
+    label: 'story-contract: case differs: "Receive"'
     when:
       visible:
-        text: Receive Bitcoin
+        text: Receive
       notVisible:
-        text: (?-i)Receive Bitcoin
+        text: (?-i)Receive
     commands:
       - assertVisible:
-          text: Receive Bitcoin
+          text: Receive
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:
