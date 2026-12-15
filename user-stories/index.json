@@ -2226,7 +2226,7 @@
       "scenarios": [
         {
           "name": "API keys are warned about",
-          "hash": "sha256:ae4abb7f7a817860952f673ec3daef2ffc6f86d1935daff66fe4195f2fbab0ad"
+          "hash": "sha256:39278af14199c26448c2815ef6770259d75a51ea9690ced52816e87f57f8a726"
         }
       ],
       "hash": "sha256:4bbf0a42f681f2ccfdbda1db3ba0956e1aa29f0cde3a6f7e852b04e4cfb23481",
@@ -28044,7 +28044,7 @@
       "scenarios": [
         {
           "name": "Searching and picking a currency",
-          "hash": "sha256:df0f1dd43a3ff49e0d4fd53ab28ff26322b3d669c90514a8c7316b41a593722d"
+          "hash": "sha256:40bf1590bea56756f9843a527dd9c8d784dd6fe2a75e95c55f7c873854d139d7"
         }
       ],
       "hash": "sha256:da8afd1ac90b939bfa2ae675be2e8a034c36a88a8d558bb46915d4e8c6cb7c0d",
@@ -28932,7 +28932,7 @@
       "scenarios": [
         {
           "name": "Active and inactive keys",
-          "hash": "sha256:d836943ce30c950bcc36e4d3cf831473b2b82b871c572165b94587a13e769cac"
+          "hash": "sha256:9814af24cfcb8d441cac8896b69b732ee46fccb480b98790dd98b4205675af4e"
         }
       ],
       "hash": "sha256:bff2c06fc9b92c27ae5cd5e73c10766803d5585b6cc5f98eb1f874c68dc027a2",
@@ -28959,7 +28959,7 @@
       "scenarios": [
         {
           "name": "Only inactive keys",
-          "hash": "sha256:301fd714ef732d2987d93c16e228032a59bbffdf2835c56d7b3b286f69530af8"
+          "hash": "sha256:39f4fa51eeeca56e638bab8791d2ed5097021e0607f5e40510f1e04cbddad54f"
         }
       ],
       "hash": "sha256:0612a91a41ebd40bdf15a66982ef7dc6e8e920eb6e6b5968f31be912948a6f7b",
@@ -29202,7 +29202,7 @@
       "scenarios": [
         {
           "name": "Revoking",
-          "hash": "sha256:d4f82798de0f489b940fe91a3dc2da354c993796338dc9aa27512da968e1ee6d"
+          "hash": "sha256:36269142d621995158182497f15c7baff22868877985733327ae912afe4f161f"
         }
       ],
       "hash": "sha256:f1766cb228de4bd9dd2424b236ff349b5801f84cc65498753cf0809cda53ef9b",
@@ -29229,7 +29229,7 @@
       "scenarios": [
         {
           "name": "Going back",
-          "hash": "sha256:b042af4a154d0b199e5dd22f72f8e8253bd16e944f6aa5a57c73c7b680190234"
+          "hash": "sha256:3c6bd7fce23f572a52e54575abaf3aeead2dc513e5126018c0e9b11773ab8ba5"
         }
       ],
       "hash": "sha256:e574d936d5d382e8a5382ac46f04652f0f1251fdb9e120b3e4766b2a79189229",

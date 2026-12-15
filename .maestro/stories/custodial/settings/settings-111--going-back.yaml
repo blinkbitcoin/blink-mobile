@@ -211,6 +211,23 @@ tags:
           text: Create API key
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Done
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Done"'
+    when:
+      notVisible:
+        text: (?-i)Done
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Done
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:

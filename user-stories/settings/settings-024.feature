@@ -12,8 +12,8 @@ Feature: As a Blink user, I want amounts in my own currency, so that prices make
   Scenario: Searching and picking a currency
     Given I am on "the display currency screen"
     When I type "euro" into "Search"
-    Then I see text "EUR - Euro"
-    When I tap text "EUR - Euro"
+    Then I see text "EUR - Euro - 🇪🇺"
+    When I tap text "EUR - Euro - 🇪🇺"
     And I press back
     Then I see "Display currency"
     And I see text "EUR"

@@ -119,25 +119,25 @@ tags:
 - hideKeyboard
 - extendedWaitUntil:
     visible:
-      text: EUR - Euro
+      text: EUR - Euro - 🇪🇺
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "EUR - Euro"'
+    label: 'story-contract: case differs: "EUR - Euro - 🇪🇺"'
     when:
       visible:
-        text: EUR - Euro
+        text: EUR - Euro - 🇪🇺
       notVisible:
-        text: (?-i)EUR - Euro
+        text: (?-i)EUR - Euro - 🇪🇺
     commands:
       - assertVisible:
-          text: EUR - Euro
+          text: EUR - Euro - 🇪🇺
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)EUR - Euro
+        text: (?-i)EUR - Euro - 🇪🇺
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -145,14 +145,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)EUR - Euro
+          text: (?-i)EUR - Euro - 🇪🇺
 - runFlow:
-    label: 'story-contract: case differs: "EUR - Euro"'
+    label: 'story-contract: case differs: "EUR - Euro - 🇪🇺"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: EUR - Euro
+          text: EUR - Euro - 🇪🇺
 - back
 - extendedWaitUntil:
     visible:

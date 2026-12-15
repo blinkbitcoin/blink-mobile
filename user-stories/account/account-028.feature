@@ -15,7 +15,7 @@ Feature: As a merchant, I want to know what breaks before I migrate, so that I c
     And I am on "New API key"
     When I type "Shop" into "Key name"
     And I tap "Create API key"
-    And I tap "Done"
+    And I scroll to and tap "Done"
     And I press back
     And I scroll to and tap "Move to non-custodial"
     Then I see "About your API keys"
