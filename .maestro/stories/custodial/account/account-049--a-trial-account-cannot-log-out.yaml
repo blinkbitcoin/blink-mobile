@@ -76,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: Your account.*
+    centerElement: true
 - tapOn:
     text: Your account.*
 - extendedWaitUntil:
@@ -97,6 +98,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Danger zone
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Danger zone"'
@@ -107,6 +109,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Danger zone
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

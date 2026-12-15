@@ -89,24 +89,26 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Set two-factor authentication
+      text: "(?-i)2FA: Disabled"
+    centerElement: true
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Set two-factor authentication"'
+    label: 'story-contract: case differs: "2FA: Disabled"'
     when:
       notVisible:
-        text: (?-i)Set two-factor authentication
+        text: "(?-i)2FA: Disabled"
     commands:
       - scrollUntilVisible:
           element:
-            text: Set two-factor authentication
+            text: "2FA: Disabled"
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Set two-factor authentication
+        text: "(?-i)2FA: Disabled"
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -114,21 +116,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Set two-factor authentication
+          text: "(?-i)2FA: Disabled"
 - runFlow:
-    label: 'story-contract: case differs: "Set two-factor authentication"'
+    label: 'story-contract: case differs: "2FA: Disabled"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Set two-factor authentication
+          text: "2FA: Disabled"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Set authenticator
+        text: (?-i)Learn how
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -136,14 +138,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Set authenticator
+          text: (?-i)Learn how
 - runFlow:
-    label: 'story-contract: case differs: "Set authenticator"'
+    label: 'story-contract: case differs: "Learn how"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Set authenticator
+          text: Learn how
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

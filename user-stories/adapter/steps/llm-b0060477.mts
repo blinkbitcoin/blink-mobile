@@ -3,6 +3,9 @@
 import { expectVisible, Given, text, When } from '../../../tools/story-contract/src/dsl/index.mts';
 
 export default [
-  When('the receipt opens', () => [expectVisible(text('You sent'))]),
+  When('the receipt opens', () => [
+    expectVisible(text('Amount')),
+    expectVisible(text('Recipient')),
+  ]),
   Given('neither biometrics nor a PIN is set', () => []),
 ];

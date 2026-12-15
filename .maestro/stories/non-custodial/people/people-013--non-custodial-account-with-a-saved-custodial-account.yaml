@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","extraCustodial":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)View My Circles
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "View My Circles"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: View My Circles
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

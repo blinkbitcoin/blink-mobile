@@ -71,6 +71,14 @@ tags:
     commands:
       - tapOn:
           text: Settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: Your account.*
+    centerElement: true
+- tapOn:
+    text: Your account.*
 - extendedWaitUntil:
     visible:
       text: Account
@@ -85,21 +93,6 @@ tags:
     commands:
       - assertVisible:
           text: Account
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Email
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Email"'
-    when:
-      notVisible:
-        text: (?-i)Email
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Email
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

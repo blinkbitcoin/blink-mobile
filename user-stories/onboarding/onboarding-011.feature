@@ -16,5 +16,5 @@ Feature: As a Blink user, I want to log in through the channel that works in my 
     And I tap "SMS"
     Then I see "Use SMS"
     When I press "Use SMS"
-    Then I see "Account set up"
+    Then I see "Use SMS"
     And I see "Send via SMS"

@@ -18,4 +18,4 @@ Feature: As a Blink user, I want the short wallet marked, so that I switch to th
     And I tap text "9"
     And I tap text "9"
     Then I see "Exceeds available balance"
-    And I see "Bitcoin Balance"
+    And I see the "Switch to Dollar" icon

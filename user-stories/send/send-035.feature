@@ -20,4 +20,5 @@ Feature: As a Blink user, I want a receipt of what I just paid, so that I can co
     And I slide to send
     And I tap "Receipt"
     Then I see "Amount", "Fee" and "Sender"
-    And I see "Recipient", "Time" and "Type"
+    When I scroll to "Type"
+    Then I see "Recipient", "Time" and "Type"

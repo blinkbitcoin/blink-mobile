@@ -11,6 +11,7 @@ import {
   expectNotVisible,
   expectSwitch,
   expectVisible,
+  fixture,
   Given,
   hideKeyboard,
   launch,
@@ -95,6 +96,11 @@ export default [
   When('I swipe {word}', (direction) =>
     DIRECTIONS.has(direction as Direction) ? [swipe(direction as Direction)] : null,
   ),
+  When('I swipe the QR code {word}', (direction) =>
+    DIRECTIONS.has(direction as Direction)
+      ? [swipe(direction as Direction, a11y('QR-Code'))]
+      : null,
+  ),
   When('I pull to refresh', () => [swipe('down')]),
   When('I slide to transfer', () => [swipe('right', textStartsWith('Transfer '))]),
   When('I type {string} into {string}', (value, field) => [
@@ -110,6 +116,7 @@ export default [
 
   // Canonical assertions
   Then('I see text {string}', (value) => [expectVisible(dynamicText(value))]),
+  Then('I see the {string} icon', (label) => [expectVisible(a11y(label))]),
   Then('I do not see {string}', absent),
   Then('I do not see text {string}', (value) => [expectNotVisible(dynamicText(value))]),
   Then('there is no {string}', absent),
@@ -145,7 +152,9 @@ export default [
     requires: [device('biometrics')],
   }),
   Given('a physical device with a camera is attached', () => [], { requires: [device('camera')] }),
-  Given('a second custodial profile is saved', () => [], { requires: [backend('multi-account')] }),
+  Given('a second custodial profile is saved', () => [], {
+    fixtures: [fixture('account', { extraCustodial: 'true' })],
+  }),
   Given('I have completed every Learn section', () => [], {
     requires: [backend('quiz-progress')],
   }),

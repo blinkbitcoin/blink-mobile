@@ -233,6 +233,16 @@ describe('account fixture', () => {
       kind: 'non-custodial',
       mode: 'incognito',
     });
+    const withExtra = accountFixture(
+      depsWith(
+        fakeBackend({ login: [{ userLogin: { authToken: 'extra-tok', errors: [] } }] }).backend,
+      ),
+    );
+    assert.deepEqual(await withExtra({ kind: 'non-custodial', extraCustodial: 'true' }), {
+      kind: 'non-custodial',
+      mode: 'enhanced',
+      extraToken: 'extra-tok',
+    });
   });
 
   it('starts a logged-out variant with no account, and refuses the rest', async () => {

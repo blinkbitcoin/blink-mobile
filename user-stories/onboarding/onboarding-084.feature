@@ -11,8 +11,8 @@ Feature: As a Blink user without an authenticator, I want a trusted app one tap 
 
   Scenario: Getting an app
     Given I am logged in to a custodial account at Level 1
-    When I open Settings and tap "Set two-factor authentication"
-    And I tap "Set authenticator"
+    When I open Settings and tap "2FA: Disabled"
+    And I tap "Learn how"
     And I tap "Get started"
     Then I see "Get an authenticator app"
     And I see text "Google Authenticator"

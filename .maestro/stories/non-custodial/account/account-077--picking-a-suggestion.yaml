@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Your funds are at risk
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Your funds are at risk"'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Your funds are at risk
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

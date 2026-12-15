@@ -15,6 +15,8 @@ export default {
       bitcoinSats: 'whole sats paid into the Bitcoin wallet over lightning: a received transaction',
       usdCents: 'whole cents paid into the Dollar wallet over lightning',
       contacts: 'usernames, comma-separated, the account has paid a sat each: its contacts',
+      extraCustodial:
+        'true: also save a custodial profile on the device for non-custodial multi-account flows',
     },
   },
   user: {

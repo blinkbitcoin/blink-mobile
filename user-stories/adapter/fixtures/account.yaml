@@ -54,6 +54,36 @@ appId: ${APP_ID}
             FIXTURE_PARAMS: '{"name":"non-custodial","on":"true"}'
       - runFlow:
           file: dev-switch.yaml
+      - runFlow:
+          when:
+            true: ${output.account.extraToken != null}
+          commands:
+            - tapOn:
+                text: 'Blink logo'
+                repeat: 3
+                delay: 200
+            - scrollUntilVisible:
+                element: '^Local$'
+                speed: 90
+            - tapOn: '^Local$'
+            - tapOn: 'Access token'
+            - inputText: ${output.account.extraToken}
+            - pressKey: Enter
+            - scrollUntilVisible:
+                element: 'Save changes'
+                direction: UP
+            - tapOn: 'Save changes'
+            - launchApp:
+                stopApp: true
+            - extendedWaitUntil:
+                visible: 'Balances'
+                timeout: 60000
+            - tapOn: 'Settings'
+            - scrollUntilVisible:
+                element: 'Switch account'
+                centerElement: true
+            - tapOn: 'Switch account'
+            - tapOn: 'Add account'
       - tapOn: 'Create new account'
       - tapOn: 'Non-custodial'
       - tapOn: 'Continue'

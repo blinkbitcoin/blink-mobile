@@ -11,6 +11,6 @@ Feature: As a non-custodial user, I want on-chain deposits in bitcoin, so that t
   Scenario: On-chain page
     Given my active account is non-custodial
     And I am on "Receive"
-    When I swipe left
+    When I swipe the QR code left
     Then I see "Bitcoin onchain"
     And "Bitcoin" is disabled

@@ -65,6 +65,7 @@ tags:
           text: Send
 - launchApp:
     clearState: false
+    stopApp: true
 - extendedWaitUntil:
     visible:
       text: Send

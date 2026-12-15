@@ -33,7 +33,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Create new account
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -41,36 +41,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Create new account
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: 'story-contract: case differs: "Create new account"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Log in / create account
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Log in / create account"'
-    when:
-      notVisible:
-        text: (?-i)Log in / create account
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Log in / create account
+          text: Create new account
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Log in / create account
+        text: (?-i)Custodial
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -78,14 +63,36 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Log in / create account
+          text: (?-i)Custodial
 - runFlow:
-    label: 'story-contract: case differs: "Log in / create account"'
+    label: 'story-contract: case differs: "Custodial"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Log in / create account
+          text: Custodial
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Continue
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Continue
 - extendedWaitUntil:
     visible:
       text: Terms and Conditions

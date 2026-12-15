@@ -58,6 +58,7 @@ describe('canonical step matchers', () => {
       ['When I open the quiz question', [tap(textStartsWith('Earn '))], 'custodial'],
       ['When I open the quiz question', [tap(text('Continue'))], 'non-custodial'],
       ['When I swipe left', [swipe('left')], null],
+      ['When I swipe the QR code left', [swipe('left', a11y('QR-Code'))], null],
       ['When I pull to refresh', [swipe('down')], null],
       ['When I slide to transfer', [swipe('right', textStartsWith('Transfer '))], null],
       [
@@ -84,6 +85,7 @@ describe('canonical step matchers', () => {
         [expectVisible(dynamicText('satoshi@blink.sv'))],
         null,
       ],
+      ['Then I see the "Switch to Bitcoin" icon', [expectVisible(a11y('Switch to Bitcoin'))], null],
       ['Then I do not see "Send"', [expectNotVisible(text('Send'))], null],
       [
         'Then I do not see text "satoshi@blink.sv"',
@@ -121,6 +123,7 @@ describe('canonical step matchers', () => {
 
   it('declares explicit capability requirements for non-local/hardware preconditions', async () => {
     assert.equal((await steps.resolve('When I swipe diagonally')).kind, 'pending');
+    assert.equal((await steps.resolve('When I swipe the QR code diagonally')).kind, 'pending');
     const cases: readonly (readonly [string, readonly string[], string | null])[] = [
       ['Given my username is "satoshi"', ['backend:non-custodial-username'], 'non-custodial'],
       ['Given I have contacts "maria,jose"', ['backend:contacts'], 'non-custodial'],
@@ -148,7 +151,7 @@ describe('canonical step matchers', () => {
         ['physical-device:camera'],
         'custodial',
       ],
-      ['Given a second custodial profile is saved', ['backend:multi-account'], 'non-custodial'],
+      ['Given a second custodial profile is saved', [], 'non-custodial'],
       ['Given I have completed every Learn section', ['backend:quiz-progress'], 'custodial'],
       ['Given a logged-out tab session is open', ['backend:logged-out-tab-session'], 'logged-out'],
       ['Given my Inner Circle has welcomed people', ['backend:circles-referrals'], 'custodial'],

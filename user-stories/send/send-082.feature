@@ -12,5 +12,5 @@ Feature: As a Blink user, I want to find a contact by typing, so that a long lis
     Given I have contacts "maria" and "jackie"
     And I am on "Send"
     When I type "mar" into "Invoice or Address"
-    Then I see text "maria"
-    And I do not see text "jackie"
+    Then I see text "maria@10.0.2.2:3000"
+    And I do not see text "jackie@10.0.2.2:3000"

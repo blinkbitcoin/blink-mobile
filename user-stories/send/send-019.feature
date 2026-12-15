@@ -17,5 +17,5 @@ Feature: As a Blink user, I want to pick which balance pays, so that I spend bit
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    And I tap "Bitcoin Balance"
-    Then I see "Dollar Balance"
+    And I tap the "Switch to Dollar" icon
+    Then I see the "Switch to Bitcoin" icon

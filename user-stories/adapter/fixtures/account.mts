@@ -40,6 +40,8 @@ export type AccountResult = {
    * worthless anywhere else.
    */
   readonly token?: string;
+  /** Session token of a second custodial profile to save on the device before creating a non-custodial wallet. */
+  readonly extraToken?: string;
 };
 
 export type AccountDeps = {
@@ -173,19 +175,24 @@ const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<Acco
 const MODES: ReadonlySet<string> = new Set(['enhanced', 'incognito']);
 
 /** What a non-custodial wallet can be asked for: it is made on the device, not the backend. */
-const NON_CUSTODIAL: ReadonlySet<string> = new Set(['kind', 'mode']);
+const NON_CUSTODIAL: ReadonlySet<string> = new Set(['kind', 'mode', 'extraCustodial']);
 
 /**
  * A non-custodial wallet: the app makes it on the device (its keys never leave it), so the
  * fixture only checks the request and answers the mode; account.yaml makes it through the
  * app's own screens. It holds nothing yet: funding it is Breez's regtest, not this backend.
  */
-const nonCustodial = (params: FixtureParams): AccountResult => {
+const nonCustodial = async (deps: AccountDeps, params: FixtureParams): Promise<AccountResult> => {
   const other = Object.keys(params).filter((key) => !NON_CUSTODIAL.has(key));
   if (other.length > 0)
     throw new Error(`account: a non-custodial wallet cannot be given ${other.join(', ')} yet`);
-  const { mode = 'enhanced' } = params;
+  const { mode = 'enhanced', extraCustodial } = params;
   if (!MODES.has(mode)) throw new Error(`account: no mode "${mode}" (enhanced or incognito)`);
+  if (extraCustodial === 'true') {
+    const phone = `${COUNTRY_CODE}${deps.newNationalNumber()}`;
+    const extraToken = await login(deps.backend, phone);
+    return { kind: 'non-custodial', mode, extraToken };
+  }
   return { kind: 'non-custodial', mode };
 };
 
@@ -197,6 +204,6 @@ export const accountFixture =
     const { kind } = params;
     if (kind === 'custodial') return custodial(deps, params);
     if (kind === 'logged-out') return { kind };
-    if (kind === 'non-custodial') return nonCustodial(params);
+    if (kind === 'non-custodial') return nonCustodial(deps, params);
     throw new Error(`account: no kind "${String(kind)}" (custodial, non-custodial or logged-out)`);
   };

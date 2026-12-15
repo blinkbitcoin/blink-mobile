@@ -13,8 +13,8 @@ Feature: As a Blink user new to authenticator apps, I want to be shown what one 
 
   Scenario: The introduction
     Given I am logged in to a custodial account at Level 1
-    When I open Settings and tap "Set two-factor authentication"
-    And I tap "Set authenticator"
+    When I open Settings and tap "2FA: Disabled"
+    And I tap "Learn how"
     Then I see "Protect your funds with an authenticator"
     And I see "Stops account takeovers", "Be safe even if your number is stolen" and "Takes about 2 minutes"
     When I tap "Get started"

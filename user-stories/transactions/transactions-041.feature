@@ -15,4 +15,4 @@ Feature: As a Blink user, I want to copy a description, so that I can paste it i
     When I open the transaction history
     And I tap text "To maria"
     And the user taps the copy icon on the "Description" row
-    Then I see text "Success!. Description has been copied to clipboard"
+    Then the toast "Description has been copied to clipboard" appears

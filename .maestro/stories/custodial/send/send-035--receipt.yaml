@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -258,6 +260,23 @@ tags:
     commands:
       - assertVisible:
           text: Sender
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Type
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Type"'
+    when:
+      notVisible:
+        text: (?-i)Type
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Type
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Recipient

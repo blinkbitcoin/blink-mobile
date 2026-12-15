@@ -11,5 +11,8 @@ import {
 
 export default [
   When('the user taps the copy icon on the {string} row', (row) => [tap(a11y('Copy ' + row))]),
-  Then('the receipt opens', () => [expectVisible(text('You sent'))]),
+  Then('the receipt opens', () => [
+    expectVisible(text('Amount')),
+    expectVisible(text('Recipient')),
+  ]),
 ];

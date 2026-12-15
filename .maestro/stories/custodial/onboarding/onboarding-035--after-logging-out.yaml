@@ -71,6 +71,14 @@ tags:
     commands:
       - tapOn:
           text: Settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: Your account.*
+    centerElement: true
+- tapOn:
+    text: Your account.*
 - extendedWaitUntil:
     visible:
       text: Account
@@ -89,44 +97,8 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Account
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Account"'
-    when:
-      notVisible:
-        text: (?-i)Account
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Account
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Account
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Account
-- runFlow:
-    label: 'story-contract: case differs: "Account"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Account
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
       text: (?-i)Log out
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Log out"'
@@ -137,6 +109,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Log out
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

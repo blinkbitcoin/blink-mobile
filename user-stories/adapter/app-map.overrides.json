@@ -134,10 +134,30 @@
       }
     },
     "acceptTermsAndConditions": {
-      "$comment": "Home's \"Log in / create account\" is in the modal a logged-out Home shows (home-screen.tsx: AccountCreationNeededModal).",
+      "$comment": "Reached from Get Started by tapping Create new account, then Custodial and Continue.",
       "namespaces": [
         "logged-out"
-      ]
+      ],
+      "reach": {
+        "from": "getStarted",
+        "via": [
+          {
+            "tap": {
+              "text": "GetStartedScreen.createAccount"
+            }
+          },
+          {
+            "tap": {
+              "text": "AccountTypeSelectionScreen.custodialLabel"
+            }
+          },
+          {
+            "tap": {
+              "text": "AccountTypeSelectionScreen.continueButton"
+            }
+          }
+        ]
+      }
     },
     "selfCustodialBackupMethod": {
       "$comment": "Home's backup nudge shows only for a self-custodial wallet not backed up (backup-nudge-banner.tsx).",

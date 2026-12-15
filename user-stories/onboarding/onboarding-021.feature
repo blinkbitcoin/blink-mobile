@@ -13,7 +13,8 @@ Feature: As a new user, I want to add an email as a backup login, so that I can 
 
   Scenario: Send the code
     Given I am logged in to a custodial account at Level 1
-    When I open Settings and tap "Email"
+    And I am on "Account"
+    When I tap "Email"
     And I type "hal@finney.org" into "hal@finney.org"
     And I press "Send code"
     Then I see text "To confirm your email address, enter the code we just sent you on hal@finney.org"

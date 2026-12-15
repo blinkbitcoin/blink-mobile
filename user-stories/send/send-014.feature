@@ -12,5 +12,5 @@ Feature: As a Blink user, I want my usual recipients one tap away, so that repea
     Given I have contacts "maria" and "jackie"
     When I open "Send"
     Then I see "Or Saved"
-    And I see text "maria"
-    And I see text "jackie"
+    And I see text "maria@10.0.2.2:3000"
+    And I see text "jackie@10.0.2.2:3000"

@@ -19,4 +19,5 @@ Feature: As a Blink user, I want to see it stayed inside Blink, so that I know w
     And I tap "Next"
     And I slide to send
     And I tap "Receipt"
+    And I scroll to "Type"
     Then the "Type" row reads "Blink to Blink"

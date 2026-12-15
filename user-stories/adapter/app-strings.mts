@@ -18,6 +18,7 @@ export const appString = (path: string): string => {
 const DRAWN = {
   keypadDigits: [...'0123456789'],
   lightningAddressPlaceholder: 'SatoshiNakamoto',
+  qrCodeA11y: 'QR-Code',
 };
 
 /** The locale, and the texts drawn untranslated, for the story-contract config's string check. */

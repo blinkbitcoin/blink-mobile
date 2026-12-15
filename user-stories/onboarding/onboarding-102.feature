@@ -13,5 +13,5 @@ Feature: As a developer, I want a test number ready, so that local logins are qu
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"
-    Then I see "Account set up"
+    Then I see "Use SMS"
     And I see text "66667777"

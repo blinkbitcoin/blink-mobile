@@ -1236,20 +1236,27 @@
         "Terms and Conditions"
       ],
       "reach": {
-        "from": "Home",
+        "from": "getStarted",
         "actions": [
           {
-            "kind": "scroll",
-            "until": {
+            "kind": "tap",
+            "target": {
               "kind": "text",
-              "value": "Log in / create account"
+              "value": "Create new account"
             }
           },
           {
             "kind": "tap",
             "target": {
               "kind": "text",
-              "value": "Log in / create account"
+              "value": "Custodial"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Continue"
             }
           }
         ],

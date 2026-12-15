@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -126,22 +128,22 @@ tags:
 - hideKeyboard
 - extendedWaitUntil:
     visible:
-      text: maria
+      text: maria@10\.0\.2\.2:3000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "maria"'
+    label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
     when:
       visible:
-        text: maria
+        text: maria@10\.0\.2\.2:3000
       notVisible:
-        text: (?-i)maria
+        text: (?-i)maria@10\.0\.2\.2:3000
     commands:
       - assertVisible:
-          text: maria
+          text: maria@10\.0\.2\.2:3000
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:
-    text: jackie
+    text: jackie@10\.0\.2\.2:3000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

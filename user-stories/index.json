@@ -13925,7 +13925,7 @@
       "scenarios": [
         {
           "name": "After logging out",
-          "hash": "sha256:ae7971492d449b1ec0a4184ee2fe99cb7c825de7664dd266d49eac07946d029c"
+          "hash": "sha256:fb6b7f5879396419b73a2a3e588cc0a9999b354cd907b08be70a2c0e5a19c3d3"
         }
       ],
       "hash": "sha256:e35b3fd759ab5508bf56350e9b56597673bb0db61e7867e8ea080b162d075d94",
@@ -14598,7 +14598,7 @@
       "scenarios": [
         {
           "name": "Choosing a channel",
-          "hash": "sha256:449e37703794acca0e661d6cdd37e6ab0fc2a553fe3ac5644eee244815dcbd28"
+          "hash": "sha256:528b2a94a24383331cfe18b4189874f3e3d1483c18a12ff04e613a49eb203ad1"
         }
       ],
       "hash": "sha256:5b2bf8a6418f955d67c3f0374fc56a8ce6d38e647ef65ea43538270457f35f10",
@@ -14706,7 +14706,7 @@
       "scenarios": [
         {
           "name": "Country detected",
-          "hash": "sha256:d3b2446dd654e28c22747d52246a1a12cf4de8b9897a49776f333962adf0c9a9"
+          "hash": "sha256:3fbf1d2aad932edd675892452c6adb56367b53307253ae34786fe14861865db0"
         }
       ],
       "hash": "sha256:628448150a5d2641eaeeb53d075deb0da351279f64574035a2c66864e923987b",
@@ -15516,7 +15516,7 @@
       "scenarios": [
         {
           "name": "Send the code",
-          "hash": "sha256:7ef2ca015aa0aff9ff98348792e23f0b8be88ab41700cff97c78cbe56cff99c2"
+          "hash": "sha256:7a62307009826afdcb6b1facc499d6537ab1318bd7491ff7007ac8ece92250d0"
         }
       ],
       "hash": "sha256:9a575d4c7c35d27ce4004610d26216af7e35facbc8044d74c01e6d5bb1d9f4e0",
@@ -15758,7 +15758,7 @@
       "scenarios": [
         {
           "name": "Reached from the onboarding",
-          "hash": "sha256:b041d60e3b98ec51e6528c03ca8f7b2f4fb0bfa76da632bb5419703e519e17af"
+          "hash": "sha256:7d210c0900d67cb4ea4229f00fce9a663002587752ad3667c37b09a66fbde4c3"
         }
       ],
       "hash": "sha256:2729f6a8fb086cfff60f0710965c0c34597ce23df1df4b8870e7754a8fa1de22",
@@ -15812,7 +15812,7 @@
       "scenarios": [
         {
           "name": "The introduction",
-          "hash": "sha256:414ec02bb994716ccb94f2fa8d2a7b68c1d61fd435e5b5fabcbe36135780fe81"
+          "hash": "sha256:f1963d1bce7fd5ea9547dfe1faf54996a9e1c60113a8f2d495604de7098a0373"
         }
       ],
       "hash": "sha256:61a9a28569d69accaecc0553a7d8767c13b2267c26a8e5b5c6f4ce5294927b24",
@@ -15839,7 +15839,7 @@
       "scenarios": [
         {
           "name": "Getting an app",
-          "hash": "sha256:b091a3c0bf432fee9c59bbc8d443dfaa49c74d0542c1efc7fdf47fe7f3edc1ac"
+          "hash": "sha256:8edac46cbcea1fcc3ec9b23260749c758ed16ae5f32863c915328a528f8a9b8f"
         }
       ],
       "hash": "sha256:6418dd0250e3ea4b828918470b0ab725675f0399c567d1c2d18c02b066209045",
@@ -15866,7 +15866,7 @@
       "scenarios": [
         {
           "name": "I have an app",
-          "hash": "sha256:c9179cfebda90cc6817643a6a6820b4ad1d223143b184b285913332c01f42bd7"
+          "hash": "sha256:84727a6ce42c051e0429e8a7c9b3ca39aea613f26ce92a8dcba0d42f82daa243"
         }
       ],
       "hash": "sha256:70f9bb8e40401033dd42c62dc9e8d3cde958433949647529143a27939e8974b0",
@@ -16536,7 +16536,7 @@
       "scenarios": [
         {
           "name": "Local instance prefill",
-          "hash": "sha256:47b4708cb4aa0c3da8912cc1829524c84a5cf23ba14d8bc65e933415a55084a6"
+          "hash": "sha256:bcd79ba3b862143a2d2a2fb39dcfc43898887b6a16a06d066fa03ea6ac465407"
         }
       ],
       "hash": "sha256:8b5231914fc3890867318a7dd37ccd1530ed814f00a8048fef1fdbb2c0a762e2",
@@ -18474,7 +18474,7 @@
       "scenarios": [
         {
           "name": "New address",
-          "hash": "sha256:ee1024be9a100cdb4c9b8f29901810d9e5156ca888da84ff2a297d4f1dc11814"
+          "hash": "sha256:ec2fec4debd94bd7a7b7e831d524358252557dcece2d24683cc7d1d8ce261c5b"
         }
       ],
       "hash": "sha256:c7da6e47c265b9e870ce4e6b86bf306fe32f02b06fe62a210c55162bc379d78f",
@@ -18501,7 +18501,7 @@
       "scenarios": [
         {
           "name": "The hint",
-          "hash": "sha256:10485584a862164ff89b4b6993202e223a4b799e7f786e829163168d1dbd6a0c"
+          "hash": "sha256:5a679695fecd543730fcba21ee89abf2fa97f53d84eab66ae7808afe18c27baf"
         }
       ],
       "hash": "sha256:a12e455cacb1aa0179d7d5cef72bf0d119282603063937317168c62294554e44",
@@ -19364,7 +19364,7 @@
       "scenarios": [
         {
           "name": "On-chain page",
-          "hash": "sha256:0782cb191a4868ece11b7f7261bf5653049565d6756cf0337da960f3b3424a03"
+          "hash": "sha256:04042bcbdebfd2d8d9e449b04caa8a82b7da95ffbe2815d1b5635081a6cd6494"
         }
       ],
       "hash": "sha256:bc91cb4d53e6e3ba1053b3bda10a62fe7be2777ca58febabf9e0e77c55a556cd",
@@ -19445,7 +19445,7 @@
       "scenarios": [
         {
           "name": "Unused address",
-          "hash": "sha256:4e41e2b523254dcd7911d813b9926a349522fac6083673bb99f5d46148108bf0"
+          "hash": "sha256:72bcb0aaf092245a6a27e451f05b4d36f4efb57eb69bac7b7e1da9dbe3f1ff6b"
         }
       ],
       "hash": "sha256:b8821faf9c67934e2029c036dc0d0c388d135b225fe3ed620b22f956f78bd3db",
@@ -22816,7 +22816,7 @@
       "scenarios": [
         {
           "name": "List",
-          "hash": "sha256:9db81e3681ff0114042e55405b93ee910867f69cdace2f91de7e5fb4f8d0946e"
+          "hash": "sha256:6be345452a700a8f370e4af2f417b63017865ac3ec35071491a898868f3fa28f"
         }
       ],
       "hash": "sha256:5927a7c50b5da8a35194ca8e5ff785ba252b1c8487b03abcb95c74a202ccc976",
@@ -22843,7 +22843,7 @@
       "scenarios": [
         {
           "name": "Filter",
-          "hash": "sha256:163d13314876499134f61fbde9d958fa9f837f7bdd92fe649ebc11f2d027740d"
+          "hash": "sha256:a7ae71c863c1711f731f810173a0831efb75005712b1b74a4f00693302c6b537"
         }
       ],
       "hash": "sha256:c270977f09b890ae20255eb8f93926484414693909976d9b79a763eec13623c3",
@@ -22870,7 +22870,7 @@
       "scenarios": [
         {
           "name": "Tap a contact",
-          "hash": "sha256:05045772047da1814495699175a6169779a7c9898a37496ca82b4847462d7060"
+          "hash": "sha256:2ab3a8cf14e7a922b01daa3c240be5a0a4e07427ecf96f102a2b3207d7a62ed0"
         }
       ],
       "hash": "sha256:491d99feae2e25361de819e6ed3f22ce1564d346ac5de2c669c590867a3ded1a",
@@ -23410,7 +23410,7 @@
       "scenarios": [
         {
           "name": "Switch to Dollar",
-          "hash": "sha256:5e2b590bfecde3bfa2ecb7fb441e567af8aa770fec5ff57be688e36eb5fd645f"
+          "hash": "sha256:ce12e2a6e2120bf1baba433d3e927195545263c9f1d88e1364b27c6467bdf831"
         }
       ],
       "hash": "sha256:db25accf048df9566cff59fc927ec31a7756704297091e434639e48f10ab4d5b",
@@ -23464,7 +23464,7 @@
       "scenarios": [
         {
           "name": "Too little",
-          "hash": "sha256:abf3936574b71113b2db2cc5cbdf7df7087578ec8df732f26322795a43d29f4f"
+          "hash": "sha256:f85948b02cff56faa6af6cc98a8a7ed307a5c57bc7423306371bec3fbb1bf3a6"
         }
       ],
       "hash": "sha256:46f5bcaaff790ba111b9263c96590aaa243e2af47282bcb6ef9ca9a7c0d6a701",
@@ -23572,7 +23572,7 @@
       "scenarios": [
         {
           "name": "Dollar wallet, USD display",
-          "hash": "sha256:8f5f90f1d03b825382a2c4373957abe7069081334ad3be608d3b43f05e927601"
+          "hash": "sha256:8b1879d38806503bbc7a3b6fb3679ce2e762d05a6b214d67eede15666c53c48c"
         }
       ],
       "hash": "sha256:5c458ab826491b248f4197b206d9909f418e085c169fa9c55e56ebb88c5a0eda",
@@ -26025,7 +26025,7 @@
       "scenarios": [
         {
           "name": "Receipt",
-          "hash": "sha256:cc5c899f2574b44daab62a8e2eea21f0b72936b4fb26837e31b6e696624d75d0"
+          "hash": "sha256:3c12e3f13106ae5bf28f0fe52f9460090ccec10599e49319b8b600d8e6ef68e7"
         }
       ],
       "hash": "sha256:38cf99bf76df8439b9c95204cec758c0192c12fb7c2d313d63620cf7108d8305",
@@ -26051,7 +26051,7 @@
       "scenarios": [
         {
           "name": "Blink to Blink",
-          "hash": "sha256:46a43da25e415110b45ef632b43d77dcb80ddde5c9f309933d310da4478f7753"
+          "hash": "sha256:dff45305e7560a3efc5c9e75009c4bc967e4f4ef880dc4803c659c49f36bd3dc"
         }
       ],
       "hash": "sha256:857ac97a8447b13a89157feb9f3bda3920344b7f2b1802d4361d51480dc4ee62",
@@ -30276,7 +30276,7 @@
       "scenarios": [
         {
           "name": "Copying the description",
-          "hash": "sha256:68494e7eee9f4becef79cba997f4e63d155c30f9bbc9adef2e7fea88631a3e2d"
+          "hash": "sha256:45d116525745e170d008b9d8e1e374525a6a4e948674367096fb8e27cb6e9ea0"
         }
       ],
       "hash": "sha256:3c4016e01a0dd24d07c68dd069119ae0b0b271accf43177e0f458a91e1784075",

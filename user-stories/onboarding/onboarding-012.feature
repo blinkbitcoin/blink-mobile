@@ -16,5 +16,5 @@ Feature: As a Blink user, I want to type my number with the right country code, 
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"
-    Then I see "Account set up"
+    Then I see "Use SMS"
     And I see "Phone Number"

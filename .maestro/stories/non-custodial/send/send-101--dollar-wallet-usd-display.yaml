@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -152,7 +154,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Bitcoin Balance
+        text: (?-i)Switch to Dollar
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -160,14 +162,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Bitcoin Balance
+          text: (?-i)Switch to Dollar
 - runFlow:
-    label: 'story-contract: case differs: "Bitcoin Balance"'
+    label: 'story-contract: case differs: "Switch to Dollar"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Bitcoin Balance
+          text: Switch to Dollar
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -206,18 +208,18 @@ tags:
           text: \$5
 - extendedWaitUntil:
     visible:
-      text: Dollar Balance
+      text: Switch to Bitcoin
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Dollar Balance"'
+    label: 'story-contract: case differs: "Switch to Bitcoin"'
     when:
       visible:
-        text: Dollar Balance
+        text: Switch to Bitcoin
       notVisible:
-        text: (?-i)Dollar Balance
+        text: (?-i)Switch to Bitcoin
     commands:
       - assertVisible:
-          text: Dollar Balance
+          text: Switch to Bitcoin
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
