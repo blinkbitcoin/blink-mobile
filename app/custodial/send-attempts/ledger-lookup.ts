@@ -156,15 +156,34 @@ const isToUser =
     return isToWallet || isToUsername
   }
 
-/** Only a send that went out or is on its way paid, one that failed was given back; the
- *  one that went out wins over one still on its way. */
+/**
+ * The send that is the attempt's payment. Only a send that went out or is on its way
+ * paid, one that failed was given back; the one that went out wins over one still on its
+ * way. A send kept as pending is waited for instead: an address or a Blink user takes
+ * other payments too, and one of those that landed is no sign this one did. So its own
+ * transaction is read when its id is known, and otherwise any send still on its way
+ * stands for it.
+ */
+const paymentAmong = (
+  attempt: CustodialSendAttempt,
+  sends: ReadonlyArray<SendAttemptTransactionFragment>,
+): SendAttemptTransactionFragment | undefined => {
+  const settled = sends.find((tx) => tx.status === TxStatus.Success)
+  const onItsWay = sends.find((tx) => tx.status === TxStatus.Pending)
+  const isKeptPending = attempt.answeredPendingAtMs !== undefined
+  if (!isKeptPending) return settled ?? onItsWay
+  const own = attempt.pendingTransactionId
+    ? sends.find((tx) => tx.id === attempt.pendingTransactionId)
+    : undefined
+  if (own) return own.status === TxStatus.Failure ? undefined : own
+  return onItsWay ?? settled
+}
+
 const foundAmong = (
+  attempt: CustodialSendAttempt,
   transactions: ReadonlyArray<SendAttemptTransactionFragment>,
 ): LedgerLookup => {
-  const sends = transactions.filter(isOutgoing)
-  const found =
-    sends.find((tx) => tx.status === TxStatus.Success) ??
-    sends.find((tx) => tx.status === TxStatus.Pending)
+  const found = paymentAmong(attempt, transactions.filter(isOutgoing))
   if (!found) return NOT_FOUND
   const hasSettled = found.status === TxStatus.Success
   return {
@@ -198,7 +217,7 @@ const readSince = async (
       oldest !== undefined && oldest.createdAt < attempt.lookBackFromSec
     /** The history ends where there is no next page, or no cursor to read it from. */
     const nextCursor = page.hasNextPage ? page.endCursor : undefined
-    if (reachesBefore || !nextCursor) return foundAmong(candidates)
+    if (reachesBefore || !nextCursor) return foundAmong(attempt, candidates)
     after = nextCursor
   }
   return UNREADABLE
@@ -219,7 +238,7 @@ const lookByPaymentHash = async (
   })
   const transactions = data?.me?.defaultAccount?.walletById?.transactionsByPaymentHash
   if (!transactions) return UNREADABLE
-  return foundAmong(transactions)
+  return foundAmong(attempt, transactions)
 }
 
 const lookByAddress = (

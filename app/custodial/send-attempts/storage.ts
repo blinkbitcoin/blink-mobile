@@ -33,6 +33,9 @@ export type CustodialSendAttempt = {
    *  kept until the history shows it settled or failed, so the same request to the
    *  destination does not go out a second time meanwhile. */
   answeredPendingAtMs?: number
+  /** The pending payment's own transaction, when the history showed it: what its settling
+   *  is read from, since an address or a Blink user takes other payments too. */
+  pendingTransactionId?: string
 }
 
 /**
@@ -83,7 +86,8 @@ const isAttempt = (value: unknown): value is CustodialSendAttempt => {
     isFinder(value.finder) &&
     isRequest(value.request)
   const hasValidPending =
-    value.answeredPendingAtMs === undefined || isNumber(value.answeredPendingAtMs)
+    (value.answeredPendingAtMs === undefined || isNumber(value.answeredPendingAtMs)) &&
+    (value.pendingTransactionId === undefined || isString(value.pendingTransactionId))
   return hasTimes && hasKnownIds && hasSend && hasValidPending
 }
 
