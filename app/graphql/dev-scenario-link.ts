@@ -841,6 +841,38 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
     }
     return null;
   },
+  'onboarding:kyc-processing': (op) =>
+    op.operationName === 'fullOnboardingScreen'
+      ? of({
+          data: {
+            me: {
+              __typename: 'User',
+              id: 'dev-user',
+              defaultAccount: {
+                __typename: 'ConsumerAccount',
+                id: 'dev-account',
+                onboardingStatus: 'PROCESSING',
+              },
+            },
+          },
+        })
+      : null,
+  'onboarding:kyc-declined': (op) =>
+    op.operationName === 'fullOnboardingScreen'
+      ? of({
+          data: {
+            me: {
+              __typename: 'User',
+              id: 'dev-user',
+              defaultAccount: {
+                __typename: 'ConsumerAccount',
+                id: 'dev-account',
+                onboardingStatus: 'DECLINED',
+              },
+            },
+          },
+        })
+      : null,
 };
 
 export const isDevScenarioAvailable = (instanceId: string): boolean =>

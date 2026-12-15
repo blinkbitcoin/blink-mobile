@@ -10,7 +10,7 @@ Feature: As a new user on a device without app check, I want a way in, so that m
   mode.
 
   Scenario: No app-check token
-    Given network fault injection is active
+    Given dev scenario "onboarding:device-account-fail" is active
     And I am not logged in
     When I open "Terms and Conditions"
     And I press "Accept"

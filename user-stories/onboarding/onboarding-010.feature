@@ -10,8 +10,7 @@ Feature: As a new user, I want a way forward when the trial account cannot be cr
   screen to register with a phone number instead.
 
   Scenario: Creation fails
-    Given a trial Level 0 device account
-    And network fault injection is active
+    Given dev scenario "onboarding:device-account-fail" is active
     And I am not logged in
     When I open "Terms and Conditions"
     And I press "Accept"

@@ -25,10 +25,10 @@ tags:
 - runScript:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
-      FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","level":"0"}'
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"onboarding:device-account-fail"}'
 - runFlow:
-    file: ../../../../user-stories/adapter/fixtures/account.yaml
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

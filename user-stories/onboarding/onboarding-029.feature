@@ -10,7 +10,7 @@ Feature: As a level 1 user, I want to see where my verification stands, so that 
   Approved, Declined, Error or Abandoned, with a "Need help? Contact us." button instead of the form.
 
   Scenario: Processing
-    Given network fault injection is active
+    Given dev scenario "onboarding:kyc-processing" is active
     And I am logged in to a custodial account at Level 1
     When I open Full onboarding
     Then I see text "Your onboarding status is: Processing."
