@@ -12,7 +12,7 @@ Feature: As a developer, I want my keys in order, so that I find the latest.
   Scenario: Active and inactive keys
     Given I am logged in to a custodial account
     And I am on "New API key"
-    When I type "Old" into "Key name"
+    When I type "LegacyKey" into "Key name"
     And I tap "Create API key"
     And I scroll to and tap "Done"
     And I tap the "Revoke" icon
@@ -22,8 +22,8 @@ Feature: As a developer, I want my keys in order, so that I find the latest.
     And I tap "Create API key"
     And I scroll to and tap "Done"
     Then I see text "Shop"
-    And I do not see text "Old"
+    And I do not see text "LegacyKey"
     And I see text "Inactive keys (1)"
     When I tap text "Inactive keys (1)"
-    Then I see text "Old"
+    Then I see text "LegacyKey"
     And I see "Revoked"
