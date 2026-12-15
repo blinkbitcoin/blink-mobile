@@ -1,6 +1,6 @@
 import { ApolloLink } from '@apollo/client';
 import { CirclesFixtureMode, getCirclesFixtureMode } from '@app/config/circles-fixture';
-import { map } from 'rxjs';
+import { of } from 'rxjs';
 
 const ACTIVE_WELCOME_PROFILE = {
   __typename: 'WelcomeProfile',
@@ -39,31 +39,19 @@ const createCirclesFixtureLink = (): ApolloLink =>
     const welcomeProfile =
       mode === CirclesFixtureMode.Quiet ? QUIET_WELCOME_PROFILE : ACTIVE_WELCOME_PROFILE;
 
-    return forward(operation).pipe(
-      map((result) => {
-        const data = result.data as
-          | {
-              me?: {
-                defaultAccount?: Record<string, unknown>;
-              } & Record<string, unknown>;
-            }
-          | undefined;
-        if (!data?.me?.defaultAccount) return result;
-        return {
-          ...result,
-          data: {
-            ...data,
-            me: {
-              ...data.me,
-              defaultAccount: {
-                ...data.me.defaultAccount,
-                welcomeProfile,
-              },
-            },
+    return of({
+      data: {
+        me: {
+          __typename: 'User',
+          id: 'fixture-circles-user',
+          defaultAccount: {
+            __typename: 'ConsumerAccount',
+            id: 'fixture-circles-account',
+            welcomeProfile,
           },
-        };
-      }),
-    );
+        },
+      },
+    });
   });
 
 export const circlesFixtureLinksFor = (instanceId: string): ApolloLink[] =>

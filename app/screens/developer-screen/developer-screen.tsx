@@ -916,7 +916,7 @@ const DevScenarioControls: React.FC<{
         containerStyle={buttonStyle}
         onPress={() => {
           setDevScenario(value.trim() || null);
-          void client.resetStore();
+          void client.refetchQueries({ include: ['homeAuthed', 'bulletins'] }).catch(() => {});
         }}
         {...testProps('Apply dev scenario')}
       />
@@ -986,7 +986,7 @@ const CirclesFixtureControls: React.FC<{
             title={CIRCLES_FIXTURE_LABELS[option]}
             onPress={() => {
               setCirclesFixtureMode(option);
-              void client.resetStore();
+              void client.refetchQueries({ include: ['Circles'] }).catch(() => {});
             }}
             {...testProps(`circles fixture ${option}`)}
             buttonStyle={style}

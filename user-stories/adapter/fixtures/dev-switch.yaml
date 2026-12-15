@@ -36,5 +36,13 @@ appId: ${APP_ID}
           repeat: 3
           delay: 200
       - runFlow: dev-switch-set.yaml
-      # Settings is still open above Home.
-      - back
+      # Settings is still open above Home (unless a blocking modal like AppUpdate opened).
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - runFlow:
+          when:
+            visible: 'Settings'
+          commands:
+            - back
+            - waitForAnimationToEnd:
+                timeout: 3000

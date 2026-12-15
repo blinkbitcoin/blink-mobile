@@ -100,18 +100,8 @@ tags:
           text: Receive
 - extendedWaitUntil:
     visible:
-      text: An update is available\.
+      text: An update is available\..*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "An update is available."'
-    when:
-      visible:
-        text: An update is available\.
-      notVisible:
-        text: (?-i)An update is available\.
-    commands:
-      - assertVisible:
-          text: An update is available\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

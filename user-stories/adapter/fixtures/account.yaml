@@ -68,11 +68,14 @@ appId: ${APP_ID}
                 visible: 'Enter your phone number.*'
                 timeout: 30000
             - tapOn: '\+[0-9]{1,4}'
+            - waitForAnimationToEnd
             - inputText: 'salv'
             - tapOn: 'El Salvador \(\+503\)'
+            - waitForAnimationToEnd
             - tapOn:
                 id: 'telephoneNumber'
-            - eraseText: 20
+                point: '95%,50%'
+            - eraseText: 30
             - inputText: ${output.account.nationalNumber}
             - hideKeyboard
             - tapOn: 'Send via SMS'
@@ -262,7 +265,13 @@ appId: ${APP_ID}
             - tapOn:
                 id: 'Input dev scenario'
             - inputText: ${output.account.devScenario}
-            - pressKey: Enter
+            - hideKeyboard
             - tapOn: 'Apply dev scenario'
             - back
+            - extendedWaitUntil:
+                visible: 'Settings'
+                timeout: 10000
             - back
+            - extendedWaitUntil:
+                visible: 'Balances|Home'
+                timeout: 10000

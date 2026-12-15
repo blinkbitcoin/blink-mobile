@@ -56,6 +56,34 @@ tags:
     commands:
       - tapOn:
           text: Home
+- extendedWaitUntil:
+    visible:
+      text: Send
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Send"'
+    when:
+      visible:
+        text: Send
+      notVisible:
+        text: (?-i)Send
+    commands:
+      - assertVisible:
+          text: Send
+- extendedWaitUntil:
+    visible:
+      text: Card
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Card"'
+    when:
+      visible:
+        text: Card
+      notVisible:
+        text: (?-i)Card
+    commands:
+      - assertVisible:
+          text: Card
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -77,34 +105,6 @@ tags:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
-    when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
-    commands:
-      - assertVisible:
-          text: Blink Card
-- extendedWaitUntil:
-    visible:
-      text: Card
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Card"'
-    when:
-      visible:
-        text: Card
-      notVisible:
-        text: (?-i)Card
-    commands:
-      - assertVisible:
           text: Card
 - extendedWaitUntil:
     visible:

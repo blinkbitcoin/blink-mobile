@@ -12,6 +12,7 @@ Feature: As a cardholder, I want my card where my wallets are, so that I reach i
 
   Scenario: The card row on Home
     Given a Blink Card backend is available
-    And I am on "Blink Card"
+    And I am on Home
     Then I see "Card"
-    And I see "Blink Card"
+    When I tap "Card"
+    Then I see "Blink Card"

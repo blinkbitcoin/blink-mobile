@@ -115,7 +115,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
   'settings:csv-error': (op) =>
     op.operationName === 'walletCsvTransactions' ? networkError() : null,
   'home:update-available': mobileUpdateOverride(999999, 1),
-  'home:update-required': mobileUpdateOverride(999999, 999999),
+  'home:update-required': mobileUpdateOverride(1, 999999),
   'home:wallet-count': (op, forward) => {
     if (op.operationName !== 'homeAuthed') return null;
     return forward(op).pipe(

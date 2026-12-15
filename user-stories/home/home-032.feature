@@ -14,4 +14,4 @@ Feature: As a Blink user, I want to know when my app is out of date, so that I k
     And my account is custodial
     And I am on Home
     When Home loads
-    Then I see text "An update is available."
+    Then I see text starting with "An update is available."

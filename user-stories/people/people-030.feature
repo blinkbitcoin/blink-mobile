@@ -13,5 +13,6 @@ Feature: As a Blink user, I want no zero growth shown, so that the screen stays 
     And my Inner Circle has welcomed people in a quiet month
     When I open "People"
     And I scroll to and tap "View My Circles"
+    And I tap "View My Circles"
     Then I see "Inner Circle"
     And I do not see text "+ 2 this month"
