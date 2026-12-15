@@ -11,7 +11,7 @@ Feature: As a merchant, I want to keep reading the payment I opened, so that the
 
   Scenario: Details opened from the splash
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "receive:splash" is active
     And I am on "Receive"
     When I tap "Details"
     And I wait 5 seconds

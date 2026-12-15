@@ -170,6 +170,8 @@ tags:
     commands:
       - assertVisible:
           text: Support
+- swipe:
+    direction: UP
 - extendedWaitUntil:
     visible:
       text: Account

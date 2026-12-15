@@ -51,18 +51,40 @@ tags:
           text: Welcome onboard
 - extendedWaitUntil:
     visible:
-      text: To Blink Orange
+      text: — To Blink Orange —
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "To Blink Orange"'
+    label: 'story-contract: case differs: "— To Blink Orange —"'
     when:
       visible:
-        text: To Blink Orange
+        text: — To Blink Orange —
       notVisible:
-        text: (?-i)To Blink Orange
+        text: (?-i)— To Blink Orange —
     commands:
       - assertVisible:
-          text: To Blink Orange
+          text: — To Blink Orange —
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Let's go
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Let's go
+- runFlow:
+    label: "story-contract: case differs: \"Let's go\""
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Let's go
 - extendedWaitUntil:
     visible:
       text: The Blink Card
@@ -105,28 +127,6 @@ tags:
     commands:
       - assertVisible:
           text: Bitcoiners
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Let's go
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Let's go
-- runFlow:
-    label: "story-contract: case differs: \"Let's go\""
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Let's go
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

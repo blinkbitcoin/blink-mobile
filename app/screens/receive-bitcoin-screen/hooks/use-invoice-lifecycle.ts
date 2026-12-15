@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import type { WalletCurrency } from '@app/graphql/generated';
 import { useLnUpdateHashPaid } from '@app/graphql/ln-update-context';
 import { useCountdown } from '@app/hooks';
@@ -64,6 +65,16 @@ export const useInvoiceLifecycle = (
       haptics.success();
     }
   }, [lastHash, pr, isSplashShownForHash]);
+
+  const devScenario = useDevScenario();
+  useEffect(() => {
+    if (!__DEV__ || devScenario !== 'receive:paid') return;
+    if (pr?.state !== PaymentRequestState.Created) return;
+    const timer = setTimeout(() => {
+      setPR((current) => current?.setState(PaymentRequestState.Paid) ?? null);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [devScenario, pr]);
 
   const expiresAt =
     pr?.info?.data?.invoiceType === Invoice.Lightning && pr.info?.data?.expiresAt

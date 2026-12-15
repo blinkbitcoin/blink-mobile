@@ -17,5 +17,6 @@ Feature: As a cardholder, I want every card setting in one place, so that I can 
     And I see "Notifications"
     And I see "Card management"
     And I see "Support"
-    And I see "Account"
+    When I swipe up
+    Then I see "Account"
     And I see "Danger zone"
