@@ -10,10 +10,10 @@ Feature: As a Blink user, I want a paid address remembered, so that the next pay
   needs no confirmation.
 
   Scenario: Saved
-    Given network fault injection is active
+    Given the user "alice" exists
     And my Bitcoin Balance holds 10000 sats
     And I am on "Send"
-    When I type "alice@example.com" into "Invoice or Address"
+    When I type "alice@10.0.2.2:3000" into "Invoice or Address"
     And I tap "Next"
     And I tap text "1"
     And I tap "Next"
@@ -21,4 +21,4 @@ Feature: As a Blink user, I want a paid address remembered, so that the next pay
     And I tap "Close"
     And I open "Send"
     Then I see "Or Saved"
-    And I see text "alice@example.com"
+    And I see text "alice@10.0.2.2:3000"

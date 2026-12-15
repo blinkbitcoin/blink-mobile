@@ -10,10 +10,10 @@ Feature: As a Blink user, I want the app to fetch the invoice behind a Lightning
   comment when allowed), with a spinner on the button.
 
   Scenario: Fetched
-    Given network fault injection is active
+    Given the user "alice" exists
     And my Bitcoin Balance holds 100000 sats
     And I am on "Send"
-    When I type "alice@example.com" into "Invoice or Address"
+    When I type "alice@10.0.2.2:3000" into "Invoice or Address"
     And I tap "Next"
     And I tap text "5"
     And I tap "Next"
