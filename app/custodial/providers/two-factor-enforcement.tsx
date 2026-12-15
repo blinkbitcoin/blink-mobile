@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
 import { FreshAccountRead, useFreshAccountRead } from '@app/custodial/hooks/use-fresh-account-read';
 import { useSettingsScreenQuery, WalletCurrency } from '@app/graphql/generated';
@@ -439,11 +440,15 @@ export const TwoFactorEnforcementProvider: React.FC<React.PropsWithChildren> = (
     });
   }, [reminderBulletinReason, registerDismissal]);
 
+  const devScenario = useDevScenario();
+  const isDevMandatory = __DEV__ && devScenario === 'settings:totp-mandatory';
+  const isDevBanner = __DEV__ && devScenario === 'settings:totp-required';
+
   const contextValue = useMemo(
     () => ({
-      tier,
+      tier: isDevMandatory ? TwoFactorTier.Enforced : tier,
       unmetTier,
-      isEnforced,
+      isEnforced: isDevMandatory ? true : isEnforced,
       hasAuthenticator,
       enforcedCurrency: record.enforcedCurrency,
       enforcedThreshold: record.enforcedThreshold,
@@ -457,7 +462,7 @@ export const TwoFactorEnforcementProvider: React.FC<React.PropsWithChildren> = (
       isProtectionGateActive,
       shouldShowNudgeCard,
       reminderBulletinReason,
-      shouldShowSettingsBanner,
+      shouldShowSettingsBanner: isDevBanner ? true : shouldShowSettingsBanner,
       markPromptShown,
       dismissNudgeCard,
       dismissReminderBulletin,
@@ -465,6 +470,8 @@ export const TwoFactorEnforcementProvider: React.FC<React.PropsWithChildren> = (
       registerDismissal,
     }),
     [
+      isDevMandatory,
+      isDevBanner,
       tier,
       unmetTier,
       isEnforced,

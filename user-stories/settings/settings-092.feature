@@ -11,7 +11,7 @@ Feature: As a Blink user who owes 2FA, I want it in front of me, so that I set i
 
   Scenario: The banner asks for a second factor
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "settings:totp-required" is active
     When I open Settings
     Then I see "Set two-factor authentication" and "Protect your account from unauthorized access by setting it up."
     When I tap "Set two-factor authentication"

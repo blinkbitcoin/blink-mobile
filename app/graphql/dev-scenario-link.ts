@@ -329,6 +329,19 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       }),
     );
   },
+  'settings:totp-mandatory': (op, forward) => {
+    if (op.operationName !== 'SettingsScreen') return null;
+    return forward(op).pipe(
+      map((result) => {
+        const data = result.data as { me?: Record<string, unknown> } | undefined;
+        if (!data?.me) return result;
+        return {
+          ...result,
+          data: { ...data, me: { ...data.me, totpEnabled: true } },
+        };
+      }),
+    );
+  },
   'settings:unverified-email': (op, forward) => {
     if (op.operationName === 'userEmailRegistrationInitiate') {
       return of({
