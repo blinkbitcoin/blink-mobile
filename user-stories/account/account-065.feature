@@ -13,6 +13,5 @@ Feature: As a non-custodial user, I want to keep my privacy, so that I decline t
     When I open Settings and tap "Need help? Contact us."
     Then the modal "This feature requires Enhanced Mode" opens
     When I tap "Not now"
-    Then I see "Mode"
-    And I see text "Incognito"
+    Then I see text "Mode: Incognito"
     And I do not see "This feature requires Enhanced Mode"

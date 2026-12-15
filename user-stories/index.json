@@ -933,7 +933,7 @@
       "scenarios": [
         {
           "name": "Switching to Incognito",
-          "hash": "sha256:a7a4d8679bdd41a8d194936224778d41807c9e0e101680c66c32e04bd69d4093"
+          "hash": "sha256:1688fd6ed8e7aa1f1fe5927b4b2084ec704bc63a81e5d13ccf8972136767e0de"
         }
       ],
       "hash": "sha256:9813c404c57d88b0597dad19d704a2e88d26ed63f8c62121ebdca7f355cc5117",
@@ -1013,7 +1013,7 @@
       "scenarios": [
         {
           "name": "Offline",
-          "hash": "sha256:5674e9e22d580e9fe4813681002fd839ee96887e9615e514a9727abc8038443d"
+          "hash": "sha256:8684fe132a92a106dae4a1732974ef896c13bd621e692fb6613762c5ecdf41f2"
         }
       ],
       "hash": "sha256:3152b4c58ec1d7e8a21d076e64b02564d097da0978a015c44c75461ad263c9cf",
@@ -1040,7 +1040,7 @@
       "scenarios": [
         {
           "name": "Switching from the prompt",
-          "hash": "sha256:953786baf1341a79687a6a3cc9e9e59d48800148cd59cbca31e7d166660d8950"
+          "hash": "sha256:06e438c3db84049f5c9835eb09cad2e60d0b6e5b7a20a06ae41b12594063e050"
         }
       ],
       "hash": "sha256:c1ad6658654bf92b13ca3aef79cccaf559bfe1120227748b8f8fb39a7eec7404",
@@ -1067,7 +1067,7 @@
       "scenarios": [
         {
           "name": "Staying in Incognito",
-          "hash": "sha256:de29bfad6fec2649267b1b0722dcdcfc4acf5945191291344df763804f3581b7"
+          "hash": "sha256:70483b071fbdba2a7c51aa4aa74e90119630b7733d5c882ee13c71e9b6e7f214"
         }
       ],
       "hash": "sha256:e5598856d0961c4e669a9e75914f8bab6372ac2f0898e3f6188be412a5247696",
@@ -1094,7 +1094,7 @@
       "scenarios": [
         {
           "name": "The wallet is created",
-          "hash": "sha256:8d6143f982ab096c07cd4ccafdd729fdd6c763eb72d3d0bd5a8e6f8d46abdbc0"
+          "hash": "sha256:9a340c64e34bfee76126273169cb032c76794af3274169a9acad34999d72a5e6"
         }
       ],
       "hash": "sha256:e7b4e573785c647d9059b6d77d72dec6e8b04d52f1559e740697f44f55f1b145",
@@ -1444,7 +1444,7 @@
       "scenarios": [
         {
           "name": "The countdown",
-          "hash": "sha256:22a4496e2303d3b9345b1e3f38941c44a38e0a36be66501152716401889458d6"
+          "hash": "sha256:a4f569619d49fa1b378716ba77beb6d02361709cedc2ee9436c568e1b87d6957"
         }
       ],
       "hash": "sha256:85d45d178b277ae7f3d850e9a9aacd1f8b1d1d4086f991d38126d77e1b0f5ab5",

@@ -18,6 +18,6 @@ Feature: As a non-custodial user, I want time to write the phrase down, so that 
     And I tap "I understand if somebody gets this phrase, they can steal all my funds."
     And I tap "Nobody is asking me for this information via message or a call"
     And I tap "Continue"
-    Then I see "Save it now"
+    Then I see text starting with "Save it now"
     When I wait 11 seconds
     Then I see "Continue"

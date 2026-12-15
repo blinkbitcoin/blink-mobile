@@ -13,5 +13,9 @@ Feature: As a Blink user, I want my wallet created for me, so that I can start w
     Given I am not logged in
     And the non-custodial feature flag is on
     When I tap "Create new account"
+    And I tap "Non-custodial"
+    And I tap "Continue"
+    And I tap text "Enhanced Mode"
+    And I tap "Continue"
     And I tap "Accept"
     Then Home opens
