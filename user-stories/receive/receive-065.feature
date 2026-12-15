@@ -10,7 +10,7 @@ Feature: As a Blink user hiding amounts, I want the splash to respect it, so tha
 
   Scenario: Hidden amounts
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "receive:splash:after-settings" is active
     And I am on "Security and Privacy" with "Always hide balance" on
     When I press back
     And I press back

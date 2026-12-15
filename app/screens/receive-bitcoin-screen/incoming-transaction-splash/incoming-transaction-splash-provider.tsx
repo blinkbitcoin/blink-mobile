@@ -272,10 +272,16 @@ export const IncomingTransactionSplashProvider: React.FC<PropsWithChildren> = ({
   useEffect(() => {
     if (!__DEV__ || !devScenario?.startsWith('receive:splash')) return;
     const targetRoute = devScenario === 'receive:splash:send' ? 'sendBitcoinDestination' : 'Home';
+    const waitForReturn = devScenario === 'receive:splash:after-settings';
+    let leftHome = !waitForReturn;
     let fired = false;
     const timer = setInterval(() => {
       if (fired) return;
       const route = navigationRef.isReady() ? navigationRef.getCurrentRoute()?.name : undefined;
+      if (!leftHome) {
+        if (route && route !== 'Home') leftHome = true;
+        return;
+      }
       if (route !== targetRoute) return;
       fired = true;
       clearInterval(timer);

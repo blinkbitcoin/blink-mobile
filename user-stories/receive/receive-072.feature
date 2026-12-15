@@ -10,7 +10,7 @@ Feature: As a Blink user, I want one switch for the splash, so that I control it
 
   Scenario: Turned off in Settings
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "receive:splash:after-settings" is active
     And I am on "Notification settings" with "Show splash screen" off
     When I press back
     And I press back
