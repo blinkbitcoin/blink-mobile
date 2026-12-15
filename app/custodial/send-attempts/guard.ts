@@ -227,7 +227,10 @@ const guardTurn = async <R>(
 /**
  * A send to the destination for the same request that was answered as still on its way:
  * nothing more goes out for it until the history shows it settled or failed. A history
- * that can't be read is no answer, and holds the send back too.
+ * that can't be read is no answer, and holds the send back too. An address or a Blink
+ * user takes other payments too, so a pending send's lookup reads its own transaction,
+ * or, without its id, any send to the destination still on its way since (see
+ * `lookUpSendAttempt`): another payment there that landed never stands for it.
  */
 const waitForPending = async (
   { deps, store, destination }: SendPlace,
@@ -247,17 +250,23 @@ const waitForPending = async (
   return undefined
 }
 
-/** Keeps a send whose payment is still on its way, for the next send of the same request
- *  to wait for. */
+/**
+ * Keeps a send whose payment is still on its way, for the next send of the same request
+ * to wait for: answered pending (`true`), or found pending in the history, when it is
+ * kept with that payment's id, the one transaction its settling is read from.
+ */
 const holdIfPending = (
   { deps, store, destination }: SendPlace,
   attempt: CustodialSendAttempt,
-  isPending: boolean,
+  pending: boolean | FoundPayment,
 ): Promise<void> => {
+  const isPending = typeof pending === "boolean" ? pending : pending.status === "PENDING"
   if (!isPending) return Promise.resolve()
+  const transactionId = typeof pending === "boolean" ? undefined : pending.transactionId
   return store.holdPending(destination, {
     ...attempt,
     answeredPendingAtMs: deps.nowMs(),
+    ...(transactionId ? { pendingTransactionId: transactionId } : {}),
   })
 }
 
@@ -291,14 +300,19 @@ const clearEarlier = async (
   const lookup = await deps.lookUp(earlier)
   if (lookup.status === "unreadable") return HISTORY_UNREADABLE
   if (lookup.status === "found") {
-    await holdIfPending(place, earlier, lookup.payment.status === "PENDING")
+    const { payment } = lookup
+    const isPending = payment.status === "PENDING"
+    await holdIfPending(place, earlier, payment)
     await store.settle(destination, earlier.idempotencyKey)
+    const isSame = isSameRequest(earlier.request, request)
+    /** A payment still on its way holds the same request back however long ago it went
+     *  out, as one answered pending does; only a landed one stops holding. */
     const isPastHold = deps.nowMs() - earlier.lastSentAtMs >= HELD_AFTER_LANDING_MS
+    if (isPastHold && isSame && isPending)
+      return { kind: "earlierPaymentPending", payment }
     if (isPastHold) return undefined
-    const kind = isSameRequest(earlier.request, request)
-      ? "foundThisSend"
-      : "foundEarlierPayment"
-    return { kind, payment: lookup.payment }
+    const kind = isSame ? "foundThisSend" : "foundEarlierPayment"
+    return { kind, payment }
   }
   const isTooRecent = deps.nowMs() - earlier.lastSentAtMs < RULE_OUT_AFTER_MS
   if (isTooRecent) return MAY_STILL_LAND
@@ -355,7 +369,7 @@ const sendRecorded = async <R>(
   const isConflict = deps.isIdempotencyConflict(outcome.error)
   const found = isConflict ? await findAfterConflict(deps, record) : undefined
   if (!found) throw outcome.error
-  await holdIfPending(place, record, found.status === "PENDING")
+  await holdIfPending(place, record, found)
   await store.settle(destination, record.idempotencyKey)
   return { kind: "foundThisSend", payment: found }
 }

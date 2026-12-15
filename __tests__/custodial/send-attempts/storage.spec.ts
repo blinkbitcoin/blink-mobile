@@ -80,7 +80,10 @@ describe("custodial send attempts storage", () => {
 
   it("keeps when a send was answered as still on its way", async () => {
     const attempts = new Map([
-      ["to:bc1q\npending\nkey-1", attempt({ answeredPendingAtMs: NOW - 1000 })],
+      [
+        "to:bc1q\npending\nkey-1",
+        attempt({ answeredPendingAtMs: NOW - 1000, pendingTransactionId: "tx-own" }),
+      ],
     ])
 
     await saveSendAttempts(ACCOUNT, attempts)
@@ -141,6 +144,10 @@ describe("custodial send attempts storage", () => {
     [
       "has a pending time that isn't a number",
       { ...attempt(), answeredPendingAtMs: "now" },
+    ],
+    [
+      "has a pending transaction id that isn't a string",
+      { ...attempt(), answeredPendingAtMs: NOW, pendingTransactionId: 7 },
     ],
     ["has a finder of no kind it knows", { ...attempt(), finder: { kind: "spark" } }],
     [

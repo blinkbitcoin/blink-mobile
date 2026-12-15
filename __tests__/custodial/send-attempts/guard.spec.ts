@@ -952,8 +952,51 @@ describe("guardSendWith, no second payment while the first is on its way", () =>
     expect(guarded.kind).toBe("foundThisSend")
     expect(store.held.size).toBe(0)
     expect(store.pendingTo("user:alice")).toEqual([
-      expect.objectContaining({ idempotencyKey: OTHER_KEY, answeredPendingAtMs: NOW_MS }),
+      expect.objectContaining({
+        idempotencyKey: OTHER_KEY,
+        answeredPendingAtMs: NOW_MS,
+        pendingTransactionId: "tx-earlier",
+      }),
     ])
+  })
+
+  it("refuses the same request over a lost attempt found still pending past the landing hold", async () => {
+    const longAgo = NOW_MS - HELD_AFTER_LANDING_MS
+    const store = fakeStore([
+      [
+        "user:alice",
+        storedAttempt({
+          request: sameRequest,
+          firstSentAtMs: longAgo,
+          lastSentAtMs: longAgo,
+        }),
+      ],
+    ])
+    const deps = depsWith(store, { lookUp: jest.fn(async () => stillPending) })
+    const { send } = sendAnswering()
+
+    const guarded = await guardSendWith(deps)({ attempt: attemptTo(), send, answerOf })
+
+    expect(guarded).toEqual({
+      kind: "earlierPaymentPending",
+      payment: { ...paymentFound, status: "PENDING" },
+    })
+    expect(send).not.toHaveBeenCalled()
+    expect(store.pendingTo("user:alice")).toHaveLength(1)
+  })
+
+  it("sends another amount over a lost attempt found still pending past the landing hold", async () => {
+    const longAgo = NOW_MS - HELD_AFTER_LANDING_MS
+    const store = fakeStore([
+      ["user:alice", storedAttempt({ firstSentAtMs: longAgo, lastSentAtMs: longAgo })],
+    ])
+    const deps = depsWith(store, { lookUp: jest.fn(async () => stillPending) })
+    const { send } = sendAnswering()
+
+    const guarded = await guardSendWith(deps)({ attempt: attemptTo(), send, answerOf })
+
+    expect(guarded.kind).toBe("sent")
+    expect(store.pendingTo("user:alice")).toHaveLength(1)
   })
 
   it("keeps a send whose 409 turns up its payment still pending", async () => {
