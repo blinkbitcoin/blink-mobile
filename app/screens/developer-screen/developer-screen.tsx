@@ -307,6 +307,49 @@ export const DeveloperScreen: React.FC = () => {
           {__DEV__ && (
             <DevScenarioControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
           )}
+          <Button
+            {...testProps('Save Changes')}
+            title="Save changes"
+            style={styles.button}
+            onPress={handleSave}
+            disabled={!changesHaveBeenMade}
+          />
+          <Text style={styles.textHeader}>Update Environment</Text>
+          {possibleBlinkInstanceNames.map((instanceName) => (
+            <Button
+              key={instanceName}
+              title={instanceName}
+              onPress={() => {
+                setNewBlinkInstance(instanceName);
+              }}
+              {...testProps(`${instanceName} button`)}
+              buttonStyle={
+                instanceName === newBlinkInstance
+                  ? styles.selectedInstanceButton
+                  : styles.notSelectedInstanceButton
+              }
+              titleStyle={
+                instanceName === newBlinkInstance
+                  ? styles.selectedInstanceButton
+                  : styles.notSelectedInstanceButton
+              }
+              containerStyle={
+                instanceName === newBlinkInstance
+                  ? styles.selectedInstanceButton
+                  : styles.notSelectedInstanceButton
+              }
+              {...testProps(`${instanceName} Button`)}
+            />
+          ))}
+          <BlinkInput
+            {...testProps('Input access token')}
+            label="Access Token"
+            placeholder={'Access token'}
+            value={newToken}
+            secureTextEntry={true}
+            onChangeText={setNewToken}
+            selectTextOnFocus
+          />
           {__DEV__ && (
             <SeedContactsControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
           )}
@@ -491,49 +534,6 @@ export const DeveloperScreen: React.FC = () => {
             <Text selectable>LN Address Hostname: {appConfig.blinkInstance.lnAddressHostname}</Text>
             <Text selectable>USD per 1 sat: {usdPerSat ? `$${usdPerSat}` : 'No price data'}</Text>
             <Text>Hermes: {String(Boolean(usingHermes))}</Text>
-            <Button
-              {...testProps('Save Changes')}
-              title="Save changes"
-              style={styles.button}
-              onPress={handleSave}
-              disabled={!changesHaveBeenMade}
-            />
-            <Text style={styles.textHeader}>Update Environment</Text>
-            {possibleBlinkInstanceNames.map((instanceName) => (
-              <Button
-                key={instanceName}
-                title={instanceName}
-                onPress={() => {
-                  setNewBlinkInstance(instanceName);
-                }}
-                {...testProps(`${instanceName} button`)}
-                buttonStyle={
-                  instanceName === newBlinkInstance
-                    ? styles.selectedInstanceButton
-                    : styles.notSelectedInstanceButton
-                }
-                titleStyle={
-                  instanceName === newBlinkInstance
-                    ? styles.selectedInstanceButton
-                    : styles.notSelectedInstanceButton
-                }
-                containerStyle={
-                  instanceName === newBlinkInstance
-                    ? styles.selectedInstanceButton
-                    : styles.notSelectedInstanceButton
-                }
-                {...testProps(`${instanceName} Button`)}
-              />
-            ))}
-            <BlinkInput
-              {...testProps('Input access token')}
-              label="Access Token"
-              placeholder={'Access token'}
-              value={newToken}
-              secureTextEntry={true}
-              onChangeText={setNewToken}
-              selectTextOnFocus
-            />
             <Button
               {...testProps('Copy access token')}
               title="Copy access token"
