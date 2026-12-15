@@ -14,7 +14,7 @@ Feature: As a Blink user, I want no nagging when on-chain is cheap, so that revi
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I enter "50000" on the keypad
+    And I enter "50000" sats on the keypad
     And I tap "Next"
     Then I see "Slide to send"
     And I do not see "High fee. We recommend Lightning."

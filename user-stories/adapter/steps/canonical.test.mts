@@ -61,6 +61,11 @@ describe('canonical step matchers', () => {
       ['When I swipe the QR code left', [swipe('left', a11y('QR-Code'))], null],
       ['When I tap the unclaimed deposits banner', [tap(textStartsWith('Total: '))], null],
       ['When I enter "50" on the keypad', [tap(text('5')), tap(text('0'))], null],
+      [
+        'When I enter "50" sats on the keypad',
+        [tap(dynamicText('$0.00')), tap(text('5')), tap(text('0'))],
+        null,
+      ],
       ['When I pull to refresh', [swipe('down')], null],
       ['When I slide to transfer', [swipe('right', textStartsWith('Transfer '))], null],
       [

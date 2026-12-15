@@ -13,9 +13,6 @@ Feature: As a Blink user, I want to know which rail pays, so that I understand t
     And I am on "Send"
     When I type "bcrt1qhnx2y7xgdypncx07dxzhuv5ud43607maevkc3d" into "Invoice or Address"
     And I tap "Next"
-    And I tap text "1"
-    And I tap text "0"
-    And I tap text "0"
-    And I tap text "0"
+    And I enter "1000" sats on the keypad
     And I tap "Next"
     Then the "Type" row reads "Onchain"

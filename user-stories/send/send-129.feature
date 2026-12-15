@@ -14,7 +14,7 @@ Feature: As a Blink user, I want to drop a costly payment, so that I can pay ano
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I enter "1000" on the keypad
+    And I enter "1000" sats on the keypad
     And I tap "Next"
     And I tap "Cancel payment"
     Then the Send to screen opens with nothing entered

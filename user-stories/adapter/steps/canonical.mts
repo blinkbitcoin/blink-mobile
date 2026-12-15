@@ -109,6 +109,10 @@ export default [
   ),
   When('I tap the unclaimed deposits banner', () => [tap(textStartsWith('Total: '))]),
   When('I enter {string} on the keypad', (digits) => [...digits].map((d) => tap(text(d)))),
+  When('I enter {string} sats on the keypad', (digits) => [
+    tap(dynamicText('$0.00')),
+    ...[...digits].map((d) => tap(text(d))),
+  ]),
   When('I pull to refresh', () => [swipe('down')]),
   When('I slide to transfer', () => [swipe('right', textStartsWith('Transfer '))]),
   When('I type {string} into {string}', (value, field) =>
