@@ -9,7 +9,7 @@ Feature: As a Blink user with 2FA, I want my code to finish the login, so that I
   A correct code opens Home.
 
   Scenario: Correct authenticator code
-    Given network fault injection is active
+    Given dev scenario "onboarding:phone-2fa" is active
     And I am not logged in
     When I open "Login"
     And I tap "SMS"

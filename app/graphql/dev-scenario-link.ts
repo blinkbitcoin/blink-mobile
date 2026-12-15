@@ -822,6 +822,25 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
     }
     return null;
   },
+  'onboarding:phone-2fa': (op) => {
+    const name = op.operationName ?? '';
+    if (name === 'captchaRequestAuthCode' || name === 'userPhoneRegistrationInitiate') {
+      return of({ data: { [name]: { __typename: 'SuccessPayload', success: true, errors: [] } } });
+    }
+    if (name === 'userLogin' || name === 'userPhoneRegistrationValidate') {
+      return of({
+        data: {
+          [name]: {
+            __typename: 'AuthTokenPayload',
+            authToken: 'dev-totp-token',
+            totpRequired: true,
+            errors: [],
+          },
+        },
+      });
+    }
+    return null;
+  },
 };
 
 export const isDevScenarioAvailable = (instanceId: string): boolean =>
