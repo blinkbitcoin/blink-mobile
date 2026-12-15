@@ -10,7 +10,8 @@ Feature: As a Blink user, I want a pasted destination checked immediately, so th
   field green when payable.
 
   Scenario: Valid paste
-    Given network fault injection is active
+    Given I have contacts "maria"
+    And dev scenario "send:clipboard:maria" is active
     And I am on "Send"
     When I tap "Paste"
     Then I see "Next"

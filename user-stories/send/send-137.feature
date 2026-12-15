@@ -9,9 +9,9 @@ Feature: As a Blink user, I want to fix and retry after a failure, so that I do 
   Once the send has an outcome, back returns to the amount step.
 
   Scenario: After a failure
-    Given network fault injection is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
     And I have contacts "maria"
+    And custodial sends fail before sending
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

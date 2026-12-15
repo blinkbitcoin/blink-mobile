@@ -9,7 +9,7 @@ Feature: As a Blink user, I want a malformed amount refused, so that I do not pa
   A destination whose amount cannot be used reads "This contains an invalid amount…".
 
   Scenario: Invalid amount
-    Given network fault injection is active
+    Given dev scenario "send:clipboard:invalid-amount" is active
     And I am on "Send"
     When I tap "Paste"
     Then I see "This contains an invalid amount. Please regenerate with a valid amount."

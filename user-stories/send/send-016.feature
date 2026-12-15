@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a link someone sends me to open ready to pay, s
   destination screen with the destination filled and validated.
 
   Scenario: Payment link
-    Given network fault injection is active
-    When I open "Send"
+    Given I have contacts "maria"
+    When I open the deep link "https://pay.blink.sv/maria"
     Then I see "Send to"
     And I see text "maria"
