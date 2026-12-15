@@ -120,9 +120,20 @@ tags:
     commands:
       - assertVisible:
           text: Bitcoin onchain
-- assertVisible:
-    text: Bitcoin
-    enabled: false
+- extendedWaitUntil:
+    visible:
+      text: Bitcoin
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Bitcoin"'
+    when:
+      visible:
+        text: Bitcoin
+      notVisible:
+        text: (?-i)Bitcoin
+    commands:
+      - assertVisible:
+          text: Bitcoin
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

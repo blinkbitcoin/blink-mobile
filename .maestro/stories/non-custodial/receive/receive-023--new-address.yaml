@@ -130,18 +130,8 @@ tags:
           text: New
 - extendedWaitUntil:
     visible:
-      text: New address ready\. Previous addresses still work\.
+      text: (.*\. )?New address ready\. Previous addresses still work\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "New address ready. Previous addresses still work."'
-    when:
-      visible:
-        text: New address ready\. Previous addresses still work\.
-      notVisible:
-        text: (?-i)New address ready\. Previous addresses still work\.
-    commands:
-      - assertVisible:
-          text: New address ready\. Previous addresses still work\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

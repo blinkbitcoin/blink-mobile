@@ -13,6 +13,6 @@ Feature: As a custodial user, I want no amount control that cannot apply, so tha
     Given I am logged in to a custodial account
     And I am on "Receive"
     When I tap "Bitcoin"
-    And I swipe left
+    And I swipe the QR code left
     Then I see "Bitcoin onchain"
     And "Set amount" is disabled

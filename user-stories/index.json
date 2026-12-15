@@ -17989,7 +17989,7 @@
       "scenarios": [
         {
           "name": "Amount fixed on the on-chain Dollar page",
-          "hash": "sha256:0e5ac90cfe259527e7f3265fcce6e6388568e03335829b848cce2d36fdce62cd"
+          "hash": "sha256:373c717d8363fc3c06904474645585d1537be2246cad8e3e6fb32c1e8653d59a"
         }
       ],
       "hash": "sha256:deca01b0fe3a4caf876c7f404d9c7600a44f22889d9018ac5987eb50eaff3fc9",
@@ -18312,7 +18312,7 @@
       "scenarios": [
         {
           "name": "Deposit fee",
-          "hash": "sha256:24b56d2fa195048923d866dc919373f908ae8dcc943a0d7b57e259976703298e"
+          "hash": "sha256:26bcc866d730a53aa4553b3226aa8b7a224f802c939ccb510789a764714fd757"
         }
       ],
       "hash": "sha256:1e3e2493440d8dba6e2a8328f0d8eb8febb397cdcc1b62144d2abddf3114e601",
@@ -18474,7 +18474,7 @@
       "scenarios": [
         {
           "name": "New address",
-          "hash": "sha256:ec2fec4debd94bd7a7b7e831d524358252557dcece2d24683cc7d1d8ce261c5b"
+          "hash": "sha256:4d2819b6080318929762f3c887c9301edbceef4b2a5d05b29c8d7590040f49fb"
         }
       ],
       "hash": "sha256:c7da6e47c265b9e870ce4e6b86bf306fe32f02b06fe62a210c55162bc379d78f",
@@ -19364,7 +19364,7 @@
       "scenarios": [
         {
           "name": "On-chain page",
-          "hash": "sha256:04042bcbdebfd2d8d9e449b04caa8a82b7da95ffbe2815d1b5635081a6cd6494"
+          "hash": "sha256:aeae669b2f75919d78c524b13f451ef3c38b5f83c1f093f9dc645ef6d249eb54"
         }
       ],
       "hash": "sha256:bc91cb4d53e6e3ba1053b3bda10a62fe7be2777ca58febabf9e0e77c55a556cd",

@@ -15,4 +15,4 @@ Feature: As a Blink user, I want a fresh on-chain address on demand, so that I c
     And I am on "Receive"
     When I swipe the QR code left
     And I tap "New"
-    Then I see "New address ready. Previous addresses still work."
+    Then the toast "New address ready. Previous addresses still work." appears
