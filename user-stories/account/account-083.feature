@@ -11,7 +11,8 @@ Feature: As a user who set a backup password, I want to enter it, so that my bac
 
   Scenario: An encrypted backup
     Given I am not logged in
-    And network fault injection is active
+    And non-custodial accounts are enabled
+    And dev scenario "account:cloud:restore-encrypted" is active
     When I tap "Login"
     And I tap "Google Drive"
     Then I see "Enter your encryption password"

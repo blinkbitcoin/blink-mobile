@@ -11,7 +11,8 @@ Feature: As a returning user without a cloud copy, I want my words instead, so t
 
   Scenario: No backup
     Given I am not logged in
-    And network fault injection is active
+    And non-custodial accounts are enabled
+    And dev scenario "account:cloud:restore-none" is active
     When I tap "Login"
     And I tap "Google Drive"
     Then I see "No backup found" and "We couldn't find a backup. You can enter your backup phrase manually instead."

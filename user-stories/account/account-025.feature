@@ -11,7 +11,8 @@ Feature: As a non-custodial user, I want my cloud backup found for me, so that I
 
   Scenario: One plain backup
     Given I am not logged in
-    And network fault injection is active
+    And non-custodial accounts are enabled
+    And dev scenario "account:cloud:restore-one" is active
     When I tap "Login"
     And I tap "Google Drive"
     Then I see "Restoring your wallet..."

@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want a failed backup told, so that I do not 
 
   Scenario: Cloud sign-in fails
     Given my active account is non-custodial
-    And network fault injection is active
+    And dev scenario "account:cloud:signin-fail" is active
     When I open Settings and tap "Your funds are at risk"
     And I tap "Google Drive"
     And I tap "Continue"
