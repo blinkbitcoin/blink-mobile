@@ -176,6 +176,9 @@ export default [
     fixtures: [fixture('dev-switch', { name: 'send-fault', on: 'history' })],
   }),
   Given('network fault injection is active', () => [], { requires: [backend('fault-injection')] }),
+  Given('dev scenario {string} is active', (scenario) => [
+    runFixture('dev-switch', { name: 'dev-scenario', on: scenario }),
+  ]),
   Given('a restricted region gate is active', () => [], {
     fixtures: [fixture('dev-switch', { name: 'region-gate', on: 'true' })],
   }),

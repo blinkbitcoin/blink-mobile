@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to know when my app is out of date, so that I k
   now" at the bottom links to the store.
 
   Scenario: Update available
-    Given network fault injection is active
+    Given dev scenario "home:update-available" is active
     And my account is custodial
     And I am on Home
     When Home loads

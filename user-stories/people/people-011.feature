@@ -14,7 +14,8 @@ Feature: As a Blink user, I want to share my circles as an image, so that I can 
     Given I am logged in to a custodial account
     And my Inner Circle has welcomed people
     And my username is "maria"
-    And I am on "My Circles"
-    When I scroll to and tap "Share your circles"
+    And I am on "People"
+    When I scroll to and tap "View My Circles"
+    And I scroll to and tap "Share your circles"
     Then I see "My Blink Circles"
     And I see text "maria@blink.sv"

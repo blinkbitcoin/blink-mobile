@@ -10,7 +10,7 @@ Feature: As a Blink operator, I want unsupported builds stopped, so that no one 
   supported" with "Update is mandatory" and "Tap here to update now" covers the screen.
 
   Scenario: Update required
-    Given network fault injection is active
+    Given dev scenario "home:update-required" is active
     And my account is custodial
     And I am on Home
     When Home loads

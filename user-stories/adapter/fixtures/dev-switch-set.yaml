@@ -1,13 +1,30 @@
 appId: ${APP_ID}
 ---
 # On the developer screen: the fixture's switch to the state it asked for, then back out.
-- scrollUntilVisible:
-    element: ${output['dev-switch'].flag}
-    speed: 90
-    timeout: 60000
-- tapOn:
-    text: ${output['dev-switch'].choice}
-    below: ${output['dev-switch'].flag}
+- runFlow:
+    when:
+      true: ${output['dev-switch'].scenario != null}
+    commands:
+      - scrollUntilVisible:
+          element: 'Apply dev scenario'
+          speed: 90
+          timeout: 60000
+      - tapOn:
+          id: 'Input dev scenario'
+      - inputText: ${output['dev-switch'].scenario}
+      - pressKey: Enter
+      - tapOn: 'Apply dev scenario'
+- runFlow:
+    when:
+      true: ${output['dev-switch'].scenario == null}
+    commands:
+      - scrollUntilVisible:
+          element: ${output['dev-switch'].flag}
+          speed: 90
+          timeout: 60000
+      - tapOn:
+          text: ${output['dev-switch'].choice}
+          below: ${output['dev-switch'].flag}
 - runFlow:
     when:
       true: ${output['dev-switch'].nearby == 'true'}

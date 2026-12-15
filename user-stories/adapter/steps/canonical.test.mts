@@ -169,6 +169,7 @@ describe('canonical step matchers', () => {
       ['Given I just upgraded a trial account to Level 1', [], 'custodial'],
       ['Given my Inner Circle has welcomed people', [], 'custodial'],
       ['Given my Inner Circle has welcomed people in a quiet month', [], 'custodial'],
+      ['Given dev scenario "earn:empty-reward" is active', [], 'custodial'],
       ['Given a Spark dollar token is configured', ['backend:spark-dollar-token'], 'non-custodial'],
       [
         'Given a funded non-custodial wallet on regtest',

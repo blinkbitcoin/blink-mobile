@@ -19,6 +19,7 @@ import {
   setCirclesFixtureMode,
   useCirclesFixtureMode,
 } from '@app/config/circles-fixture';
+import { setDevScenario, useDevScenario } from '@app/config/dev-scenario';
 import {
   FAKE_DEVICE_WALLET_MODES,
   FakeDeviceWalletMode,
@@ -649,6 +650,9 @@ export const DeveloperScreen: React.FC = () => {
               />
             )}
             {__DEV__ && (
+              <DevScenarioControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
+            )}
+            {__DEV__ && (
               <Button
                 title="Open logged-out tabs"
                 containerStyle={styles.button}
@@ -887,6 +891,34 @@ const BtcMapFixtureControls: React.FC<{
     })}
   </View>
 );
+
+const DevScenarioControls: React.FC<{
+  buttonStyle: StyleProp<ViewStyle>;
+  headerStyle: StyleProp<TextStyle>;
+}> = ({ buttonStyle, headerStyle }) => {
+  const current = useDevScenario();
+  const [value, setValue] = React.useState('');
+
+  return (
+    <View>
+      <Text style={headerStyle}>Dev scenario</Text>
+      <BlinkInput
+        value={value}
+        onChangeText={setValue}
+        placeholder={current ?? 'scenario-key'}
+        autoCapitalize="none"
+        autoCorrect={false}
+        {...testProps('Input dev scenario')}
+      />
+      <Button
+        title="Apply dev scenario"
+        containerStyle={buttonStyle}
+        onPress={() => setDevScenario(value.trim() || null)}
+        {...testProps('Apply dev scenario')}
+      />
+    </View>
+  );
+};
 
 const NonCustodialUsernameControls: React.FC<{
   buttonStyle: StyleProp<ViewStyle>;

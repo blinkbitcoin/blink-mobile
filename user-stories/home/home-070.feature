@@ -10,7 +10,7 @@ Feature: As a Blink user with an unusual account, I want to be told Home cannot 
   Please use the dashboard to see all the wallets and funds of this account".
 
   Scenario: Wallet count
-    Given network fault injection is active
+    Given dev scenario "home:wallet-count" is active
     And my account is custodial
     And I am on Home
     When Home renders

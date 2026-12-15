@@ -45,9 +45,14 @@ export type DevSwitchResult = {
   readonly flag: string;
   readonly choice: string;
   readonly nearby?: string;
+  readonly scenario?: string;
 };
 
 export const devSwitchFixture = async ({ name, on }: FixtureParams): Promise<DevSwitchResult> => {
+  if (name === 'dev-scenario') {
+    if (!on) throw new Error('dev-switch: dev-scenario requires a scenario key');
+    return { flag: 'Apply dev scenario', choice: 'Apply dev scenario', scenario: on };
+  }
   const spec = name === undefined ? undefined : SWITCHES[name];
   if (spec === undefined)
     throw new Error(

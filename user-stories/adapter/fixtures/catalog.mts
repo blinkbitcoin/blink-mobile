@@ -34,8 +34,8 @@ export default {
   'dev-switch': {
     description: 'Sets a feature flag on the app’s developer screen before the steps.',
     params: {
-      name: 'non-custodial | stable-balance | region-gate | sanctioned-region | graphql-outage | lnurl-outage | send-fault | btcmap-fixture | circles-fixture',
-      on: 'true | false | off | drop | fail | history | nearby | active | quiet',
+      name: 'non-custodial | stable-balance | region-gate | sanctioned-region | graphql-outage | lnurl-outage | send-fault | btcmap-fixture | circles-fixture | dev-scenario',
+      on: 'true | false | off | drop | fail | history | nearby | active | quiet | <scenario-key>',
     },
   },
 };
