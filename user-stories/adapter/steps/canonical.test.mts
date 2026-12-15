@@ -154,7 +154,7 @@ describe('canonical step matchers', () => {
       ['Given network fault injection is active', ['backend:fault-injection'], 'custodial'],
       ['Given a restricted region gate is active', [], 'custodial'],
       ['Given an unrestricted region is active', [], 'logged-out'],
-      ['Given live BTCMap submission is available', ['backend:btcmap'], 'custodial'],
+      ['Given live BTCMap submission is available', [], 'custodial'],
       ['Given a physical device with NFC is attached', ['physical-device:nfc'], 'custodial'],
       [
         'Given a physical device with biometrics is attached',

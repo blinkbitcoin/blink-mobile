@@ -26,6 +26,7 @@ const SWITCHES: Readonly<Record<string, SwitchSpec>> = {
   'graphql-outage': { flag: 'GraphQL API', choices: OUTAGE_CHOICES },
   'lnurl-outage': { flag: 'LNURL server', choices: OUTAGE_CHOICES },
   'send-fault': { flag: 'Break custodial sends (staging)', choices: SEND_FAULT_CHOICES },
+  'btcmap-fixture': { flag: 'BTC Map fixture', choices: BOOL_CHOICES },
 };
 
 export type DevSwitchResult = { readonly flag: string; readonly choice: string };

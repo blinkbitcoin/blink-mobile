@@ -8,6 +8,12 @@ import {
 import { Screen } from '@app/components/screen';
 import { BLINK_INSTANCES, possibleBlinkInstanceNames, SPARK_EXPLORER_TX_URL } from '@app/config';
 import {
+  BTCMAP_FIXTURE_MODES,
+  BtcMapFixtureMode,
+  setBtcMapFixtureMode,
+  useBtcMapFixtureMode,
+} from '@app/config/btcmap-fixture';
+import {
   FAKE_DEVICE_WALLET_MODES,
   FakeDeviceWalletMode,
   setFakeDeviceWalletMode,
@@ -99,6 +105,7 @@ export const DeveloperScreen: React.FC = () => {
   const sendFaultMode = useSendFaultMode();
   const canInjectSendFaults = isSendFaultInjectionAvailable(appConfig.blinkInstance.id);
   const fakeDeviceWalletMode = useFakeDeviceWalletMode();
+  const btcMapFixtureMode = useBtcMapFixtureMode();
 
   const { data: dataLevel } = useLevelQuery({ fetchPolicy: 'cache-only' });
   const level = String(dataLevel?.me?.defaultAccount?.level);
@@ -590,6 +597,16 @@ export const DeveloperScreen: React.FC = () => {
                 headerStyle={styles.textHeader}
               />
             )}
+            {__DEV__ && (
+              <BtcMapFixtureControls
+                mode={btcMapFixtureMode}
+                buttonStyles={{
+                  selected: styles.selectedInstanceButton,
+                  notSelected: styles.notSelectedInstanceButton,
+                }}
+                headerStyle={styles.textHeader}
+              />
+            )}
           </View>
         </View>
       </ScrollView>
@@ -779,6 +796,36 @@ const FakeDeviceWalletControls: React.FC<{
           title={FAKE_DEVICE_WALLET_MODE_LABELS[option]}
           onPress={() => setFakeDeviceWalletMode(option)}
           {...testProps(`fake device wallet ${option}`)}
+          buttonStyle={style}
+          titleStyle={style}
+          containerStyle={style}
+        />
+      );
+    })}
+  </View>
+);
+
+const BTCMAP_FIXTURE_LABELS: Record<BtcMapFixtureMode, string> = {
+  [BtcMapFixtureMode.Off]: 'Off',
+  [BtcMapFixtureMode.On]: 'On',
+};
+
+const BtcMapFixtureControls: React.FC<{
+  mode: BtcMapFixtureMode;
+  buttonStyles: OutageButtonStyles;
+  headerStyle: StyleProp<TextStyle>;
+}> = ({ mode, buttonStyles, headerStyle }) => (
+  <View>
+    <Text style={headerStyle}>BTC Map fixture</Text>
+    {BTCMAP_FIXTURE_MODES.map((option) => {
+      const isSelected = mode === option;
+      const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
+      return (
+        <Button
+          key={option}
+          title={BTCMAP_FIXTURE_LABELS[option]}
+          onPress={() => setBtcMapFixtureMode(option)}
+          {...testProps(`btcmap fixture ${option}`)}
           buttonStyle={style}
           titleStyle={style}
           containerStyle={style}
