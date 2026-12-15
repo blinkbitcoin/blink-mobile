@@ -16,6 +16,7 @@ Feature: As a non-custodial user, I want to know when my cloud backup stopped up
     And dev scenario "home:stale-cloud-bundle" is active
     And I am on Home
     When Home loads
+    And I scroll down
     Then I see "Update your cloud backup" and "Back up again"
 
   Scenario: Back up again
@@ -23,5 +24,6 @@ Feature: As a non-custodial user, I want to know when my cloud backup stopped up
     And dev scenario "home:stale-cloud-bundle" is active
     And I am on Home
     When Home loads
+    And I scroll down
     And I press "Back up again"
     Then I see "Back up your wallet"

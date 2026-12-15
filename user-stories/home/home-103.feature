@@ -14,6 +14,7 @@ Feature: As a non-custodial user, I want a dismissal to last until something cha
     And dev scenario "home:stale-cloud-bundle" is active
     And I am on Home
     When Home loads
+    And I scroll down
     And I press "Close"
     Then I see "Send" and "Receive"
     And I do not see "Update your cloud backup"
