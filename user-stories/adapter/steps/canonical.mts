@@ -120,6 +120,9 @@ export default [
     if (field === 'Search') return [type(value, text(field))];
     // Phone/email validation code inputs render placeholder "000000" and auto-submit on 6 digits.
     if (field === '6 Digit Code') return [type(value, dynamicText('000000'))];
+    // Conversion screen amount inputs render placeholders "0 SAT" and "$0" rather than wallet labels.
+    if (field === 'Bitcoin') return [type(value, dynamicText('0 SAT')), hideKeyboard()];
+    if (field === 'Dollar') return [type(value, dynamicText('$0')), hideKeyboard()];
     // El Salvador 8-digit fixture numbers fail validation under US (+1) / EU country defaults.
     if (field === 'Phone Number' && value === '66667777') {
       return [
