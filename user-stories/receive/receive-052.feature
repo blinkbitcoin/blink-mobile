@@ -12,6 +12,6 @@ Feature: As a Blink user, I want a failed New reported, so that I do not hand ou
     Given I am logged in
     And dev scenario "receive:address-error" is active
     And I am on "Receive"
-    When I swipe left
+    When I swipe the QR code left
     And I tap "New"
     Then I see "Couldn't generate a new address. Please try again."

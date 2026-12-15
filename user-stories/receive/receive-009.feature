@@ -12,6 +12,6 @@ Feature: As a Blink user, I want an on-chain address, so that I can receive from
   Scenario: On-chain page
     Given I am logged in to a custodial account at Level 1
     And I am on "Receive"
-    When I swipe left
+    When I swipe the QR code left
     Then I see "Bitcoin onchain"
     And I see "Copy"

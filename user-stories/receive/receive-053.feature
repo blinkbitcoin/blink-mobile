@@ -12,7 +12,7 @@ Feature: As a Blink user, I want no switch mid-request, so that the address I ge
     Given I am logged in
     And dev scenario "receive:address-pending" is active
     And I am on "Receive"
-    When I swipe left
+    When I swipe the QR code left
     And I tap "New"
     Then I see "Bitcoin onchain"
     And "Bitcoin" is disabled

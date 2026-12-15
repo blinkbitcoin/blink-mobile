@@ -13,6 +13,6 @@ Feature: As a non-custodial user, I want a fresh address once one has been paid,
     Given my active account is non-custodial
     And a funded non-custodial wallet on regtest
     And I am on "Receive"
-    When I swipe left
+    When I swipe the QR code left
     Then I see "Bitcoin onchain"
     And I see "Copy"

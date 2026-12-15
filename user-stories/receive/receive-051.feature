@@ -13,6 +13,6 @@ Feature: As a Blink user, I want to know why New stopped, so that I wait instead
     Given I am logged in
     And dev scenario "receive:address-rate-limit" is active
     And I am on "Receive"
-    When I swipe left
+    When I swipe the QR code left
     And I tap "New"
     Then I see "Too many new addresses. Please wait a while and try again."

@@ -103,6 +103,8 @@ tags:
       - assertVisible:
           text: Set amount
 - swipe:
+    from:
+      text: QR-Code
     direction: LEFT
 - waitForAnimationToEnd:
     timeout: 5000

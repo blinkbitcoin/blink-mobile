@@ -110,6 +110,8 @@ tags:
       - assertVisible:
           text: Set amount
 - swipe:
+    from:
+      text: QR-Code
     direction: LEFT
 - extendedWaitUntil:
     visible:

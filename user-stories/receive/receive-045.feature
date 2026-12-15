@@ -11,6 +11,6 @@ Feature: As a Blink user, I want to paste my address, so that I can send it to a
   Scenario: Copy
     Given I am logged in
     And I am on "Receive"
-    When I swipe left
+    When I swipe the QR code left
     And I tap "Copy"
     Then I see "Bitcoin address has been copied in the clipboard"
