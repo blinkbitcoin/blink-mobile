@@ -13,9 +13,9 @@ Feature: As a Blink user, I want to copy an address from another app, so that I 
     When I press back
     And I press back
     And I open the app
-    Then I see "Enter your PIN code"
+    Then the PIN keypad is shown
     When I press back
-    Then I see "Enter your PIN code"
+    Then the PIN keypad is shown
     When I tap "1" and "2"
     And I tap "3" and "4"
     Then Home loads

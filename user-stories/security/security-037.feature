@@ -13,7 +13,7 @@ Feature: As a Blink user, I want my account closed off after three tries, so tha
     Given I am logged in to a custodial account
     And I am on "Security and Privacy" with "PIN code" on
     When I open the app
-    Then I see "Enter your PIN code"
+    Then the PIN keypad is shown
     When I tap "9" and "9"
     And I tap "9" and "9"
     And I wait 11 seconds

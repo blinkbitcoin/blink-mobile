@@ -15,4 +15,4 @@ Feature: As a Blink user, I want to trade speed for fee on an on-chain send, so 
     When I type "bcrt1qhnx2y7xgdypncx07dxzhuv5ud43607maevkc3d" into "Invoice or Address"
     And I tap "Next"
     Then I see "Transaction priority"
-    And I see "Priority"
+    And I see text "Priority ~ 10m"

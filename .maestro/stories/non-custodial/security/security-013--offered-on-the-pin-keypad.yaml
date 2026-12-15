@@ -355,18 +355,46 @@ tags:
     stopApp: true
 - extendedWaitUntil:
     visible:
-      text: Enter your PIN code
+      text: "1"
     timeout: 180000
 - runFlow:
-    label: 'story-contract: case differs: "Enter your PIN code"'
+    label: 'story-contract: case differs: "1"'
     when:
       visible:
-        text: Enter your PIN code
+        text: "1"
       notVisible:
-        text: (?-i)Enter your PIN code
+        text: (?-i)1
     commands:
       - assertVisible:
-          text: Enter your PIN code
+          text: "1"
+- extendedWaitUntil:
+    visible:
+      text: "9"
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "9"'
+    when:
+      visible:
+        text: "9"
+      notVisible:
+        text: (?-i)9
+    commands:
+      - assertVisible:
+          text: "9"
+- extendedWaitUntil:
+    visible:
+      text: "0"
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "0"'
+    when:
+      visible:
+        text: "0"
+      notVisible:
+        text: (?-i)0
+    commands:
+      - assertVisible:
+          text: "0"
 - extendedWaitUntil:
     visible:
       text: Forgot PIN\? Remove wallets

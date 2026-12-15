@@ -13,5 +13,5 @@ Feature: As a Blink user, I want a failed removal told, so that I try again.
     Given I am logged in to a custodial account
     And I am on "Security and Privacy" with "PIN code" on
     When I open the app
-    Then I see "Enter your PIN code"
+    Then the PIN keypad is shown
     And I do not see "Forgot PIN? Remove wallets"

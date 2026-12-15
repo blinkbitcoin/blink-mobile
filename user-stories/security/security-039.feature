@@ -12,7 +12,7 @@ Feature: As a Blink user, I want closing the app not to reset the count, so that
   Scenario: The count survives a relaunch
     Given I am on "Security and Privacy" with "PIN code" on
     When I open the app
-    Then I see "Enter your PIN code"
+    Then the PIN keypad is shown
     When I tap "9" and "9"
     And I tap "9" and "9"
     And I open the app

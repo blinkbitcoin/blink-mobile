@@ -14,4 +14,4 @@ Feature: As a Blink user who tapped by mistake, I want to keep my wallets, so th
     And I tap "Forgot PIN? Remove wallets"
     Then the alert "Remove wallets from this device?" opens
     When I tap "Cancel"
-    Then I see "Enter your PIN code"
+    Then the PIN keypad is shown

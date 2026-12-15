@@ -20309,7 +20309,7 @@
       "scenarios": [
         {
           "name": "Unlocking with the PIN",
-          "hash": "sha256:8ecae6f5394e044492a05dc142422dad6a94ef1acd45766ed9e4c103ef678239"
+          "hash": "sha256:ad1b0fce5d678e958e9c085ebb6db940ff69788237bccc6d62b33a5cc304901d"
         }
       ],
       "hash": "sha256:28ce1af21db86f5b4dbe386573181089832b2fb8efc6cf0ca8a21805b65b32a9",
@@ -20336,7 +20336,7 @@
       "scenarios": [
         {
           "name": "One wrong entry",
-          "hash": "sha256:ba3558df3c1454308b003b213e07cbb270aea281293feac3b1f1ab847a1b5e3f"
+          "hash": "sha256:7a9ead3cfe7cd646cc8ba6ac0f4e0d7087bb6c08195057d187db7370e91178e8"
         }
       ],
       "hash": "sha256:78d6f3f4cba535ddbc8206f27dd58b2f218951beeb21a9bd66b217ded4ef0d82",
@@ -20363,7 +20363,7 @@
       "scenarios": [
         {
           "name": "A second wrong entry waits longer",
-          "hash": "sha256:fac2b0a3310090ef26b444590aa43adc81f3ebd9392122829c14189a74ea009b"
+          "hash": "sha256:a2c8f2d404a3094aa10fa14390dcfbd6e234b56176cfc28be9f3cf8ffdab03bf"
         }
       ],
       "hash": "sha256:dbb082ab8a0c8bf35de6d907ca6396837917ae61a74fdde393c89e1db534d3e6",
@@ -20390,7 +20390,7 @@
       "scenarios": [
         {
           "name": "The budget is spent",
-          "hash": "sha256:1d3d8789d4e2fbbea021e4b2c597818200ec9eca88453f47cd088ca1a6c231e2"
+          "hash": "sha256:bcce4aaf96c157d584986356d2b861c516432e5b718993692a7d1921af2e9d96"
         }
       ],
       "hash": "sha256:e02b2c0dbcb361219c6e09f8c368ca83b6cc192833ed8f01c6c4327f9bbf3175",
@@ -20417,7 +20417,7 @@
       "scenarios": [
         {
           "name": "The lock outlives the logout over a stored wallet",
-          "hash": "sha256:0489b0a674e23e2d51c5a1cd770b4775970ac471bd7e481171a7b23d9ae5fe0e"
+          "hash": "sha256:2ecbca60d82ada4480a3f84233297bf5ff5c892b1ed60fffe34aa7f5b216af99"
         }
       ],
       "hash": "sha256:9f5c3cdfc918009a08fc2db3b19d2ea3aa12b465903f1a034754fef018c754b8",
@@ -20444,7 +20444,7 @@
       "scenarios": [
         {
           "name": "The count survives a relaunch",
-          "hash": "sha256:a2d798a0ab08e40b8bc8a35676a1931dcb4360c96997345163e08178d074cf51"
+          "hash": "sha256:8e98269feb255ff4684da64a5ccce3892c69afba60e373e2b51a2b2bd4646f14"
         }
       ],
       "hash": "sha256:719557f361fedbb3d6c5e322326829dd4b1fd3b90a99ad3ae15e954e29df0533",
@@ -20579,7 +20579,7 @@
       "scenarios": [
         {
           "name": "Back after the grace period",
-          "hash": "sha256:566dbbe770f0b2a0434c71bf84b511f5fc4867dd3473ce1e11468b61dc97f1b8"
+          "hash": "sha256:a09b27c7236c62586f9e223f2a0c1a6cf63a9bd82486289051173d1cae965265"
         }
       ],
       "hash": "sha256:8cfe38a162d522d758d0176232964e0bd9d6c3ec927d8e842a7adbfd2469db3d",
@@ -20793,7 +20793,7 @@
       "scenarios": [
         {
           "name": "Offered on the PIN keypad",
-          "hash": "sha256:1ea7c4397215e06f75061d95d2cf049bd0e7ffac28dda9da04f33191b787133d"
+          "hash": "sha256:f24e94a76d84ae61c7c81b33961bd34b7ae7944bd0c5d102f2363b8a8879cf9c"
         }
       ],
       "hash": "sha256:73acdc923994f2199066224627413ffc5ac2e65a23dba2fb7dcd388e5d0eb71b",
@@ -20847,7 +20847,7 @@
       "scenarios": [
         {
           "name": "Keeping them",
-          "hash": "sha256:6eefd43a9c5e20dcbed9b7e6630d779c899d8e1766012429ae44737af6190679"
+          "hash": "sha256:61f146dac5370bda52ff610b61e5b6cb9a6a1ce6cb0f82ebbb69e9074c280088"
         }
       ],
       "hash": "sha256:91bb0ccd20c92b0fa721d94411434debcb839dca6d30eae64beb059ac8a13a69",
@@ -20874,7 +20874,7 @@
       "scenarios": [
         {
           "name": "Nothing to remove",
-          "hash": "sha256:c3538ca95b50ac19f375346f6beb8473c1a20d079bdee29c6d66d4d1d2c6e757"
+          "hash": "sha256:49bb3cfccf2fe02577e6c122eed78b65013d86a6400f41419491f0d2ab27dca6"
         }
       ],
       "hash": "sha256:a9ae5104e1c30fe8c7df4c70d12d4706138cfcb7137560efd5afab9bdcf6a498",
@@ -24057,7 +24057,7 @@
       "scenarios": [
         {
           "name": "Row",
-          "hash": "sha256:00dd3dbbce298996ac5f00192c25665f70bfed2244b6812a2eaa7361e69d0c3d"
+          "hash": "sha256:ed3cd195724c82485e06288b522e888b06858f4cfd0d5a1ddce521880ac3f3da"
         }
       ],
       "hash": "sha256:64e29beef53e51b14ff15a039276857908925b5a5017cc107fdd7e2f22fad34f",

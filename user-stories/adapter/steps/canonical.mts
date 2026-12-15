@@ -117,6 +117,11 @@ export default [
   // Canonical assertions
   Then('I see text {string}', (value) => [expectVisible(dynamicText(value))]),
   Then('I see the {string} icon', (label) => [expectVisible(a11y(label))]),
+  Then('the PIN keypad is shown', () => [
+    expectVisible(text('1')),
+    expectVisible(text('9')),
+    expectVisible(text('0')),
+  ]),
   Then('I do not see {string}', absent),
   Then('I do not see text {string}', (value) => [expectNotVisible(dynamicText(value))]),
   Then('there is no {string}', absent),

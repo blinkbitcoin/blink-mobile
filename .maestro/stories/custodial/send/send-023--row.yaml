@@ -164,18 +164,18 @@ tags:
           text: Transaction priority
 - extendedWaitUntil:
     visible:
-      text: Priority
+      text: Priority ~ 10m
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Priority"'
+    label: 'story-contract: case differs: "Priority ~ 10m"'
     when:
       visible:
-        text: Priority
+        text: Priority ~ 10m
       notVisible:
-        text: (?-i)Priority
+        text: (?-i)Priority ~ 10m
     commands:
       - assertVisible:
-          text: Priority
+          text: Priority ~ 10m
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

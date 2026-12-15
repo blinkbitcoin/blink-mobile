@@ -86,6 +86,11 @@ describe('canonical step matchers', () => {
         null,
       ],
       ['Then I see the "Switch to Bitcoin" icon', [expectVisible(a11y('Switch to Bitcoin'))], null],
+      [
+        'Then the PIN keypad is shown',
+        [expectVisible(text('1')), expectVisible(text('9')), expectVisible(text('0'))],
+        null,
+      ],
       ['Then I do not see "Send"', [expectNotVisible(text('Send'))], null],
       [
         'Then I do not see text "satoshi@blink.sv"',

@@ -13,5 +13,5 @@ Feature: As a Blink user who forgot my PIN, I want a way off the lock screen, so
     Given my active account is non-custodial
     And I am on "Security and Privacy" with "PIN code" on
     When I open the app
-    Then I see "Enter your PIN code"
+    Then the PIN keypad is shown
     And I see "Forgot PIN? Remove wallets"
