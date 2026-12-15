@@ -178,10 +178,8 @@ export const useAccountRestrictions = (accountTypeOverride?: AccountType): Accou
     };
   }
   if (
-    __DEV__ &&
-    isSelfCustodial &&
-    hasDevSparkTokenScenario(devScenario) &&
-    restrictedRegion === FlagOverride.Default
+    restrictedRegion === FlagOverride.Off ||
+    (__DEV__ && isSelfCustodial && hasDevSparkTokenScenario(devScenario))
   ) {
     return {
       dollarBalance: false,
