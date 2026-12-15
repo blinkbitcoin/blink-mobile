@@ -114,7 +114,7 @@ appId: ${APP_ID}
                 delay: 120
             - scrollUntilVisible:
                 element: 'Open logged-out tabs'
-                speed: 90
+                speed: 40
                 timeout: 60000
             - tapOn: 'Open logged-out tabs'
             - extendedWaitUntil:
@@ -203,7 +203,7 @@ appId: ${APP_ID}
                 delay: 200
             - scrollUntilVisible:
                 element: 'Seed contacts'
-                speed: 90
+                speed: 40
                 timeout: 60000
             - tapOn: 'Seed contacts input'
             - inputText: ${output.account.contacts}
@@ -231,7 +231,7 @@ appId: ${APP_ID}
                 delay: 200
             - scrollUntilVisible:
                 element: 'Set non-custodial username'
-                speed: 90
+                speed: 40
                 timeout: 60000
             - tapOn:
                 id: 'Input non-custodial username'
@@ -257,7 +257,7 @@ appId: ${APP_ID}
                 delay: 200
             - scrollUntilVisible:
                 element: 'Apply dev scenario'
-                speed: 90
+                speed: 40
                 timeout: 60000
             - tapOn:
                 id: 'Input dev scenario'

@@ -7,7 +7,7 @@ appId: ${APP_ID}
     commands:
       - scrollUntilVisible:
           element: 'Apply dev scenario'
-          speed: 90
+          speed: 40
           timeout: 60000
       - tapOn:
           id: 'Input dev scenario'
@@ -20,7 +20,7 @@ appId: ${APP_ID}
     commands:
       - scrollUntilVisible:
           element: ${output['dev-switch'].flag}
-          speed: 90
+          speed: 40
           timeout: 60000
       - tapOn:
           text: ${output['dev-switch'].choice}
