@@ -18,10 +18,9 @@ import {
   WalletOrDisplayCurrency,
 } from "@app/types/amounts"
 import { FeeTierOption } from "@app/types/fee-tiers"
-import { ConvertDirection } from "@app/types/payment"
 import { tokenBaseUnitsToCentsExact } from "@app/utils/amounts"
 
-import { buildConversionType } from "../bridge"
+import { usdToBtcSendConversion } from "../bridge"
 import { SparkToken } from "../config"
 import { ScRail } from "../measurement"
 
@@ -63,7 +62,9 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
    * Same holder for every rebuild, as the LNURL detail keeps it: the send hook mints the
    * key into it on the first attempt and reads it back on a retry, so a bitcoin send
    * retried after a throw is refused by the SDK as a duplicate rather than paid twice.
-   * What a lost attempt leaves behind is kept by destination, apart from the detail.
+   * A dollar send converts on the way out and goes without the key (`hasTokenLeg`), so
+   * its retry is held by what a lost attempt leaves behind, kept by destination, apart
+   * from the detail.
    */
   const idempotencyKeyRef: IdempotencyKeyRef = params.idempotencyKeyRef ?? {}
   const paramsWithKey: CreateOnchainParams<T> = {
@@ -111,13 +112,7 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
     amount: isUsdSend ? undefined : BigInt(btcAmount.amount),
     readAmount: isUsdSend ? () => dollarSatsAmount(btcAmount.amount) : undefined,
     dollar: isUsdSend ? dollarPolicy : undefined,
-    conversionOptions: isUsdSend
-      ? {
-          conversionType: buildConversionType(ConvertDirection.UsdToBtc),
-          maxSlippageBps: undefined,
-          completionTimeoutSecs: undefined,
-        }
-      : undefined,
+    conversionOptions: isUsdSend ? usdToBtcSendConversion() : undefined,
     feePolicy,
     quoteRef: isSendingMax ? {} : undefined,
     quoteClockRef: {},

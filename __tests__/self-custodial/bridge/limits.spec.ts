@@ -1,4 +1,7 @@
-import { fetchConversionLimits } from "@app/self-custodial/bridge/limits"
+import {
+  fetchConversionLimits,
+  usdToBtcSendConversion,
+} from "@app/self-custodial/bridge/limits"
 import { ConvertDirection } from "@app/types/payment"
 
 const mockRequireTokenId = jest.fn(() => "usdb-token-id")
@@ -120,5 +123,19 @@ describe("fetchConversionLimits", () => {
       ),
     ).rejects.toThrow("SPARK_TOKEN_IDENTIFIER is not configured for this build")
     expect(fetchConversionLimitsFn).not.toHaveBeenCalled()
+  })
+})
+
+describe("usdToBtcSendConversion", () => {
+  /** A dollar send's quote and send convert USDB alike, held by the SDK's own guard. */
+  it("converts USDB to sats with the SDK's default slippage and timeout", () => {
+    expect(usdToBtcSendConversion()).toEqual({
+      conversionType: {
+        tag: "ToBitcoin",
+        inner: { fromTokenIdentifier: "usdb-token-id" },
+      },
+      maxSlippageBps: undefined,
+      completionTimeoutSecs: undefined,
+    })
   })
 })

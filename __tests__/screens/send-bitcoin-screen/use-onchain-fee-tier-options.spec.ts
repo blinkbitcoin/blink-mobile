@@ -8,6 +8,10 @@ import { SdkFeeError } from "@app/screens/send-bitcoin-screen/hooks/use-onchain-
 import { useOnchainFeeTierOptions } from "@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tier-options"
 import { PayoutSpeed, WalletCurrency } from "@app/graphql/generated"
 import { OnchainFeeQuote } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
+import {
+  createPriceConverters,
+  satsOnlyPriceOfCurrencyInCurrency,
+} from "@app/utils/price-conversion"
 
 const mockSdk = { id: "sdk" } as never
 let mockActiveSdk: unknown = mockSdk
@@ -1087,38 +1091,55 @@ describe("useOnchainFeeTierOptions from the Dollar wallet", () => {
     mockDisplayPriceReady = true
   })
 
-  /** blink-wip#1602: $50 from the Dollar wallet was quoted as 5,000 sats, the cents. */
-  it("quotes a Dollar wallet send in sats, with the conversion it makes", () => {
-    const dollarDetail = {
-      ...buildOnchainDetailRaw(),
-      settlementAmount: {
-        amount: 5000,
-        currency: WalletCurrency.Usd,
-        currencyCode: "USD",
-      },
-      sendingWalletDescriptor: { currency: WalletCurrency.Usd, id: "usd-w" },
-      unitOfAccountAmount: {
-        amount: 5000,
-        currency: WalletCurrency.Usd,
-        currencyCode: "USD",
-      },
-      convertMoneyAmount: (_amount: unknown, currency: WalletCurrency) => ({
-        amount: currency === WalletCurrency.Btc ? 50_000 : 5000,
-        currency,
-        currencyCode: currency,
-      }),
-    }
+  /** $50 typed in the Dollar wallet's own units, priced by `convertMoneyAmount`. */
+  const buildDollarDetail = (convertMoneyAmount: unknown) => ({
+    ...buildOnchainDetailRaw(),
+    settlementAmount: {
+      amount: 5000,
+      currency: WalletCurrency.Usd,
+      currencyCode: "USD",
+    },
+    sendingWalletDescriptor: { currency: WalletCurrency.Usd, id: "usd-w" },
+    unitOfAccountAmount: {
+      amount: 5000,
+      currency: WalletCurrency.Usd,
+      currencyCode: "USD",
+    },
+    convertMoneyAmount,
+  })
+  const renderDollar = (convertMoneyAmount: unknown) =>
     renderHook(() =>
       useOnchainFeeTierOptions({
-        paymentDetail: dollarDetail as never,
+        paymentDetail: buildDollarDetail(convertMoneyAmount) as never,
         isSelfCustodial: true,
         paymentDestination: undefined,
         convertMoneyAmount: undefined,
       }),
     )
 
+  /** blink-wip#1602: $50 from the Dollar wallet was quoted as 5,000 sats, the cents. */
+  it("quotes a Dollar wallet send in sats, with the conversion it makes", () => {
+    const { result } = renderDollar((_amount: unknown, currency: WalletCurrency) => ({
+      amount: currency === WalletCurrency.Btc ? 50_000 : 5000,
+      currency,
+      currencyCode: currency,
+    }))
+
     expect(mockUseOnchainFeeTiers).toHaveBeenLastCalledWith(
       expect.objectContaining({ amountSats: 50_000, isDollarSend: true }),
     )
+    expect(result.current.feeTierErrorMessage).toBeUndefined()
+  })
+
+  /** With no display price (sats-only mode) a dollar amount has no value in sats, so
+   *  nothing is quoted, and amount entry says why instead of Next doing nothing. */
+  it("says the fee can't be calculated for a dollar amount with no display price", () => {
+    const satsOnly = createPriceConverters(satsOnlyPriceOfCurrencyInCurrency, "SAT")
+    const { result } = renderDollar(satsOnly.convertMoneyAmount)
+
+    expect(mockUseOnchainFeeTiers).toHaveBeenLastCalledWith(
+      expect.objectContaining({ amountSats: undefined }),
+    )
+    expect(result.current.feeTierErrorMessage).toBe("Unable to calculate fee")
   })
 })

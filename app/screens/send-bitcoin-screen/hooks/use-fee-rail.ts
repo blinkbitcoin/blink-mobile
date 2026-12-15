@@ -79,6 +79,9 @@ export const useSelfCustodialFeeRail = ({
         ).amount
       : undefined
   const amountSats = btcAmount || undefined
+  /** With no display price (sats-only mode) a dollar amount has no value in sats, so
+   *  nothing can be quoted: amount entry says so, rather than Next doing nothing. */
+  const isUnpriced = btcAmount !== undefined && !Number.isFinite(btcAmount)
   const address = isActive ? paymentDetail?.destination : undefined
 
   const { tiers, error, failures, hasQuote, isQuoting, quote } = useOnchainFeeTiers({
@@ -88,7 +91,8 @@ export const useSelfCustodialFeeRail = ({
     isFeeIncluded: Boolean(paymentDetail?.isFeeIncluded),
     isDollarSend: paymentDetail?.sendingWalletDescriptor.currency === WalletCurrency.Usd,
   })
-  const errorMessage = error ? resolveSdkErrorMessage(error, LL) : undefined
+  const sdkErrorMessage = error ? resolveSdkErrorMessage(error, LL) : undefined
+  const errorMessage = isUnpriced ? LL.common.feeError() : sdkErrorMessage
 
   return {
     tiers,

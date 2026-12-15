@@ -15,7 +15,14 @@ const mockReportError = jest.fn()
 jest.mock("@app/self-custodial/bridge", () => ({
   prepareSend: (...args: unknown[]) => mockPrepareSend(...args),
   extractOnchainFees: (...args: unknown[]) => mockExtractOnchainFees(...args),
-  buildConversionType: (direction: string) => ({ tag: "ToBitcoin", direction }),
+  usdToBtcSendConversion: () => ({
+    conversionType: {
+      tag: "ToBitcoin",
+      direction: jest.requireActual("@app/types/payment").ConvertDirection.UsdToBtc,
+    },
+    maxSlippageBps: undefined,
+    completionTimeoutSecs: undefined,
+  }),
   assertFeePolicyApplied: jest.requireActual("@app/self-custodial/bridge/send")
     .assertFeePolicyApplied,
 }))

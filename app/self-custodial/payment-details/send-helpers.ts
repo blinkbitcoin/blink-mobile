@@ -417,7 +417,8 @@ export const createGetFeeOnchain = <T extends WalletCurrency>(
 
       recordSendAllQuote(params.quoteRef, fees[feeTier])
       recordQuoteClock(params.quoteClockRef, prepared)
-      /** From dollars, review's fee is what the conversion takes and the tier's fee. */
+      /** From dollars, review's fee is what the conversion takes and the tier's fee, and
+       *  review warns when the conversion was raised to leave no dollar dust. */
       if (params.dollar) {
         const quote = quoteOfDollarSend(params.dollar, {
           amount,
@@ -425,7 +426,12 @@ export const createGetFeeOnchain = <T extends WalletCurrency>(
           routingFeeSats: fees[feeTier],
         })
         recordDollarQuote(params.dollar.quoteRef, quote)
-        return { amount: asGetFeeAmount<T>(quote.feeSats) }
+        return {
+          amount: asGetFeeAmount<T>(quote.feeSats),
+          amountAdjustment: mapAmountAdjustment(
+            prepared.conversionEstimate?.amountAdjustment,
+          ),
+        }
       }
       return { amount: asGetFeeAmount<T>(fees[feeTier]) }
     } catch (err) {

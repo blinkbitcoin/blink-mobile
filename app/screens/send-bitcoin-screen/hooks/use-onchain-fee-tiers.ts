@@ -9,9 +9,9 @@ import {
 
 import {
   assertFeePolicyApplied,
-  buildConversionType,
   extractOnchainFees,
   prepareSend,
+  usdToBtcSendConversion,
 } from "@app/self-custodial/bridge"
 import {
   buildZeroTiers,
@@ -19,7 +19,7 @@ import {
   FeeUnit,
   type FeeTierInfo,
 } from "@app/types/fee-tiers"
-import { ConvertDirection, FEE_TIER_ETA_MINUTES } from "@app/types/payment"
+import { FEE_TIER_ETA_MINUTES } from "@app/types/payment"
 import { reportError } from "@app/utils/error-logging"
 
 import { useQuoteStatus } from "./use-quote-status"
@@ -171,13 +171,7 @@ export const useOnchainFeeTiers = ({
           paymentRequest: address,
           amount: BigInt(amountSats),
           feePolicy: isFeeIncluded ? FeePolicy.FeesIncluded : undefined,
-          conversionOptions: isDollarSend
-            ? {
-                conversionType: buildConversionType(ConvertDirection.UsdToBtc),
-                maxSlippageBps: undefined,
-                completionTimeoutSecs: undefined,
-              }
-            : undefined,
+          conversionOptions: isDollarSend ? usdToBtcSendConversion() : undefined,
         })
         if (isStale()) return null
         assertFeePolicyApplied(

@@ -33,7 +33,14 @@ jest.mock("@app/self-custodial/payment-details/send-helpers", () => ({
 }))
 
 jest.mock("@app/self-custodial/bridge", () => ({
-  buildConversionType: (direction: string) => ({ tag: "ToBitcoin", direction }),
+  usdToBtcSendConversion: () => ({
+    conversionType: {
+      tag: "ToBitcoin",
+      direction: jest.requireActual("@app/types/payment").ConvertDirection.UsdToBtc,
+    },
+    maxSlippageBps: undefined,
+    completionTimeoutSecs: undefined,
+  }),
 }))
 
 jest.mock("@app/self-custodial/config", () => ({
