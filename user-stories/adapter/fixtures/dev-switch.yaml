@@ -16,8 +16,8 @@ appId: ${APP_ID}
     commands:
       - tapOn:
           text: 'Blink logo'
-          repeat: 4
-          delay: 120
+          repeat: 3
+          delay: 200
       - runFlow: dev-switch-set.yaml
 - runFlow:
     when:
@@ -36,8 +36,8 @@ appId: ${APP_ID}
           centerElement: true
       - tapOn:
           id: 'Version Build Text'
-          repeat: 5
-          delay: 120
+          repeat: 3
+          delay: 200
       - runFlow: dev-switch-set.yaml
       # Settings is still open above Home (unless a blocking modal like AppUpdate opened).
       - waitForAnimationToEnd:

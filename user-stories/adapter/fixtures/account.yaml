@@ -21,8 +21,8 @@ appId: ${APP_ID}
           timeout: 180000
       - tapOn:
           text: 'Blink logo'
-          repeat: 4
-          delay: 120
+          repeat: 3
+          delay: 200
       - scrollUntilVisible:
           element: '^Local$'
           speed: 50
@@ -94,8 +94,8 @@ appId: ${APP_ID}
           timeout: 180000
       - tapOn:
           text: 'Blink logo'
-          repeat: 4
-          delay: 120
+          repeat: 3
+          delay: 200
       - scrollUntilVisible:
           element: '^Local$'
           speed: 50
@@ -119,8 +119,8 @@ appId: ${APP_ID}
           commands:
             - tapOn:
                 text: 'Blink logo'
-                repeat: 4
-                delay: 120
+                repeat: 3
+                delay: 200
             - scrollUntilVisible:
                 element: 'Open logged-out tabs'
                 speed: 40
@@ -224,13 +224,13 @@ appId: ${APP_ID}
             - scrollUntilVisible:
                 element:
                   id: 'Version Build Text'
-                speed: 55
+                speed: 85
                 timeout: 60000
                 centerElement: true
             - tapOn:
                 id: 'Version Build Text'
-                repeat: 5
-                delay: 120
+                repeat: 3
+                delay: 200
             - scrollUntilVisible:
                 element: 'Seed contacts'
                 speed: 40
@@ -259,13 +259,13 @@ appId: ${APP_ID}
             - scrollUntilVisible:
                 element:
                   id: 'Version Build Text'
-                speed: 55
+                speed: 85
                 timeout: 60000
                 centerElement: true
             - tapOn:
                 id: 'Version Build Text'
-                repeat: 5
-                delay: 120
+                repeat: 3
+                delay: 200
             - scrollUntilVisible:
                 element: 'Set non-custodial username'
                 speed: 40
@@ -292,13 +292,13 @@ appId: ${APP_ID}
             - scrollUntilVisible:
                 element:
                   id: 'Version Build Text'
-                speed: 55
+                speed: 85
                 timeout: 60000
                 centerElement: true
             - tapOn:
                 id: 'Version Build Text'
-                repeat: 5
-                delay: 120
+                repeat: 3
+                delay: 200
             - scrollUntilVisible:
                 element: 'Apply dev scenario'
                 speed: 40
