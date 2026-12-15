@@ -22870,7 +22870,7 @@
       "scenarios": [
         {
           "name": "Tap a contact",
-          "hash": "sha256:2ab3a8cf14e7a922b01daa3c240be5a0a4e07427ecf96f102a2b3207d7a62ed0"
+          "hash": "sha256:0dc2fec62ea9d3e191daa26fd4454bcec96201d024ca5298f91504e6ee6fb7dc"
         }
       ],
       "hash": "sha256:491d99feae2e25361de819e6ed3f22ce1564d346ac5de2c669c590867a3ded1a",
@@ -23545,7 +23545,7 @@
       "scenarios": [
         {
           "name": "Next send",
-          "hash": "sha256:60de2211aafaffbb8ba86a149b810894ed0a7b06a7e66c7e32272a9a83531244"
+          "hash": "sha256:d28927063677e545c462f0375106b59d3416eb3b08a55bce59b469be4965130f"
         }
       ],
       "hash": "sha256:68f24e2ece0201349299553913176036f519676c2c0e441fa967afd575dc7dbd",
@@ -25944,7 +25944,7 @@
       "scenarios": [
         {
           "name": "Receipt opens by itself",
-          "hash": "sha256:c9828dc9036fefa52dc007d88f76c75549016d800e90e860e525d25724cdeba1"
+          "hash": "sha256:85d3df3dfb2bf12753aa2ab0da279690b8cb2e0432743178c66bc42a136b5ae1"
         }
       ],
       "hash": "sha256:59330c61630911403e6b6a3fcf3cd1aa4f6280f6f9337baff1b7315066161304",

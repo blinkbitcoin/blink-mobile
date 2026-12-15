@@ -18,4 +18,4 @@ Feature: As a Blink user, I want my unit remembered, so that I do not swap every
     And I tap text "$5"
     And I press back
     And I tap "Next"
-    Then I see text "SAT"
+    Then I see text "0 SAT"
