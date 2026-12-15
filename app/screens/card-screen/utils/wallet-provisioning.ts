@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { FakeDeviceWalletMode, getFakeDeviceWalletMode } from '@app/config/fake-device-wallet';
 import { recordAppError, toError } from '@app/utils/error-reporting';
 
@@ -16,7 +17,10 @@ const walletBackends = async (): Promise<{
   sdk: MeaWalletSdk | null;
   fetchData: FetchProvisioningData | null;
 }> => {
-  const fakeMode = getFakeDeviceWalletMode();
+  const fakeMode =
+    __DEV__ && getDevScenario() === 'card:mobile-wallet'
+      ? FakeDeviceWalletMode.Adds
+      : getFakeDeviceWalletMode();
   if (fakeMode !== FakeDeviceWalletMode.Off) {
     return { sdk: fakeMeaWalletSdk(fakeMode), fetchData: fakeCardProvisioningData };
   }

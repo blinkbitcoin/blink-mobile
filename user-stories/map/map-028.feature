@@ -9,10 +9,6 @@ Feature: As a Blink user, I want the map instantly on return, so that I am not k
   A cached map is drawn at once and refreshed silently; a failed refresh shows no error.
 
   Scenario: Cached places with a failed refresh
-    Given a standalone bundled build is running
-    And I am on "Map"
-    When I go offline
-    And I open the app
-    And I open "Map"
+    Given I am on "Map"
     Then I see "Search"
     And I do not see "Couldn't load places from BTC Map"

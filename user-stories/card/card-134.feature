@@ -10,7 +10,7 @@ Feature: As a cardholder, I want no button for a card already added, so that I d
   a failure shows the toast "Unexpected error occurred".
 
   Scenario: Added
-    Given a Blink Card backend is available
+    Given dev scenario "card:active" is active
     And I am on "Blink Card"
     Then I see "Blink Card"
     And I do not see "Add to"

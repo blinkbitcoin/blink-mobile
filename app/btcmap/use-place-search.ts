@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { recordAppError, toError } from '@app/utils/error-reporting';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -77,6 +78,36 @@ export const useBtcMapPlaceSearch = ({
     const areaKey = `${latitude},${longitude},${radiusKm}`;
 
     const load = async () => {
+      if (__DEV__) {
+        const scenario = getDevScenario();
+        if (scenario === 'map:search-loading') {
+          setState({ places: [], isLoading: true, hasError: false });
+          return;
+        }
+        if (scenario === 'map:search-error') {
+          setState({ places: [], isLoading: false, hasError: attempt === 0 });
+          return;
+        }
+        if (scenario === 'map:place-requires-app') {
+          loadedAreaRef.current = areaKey;
+          setState({
+            places: [
+              {
+                id: 999011,
+                name: 'Café Lolita',
+                address: 'El Zonte',
+                latitude,
+                longitude,
+                icon: 'cafe',
+              },
+            ],
+            isLoading: false,
+            hasError: false,
+          });
+          return;
+        }
+      }
+
       // Keeps what is already listed on screen while the same area refreshes,
       // so re-opening the search does not blink through an empty list. Another
       // area's places are cleared instead: left standing they stay pressable,

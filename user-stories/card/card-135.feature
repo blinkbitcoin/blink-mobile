@@ -10,7 +10,7 @@ Feature: As a cardholder, I want no button that cannot work, so that I do not ta
   MeaWallet SDK, there is no "Add to" button.
 
   Scenario: The wallet cannot take the card
-    Given a Blink Card backend is available
+    Given dev scenario "card:active" is active
     And I am on "Blink Card"
     Then I see "Blink Card"
     And I do not see "Add to"

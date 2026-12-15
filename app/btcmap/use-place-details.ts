@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { recordAppError, toError } from '@app/utils/error-reporting';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -50,6 +51,21 @@ export const useBtcMapPlaceDetails = (id?: number) => {
     if (!id) return;
 
     const load = async () => {
+      if (__DEV__ && getDevScenario() === 'map:place-requires-app' && id === 999011) {
+        setState({
+          id,
+          attempt,
+          details: {
+            id,
+            name: 'Café Lolita',
+            address: 'El Zonte',
+            requiredAppUrl: 'https://example.app/pay',
+          },
+          isLoading: false,
+          hasError: false,
+        });
+        return;
+      }
       try {
         const details = await fetchPlaceDetails(id);
         if (requestRef.current !== request) return;
