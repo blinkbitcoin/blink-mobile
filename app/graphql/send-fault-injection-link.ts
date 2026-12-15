@@ -55,9 +55,9 @@ const answerDropped = (
     };
   });
 
-/** Whether the client may carry the link: a dev build talking to staging, only. */
+/** Whether the client may carry the link: a dev build talking to staging or local, only. */
 export const isSendFaultInjectionAvailable = (instanceId: string): boolean =>
-  __DEV__ && instanceId === 'Staging';
+  __DEV__ && (instanceId === 'Staging' || instanceId === 'Local');
 
 /**
  * Breaks custodial sends as the developer screen's switch says (send-fault-injection),

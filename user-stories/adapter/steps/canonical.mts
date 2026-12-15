@@ -150,6 +150,15 @@ export default [
   Given('the address server is down', () => [], {
     fixtures: [fixture('dev-switch', { name: 'lnurl-outage', on: 'true' })],
   }),
+  Given('custodial sends drop the answer', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'send-fault', on: 'drop' })],
+  }),
+  Given('custodial sends fail before sending', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'send-fault', on: 'fail' })],
+  }),
+  Given('custodial send history lookups fail', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'send-fault', on: 'history' })],
+  }),
   Given('network fault injection is active', () => [], { requires: [backend('fault-injection')] }),
   Given('a restricted region gate is active', () => [], {
     fixtures: [fixture('dev-switch', { name: 'region-gate', on: 'true' })],

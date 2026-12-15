@@ -11,6 +11,12 @@ type SwitchSpec = { readonly flag: string; readonly choices: Readonly<Record<str
 
 const BOOL_CHOICES: Readonly<Record<string, string>> = { true: 'On', false: 'Off' };
 const OUTAGE_CHOICES: Readonly<Record<string, string>> = { true: 'Refused', false: 'Up' };
+const SEND_FAULT_CHOICES: Readonly<Record<string, string>> = {
+  off: 'Off',
+  drop: 'Drop the answer',
+  fail: 'Fail before sending',
+  history: 'Fail the history lookups',
+};
 
 /** The switches a step can name, by the row the developer screen shows for each. */
 const SWITCHES: Readonly<Record<string, SwitchSpec>> = {
@@ -19,6 +25,7 @@ const SWITCHES: Readonly<Record<string, SwitchSpec>> = {
   'region-gate': { flag: 'restrictedRegion', choices: BOOL_CHOICES },
   'graphql-outage': { flag: 'GraphQL API', choices: OUTAGE_CHOICES },
   'lnurl-outage': { flag: 'LNURL server', choices: OUTAGE_CHOICES },
+  'send-fault': { flag: 'Break custodial sends (staging)', choices: SEND_FAULT_CHOICES },
 };
 
 export type DevSwitchResult = { readonly flag: string; readonly choice: string };

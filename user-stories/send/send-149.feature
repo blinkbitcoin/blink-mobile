@@ -9,7 +9,7 @@ Feature: As a Blink user, I want to retry from review, so that a passing failure
   After a failure the slider returns to its start and can be slid again.
 
   Scenario: Retry
-    Given network fault injection is active
+    Given custodial sends fail before sending
     And my Bitcoin Balance holds 10000 sats
     And I have contacts "maria"
     And I am on "Send"

@@ -20,6 +20,10 @@ describe('dev-switch fixture', () => {
       flag: 'LNURL server',
       choice: 'Up',
     });
+    assert.deepEqual(await devSwitchFixture({ name: 'send-fault', on: 'drop' }), {
+      flag: 'Break custodial sends (staging)',
+      choice: 'Drop the answer',
+    });
   });
 
   it('refuses a switch it does not know, or a state that is not true or false', async () => {

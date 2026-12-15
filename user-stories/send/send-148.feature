@@ -10,7 +10,7 @@ Feature: As a Blink user, I want reassurance when the answer is lost, so that I 
   will arrive safely or stay with you."
 
   Scenario: Lost answer
-    Given network fault injection is active
+    Given custodial sends drop the answer
     And my Bitcoin Balance holds 10000 sats
     And I have contacts "maria"
     And I am on "Send"

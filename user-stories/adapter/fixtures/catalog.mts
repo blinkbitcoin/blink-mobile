@@ -26,8 +26,8 @@ export default {
   'dev-switch': {
     description: 'Sets a feature flag on the app’s developer screen before the steps.',
     params: {
-      name: 'non-custodial | stable-balance | region-gate | graphql-outage | lnurl-outage',
-      on: 'true | false',
+      name: 'non-custodial | stable-balance | region-gate | graphql-outage | lnurl-outage | send-fault',
+      on: 'true | false | off | drop | fail | history',
     },
   },
 };

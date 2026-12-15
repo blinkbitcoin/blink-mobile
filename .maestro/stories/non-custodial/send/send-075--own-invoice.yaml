@@ -53,19 +53,78 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Send
+      text: (?-i)Receive
     centerElement: true
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Send"'
+    label: 'story-contract: case differs: "Receive"'
     when:
       notVisible:
-        text: (?-i)Send
+        text: (?-i)Receive
     commands:
       - scrollUntilVisible:
           element:
-            text: Send
+            text: Receive
           centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Receive
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Receive
+- runFlow:
+    label: 'story-contract: case differs: "Receive"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Receive
+- extendedWaitUntil:
+    visible:
+      text: Share
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Share"'
+    when:
+      visible:
+        text: Share
+      notVisible:
+        text: (?-i)Share
+    commands:
+      - assertVisible:
+          text: Share
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Copy
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Copy
+- runFlow:
+    label: 'story-contract: case differs: "Copy"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Copy
+- back
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -88,20 +147,6 @@ tags:
     commands:
       - tapOn:
           text: Send
-- extendedWaitUntil:
-    visible:
-      text: Send to
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Send to"'
-    when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
-    commands:
-      - assertVisible:
-          text: Send to
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
