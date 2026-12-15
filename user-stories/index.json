@@ -475,7 +475,7 @@
       "scenarios": [
         {
           "name": "Closing fails",
-          "hash": "sha256:0944c944770535d81130f85f090e5803f444ab95e09ce2cc62da8bfbdbddca15"
+          "hash": "sha256:eac8ea8354a5d665a959262d5274f1920e823f1e01fdab672f0de657d9149f30"
         }
       ],
       "hash": "sha256:4175099c490ee5fb0426795c2dead915e3c681e9f062f6a70f71dfdd1f5f6996",
