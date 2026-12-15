@@ -10,6 +10,7 @@ Feature: As a new user, I want to go on to my number, so that I create a phone a
 
   Scenario: Phone flow
     Given I am not logged in
+    And an unrestricted region is active
     When I open "Terms and Conditions"
     And I press "Accept"
     Then the login method screen opens in create-account mode

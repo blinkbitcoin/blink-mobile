@@ -163,6 +163,9 @@ export default [
   Given('a restricted region gate is active', () => [], {
     fixtures: [fixture('dev-switch', { name: 'region-gate', on: 'true' })],
   }),
+  Given('an unrestricted region is active', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'region-gate', on: 'false' })],
+  }),
   Given('live BTCMap submission is available', () => [], { requires: [backend('btcmap')] }),
   Given('a physical device with NFC is attached', () => [], { requires: [device('nfc')] }),
   Given('a physical device with biometrics is attached', () => [], {

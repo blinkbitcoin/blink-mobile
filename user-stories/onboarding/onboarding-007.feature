@@ -12,6 +12,7 @@ Feature: As a new user, I want my region checked only when I actually ask for an
 
   Scenario: Custodial allowed
     Given I am not logged in
+    And an unrestricted region is active
     And the non-custodial feature flag is on
     When I open the Get Started screen
     And I press "Create new account"

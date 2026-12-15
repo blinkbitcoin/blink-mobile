@@ -14060,7 +14060,7 @@
       "scenarios": [
         {
           "name": "Custodial only",
-          "hash": "sha256:56a927f92dea0037964a7973a3282b2f03575b3922678492391d9630465430d1"
+          "hash": "sha256:220b66a3c31b156fba6a424676c6e208a5ec4427f25c36c66ef3af44c4e72e2a"
         }
       ],
       "hash": "sha256:b5f78b7fc75b42a94f5228a5954236e3f77d823a297f91e39a08d86b31d36bc5",
@@ -14249,7 +14249,7 @@
       "scenarios": [
         {
           "name": "Custodial allowed",
-          "hash": "sha256:eaa8cb64aa57f66510983bc1862db5c6d905b99e42ade627210e5819d6202fb1"
+          "hash": "sha256:8a1bfcb744e6d2c106dfaf2a970951af1ff116bea6d291abfb271f6433ca48da"
         }
       ],
       "hash": "sha256:45209117a7f8a7c9d8e3e04b2c7a5f613fd9ac832b9d9d6f52586f0adf9dd89a",
@@ -14410,7 +14410,7 @@
       "scenarios": [
         {
           "name": "Reading the terms",
-          "hash": "sha256:e41ebe745358a65958536bdb5ab701a1ce8247daf28a876bb47f3467dd9a3daf"
+          "hash": "sha256:df53ba5446e41c3d5209f5a2a06af6e6989bcf5fbbf197940720a334fdd28ae9"
         }
       ],
       "hash": "sha256:eca5e8358a32da10c9713e195db789781b72b353188b5e5b9a9af130a14585a8",
@@ -14464,7 +14464,7 @@
       "scenarios": [
         {
           "name": "Phone flow",
-          "hash": "sha256:476ea2332b8879543bab083c3f5897c5ced868c5cd601c68a7824f88bfca1ed2"
+          "hash": "sha256:d77f24209a8668ae7fe2f329907539ed9e1cdd1cea19d7b44e9590f080c35940"
         }
       ],
       "hash": "sha256:08943741c3ed7f613d6506c2884faee2e3df3074dcc30a2624dc98363b66711f",
@@ -14625,7 +14625,7 @@
       "scenarios": [
         {
           "name": "Email during account creation",
-          "hash": "sha256:cd2826b6ff75c064fcd96b57badd15f60b60f3ad975173d3695d6548e0870559"
+          "hash": "sha256:764ceb1f26c4cd61005ee41e749c89d79300a563eb900baf72a001798815f44c"
         }
       ],
       "hash": "sha256:d8095045b457a1c68593442901f799644319e05509dd13d8c6ee7374e33034c1",

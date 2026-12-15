@@ -12,6 +12,7 @@ Feature: As a new user, I want no choice where there is nothing to choose, so th
 
   Scenario: Custodial only
     Given I am not logged in
+    And an unrestricted region is active
     And the non-custodial feature flag is off
     When I open the Get Started screen
     And I press "Create new account"

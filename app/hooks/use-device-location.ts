@@ -231,6 +231,14 @@ const useDeviceLocation = ({
       source: LocationSource.Ip,
     };
   }
+  if (restrictedRegion === FlagOverride.Off) {
+    return {
+      countryCode: 'SV',
+      loading: false,
+      detectionFailed: false,
+      source: LocationSource.Ip,
+    };
+  }
 
   return {
     countryCode,
@@ -316,6 +324,12 @@ export const useIpCountryLookup = (enabled: boolean): IpCountryLookup => {
   if (isLookupEnabled && restrictedRegion === FlagOverride.On) {
     return {
       countryCode: 'IR',
+      isSettled: true,
+    };
+  }
+  if (isLookupEnabled && restrictedRegion === FlagOverride.Off) {
+    return {
+      countryCode: 'SV',
       isSettled: true,
     };
   }

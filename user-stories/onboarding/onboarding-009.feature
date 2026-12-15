@@ -12,6 +12,7 @@ Feature: As a new user, I want to read the terms before I accept them, so that I
 
   Scenario: Reading the terms
     Given I am not logged in
+    And an unrestricted region is active
     When I open "Terms and Conditions"
     And I press "View Terms and Conditions"
     Then I see "Terms and Conditions"
