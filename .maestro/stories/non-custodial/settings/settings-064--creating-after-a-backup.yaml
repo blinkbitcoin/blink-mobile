@@ -172,18 +172,18 @@ tags:
           text: Set Lightning address
 - extendedWaitUntil:
     visible:
-      text: satoshi@10\.0\.2\.2:3000
+      text: satoshi@blink\.sv
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "satoshi@10.0.2.2:3000"'
+    label: 'story-contract: case differs: "satoshi@blink.sv"'
     when:
       visible:
-        text: satoshi@10\.0\.2\.2:3000
+        text: satoshi@blink\.sv
       notVisible:
-        text: (?-i)satoshi@10\.0\.2\.2:3000
+        text: (?-i)satoshi@blink\.sv
     commands:
       - assertVisible:
-          text: satoshi@10\.0\.2\.2:3000
+          text: satoshi@blink\.sv
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

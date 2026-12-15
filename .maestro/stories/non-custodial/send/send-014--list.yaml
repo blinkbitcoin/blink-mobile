@@ -118,32 +118,32 @@ tags:
           text: Or Saved
 - extendedWaitUntil:
     visible:
-      text: maria@10\.0\.2\.2:3000
+      text: maria@blink\.sv
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
+    label: 'story-contract: case differs: "maria@blink.sv"'
     when:
       visible:
-        text: maria@10\.0\.2\.2:3000
+        text: maria@blink\.sv
       notVisible:
-        text: (?-i)maria@10\.0\.2\.2:3000
+        text: (?-i)maria@blink\.sv
     commands:
       - assertVisible:
-          text: maria@10\.0\.2\.2:3000
+          text: maria@blink\.sv
 - extendedWaitUntil:
     visible:
-      text: jackie@10\.0\.2\.2:3000
+      text: jackie@blink\.sv
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "jackie@10.0.2.2:3000"'
+    label: 'story-contract: case differs: "jackie@blink.sv"'
     when:
       visible:
-        text: jackie@10\.0\.2\.2:3000
+        text: jackie@blink\.sv
       notVisible:
-        text: (?-i)jackie@10\.0\.2\.2:3000
+        text: (?-i)jackie@blink\.sv
     commands:
       - assertVisible:
-          text: jackie@10\.0\.2\.2:3000
+          text: jackie@blink\.sv
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

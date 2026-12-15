@@ -159,7 +159,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)jackie@10\.0\.2\.2:3000 is the right address\.
+        text: (?-i)jackie@blink\.sv is the right address\.
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -167,14 +167,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)jackie@10\.0\.2\.2:3000 is the right address\.
+          text: (?-i)jackie@blink\.sv is the right address\.
 - runFlow:
-    label: 'story-contract: case differs: "jackie@10.0.2.2:3000 is the right address."'
+    label: 'story-contract: case differs: "jackie@blink.sv is the right address."'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: jackie@10\.0\.2\.2:3000 is the right address\.
+          text: jackie@blink\.sv is the right address\.
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -199,18 +199,18 @@ tags:
           text: I'm 100% sure
 - extendedWaitUntil:
     visible:
-      text: jackie@10\.0\.2\.2:3000
+      text: jackie@blink\.sv
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "jackie@10.0.2.2:3000"'
+    label: 'story-contract: case differs: "jackie@blink.sv"'
     when:
       visible:
-        text: jackie@10\.0\.2\.2:3000
+        text: jackie@blink\.sv
       notVisible:
-        text: (?-i)jackie@10\.0\.2\.2:3000
+        text: (?-i)jackie@blink\.sv
     commands:
       - assertVisible:
-          text: jackie@10\.0\.2\.2:3000
+          text: jackie@blink\.sv
 - extendedWaitUntil:
     visible:
       text: Add amount

@@ -154,7 +154,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)maria@10\.0\.2\.2:3000
+        text: (?-i)maria@blink\.sv
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -162,14 +162,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)maria@10\.0\.2\.2:3000
+          text: (?-i)maria@blink\.sv
 - runFlow:
-    label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
+    label: 'story-contract: case differs: "maria@blink.sv"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: maria@10\.0\.2\.2:3000
+          text: maria@blink\.sv
 - extendedWaitUntil:
     visible:
       text: (.*\. )?Copied destination to clipboard

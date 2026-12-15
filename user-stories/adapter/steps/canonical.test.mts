@@ -126,6 +126,11 @@ describe('canonical step matchers', () => {
         [expectVisible(dynamicText('maria@blink.sv'))],
         'non-custodial',
       ],
+      [
+        'Then I see text "maria@10.0.2.2:3000"',
+        [expectVisible(dynamicText('maria@blink.sv'))],
+        'non-custodial',
+      ],
       ['Then I see contact handle "maria"', [expectVisible(dynamicText('maria'))], 'custodial'],
       [
         'Given a sanctioned region is active',

@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { usePayments } from '@app/hooks/use-payments';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
@@ -31,6 +32,7 @@ export const usePendingDeposits = (): {
   // Wallet refreshes proxy the SDK's deposit events (ClaimedDeposits /
   // NewDeposits land as wallet refreshes), so they drive the re-fetch below.
   const { wallets } = useSelfCustodialWallet();
+  const devScenario = useDevScenario();
   const [deposits, setDeposits] = useState<PendingDeposit[]>([]);
   // Coordinates concurrent fetches (focus + wallet-refresh + pull-to-refresh)
   // so only the latest in-flight resolution commits state.
@@ -112,6 +114,12 @@ export const usePendingDeposits = (): {
     lastWalletsRef.current = wallets;
     fetchDeposits();
   }, [fetchDeposits, wallets]);
+
+  useEffect(() => {
+    if (__DEV__ && devScenario?.startsWith('sc:unclaimed')) {
+      fetchDeposits();
+    }
+  }, [devScenario, fetchDeposits]);
 
   return { deposits, refetch };
 };

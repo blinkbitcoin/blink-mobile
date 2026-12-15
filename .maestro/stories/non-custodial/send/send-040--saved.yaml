@@ -261,18 +261,18 @@ tags:
           text: Or Saved
 - extendedWaitUntil:
     visible:
-      text: alice@10\.0\.2\.2:3000
+      text: alice@blink\.sv
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "alice@10.0.2.2:3000"'
+    label: 'story-contract: case differs: "alice@blink.sv"'
     when:
       visible:
-        text: alice@10\.0\.2\.2:3000
+        text: alice@blink\.sv
       notVisible:
-        text: (?-i)alice@10\.0\.2\.2:3000
+        text: (?-i)alice@blink\.sv
     commands:
       - assertVisible:
-          text: alice@10\.0\.2\.2:3000
+          text: alice@blink\.sv
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

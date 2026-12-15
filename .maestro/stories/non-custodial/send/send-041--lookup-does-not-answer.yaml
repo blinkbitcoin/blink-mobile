@@ -164,18 +164,18 @@ tags:
           text: Next
 - extendedWaitUntil:
     visible:
-      text: We couldn't check maria@10\.0\.2\.2:3000 right now — Blink's servers aren't responding\.
+      text: We couldn't check maria@blink\.sv right now — Blink's servers aren't responding\.
     timeout: 15000
 - runFlow:
-    label: "story-contract: case differs: \"We couldn't check maria@10.0.2.2:3000 right now — Blink's servers aren't responding.\""
+    label: "story-contract: case differs: \"We couldn't check maria@blink.sv right now — Blink's servers aren't responding.\""
     when:
       visible:
-        text: We couldn't check maria@10\.0\.2\.2:3000 right now — Blink's servers aren't responding\.
+        text: We couldn't check maria@blink\.sv right now — Blink's servers aren't responding\.
       notVisible:
-        text: (?-i)We couldn't check maria@10\.0\.2\.2:3000 right now — Blink's servers aren't responding\.
+        text: (?-i)We couldn't check maria@blink\.sv right now — Blink's servers aren't responding\.
     commands:
       - assertVisible:
-          text: We couldn't check maria@10\.0\.2\.2:3000 right now — Blink's servers aren't responding\.
+          text: We couldn't check maria@blink\.sv right now — Blink's servers aren't responding\.
 - extendedWaitUntil:
     visible:
       text: The address may well be fine\. Try again in a moment, or ask the recipient for an LN invoice or BTC address instead\.

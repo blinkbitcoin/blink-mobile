@@ -31,11 +31,16 @@ import {
 } from '../../../tools/story-contract/src/dsl/index.mts';
 
 const absent = (label: string) => [expectNotVisible(text(label))];
-/** Custodial stories run on the Local backend (`10.0.2.2:3000`), not production `blink.sv`. */
-const localDynamicText = (value: string, namespace: string | null) =>
-  namespace === 'custodial' && value.endsWith('@blink.sv') && value !== 'feedback@blink.sv'
-    ? dynamicText(`${value.slice(0, -'@blink.sv'.length)}@10.0.2.2:3000`)
-    : dynamicText(value);
+/** Custodial stories run on the Local backend (`10.0.2.2:3000`); non-custodial stories use `blink.sv`. */
+const localDynamicText = (value: string, namespace: string | null) => {
+  if (namespace === 'custodial' && value.includes('@blink.sv') && value !== 'feedback@blink.sv') {
+    return dynamicText(value.replaceAll('@blink.sv', '@10.0.2.2:3000'));
+  }
+  if (namespace === 'non-custodial' && value.includes('@10.0.2.2:3000')) {
+    return dynamicText(value.replaceAll('@10.0.2.2:3000', '@blink.sv'));
+  }
+  return dynamicText(value);
+};
 const DIRECTIONS = new Set(['up', 'down', 'left', 'right'] as const);
 type Direction = 'up' | 'down' | 'left' | 'right';
 const FIRST_SECTION_LESSONS = [
