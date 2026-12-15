@@ -155,8 +155,9 @@ appId: ${APP_ID}
                 delay: 200
             - scrollUntilVisible:
                 element: '^Local$'
-                speed: 90
+                speed: 50
                 timeout: 60000
+                centerElement: true
             - tapOn: '^Local$'
             - scrollUntilVisible:
                 element:
