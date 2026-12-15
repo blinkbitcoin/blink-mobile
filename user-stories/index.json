@@ -27668,7 +27668,7 @@
       "scenarios": [
         {
           "name": "The only login method cannot be removed",
-          "hash": "sha256:0ce453ed36669d6e629963fd602b7aed21216b01d5c3084b1370b64863374d6b"
+          "hash": "sha256:8f0ce849539ce461973ca56aeaf4fe76ae731728e756e7d74a30cb2c4a07d462"
         }
       ],
       "hash": "sha256:b0e9f35c5465a246ec097e5a38122143fcaba469c5c7b1528745aa8cf8cf52cf",
@@ -28932,7 +28932,7 @@
       "scenarios": [
         {
           "name": "Active and inactive keys",
-          "hash": "sha256:b37de36dfbf4082b5d8dcaef0a9289a4fd640f97368802ed8ade72c83c8887b7"
+          "hash": "sha256:d836943ce30c950bcc36e4d3cf831473b2b82b871c572165b94587a13e769cac"
         }
       ],
       "hash": "sha256:bff2c06fc9b92c27ae5cd5e73c10766803d5585b6cc5f98eb1f874c68dc027a2",
@@ -28959,7 +28959,7 @@
       "scenarios": [
         {
           "name": "Only inactive keys",
-          "hash": "sha256:6b4c29ca86269d6988a04035ec031953abba8452b4a50ea6e486ca3b59cddfee"
+          "hash": "sha256:301fd714ef732d2987d93c16e228032a59bbffdf2835c56d7b3b286f69530af8"
         }
       ],
       "hash": "sha256:0612a91a41ebd40bdf15a66982ef7dc6e8e920eb6e6b5968f31be912948a6f7b",

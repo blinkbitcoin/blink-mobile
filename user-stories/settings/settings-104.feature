@@ -10,7 +10,14 @@ Feature: As a developer, I want to see why a key stopped, so that I know whether
 
   Scenario: Only inactive keys
     Given I am logged in to a custodial account
-    And network fault injection is active
-    When I open "API integration"
+    And I am on "New API key"
+    When I type "Old" into "Key name"
+    And I tap "Create API key"
+    And I tap "Done"
+    And I tap text "Old"
+    And I tap "Revoke"
     Then I see "Create API key"
-    And I see text "Inactive keys"
+    And I see text "Inactive keys (1)"
+    When I tap text "Inactive keys (1)"
+    Then I see text "Old"
+    And I see "Revoked"
