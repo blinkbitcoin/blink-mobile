@@ -33,7 +33,7 @@ import {
 const absent = (label: string) => [expectNotVisible(text(label))];
 /** Custodial stories run on the Local backend (`10.0.2.2:3000`), not production `blink.sv`. */
 const localDynamicText = (value: string, namespace: string | null) =>
-  namespace === 'custodial' && value.endsWith('@blink.sv')
+  namespace === 'custodial' && value.endsWith('@blink.sv') && value !== 'feedback@blink.sv'
     ? dynamicText(`${value.slice(0, -'@blink.sv'.length)}@10.0.2.2:3000`)
     : dynamicText(value);
 const DIRECTIONS = new Set(['up', 'down', 'left', 'right'] as const);

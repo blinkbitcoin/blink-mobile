@@ -109,18 +109,18 @@ tags:
           text: All set!
 - extendedWaitUntil:
     visible:
-      text: feedback@10\.0\.2\.2:3000
+      text: feedback@blink\.sv
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "feedback@10.0.2.2:3000"'
+    label: 'story-contract: case differs: "feedback@blink.sv"'
     when:
       visible:
-        text: feedback@10\.0\.2\.2:3000
+        text: feedback@blink\.sv
       notVisible:
-        text: (?-i)feedback@10\.0\.2\.2:3000
+        text: (?-i)feedback@blink\.sv
     commands:
       - assertVisible:
-          text: feedback@10\.0\.2\.2:3000
+          text: feedback@blink\.sv
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
