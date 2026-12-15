@@ -11,6 +11,6 @@ Feature: As a Blink user, I want to see that the history is loading, so that an 
 
   Scenario: First open on a slow connection
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "transactions:loading" is active
     When I open the transaction history
     Then I see "Transaction History"

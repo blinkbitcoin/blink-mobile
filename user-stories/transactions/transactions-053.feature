@@ -10,9 +10,8 @@ Feature: As a non-custodial user, I want a failed claim reported, so that I try 
 
   Scenario: Claim refused by the network
     Given my active account is non-custodial
-    And a funded non-custodial wallet on regtest
-    And network fault injection is active
-    When I tap "Unclaimed Deposits"
+    And dev scenario "sc:unclaimed:claim-fail" is active
+    When I tap text "unclaimed deposit"
     And I tap "Claim now"
     Then I see text "Claim failed: timeout"
     And I see text "Claim 50,000 sats"

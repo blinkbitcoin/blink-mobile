@@ -227,6 +227,8 @@ export const createClaimDeposit = (sdk: BreezSdkInterface): ClaimDepositAdapter 
     const scenario = getDevScenario();
     if (__DEV__ && scenario?.startsWith('sc:unclaimed')) {
       syncUnclaimedScenario(scenario);
+      if (scenario === 'sc:unclaimed:claim-fail') return failed('timeout');
+      if (scenario === 'sc:unclaimed:claim-pending') return new Promise(() => {});
       claimedScenarioIds.add(depositId);
       return { status: PaymentResultStatus.Success };
     }

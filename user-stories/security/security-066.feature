@@ -10,8 +10,8 @@ Feature: As a Blink user, I want a wrong code refused, so that 2FA stays.
   and too many tries "Too many attempts. Try again in an hour."
 
   Scenario: A wrong code
-    Given network fault injection is active
-    And I am logged in to a custodial account at Level 1
+    Given I am logged in to a custodial account at Level 1
+    And dev scenario "security:totp-delete-wrong" is active
     When I open Settings and tap "2FA: Enabled"
     And I tap "Continue"
     And I type "000000"

@@ -10,9 +10,8 @@ Feature: As a non-custodial user, I want deposit actions to run one at a time, s
 
   Scenario: Claim in progress
     Given my active account is non-custodial
-    And a funded non-custodial wallet on regtest
-    And network fault injection is active
-    When I tap "Unclaimed Deposits"
+    And dev scenario "sc:unclaimed:claim-pending" is active
+    When I tap text "unclaimed deposit"
     And I tap "Claim now"
     Then I see "Unclaimed Deposits"
     And "Claim now" is disabled

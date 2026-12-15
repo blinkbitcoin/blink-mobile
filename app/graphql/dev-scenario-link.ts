@@ -442,6 +442,64 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       }),
     );
   },
+  'transactions:loading': (op) => {
+    if (op.operationName === 'transactionListForDefaultAccount') return NEVER;
+    return null;
+  },
+  'security:totp-delete-wrong': (op, forward) => {
+    if (op.operationName === 'userTotpDelete') {
+      return of({
+        data: {
+          userTotpDelete: {
+            __typename: 'UserTotpDeletePayload',
+            errors: [
+              {
+                __typename: 'GraphQLApplicationError',
+                code: 'TOTP_CODE_INVALID',
+                message: 'Invalid code',
+              },
+            ],
+            me: null,
+          },
+        },
+      });
+    }
+    if (op.operationName !== 'SettingsScreen') return null;
+    return forward(op).pipe(
+      map((result) => {
+        const data = result.data as { me?: Record<string, unknown> } | undefined;
+        if (!data?.me) return result;
+        return { ...result, data: { ...data, me: { ...data.me, totpEnabled: true } } };
+      }),
+    );
+  },
+  'security:totp-delete-mandatory': (op, forward) => {
+    if (op.operationName === 'userTotpDelete') {
+      return of({
+        data: {
+          userTotpDelete: {
+            __typename: 'UserTotpDeletePayload',
+            errors: [
+              {
+                __typename: 'GraphQLApplicationError',
+                code: 'TOTP_REMOVAL_BALANCE_TOO_HIGH',
+                message: 'Balance too high',
+              },
+            ],
+            me: null,
+          },
+        },
+      });
+    }
+    if (op.operationName !== 'SettingsScreen') return null;
+    return forward(op).pipe(
+      map((result) => {
+        const data = result.data as { me?: Record<string, unknown> } | undefined;
+        if (!data?.me) return result;
+        return { ...result, data: { ...data, me: { ...data.me, totpEnabled: true } } };
+      }),
+    );
+  },
   'onboarding:totp-validate': (op) => {
     if (op.operationName === 'userTotpRegistrationValidate') {
       return of({
