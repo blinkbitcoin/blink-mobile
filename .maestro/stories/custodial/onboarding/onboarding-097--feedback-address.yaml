@@ -109,18 +109,18 @@ tags:
           text: All set!
 - extendedWaitUntil:
     visible:
-      text: feedback@blinkbtc\.com
+      text: Any feedback is most welcome, feel free to ping us at feedback@blinkbtc\.com
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "feedback@blinkbtc.com"'
+    label: 'story-contract: case differs: "Any feedback is most welcome, feel free to ping us at feedback@blinkbtc.com"'
     when:
       visible:
-        text: feedback@blinkbtc\.com
+        text: Any feedback is most welcome, feel free to ping us at feedback@blinkbtc\.com
       notVisible:
-        text: (?-i)feedback@blinkbtc\.com
+        text: (?-i)Any feedback is most welcome, feel free to ping us at feedback@blinkbtc\.com
     commands:
       - assertVisible:
-          text: feedback@blinkbtc\.com
+          text: Any feedback is most welcome, feel free to ping us at feedback@blinkbtc\.com
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
