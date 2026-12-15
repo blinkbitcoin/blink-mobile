@@ -62,6 +62,7 @@ const SEND_FEE_OPS: ReadonlySet<string> = new Set([
   'lnInvoiceSendAllFeeProbe',
   'lnNoAmountUsdInvoiceFeeProbe',
   'onChainTxFee',
+  'onChainTxFeeBySpeed',
   'onChainUsdTxFee',
   'onChainUsdTxFeeAsBtcDenominated',
 ]);
@@ -734,11 +735,22 @@ const createDevScenarioLink = (): ApolloLink =>
   new ApolloLink((operation, forward) => {
     const key = getDevScenario();
     if (!key) return forward(operation);
-    if (key.startsWith('send:onchain-fee:') && operation.operationName === 'onChainTxFee') {
+    if (key.startsWith('send:onchain-fee:')) {
       const amount = Number(key.slice('send:onchain-fee:'.length)) || 500;
-      return of({
-        data: { onChainTxFee: { __typename: 'OnChainTxFee', amount } },
-      });
+      if (operation.operationName === 'onChainTxFee') {
+        return of({
+          data: { onChainTxFee: { __typename: 'OnChainTxFee', amount } },
+        });
+      }
+      if (operation.operationName === 'onChainTxFeeBySpeed') {
+        return of({
+          data: {
+            fast: { __typename: 'OnChainTxFee', amount },
+            medium: { __typename: 'OnChainTxFee', amount },
+            slow: { __typename: 'OnChainTxFee', amount },
+          },
+        });
+      }
     }
     const cardHandled = handleCardScenario(key, operation);
     if (cardHandled) return cardHandled;

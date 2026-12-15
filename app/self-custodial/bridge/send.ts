@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { WalletCurrency } from '@app/graphql/generated';
 import { centsToTokenBaseUnits } from '@app/utils/amounts';
 import { toNumber } from '@app/utils/helper';
@@ -35,6 +36,13 @@ export type OnchainFeeTiers = {
 export const extractOnchainFees = (
   prepared: PrepareSendPaymentResponse,
 ): OnchainFeeTiers | null => {
+  if (__DEV__) {
+    const scenario = getDevScenario();
+    if (scenario?.startsWith('send:onchain-fee:')) {
+      const fee = Number(scenario.slice('send:onchain-fee:'.length)) || 500;
+      return { fast: fee, medium: fee, slow: fee };
+    }
+  }
   if (prepared.paymentMethod?.tag !== MethodTag.BitcoinAddress) return null;
 
   const quote = prepared.paymentMethod.inner.feeQuote;
