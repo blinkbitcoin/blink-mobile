@@ -991,6 +991,9 @@ const sendAfterEarlierAttempts = async <
     reportOutcomeOf(payment)
     const isAnotherSend = isAnotherSendThan(foundRequest, requestedAs)
     if (isAnotherSend) {
+      /** Still pending, it is remembered for what it was asked for before its attempt is
+       *  settled: a send of that amount again waits for it like any other. */
+      rememberIfPending(payment, foundRequest)
       settleAsEarlierSend()
       return asEarlierSend(payment)
     }
@@ -999,11 +1002,19 @@ const sendAfterEarlierAttempts = async <
     return reportedAsSent(payment)
   }
 
-  /** A send that is still pending is remembered, so another one for the same amount
-   *  waits for it to settle. */
-  const rememberIfPending = (payment: Payment | undefined) => {
+  /** A send that is still pending is remembered, by what it was asked for (this send's
+   *  request unless told otherwise), so another one for that amount waits for it to
+   *  settle. */
+  const rememberIfPending = (
+    payment: Payment | undefined,
+    askedFor: RequestedAs | undefined = requestedAs,
+  ) => {
     if (payment?.status !== PaymentStatus.Pending) return
-    const pending = { paymentId: payment.id, requestedAs, recordedAtMs: Date.now() }
+    const pending = {
+      paymentId: payment.id,
+      requestedAs: askedFor,
+      recordedAtMs: Date.now(),
+    }
     attempts.update((current) => withPendingSend(current, pending))
   }
 

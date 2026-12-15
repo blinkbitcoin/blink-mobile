@@ -2578,6 +2578,30 @@ describe("a BIP-21 send with a fixed amount, sent again to the same address", ()
     expect(mockSendPayment).toHaveBeenCalledTimes(1)
   })
 
+  it("still refuses the first QR again while the payment found for it is pending", async () => {
+    await lostFirstSend(50_000)
+    mockFindPaymentUnderKey.mockResolvedValue({
+      status: "found",
+      payment: { ...heldPayment(KEY, BigInt(50_000)), status: PENDING },
+      failed: [],
+    })
+    const other = await send(scanned(60_000), NEXT_KEY)
+    mockLookUpPendingSend.mockResolvedValue({ status: "pending" })
+
+    const again = await send(scanned(50_000), "33333333-3333-4333-8333-333333333333")
+
+    expect(other.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentFound)
+    expect(lostAttemptsTo(address).pendingSends).toEqual([
+      expect.objectContaining({
+        paymentId: KEY,
+        requestedAs: expect.objectContaining({ settlement: "BTC:50000" }),
+      }),
+    ])
+    expect(again.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentPending)
+    expect(again.extraInfo?.earlierPaymentId).toBe(KEY)
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+  })
+
   it("sends the other amount once the sender confirms it again", async () => {
     await lostFirstSend(50_000)
     heldUnderFirstKey(50_000)
