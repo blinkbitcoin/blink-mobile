@@ -12,7 +12,6 @@ appId: ${APP_ID}
       - tapOn:
           id: 'Input dev scenario'
       - inputText: ${output['dev-switch'].scenario}
-      - hideKeyboard
       - tapOn: 'Apply dev scenario'
 - runFlow:
     when:

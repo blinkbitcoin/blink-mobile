@@ -233,7 +233,6 @@ appId: ${APP_ID}
                 timeout: 60000
             - tapOn: 'Seed contacts input'
             - inputText: ${output.account.contacts}
-            - hideKeyboard
             - tapOn: 'Seed contacts'
             - extendedWaitUntil:
                 visible: 'Contacts seeded'
@@ -265,7 +264,6 @@ appId: ${APP_ID}
             - tapOn:
                 id: 'Input non-custodial username'
             - inputText: ${output.account.username}
-            - hideKeyboard
             - tapOn: 'Set non-custodial username'
             - back
             - back
@@ -294,7 +292,6 @@ appId: ${APP_ID}
             - tapOn:
                 id: 'Input dev scenario'
             - inputText: ${output.account.devScenario}
-            - hideKeyboard
             - tapOn: 'Apply dev scenario'
             - back
             - extendedWaitUntil:
