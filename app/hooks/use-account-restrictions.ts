@@ -1,6 +1,8 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { FlagOverride, useFeatureFlagOverrides } from '@app/config/feature-flag-overrides';
 import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
 import { useCustodialRestrictions } from '@app/custodial/providers/restrictions';
+import { hasDevSparkTokenScenario } from '@app/self-custodial/config';
 import {
   GateReason,
   type Restrictions,
@@ -151,6 +153,7 @@ const useRestrictionRegion = (isSelfCustodialPrediction: boolean): RestrictionRe
 export const useAccountRestrictions = (accountTypeOverride?: AccountType): AccountRestrictions => {
   const { accountType: activeAccountType } = useActiveWallet();
   const { restrictedRegion } = useFeatureFlagOverrides();
+  const devScenario = useDevScenario();
   const { selfCustodialDollarBalanceBlockedCountries, selfCustodialTransferBlockedCountries } =
     useRemoteConfig();
   const { remoteConfigReady } = useFeatureFlags();
@@ -170,6 +173,19 @@ export const useAccountRestrictions = (accountTypeOverride?: AccountType): Accou
     return {
       dollarBalance: true,
       transfer: true,
+      isSettled: true,
+      isRegionDetermined: true,
+    };
+  }
+  if (
+    __DEV__ &&
+    isSelfCustodial &&
+    hasDevSparkTokenScenario(devScenario) &&
+    restrictedRegion === FlagOverride.Default
+  ) {
+    return {
+      dollarBalance: false,
+      transfer: false,
       isSettled: true,
       isRegionDetermined: true,
     };
