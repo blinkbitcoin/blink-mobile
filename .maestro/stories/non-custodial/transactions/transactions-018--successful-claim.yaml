@@ -19,9 +19,16 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial","bitcoinSats":"10000"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"sc:unclaimed"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
@@ -33,7 +40,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Unclaimed Deposits
+        text: (?-i)unclaimed deposit
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -41,14 +48,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Unclaimed Deposits
+          text: (?-i)unclaimed deposit
 - runFlow:
-    label: 'story-contract: case differs: "Unclaimed Deposits"'
+    label: 'story-contract: case differs: "unclaimed deposit"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Unclaimed Deposits
+          text: unclaimed deposit
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

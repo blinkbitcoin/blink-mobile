@@ -12,8 +12,8 @@ Feature: As a non-custodial user, I want to send a stuck deposit back to an on-c
 
   Scenario: Opening the refund panel
     Given my active account is non-custodial
-    And a funded non-custodial wallet on regtest
-    When I tap "Unclaimed Deposits"
+    And dev scenario "sc:unclaimed" is active
+    When I tap text "unclaimed deposit"
     And I tap "Refund"
     Then I see "Bitcoin address for refund" and "Network fee"
     And I see "Priority", "Standard" and "Economy"

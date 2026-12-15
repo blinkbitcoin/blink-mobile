@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { toBtcMoneyAmount } from '@app/types/amounts';
 import {
   type ClaimDepositAdapter,
@@ -99,8 +100,100 @@ export const parseDepositId = (depositId: string): { txid: string; vout: number 
   return { txid, vout };
 };
 
+let lastUnclaimedScenario: string | null = null;
+const claimedScenarioIds = new Set<string>();
+const refundedScenarioIds = new Set<string>();
+
+const syncUnclaimedScenario = (scenario: string): void => {
+  if (scenario !== lastUnclaimedScenario) {
+    lastUnclaimedScenario = scenario;
+    claimedScenarioIds.clear();
+    refundedScenarioIds.clear();
+  }
+};
+
+const getDevScenarioDeposits = (): PendingDeposit[] | null => {
+  const scenario = getDevScenario();
+  if (!__DEV__ || !scenario?.startsWith('sc:unclaimed')) return null;
+  syncUnclaimedScenario(scenario);
+
+  const txA = 'a'.repeat(64);
+  const txB = 'b'.repeat(64);
+  let base: PendingDeposit[];
+  if (scenario === 'sc:unclaimed:empty') {
+    base = [];
+  } else if (scenario === 'sc:unclaimed:fee') {
+    base = [
+      {
+        id: `${txA}:0`,
+        txid: txA,
+        vout: 0,
+        amount: toBtcMoneyAmount(50_000),
+        status: DepositStatus.FeeExceeded,
+        errorReason: DepositErrorReason.FeeExceeded,
+        requiredFeeSats: 3_000,
+      },
+    ];
+  } else if (scenario === 'sc:unclaimed:immature') {
+    base = [
+      {
+        id: `${txA}:0`,
+        txid: txA,
+        vout: 0,
+        amount: toBtcMoneyAmount(50_000),
+        status: DepositStatus.Immature,
+        errorReason: null,
+      },
+    ];
+  } else if (scenario === 'sc:unclaimed:refunded') {
+    base = [
+      {
+        id: `${txA}:0`,
+        txid: txA,
+        vout: 0,
+        amount: toBtcMoneyAmount(50_000),
+        status: DepositStatus.Refunded,
+        errorReason: null,
+      },
+      {
+        id: `${txB}:0`,
+        txid: txB,
+        vout: 0,
+        amount: toBtcMoneyAmount(2_000),
+        status: DepositStatus.Claimable,
+        errorReason: null,
+      },
+    ];
+  } else {
+    base = [
+      {
+        id: `${txA}:0`,
+        txid: txA,
+        vout: 0,
+        amount: toBtcMoneyAmount(50_000),
+        status: DepositStatus.Claimable,
+        errorReason: null,
+      },
+      {
+        id: `${txB}:0`,
+        txid: txB,
+        vout: 0,
+        amount: toBtcMoneyAmount(2_000),
+        status: DepositStatus.Claimable,
+        errorReason: null,
+      },
+    ];
+  }
+
+  return base
+    .filter((d) => !claimedScenarioIds.has(d.id))
+    .map((d) => (refundedScenarioIds.has(d.id) ? { ...d, status: DepositStatus.Refunded } : d));
+};
+
 export const createListPendingDeposits = (sdk: BreezSdkInterface): ListPendingDepositsAdapter => {
   return async () => {
+    const devDeposits = getDevScenarioDeposits();
+    if (devDeposits !== null) return { deposits: devDeposits };
     try {
       const deposits = await listDeposits(sdk);
       return {
@@ -131,6 +224,12 @@ export const createClaimDeposit = (sdk: BreezSdkInterface): ClaimDepositAdapter 
   claimDeposit: async ({ depositId, maxFeeSats }) => {
     const parsed = parseDepositId(depositId);
     if (!parsed) return failed(`Invalid depositId: ${depositId}`);
+    const scenario = getDevScenario();
+    if (__DEV__ && scenario?.startsWith('sc:unclaimed')) {
+      syncUnclaimedScenario(scenario);
+      claimedScenarioIds.add(depositId);
+      return { status: PaymentResultStatus.Success };
+    }
     try {
       return toClaimResult(await claimDeposit({ sdk, ...parsed, maxFeeSats }));
     } catch (err) {
@@ -149,6 +248,12 @@ export const createClaimDeposit = (sdk: BreezSdkInterface): ClaimDepositAdapter 
   refundDeposit: async ({ depositId, destinationAddress, feeRateSatPerVb }) => {
     const parsed = parseDepositId(depositId);
     if (!parsed) return failed(`Invalid depositId: ${depositId}`);
+    const scenario = getDevScenario();
+    if (__DEV__ && scenario?.startsWith('sc:unclaimed')) {
+      syncUnclaimedScenario(scenario);
+      refundedScenarioIds.add(depositId);
+      return { status: PaymentResultStatus.Success };
+    }
     try {
       await refundDeposit({ sdk, ...parsed, destinationAddress, feeRateSatPerVb });
       return { status: PaymentResultStatus.Success };

@@ -11,6 +11,7 @@ Feature: As a non-custodial user, I want to follow a confirming deposit, so that
 
   Scenario: Non-custodial immature deposit
     Given a funded non-custodial wallet on regtest
+    And dev scenario "sc:unclaimed:immature" is active
     And I am on Home
     When Home loads
     And I tap text "pending"

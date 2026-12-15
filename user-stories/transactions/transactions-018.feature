@@ -12,8 +12,8 @@ Feature: As a non-custodial user, I want to claim a stuck deposit, so that the s
 
   Scenario: Successful claim
     Given my active account is non-custodial
-    And a funded non-custodial wallet on regtest
-    When I tap "Unclaimed Deposits"
+    And dev scenario "sc:unclaimed" is active
+    When I tap text "unclaimed deposit"
     And I tap "Claim now"
     Then I see "Deposit claimed successfully"
     And I do not see text "Claim 50,000 sats"
