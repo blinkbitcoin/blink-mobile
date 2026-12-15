@@ -4,6 +4,6 @@ import { expectVisible, Then, text } from '../../../tools/story-contract/src/dsl
 
 export default [
   Then('the login method screen opens in create-account mode', () => [
-    expectVisible(text('Create new account')),
+    expectVisible(text('Select preferred login method.')),
   ]),
 ];

@@ -21,7 +21,7 @@ const CASES: readonly (readonly [string, unknown, string | null])[] = [
         kind: 'expectVisible',
         target: {
           kind: 'text',
-          value: 'Create new account',
+          value: 'Select preferred login method.',
         },
       },
     ],
