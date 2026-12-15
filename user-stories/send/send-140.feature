@@ -9,10 +9,12 @@ Feature: As a Blink user, I want no nagging when on-chain is cheap, so that revi
   At 2% or less no recommendation is shown.
 
   Scenario: Cheap
-    Given network fault injection is active
-    And my Bitcoin Balance holds 100000 sats
+    Given my Bitcoin Balance holds 100000 sats
+    And dev scenario "send:onchain-fee:50" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I tap text "50000"
     And I tap "Next"
     Then I see "Slide to send"
     And I do not see "High fee. We recommend Lightning."

@@ -709,6 +709,12 @@ const createDevScenarioLink = (): ApolloLink =>
   new ApolloLink((operation, forward) => {
     const key = getDevScenario();
     if (!key) return forward(operation);
+    if (key.startsWith('send:onchain-fee:') && operation.operationName === 'onChainTxFee') {
+      const amount = Number(key.slice('send:onchain-fee:'.length)) || 500;
+      return of({
+        data: { onChainTxFee: { __typename: 'OnChainTxFee', amount } },
+      });
+    }
     const cardHandled = handleCardScenario(key, operation);
     if (cardHandled) return cardHandled;
     const handler = SCENARIOS[key];

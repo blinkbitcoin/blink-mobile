@@ -10,9 +10,11 @@ Feature: As a Blink user, I want a send-all that would leave nothing refused, so
   you're sending".
 
   Scenario: Fee swallows it
-    Given network fault injection is active
-    And my Bitcoin Balance holds 200 sats
+    Given my Bitcoin Balance holds 200 sats
+    And dev scenario "send:onchain-fee:500" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I tap text "100%"
     And I tap "Next"
     Then I see "The network fee is more than the amount you're sending"

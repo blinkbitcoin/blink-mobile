@@ -10,9 +10,11 @@ Feature: As a Blink user, I want a nudge toward Lightning when on-chain is expen
   under the amount and the details card is outlined in amber.
 
   Scenario: Costly
-    Given network fault injection is active
-    And my Bitcoin Balance holds 20000 sats
+    Given my Bitcoin Balance holds 20000 sats
+    And dev scenario "send:onchain-fee:500" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I tap text "5000"
     And I tap "Next"
     Then I see "High fee. We recommend Lightning."
