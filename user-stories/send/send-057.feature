@@ -9,7 +9,7 @@ Feature: As a Blink user, I want to know a code's service is down, so that I try
   A code whose service cannot be reached shows "Code Not Available".
 
   Scenario: Service error
-    Given the scanner is open
-    And network fault injection is active
+    Given dev scenario "send:scan:service-error" is active
+    And the scanner is open
     When I wait 1 seconds
     Then I see "Code Not Available"
