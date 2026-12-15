@@ -10,6 +10,6 @@ Feature: As a cardholder, I want to know why my card is not shown, so that I do 
   available**.
 
   Scenario: No card
-    Given I am logged in on Staging with no card
-    When I open the card dashboard
+    Given dev scenario "card:none" is active
+    When I open the deep link "blink://card"
     Then I see "No cards available"

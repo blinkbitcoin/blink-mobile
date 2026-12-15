@@ -95,7 +95,7 @@ export const handleCardScenario = (
             defaultAccount: {
               __typename: 'ConsumerAccount',
               id: 'fixture-account-1',
-              cards: [card],
+              cards: scenario === 'card:none' ? [] : [card],
               cardConsumerApplications: [
                 {
                   __typename: 'CardConsumerApplication',
@@ -151,7 +151,7 @@ export const handleCardScenario = (
             defaultAccount: {
               __typename: 'ConsumerAccount',
               id: 'fixture-account-1',
-              cards: [card],
+              cards: scenario === 'card:none' ? [] : [card],
             },
           },
         },
@@ -170,7 +170,7 @@ export const handleCardScenario = (
               firstName: 'Satoshi',
               lastName: 'Nakamoto',
               onboardingStatus: 'APPROVED',
-              cards: [card],
+              cards: scenario === 'card:none' ? [] : [card],
             },
           },
         },

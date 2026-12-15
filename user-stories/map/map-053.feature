@@ -9,7 +9,6 @@ Feature: As a Blink user browsing the map, I want places proposed by verified ac
   A level-one account sees no Add to map button.
 
   Scenario: Level-one account
-    Given a standalone bundled build is running
-    And a signed-in custodial user at level one
-    When they open the "Map" tab
-    Then no "Add to map" button is shown
+    Given I am logged in to a custodial account at Level 1
+    When I open "Map"
+    Then I do not see "Add to map"
