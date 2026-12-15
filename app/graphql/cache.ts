@@ -102,11 +102,10 @@ export const createCache = () =>
         },
       },
       Card: {
-        /** A card's limits and toggles come as whole lists without ids, so the latest
-         *  list replaces the cached one, a lifted limit included. */
+        /** A card's limit windows and toggles come as one object without an id, so the
+         *  latest answer replaces the cached one, a lifted limit included. */
         fields: {
-          spendingLimits: { merge: false },
-          spendingToggles: { merge: false },
+          spendingControls: { merge: false },
         },
       },
       Query: {

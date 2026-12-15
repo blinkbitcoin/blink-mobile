@@ -3318,14 +3318,10 @@
       "monthlySpending": "Cheltuieli lunare",
       "spendingLimitsTitle": "Limite de cheltuieli",
       "dailyLimit": "Limita zilnică",
-      "dailyLimitHelper": "Suma maximă pe care o poți cheltui pe zi",
       "monthlyLimit": "Limite de cheltuieli lunare",
-      "monthlyLimitHelper": "Suma maximă pe care o poți cheltui pe lună",
       "atmLimitsTitle": "Limite de retragere ATM",
       "dailyAtmLimit": "Limite zilnice ATM",
-      "dailyAtmLimitHelper": "Retragere maximă la ATM pe zi",
       "monthlyAtmLimit": "Limita lunară ATM",
-      "monthlyAtmLimitHelper": "Retragere maximă la ATM pe lună",
       "transactionTypesTitle": "Tipuri de tranzacții",
       "TransactionTypes": {
         "ecommerce": "Cumpărături online",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Limita a fost actualizată cu succes",
       "limitUpdateError": "Nu s-a putut actualiza limita",
       "limitMustBePositive": "Limita trebuie să fie mai mare decât zero",
-      "atmToggleError": "Nu s-au putut actualiza retragerile ATM",
-      "atmControlsLoadError": "Nu s-au putut încărca limitele ATM",
-      "invalidLimitAmount": "Introdu o sumă validă cu cel mult 2 zecimale"
+      "invalidLimitAmount": "Introdu o sumă validă cu cel mult 2 zecimale",
+      "spentLast24Hours": "Cheltuit în ultimele 24 de ore: {spent}",
+      "spentLast30Days": "Cheltuit în ultimele 30 de zile: {spent}",
+      "maximumAmount": "Maxim {maximum}",
+      "limitAboveMaximum": "Limita poate fi de cel mult {maximum}",
+      "toggleUpdateError": "Nu s-a putut actualiza această setare",
+      "controlsLoadError": "Nu s-au putut încărca limitele cardului"
     },
     "CardFeeSchedule": {
       "title": "Grila de taxe a cardului Blink",

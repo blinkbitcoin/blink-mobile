@@ -3393,14 +3393,10 @@
             "monthlySpending": "Gasto mensal",
             "spendingLimitsTitle": "Limites de gasto",
             "dailyLimit": "Limite diário",
-            "dailyLimitHelper": "Valor máximo que você pode gastar por dia",
             "monthlyLimit": "Limites de gastos mensais",
-            "monthlyLimitHelper": "Valor máximo que você pode gastar por mês",
             "atmLimitsTitle": "Limites de saque no caixa",
             "dailyAtmLimit": "Limites diários de caixa",
-            "dailyAtmLimitHelper": "Saque máximo no caixa por dia",
             "monthlyAtmLimit": "Limite mensal no caixa",
-            "monthlyAtmLimitHelper": "Saque máximo no caixa por mês",
             "transactionTypesTitle": "Tipos de transação",
             "TransactionTypes": {
                 "ecommerce": "Compras online",
@@ -3415,9 +3411,13 @@
             "limitUpdateSuccess": "Limite atualizado com sucesso",
             "limitUpdateError": "Falha ao atualizar o limite",
             "limitMustBePositive": "O limite deve ser maior que zero",
-            "atmToggleError": "Falha ao atualizar os saques no caixa",
-            "atmControlsLoadError": "Não foi possível carregar seus limites de caixa",
-            "invalidLimitAmount": "Insira um valor válido com até 2 casas decimais"
+            "invalidLimitAmount": "Insira um valor válido com até 2 casas decimais",
+            "spentLast24Hours": "Gasto nas últimas 24 horas: {spent}",
+            "spentLast30Days": "Gasto nos últimos 30 dias: {spent}",
+            "maximumAmount": "Máximo {maximum}",
+            "limitAboveMaximum": "O limite pode ser no máximo {maximum}",
+            "toggleUpdateError": "Não foi possível atualizar esta opção",
+            "controlsLoadError": "Não foi possível carregar os limites do seu cartão"
         },
         "CardStatements": {
             "title": "Movimentos",

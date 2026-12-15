@@ -541,6 +541,11 @@ export type Card = {
   /** When a PIN change through `cardPinUpdate` last succeeded; null if never. */
   readonly pinSetAt?: Maybe<Scalars['DateTime']['output']>;
   readonly shippingAddress?: Maybe<ShippingAddress>;
+  /**
+   * The card's limits screen: current spending per window, the limits and
+   * their maxima, and the toggles.
+   */
+  readonly spendingControls: CardSpendingControls;
   readonly spendingLimitStatus: ReadonlyArray<SpendingLimitStatus>;
   readonly spendingLimits: ReadonlyArray<SpendingLimit>;
   readonly spendingToggles: ReadonlyArray<SpendingToggle>;
@@ -897,6 +902,16 @@ export type CardSecretsEncrypted = {
   readonly expirationMonth?: Maybe<Scalars['String']['output']>;
   /** The card's expiry year (`YYYY`); null until Rain issued the card. */
   readonly expirationYear?: Maybe<Scalars['String']['output']>;
+};
+
+/**
+ * Everything the card's limits screen shows: each limited window, set or
+ * not, and each toggle, on unless the member turned it off.
+ */
+export type CardSpendingControls = {
+  readonly __typename: 'CardSpendingControls';
+  readonly toggles: ReadonlyArray<SpendingToggle>;
+  readonly windows: ReadonlyArray<SpendingWindow>;
 };
 
 export type CardSpendingLimitRemoveInput = {
@@ -3040,7 +3055,11 @@ export type ShippingAddressInput = {
 };
 
 export const SpendingCategory = {
-  Atm: 'ATM'
+  Atm: 'ATM',
+  Contactless: 'CONTACTLESS',
+  Online: 'ONLINE',
+  /** Every card payment, ATM withdrawals included. */
+  Spending: 'SPENDING'
 } as const;
 
 export type SpendingCategory = typeof SpendingCategory[keyof typeof SpendingCategory];
@@ -3070,6 +3089,21 @@ export type SpendingToggle = {
   readonly __typename: 'SpendingToggle';
   readonly category: SpendingCategory;
   readonly enabled: Scalars['Boolean']['output'];
+};
+
+/** One limited window of the card, whether a limit is set on it or not. */
+export type SpendingWindow = {
+  readonly __typename: 'SpendingWindow';
+  readonly category: SpendingCategory;
+  /** The member's limit; null when none is set. */
+  readonly limitCents?: Maybe<Scalars['Int']['output']>;
+  /** The highest limit the member can set; null when there's no maximum. */
+  readonly maximumCents?: Maybe<Scalars['Int']['output']>;
+  readonly period: SpendingPeriod;
+  /** What remains of the limit; null when none is set. */
+  readonly remainingCents?: Maybe<Scalars['Int']['output']>;
+  /** Spent in the rolling window (24 hours or 30 days). */
+  readonly spentCents: Scalars['Int']['output'];
 };
 
 export type StatefulNotification = {
@@ -3924,7 +3958,7 @@ export type CardCollateralBalanceQuery = { readonly __typename: 'Query', readonl
 export type CardQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CardQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly lastFour: string, readonly cardType: CardType, readonly status: CardStatus, readonly createdAt: string, readonly dailyLimitCents?: number | null, readonly monthlyLimitCents?: number | null }>, readonly cardConsumerApplications: ReadonlyArray<{ readonly __typename: 'ConsumerApplication', readonly id: string, readonly applicationStatus: ApplicationStatus }> } } | null };
+export type CardQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly lastFour: string, readonly cardType: CardType, readonly status: CardStatus, readonly createdAt: string }>, readonly cardConsumerApplications: ReadonlyArray<{ readonly __typename: 'ConsumerApplication', readonly id: string, readonly applicationStatus: ApplicationStatus }> } } | null };
 
 export type CardHolderQueryVariables = Exact<{
   cardId: Scalars['ID']['input'];
@@ -4079,12 +4113,12 @@ export type CardTransactionsPaginatedQueryVariables = Exact<{
 
 export type CardTransactionsPaginatedQuery = { readonly __typename: 'Query', readonly cardTransactionsPaginated: { readonly __typename: 'CardTransactionConnection', readonly edges: ReadonlyArray<{ readonly __typename: 'CardTransactionEdge', readonly cursor: string, readonly node: { readonly __typename: 'CardTransaction', readonly cardId: string, readonly id: string, readonly amount: number, readonly currency: string, readonly merchantName: string, readonly merchantCategory?: string | null, readonly enrichedMerchantCategory?: string | null, readonly merchantCategoryCode?: string | null, readonly merchantCity?: string | null, readonly merchantCountry?: string | null, readonly status: TransactionStatus, readonly createdAt: string, readonly satsAmount?: number | null, readonly btcRate?: number | null, readonly cardLastFour?: string | null, readonly paymentMethod?: CardPaymentMethod | null, readonly declineReason?: CardDeclineReason | null } }>, readonly pageInfo: { readonly __typename: 'CardTransactionPageInfo', readonly endCursor?: string | null, readonly hasNextPage: boolean, readonly hasPreviousPage: boolean, readonly startCursor?: string | null } } };
 
-export type CardSpendingControlsFragment = { readonly __typename: 'Card', readonly id: string, readonly spendingLimits: ReadonlyArray<{ readonly __typename: 'SpendingLimit', readonly category: SpendingCategory, readonly period: SpendingPeriod, readonly limitCents: number }>, readonly spendingToggles: ReadonlyArray<{ readonly __typename: 'SpendingToggle', readonly category: SpendingCategory, readonly enabled: boolean }> };
+export type CardSpendingControlsFragment = { readonly __typename: 'Card', readonly id: string, readonly spendingControls: { readonly __typename: 'CardSpendingControls', readonly windows: ReadonlyArray<{ readonly __typename: 'SpendingWindow', readonly category: SpendingCategory, readonly period: SpendingPeriod, readonly spentCents: number, readonly limitCents?: number | null, readonly maximumCents?: number | null }>, readonly toggles: ReadonlyArray<{ readonly __typename: 'SpendingToggle', readonly category: SpendingCategory, readonly enabled: boolean }> } };
 
 export type CardSpendingControlsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CardSpendingControlsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly spendingLimits: ReadonlyArray<{ readonly __typename: 'SpendingLimit', readonly category: SpendingCategory, readonly period: SpendingPeriod, readonly limitCents: number }>, readonly spendingToggles: ReadonlyArray<{ readonly __typename: 'SpendingToggle', readonly category: SpendingCategory, readonly enabled: boolean }> }> } } | null };
+export type CardSpendingControlsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly spendingControls: { readonly __typename: 'CardSpendingControls', readonly windows: ReadonlyArray<{ readonly __typename: 'SpendingWindow', readonly category: SpendingCategory, readonly period: SpendingPeriod, readonly spentCents: number, readonly limitCents?: number | null, readonly maximumCents?: number | null }>, readonly toggles: ReadonlyArray<{ readonly __typename: 'SpendingToggle', readonly category: SpendingCategory, readonly enabled: boolean }> } }> } } | null };
 
 export type CardSpendingLimitSetMutationVariables = Exact<{
   input: CardSpendingLimitSetInput;
@@ -4098,7 +4132,7 @@ export type CardSpendingLimitRemoveMutationVariables = Exact<{
 }>;
 
 
-export type CardSpendingLimitRemoveMutation = { readonly __typename: 'Mutation', readonly cardSpendingLimitRemove: { readonly __typename: 'CardSpendingLimitRemovePayload', readonly removedLimit: { readonly __typename: 'SpendingLimit', readonly category: SpendingCategory, readonly period: SpendingPeriod, readonly limitCents: number } } };
+export type CardSpendingLimitRemoveMutation = { readonly __typename: 'Mutation', readonly cardSpendingLimitRemove: { readonly __typename: 'CardSpendingLimitRemovePayload', readonly removedLimit: { readonly __typename: 'SpendingLimit', readonly category: SpendingCategory, readonly period: SpendingPeriod } } };
 
 export type CardSpendingToggleSetMutationVariables = Exact<{
   input: CardSpendingToggleSetInput;
@@ -4106,13 +4140,6 @@ export type CardSpendingToggleSetMutationVariables = Exact<{
 
 
 export type CardSpendingToggleSetMutation = { readonly __typename: 'Mutation', readonly cardSpendingToggleSet: { readonly __typename: 'CardSpendingToggleSetPayload', readonly toggle: { readonly __typename: 'SpendingToggle', readonly category: SpendingCategory, readonly enabled: boolean } } };
-
-export type CardUpdateLimitsMutationVariables = Exact<{
-  input: CardUpdateInput;
-}>;
-
-
-export type CardUpdateLimitsMutation = { readonly __typename: 'Mutation', readonly cardUpdate: { readonly __typename: 'Card', readonly id: string, readonly dailyLimitCents?: number | null, readonly monthlyLimitCents?: number | null } };
 
 export type CardHolderKycQueryVariables = Exact<{
   cardId: Scalars['ID']['input'];
@@ -4846,14 +4873,18 @@ export const TransactionListFragmentDoc = gql`
 export const CardSpendingControlsFragmentDoc = gql`
     fragment CardSpendingControls on Card {
   id
-  spendingLimits {
-    category
-    period
-    limitCents
-  }
-  spendingToggles {
-    category
-    enabled
+  spendingControls {
+    windows {
+      category
+      period
+      spentCents
+      limitCents
+      maximumCents
+    }
+    toggles {
+      category
+      enabled
+    }
   }
 }
     `;
@@ -6301,8 +6332,6 @@ export const CardDocument = gql`
           cardType
           status
           createdAt
-          dailyLimitCents
-          monthlyLimitCents
         }
         cardConsumerApplications {
           id
@@ -7550,7 +7579,6 @@ export const CardSpendingLimitRemoveDocument = gql`
     removedLimit {
       category
       period
-      limitCents
     }
   }
 }
@@ -7617,41 +7645,6 @@ export function useCardSpendingToggleSetMutation(baseOptions?: Apollo.MutationHo
 export type CardSpendingToggleSetMutationHookResult = ReturnType<typeof useCardSpendingToggleSetMutation>;
 export type CardSpendingToggleSetMutationResult = Apollo.MutationResult<CardSpendingToggleSetMutation>;
 export type CardSpendingToggleSetMutationOptions = Apollo.BaseMutationOptions<CardSpendingToggleSetMutation, CardSpendingToggleSetMutationVariables>;
-export const CardUpdateLimitsDocument = gql`
-    mutation cardUpdateLimits($input: CardUpdateInput!) {
-  cardUpdate(input: $input) {
-    id
-    dailyLimitCents
-    monthlyLimitCents
-  }
-}
-    `;
-export type CardUpdateLimitsMutationFn = Apollo.MutationFunction<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>;
-
-/**
- * __useCardUpdateLimitsMutation__
- *
- * To run a mutation, you first call `useCardUpdateLimitsMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useCardUpdateLimitsMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [cardUpdateLimitsMutation, { data, loading, error }] = useCardUpdateLimitsMutation({
- *   variables: {
- *      input: // value for 'input'
- *   },
- * });
- */
-export function useCardUpdateLimitsMutation(baseOptions?: Apollo.MutationHookOptions<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>(CardUpdateLimitsDocument, options);
-      }
-export type CardUpdateLimitsMutationHookResult = ReturnType<typeof useCardUpdateLimitsMutation>;
-export type CardUpdateLimitsMutationResult = Apollo.MutationResult<CardUpdateLimitsMutation>;
-export type CardUpdateLimitsMutationOptions = Apollo.BaseMutationOptions<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>;
 export const CardHolderKycDocument = gql`
     query cardHolderKyc($cardId: ID!) {
   cardHolder(cardId: $cardId) {
@@ -12284,6 +12277,7 @@ export type ResolversTypes = {
   CardReplacementReason: CardReplacementReason;
   CardReplacementStatus: CardReplacementStatus;
   CardSecretsEncrypted: ResolverTypeWrapper<CardSecretsEncrypted>;
+  CardSpendingControls: ResolverTypeWrapper<CardSpendingControls>;
   CardSpendingLimitRemoveInput: CardSpendingLimitRemoveInput;
   CardSpendingLimitRemovePayload: ResolverTypeWrapper<CardSpendingLimitRemovePayload>;
   CardSpendingLimitSetInput: CardSpendingLimitSetInput;
@@ -12476,6 +12470,7 @@ export type ResolversTypes = {
   SpendingLimitStatus: ResolverTypeWrapper<SpendingLimitStatus>;
   SpendingPeriod: SpendingPeriod;
   SpendingToggle: ResolverTypeWrapper<SpendingToggle>;
+  SpendingWindow: ResolverTypeWrapper<SpendingWindow>;
   StatefulNotification: ResolverTypeWrapper<Omit<StatefulNotification, 'action'> & { action?: Maybe<ResolversTypes['NotificationAction']> }>;
   StatefulNotificationAcknowledgeInput: StatefulNotificationAcknowledgeInput;
   StatefulNotificationAcknowledgePayload: ResolverTypeWrapper<StatefulNotificationAcknowledgePayload>;
@@ -12611,6 +12606,7 @@ export type ResolversParentTypes = {
   CardReplaceInput: CardReplaceInput;
   CardReplacement: CardReplacement;
   CardSecretsEncrypted: CardSecretsEncrypted;
+  CardSpendingControls: CardSpendingControls;
   CardSpendingLimitRemoveInput: CardSpendingLimitRemoveInput;
   CardSpendingLimitRemovePayload: CardSpendingLimitRemovePayload;
   CardSpendingLimitSetInput: CardSpendingLimitSetInput;
@@ -12783,6 +12779,7 @@ export type ResolversParentTypes = {
   SpendingLimit: SpendingLimit;
   SpendingLimitStatus: SpendingLimitStatus;
   SpendingToggle: SpendingToggle;
+  SpendingWindow: SpendingWindow;
   StatefulNotification: Omit<StatefulNotification, 'action'> & { action?: Maybe<ResolversParentTypes['NotificationAction']> };
   StatefulNotificationAcknowledgeInput: StatefulNotificationAcknowledgeInput;
   StatefulNotificationAcknowledgePayload: StatefulNotificationAcknowledgePayload;
@@ -13076,6 +13073,7 @@ export type CardResolvers<ContextType = any, ParentType extends ResolversParentT
   monthlyLimitCents?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   pinSetAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   shippingAddress?: Resolver<Maybe<ResolversTypes['ShippingAddress']>, ParentType, ContextType>;
+  spendingControls?: Resolver<ResolversTypes['CardSpendingControls'], ParentType, ContextType>;
   spendingLimitStatus?: Resolver<ReadonlyArray<ResolversTypes['SpendingLimitStatus']>, ParentType, ContextType>;
   spendingLimits?: Resolver<ReadonlyArray<ResolversTypes['SpendingLimit']>, ParentType, ContextType>;
   spendingToggles?: Resolver<ReadonlyArray<ResolversTypes['SpendingToggle']>, ParentType, ContextType>;
@@ -13179,6 +13177,12 @@ export type CardSecretsEncryptedResolvers<ContextType = any, ParentType extends 
   encryptedPan?: Resolver<ResolversTypes['EncryptedData'], ParentType, ContextType>;
   expirationMonth?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   expirationYear?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type CardSpendingControlsResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardSpendingControls'] = ResolversParentTypes['CardSpendingControls']> = {
+  toggles?: Resolver<ReadonlyArray<ResolversTypes['SpendingToggle']>, ParentType, ContextType>;
+  windows?: Resolver<ReadonlyArray<ResolversTypes['SpendingWindow']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -14134,6 +14138,16 @@ export type SpendingToggleResolvers<ContextType = any, ParentType extends Resolv
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type SpendingWindowResolvers<ContextType = any, ParentType extends ResolversParentTypes['SpendingWindow'] = ResolversParentTypes['SpendingWindow']> = {
+  category?: Resolver<ResolversTypes['SpendingCategory'], ParentType, ContextType>;
+  limitCents?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  maximumCents?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  period?: Resolver<ResolversTypes['SpendingPeriod'], ParentType, ContextType>;
+  remainingCents?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  spentCents?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export type StatefulNotificationResolvers<ContextType = any, ParentType extends ResolversParentTypes['StatefulNotification'] = ResolversParentTypes['StatefulNotification']> = {
   acknowledgedAt?: Resolver<Maybe<ResolversTypes['Timestamp']>, ParentType, ContextType>;
   action?: Resolver<Maybe<ResolversTypes['NotificationAction']>, ParentType, ContextType>;
@@ -14465,6 +14479,7 @@ export type Resolvers<ContextType = any> = {
   CardProvisioningData?: CardProvisioningDataResolvers<ContextType>;
   CardReplacement?: CardReplacementResolvers<ContextType>;
   CardSecretsEncrypted?: CardSecretsEncryptedResolvers<ContextType>;
+  CardSpendingControls?: CardSpendingControlsResolvers<ContextType>;
   CardSpendingLimitRemovePayload?: CardSpendingLimitRemovePayloadResolvers<ContextType>;
   CardSpendingLimitSetPayload?: CardSpendingLimitSetPayloadResolvers<ContextType>;
   CardSpendingToggleSetPayload?: CardSpendingToggleSetPayloadResolvers<ContextType>;
@@ -14590,6 +14605,7 @@ export type Resolvers<ContextType = any> = {
   SpendingLimit?: SpendingLimitResolvers<ContextType>;
   SpendingLimitStatus?: SpendingLimitStatusResolvers<ContextType>;
   SpendingToggle?: SpendingToggleResolvers<ContextType>;
+  SpendingWindow?: SpendingWindowResolvers<ContextType>;
   StatefulNotification?: StatefulNotificationResolvers<ContextType>;
   StatefulNotificationAcknowledgePayload?: StatefulNotificationAcknowledgePayloadResolvers<ContextType>;
   StatefulNotificationConnection?: StatefulNotificationConnectionResolvers<ContextType>;

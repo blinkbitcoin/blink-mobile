@@ -3318,14 +3318,10 @@
       "monthlySpending": "Despesa mensual",
       "spendingLimitsTitle": "Límits de despesa",
       "dailyLimit": "Límit diari",
-      "dailyLimitHelper": "Import màxim que pots gastar per dia",
       "monthlyLimit": "Límits de despesa mensual",
-      "monthlyLimitHelper": "Import màxim que pots gastar per mes",
       "atmLimitsTitle": "Límits de retirada al caixer",
       "dailyAtmLimit": "Límits diaris del caixer",
-      "dailyAtmLimitHelper": "Retirada màxima al caixer per dia",
       "monthlyAtmLimit": "Límit mensual al caixer",
-      "monthlyAtmLimitHelper": "Retirada màxima al caixer per mes",
       "transactionTypesTitle": "Tipus de transacció",
       "TransactionTypes": {
         "ecommerce": "Compres en línia",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Límit actualitzat correctament",
       "limitUpdateError": "No s'ha pogut actualitzar el límit",
       "limitMustBePositive": "El límit ha de ser superior a zero",
-      "atmToggleError": "No s'han pogut actualitzar les retirades al caixer",
-      "atmControlsLoadError": "No s'han pogut carregar els límits del caixer",
-      "invalidLimitAmount": "Introdueix un import vàlid amb 2 decimals com a màxim"
+      "invalidLimitAmount": "Introdueix un import vàlid amb 2 decimals com a màxim",
+      "spentLast24Hours": "Gastat les últimes 24 hores: {spent}",
+      "spentLast30Days": "Gastat els últims 30 dies: {spent}",
+      "maximumAmount": "Màxim {maximum}",
+      "limitAboveMaximum": "El límit pot ser com a màxim {maximum}",
+      "toggleUpdateError": "No s'ha pogut actualitzar aquesta opció",
+      "controlsLoadError": "No s'han pogut carregar els límits de la teva targeta"
     },
     "CardFeeSchedule": {
       "title": "Programa de tarifes de la targeta Blink",

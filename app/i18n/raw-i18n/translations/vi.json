@@ -3318,14 +3318,10 @@
       "monthlySpending": "Chi tiêu hàng tháng",
       "spendingLimitsTitle": "Hạn mức chi tiêu",
       "dailyLimit": "Hạn mức hàng ngày",
-      "dailyLimitHelper": "Số tiền tối đa bạn có thể chi tiêu mỗi ngày",
       "monthlyLimit": "Giới hạn chi tiêu hàng tháng",
-      "monthlyLimitHelper": "Số tiền tối đa bạn có thể chi tiêu mỗi tháng",
       "atmLimitsTitle": "Hạn mức rút ATM",
       "dailyAtmLimit": "Giới hạn ATM hàng ngày",
-      "dailyAtmLimitHelper": "Rút ATM tối đa mỗi ngày",
       "monthlyAtmLimit": "Hạn mức ATM hàng tháng",
-      "monthlyAtmLimitHelper": "Rút ATM tối đa mỗi tháng",
       "transactionTypesTitle": "Loại giao dịch",
       "TransactionTypes": {
         "ecommerce": "Mua hàng trực tuyến",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Cập nhật giới hạn thành công",
       "limitUpdateError": "Không thể cập nhật giới hạn",
       "limitMustBePositive": "Giới hạn phải lớn hơn không",
-      "atmToggleError": "Không thể cập nhật rút ATM",
-      "atmControlsLoadError": "Không thể tải giới hạn ATM",
-      "invalidLimitAmount": "Nhập số tiền hợp lệ, tối đa 2 chữ số thập phân"
+      "invalidLimitAmount": "Nhập số tiền hợp lệ, tối đa 2 chữ số thập phân",
+      "spentLast24Hours": "Đã chi trong 24 giờ qua: {spent}",
+      "spentLast30Days": "Đã chi trong 30 ngày qua: {spent}",
+      "maximumAmount": "Tối đa {maximum}",
+      "limitAboveMaximum": "Hạn mức tối đa là {maximum}",
+      "toggleUpdateError": "Không thể cập nhật cài đặt này",
+      "controlsLoadError": "Không thể tải hạn mức thẻ của bạn"
     },
     "CardFeeSchedule": {
       "title": "Biểu phí Thẻ Blink",

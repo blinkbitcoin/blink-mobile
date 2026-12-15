@@ -1,14 +1,19 @@
 fragment CardSpendingControls on Card {
   id
-  spendingLimits {
-    category
-    period
-    limitCents
-    __typename
-  }
-  spendingToggles {
-    category
-    enabled
+  spendingControls {
+    windows {
+      category
+      period
+      spentCents
+      limitCents
+      maximumCents
+      __typename
+    }
+    toggles {
+      category
+      enabled
+      __typename
+    }
     __typename
   }
   __typename
@@ -392,7 +397,6 @@ mutation cardSpendingLimitRemove($input: CardSpendingLimitRemoveInput!) {
     removedLimit {
       category
       period
-      limitCents
       __typename
     }
     __typename
@@ -426,15 +430,6 @@ mutation cardUpdate($input: CardUpdateInput!) {
   cardUpdate(input: $input) {
     id
     status
-    __typename
-  }
-}
-
-mutation cardUpdateLimits($input: CardUpdateInput!) {
-  cardUpdate(input: $input) {
-    id
-    dailyLimitCents
-    monthlyLimitCents
     __typename
   }
 }
@@ -1411,8 +1406,6 @@ query card {
           cardType
           status
           createdAt
-          dailyLimitCents
-          monthlyLimitCents
           __typename
         }
         cardConsumerApplications {

@@ -1,5 +1,5 @@
 /**
- * The ATM controls against a real Apollo client and the app's cache, where the hook spec
+ * The card's spending controls against a real Apollo client and the app's cache, where the hook spec
  * mocks the query away. What only this level can show: after a save whose answer was lost
  * the client still holds the card from before, so the hook, not Apollo, is what keeps that
  * card off the screen until the server says what it holds, and keeps it off when that read
@@ -23,11 +23,15 @@ import {
   SpendingCategory,
   SpendingPeriod,
 } from "@app/graphql/generated"
-import { useCardAtmControls } from "@app/screens/card-screen/card-limits-screen/hooks/use-card-atm-controls"
+import { useCardSpendingControls } from "@app/screens/card-screen/card-limits-screen/hooks/use-card-spending-controls"
 
 jest.mock("@app/graphql/is-authed-context", () => ({
   ...jest.requireActual("@app/graphql/is-authed-context"),
   useIsAuthed: () => true,
+}))
+
+jest.mock("@app/hooks/use-display-currency", () => ({
+  useDisplayCurrency: () => ({ getCurrencySymbol: () => "$" }),
 }))
 
 jest.mock("@app/i18n/i18n-react", () => ({
@@ -38,7 +42,8 @@ jest.mock("@app/i18n/i18n-react", () => ({
           limitMustBePositive: () => "Limit must be greater than zero",
           limitUpdateSuccess: () => "Limit updated successfully",
           limitUpdateError: () => "Failed to update limit",
-          atmToggleError: () => "Failed to update ATM withdrawals",
+          toggleUpdateError: () => "Could not update this setting",
+          limitAboveMaximum: () => "The limit is above the maximum",
           invalidLimitAmount: () => "Enter a valid amount with up to 2 decimals",
         },
       },
@@ -64,23 +69,30 @@ const controlsWithDailyLimit = (
         {
           __typename: "Card",
           id: "card-1",
-          spendingLimits:
-            limitCents === null
-              ? []
-              : [
-                  {
-                    __typename: "SpendingLimit",
-                    category: SpendingCategory.Atm,
-                    period: SpendingPeriod.Daily,
-                    limitCents,
-                  },
-                ],
-          spendingToggles: [],
+          spendingControls: {
+            __typename: "CardSpendingControls",
+            windows: [
+              {
+                __typename: "SpendingWindow",
+                category: SpendingCategory.Atm,
+                period: SpendingPeriod.Daily,
+                spentCents: 0,
+                limitCents,
+                maximumCents: null,
+              },
+            ],
+            toggles: [],
+          },
         },
       ],
     },
   },
 })
+
+const ATM_DAILY = {
+  category: SpendingCategory.Atm,
+  period: SpendingPeriod.Daily,
+} as const
 
 type Answer = { data: unknown } | { fails: true } | { refuses: string }
 
@@ -123,7 +135,7 @@ const makeNetwork = () => {
 }
 
 const renderControls = (client: ApolloClient<NormalizedCacheObject>) =>
-  renderHook(() => useCardAtmControls("card-1"), {
+  renderHook(() => useCardSpendingControls("card-1"), {
     wrapper: ({ children }: { children: React.ReactNode }) => (
       <ApolloProvider client={client}>{children}</ApolloProvider>
     ),
@@ -135,17 +147,17 @@ const liftWithLostAnswer = async () => {
   const client = new ApolloClient({ link: network.link, cache: createCache() })
   const { result } = renderControls(client)
   await network.answer("cardSpendingControls", { data: controlsWithDailyLimit(20000) })
-  await waitFor(() => expect(result.current.hasAtmControls).toBe(true))
-  expect(result.current.atmDailyLimitCents).toBe(20000)
+  await waitFor(() => expect(result.current.hasControls).toBe(true))
+  expect(result.current.windowOf(ATM_DAILY)?.limitCents).toBe(20000)
 
   act(() => {
-    result.current.handleUpdateAtmDailyLimit("")
+    result.current.updateLimit(ATM_DAILY, "")
   })
   await network.answer("cardSpendingLimitRemove", { fails: true })
   return { network, result }
 }
 
-describe("useCardAtmControls under a real client", () => {
+describe("useCardSpendingControls under a real client", () => {
   /** With the client's default error policy a refusal is thrown, not returned, so this is
    *  what tells it apart from a lost answer: it says the save did not land, so the
    *  controls stay as they are and nothing is read again. */
@@ -154,29 +166,29 @@ describe("useCardAtmControls under a real client", () => {
     const client = new ApolloClient({ link: network.link, cache: createCache() })
     const { result } = renderControls(client)
     await network.answer("cardSpendingControls", { data: controlsWithDailyLimit(20000) })
-    await waitFor(() => expect(result.current.hasAtmControls).toBe(true))
+    await waitFor(() => expect(result.current.hasControls).toBe(true))
 
     act(() => {
-      result.current.handleUpdateAtmDailyLimit("")
+      result.current.updateLimit(ATM_DAILY, "")
     })
     await network.answer("cardSpendingLimitRemove", { refuses: "Card not found" })
 
-    await waitFor(() => expect(result.current.updatingAtmLimit).toBeNull())
-    expect(result.current.hasAtmControls).toBe(true)
-    expect(result.current.atmDailyLimitCents).toBe(20000)
+    await waitFor(() => expect(result.current.updatingLimit).toBeNull())
+    expect(result.current.hasControls).toBe(true)
+    expect(result.current.windowOf(ATM_DAILY)?.limitCents).toBe(20000)
     expect(network.isWaiting("cardSpendingControls")).toBe(false)
   })
 
   it("holds the controls back after a save with no answer, then shows what the server holds", async () => {
     const { network, result } = await liftWithLostAnswer()
 
-    await waitFor(() => expect(result.current.isAtmControlsLoading).toBe(true))
-    expect(result.current.hasAtmControls).toBe(false)
+    await waitFor(() => expect(result.current.isControlsLoading).toBe(true))
+    expect(result.current.hasControls).toBe(false)
 
     await network.answer("cardSpendingControls", { data: controlsWithDailyLimit(null) })
 
-    await waitFor(() => expect(result.current.hasAtmControls).toBe(true))
-    expect(result.current.atmDailyLimitCents).toBeNull()
+    await waitFor(() => expect(result.current.hasControls).toBe(true))
+    expect(result.current.windowOf(ATM_DAILY)?.limitCents).toBeNull()
   })
 
   /** Apollo keeps the card from before when the read fails, limit included, so this is the
@@ -186,17 +198,17 @@ describe("useCardAtmControls under a real client", () => {
 
     await network.answer("cardSpendingControls", { fails: true })
 
-    await waitFor(() => expect(result.current.hasAtmControlsFailed).toBe(true))
-    expect(result.current.hasAtmControls).toBe(false)
-    expect(result.current.atmDailyLimitCents).toBe(20000)
+    await waitFor(() => expect(result.current.hasControlsFailed).toBe(true))
+    expect(result.current.hasControls).toBe(false)
+    expect(result.current.windowOf(ATM_DAILY)?.limitCents).toBe(20000)
 
     act(() => {
-      result.current.retryAtmControls()
+      result.current.retryControls()
     })
     await network.answer("cardSpendingControls", { data: controlsWithDailyLimit(null) })
 
-    await waitFor(() => expect(result.current.hasAtmControls).toBe(true))
-    expect(result.current.hasAtmControlsFailed).toBe(false)
-    expect(result.current.atmDailyLimitCents).toBeNull()
+    await waitFor(() => expect(result.current.hasControls).toBe(true))
+    expect(result.current.hasControlsFailed).toBe(false)
+    expect(result.current.windowOf(ATM_DAILY)?.limitCents).toBeNull()
   })
 })

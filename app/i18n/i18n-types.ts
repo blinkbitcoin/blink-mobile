@@ -11402,17 +11402,9 @@ type RootTranslation = {
 			 */
 			dailyLimit: string
 			/**
-			 * M​a​x​i​m​u​m​ ​a​m​o​u​n​t​ ​y​o​u​ ​c​a​n​ ​s​p​e​n​d​ ​p​e​r​ ​d​a​y
-			 */
-			dailyLimitHelper: string
-			/**
 			 * M​o​n​t​h​l​y​ ​s​p​e​n​d​i​n​g​ ​l​i​m​i​t​s
 			 */
 			monthlyLimit: string
-			/**
-			 * M​a​x​i​m​u​m​ ​a​m​o​u​n​t​ ​y​o​u​ ​c​a​n​ ​s​p​e​n​d​ ​p​e​r​ ​m​o​n​t​h
-			 */
-			monthlyLimitHelper: string
 			/**
 			 * A​T​M​ ​w​i​t​h​d​r​a​w​a​l​ ​l​i​m​i​t​s
 			 */
@@ -11422,17 +11414,9 @@ type RootTranslation = {
 			 */
 			dailyAtmLimit: string
 			/**
-			 * M​a​x​i​m​u​m​ ​A​T​M​ ​w​i​t​h​d​r​a​w​a​l​ ​p​e​r​ ​d​a​y
-			 */
-			dailyAtmLimitHelper: string
-			/**
 			 * M​o​n​t​h​l​y​ ​A​T​M​ ​l​i​m​i​t
 			 */
 			monthlyAtmLimit: string
-			/**
-			 * M​a​x​i​m​u​m​ ​A​T​M​ ​w​i​t​h​d​r​a​w​a​l​ ​p​e​r​ ​m​o​n​t​h
-			 */
-			monthlyAtmLimitHelper: string
 			/**
 			 * N​o​ ​l​i​m​i​t
 			 */
@@ -11450,17 +11434,37 @@ type RootTranslation = {
 			 */
 			limitMustBePositive: string
 			/**
-			 * F​a​i​l​e​d​ ​t​o​ ​u​p​d​a​t​e​ ​A​T​M​ ​w​i​t​h​d​r​a​w​a​l​s
-			 */
-			atmToggleError: string
-			/**
-			 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​y​o​u​r​ ​A​T​M​ ​l​i​m​i​t​s
-			 */
-			atmControlsLoadError: string
-			/**
 			 * E​n​t​e​r​ ​a​ ​v​a​l​i​d​ ​a​m​o​u​n​t​ ​w​i​t​h​ ​u​p​ ​t​o​ ​2​ ​d​e​c​i​m​a​l​s
 			 */
 			invalidLimitAmount: string
+			/**
+			 * S​p​e​n​t​ ​i​n​ ​t​h​e​ ​l​a​s​t​ ​2​4​ ​h​o​u​r​s​:​ ​{​s​p​e​n​t​}
+			 * @param {unknown} spent
+			 */
+			spentLast24Hours: RequiredParams<'spent'>
+			/**
+			 * S​p​e​n​t​ ​i​n​ ​t​h​e​ ​l​a​s​t​ ​3​0​ ​d​a​y​s​:​ ​{​s​p​e​n​t​}
+			 * @param {unknown} spent
+			 */
+			spentLast30Days: RequiredParams<'spent'>
+			/**
+			 * M​a​x​i​m​u​m​ ​{​m​a​x​i​m​u​m​}
+			 * @param {unknown} maximum
+			 */
+			maximumAmount: RequiredParams<'maximum'>
+			/**
+			 * T​h​e​ ​l​i​m​i​t​ ​c​a​n​ ​b​e​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​i​m​u​m​}
+			 * @param {unknown} maximum
+			 */
+			limitAboveMaximum: RequiredParams<'maximum'>
+			/**
+			 * C​o​u​l​d​ ​n​o​t​ ​u​p​d​a​t​e​ ​t​h​i​s​ ​s​e​t​t​i​n​g
+			 */
+			toggleUpdateError: string
+			/**
+			 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​y​o​u​r​ ​c​a​r​d​ ​l​i​m​i​t​s
+			 */
+			controlsLoadError: string
 			/**
 			 * T​r​a​n​s​a​c​t​i​o​n​ ​t​y​p​e​s
 			 */
@@ -26008,17 +26012,9 @@ export type TranslationFunctions = {
 			 */
 			dailyLimit: () => LocalizedString
 			/**
-			 * Maximum amount you can spend per day
-			 */
-			dailyLimitHelper: () => LocalizedString
-			/**
 			 * Monthly spending limits
 			 */
 			monthlyLimit: () => LocalizedString
-			/**
-			 * Maximum amount you can spend per month
-			 */
-			monthlyLimitHelper: () => LocalizedString
 			/**
 			 * ATM withdrawal limits
 			 */
@@ -26028,17 +26024,9 @@ export type TranslationFunctions = {
 			 */
 			dailyAtmLimit: () => LocalizedString
 			/**
-			 * Maximum ATM withdrawal per day
-			 */
-			dailyAtmLimitHelper: () => LocalizedString
-			/**
 			 * Monthly ATM limit
 			 */
 			monthlyAtmLimit: () => LocalizedString
-			/**
-			 * Maximum ATM withdrawal per month
-			 */
-			monthlyAtmLimitHelper: () => LocalizedString
 			/**
 			 * No limit
 			 */
@@ -26056,17 +26044,33 @@ export type TranslationFunctions = {
 			 */
 			limitMustBePositive: () => LocalizedString
 			/**
-			 * Failed to update ATM withdrawals
-			 */
-			atmToggleError: () => LocalizedString
-			/**
-			 * Could not load your ATM limits
-			 */
-			atmControlsLoadError: () => LocalizedString
-			/**
 			 * Enter a valid amount with up to 2 decimals
 			 */
 			invalidLimitAmount: () => LocalizedString
+			/**
+			 * Spent in the last 24 hours: {spent}
+			 */
+			spentLast24Hours: (arg: { spent: unknown }) => LocalizedString
+			/**
+			 * Spent in the last 30 days: {spent}
+			 */
+			spentLast30Days: (arg: { spent: unknown }) => LocalizedString
+			/**
+			 * Maximum {maximum}
+			 */
+			maximumAmount: (arg: { maximum: unknown }) => LocalizedString
+			/**
+			 * The limit can be at most {maximum}
+			 */
+			limitAboveMaximum: (arg: { maximum: unknown }) => LocalizedString
+			/**
+			 * Could not update this setting
+			 */
+			toggleUpdateError: () => LocalizedString
+			/**
+			 * Could not load your card limits
+			 */
+			controlsLoadError: () => LocalizedString
 			/**
 			 * Transaction types
 			 */
