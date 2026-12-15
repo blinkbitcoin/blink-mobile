@@ -38,8 +38,10 @@ export const extractOnchainFees = (
 ): OnchainFeeTiers | null => {
   if (__DEV__) {
     const scenario = getDevScenario();
-    if (scenario?.startsWith('send:onchain-fee:')) {
-      const fee = Number(scenario.slice('send:onchain-fee:'.length)) || 500;
+    if (scenario?.startsWith('send:onchain-fee:') || scenario?.startsWith('send:outcome:')) {
+      const fee = scenario.startsWith('send:onchain-fee:')
+        ? Number(scenario.slice('send:onchain-fee:'.length)) || 500
+        : 10;
       return { fast: fee, medium: fee, slow: fee };
     }
   }

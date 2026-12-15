@@ -882,8 +882,10 @@ const createDevScenarioLink = (): ApolloLink =>
   new ApolloLink((operation, forward) => {
     const key = getDevScenario();
     if (!key) return forward(operation);
-    if (key.startsWith('send:onchain-fee:')) {
-      const amount = Number(key.slice('send:onchain-fee:'.length)) || 500;
+    if (key.startsWith('send:onchain-fee:') || key.startsWith('send:outcome:')) {
+      const amount = key.startsWith('send:onchain-fee:')
+        ? Number(key.slice('send:onchain-fee:'.length)) || 500
+        : 10;
       if (operation.operationName === 'onChainTxFee') {
         return of({
           data: { onChainTxFee: { __typename: 'OnChainTxFee', amount } },
