@@ -3,6 +3,7 @@ import { FlagOverride, useFeatureFlagOverrides } from '@app/config/feature-flag-
 import { updateCountryCode } from '@app/graphql/client-only-query';
 import { useCountryCodeQuery, useSettingsScreenQuery } from '@app/graphql/generated';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
+import { PersistentStateContext } from '@app/store/persistent-state';
 import {
   getIpCountryLookupGeneration,
   resolveIpCountryCodeCached,
@@ -10,7 +11,7 @@ import {
 } from '@app/utils/ip-country-lookup';
 import { logError } from '@app/utils/log-error';
 import { type CountryCode, parsePhoneNumber } from 'libphonenumber-js/mobile';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 const DEFAULT_COUNTRY_CODE: CountryCode = 'SV';
 
@@ -82,6 +83,11 @@ const useDeviceLocation = ({
 }: DeviceLocationOptions = {}): DeviceLocation => {
   const { isAnonMode } = useSelfCustodialAccountMode();
   const { restrictedRegion } = useFeatureFlagOverrides();
+  const persistentState = useContext(PersistentStateContext)?.persistentState;
+  const isLocalDevUnrestricted =
+    __DEV__ &&
+    persistentState?.blinkInstance?.id === 'Local' &&
+    restrictedRegion === FlagOverride.Default;
   const isDetectionBlocked = isAnonMode && !isCustodialFlow;
   const client = useApolloClient();
   const { data, error } = useCountryCodeQuery({ skip: isDetectionBlocked });
@@ -231,7 +237,7 @@ const useDeviceLocation = ({
       source: LocationSource.Ip,
     };
   }
-  if (restrictedRegion === FlagOverride.Off) {
+  if (restrictedRegion === FlagOverride.Off || isLocalDevUnrestricted) {
     return {
       countryCode: 'SV',
       loading: false,
@@ -276,6 +282,11 @@ type IpCountryLookup = {
 export const useIpCountryLookup = (enabled: boolean): IpCountryLookup => {
   const { isAnonMode } = useSelfCustodialAccountMode();
   const { restrictedRegion } = useFeatureFlagOverrides();
+  const persistentState = useContext(PersistentStateContext)?.persistentState;
+  const isLocalDevUnrestricted =
+    __DEV__ &&
+    persistentState?.blinkInstance?.id === 'Local' &&
+    restrictedRegion === FlagOverride.Default;
   const isLookupEnabled = enabled && !isAnonMode;
   const [ipCountryCode, setIpCountryCode] = useState<CountryCode | undefined>();
   const [hasLookupFinished, setHasLookupFinished] = useState(false);
@@ -327,7 +338,7 @@ export const useIpCountryLookup = (enabled: boolean): IpCountryLookup => {
       isSettled: true,
     };
   }
-  if (isLookupEnabled && restrictedRegion === FlagOverride.Off) {
+  if (isLookupEnabled && (restrictedRegion === FlagOverride.Off || isLocalDevUnrestricted)) {
     return {
       countryCode: 'SV',
       isSettled: true,
