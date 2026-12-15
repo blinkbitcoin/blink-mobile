@@ -10,8 +10,8 @@ Feature: As a Blink user, I want to prove the app works, so that I am not locked
   rejected one shows the server's message.
 
   Scenario: Validation
-    Given network fault injection is active
-    And I am logged in to a custodial account at Level 1
+    Given I am logged in to a custodial account at Level 1
+    And dev scenario "onboarding:totp-validate" is active
     When I open Settings and tap "2FA: Disabled"
     And I tap "Next"
     And I type "000000"

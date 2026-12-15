@@ -10,8 +10,8 @@ Feature: As a Blink user, I want to know 2FA is on, so that I know logins now ne
   resetting an old phone; "Done" returns to where the setup started.
 
   Scenario: No accidental close
-    Given network fault injection is active
-    And I am logged in to a custodial account at Level 1
+    Given I am logged in to a custodial account at Level 1
+    And dev scenario "onboarding:totp-validate" is active
     When I open Settings and tap "2FA: Disabled"
     And I tap "Next"
     And I type "000000"

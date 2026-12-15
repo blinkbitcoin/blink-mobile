@@ -442,6 +442,26 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       }),
     );
   },
+  'onboarding:totp-validate': (op) => {
+    if (op.operationName === 'userTotpRegistrationValidate') {
+      return of({
+        data: {
+          userTotpRegistrationValidate: {
+            __typename: 'UserTotpRegistrationValidatePayload',
+            errors: [],
+            me: {
+              __typename: 'User',
+              id: 'fixture-user-1',
+              totpEnabled: true,
+              phone: '+50366667777',
+              email: null,
+            },
+          },
+        },
+      });
+    }
+    return null;
+  },
   'home:update-available': mobileUpdateOverride(999999, 1),
   'home:update-required': mobileUpdateOverride(1, 999999),
   'home:bulletin': (op) => {

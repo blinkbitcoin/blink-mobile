@@ -11,8 +11,8 @@ Feature: As a Blink user, I want to keep a copy of my setup key, so that losing 
   swipe or system back; its back arrow still leaves. "Copy for manual backup" copies the key.
 
   Scenario: Sharing the key on iOS
-    Given network fault injection is active
-    And I am logged in to a custodial account at Level 1
+    Given I am logged in to a custodial account at Level 1
+    And dev scenario "onboarding:totp-validate" is active
     When I open Settings and tap "2FA: Disabled"
     And I tap "Next"
     And I type "000000"

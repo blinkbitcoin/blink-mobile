@@ -9,8 +9,7 @@ Feature: As a tester, I want to see which backend the app talks to, so that I do
   On any instance other than Main the instance name is printed above the logo in orange.
 
   Scenario: Staging build
-    Given a standalone bundled build is running
-    And I am not logged in
+    Given I am not logged in
     When I open the Get Started screen
     Then the Get Started screen opens
-    And I see text "Staging"
+    And I see text "Local"

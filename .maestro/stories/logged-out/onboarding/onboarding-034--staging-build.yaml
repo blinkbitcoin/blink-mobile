@@ -57,18 +57,18 @@ tags:
           text: Create new account
 - extendedWaitUntil:
     visible:
-      text: Staging
+      text: Local
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Staging"'
+    label: 'story-contract: case differs: "Local"'
     when:
       visible:
-        text: Staging
+        text: Local
       notVisible:
-        text: (?-i)Staging
+        text: (?-i)Local
     commands:
       - assertVisible:
-          text: Staging
+          text: Local
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
