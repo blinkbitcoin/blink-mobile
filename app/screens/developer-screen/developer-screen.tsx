@@ -317,6 +317,18 @@ export const DeveloperScreen: React.FC = () => {
           {__DEV__ && (
             <DevScenarioControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
           )}
+          {__DEV__ && (
+            <Button
+              title="Open logged-out tabs"
+              containerStyle={styles.button}
+              onPress={() =>
+                navigation.dispatch(
+                  CommonActions.reset({ index: 0, routes: [{ name: 'Primary' }] }),
+                )
+              }
+              {...testProps('Open logged-out tabs')}
+            />
+          )}
           <Text style={styles.textHeader}>Update Environment</Text>
           {possibleBlinkInstanceNames.map((instanceName) => (
             <Button
@@ -653,18 +665,6 @@ export const DeveloperScreen: React.FC = () => {
                   notSelected: styles.notSelectedInstanceButton,
                 }}
                 headerStyle={styles.textHeader}
-              />
-            )}
-            {__DEV__ && (
-              <Button
-                title="Open logged-out tabs"
-                containerStyle={styles.button}
-                onPress={() =>
-                  navigation.dispatch(
-                    CommonActions.reset({ index: 0, routes: [{ name: 'Primary' }] }),
-                  )
-                }
-                {...testProps('Open logged-out tabs')}
               />
             )}
           </View>
