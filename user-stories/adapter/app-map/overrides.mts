@@ -69,14 +69,15 @@ const SELECTORS: Readonly<Record<string, Selector['kind']>> = {
   text: 'text',
   a11y: 'a11yLabel',
   prefix: 'textStartsWith',
+  rowPrefix: 'textStartsWith',
 };
 
 const selector = (value: unknown, where: string, context: OverrideContext): Selector => {
   const [by, key] = one(record(value, where), where);
-  const kind = SELECTORS[by] ?? invalid(where, `"${by}" is not text, a11y or prefix`);
-  return typeof key === 'string'
-    ? { kind, value: context.string(key) }
-    : invalid(where, 'needs a translation key');
+  const kind = SELECTORS[by] ?? invalid(where, `"${by}" is not text, a11y, prefix or rowPrefix`);
+  if (typeof key !== 'string') return invalid(where, 'needs a translation key');
+  const resolved = context.string(key);
+  return { kind, value: by === 'rowPrefix' ? `${resolved}: ` : resolved };
 };
 
 const step = (value: unknown, where: string, context: OverrideContext): Action => {

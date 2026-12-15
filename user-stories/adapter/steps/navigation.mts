@@ -11,9 +11,19 @@ import {
   step,
   tap,
   text,
+  textStartsWith,
 } from '../../../tools/story-contract/src/dsl/index.mts';
 import { appString } from '../app-strings.mts';
 import { composedText } from '../composed-text.mts';
+
+/** Settings rows whose visible label is always followed by ": <value>". */
+const COMPOSED_SETTINGS_ROWS = new Set([
+  appString('DefaultWalletScreen.title'),
+  appString('common.notifications'),
+  appString('common.language'),
+  appString('SettingsScreen.displayCurrency'),
+  appString('SettingsScreen.theme'),
+]);
 
 /** Home has loaded once its two main actions are on screen. */
 const homeLoaded = () => [
@@ -60,6 +70,10 @@ const OPENS = ['I open', 'they open', 'the user opens'];
 const settingsRow = (label: string, { navigateTo }: StepContext) => {
   const settings = navigateTo('Settings');
   if (settings === null) return null;
+  if (COMPOSED_SETTINGS_ROWS.has(label)) {
+    const target = textStartsWith(`${label}: `);
+    return [...settings, scroll(target), tap(target)];
+  }
   const [head, ...value] = composedText(label);
   return [
     ...settings,

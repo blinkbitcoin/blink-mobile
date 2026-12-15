@@ -8,7 +8,7 @@ appId: ${APP_ID}
 # The app may still be starting: wait for either screen it starts on, then take one branch,
 # each decided before it moves (a later check would see the developer screen instead).
 - extendedWaitUntil:
-    visible: 'Blink logo|Balances|Set two-factor authentication now'
+    visible: 'Blink logo|Balances|Set two-factor authentication.*'
     timeout: 180000
 - runFlow:
     when:

@@ -289,7 +289,7 @@
       }
     },
     "notificationSettingsScreen": {
-      "$comment": "Settings' Notifications row composes its label and summary.",
+      "$comment": "Settings' Notifications row composes its label and summary; ': ' avoids the header bell icon.",
       "titles": [
         "Notifications",
         "the notifications screen"
@@ -299,12 +299,12 @@
         "via": [
           {
             "scroll": {
-              "prefix": "common.notifications"
+              "rowPrefix": "common.notifications"
             }
           },
           {
             "tap": {
-              "prefix": "common.notifications"
+              "rowPrefix": "common.notifications"
             }
           }
         ]

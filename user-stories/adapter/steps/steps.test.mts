@@ -157,6 +157,18 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   ['When they open the transaction history', route('transactionHistory')],
   ['Given I am on the card dashboard', route('cardDashboardScreen', 'custodial'), 'custodial'],
   ['When I open the "Security and Privacy" screen', route('security')],
+  [
+    'When I open Settings and tap "Display currency"',
+    [
+      ...openSettings(),
+      scroll(textStartsWith('Display currency: ')),
+      tap(textStartsWith('Display currency: ')),
+    ],
+  ],
+  [
+    'Then I see "Your account has more than $5"',
+    [expectVisible(textMatches('.*Your account has more than \\$5'))],
+  ],
   ['When I open Settings and tap "Send"', [...openSettings(), scroll(text(SEND)), tap(text(SEND))]],
   ['When I tap "Send" in Settings', [...openSettings(), scroll(text(SEND)), tap(text(SEND))]],
   // A screen the app map knows is reached; any other label is tapped.

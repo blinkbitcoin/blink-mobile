@@ -113,8 +113,15 @@ describe('parseOverrides', () => {
     );
     fails(
       { screens: { Home: { reach: { from: null, via: [{ tap: { id: 'x' } }] } } } },
-      'via[0].tap: "id" is not text, a11y or prefix',
+      'via[0].tap: "id" is not text, a11y, prefix or rowPrefix',
     );
+    const rowPrefix = parseOverrides(
+      { screens: { Home: { reach: { from: null, via: [{ tap: { rowPrefix: 'Home.title' } }] } } } },
+      context,
+    );
+    assert.deepEqual(rowPrefix.screens.get('Home')?.reach?.actions, [
+      { kind: 'tap', target: { kind: 'textStartsWith', value: 'Home: ' } },
+    ]);
     fails(
       { screens: { Home: { reach: { from: null, via: [{ tap: { text: 1 } }] } } } },
       'via[0].tap: needs a translation key',

@@ -16,9 +16,16 @@ import {
 import { appString } from '../app-strings.mts';
 import { composedText } from '../composed-text.mts';
 
-const visible = (...labels: string[]) => labels.map((label) => expectVisible(text(label)));
-const shows = (label: string) => visible(label);
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Lines the app prefixes with an icon/emoji (e.g. "⚠️ Your account has more than $5"). */
+const PREFIXED_VISIBLE = new Set([appString('AccountScreen.fundsMoreThan5Dollars')]);
+const visible = (...labels: string[]) =>
+  labels.map((label) =>
+    expectVisible(
+      PREFIXED_VISIBLE.has(label) ? textMatches(`.*${escapeRegex(label)}`) : text(label),
+    ),
+  );
+const shows = (label: string) => visible(label);
 /** BlinkToast merges title + message into accessibilityLabel ("Success. <message>"). */
 const toast = (label: string) => [expectVisible(textMatches(`(.*\\. )?${escapeRegex(label)}`))];
 /** A row the app composes from its label and value ("Language: Español"). */

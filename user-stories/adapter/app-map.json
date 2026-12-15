@@ -1068,14 +1068,14 @@
             "kind": "scroll",
             "until": {
               "kind": "textStartsWith",
-              "value": "Notifications"
+              "value": "Notifications: "
             }
           },
           {
             "kind": "tap",
             "target": {
               "kind": "textStartsWith",
-              "value": "Notifications"
+              "value": "Notifications: "
             }
           }
         ]
