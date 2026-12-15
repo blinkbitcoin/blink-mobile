@@ -171,6 +171,7 @@ const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<Acco
   const token = await login(deps.backend, phone);
   if (level !== undefined) await setLevel(deps.backend, phone, level);
   if (params.quizRewards === 'true') await deps.backend.enableQuizRewards(phone);
+  if (params.allQuizzes === 'true') await deps.backend.completeAllQuizzes(phone);
   if (username !== 'none') {
     await claimUsername(deps.backend, username);
     await setUsername(deps.backend, token, username);

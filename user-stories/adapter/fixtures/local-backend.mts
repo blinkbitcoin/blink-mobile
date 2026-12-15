@@ -2,7 +2,10 @@ import { createPrivateKey, createSign, type JsonWebKey, randomUUID } from 'node:
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { earnSections } from '../../../app/screens/earns-screen/sections.ts';
 import type { Backend, Variables } from './backend.mts';
+
+const ALL_QUIZ_IDS = Object.values(earnSections).flatMap((section) => [...section.questions]);
 
 /*
  * The local backend as Blink's fixtures use it. GraphQL goes to the gateway the app calls;
@@ -195,6 +198,27 @@ export const localBackend = ({ gateway, project, fetch, exec }: LocalBackendOpti
         `db.users.updateOne({ _id: u._id }, { $set: { phoneMetadata: { carrier: { type: 'mobile', name: 'Tigo', mobile_country_code: '706', mobile_network_code: '03', error_code: null }, countryCode: 'SV' } } });`,
         `const a = db.accounts.findOne({ kratosUserId: u.userId });`,
         `if (a) db.accountips.updateOne({ accountId: a.id }, { $set: { accountId: a.id, metadata: { asn: 'AS27773', isoCode: 'SV', type: 'Residential', proxy: false, provider: 'Tigo' } } }, { upsert: true });`,
+      ].join(' ');
+      await exec('docker', [
+        'exec',
+        `${project}-mongodb-1`,
+        'mongosh',
+        '--quiet',
+        'galoy',
+        '--eval',
+        script,
+      ]);
+    },
+    completeAllQuizzes: async (phone) => {
+      if (!/^\+[0-9]{8,15}$/.test(phone))
+        throw new Error(`completeAllQuizzes: "${phone}" is not an E.164 phone number`);
+      const script = [
+        `const u = db.users.findOne({ phone: ${JSON.stringify(phone)} });`,
+        `if (!u) throw new Error('user not found');`,
+        `const a = db.accounts.findOne({ kratosUserId: u.userId });`,
+        `if (!a) throw new Error('account not found');`,
+        `const now = new Date();`,
+        `db.quizzes.insertMany(${JSON.stringify(ALL_QUIZ_IDS)}.map(quizId => ({ accountId: a.id, quizId, createdAt: now })));`,
       ].join(' ');
       await exec('docker', [
         'exec',

@@ -19,6 +19,8 @@ export default {
         'true: also save a custodial profile on the device for non-custodial multi-account flows',
       quizRewards:
         'true: mark the custodial phone account eligible for Learn quiz rewards on the local backend',
+      allQuizzes:
+        'true: mark every Learn quiz question completed for a custodial account in MongoDB',
     },
   },
   user: {

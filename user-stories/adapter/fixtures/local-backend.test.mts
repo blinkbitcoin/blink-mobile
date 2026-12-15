@@ -179,5 +179,8 @@ describe('localBackend', () => {
     ]);
     assert.match(String(runs[0]?.at(-1)), /\+50370001234/);
     await assert.rejects(backend.enableQuizRewards('bad-phone'), /is not an E\.164 phone number/);
+    await backend.completeAllQuizzes('+50370001234');
+    assert.match(String(runs[1]?.at(-1)), /db\.quizzes\.insertMany/);
+    await assert.rejects(backend.completeAllQuizzes('bad-phone'), /is not an E\.164 phone number/);
   });
 });

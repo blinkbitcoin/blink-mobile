@@ -193,8 +193,12 @@ export default [
   Given('a second custodial profile is saved', () => [], {
     fixtures: [fixture('account', { extraCustodial: 'true' })],
   }),
-  Given('I have completed every Learn section', () => [], {
-    requires: [backend('quiz-progress')],
+  Given('I have completed every Learn section', ({ namespace, require }) => {
+    if (namespace === 'non-custodial') {
+      require(backend('quiz-progress'));
+      return [runFixture('account', { kind: 'non-custodial' })];
+    }
+    return [runFixture('account', { allQuizzes: 'true' })];
   }),
   Given('a logged-out tab session is open', () => [], {
     requires: [backend('logged-out-tab-session')],
