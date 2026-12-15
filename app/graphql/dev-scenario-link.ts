@@ -967,6 +967,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       : null,
   'onboarding:kyc-start-fail': (op) =>
     op.operationName === 'kycFlowStart' ? networkError() : null,
+  'migration:address-error': (op) => (op.operationName === 'addressScreen' ? networkError() : null),
   'onboarding:email-verify-ok': (op) => {
     if (op.operationName === 'userEmailRegistrationInitiate') {
       return of({

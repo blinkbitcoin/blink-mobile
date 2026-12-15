@@ -10,6 +10,6 @@ Feature: As a migrating user, I want to resume, so that I do not start over.
 
   Scenario: Resuming at the commit point
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "migration:balances" is active
     When I open Settings and tap "Move to non-custodial"
     Then I see "Move your balance"

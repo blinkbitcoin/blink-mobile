@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useFeatureFlags } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -13,7 +14,7 @@ import {
   resolveAwaitedReceiveAnswer,
 } from '@app/screens/account-migration/utils/migration-receive-wait';
 import { statusUnrecognisedSupport } from '@app/screens/account-migration/utils/server-migration-flow';
-import { CommitPointRoute } from '@app/types/migration';
+import { CommitPointRoute, MigrationSupportReason } from '@app/types/migration';
 import { AccountType } from '@app/types/wallet';
 import { toastShow } from '@app/utils/toast';
 import { useNavigation } from '@react-navigation/native';
@@ -79,6 +80,52 @@ export const MigrationEntryScreen: React.FC = () => {
       }
       navigation.replace('Primary');
     };
+
+    if (__DEV__) {
+      const scenario = getDevScenario();
+      if (
+        scenario === 'migration:balances' ||
+        scenario === 'migration:balances-complete' ||
+        scenario === 'migration:balances-dollar'
+      ) {
+        navigation.replace('accountMigrationBalancesOverview');
+        return;
+      }
+      if (scenario === 'migration:balances-deposit') {
+        navigation.replace('accountMigrationBalancesOverview', { isDepositRefused: true });
+        return;
+      }
+      if (scenario === 'migration:support-failed') {
+        navigation.replace('accountMigrationContactSupport', {
+          reason: MigrationSupportReason.TransferFailed,
+        });
+        return;
+      }
+      if (scenario === 'migration:support-retry') {
+        navigation.replace('accountMigrationContactSupport', {
+          reason: MigrationSupportReason.StartRefused,
+        });
+        return;
+      }
+      if (scenario === 'migration:funds-on-way') {
+        toastShow({ message: LL.AccountMigration.fundsOnTheirWay(), LL, type: 'warning' });
+        leave();
+        return;
+      }
+      if (scenario === 'migration:address-error') {
+        navigation.replace('accountMigrationKeepReceiving');
+        return;
+      }
+      if (
+        scenario === 'migration:transfer-connection' ||
+        scenario === 'migration:transfer-delayed' ||
+        scenario === 'migration:transfer-clock' ||
+        scenario === 'migration:transfer-close-retry'
+      ) {
+        navigation.replace('accountMigrationTransferringFunds', { isDepositChecked: true });
+        return;
+      }
+    }
 
     if (isSelfCustodialAccount) {
       leave();

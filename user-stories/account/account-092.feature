@@ -10,7 +10,7 @@ Feature: As a custodial user, I want a clear stop, so that I know to come back.
 
   Scenario: Non-custodial disabled
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "migration:disabled" is active
     When I open Home
     And I tap "Migrate"
     Then I see "Temporarily unavailable"

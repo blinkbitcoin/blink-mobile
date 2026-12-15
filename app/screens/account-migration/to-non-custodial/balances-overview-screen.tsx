@@ -6,6 +6,7 @@ import { IconHero } from '@app/components/icon-hero';
 import { RichText } from '@app/components/rich-text';
 import { Screen } from '@app/components/screen';
 import { WarningBanner } from '@app/components/warning-banner';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { MigrationStatus } from '@app/graphql/generated';
 import { useContactSupport } from '@app/hooks/use-contact-support';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -653,6 +654,38 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
     canStillApproveRef.current = canApprove;
   }, [canApprove]);
 
+  const devScenario = useDevScenario();
+  const isDevBalancesScenario = __DEV__ && (devScenario?.startsWith('migration:balances') ?? false);
+  const effectivePreview = isDevBalancesScenario
+    ? {
+        ...preview,
+        isReady: true,
+        currentBitcoinBalance: '10,000 SAT',
+        currentBitcoinFiat: '$10.00',
+        currentDollarBalance: devScenario === 'migration:balances-dollar' ? '$5.00' : '$0.00',
+        newBitcoinBalance: '9,900 SAT',
+        newBitcoinFiat: '$9.90',
+        newDollarBalance: '$0.00',
+        networkFeeLine: 'Network fee: 100 SAT',
+        isCurrentDollarBalanceRestricted: false,
+        isNewDollarBalanceUnavailable: false,
+        isDollarRegionPending: false,
+      }
+    : preview;
+  const effectiveIsRetryable = isDevBalancesScenario ? false : isRetryable;
+  const effectiveIsApproveDisabled = isDevBalancesScenario
+    ? devScenario === 'migration:balances-deposit'
+    : isApproveDisabled;
+  const effectiveHasDollarBalance = isDevBalancesScenario
+    ? devScenario === 'migration:balances-dollar'
+    : hasDollarBalance;
+  const effectiveIsDepositModalShown = isDevBalancesScenario
+    ? devScenario === 'migration:balances-deposit'
+    : depositHold.isModalShown;
+  const effectiveHandleApprove = isDevBalancesScenario
+    ? () => navigation.navigate('accountMigrationTransferringFunds', { isDepositChecked: true })
+    : handleApprove;
+
   return (
     <Screen preset="fixed" headerShown={false}>
       <View style={styles.container}>
@@ -663,19 +696,19 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
           subtitle={LLOverview.body()}
         />
 
-        {preview.isReady ? (
+        {effectivePreview.isReady ? (
           <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
             <BalancePairCard
               bitcoinLabel={LLOverview.currentBitcoinBalance()}
-              bitcoinValue={preview.currentBitcoinBalance}
-              bitcoinFiat={preview.currentBitcoinFiat}
+              bitcoinValue={effectivePreview.currentBitcoinBalance}
+              bitcoinFiat={effectivePreview.currentBitcoinFiat}
               dollarLabel={LLOverview.currentDollarBalance()}
-              dollarValue={preview.currentDollarBalance}
-              isDollarValueMuted={preview.isCurrentDollarBalanceRestricted}
-              isDollarValuePending={preview.isDollarRegionPending}
+              dollarValue={effectivePreview.currentDollarBalance}
+              isDollarValueMuted={effectivePreview.isCurrentDollarBalanceRestricted}
+              isDollarValuePending={effectivePreview.isDollarRegionPending}
             />
 
-            <RichText text={preview.networkFeeLine} style={styles.networkFee} />
+            <RichText text={effectivePreview.networkFeeLine} style={styles.networkFee} />
 
             <View style={styles.arrowCircle}>
               <BlinkIcon
@@ -688,12 +721,12 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
 
             <BalancePairCard
               bitcoinLabel={LLOverview.newBitcoinBalance()}
-              bitcoinValue={preview.newBitcoinBalance}
-              bitcoinFiat={preview.newBitcoinFiat}
+              bitcoinValue={effectivePreview.newBitcoinBalance}
+              bitcoinFiat={effectivePreview.newBitcoinFiat}
               dollarLabel={LLOverview.newDollarBalance()}
-              dollarValue={preview.newDollarBalance}
-              isDollarValueMuted={preview.isNewDollarBalanceUnavailable}
-              isDollarValuePending={preview.isDollarRegionPending}
+              dollarValue={effectivePreview.newDollarBalance}
+              isDollarValueMuted={effectivePreview.isNewDollarBalanceUnavailable}
+              isDollarValuePending={effectivePreview.isDollarRegionPending}
             />
 
             {/** After the figures, not inside them: the before/after pair reads as one unit,
@@ -709,7 +742,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
           </ScrollView>
         ) : (
           <View style={styles.loadingContainer}>
-            {isRetryable ? null : (
+            {effectiveIsRetryable ? null : (
               <ActivityIndicator
                 size="large"
                 color={colors.accent}
@@ -722,9 +755,9 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
         <View style={styles.buttonsContainer}>
           {/** Sits with the buttons, not in the figures' place: the start can fail over a
            *   preview that loaded, leaving a retry under visible balances with no reason. */}
-          {isRetryable ? <Text style={styles.retryReason}>{retryMessage}</Text> : null}
+          {effectiveIsRetryable ? <Text style={styles.retryReason}>{retryMessage}</Text> : null}
 
-          {isRetryable ? (
+          {effectiveIsRetryable ? (
             <BlinkPrimaryButton
               title={LLOverview.retryCta()}
               onPress={handleRetry}
@@ -733,9 +766,9 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
           ) : (
             <BlinkPrimaryButton
               title={LLOverview.approveCta()}
-              onPress={handleApprove}
+              onPress={effectiveHandleApprove}
               loading={depositHold.isRecheckRunning}
-              disabled={isApproveDisabled}
+              disabled={effectiveIsApproveDisabled}
               {...testProps('migration-balances-overview-approve')}
             />
           )}
@@ -746,7 +779,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
           />
         </View>
       </View>
-      {hasDollarBalance ? (
+      {effectiveHasDollarBalance ? (
         <DollarBalanceMigrationModal
           isVisible={isFocused}
           toggleModal={goToDollarTransfer}
@@ -754,7 +787,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
           showCloseIconButton={false}
         />
       ) : null}
-      {depositHold.isModalShown ? (
+      {effectiveIsDepositModalShown ? (
         <PendingDepositModal
           isVisible={isFocused}
           onAcknowledge={depositHold.acknowledgeModal}

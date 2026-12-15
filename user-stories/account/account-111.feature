@@ -11,6 +11,6 @@ Feature: As a migrating user, I want help while waiting, so that I am not alone.
 
   Scenario: The receive is delayed
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "migration:transfer-delayed" is active
     When I open Settings and tap "Move to non-custodial"
     Then I see "Your funds are on their way to your new account. This is taking longer than usual — keep the app open and we'll finish up automatically." and "Contact support"

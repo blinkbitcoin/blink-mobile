@@ -12,7 +12,7 @@ Feature: As a Blink user, I want to watch my money move, so that I know when the
 
   Scenario: The transfer completes
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "migration:balances-complete" is active
     When I open Settings and tap "Move to non-custodial"
     And I tap "Approve"
     Then I see "Transferring your funds. It should be done in a few seconds."

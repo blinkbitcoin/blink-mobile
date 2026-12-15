@@ -10,6 +10,6 @@ Feature: As a migrating user, I want my new dollars moved first, so that they ar
 
   Scenario: A Dollar Balance arrived meanwhile
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "migration:balances-dollar" is active
     When I open Settings and tap "Move to non-custodial"
     Then the modal "We cannot migrate your Dollar Balance" opens
