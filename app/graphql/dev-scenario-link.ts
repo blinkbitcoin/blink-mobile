@@ -442,6 +442,58 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       }),
     );
   },
+  'account:migration-pending-deposit': (op) => {
+    if (op.operationName !== 'migrationPendingDeposits') return null;
+    const nowSec = Math.floor(Date.now() / 1000);
+    return of({
+      data: {
+        me: {
+          __typename: 'User',
+          id: 'fixture-user-1',
+          defaultAccount: {
+            __typename: 'ConsumerAccount',
+            id: 'fixture-account-1',
+            pendingIncomingTransactions: [
+              {
+                __typename: 'Transaction',
+                id: 'fixture-pending-deposit-1',
+                direction: 'RECEIVE',
+                status: 'PENDING',
+                memo: null,
+                createdAt: nowSec - 60,
+                settlementAmount: 25000,
+                settlementFee: 0,
+                settlementDisplayFee: '0',
+                settlementCurrency: 'BTC',
+                settlementDisplayAmount: '25.00',
+                settlementDisplayCurrency: 'USD',
+                settlementPrice: {
+                  __typename: 'PriceOfOneSettlementMinorUnitInDisplay',
+                  base: 100000,
+                  offset: 6,
+                  currencyUnit: 'USDCENT',
+                  formattedAmount: '0.1',
+                },
+                initiationVia: {
+                  __typename: 'InitiationViaOnChain',
+                  address: 'bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080',
+                },
+                settlementVia: {
+                  __typename: 'SettlementViaOnChain',
+                  transactionHash: 'a'.repeat(64),
+                  vout: 0,
+                },
+              },
+            ],
+          },
+        },
+      },
+    });
+  },
+  'account:migration-gate-error': (op) => {
+    if (op.operationName !== 'migrationPendingDeposits') return null;
+    return networkError();
+  },
   'transactions:loading': (op) => {
     if (op.operationName === 'transactionListForDefaultAccount') return NEVER;
     return null;
