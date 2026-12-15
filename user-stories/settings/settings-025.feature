@@ -12,6 +12,4 @@ Feature: As a Blink user, I want the app in my language, so that I understand it
     Given I am on "the language screen"
     When I tap text "Español"
     And I press back
-    And I scroll to text "Idioma"
-    Then I see text "Idioma"
-    And I see text "Español"
+    Then I see text "Idioma: Español"

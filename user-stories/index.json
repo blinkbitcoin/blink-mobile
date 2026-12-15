@@ -28044,7 +28044,7 @@
       "scenarios": [
         {
           "name": "Searching and picking a currency",
-          "hash": "sha256:e1d6bad1f52a7f939c4bfd6de02f41299efd989b5a14f7152f91b37902204a3f"
+          "hash": "sha256:0e0e1632bd5c9a998363801c99482cdf3d7fcdc46647359277844a650a441ea6"
         }
       ],
       "hash": "sha256:da8afd1ac90b939bfa2ae675be2e8a034c36a88a8d558bb46915d4e8c6cb7c0d",
@@ -28125,7 +28125,7 @@
       "scenarios": [
         {
           "name": "Picking a language",
-          "hash": "sha256:5308de3ca6cbd819869d5a1edeefabc8126d2f3004a1e3b1eb28a4d32f027494"
+          "hash": "sha256:ef4df6b2b31ff4c791a5dfe3e07de0fbc5a086013ed7e644446364d1c7552cf1"
         }
       ],
       "hash": "sha256:bec087c8f1089164f3f7881740075d5a8b8b0888656dc29f5577c42a21c3bfb2",
@@ -28151,7 +28151,7 @@
       "scenarios": [
         {
           "name": "Back to the OS language",
-          "hash": "sha256:854c4f35b73ba03e905652896241de4ebf7f160a6e91241a1fd759aa49038215"
+          "hash": "sha256:33b654321fc7d2af6ed22e435140b3f947c0bb055a704ca055e7f82638bec028"
         }
       ],
       "hash": "sha256:6f261e7e798b21f45011ac0932167b7503c05849f85a408cb92d9e385257b19c",
@@ -28232,7 +28232,7 @@
       "scenarios": [
         {
           "name": "A picked language is kept",
-          "hash": "sha256:590a8ee980510c281bdd95259944531b1c733dbbd469f1bb0a532841310c0963"
+          "hash": "sha256:71015a5bea795b481caef07c4cee0f83d8ed9c005072f7b708b267f847a2d746"
         }
       ],
       "hash": "sha256:e152a2e3e5dc120a6db5c0a24d94b8c40b5b5dd794ec8b816f4bf90e19a0d555",

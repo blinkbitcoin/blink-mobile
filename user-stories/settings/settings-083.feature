@@ -13,6 +13,4 @@ Feature: As a Blink user, I want to follow my phone again, so that I do not set 
     When I tap text "Español"
     And I tap text "Predeterminado (OS)"
     And I press back
-    And I scroll to "Language"
-    Then I see "Language"
-    And I see "Set by OS"
+    Then I see text "Language: Set by OS"
