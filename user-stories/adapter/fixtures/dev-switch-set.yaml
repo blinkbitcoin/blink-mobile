@@ -33,3 +33,8 @@ appId: ${APP_ID}
           latitude: 13.496743
           longitude: -89.439462
 - back
+- runFlow:
+    when:
+      visible: 'Apply dev scenario'
+    commands:
+      - back

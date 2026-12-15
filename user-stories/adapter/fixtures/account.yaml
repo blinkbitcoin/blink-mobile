@@ -238,6 +238,11 @@ appId: ${APP_ID}
                 visible: 'Contacts seeded'
                 timeout: 30000
             - back
+            - runFlow:
+                when:
+                  visible: 'Seed contacts'
+                commands:
+                  - back
             - back
       - runFlow:
           when:
@@ -266,6 +271,11 @@ appId: ${APP_ID}
             - inputText: ${output.account.username}
             - tapOn: 'Set non-custodial username'
             - back
+            - runFlow:
+                when:
+                  visible: 'Set non-custodial username'
+                commands:
+                  - back
             - back
       - runFlow:
           when:
@@ -294,6 +304,11 @@ appId: ${APP_ID}
             - inputText: ${output.account.devScenario}
             - tapOn: 'Apply dev scenario'
             - back
+            - runFlow:
+                when:
+                  visible: 'Apply dev scenario'
+                commands:
+                  - back
             - extendedWaitUntil:
                 visible: 'Settings'
                 timeout: 10000
