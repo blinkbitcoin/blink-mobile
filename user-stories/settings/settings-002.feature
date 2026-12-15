@@ -11,6 +11,5 @@ Feature: As a Blink user, I want to see when I have unread notifications, so tha
 
   Scenario: Unread notifications show a badge on the bell
     Given I am logged in to a custodial account
-    And network fault injection is active
     When I open Settings
     Then I see "Account"

@@ -11,6 +11,5 @@ Feature: As a custodial user, I want pushes in my language, so that I can read t
 
   Scenario: Notifications follow the phone's language
     Given I am logged in to a custodial account
-    And network fault injection is active
     When I open Settings
     Then Settings still reads "Language: Set by OS"

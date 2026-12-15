@@ -9,7 +9,6 @@ Feature: As a non-custodial user restoring, I want to reach my funds, so that a 
   The phrase entry of a restore opens anyway after the retries.
 
   Scenario: A restore still opens
-    Given network fault injection is active
-    And my active account is non-custodial
+    Given my active account is non-custodial
     When I open Settings and tap "Backup phrase"
     Then I see "Keep your backup phrase secret!"

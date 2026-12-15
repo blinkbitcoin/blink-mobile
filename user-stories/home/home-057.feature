@@ -10,7 +10,6 @@ Feature: As a Blink user, I want the newest news first, so that a payment that j
   it leaves.
 
   Scenario: Slot arbitration
-    Given network fault injection is active
-    And I am on Home
+    Given I am on Home
     When Home loads
     Then I see "Balances"

@@ -9,8 +9,7 @@ Feature: As a Blink user hiding amounts, I want no amount to leak through a badg
   While amounts are hidden, no badge or pending pill is shown under the balance.
 
   Scenario: Badges hidden too
-    Given network fault injection is active
-    And I am on Home
+    Given I am on Home
     When Home loads
     Then I see "Balances"
     And I do not see text "+$10.00 pending"

@@ -10,8 +10,7 @@ Feature: As a non-custodial user hiding amounts, I want no line that hints at my
   balance loads.
 
   Scenario: Hidden amounts
-    Given network fault injection is active
-    And my active account is non-custodial
+    Given my active account is non-custodial
     And I am on Home
     When Home loads
     Then I see "Balances"

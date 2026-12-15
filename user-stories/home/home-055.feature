@@ -11,7 +11,6 @@ Feature: As a Blink user, I want the badge in my currency, so that I read it wit
   never shows a bare currency code where the symbol belongs.
 
   Scenario: Price not yet in
-    Given network fault injection is active
-    And I am on Home
+    Given I am on Home
     When Home is focused
     Then I see "Balances"

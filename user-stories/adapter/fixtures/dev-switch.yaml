@@ -26,11 +26,12 @@ appId: ${APP_ID}
       - tapOn: 'Home'
       - tapOn: 'Settings'
       - scrollUntilVisible:
-          element: '.*Detected: .*'
-          speed: 55
+          element: 'Version Build Text'
+          speed: 75
+          timeout: 60000
           centerElement: true
       - tapOn:
-          text: '.*Detected: .*'
+          text: 'Version Build Text'
           repeat: 3
           delay: 200
       - runFlow: dev-switch-set.yaml

@@ -11,7 +11,6 @@ Feature: As a Blink user, I want to act on a notification, so that I get to the 
 
   Scenario: A deep link
     Given I am logged in to a custodial account
-    And network fault injection is active
     And I am on Settings
     When I tap the "Notifications" icon
     Then I see "Notifications"

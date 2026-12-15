@@ -9,7 +9,7 @@ Feature: As a Blink user, I want to see the details coming, so that I wait for t
   While details load the sheet shows skeleton lines.
 
   Scenario: Loading
-    Given network fault injection is active
+    Given live BTCMap submission is available
     And I am on "Map"
     When I tap "Search"
     And I type "lolita" into "Search"

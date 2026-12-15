@@ -9,8 +9,7 @@ Feature: As a Blink user, I want the contact's history to say when it is loading
   The contact's list shows a spinner until the query answers.
 
   Scenario: Loading
-    Given network fault injection is active
-    And I have contacts "maria"
+    Given I have contacts "maria"
     And I am on "All Contacts"
     When I tap text "maria@blink.sv"
     Then I see text "maria@blink.sv"

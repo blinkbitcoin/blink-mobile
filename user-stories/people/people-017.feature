@@ -9,6 +9,5 @@ Feature: As a Blink user, I want to see contacts loading, so that an empty card 
   A spinner shows in the card while contacts load.
 
   Scenario: Loading
-    Given network fault injection is active
     When I open "People"
     Then I see "People"

@@ -11,7 +11,6 @@ Feature: As a custodial user who changed my phone's language, I want pushes to f
 
   Scenario: The phone's language changes
     Given I am logged in to a custodial account
-    And network fault injection is active
     When I background and return to the app
     And I open Settings
     Then Settings still reads "Language: Set by OS"

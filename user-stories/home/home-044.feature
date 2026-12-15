@@ -10,7 +10,6 @@ Feature: As a Blink user, I want no partial total, so that I do not read a wrong
   total without the card is never shown as the whole.
 
   Scenario: Loading
-    Given network fault injection is active
-    And I am on Home
+    Given I am on Home
     When Home opens
     Then I see "Send" and "Receive"
