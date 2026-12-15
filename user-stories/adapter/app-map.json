@@ -525,7 +525,7 @@
       "landmarks": [
         {
           "kind": "text",
-          "value": "Share"
+          "value": "Set amount"
         }
       ],
       "requires": []

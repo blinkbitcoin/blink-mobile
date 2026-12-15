@@ -108,7 +108,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Paste
+        text: (?-i)Invoice or Address
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -116,14 +116,38 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Paste
+          text: (?-i)Invoice or Address
 - runFlow:
-    label: 'story-contract: case differs: "Paste"'
+    label: 'story-contract: case differs: "Invoice or Address"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Paste
+          text: Invoice or Address
+- inputText: bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Next
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Next
+- runFlow:
+    label: 'story-contract: case differs: "Next"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Next
 - extendedWaitUntil:
     visible:
       text: This invoice is for a different network\. Please generate a new invoice\.

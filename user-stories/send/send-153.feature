@@ -10,7 +10,7 @@ Feature: As a Blink user, I want time for a slow payment to show, so that I do n
 
   Scenario: Recent and not found
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And custodial sends drop the answer
     And my Bitcoin Balance holds 10000 sats
     And I have contacts "maria"
     And I am on "Send"

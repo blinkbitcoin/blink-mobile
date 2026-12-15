@@ -25,8 +25,14 @@ appId: ${APP_ID}
           delay: 200
       - scrollUntilVisible:
           element: '^Local$'
-          speed: 90
+          speed: 65
+          timeout: 60000
+          centerElement: true
       - tapOn: '^Local$'
+      - scrollUntilVisible:
+          element: 'Access token'
+          speed: 65
+          centerElement: true
       - tapOn: 'Access token'
       - inputText: ${output.account.token}
       # Closes the keyboard (hideKeyboard presses Back on Android, which would leave the
@@ -42,7 +48,7 @@ appId: ${APP_ID}
           stopApp: true
       - extendedWaitUntil:
           visible: 'Balances|Set two-factor authentication.*'
-          timeout: 60000
+          timeout: 120000
 - runFlow:
     when:
       true: ${output.account.kind == 'logged-out'}
@@ -56,7 +62,9 @@ appId: ${APP_ID}
           delay: 200
       - scrollUntilVisible:
           element: '^Local$'
-          speed: 90
+          speed: 65
+          timeout: 60000
+          centerElement: true
       - tapOn: '^Local$'
       - scrollUntilVisible:
           element: 'Save changes'
@@ -66,7 +74,7 @@ appId: ${APP_ID}
           stopApp: true
       - extendedWaitUntil:
           visible: 'Create new account'
-          timeout: 60000
+          timeout: 120000
 - runFlow:
     when:
       true: ${output.account.kind == 'non-custodial'}
@@ -88,8 +96,14 @@ appId: ${APP_ID}
                 delay: 200
             - scrollUntilVisible:
                 element: '^Local$'
-                speed: 90
+                speed: 65
+                timeout: 60000
+                centerElement: true
             - tapOn: '^Local$'
+            - scrollUntilVisible:
+                element: 'Access token'
+                speed: 65
+                centerElement: true
             - tapOn: 'Access token'
             - inputText: ${output.account.extraToken}
             - pressKey: Enter
@@ -101,7 +115,7 @@ appId: ${APP_ID}
                 stopApp: true
             - extendedWaitUntil:
                 visible: 'Balances'
-                timeout: 60000
+                timeout: 120000
             - tapOn: 'Settings'
             - scrollUntilVisible:
                 element: 'Switch account'

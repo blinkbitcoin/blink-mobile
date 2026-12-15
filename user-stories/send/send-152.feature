@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to check my history first, so that I decide whe
 
   Scenario: History unreadable
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And custodial send history lookups fail
     And my Bitcoin Balance holds 10000 sats
     And I have contacts "maria"
     And I am on "Send"

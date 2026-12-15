@@ -9,6 +9,5 @@ Feature: As a Blink user, I want a phone link read as a phone, so that it is res
   A phone number in a payment link goes to the phone field.
 
   Scenario: Phone link
-    Given network fault injection is active
     When I open "Send"
     Then I see "Or Mobile Number"

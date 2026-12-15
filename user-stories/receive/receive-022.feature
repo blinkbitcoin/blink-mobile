@@ -13,4 +13,4 @@ Feature: As a Blink user, I want to be asked for notifications where they matter
     Given I am logged in to a custodial account
     When I open Receive
     And I wait 5 seconds
-    Then I see "Receive Bitcoin"
+    Then I see "Lightning invoice"

@@ -36,13 +36,13 @@
       ]
     },
     "receiveBitcoin": {
-      "$comment": "Stories call it by Home's button. Share is always visible whether Receive opens on Lightning invoice, Paycode, or On-chain.",
+      "$comment": "Stories call it by Home's button. Set amount is visible immediately whether Receive opens on Lightning invoice, Paycode, or On-chain, and even while the invoice is loading or failed.",
       "titles": [
         "Receive"
       ],
       "landmarks": [
         {
-          "text": "common.share"
+          "text": "AmountInputButton.tapToSetAmount"
         }
       ]
     },

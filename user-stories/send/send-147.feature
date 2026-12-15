@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a failure acknowledged even when unexplained, s
 
   Scenario: Unknown
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And custodial sends fail before sending
     And my Bitcoin Balance holds 10000 sats
     And I have contacts "maria"
     And I am on "Send"

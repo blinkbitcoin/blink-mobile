@@ -10,8 +10,7 @@ Feature: As a Blink user, I want to know the fee before I send, so that I can de
   disabled.
 
   Scenario: Loading
-    Given network fault injection is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"

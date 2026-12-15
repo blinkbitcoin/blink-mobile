@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a test-network invoice refused, so that I do no
   invoice."
 
   Scenario: Wrong network
-    Given network fault injection is active
-    And I am on "Send"
-    When I tap "Paste"
+    Given I am on "Send"
+    When I type "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4" into "Invoice or Address"
+    And I tap "Next"
     Then I see "This invoice is for a different network. Please generate a new invoice."

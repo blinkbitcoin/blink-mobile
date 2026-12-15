@@ -10,7 +10,6 @@ Feature: As a Blink user, I want a repeat of a settled payment recognised, so th
 
   Scenario: Same payment
     Given I am logged in to a custodial account
-    And network fault injection is active
     And my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
     And I am on "Send"

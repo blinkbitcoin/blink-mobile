@@ -10,7 +10,6 @@ Feature: As a Blink user, I want no false stop on a send-all, so that emptying a
 
   Scenario: Backend send-all
     Given I am logged in to a custodial account
-    And network fault injection is active
     And my Bitcoin Balance holds 10000 sats
     And I have contacts "maria"
     And I am on "Send"

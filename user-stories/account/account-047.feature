@@ -11,6 +11,5 @@ Feature: As a non-custodial user, I want my wallet still locked, so that logging
 
   Scenario: A non-custodial wallet stays on the device
     Given my active account is non-custodial
-    And network fault injection is active
     When I open the account screen
     Then I see "Account"

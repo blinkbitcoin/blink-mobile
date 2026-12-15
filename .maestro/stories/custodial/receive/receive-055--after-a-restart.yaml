@@ -90,18 +90,18 @@ tags:
           text: Receive
 - extendedWaitUntil:
     visible:
-      text: Share
+      text: Set amount
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Share"'
+    label: 'story-contract: case differs: "Set amount"'
     when:
       visible:
-        text: Share
+        text: Set amount
       notVisible:
-        text: (?-i)Share
+        text: (?-i)Set amount
     commands:
       - assertVisible:
-          text: Share
+          text: Set amount
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -241,18 +241,18 @@ tags:
           text: Receive
 - extendedWaitUntil:
     visible:
-      text: Share
+      text: Set amount
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Share"'
+    label: 'story-contract: case differs: "Set amount"'
     when:
       visible:
-        text: Share
+        text: Set amount
       notVisible:
-        text: (?-i)Share
+        text: (?-i)Set amount
     commands:
       - assertVisible:
-          text: Share
+          text: Set amount
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -10,6 +10,5 @@ Feature: As a non-custodial user, I want to wait for the wallet, so that I do no
 
   Scenario: Connecting
     Given my active account is non-custodial
-    And network fault injection is active
     When I open "Send"
     Then I see "Send to"

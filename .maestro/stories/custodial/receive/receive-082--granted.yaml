@@ -90,34 +90,34 @@ tags:
           text: Receive
 - extendedWaitUntil:
     visible:
-      text: Share
+      text: Set amount
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Share"'
+    label: 'story-contract: case differs: "Set amount"'
     when:
       visible:
-        text: Share
+        text: Set amount
       notVisible:
-        text: (?-i)Share
+        text: (?-i)Set amount
     commands:
       - assertVisible:
-          text: Share
+          text: Set amount
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:
     visible:
-      text: Receive Bitcoin
+      text: Lightning invoice
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Receive Bitcoin"'
+    label: 'story-contract: case differs: "Lightning invoice"'
     when:
       visible:
-        text: Receive Bitcoin
+        text: Lightning invoice
       notVisible:
-        text: (?-i)Receive Bitcoin
+        text: (?-i)Lightning invoice
     commands:
       - assertVisible:
-          text: Receive Bitcoin
+          text: Lightning invoice
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
