@@ -42,6 +42,7 @@ import { useAppConfig } from '@app/hooks/use-app-config';
 import { cancelPendingClipboardClear } from '@app/hooks/use-clipboard';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { SeedContactsControls } from '@app/self-custodial/components/seed-contacts-controls';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -582,6 +583,13 @@ export const DeveloperScreen: React.FC = () => {
               </>
             )}
             <Text selectable>{appCheckToken}</Text>
+            {__DEV__ && (
+              <SeedContactsControls
+                lnAddressHostname={appConfig.blinkInstance.lnAddressHostname}
+                buttonStyle={styles.button}
+                headerStyle={styles.textHeader}
+              />
+            )}
           </View>
         </View>
       </ScrollView>

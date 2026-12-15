@@ -135,7 +135,7 @@ describe('canonical step matchers', () => {
     assert.equal((await steps.resolve('When I swipe the QR code diagonally')).kind, 'pending');
     const cases: readonly (readonly [string, readonly string[], string | null])[] = [
       ['Given my username is "satoshi"', ['backend:non-custodial-username'], 'non-custodial'],
-      ['Given I have contacts "maria,jose"', ['backend:contacts'], 'non-custodial'],
+      ['Given I have contacts "maria,jose"', [], 'non-custodial'],
       ['Given my Dollar Balance holds $5', ['backend:spark-dollar-token'], 'non-custodial'],
       ['Given a Blink Card backend is available', ['backend:card'], 'custodial'],
       ['Given a trial Level 0 device account', [], 'custodial'],

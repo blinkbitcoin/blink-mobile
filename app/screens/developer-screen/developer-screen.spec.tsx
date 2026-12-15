@@ -109,6 +109,10 @@ jest.mock('@app/graphql/client-only-query', () => ({
 const mockBetaQuery = jest.fn();
 const mockDebugQuery = jest.fn();
 const mockLevelQuery = jest.fn();
+jest.mock('@app/self-custodial/providers/wallet', () => ({
+  useSelfCustodialWallet: () => ({ sdk: null }),
+}));
+
 jest.mock('@app/graphql/generated', () => ({
   useBetaQuery: (...args: unknown[]) => mockBetaQuery(...args),
   useDebugScreenQuery: (...args: unknown[]) => mockDebugQuery(...args),

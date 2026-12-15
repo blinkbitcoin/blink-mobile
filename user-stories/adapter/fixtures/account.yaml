@@ -126,3 +126,27 @@ appId: ${APP_ID}
       - extendedWaitUntil:
           visible: 'This is a non-custodial account'
           timeout: 120000
+      - runFlow:
+          when:
+            true: ${output.account.contacts != null}
+          commands:
+            - tapOn: 'Settings'
+            - scrollUntilVisible:
+                element: '.*Detected: .*'
+                centerElement: true
+            - tapOn:
+                text: '.*Detected: .*'
+                repeat: 3
+                delay: 200
+            - scrollUntilVisible:
+                element: 'Seed contacts'
+                centerElement: true
+            - tapOn: 'Seed contacts input'
+            - inputText: ${output.account.contacts}
+            - pressKey: Enter
+            - tapOn: 'Seed contacts'
+            - extendedWaitUntil:
+                visible: 'Contacts seeded'
+                timeout: 30000
+            - back
+            - back

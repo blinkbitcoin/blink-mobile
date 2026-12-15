@@ -258,6 +258,11 @@ describe('account fixture', () => {
       kind: 'non-custodial',
       mode: 'incognito',
     });
+    assert.deepEqual(await fixture({ kind: 'non-custodial', contacts: 'maria,jose' }), {
+      kind: 'non-custodial',
+      mode: 'enhanced',
+      contacts: 'maria,jose',
+    });
     const withExtra = accountFixture(
       depsWith(
         fakeBackend({ login: [{ userLogin: { authToken: 'extra-tok', errors: [] } }] }).backend,

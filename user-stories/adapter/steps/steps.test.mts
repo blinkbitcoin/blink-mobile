@@ -368,7 +368,7 @@ describe("Blink's step library", () => {
     assert.equal(contacts.kind, 'resolved');
     assert.deepEqual(
       contacts.requirements.map((requirement) => requirement.kind),
-      ['backend:contacts'],
+      [],
     );
   });
 

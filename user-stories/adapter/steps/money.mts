@@ -24,12 +24,12 @@ export default [
   Given('I am logged in to a custodial account with transactions', () => [
     runFixture('account', { kind: 'custodial', bitcoinSats: WITH_TRANSACTIONS }),
   ]),
-  Given('I have contacts {string} and {string}', (first, second, { namespace, require }) => {
+  Given('I have contacts {string} and {string}', (first, second, { namespace }) => {
+    const contacts = `${first},${second}`;
     if (namespace === 'non-custodial') {
-      require(backend('contacts'));
-      return [runFixture('account', { kind: 'non-custodial' })];
+      return [runFixture('account', { kind: 'non-custodial', contacts })];
     }
-    return [runFixture('account', { contacts: `${first},${second}` })];
+    return [runFixture('account', { contacts })];
   }),
   Given('{string} exists and is not in my contacts', (username) => [
     runFixture('user', { username }),

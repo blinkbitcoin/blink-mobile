@@ -42,6 +42,8 @@ export type AccountResult = {
   readonly token?: string;
   /** Session token of a second custodial profile to save on the device before creating a non-custodial wallet. */
   readonly extraToken?: string;
+  /** Comma-separated contacts for account.yaml to seed into a non-custodial wallet. */
+  readonly contacts?: string;
 };
 
 export type AccountDeps = {
@@ -181,7 +183,7 @@ const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<Acco
 const MODES: ReadonlySet<string> = new Set(['enhanced', 'incognito']);
 
 /** What a non-custodial wallet can be asked for: it is made on the device, not the backend. */
-const NON_CUSTODIAL: ReadonlySet<string> = new Set(['kind', 'mode', 'extraCustodial']);
+const NON_CUSTODIAL: ReadonlySet<string> = new Set(['kind', 'mode', 'extraCustodial', 'contacts']);
 
 /**
  * A non-custodial wallet: the app makes it on the device (its keys never leave it), so the
@@ -192,14 +194,17 @@ const nonCustodial = async (deps: AccountDeps, params: FixtureParams): Promise<A
   const other = Object.keys(params).filter((key) => !NON_CUSTODIAL.has(key));
   if (other.length > 0)
     throw new Error(`account: a non-custodial wallet cannot be given ${other.join(', ')} yet`);
-  const { mode = 'enhanced', extraCustodial } = params;
+  const { mode = 'enhanced', extraCustodial, contacts } = params;
   if (!MODES.has(mode)) throw new Error(`account: no mode "${mode}" (enhanced or incognito)`);
+  const base: AccountResult = contacts
+    ? { kind: 'non-custodial', mode, contacts }
+    : { kind: 'non-custodial', mode };
   if (extraCustodial === 'true') {
     const phone = `${COUNTRY_CODE}${deps.newNationalNumber()}`;
     const extraToken = await login(deps.backend, phone);
-    return { kind: 'non-custodial', mode, extraToken };
+    return { ...base, extraToken };
   }
-  return { kind: 'non-custodial', mode };
+  return base;
 };
 
 /** The account fixture over a backend. */

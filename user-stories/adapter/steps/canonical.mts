@@ -62,10 +62,9 @@ export default [
     }
     return [runFixture('account', { kind: 'custodial', usdCents: String(Number(dollars) * 100) })];
   }),
-  Given('I have contacts {string}', (contacts, { namespace, require }) => {
+  Given('I have contacts {string}', (contacts, { namespace }) => {
     if (namespace === 'non-custodial') {
-      require(backend('contacts'));
-      return [runFixture('account', { kind: 'non-custodial' })];
+      return [runFixture('account', { kind: 'non-custodial', contacts })];
     }
     return [runFixture('account', { contacts })];
   }),
