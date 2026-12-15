@@ -18,6 +18,7 @@ import { composedText } from '../composed-text.mts';
 
 /** Settings rows whose visible label is always followed by ": <value>". */
 const COMPOSED_SETTINGS_ROWS = new Set([
+  appString('common.yourAccount'),
   appString('DefaultWalletScreen.title'),
   appString('common.notifications'),
   appString('common.language'),

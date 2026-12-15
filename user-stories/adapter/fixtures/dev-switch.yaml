@@ -27,6 +27,7 @@ appId: ${APP_ID}
       - tapOn: 'Settings'
       - scrollUntilVisible:
           element: '.*Detected: .*'
+          speed: 55
           centerElement: true
       - tapOn:
           text: '.*Detected: .*'
