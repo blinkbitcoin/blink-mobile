@@ -53,7 +53,7 @@ const FIXTURE_CARD_TX = {
   id: 'fixture-card-tx-1',
   amount: 1250,
   currency: 'USD',
-  merchantName: 'El Zonte Coffee',
+  merchantName: 'Coffee Shop',
   merchantCategory: 'Food & Drink',
   enrichedMerchantCategory: 'FOOD_AND_DRINK',
   merchantCategoryCode: '5814',
@@ -69,12 +69,19 @@ const FIXTURE_CARD_TX = {
  * Local/Staging dev builds so Card E2E stories run deterministically without a live
  * issuer backend.
  */
+let lastScenario = '';
+let statusOverride: string | null = null;
+
 export const handleCardScenario = (
   scenario: string,
   op: ApolloLink.Operation,
 ): Observable<ApolloLink.Result> | null => {
   if (!scenario.startsWith('card:')) return null;
-  const status = scenario === 'card:frozen' ? 'LOCKED' : 'ACTIVE';
+  if (scenario !== lastScenario) {
+    lastScenario = scenario;
+    statusOverride = null;
+  }
+  const status = statusOverride ?? (scenario === 'card:frozen' ? 'LOCKED' : 'ACTIVE');
   const card = { ...FIXTURE_CARD, status };
 
   switch (op.operationName) {
@@ -214,16 +221,20 @@ export const handleCardScenario = (
       });
     case 'cardUpdate':
     case 'cardUpdateLimits':
-    case 'cardClose':
+    case 'cardClose': {
+      const requestedStatus = (op.variables as { input?: { status?: string } })?.input?.status;
+      if (requestedStatus) statusOverride = requestedStatus;
+      const updatedCard = { ...card, status: statusOverride ?? card.status };
       return of({
         data: {
           cardUpdate: {
             __typename: 'CardPayload',
-            card,
+            card: updatedCard,
             errors: [],
           },
         },
       });
+    }
     case 'cardCreate':
     case 'cardReplace':
       return of({
