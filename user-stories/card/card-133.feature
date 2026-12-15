@@ -12,5 +12,5 @@ Feature: As a cardholder, I want to reach the wallet from the settings, so that 
   Scenario: Opening the screen
     Given dev scenario "card:mobile-wallet" is active
     And I am on "Card settings"
-    When I tap text "Add to"
+    When I tap text "Add to Google Pay"
     Then I see "Add your card"
