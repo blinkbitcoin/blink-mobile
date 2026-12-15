@@ -11,8 +11,10 @@ Feature: As a non-custodial user, I want to know the amount is too small for the
 
   Scenario: Non-custodial too low
     Given a funded non-custodial wallet on regtest
-    And network fault injection is active
+    And dev scenario "send:clipboard:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I tap text "1"
     And I tap "Next"
     Then I see "Too low for on-chain"

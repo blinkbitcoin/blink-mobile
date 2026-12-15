@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want a sensible default, so that I do not ov
 
   Scenario: Non-custodial default
     Given my active account is non-custodial
-    And network fault injection is active
+    And dev scenario "send:clipboard:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

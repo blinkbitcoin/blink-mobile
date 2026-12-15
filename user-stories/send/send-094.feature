@@ -9,7 +9,7 @@ Feature: As a Blink user, I want a long code shown by its ends, so that I can co
   A raw address or invoice heads the step shortened to its first 10 and last 8 characters.
 
   Scenario: Invoice
-    Given network fault injection is active
+    Given dev scenario "send:clipboard:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
