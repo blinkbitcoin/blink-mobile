@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"settings:verified-email-phone"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/settings/settings-074--removing-the-phone-when-the-email-is-verified
@@ -89,19 +96,32 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Login methods
+      text: "Your account: .*"
     centerElement: true
-    optional: true
+- tapOn:
+    text: "Your account: .*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Login methods"'
     when:
-      notVisible:
-        text: (?-i)Login methods
+      visible:
+        text: (?-i)Remove phone
     commands:
-      - scrollUntilVisible:
-          element:
-            text: Login methods
-          centerElement: true
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Remove phone
+- runFlow:
+    label: 'story-contract: case differs: "Remove phone"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Remove phone
 - extendedWaitUntil:
     visible:
       text: Delete phone

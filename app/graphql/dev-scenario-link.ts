@@ -329,6 +329,119 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       }),
     );
   },
+  'settings:unverified-email': (op, forward) => {
+    if (op.operationName === 'userEmailRegistrationInitiate') {
+      return of({
+        data: {
+          userEmailRegistrationInitiate: {
+            __typename: 'UserEmailRegistrationInitiatePayload',
+            emailRegistrationId: 'fixture-email-reg-1',
+            errors: [],
+            me: {
+              __typename: 'User',
+              id: 'fixture-user-1',
+              email: {
+                __typename: 'Email',
+                address: 'unverified@blink.sv',
+                verified: false,
+              },
+            },
+          },
+        },
+      });
+    }
+    if (op.operationName !== 'SettingsScreen') return null;
+    return forward(op).pipe(
+      map((result) => {
+        const data = result.data as { me?: Record<string, unknown> } | undefined;
+        if (!data?.me) return result;
+        return {
+          ...result,
+          data: {
+            ...data,
+            me: {
+              ...data.me,
+              email: { __typename: 'Email', address: 'unverified@blink.sv', verified: false },
+            },
+          },
+        };
+      }),
+    );
+  },
+  'settings:unverified-email-totp': (op, forward) => {
+    if (op.operationName !== 'SettingsScreen') return null;
+    return forward(op).pipe(
+      map((result) => {
+        const data = result.data as { me?: Record<string, unknown> } | undefined;
+        if (!data?.me) return result;
+        return {
+          ...result,
+          data: {
+            ...data,
+            me: {
+              ...data.me,
+              totpEnabled: true,
+              email: { __typename: 'Email', address: 'unverified@blink.sv', verified: false },
+            },
+          },
+        };
+      }),
+    );
+  },
+  'settings:verified-email-phone': (op, forward) => {
+    if (op.operationName === 'userEmailDelete') {
+      return of({
+        data: {
+          userEmailDelete: {
+            __typename: 'UserEmailDeletePayload',
+            errors: [],
+            me: {
+              __typename: 'User',
+              id: 'fixture-user-1',
+              phone: '+50366667777',
+              totpEnabled: false,
+              email: { __typename: 'Email', address: null, verified: false },
+            },
+          },
+        },
+      });
+    }
+    if (op.operationName === 'userPhoneDelete') {
+      return of({
+        data: {
+          userPhoneDelete: {
+            __typename: 'UserPhoneDeletePayload',
+            errors: [],
+            me: {
+              __typename: 'User',
+              id: 'fixture-user-1',
+              phone: null,
+              totpEnabled: false,
+              email: { __typename: 'Email', address: 'verified@blink.sv', verified: true },
+            },
+          },
+        },
+      });
+    }
+    if (op.operationName !== 'SettingsScreen') return null;
+    return forward(op).pipe(
+      map((result) => {
+        const data = result.data as { me?: Record<string, unknown> } | undefined;
+        if (!data?.me) return result;
+        return {
+          ...result,
+          data: {
+            ...data,
+            me: {
+              ...data.me,
+              phone: '+50366667777',
+              email: { __typename: 'Email', address: 'verified@blink.sv', verified: true },
+            },
+          },
+        };
+      }),
+    );
+  },
   'home:update-available': mobileUpdateOverride(999999, 1),
   'home:update-required': mobileUpdateOverride(1, 999999),
   'home:bulletin': (op) => {

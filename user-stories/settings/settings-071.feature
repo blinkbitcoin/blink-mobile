@@ -11,9 +11,9 @@ Feature: As a Blink user, I want to remove an email I no longer use, so that it 
 
   Scenario: Removing the email when the phone is verified
     Given I am logged in to a custodial account
-    And network fault injection is active
-    When I open Settings
-    And I scroll to "Login methods"
+    And dev scenario "settings:verified-email-phone" is active
+    When I open Settings and tap "Your account"
+    And I tap "Remove email"
     Then the alert "Delete email" opens
     When I tap "Yes"
     Then the toast "Email deleted successfully" appears

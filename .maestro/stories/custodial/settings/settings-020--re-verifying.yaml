@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"settings:unverified-email"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/settings/settings-020--re-verifying
@@ -89,26 +96,17 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Email \(Unverified\)
+      text: "Your account: .*"
     centerElement: true
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Email (Unverified)"'
-    when:
-      notVisible:
-        text: (?-i)Email \(Unverified\)
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Email \(Unverified\)
-          centerElement: true
+- tapOn:
+    text: "Your account: .*"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Email \(Unverified\)
+        text: (?-i)Your email is unverified
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -116,14 +114,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Email \(Unverified\)
+          text: (?-i)Your email is unverified
 - runFlow:
-    label: 'story-contract: case differs: "Email (Unverified)"'
+    label: 'story-contract: case differs: "Your email is unverified"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Email \(Unverified\)
+          text: Your email is unverified
 - extendedWaitUntil:
     visible:
       text: Your email is unverified
