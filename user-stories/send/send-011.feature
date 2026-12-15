@@ -10,5 +10,6 @@ Feature: As a Blink user, I want a payment to myself to become a transfer, so th
 
   Scenario: Own address
     Given my username is "maria"
+    And I am on "Send"
     When I type "maria@10.0.2.2:3000" and press "Next"
     Then the Transfer screen opens
