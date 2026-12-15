@@ -11,7 +11,7 @@ Feature: As a Blink user, I want the map to stay usable when the places feed is 
 
   Scenario: Flag off
     Given I am logged in to a custodial account at Level 2
-    And network fault injection is active
+    And dev scenario "map:places-disabled" is active
     When I open "Map"
     Then I see "Search"
     And I do not see "Loading places from BTC Map"

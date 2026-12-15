@@ -10,6 +10,6 @@ Feature: As a Blink user, I want to know the places are still loading, so that a
   while the snapshot downloads.
 
   Scenario: First download
-    Given network fault injection is active
+    Given dev scenario "map:places-pending" is active
     When I open "Map"
     Then I see "Loading places from BTC Map"

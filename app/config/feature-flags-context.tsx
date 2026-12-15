@@ -1089,9 +1089,16 @@ export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({ 
     return null;
   }
 
+  const effectiveRemoteConfig =
+    __DEV__ && devScenario === 'map:places-disabled'
+      ? { ...remoteConfig, btcMapPlacesEnabled: false }
+      : remoteConfig;
+
   return (
     <FeatureFlagContext.Provider value={featureFlags}>
-      <RemoteConfigContext.Provider value={remoteConfig}>{children}</RemoteConfigContext.Provider>
+      <RemoteConfigContext.Provider value={effectiveRemoteConfig}>
+        {children}
+      </RemoteConfigContext.Provider>
     </FeatureFlagContext.Provider>
   );
 };
