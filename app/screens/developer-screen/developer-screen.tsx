@@ -721,21 +721,23 @@ const FeatureFlagOverrideControls: React.FC<{
     {OVERRIDABLE_FLAGS.map(({ key, label }) => (
       <View key={key}>
         <Text>{label}</Text>
-        {FLAG_OVERRIDES.map((override) => {
-          const isSelected = overrides[key] === override;
-          const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
-          return (
-            <Button
-              key={override}
-              title={FLAG_OVERRIDE_LABELS[override]}
-              onPress={() => setFeatureFlagOverride({ [key]: override })}
-              {...testProps(`flag ${key} ${override}`)}
-              buttonStyle={style}
-              titleStyle={style}
-              containerStyle={style}
-            />
-          );
-        })}
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          {FLAG_OVERRIDES.map((override) => {
+            const isSelected = overrides[key] === override;
+            const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
+            return (
+              <Button
+                key={override}
+                title={FLAG_OVERRIDE_LABELS[override]}
+                onPress={() => setFeatureFlagOverride({ [key]: override })}
+                {...testProps(`flag ${key} ${override}`)}
+                buttonStyle={style}
+                titleStyle={style}
+                containerStyle={[style, { flex: 1 }]}
+              />
+            );
+          })}
+        </View>
       </View>
     ))}
   </View>
@@ -877,21 +879,23 @@ const BtcMapFixtureControls: React.FC<{
 }> = ({ mode, buttonStyles, headerStyle }) => (
   <View>
     <Text style={headerStyle}>BTC Map fixture</Text>
-    {BTCMAP_FIXTURE_MODES.map((option) => {
-      const isSelected = mode === option;
-      const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
-      return (
-        <Button
-          key={option}
-          title={BTCMAP_FIXTURE_LABELS[option]}
-          onPress={() => setBtcMapFixtureMode(option)}
-          {...testProps(`btcmap fixture ${option}`)}
-          buttonStyle={style}
-          titleStyle={style}
-          containerStyle={style}
-        />
-      );
-    })}
+    <View style={{ flexDirection: 'row', gap: 6 }}>
+      {BTCMAP_FIXTURE_MODES.map((option) => {
+        const isSelected = mode === option;
+        const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
+        return (
+          <Button
+            key={option}
+            title={BTCMAP_FIXTURE_LABELS[option]}
+            onPress={() => setBtcMapFixtureMode(option)}
+            {...testProps(`btcmap fixture ${option}`)}
+            buttonStyle={style}
+            titleStyle={style}
+            containerStyle={[style, { flex: 1 }]}
+          />
+        );
+      })}
+    </View>
   </View>
 );
 
