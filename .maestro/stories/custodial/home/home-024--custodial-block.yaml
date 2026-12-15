@@ -34,13 +34,10 @@ tags:
     env:
       STORY: custodial/home/home-024--custodial-block
       PHASE: steps
-- launchApp:
-    clearState: false
-    stopApp: true
 - extendedWaitUntil:
     visible:
       text: Restricted region detected
-    timeout: 180000
+    timeout: 15000
 - runFlow:
     label: 'story-contract: case differs: "Restricted region detected"'
     when:

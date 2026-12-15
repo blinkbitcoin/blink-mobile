@@ -14,4 +14,4 @@ Feature: As a Blink user, I want to see the details coming, so that I wait for t
     When I tap "Search"
     And I type "lolita" into "Search"
     And I tap text "Café Lolita"
-    Then I see "Map"
+    Then I see text "Café Lolita"

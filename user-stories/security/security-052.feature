@@ -10,5 +10,6 @@ Feature: As a non-custodial user restoring, I want to reach my funds, so that a 
 
   Scenario: A restore still opens
     Given my active account is non-custodial
-    When I open Settings and tap "Backup phrase"
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Manual backup"
     Then I see "Keep your backup phrase secret!"

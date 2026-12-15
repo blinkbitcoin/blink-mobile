@@ -85,6 +85,23 @@ tags:
     commands:
       - assertVisible:
           text: Account
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "(?-i)Language: Set by OS"
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Language: Set by OS"'
+    when:
+      notVisible:
+        text: "(?-i)Language: Set by OS"
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Language: Set by OS"
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: "Language: .*"

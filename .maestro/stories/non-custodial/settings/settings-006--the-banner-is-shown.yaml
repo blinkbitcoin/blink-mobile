@@ -36,62 +36,23 @@ tags:
       PHASE: steps
 - waitForAnimationToEnd:
     timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
+- scrollUntilVisible:
+    element:
+      text: (?-i)Restricted region detected
+    direction: UP
+    speed: 90
+    optional: true
 - runFlow:
+    label: 'story-contract: case differs: "Restricted region detected"'
     when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Settings
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Settings
-- runFlow:
-    label: 'story-contract: case differs: "Settings"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Settings
-- extendedWaitUntil:
-    visible:
-      text: Account
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Account"'
-    when:
-      visible:
-        text: Account
       notVisible:
-        text: (?-i)Account
+        text: (?-i)Restricted region detected
     commands:
-      - assertVisible:
-          text: Account
+      - scrollUntilVisible:
+          element:
+            text: Restricted region detected
+          direction: UP
+          speed: 90
 - extendedWaitUntil:
     visible:
       text: Restricted region detected

@@ -30,28 +30,34 @@ tags:
 - pressKey: Home
 - launchApp:
     clearState: false
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
+- extendedWaitUntil:
+    visible:
+      text: Send
+    timeout: 180000
 - runFlow:
+    label: 'story-contract: case differs: "Send"'
     when:
       visible:
-        text: (?-i)Home
+        text: Send
+      notVisible:
+        text: (?-i)Send
     commands:
-      - evalScript: ${output.storyContractExactCase = true}
+      - assertVisible:
+          text: Send
+- extendedWaitUntil:
+    visible:
+      text: Receive
+    timeout: 15000
 - runFlow:
+    label: 'story-contract: case differs: "Receive"'
     when:
-      "true": ${output.storyContractExactCase}
+      visible:
+        text: Receive
+      notVisible:
+        text: (?-i)Receive
     commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
+      - assertVisible:
+          text: Receive
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -74,20 +80,23 @@ tags:
     commands:
       - tapOn:
           text: Settings
-- extendedWaitUntil:
-    visible:
-      text: Account
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "(?-i)Language: Set by OS"
+    centerElement: true
+    optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Account"'
+    label: 'story-contract: case differs: "Language: Set by OS"'
     when:
-      visible:
-        text: Account
       notVisible:
-        text: (?-i)Account
+        text: "(?-i)Language: Set by OS"
     commands:
-      - assertVisible:
-          text: Account
+      - scrollUntilVisible:
+          element:
+            text: "Language: Set by OS"
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: "Language: .*"

@@ -155,37 +155,34 @@ tags:
     commands:
       - assertVisible:
           text: Instagram
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Close
-    centerElement: true
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Close"'
-    when:
-      notVisible:
-        text: (?-i)Close
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Close
-          centerElement: true
 - extendedWaitUntil:
     visible:
-      text: Close
+      text: Facebook
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Close"'
+    label: 'story-contract: case differs: "Facebook"'
     when:
       visible:
-        text: Close
+        text: Facebook
       notVisible:
-        text: (?-i)Close
+        text: (?-i)Facebook
     commands:
       - assertVisible:
-          text: Close
+          text: Facebook
+- extendedWaitUntil:
+    visible:
+      text: cafelolita\.sv
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "cafelolita.sv"'
+    when:
+      visible:
+        text: cafelolita\.sv
+      notVisible:
+        text: (?-i)cafelolita\.sv
+    commands:
+      - assertVisible:
+          text: cafelolita\.sv
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

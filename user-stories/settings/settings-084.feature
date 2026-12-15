@@ -12,4 +12,5 @@ Feature: As a custodial user, I want pushes in my language, so that I can read t
   Scenario: Notifications follow the phone's language
     Given I am logged in to a custodial account
     When I open Settings
+    And I scroll to text "Language: Set by OS"
     Then Settings still reads "Language: Set by OS"

@@ -9,5 +9,6 @@ Feature: As a Blink user, I want to see the list loading, so that I wait for it.
   A large spinner shows while the list loads.
 
   Scenario: Loading
+    Given I have contacts "maria"
     When I open "All Contacts"
     Then I see "All Contacts"

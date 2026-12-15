@@ -11,7 +11,7 @@ list; `propose` does (`--order unlock`).
 
 | Steps missing | Variants |
 | --- | --- |
-| 1 | 0 |
+| 1 | 3 |
 | 2 | 0 |
 | 3 | 0 |
 
@@ -20,10 +20,11 @@ list; `propose` does (`--order unlock`).
 | # | Completes | Alone | Steps | Pattern | Example stories |
 | --- | --- | --- | --- | --- | --- |
 
-### 1 step away (0)
+### 1 step away (3)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
+| 3 | a path starts where a launch leaves the app, but an earlier step has already moved it | non-custodial/settings-006--the-banner-is-shown, non-custodial/settings-053--a-restricted-region-blocks-the-switch, non-custodial/settings-070--a-restricted-region-greys-the-group |
 
 ### 2 steps away (0)
 

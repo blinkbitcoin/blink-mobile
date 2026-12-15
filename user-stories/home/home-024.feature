@@ -13,6 +13,5 @@ Feature: As a Blink operator, I want a sanctioned connection told so plainly, so
   Scenario: Custodial block
     Given a sanctioned region is active
     And my account is custodial
-    When I open the app
     Then I see "Restricted region detected"
     And I see "Contact support" and "Learn more"

@@ -141,37 +141,34 @@ tags:
     from:
       text: Navigate
     direction: UP
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Close
-    centerElement: true
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Close"'
-    when:
-      notVisible:
-        text: (?-i)Close
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Close
-          centerElement: true
 - extendedWaitUntil:
     visible:
-      text: Close
+      text: \+503 2222-3333
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Close"'
+    label: 'story-contract: case differs: "+503 2222-3333"'
     when:
       visible:
-        text: Close
+        text: \+503 2222-3333
       notVisible:
-        text: (?-i)Close
+        text: (?-i)\+503 2222-3333
     commands:
       - assertVisible:
-          text: Close
+          text: \+503 2222-3333
+- extendedWaitUntil:
+    visible:
+      text: hola@cafelolita\.sv
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "hola@cafelolita.sv"'
+    when:
+      visible:
+        text: hola@cafelolita\.sv
+      notVisible:
+        text: (?-i)hola@cafelolita\.sv
+    commands:
+      - assertVisible:
+          text: hola@cafelolita\.sv
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

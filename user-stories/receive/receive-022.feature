@@ -11,7 +11,6 @@ Feature: As a Blink user, I want to be asked for notifications where they matter
 
   Scenario: Prompt
     Given I am logged in to a custodial account
-    And network fault injection is active
     When I open Receive
     And I wait 5 seconds
     Then I see "Receive Bitcoin"

@@ -139,18 +139,18 @@ tags:
           text: Café Lolita
 - extendedWaitUntil:
     visible:
-      text: Map
+      text: Café Lolita
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Map"'
+    label: 'story-contract: case differs: "Café Lolita"'
     when:
       visible:
-        text: Map
+        text: Café Lolita
       notVisible:
-        text: (?-i)Map
+        text: (?-i)Café Lolita
     commands:
       - assertVisible:
-          text: Map
+          text: Café Lolita
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

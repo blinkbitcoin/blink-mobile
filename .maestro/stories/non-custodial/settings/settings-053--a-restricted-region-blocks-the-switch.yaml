@@ -36,74 +36,45 @@ tags:
       PHASE: steps
 - waitForAnimationToEnd:
     timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Settings
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Settings
-- runFlow:
-    label: 'story-contract: case differs: "Settings"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Settings
-- extendedWaitUntil:
-    visible:
-      text: Account
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Account"'
-    when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
-    commands:
-      - assertVisible:
-          text: Account
-- waitForAnimationToEnd:
-    timeout: 5000
 - scrollUntilVisible:
     element:
-      text: "Mode: .*"
-    centerElement: true
-- extendedWaitUntil:
-    visible:
-      text: .*Enhanced
-    timeout: 15000
-- tapOn:
-    text: "Mode: .*"
+      text: (?-i)Non-custodial account
+    direction: UP
+    speed: 90
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Non-custodial account"'
+    when:
+      notVisible:
+        text: (?-i)Non-custodial account
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Non-custodial account
+          direction: UP
+          speed: 90
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: "(?-i)Mode: Enhanced"
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "(?-i)Mode: Enhanced"
+- runFlow:
+    label: 'story-contract: case differs: "Mode: Enhanced"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "Mode: Enhanced"
 - extendedWaitUntil:
     visible:
       text: Restricted region detected

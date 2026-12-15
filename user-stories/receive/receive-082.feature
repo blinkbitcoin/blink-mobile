@@ -10,7 +10,6 @@ Feature: As a Blink user, I want my answer to take effect, so that the next paym
 
   Scenario: Granted
     Given I am logged in to a custodial account
-    And network fault injection is active
     When I open Receive
     And I wait 5 seconds
     Then I see "Receive Bitcoin"

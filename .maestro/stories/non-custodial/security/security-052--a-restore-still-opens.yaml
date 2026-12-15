@@ -89,18 +89,18 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Backup phrase
+      text: (?-i)Your funds are at risk
     centerElement: true
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Backup phrase"'
+    label: 'story-contract: case differs: "Your funds are at risk"'
     when:
       notVisible:
-        text: (?-i)Backup phrase
+        text: (?-i)Your funds are at risk
     commands:
       - scrollUntilVisible:
           element:
-            text: Backup phrase
+            text: Your funds are at risk
           centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
@@ -108,7 +108,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Backup phrase
+        text: (?-i)Your funds are at risk
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -116,14 +116,36 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Backup phrase
+          text: (?-i)Your funds are at risk
 - runFlow:
-    label: 'story-contract: case differs: "Backup phrase"'
+    label: 'story-contract: case differs: "Your funds are at risk"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Backup phrase
+          text: Your funds are at risk
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Manual backup
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Manual backup
+- runFlow:
+    label: 'story-contract: case differs: "Manual backup"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Manual backup
 - extendedWaitUntil:
     visible:
       text: Keep your backup phrase secret!
