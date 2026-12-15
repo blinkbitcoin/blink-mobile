@@ -41,7 +41,7 @@ appId: ${APP_ID}
       - launchApp:
           stopApp: true
       - extendedWaitUntil:
-          visible: 'Balances'
+          visible: 'Balances|Set two-factor authentication now'
           timeout: 60000
 - runFlow:
     when:
