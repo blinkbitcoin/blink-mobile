@@ -351,6 +351,16 @@ export const DeveloperScreen: React.FC = () => {
             selectTextOnFocus
           />
           {__DEV__ && (
+            <FeatureFlagOverrideControls
+              overrides={flagOverrides}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {__DEV__ && (
             <SeedContactsControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
           )}
           {__DEV__ && (
@@ -429,16 +439,6 @@ export const DeveloperScreen: React.FC = () => {
               })
             }
           />
-          {__DEV__ && (
-            <FeatureFlagOverrideControls
-              overrides={flagOverrides}
-              buttonStyles={{
-                selected: styles.selectedInstanceButton,
-                notSelected: styles.notSelectedInstanceButton,
-              }}
-              headerStyle={styles.textHeader}
-            />
-          )}
           {__DEV__ && (
             <SimulatedOutageControls
               outage={simulatedOutage}
