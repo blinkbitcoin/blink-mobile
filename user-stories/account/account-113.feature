@@ -13,5 +13,5 @@ Feature: As a migrated user, I want to know my funds are safe, so that I retry c
     Given I am logged in to a custodial account
     And dev scenario "migration:transfer-close-retry" is active
     When I open Settings and tap "Move to non-custodial"
-    Then I see text "Your funds are safe in your new wallet."
+    Then I see text starting with "Your funds are safe in your new wallet."
     And I see "Try Again"

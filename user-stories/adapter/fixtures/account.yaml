@@ -306,7 +306,7 @@ appId: ${APP_ID}
             - tapOn:
                 id: 'Input dev scenario'
             - inputText: ${output.account.devScenario}
-            - tapOn: 'Apply dev scenario'
+            - pressKey: Enter
             - back
             - runFlow:
                 when:
