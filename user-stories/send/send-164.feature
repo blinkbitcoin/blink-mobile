@@ -10,9 +10,12 @@ Feature: As a Blink user, I want to know the payee's cap, so that I send a small
   whole balance. Enter a smaller amount."
 
   Scenario: Payee cap
-    Given network fault injection is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:outcome:payee-cap" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
+    And I tap "Next"
+    And I slide to send
     Then I see "This address can't receive your whole balance. Enter a smaller amount."

@@ -9,10 +9,12 @@ Feature: As a Blink user, I want a new fee shown before it is paid, so that I ag
   If the fee moved, the toast reads "The fee changed, so the amounts were updated.".
 
   Scenario: Fee moved
-    Given network fault injection is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:outcome:requote-fee" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I enter "1000" sats on the keypad
     And I tap "Next"
     And I slide to send
     Then a toast reads "The fee changed, so the amounts were updated."

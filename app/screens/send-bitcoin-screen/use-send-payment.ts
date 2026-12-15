@@ -33,6 +33,7 @@ import type {
   PaymentSendExtraInfo,
   SendPaymentMutation,
 } from './payment-details/index.types';
+import { SendAllErrorCode } from './send-all-error';
 import { type SendAttemptDraft, SendAttemptRefusal } from './send-attempt';
 
 export type PaymentSendCompletedStatus = 'SUCCESS' | 'PENDING';
@@ -482,6 +483,41 @@ export const useSendPayment = (
                   status: PaymentSendResult.Failure,
                   errorsMessage: SendAttemptRefusal.EarlierPaymentFound,
                   extraInfo: { earlierPaymentId: 'tx-earlier-1' },
+                };
+              }
+              if (scenario === 'send:outcome:requote-balance') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SendAllErrorCode.RequoteRequired,
+                };
+              }
+              if (scenario === 'send:outcome:requote-fee') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SendAllErrorCode.InvalidFee,
+                };
+              }
+              if (scenario === 'send:outcome:send-all-disabled') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SendAllErrorCode.Disabled,
+                };
+              }
+              if (scenario === 'send:outcome:payee-cap') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SendAllErrorCode.InvoiceAmountTooLow,
+                };
+              }
+              if (scenario === 'send:outcome:too-small') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SendAllErrorCode.InsufficientBalance,
                 };
               }
               if (scenario === 'send:outcome:unknown-then-sent') {

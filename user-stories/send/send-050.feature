@@ -10,10 +10,12 @@ Feature: As a Blink user, I want a send-all that changed under me to be shown ag
   review shows the new amounts and a toast reads "Amount has changed after fee was recalculated.".
 
   Scenario: Balance moved
-    Given network fault injection is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:outcome:requote-balance" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I enter "1000" sats on the keypad
     And I tap "Next"
     And I slide to send
     Then a toast reads "Amount has changed after fee was recalculated."
