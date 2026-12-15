@@ -110,6 +110,8 @@ When simplifying an imported or drafted `.feature` file so it compiles determini
 | `Then I see {string} and {string}` | Asserts two static UI texts visible |
 | `Then I see {string}, {string} and {string}` | Asserts three static UI texts visible |
 | `Then I see text {string}` | Asserts dynamic/fixture text is visible (`dynamicText`) |
+| `Then I see text starting with {string}` | Asserts prefix match (`textStartsWith`) — ideal for ticking countdowns (`Try again in`, `Save it now`) and ETAs (`Economy`) |
+| `Then the PIN keypad is shown` | Asserts PIN keypad digits (`1`, `9`, `0`) on cold-start app lock (where `helperText` is empty) |
 | `Then I see the {string} icon` | Asserts element with accessibility label (`a11y`) is visible |
 | `Then the toast {string} appears` | Matches `BlinkToast` (`(.*\. )?<label>`) |
 | `Then I do not see {string}` / `Then there is no {string}` | Asserts static UI text is absent (after screen proof) |
@@ -131,6 +133,9 @@ When simplifying an imported or drafted `.feature` file so it compiles determini
 - **`HiddenBalancePlaceholder`:** Uses `accessibilityLabel="Balance hidden"` (not `"****"`).
 - **`SendWalletSummary`:** Uses `accessibilityLabel="Switch to Dollar"` / `"Switch to Bitcoin"`.
 - **`QRCarousel` on Receive:** Sits in the top third; use `When I swipe the QR code left` (bare `swipe left` misses it).
+- **Combined Settings & API key rows:** Settings rows render `"Display currency: EUR"`, `"Idioma: Español"`, `"Language: Set by OS"`, `"Mode: Incognito"`; revoked API key rows render `"Read, Receive · Revoked"` and revoke via `I tap the "Revoke" icon`.
+- **Non-custodial backup entry:** On a fresh wallet, Settings shows `"Your funds are at risk"` → `"Manual backup"` (not `"Backup phrase"`).
+- **Level 0 trial accounts & quiz rewards:** Local fixtures support `level: '0'` (signed with the quickstart's dev App Check JWKS via `/auth/create/device-account`) and `quizRewards: 'true'` (sets `phoneMetadata` + `accountips` in local MongoDB).
 - **`navigateTo` after moving:** `navigateTo` declines once earlier steps have moved off the start screen; after `I press back` to Home, tap `"Transfer"` / `"Settings"` explicitly instead of `I open "Transfer funds"`.
 
 ---
