@@ -37,10 +37,10 @@ export const SwitchAccount: React.FC = () => {
     (entry) => entry.id === activeAccount?.id || !pendingAccountIds.has(entry.id),
   );
   const visibleSelfCustodialEntries =
-    __DEV__ && devScenario === 'account:profiles-sc'
+    __DEV__ && (devScenario === 'account:profiles-sc' || devScenario === 'account:delete-sc-empty')
       ? [
           ...baseVisibleSelfCustodialEntries,
-          { id: 'fixture-sc-hal', name: 'hal', username: 'hal', type: 'self-custodial' as const },
+          { id: 'fixture-sc-hal', lightningAddress: 'hal@blink.sv' },
         ]
       : baseVisibleSelfCustodialEntries;
 

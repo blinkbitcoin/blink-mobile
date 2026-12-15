@@ -11,6 +11,6 @@ Feature: As a Blink user with both kinds, I want to switch to my wallet, so that
   Scenario: Switching to a non-custodial account
     Given dev scenario "account:profiles-sc" is active
     And I am on the profile screen
-    When I tap text "hal"
+    When I tap text "hal@blink.sv"
     Then the toast "You switched to another account" appears
     And Home opens

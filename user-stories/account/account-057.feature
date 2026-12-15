@@ -11,5 +11,6 @@ Feature: As a Blink user, I want a clean start, so that nothing of mine remains.
   Scenario: Removing the last account
     Given dev scenario "account:profiles-last" is active
     And I am on the profile screen
-    When I tap "Confirm"
+    When I tap the "Close" icon
+    And I tap "Confirm"
     Then the app returns to Get Started

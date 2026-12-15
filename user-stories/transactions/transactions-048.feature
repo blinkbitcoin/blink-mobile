@@ -13,6 +13,6 @@ Feature: As a Blink user, I want the detail to update by itself, so that I see t
     Given I am logged in to a custodial account
     And dev scenario "tx:onchain-broadcast" is active
     When I open the transaction history
-    And I tap text "OnChain"
+    And I tap text "OnChain queued send"
     When I wait 2 seconds
     Then I see text "Transaction Hash"
