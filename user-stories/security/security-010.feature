@@ -13,7 +13,7 @@ Feature: As a Blink user, I want the app to relock after a while, so that a phon
   Scenario: Back within the grace period
     Given I am on "Security and Privacy" with "PIN code" on
     When I press back
-    And I tap "Home"
+    And I press back
     Then Home loads
     When I background and return to the app
     Then Home loads
