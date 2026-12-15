@@ -14,7 +14,13 @@ export default {
     platform: 'android',
     // What the setup the story flows run on has: the E2E build is made with BREEZ_API_KEY
     // (docs/e2e-testing.md), so non-custodial variants run. A build without it fails them.
-    available: ['credentials:breez'],
+    available: [
+      'credentials:breez',
+      'backend:card',
+      'backend:main-instance',
+      'backend:staging-instance',
+      'backend:btcmap',
+    ],
     steps: 'adapter/steps',
     // Every quoted UI string a step looks for on screen must be one of the app's: its English
     // locale, and the few texts it draws untranslated, such as the PIN keypad's digits.
