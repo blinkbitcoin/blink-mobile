@@ -71,12 +71,6 @@ tags:
     commands:
       - tapOn:
           text: Settings
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: Your account.*
-    centerElement: true
 - tapOn:
     text: Your account.*
 - extendedWaitUntil:

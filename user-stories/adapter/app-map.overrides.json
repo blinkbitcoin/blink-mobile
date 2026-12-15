@@ -238,11 +238,6 @@
         "from": "settings",
         "via": [
           {
-            "scroll": {
-              "prefix": "common.yourAccount"
-            }
-          },
-          {
             "tap": {
               "prefix": "common.yourAccount"
             }

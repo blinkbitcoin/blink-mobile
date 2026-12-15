@@ -982,13 +982,6 @@
         "from": "settings",
         "actions": [
           {
-            "kind": "scroll",
-            "until": {
-              "kind": "textStartsWith",
-              "value": "Your account"
-            }
-          },
-          {
             "kind": "tap",
             "target": {
               "kind": "textStartsWith",
