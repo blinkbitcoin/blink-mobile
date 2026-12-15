@@ -20,4 +20,4 @@ Feature: As a developer, I want to see why a key stopped, so that I know whether
     And I see text "Inactive keys (1)"
     When I tap text "Inactive keys (1)"
     Then I see text "Old"
-    And I see "Revoked"
+    And I see text "Read, Receive · Revoked"

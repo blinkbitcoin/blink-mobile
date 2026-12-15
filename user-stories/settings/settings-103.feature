@@ -26,4 +26,4 @@ Feature: As a developer, I want my keys in order, so that I find the latest.
     And I see text "Inactive keys (1)"
     When I tap text "Inactive keys (1)"
     Then I see text "LegacyKey"
-    And I see "Revoked"
+    And I see text "Read, Receive · Revoked"
