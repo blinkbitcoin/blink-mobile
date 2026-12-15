@@ -16,5 +16,4 @@ Feature: As a Blink user, I want the invitation to say what I am invited to, so 
     And I see text "— To Blink Orange —"
     When I tap "Let's go"
     Then I see "The Blink Card"
-    And I see "for"
-    And I see "Bitcoiners"
+    And I see text "for Bitcoiners"

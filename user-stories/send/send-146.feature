@@ -9,10 +9,12 @@ Feature: As a non-custodial user, I want the real cause, so that I fix it.
   A non-custodial failure with a known cause names it.
 
   Scenario: Non-custodial insufficient funds
-    Given a funded non-custodial wallet on regtest
-    And network fault injection is active
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:outcome:insufficient-funds" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I enter "1000" sats on the keypad
     And I tap "Next"
     And I slide to send
     Then I see "Not enough funds to cover the amount and network fees. Try a smaller amount."

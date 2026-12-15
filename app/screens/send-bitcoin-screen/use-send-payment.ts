@@ -1,4 +1,5 @@
 import { gql } from '@apollo/client';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   HomeAuthedDocument,
   PaymentSendResult,
@@ -16,6 +17,7 @@ import {
 } from '@app/graphql/generated';
 import { getErrorMessages } from '@app/graphql/utils';
 import { useSendAttemptGuard } from '@app/hooks/use-send-attempt-guard';
+import { SelfCustodialErrorCode } from '@app/types/sdk-error-code';
 import {
   type FoundPayment,
   type GuardedSend,
@@ -23,7 +25,7 @@ import {
   type SendAttemptGuard,
 } from '@app/types/send-attempt';
 import { reportError } from '@app/utils/error-logging';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import Crypto from 'react-native-quick-crypto';
 
 import type {
@@ -369,6 +371,7 @@ export const useSendPayment = (
 
   // Sticky: money may have moved, so the caller must stop trusting its balance snapshot.
   const [hasAttemptedSend, setHasAttemptedSend] = useState(false);
+  const devUnknownAttemptedRef = useRef(false);
   /**
    * Whether a further attempt is barred. Kept apart from hasAttemptedSend because the two
    * answer different questions: a send that failed or threw must be retryable (same key,
@@ -453,6 +456,47 @@ export const useSendPayment = (
           };
 
           try {
+            if (__DEV__) {
+              const scenario = getDevScenario();
+              if (scenario === 'send:outcome:already-paid') {
+                return { status: PaymentSendResult.AlreadyPaid };
+              }
+              if (scenario === 'send:outcome:insufficient-funds') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SelfCustodialErrorCode.InsufficientFunds,
+                };
+              }
+              if (scenario === 'send:outcome:unknown') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SelfCustodialErrorCode.OutcomeUnknown,
+                  extraInfo: { checkHistory: true },
+                };
+              }
+              if (scenario === 'send:outcome:earlier-found') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SendAttemptRefusal.EarlierPaymentFound,
+                  extraInfo: { earlierPaymentId: 'tx-earlier-1' },
+                };
+              }
+              if (scenario === 'send:outcome:unknown-then-sent') {
+                if (!devUnknownAttemptedRef.current) {
+                  devUnknownAttemptedRef.current = true;
+                  setSendLocked(false);
+                  return {
+                    status: PaymentSendResult.Failure,
+                    errorsMessage: SelfCustodialErrorCode.OutcomeUnknown,
+                    extraInfo: { checkHistory: true },
+                  };
+                }
+                return { status: PaymentSendResult.Success };
+              }
+            }
             const outcome = outcomeOf(
               await sendGuarded({ guardSend, draftAttempt, idempotencyKey, dispatch }),
             );

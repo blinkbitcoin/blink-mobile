@@ -12,9 +12,8 @@ Feature: As a Blink user, I want a send that lost its answer checked before I pa
   transaction"; nothing is sent.
 
   Scenario: Earlier payment for another amount
-    Given I am logged in to a custodial account
-    And network fault injection is active
-    And my Bitcoin Balance holds 100000 sats
+    Given my Bitcoin Balance holds 100000 sats
+    And dev scenario "send:outcome:earlier-found" is active
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"

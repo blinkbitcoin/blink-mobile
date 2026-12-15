@@ -11,10 +11,12 @@ Feature: As a non-custodial user, I want a differing earlier payment shown, so t
   again." with "View transaction".
 
   Scenario: Earlier payment for another amount
-    Given a funded non-custodial wallet on regtest
-    And network fault injection is active
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:outcome:earlier-found" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I enter "1000" sats on the keypad
     And I tap "Next"
     And I slide to send
     Then I see "Your earlier payment to this destination already went through, for a different amount. Check it before sending again."

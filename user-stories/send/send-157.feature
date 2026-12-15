@@ -9,10 +9,12 @@ Feature: As a non-custodial user, I want a settled payment recognised, so that I
   A retry of the same payment that did go through shows it as sent.
 
   Scenario: Same payment went through
-    Given a funded non-custodial wallet on regtest
-    And network fault injection is active
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:outcome:unknown-then-sent" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I enter "1000" sats on the keypad
     And I tap "Next"
     And I slide to send
     And I slide to send
