@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to know when Home could not load, so that I do 
   the last loaded values stay on screen.
 
   Scenario: Query error
-    Given network fault injection is active
+    Given Blink is down
     And I am on Home
     When Home renders
     Then I see "Error"

@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to be told when the history cannot load, so tha
 
   Scenario: Query error
     Given I am logged in
-    And network fault injection is active
+    And Blink is down
     When I open the transaction history
     Then I see "Error loading transactions"
     And I do not see "Today"

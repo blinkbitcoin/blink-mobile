@@ -10415,7 +10415,7 @@
       "scenarios": [
         {
           "name": "Query error",
-          "hash": "sha256:61431f160ec3913b94a5fcfe144e115340f34bec84bd0eb4c9484944374ac929"
+          "hash": "sha256:a0d58d767fde860befe56acab986f22f4cf4ddd37cbe380d4a87d72f31f7b4ac"
         }
       ],
       "hash": "sha256:a3d35617ebe94e745b92cc5ae4c7a373f6e3ce260ec1d12e394f1ad490d4d871",
@@ -10960,7 +10960,7 @@
       "scenarios": [
         {
           "name": "Failed quote",
-          "hash": "sha256:d300fa950638c4d2ae8d89f67c2339fb477661f2738e28aa7c51529d6176de98"
+          "hash": "sha256:4be3a5b8e254f155121435d8d6203ec59e67f420338b4d403bf2b2d1217fe3fa"
         }
       ],
       "hash": "sha256:869034906a8944b5bb120b278e277c0a75469a13fc6ce7d1683add00eca60ff1",
@@ -18959,7 +18959,7 @@
       "scenarios": [
         {
           "name": "Load fails",
-          "hash": "sha256:71a21e2fa8b1c378ae8d867706f928c8ee82d4b39c528fab4ca22af06edd42ee"
+          "hash": "sha256:7b9836187e53a1e0223aca5e62c91038a7424807cf9965f532290211ad61705d"
         }
       ],
       "hash": "sha256:534b9c0a10e611f776671e44279c1fb3b9eef5f0bc35a3735ed586a0428abb7b",
@@ -22493,7 +22493,7 @@
       "scenarios": [
         {
           "name": "Unreachable Lightning address",
-          "hash": "sha256:03046df3938782e918ab9bb1e80e6475d9f02a4249c534aee4e395fd1e2c4d12"
+          "hash": "sha256:842dc7659fc66127a8c6e07f579621b0efea396eddd867617f8db63201205580"
         }
       ],
       "hash": "sha256:a462bee21f1a2ea15430f561f6708ca68f5dfa2c1f3fa156b74ffe710100915d",
@@ -23167,7 +23167,7 @@
       "scenarios": [
         {
           "name": "Lookup does not answer",
-          "hash": "sha256:d8c38efc8b5930cb229e21d932bf813d66f44ebdc4ba691877a64b14d6456e14"
+          "hash": "sha256:08fb34b51fb0315c2842d44c8a39b114da437ad596f5bbb3b425dc75973defc5"
         }
       ],
       "hash": "sha256:c26d86ca83b7b10271bf775c2b2b7dc9f678b6f3f45544e16559b3aafc83ac0b",
@@ -29872,7 +29872,7 @@
       "scenarios": [
         {
           "name": "Query error",
-          "hash": "sha256:d15099cf05fcafa08ae3d416df17ea69e1962857907b70874d461595288f0407"
+          "hash": "sha256:668758045e9e6acfdb411fb8efe3e76b12066141204bbc24ef599649975e66ec"
         }
       ],
       "hash": "sha256:9faa1d0c5ab18f0c9108d3e2141fc44764492224a320dad95a8a170a49163f31",

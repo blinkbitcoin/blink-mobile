@@ -11,9 +11,9 @@ Feature: As a Blink user, I want a failed address load to say so, so that I can 
 
   Scenario: Load fails
     Given I am logged in
-    And network fault injection is active
+    And Blink is down
     And I am on "Receive"
-    When I swipe left
+    When I swipe the QR code left
     Then I see "Couldn't load your Bitcoin address. Tap New to try again."
     And "Copy" is disabled
     And "Share" is disabled
