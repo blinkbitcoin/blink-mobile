@@ -3393,14 +3393,10 @@
             "monthlySpending": "Dépenses mensuelles",
             "spendingLimitsTitle": "Limites de dépenses",
             "dailyLimit": "Limite quotidienne",
-            "dailyLimitHelper": "Montant maximum que vous pouvez dépenser par jour",
             "monthlyLimit": "Limites de dépenses mensuelles",
-            "monthlyLimitHelper": "Montant maximum que vous pouvez dépenser par mois",
             "atmLimitsTitle": "Limites de retrait DAB",
             "dailyAtmLimit": "Limites quotidiennes DAB",
-            "dailyAtmLimitHelper": "Retrait maximum au DAB par jour",
             "monthlyAtmLimit": "Limite mensuelle DAB",
-            "monthlyAtmLimitHelper": "Retrait maximum au DAB par mois",
             "transactionTypesTitle": "Types de transactions",
             "TransactionTypes": {
                 "ecommerce": "Achats en ligne",
@@ -3415,9 +3411,13 @@
             "limitUpdateSuccess": "Limite mise à jour avec succès",
             "limitUpdateError": "Échec de la mise à jour de la limite",
             "limitMustBePositive": "La limite doit être supérieure à zéro",
-            "atmToggleError": "Échec de la mise à jour des retraits DAB",
-            "atmControlsLoadError": "Impossible de charger vos limites DAB",
-            "invalidLimitAmount": "Saisissez un montant valide avec 2 décimales au maximum"
+            "invalidLimitAmount": "Saisissez un montant valide avec 2 décimales au maximum",
+            "spentLast24Hours": "Dépensé ces dernières 24 heures : {spent}",
+            "spentLast30Days": "Dépensé ces 30 derniers jours : {spent}",
+            "maximumAmount": "Maximum {maximum}",
+            "limitAboveMaximum": "La limite peut être au plus de {maximum}",
+            "toggleUpdateError": "Impossible de mettre à jour ce réglage",
+            "controlsLoadError": "Impossible de charger les limites de votre carte"
         },
         "CardStatements": {
             "title": "Mouvements",

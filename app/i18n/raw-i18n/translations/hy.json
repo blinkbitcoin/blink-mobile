@@ -3318,14 +3318,10 @@
       "monthlySpending": "Ամսական ծախսեր",
       "spendingLimitsTitle": "Ծախսերի սահմանաչափեր",
       "dailyLimit": "Օրական սահմանաչափ",
-      "dailyLimitHelper": "Առավելագույն գումարը, որը կարող եք ծախսել օրական",
       "monthlyLimit": "Ամսական ծախսերի սահմանաչափեր",
-      "monthlyLimitHelper": "Առավելագույն գումարը, որը կարող եք ծախսել ամսական",
       "atmLimitsTitle": "Բանկոմատից կանխիկացման սահմանաչափեր",
       "dailyAtmLimit": "Բանկոմատից օրական սահմանաչափեր",
-      "dailyAtmLimitHelper": "Օրական բանկոմատից առավելագույն կանխիկացման գումար",
       "monthlyAtmLimit": "Բանկոմատից ամսական սահմանաչափ",
-      "monthlyAtmLimitHelper": "Ամսական բանկոմատից առավելագույն կանխիկացման գումար",
       "transactionTypesTitle": "Գործարքների տեսակներ",
       "TransactionTypes": {
         "ecommerce": "Առցանց գնումներ",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Սահմանաչափը հաջողությամբ թարմացվեց",
       "limitUpdateError": "Չհաջողվեց թարմացնել սահմանաչափը",
       "limitMustBePositive": "Սահմանաչափը պետք է լինի զրոյից մեծ",
-      "atmToggleError": "Չհաջողվեց թարմացնել բանկոմատից կանխիկացումները",
-      "atmControlsLoadError": "Չհաջողվեց բեռնել բանկոմատի սահմանաչափերը",
-      "invalidLimitAmount": "Մուտքագրեք վավեր գումար՝ առավելագույնը 2 տասնորդական նիշով"
+      "invalidLimitAmount": "Մուտքագրեք վավեր գումար՝ առավելագույնը 2 տասնորդական նիշով",
+      "spentLast24Hours": "Ծախսվել է վերջին 24 ժամում՝ {spent}",
+      "spentLast30Days": "Ծախսվել է վերջին 30 օրում՝ {spent}",
+      "maximumAmount": "Առավելագույնը՝ {maximum}",
+      "limitAboveMaximum": "Սահմանաչափը կարող է լինել առավելագույնը {maximum}",
+      "toggleUpdateError": "Չհաջողվեց թարմացնել այս կարգավորումը",
+      "controlsLoadError": "Չհաջողվեց բեռնել քարտի սահմանաչափերը"
     },
     "CardFeeSchedule": {
       "title": "Blink քարտի վճարների ցանկ",

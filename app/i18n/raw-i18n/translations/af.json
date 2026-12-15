@@ -3318,14 +3318,10 @@
       "monthlySpending": "Maandelikse besteding",
       "spendingLimitsTitle": "Bestedingslimiete",
       "dailyLimit": "Daaglikse limiet",
-      "dailyLimitHelper": "Maksimum bedrag wat jy per dag kan spandeer",
       "monthlyLimit": "Maandelikse bestedingslimiete",
-      "monthlyLimitHelper": "Maksimum bedrag wat jy per maand kan spandeer",
       "atmLimitsTitle": "OTM-onttrekkingslimiete",
       "dailyAtmLimit": "Daaglikse OTM-limiete",
-      "dailyAtmLimitHelper": "Maksimum OTM-onttrekking per dag",
       "monthlyAtmLimit": "Maandelikse OTM-limiet",
-      "monthlyAtmLimitHelper": "Maksimum OTM-onttrekking per maand",
       "transactionTypesTitle": "Transaksietipes",
       "TransactionTypes": {
         "ecommerce": "Aanlynkope",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Limiet suksesvol opgedateer",
       "limitUpdateError": "Kon limiet nie opdateer nie",
       "limitMustBePositive": "Limiet moet groter as nul wees",
-      "atmToggleError": "Kon OTM-onttrekkings nie opdateer nie",
-      "atmControlsLoadError": "Kon nie jou OTM-limiete laai nie",
-      "invalidLimitAmount": "Voer 'n geldige bedrag in met hoogstens 2 desimale"
+      "invalidLimitAmount": "Voer 'n geldige bedrag in met hoogstens 2 desimale",
+      "spentLast24Hours": "Bestee in die laaste 24 uur: {spent}",
+      "spentLast30Days": "Bestee in die laaste 30 dae: {spent}",
+      "maximumAmount": "Maksimum {maximum}",
+      "limitAboveMaximum": "Die limiet kan hoogstens {maximum} wees",
+      "toggleUpdateError": "Kon nie hierdie instelling opdateer nie",
+      "controlsLoadError": "Kon nie jou kaartlimiete laai nie"
     },
     "CardFeeSchedule": {
       "title": "Blink-kaart fooiskedule",

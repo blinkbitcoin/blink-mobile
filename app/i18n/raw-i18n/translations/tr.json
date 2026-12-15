@@ -3318,14 +3318,10 @@
       "monthlySpending": "Aylık harcama",
       "spendingLimitsTitle": "Harcama limitleri",
       "dailyLimit": "Günlük limit",
-      "dailyLimitHelper": "Günde harcayabileceğiniz maksimum tutar",
       "monthlyLimit": "Aylık harcama limitleri",
-      "monthlyLimitHelper": "Ayda harcayabileceğiniz maksimum tutar",
       "atmLimitsTitle": "ATM çekim limitleri",
       "dailyAtmLimit": "Günlük ATM limitleri",
-      "dailyAtmLimitHelper": "Günlük maksimum ATM çekimi",
       "monthlyAtmLimit": "Aylık ATM limiti",
-      "monthlyAtmLimitHelper": "Aylık maksimum ATM çekimi",
       "transactionTypesTitle": "İşlem türleri",
       "TransactionTypes": {
         "ecommerce": "Online alışveriş",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Limit başarıyla güncellendi",
       "limitUpdateError": "Limit güncellenemedi",
       "limitMustBePositive": "Limit sıfırdan büyük olmalıdır",
-      "atmToggleError": "ATM çekimleri güncellenemedi",
-      "atmControlsLoadError": "ATM limitleri yüklenemedi",
-      "invalidLimitAmount": "En fazla 2 ondalık basamaklı geçerli bir tutar girin"
+      "invalidLimitAmount": "En fazla 2 ondalık basamaklı geçerli bir tutar girin",
+      "spentLast24Hours": "Son 24 saatte harcanan: {spent}",
+      "spentLast30Days": "Son 30 günde harcanan: {spent}",
+      "maximumAmount": "En fazla {maximum}",
+      "limitAboveMaximum": "Limit en fazla {maximum} olabilir",
+      "toggleUpdateError": "Bu ayar güncellenemedi",
+      "controlsLoadError": "Kart limitleri yüklenemedi"
     },
     "CardFeeSchedule": {
       "title": "Blink Kart ücret çizelgesi",

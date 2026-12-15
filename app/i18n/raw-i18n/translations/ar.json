@@ -3318,14 +3318,10 @@
       "monthlySpending": "الإنفاق الشهري",
       "spendingLimitsTitle": "حدود الإنفاق",
       "dailyLimit": "الحد اليومي",
-      "dailyLimitHelper": "الحد الأقصى للمبلغ الذي يمكنك إنفاقه يوميًا",
       "monthlyLimit": "حدود الإنفاق الشهرية",
-      "monthlyLimitHelper": "الحد الأقصى للمبلغ الذي يمكنك إنفاقه شهريًا",
       "atmLimitsTitle": "حدود السحب من الصراف الآلي",
       "dailyAtmLimit": "حدود السحب اليومي من الصراف",
-      "dailyAtmLimitHelper": "الحد الأقصى للسحب من الصراف الآلي يوميًا",
       "monthlyAtmLimit": "الحد الشهري للصراف الآلي",
-      "monthlyAtmLimitHelper": "الحد الأقصى للسحب من الصراف الآلي شهريًا",
       "transactionTypesTitle": "أنواع المعاملات",
       "TransactionTypes": {
         "ecommerce": "المشتريات عبر الإنترنت",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "تم تحديث الحد بنجاح",
       "limitUpdateError": "فشل تحديث الحد",
       "limitMustBePositive": "يجب أن يكون الحد أكبر من الصفر",
-      "atmToggleError": "فشل تحديث السحب من الصراف الآلي",
-      "atmControlsLoadError": "تعذّر تحميل حدود الصراف الآلي",
-      "invalidLimitAmount": "أدخل مبلغًا صالحًا بخانتين عشريتين كحد أقصى"
+      "invalidLimitAmount": "أدخل مبلغًا صالحًا بخانتين عشريتين كحد أقصى",
+      "spentLast24Hours": "أُنفق في آخر 24 ساعة: {spent}",
+      "spentLast30Days": "أُنفق في آخر 30 يومًا: {spent}",
+      "maximumAmount": "الحد الأقصى {maximum}",
+      "limitAboveMaximum": "لا يمكن أن يتجاوز الحد {maximum}",
+      "toggleUpdateError": "تعذّر تحديث هذا الإعداد",
+      "controlsLoadError": "تعذّر تحميل حدود بطاقتك"
     },
     "CardFeeSchedule": {
       "title": "جدول رسوم بطاقة Blink",

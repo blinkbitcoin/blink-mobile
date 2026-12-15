@@ -3393,14 +3393,10 @@
             "monthlySpending": "Monatliche Ausgaben",
             "spendingLimitsTitle": "Ausgabenlimits",
             "dailyLimit": "Tageslimit",
-            "dailyLimitHelper": "Maximaler Betrag, den Sie pro Tag ausgeben können",
             "monthlyLimit": "Monatliche Ausgabenlimits",
-            "monthlyLimitHelper": "Maximaler Betrag, den Sie pro Monat ausgeben können",
             "atmLimitsTitle": "Geldautomaten-Limits",
             "dailyAtmLimit": "Tägliche Geldautomaten-Limits",
-            "dailyAtmLimitHelper": "Maximale Abhebung pro Tag",
             "monthlyAtmLimit": "Monatliches Geldautomaten-Limit",
-            "monthlyAtmLimitHelper": "Maximale Abhebung pro Monat",
             "transactionTypesTitle": "Transaktionsarten",
             "TransactionTypes": {
                 "ecommerce": "Online-Einkäufe",
@@ -3415,9 +3411,13 @@
             "limitUpdateSuccess": "Limit erfolgreich aktualisiert",
             "limitUpdateError": "Limit konnte nicht aktualisiert werden",
             "limitMustBePositive": "Das Limit muss größer als null sein",
-            "atmToggleError": "Geldautomaten-Abhebungen konnten nicht aktualisiert werden",
-            "atmControlsLoadError": "Geldautomaten-Limits konnten nicht geladen werden",
-            "invalidLimitAmount": "Gib einen gültigen Betrag mit höchstens 2 Nachkommastellen ein"
+            "invalidLimitAmount": "Gib einen gültigen Betrag mit höchstens 2 Nachkommastellen ein",
+            "spentLast24Hours": "In den letzten 24 Stunden ausgegeben: {spent}",
+            "spentLast30Days": "In den letzten 30 Tagen ausgegeben: {spent}",
+            "maximumAmount": "Maximal {maximum}",
+            "limitAboveMaximum": "Das Limit darf höchstens {maximum} betragen",
+            "toggleUpdateError": "Diese Einstellung konnte nicht aktualisiert werden",
+            "controlsLoadError": "Kartenlimits konnten nicht geladen werden"
         },
         "CardStatements": {
             "title": "Umsätze",

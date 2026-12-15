@@ -3318,14 +3318,10 @@
       "monthlySpending": "Perbelanjaan bulanan",
       "spendingLimitsTitle": "Had perbelanjaan",
       "dailyLimit": "Had harian",
-      "dailyLimitHelper": "Jumlah maksimum yang boleh anda belanjakan sehari",
       "monthlyLimit": "Had perbelanjaan bulanan",
-      "monthlyLimitHelper": "Jumlah maksimum yang boleh anda belanjakan sebulan",
       "atmLimitsTitle": "Had pengeluaran ATM",
       "dailyAtmLimit": "Had ATM harian",
-      "dailyAtmLimitHelper": "Pengeluaran ATM maksimum sehari",
       "monthlyAtmLimit": "Had ATM bulanan",
-      "monthlyAtmLimitHelper": "Pengeluaran ATM maksimum sebulan",
       "transactionTypesTitle": "Jenis transaksi",
       "TransactionTypes": {
         "ecommerce": "Pembelian dalam talian",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Had berjaya dikemas kini",
       "limitUpdateError": "Gagal mengemas kini had",
       "limitMustBePositive": "Had mestilah lebih besar daripada sifar",
-      "atmToggleError": "Gagal mengemas kini pengeluaran ATM",
-      "atmControlsLoadError": "Gagal memuatkan had ATM anda",
-      "invalidLimitAmount": "Masukkan jumlah yang sah dengan paling banyak 2 perpuluhan"
+      "invalidLimitAmount": "Masukkan jumlah yang sah dengan paling banyak 2 perpuluhan",
+      "spentLast24Hours": "Dibelanjakan dalam 24 jam lalu: {spent}",
+      "spentLast30Days": "Dibelanjakan dalam 30 hari lalu: {spent}",
+      "maximumAmount": "Maksimum {maximum}",
+      "limitAboveMaximum": "Had boleh paling tinggi {maximum}",
+      "toggleUpdateError": "Gagal mengemas kini tetapan ini",
+      "controlsLoadError": "Gagal memuatkan had kad anda"
     },
     "CardFeeSchedule": {
       "title": "Jadual yuran Kad Blink",

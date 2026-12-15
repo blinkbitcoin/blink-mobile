@@ -1,11 +1,22 @@
 import React from "react"
+import { it } from "@jest/globals"
 import { ActivityIndicator } from "react-native"
 import type { ReactTestInstance } from "react-test-renderer"
 import { act, render, fireEvent, within } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
 import { CardLimitsScreen } from "@app/screens/card-screen/card-limits-screen"
-import { CardStatus, CardType, SpendingPeriod } from "@app/graphql/generated"
+import {
+  CardStatus,
+  CardType,
+  SpendingCategory,
+  SpendingPeriod,
+} from "@app/graphql/generated"
+import type {
+  LimitSlot,
+  LimitWindow,
+  ToggleCategory,
+} from "@app/screens/card-screen/card-limits-screen/hooks"
 import { ContextForScreen } from "../../helper"
 
 jest.mock("react-native-reanimated", () => {
@@ -59,59 +70,58 @@ jest.mock("@app/hooks/use-card-data", () => ({
   useCardData: () => mockUseCardData(),
 }))
 
-const mockHandleUpdateDailyLimit = jest.fn()
-const mockHandleUpdateMonthlyLimit = jest.fn()
-jest.mock("@app/screens/card-screen/card-limits-screen/hooks/use-card-limits", () => ({
-  useCardLimits: () => ({
-    handleUpdateDailyLimit: mockHandleUpdateDailyLimit,
-    handleUpdateMonthlyLimit: mockHandleUpdateMonthlyLimit,
-    updatingField: null,
-  }),
-}))
-
-const mockUseCardAtmControls = jest.fn()
+const mockUseCardSpendingControls = jest.fn()
 jest.mock(
-  "@app/screens/card-screen/card-limits-screen/hooks/use-card-atm-controls",
+  "@app/screens/card-screen/card-limits-screen/hooks/use-card-spending-controls",
   () => ({
-    useCardAtmControls: () => mockUseCardAtmControls(),
+    useCardSpendingControls: () => mockUseCardSpendingControls(),
   }),
 )
 
-const mockHandleUpdateAtmDailyLimit = jest.fn()
-const mockHandleUpdateAtmMonthlyLimit = jest.fn()
-const mockHandleToggleAtm = jest.fn()
-const mockRetryAtmControls = jest.fn()
-const defaultAtmControls = {
-  atmDailyLimitCents: null,
-  atmMonthlyLimitCents: 50000,
-  isAtmEnabled: true,
-  hasAtmControls: true,
-  isAtmControlsLoading: false,
-  hasAtmControlsFailed: false,
-  retryAtmControls: mockRetryAtmControls,
-  updatingAtmLimit: null,
-  isTogglingAtm: false,
-  handleUpdateAtmDailyLimit: mockHandleUpdateAtmDailyLimit,
-  handleUpdateAtmMonthlyLimit: mockHandleUpdateAtmMonthlyLimit,
-  handleToggleAtm: mockHandleToggleAtm,
+const SPENDING_DAILY: LimitSlot = {
+  category: SpendingCategory.Spending,
+  period: SpendingPeriod.Daily,
+}
+const SPENDING_MONTHLY: LimitSlot = {
+  category: SpendingCategory.Spending,
+  period: SpendingPeriod.Monthly,
+}
+const ATM_DAILY: LimitSlot = {
+  category: SpendingCategory.Atm,
+  period: SpendingPeriod.Daily,
+}
+const ATM_MONTHLY: LimitSlot = {
+  category: SpendingCategory.Atm,
+  period: SpendingPeriod.Monthly,
 }
 
-const activeCard: {
-  id: string
-  lastFour: string
-  status: CardStatus
-  cardType: CardType
-  createdAt: string
-  dailyLimitCents: number | null
-  monthlyLimitCents: number | null
-} = {
+const slotKey = (slot: LimitSlot) => `${slot.category}:${slot.period}`
+
+const defaultWindows: Record<string, LimitWindow> = {
+  [slotKey(SPENDING_DAILY)]: {
+    spentCents: 12000,
+    limitCents: 100000,
+    maximumCents: 500000,
+  },
+  [slotKey(SPENDING_MONTHLY)]: {
+    spentCents: 340000,
+    limitCents: 500000,
+    maximumCents: null,
+  },
+  [slotKey(ATM_DAILY)]: { spentCents: 0, limitCents: null, maximumCents: 100000 },
+  [slotKey(ATM_MONTHLY)]: { spentCents: 2000, limitCents: 50000, maximumCents: 300000 },
+}
+
+const mockUpdateLimit = jest.fn()
+const mockSetToggle = jest.fn()
+const mockRetryControls = jest.fn()
+
+const activeCard = {
   id: "card-1",
   lastFour: "4242",
   status: CardStatus.Active,
   cardType: CardType.Virtual,
   createdAt: "2025-04-23T12:00:00Z",
-  dailyLimitCents: 100000,
-  monthlyLimitCents: 500000,
 }
 
 const defaultCardData = {
@@ -121,23 +131,35 @@ const defaultCardData = {
   refetch: jest.fn(),
 }
 
-type AtmControls = Omit<
-  typeof defaultAtmControls,
-  "atmDailyLimitCents" | "atmMonthlyLimitCents" | "updatingAtmLimit"
-> & {
-  atmDailyLimitCents: number | null
-  atmMonthlyLimitCents: number | null
-  updatingAtmLimit: SpendingPeriod | null
+type ControlsState = {
+  hasControls: boolean
+  isControlsLoading: boolean
+  hasControlsFailed: boolean
+  updatingLimit: LimitSlot | null
+  isSaving: boolean
 }
 
 const setupMocks = (overrides?: {
-  cardData?: Partial<typeof defaultCardData>
-  atmControls?: Partial<AtmControls>
+  cardData?: Partial<typeof defaultCardData> & { card?: typeof activeCard }
+  windows?: Record<string, LimitWindow>
+  togglesOff?: ReadonlyArray<ToggleCategory>
+  controls?: Partial<ControlsState>
 }) => {
   mockUseCardData.mockReturnValue({ ...defaultCardData, ...overrides?.cardData })
-  mockUseCardAtmControls.mockReturnValue({
-    ...defaultAtmControls,
-    ...overrides?.atmControls,
+  const windows = { ...defaultWindows, ...overrides?.windows }
+  const togglesOff = overrides?.togglesOff ?? []
+  mockUseCardSpendingControls.mockReturnValue({
+    windowOf: (slot: LimitSlot) => windows[slotKey(slot)],
+    isToggleEnabled: (category: ToggleCategory) => !togglesOff.includes(category),
+    isSaving: false,
+    hasControls: true,
+    isControlsLoading: false,
+    hasControlsFailed: false,
+    retryControls: mockRetryControls,
+    updatingLimit: null,
+    updateLimit: mockUpdateLimit,
+    setToggle: mockSetToggle,
+    ...overrides?.controls,
   })
 }
 
@@ -158,218 +180,86 @@ describe("CardLimitsScreen", () => {
     setupMocks()
   })
 
-  describe("loading state", () => {
-    it("renders loading indicator when card data is loading", () => {
+  describe("the card", () => {
+    it("shows a loader while the card loads", () => {
       setupMocks({ cardData: { loading: true, card: undefined } })
-      const { getByTestId } = render(
-        <ContextForScreen>
-          <CardLimitsScreen />
-        </ContextForScreen>,
-      )
+
+      const { getByTestId } = renderScreen()
+
       expect(getByTestId("activity-indicator")).toBeTruthy()
     })
-  })
 
-  describe("no card", () => {
-    it("navigates back when no card is available", () => {
+    it("goes back when there is no card", () => {
       setupMocks({ cardData: { card: undefined } })
-      render(
-        <ContextForScreen>
-          <CardLimitsScreen />
-        </ContextForScreen>,
-      )
+
+      renderScreen()
+
       expect(mockGoBack).toHaveBeenCalled()
     })
   })
 
-  describe("current limits display", () => {
-    it("displays daily spending limit formatted from cents", () => {
-      const { getByText, getAllByText } = render(
-        <ContextForScreen>
-          <CardLimitsScreen />
-        </ContextForScreen>,
-      )
+  describe("current limits", () => {
+    it("shows the daily and monthly spending limits", () => {
+      const { getByText, getAllByText } = renderScreen()
+
       expect(getByText("Current limits")).toBeTruthy()
       expect(getAllByText("$1,000").length).toBeGreaterThanOrEqual(1)
-    })
-
-    it("displays monthly spending limit formatted from cents", () => {
-      const { getAllByText } = render(
-        <ContextForScreen>
-          <CardLimitsScreen />
-        </ContextForScreen>,
-      )
       expect(getAllByText("$5,000").length).toBeGreaterThanOrEqual(1)
     })
 
-    it("displays 'No limit' when daily limit is null", () => {
+    it("shows No limit for a spending window without one", () => {
       setupMocks({
-        cardData: { card: { ...activeCard, dailyLimitCents: null } },
-      })
-      const { getAllByText } = render(
-        <ContextForScreen>
-          <CardLimitsScreen />
-        </ContextForScreen>,
-      )
-      expect(getAllByText("No limit").length).toBeGreaterThanOrEqual(1)
-    })
-
-    it("displays 'No limit' when monthly limit is null", () => {
-      setupMocks({
-        cardData: { card: { ...activeCard, monthlyLimitCents: null } },
-      })
-      const { getAllByText } = render(
-        <ContextForScreen>
-          <CardLimitsScreen />
-        </ContextForScreen>,
-      )
-      expect(getAllByText("No limit").length).toBeGreaterThanOrEqual(1)
-    })
-  })
-
-  describe("spending limits section", () => {
-    it("renders spending limits section", () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <CardLimitsScreen />
-        </ContextForScreen>,
-      )
-      expect(getByText("Spending limits")).toBeTruthy()
-    })
-
-    it("renders daily and monthly limit inputs", () => {
-      const { getAllByText } = render(
-        <ContextForScreen>
-          <CardLimitsScreen />
-        </ContextForScreen>,
-      )
-      expect(getAllByText("Daily spending").length).toBeGreaterThanOrEqual(1)
-      expect(getAllByText("Monthly spending limits").length).toBeGreaterThanOrEqual(1)
-    })
-  })
-
-  describe("spending limits interaction", () => {
-    it("calls handleUpdateDailyLimit when daily field loses focus with a new value", () => {
-      const { getByLabelText } = render(
-        <ContextForScreen>
-          <CardLimitsScreen />
-        </ContextForScreen>,
-      )
-      const dailyField = getByLabelText("Daily spending")
-      fireEvent.changeText(dailyField, "2000")
-      fireEvent(dailyField, "blur")
-      expect(mockHandleUpdateDailyLimit).toHaveBeenCalledWith("2000")
-    })
-
-    it("does not call handleUpdateDailyLimit when value is unchanged on blur", () => {
-      const { getByLabelText } = render(
-        <ContextForScreen>
-          <CardLimitsScreen />
-        </ContextForScreen>,
-      )
-      fireEvent(getByLabelText("Daily spending"), "blur")
-      expect(mockHandleUpdateDailyLimit).not.toHaveBeenCalled()
-    })
-
-    it("leaves an emptied spending field alone where no limit is set", () => {
-      setupMocks({ cardData: { card: { ...activeCard, dailyLimitCents: null } } })
-      const { getByLabelText } = renderScreen()
-      const dailyField = getByLabelText("Daily spending")
-      fireEvent.changeText(dailyField, "")
-      fireEvent(dailyField, "blur")
-      expect(mockHandleUpdateDailyLimit).not.toHaveBeenCalled()
-    })
-
-    it("does not save again a spending limit typed with a comma that matches the saved one", () => {
-      const { getByLabelText } = render(
-        <ContextForScreen>
-          <CardLimitsScreen />
-        </ContextForScreen>,
-      )
-      const monthlyField = getByLabelText("Monthly spending limits")
-      fireEvent.changeText(monthlyField, "5000,00")
-      fireEvent(monthlyField, "blur")
-      expect(mockHandleUpdateMonthlyLimit).not.toHaveBeenCalled()
-    })
-
-    it("calls handleUpdateMonthlyLimit when monthly field loses focus with a new value", () => {
-      const { getByLabelText } = render(
-        <ContextForScreen>
-          <CardLimitsScreen />
-        </ContextForScreen>,
-      )
-      const monthlyField = getByLabelText("Monthly spending limits")
-      fireEvent.changeText(monthlyField, "8000")
-      fireEvent(monthlyField, "blur")
-      expect(mockHandleUpdateMonthlyLimit).toHaveBeenCalledWith("8000")
-    })
-
-    it("saves spending limits for a card that has none yet", () => {
-      setupMocks({
-        cardData: {
-          card: { ...activeCard, dailyLimitCents: null, monthlyLimitCents: null },
+        windows: {
+          [slotKey(SPENDING_DAILY)]: {
+            spentCents: 0,
+            limitCents: null,
+            maximumCents: null,
+          },
         },
       })
-      const { getByLabelText } = renderScreen()
 
-      const dailyField = getByLabelText("Daily spending")
-      fireEvent.changeText(dailyField, "150")
-      fireEvent(dailyField, "blur")
-      const monthlyField = getByLabelText("Monthly spending limits")
-      fireEvent.changeText(monthlyField, "900")
-      fireEvent(monthlyField, "blur")
+      const { getByText } = renderScreen()
 
-      expect(mockHandleUpdateDailyLimit).toHaveBeenCalledWith("150")
-      expect(mockHandleUpdateMonthlyLimit).toHaveBeenCalledWith("900")
-    })
-
-    it("displays helper texts for limit inputs", () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <CardLimitsScreen />
-        </ContextForScreen>,
-      )
-      expect(getByText("Maximum amount you can spend per day")).toBeTruthy()
-      expect(getByText("Maximum amount you can spend per month")).toBeTruthy()
+      expect(getByText("No limit")).toBeTruthy()
     })
   })
 
-  describe("ATM controls", () => {
-    it("loads the ATM controls on their own, with the spending limits usable", () => {
-      setupMocks({ atmControls: { hasAtmControls: false, isAtmControlsLoading: true } })
-
-      const { getByTestId, queryByLabelText, getByLabelText } = renderScreen()
-
-      expect(getByTestId("atm-controls-loading")).toBeTruthy()
-      expect(queryByLabelText("Daily ATM limits")).toBeNull()
-      expect(getByLabelText("Daily spending").props.editable).toBe(true)
-    })
-
-    it("shows the ATM limit inputs with their helper texts", () => {
-      const { getByText } = renderScreen()
-
-      expect(getByText("ATM withdrawal limits")).toBeTruthy()
-      expect(getByText("Maximum ATM withdrawal per day")).toBeTruthy()
-      expect(getByText("Maximum ATM withdrawal per month")).toBeTruthy()
-    })
-
-    it("shows No limit for an unset ATM limit and the amount of a set one", () => {
+  describe("limit fields", () => {
+    it("shows each window's limit, and No limit for one without", () => {
       const { getByLabelText } = renderScreen()
 
-      const dailyField = getByLabelText("Daily ATM limits")
-      expect(dailyField.props.value).toBe("")
-      expect(dailyField.props.placeholder).toBe("No limit")
+      expect(getByLabelText("Daily spending").props.value).toBe("$1,000")
+      expect(getByLabelText("Monthly spending limits").props.value).toBe("$5,000")
+      const atmDaily = getByLabelText("Daily ATM limits")
+      expect(atmDaily.props.value).toBe("")
+      expect(atmDaily.props.placeholder).toBe("No limit")
       expect(getByLabelText("Monthly ATM limit").props.value).toBe("$500")
     })
 
-    it("saves the daily ATM limit when its field loses focus", () => {
+    /** The windows are rolling, so each field says what was spent in the last 24 hours or
+     *  the last 30 days, and the highest limit it takes when there is one. */
+    it("says what was spent in each rolling window and its maximum", () => {
+      const { getByText } = renderScreen()
+
+      expect(getByText("Spent in the last 24 hours: $120 · Maximum $5,000")).toBeTruthy()
+      expect(getByText("Spent in the last 30 days: $3,400")).toBeTruthy()
+      expect(getByText("Spent in the last 24 hours: $0 · Maximum $1,000")).toBeTruthy()
+      expect(getByText("Spent in the last 30 days: $20 · Maximum $3,000")).toBeTruthy()
+    })
+
+    it.each([
+      ["Daily spending", SPENDING_DAILY, "2000"],
+      ["Monthly spending limits", SPENDING_MONTHLY, "8000"],
+      ["Daily ATM limits", ATM_DAILY, "300"],
+      ["Monthly ATM limit", ATM_MONTHLY, ""],
+    ])("saves %s for its window when the field loses focus", (label, slot, typed) => {
       const { getByLabelText } = renderScreen()
 
-      const dailyField = getByLabelText("Daily ATM limits")
-      fireEvent.changeText(dailyField, "300")
-      fireEvent(dailyField, "blur")
+      const field = getByLabelText(label)
+      fireEvent.changeText(field, typed)
+      fireEvent(field, "blur")
 
-      expect(mockHandleUpdateAtmDailyLimit).toHaveBeenCalledWith("300")
+      expect(mockUpdateLimit).toHaveBeenCalledWith(slot, typed)
     })
 
     /** The field reads the saved limit back once it loses focus, so an amount that was not
@@ -382,7 +272,7 @@ describe("CardLimitsScreen", () => {
       fireEvent.changeText(dailyField, "100abc")
       fireEvent(dailyField, "blur")
 
-      expect(mockHandleUpdateAtmDailyLimit).toHaveBeenCalledWith("100abc")
+      expect(mockUpdateLimit).toHaveBeenCalledWith(ATM_DAILY, "100abc")
       expect(getByLabelText("Daily ATM limits").props.value).toBe("")
     })
 
@@ -394,7 +284,7 @@ describe("CardLimitsScreen", () => {
       fireEvent(dailyField, "focus")
       fireEvent.changeText(dailyField, "350,50")
 
-      setupMocks({ atmControls: { updatingAtmLimit: SpendingPeriod.Daily } })
+      setupMocks({ controls: { updatingLimit: ATM_DAILY, isSaving: true } })
       rerender(
         <ContextForScreen>
           <CardLimitsScreen />
@@ -409,124 +299,110 @@ describe("CardLimitsScreen", () => {
       expect(getByLabelText("Daily ATM limits").props.value).toBe("$350.5")
     })
 
-    it("saves the monthly ATM limit when its field loses focus", () => {
-      const { getByLabelText } = renderScreen()
-
-      const monthlyField = getByLabelText("Monthly ATM limit")
-      fireEvent.changeText(monthlyField, "")
-      fireEvent(monthlyField, "blur")
-
-      expect(mockHandleUpdateAtmMonthlyLimit).toHaveBeenCalledWith("")
-    })
-
-    it("turns ATM withdrawals off from its switch", () => {
-      const { getByRole } = renderScreen()
-
-      fireEvent(getByRole("switch", { name: "ATM withdrawals" }), "pressIn")
-
-      expect(mockHandleToggleAtm).toHaveBeenCalledWith(false)
-    })
-
-    it("shows ATM withdrawals as off when the card turned them off", () => {
-      setupMocks({ atmControls: { isAtmEnabled: false } })
-
-      const { getByRole } = renderScreen()
-
-      expect(
-        getByRole("switch", { name: "ATM withdrawals" }).props.accessibilityState.checked,
-      ).toBe(false)
-    })
-
-    it("locks both ATM limits while one of them saves", () => {
-      setupMocks({ atmControls: { updatingAtmLimit: SpendingPeriod.Daily } })
+    it("locks every limit while one of them saves, with the spinner on that one", () => {
+      setupMocks({ controls: { updatingLimit: SPENDING_MONTHLY, isSaving: true } })
 
       const { getByLabelText, getByTestId } = renderScreen()
 
-      expect(getByLabelText("Daily ATM limits").props.editable).toBe(false)
-      expect(getByLabelText("Monthly ATM limit").props.editable).toBe(false)
-      expect(spinnersIn(getByTestId("atm-daily-limit-input"))).toHaveLength(1)
+      for (const label of [
+        "Daily spending",
+        "Monthly spending limits",
+        "Daily ATM limits",
+        "Monthly ATM limit",
+      ]) {
+        expect(getByLabelText(label).props.editable).toBe(false)
+      }
+      expect(spinnersIn(getByTestId("monthly-limit-input"))).toHaveLength(1)
+      expect(spinnersIn(getByTestId("daily-limit-input"))).toHaveLength(0)
       expect(spinnersIn(getByTestId("atm-monthly-limit-input"))).toHaveLength(0)
-    })
-
-    it("shows the monthly ATM limit as the one saving", () => {
-      setupMocks({ atmControls: { updatingAtmLimit: SpendingPeriod.Monthly } })
-
-      const { getByTestId } = renderScreen()
-
-      expect(spinnersIn(getByTestId("atm-monthly-limit-input"))).toHaveLength(1)
-      expect(spinnersIn(getByTestId("atm-daily-limit-input"))).toHaveLength(0)
-    })
-
-    it("locks the ATM switch while it saves", () => {
-      setupMocks({ atmControls: { isTogglingAtm: true } })
-
-      const { getByRole } = renderScreen()
-
-      const atmSwitch = getByRole("switch", { name: "ATM withdrawals" })
-      fireEvent(atmSwitch, "pressIn")
-
-      expect(atmSwitch.props.accessibilityState.disabled).toBe(true)
-      expect(mockHandleToggleAtm).not.toHaveBeenCalled()
-    })
-
-    /** Never the switch and "No limit" as if they were saved: the section says it could
-     *  not load them and offers to ask again. */
-    it("shows the failure with a retry, and no ATM controls, when they fail to load", () => {
-      setupMocks({ atmControls: { hasAtmControls: false, hasAtmControlsFailed: true } })
-
-      const { getByText, queryByRole, queryByLabelText, queryByTestId } = renderScreen()
-
-      expect(getByText("Could not load your ATM limits")).toBeTruthy()
-      expect(queryByRole("switch", { name: "ATM withdrawals" })).toBeNull()
-      expect(queryByLabelText("Daily ATM limits")).toBeNull()
-      expect(queryByLabelText("Monthly ATM limit")).toBeNull()
-      expect(queryByTestId("atm-controls-loading")).toBeNull()
-
-      fireEvent.press(getByText("Try Again"))
-
-      expect(mockRetryAtmControls).toHaveBeenCalledTimes(1)
     })
   })
 
   describe("transaction types", () => {
-    it("lists online purchases, ATM withdrawals and contactless payments in that order", () => {
-      const { getByText, getAllByRole } = renderScreen()
+    it("lists online purchases, ATM withdrawals and contactless payments, all live", () => {
+      const { getByText, getAllByRole, queryByText } = renderScreen()
 
       expect(getByText("Transaction types")).toBeTruthy()
-      expect(getAllByRole("switch").map((row) => row.props.accessibilityLabel)).toEqual([
+      const switches = getAllByRole("switch")
+      expect(switches.map((row) => row.props.accessibilityLabel)).toEqual([
         "Online purchases",
         "ATM withdrawals",
         "Contactless payments",
       ])
+      for (const row of switches) {
+        expect(row.props.accessibilityState.disabled).toBe(false)
+      }
+      expect(queryByText("Coming soon!")).toBeNull()
     })
 
-    it("keeps online and contactless payments coming soon, their switches locked", () => {
-      const { getAllByText, getByRole } = renderScreen()
+    it.each([
+      ["Online purchases", SpendingCategory.Online],
+      ["ATM withdrawals", SpendingCategory.Atm],
+      ["Contactless payments", SpendingCategory.Contactless],
+    ])("turns %s off from its switch", (name, category) => {
+      const { getByRole } = renderScreen()
 
-      expect(getAllByText("Coming soon!")).toHaveLength(2)
-      expect(
-        getByRole("switch", { name: "Online purchases" }).props.accessibilityState
-          .disabled,
-      ).toBe(true)
-      expect(
-        getByRole("switch", { name: "Contactless payments" }).props.accessibilityState
-          .disabled,
-      ).toBe(true)
-      expect(
-        getByRole("switch", { name: "ATM withdrawals" }).props.accessibilityState
-          .disabled,
-      ).toBe(false)
+      fireEvent(getByRole("switch", { name }), "pressIn")
+
+      expect(mockSetToggle).toHaveBeenCalledWith(category, false)
     })
 
-    it("keeps the coming soon rows while the ATM controls load", () => {
-      setupMocks({ atmControls: { hasAtmControls: false, isAtmControlsLoading: true } })
+    it("shows each switch the card turned off", () => {
+      setupMocks({ togglesOff: [SpendingCategory.Online, SpendingCategory.Contactless] })
 
-      const { getAllByRole } = renderScreen()
+      const { getByRole } = renderScreen()
 
-      expect(getAllByRole("switch").map((row) => row.props.accessibilityLabel)).toEqual([
-        "Online purchases",
-        "Contactless payments",
-      ])
+      const isChecked = (name: string) =>
+        getByRole("switch", { name }).props.accessibilityState.checked
+      expect(isChecked("Online purchases")).toBe(false)
+      expect(isChecked("ATM withdrawals")).toBe(true)
+      expect(isChecked("Contactless payments")).toBe(false)
+    })
+
+    /** One save at a time: a save lost on the network hides every control until they
+     *  are read again, so nothing typed or switched meanwhile is lost. */
+    it("locks every switch and limit while a save is out", () => {
+      setupMocks({ controls: { isSaving: true } })
+
+      const { getAllByRole, getByRole, getByLabelText } = renderScreen()
+
+      for (const row of getAllByRole("switch")) {
+        expect(row.props.accessibilityState.disabled).toBe(true)
+      }
+      expect(getByLabelText("Daily spending").props.editable).toBe(false)
+      fireEvent(getByRole("switch", { name: "Contactless payments" }), "pressIn")
+      expect(mockSetToggle).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("loading and failure", () => {
+    it("shows a loader, and no limits or switches, while the controls load", () => {
+      setupMocks({ controls: { hasControls: false, isControlsLoading: true } })
+
+      const { getByTestId, queryByLabelText, queryByRole, queryByText } = renderScreen()
+
+      expect(getByTestId("limits-loading")).toBeTruthy()
+      expect(queryByText("Current limits")).toBeNull()
+      expect(queryByLabelText("Daily spending")).toBeNull()
+      expect(queryByLabelText("Daily ATM limits")).toBeNull()
+      expect(queryByRole("switch")).toBeNull()
+    })
+
+    /** Never "No limit" and switches on as if they were saved: the screen says it could
+     *  not load them and offers to ask again. */
+    it("shows the failure with a retry, and nothing else, when the controls fail to load", () => {
+      setupMocks({ controls: { hasControls: false, hasControlsFailed: true } })
+
+      const { getByText, queryByLabelText, queryByRole, queryByTestId } = renderScreen()
+
+      expect(getByText("Could not load your card limits")).toBeTruthy()
+      expect(queryByLabelText("Daily spending")).toBeNull()
+      expect(queryByRole("switch")).toBeNull()
+      expect(queryByTestId("limits-loading")).toBeNull()
+
+      fireEvent.press(getByText("Try Again"))
+
+      expect(mockRetryControls).toHaveBeenCalledTimes(1)
     })
   })
 })
