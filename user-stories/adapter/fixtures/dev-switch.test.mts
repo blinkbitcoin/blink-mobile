@@ -12,6 +12,14 @@ describe('dev-switch fixture', () => {
       flag: 'stableBalanceEnabled',
       choice: 'Off',
     });
+    assert.deepEqual(await devSwitchFixture({ name: 'graphql-outage', on: 'true' }), {
+      flag: 'GraphQL API',
+      choice: 'Refused',
+    });
+    assert.deepEqual(await devSwitchFixture({ name: 'lnurl-outage', on: 'false' }), {
+      flag: 'LNURL server',
+      choice: 'Up',
+    });
   });
 
   it('refuses a switch it does not know, or a state that is not true or false', async () => {

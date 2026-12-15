@@ -7,24 +7,30 @@ import type { FixtureParams } from '../../../tools/story-contract/src/dsl/index.
  * answers what that flow taps: the flag's row and the button for the state asked for.
  */
 
-/** The switches a step can name, by the row the developer screen shows for each. */
-const FLAGS: Readonly<Record<string, string>> = {
-  'non-custodial': 'nonCustodialEnabled',
-  'stable-balance': 'stableBalanceEnabled',
-  'region-gate': 'restrictedRegion',
-};
+type SwitchSpec = { readonly flag: string; readonly choices: Readonly<Record<string, string>> };
 
-/** The developer screen's buttons: On and Off force the flag; Remote hands it back. */
-const CHOICES: Readonly<Record<string, string>> = { true: 'On', false: 'Off' };
+const BOOL_CHOICES: Readonly<Record<string, string>> = { true: 'On', false: 'Off' };
+const OUTAGE_CHOICES: Readonly<Record<string, string>> = { true: 'Refused', false: 'Up' };
+
+/** The switches a step can name, by the row the developer screen shows for each. */
+const SWITCHES: Readonly<Record<string, SwitchSpec>> = {
+  'non-custodial': { flag: 'nonCustodialEnabled', choices: BOOL_CHOICES },
+  'stable-balance': { flag: 'stableBalanceEnabled', choices: BOOL_CHOICES },
+  'region-gate': { flag: 'restrictedRegion', choices: BOOL_CHOICES },
+  'graphql-outage': { flag: 'GraphQL API', choices: OUTAGE_CHOICES },
+  'lnurl-outage': { flag: 'LNURL server', choices: OUTAGE_CHOICES },
+};
 
 export type DevSwitchResult = { readonly flag: string; readonly choice: string };
 
 export const devSwitchFixture = async ({ name, on }: FixtureParams): Promise<DevSwitchResult> => {
-  const flag = name === undefined ? undefined : FLAGS[name];
-  if (flag === undefined)
-    throw new Error(`dev-switch: no switch "${String(name)}" (${Object.keys(FLAGS).join(', ')})`);
-  const choice = on === undefined ? undefined : CHOICES[on];
+  const spec = name === undefined ? undefined : SWITCHES[name];
+  if (spec === undefined)
+    throw new Error(
+      `dev-switch: no switch "${String(name)}" (${Object.keys(SWITCHES).join(', ')})`,
+    );
+  const choice = on === undefined ? undefined : spec.choices[on];
   if (choice === undefined)
     throw new Error(`dev-switch: on must be true or false, not "${String(on)}"`);
-  return { flag, choice };
+  return { flag: spec.flag, choice };
 };

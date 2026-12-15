@@ -11,7 +11,7 @@ Feature: As a Blink user, I want an outage told apart from my account, so that I
 
   Scenario: Blink's servers are not answering
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And Blink is down
     When I open "Learn"
     Then I see "Blink is unreachable"
     And I see text "Learn needs Blink's servers, which aren't responding right now. Your wallet and funds are unaffected."

@@ -11,6 +11,6 @@ Feature: As a non-custodial user, I want currencies while Blink is down, so that
 
   Scenario: A non-custodial account lists currencies while Blink is down
     Given my active account is non-custodial
-    And network fault injection is active
+    And Blink is down
     When I open the display currency screen
     Then I see "Display currency"

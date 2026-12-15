@@ -9205,7 +9205,7 @@
       "scenarios": [
         {
           "name": "Blink's servers are not answering",
-          "hash": "sha256:1f3eb86ca88cb091f071a5849f48446a9168c4287170fab8fea2612f3b446524"
+          "hash": "sha256:36ffdae912923c829006c2f1fa8cb5141cf4c2a90883ce96ab61554c7e39430c"
         }
       ],
       "hash": "sha256:519d51739c7de4d83136e88ac38bfd6ef3ff410c0f41a8a5054f2c9f79b64e24",
@@ -17503,7 +17503,7 @@
       "scenarios": [
         {
           "name": "Blink's servers are not answering",
-          "hash": "sha256:b5c65ed2de74a8672eddc25789433c87f579bcdd1e6ccb7bece1ab2f5e0151a0"
+          "hash": "sha256:8884f5073f572154f058b3037a32b3a97e30072a8a0485dc9019c48ecfedd72d"
         }
       ],
       "hash": "sha256:a56a70b785672209ef5ad14eedf0187e8367adc52844e8aca2fed80d409145d7",
@@ -27371,7 +27371,7 @@
       "scenarios": [
         {
           "name": "The address server does not answer",
-          "hash": "sha256:d1c6bc28e5ce24d12ef2cd6e6cfbe5df2f74c138e4bccf821ea4c558712f4e0a"
+          "hash": "sha256:7a759e17c820b7c154a431c91f23493be2e4e442261c716a2aa51b877ad162fe"
         }
       ],
       "hash": "sha256:f7ef6104c2d166d6a4c49813f6cb44f15b8256fdfa6dff57fe7fe8abba4d05d0",
@@ -28098,7 +28098,7 @@
       "scenarios": [
         {
           "name": "A non-custodial account lists currencies while Blink is down",
-          "hash": "sha256:c0711aa0035c7daab0349c136bdd90e8e64ec8735a0cdb63102a18f1e2a2ec00"
+          "hash": "sha256:f00c37c1239fdb94a2e3bf645a04ecce1c5e25adf2611e6aef676727f9d459ba"
         }
       ],
       "hash": "sha256:3d32818ebef9be21c4c5913e9823463f600090f41ef1afe75d7be69032825dfb",

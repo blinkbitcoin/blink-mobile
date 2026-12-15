@@ -144,6 +144,12 @@ export default [
     requires: [credentials('breez'), backend('non-custodial-funding')],
   }),
   Given('a standalone bundled build is running', () => [], { requires: [backend('bundled-js')] }),
+  Given('Blink is down', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'graphql-outage', on: 'true' })],
+  }),
+  Given('the address server is down', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'lnurl-outage', on: 'true' })],
+  }),
   Given('network fault injection is active', () => [], { requires: [backend('fault-injection')] }),
   Given('a restricted region gate is active', () => [], {
     fixtures: [fixture('dev-switch', { name: 'region-gate', on: 'true' })],

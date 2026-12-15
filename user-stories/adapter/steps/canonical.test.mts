@@ -137,6 +137,8 @@ describe('canonical step matchers', () => {
         'non-custodial',
       ],
       ['Given a standalone bundled build is running', ['backend:bundled-js'], 'non-custodial'],
+      ['Given Blink is down', [], 'non-custodial'],
+      ['Given the address server is down', [], 'non-custodial'],
       ['Given network fault injection is active', ['backend:fault-injection'], 'custodial'],
       ['Given a restricted region gate is active', [], 'custodial'],
       ['Given live BTCMap submission is available', ['backend:btcmap'], 'custodial'],
