@@ -22,6 +22,7 @@ appId: ${APP_ID}
           element: ${output['dev-switch'].flag}
           speed: 40
           timeout: 60000
+          centerElement: true
       - tapOn:
           text: ${output['dev-switch'].choice}
           below: ${output['dev-switch'].flag}
