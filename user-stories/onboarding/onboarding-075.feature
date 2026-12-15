@@ -16,4 +16,4 @@ Feature: As a Blink user, I want to know why the code failed, so that I fix it.
     And I type "hal@finney.org" into "hal@finney.org"
     And I press "Send code"
     And I type "111111" into "6 Digit Code"
-    Then I see "6 Digit Code"
+    Then I see text "000000"

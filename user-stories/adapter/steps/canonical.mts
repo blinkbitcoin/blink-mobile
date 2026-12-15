@@ -118,6 +118,8 @@ export default [
   When('I type {string} into {string}', (value, field) => {
     // On Android, hideKeyboard presses Back, which closes full-screen Search modals (onRequestClose).
     if (field === 'Search') return [type(value, text(field))];
+    // Phone/email validation code inputs render placeholder "000000" and auto-submit on 6 digits.
+    if (field === '6 Digit Code') return [type(value, dynamicText('000000'))];
     // El Salvador 8-digit fixture numbers fail validation under US (+1) / EU country defaults.
     if (field === 'Phone Number' && value === '66667777') {
       return [

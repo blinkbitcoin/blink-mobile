@@ -74,6 +74,7 @@ describe('canonical step matchers', () => {
         null,
       ],
       ['When I type "lolita" into "Search"', [type('lolita', text('Search'))], null],
+      ['When I type "000000" into "6 Digit Code"', [type('000000', dynamicText('000000'))], null],
       [
         'When I type "66667777" into "Phone Number"',
         [
