@@ -15,4 +15,4 @@ Feature: As a new user, I want to know where to send feedback, so that I can rea
     And I press "Not now"
     And I press "Not now"
     Then I see "All set!"
-    And I see text "feedback@blink.sv"
+    And I see text "feedback@blinkbtc.com"
