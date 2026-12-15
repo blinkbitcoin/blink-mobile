@@ -12,6 +12,6 @@ Feature: As a Blink user, I want to know nobody checked a place, so that I treat
     Given live BTCMap submission is available
     And I am on "Map"
     When I tap "Search"
-    And I type "lolita" into "Search"
-    And I tap text "Café Lolita"
+    And I type "new brew" into "Search"
+    And I tap text "New Brew"
     Then I see "This location needs to be surveyed"

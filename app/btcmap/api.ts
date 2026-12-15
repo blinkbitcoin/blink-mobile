@@ -233,6 +233,35 @@ const FIXTURE_PLACES: readonly (BtcMapNamedPlace & { details: BtcMapPlaceDetails
       osmId: 'node:1003',
     },
   },
+  {
+    id: 1004,
+    latitude: 13.4962,
+    longitude: -89.4391,
+    icon: 'cafe',
+    name: 'Old Roast',
+    address: 'North Road, El Zonte',
+    details: {
+      id: 1004,
+      name: 'Old Roast',
+      address: 'North Road, El Zonte',
+      verifiedAt: '2024-01-01T00:00:00Z',
+      osmId: 'node:1004',
+    },
+  },
+  {
+    id: 1005,
+    latitude: 13.4971,
+    longitude: -89.4398,
+    icon: 'cafe',
+    name: 'New Brew',
+    address: 'South Road, El Zonte',
+    details: {
+      id: 1005,
+      name: 'New Brew',
+      address: 'South Road, El Zonte',
+      osmId: 'node:1005',
+    },
+  },
 ];
 
 export const fetchPlacesSnapshot = async (): Promise<{
