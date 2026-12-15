@@ -12,7 +12,8 @@ Feature: As a Blink user, I want to know a name is taken, so that I pick another
     Given I am logged in to a custodial account
     And the user "satoshi" exists
     And I am on "Receive"
-    When I tap "Set Username"
+    When I swipe the QR code left
+    And I tap "Set Username"
     And I tap text "SatoshiNakamoto"
     And I type "satoshi"
     And I hide the keyboard

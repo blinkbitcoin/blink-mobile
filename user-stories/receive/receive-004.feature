@@ -12,7 +12,8 @@ Feature: As a Blink user, I want to choose my Lightning address, so that people 
   Scenario: Saved
     Given I am logged in to a custodial account
     And I am on "Receive"
-    When I tap "Set Username"
+    When I swipe the QR code left
+    And I tap "Set Username"
     And I tap text "SatoshiNakamoto"
     And I type "maria"
     And I hide the keyboard

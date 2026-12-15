@@ -13,7 +13,8 @@ Feature: As a Blink user, I want the amount sheet to open in the unit I think in
   Scenario: First time
     Given I am logged in
     And I open Settings and tap "Display currency"
-    When I tap text "EUR"
+    When I type "euro" into "Search"
+    And I tap text "EUR - Euro - 🇪🇺"
     And I press back
     And I press back
     And I tap "Receive"

@@ -11,7 +11,8 @@ Feature: As a Blink user, I want my swap kept even when I cancel, so that I do n
   Scenario: A swap is remembered
     Given I am logged in
     And I open Settings and tap "Display currency"
-    When I tap text "EUR"
+    When I type "euro" into "Search"
+    And I tap text "EUR - Euro - 🇪🇺"
     And I press back
     And I press back
     And I tap "Receive"
