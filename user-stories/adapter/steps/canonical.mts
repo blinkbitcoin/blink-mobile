@@ -31,6 +31,11 @@ import {
 } from '../../../tools/story-contract/src/dsl/index.mts';
 
 const absent = (label: string) => [expectNotVisible(text(label))];
+/** Custodial stories run on the Local backend (`10.0.2.2:3000`), not production `blink.sv`. */
+const localDynamicText = (value: string, namespace: string | null) =>
+  namespace === 'custodial' && value.endsWith('@blink.sv')
+    ? dynamicText(`${value.slice(0, -'@blink.sv'.length)}@10.0.2.2:3000`)
+    : dynamicText(value);
 const DIRECTIONS = new Set(['up', 'down', 'left', 'right'] as const);
 type Direction = 'up' | 'down' | 'left' | 'right';
 const FIRST_SECTION_LESSONS = [
@@ -71,10 +76,12 @@ export default [
   Given('the user {string} exists', (username) => [runFixture('user', { username })]),
 
   // Canonical actions
-  step('I tap text {string}', (value) => [tap(dynamicText(value))]),
+  step('I tap text {string}', (value, { namespace }) => [tap(localDynamicText(value, namespace))]),
   When('I tap the {string} icon', (label) => [tap(a11y(label))]),
   When('I scroll to {string}', (label) => [scroll(text(label))]),
-  When('I scroll to text {string}', (value) => [scroll(dynamicText(value))]),
+  When('I scroll to text {string}', (value, { namespace }) => [
+    scroll(localDynamicText(value, namespace)),
+  ]),
   When('I scroll up to {string}', (label) => [scroll(text(label), 'up')]),
   When('I scroll to and tap {string}', (label) => [scroll(text(label)), tap(text(label))]),
   When('I expand {string}', (label) => [scroll(text(label)), tap(text(label))]),
@@ -116,7 +123,9 @@ export default [
   When('I open the deep link {string}', (url) => [openLink(url)]),
 
   // Canonical assertions
-  Then('I see text {string}', (value) => [expectVisible(dynamicText(value))]),
+  Then('I see text {string}', (value, { namespace }) => [
+    expectVisible(localDynamicText(value, namespace)),
+  ]),
   Then('I see text starting with {string}', (prefix) => [expectVisible(textStartsWith(prefix))]),
   Then('I see the {string} icon', (label) => [expectVisible(a11y(label))]),
   Then('the PIN keypad is shown', () => [

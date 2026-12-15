@@ -115,6 +115,16 @@ describe('canonical step matchers', () => {
         'custodial',
       ],
       ['Then I see the lesson marked completed', [expectVisible(text('Correct'))], 'non-custodial'],
+      [
+        'Then I see text "maria@blink.sv"',
+        [expectVisible(dynamicText('maria@10.0.2.2:3000'))],
+        'custodial',
+      ],
+      [
+        'Then I see text "maria@blink.sv"',
+        [expectVisible(dynamicText('maria@blink.sv'))],
+        'non-custodial',
+      ],
     ];
     for (const [line, expected, namespace] of cases)
       assert.deepEqual(await steps.actions(line, namespace), expected, line);
