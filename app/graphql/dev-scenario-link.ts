@@ -968,6 +968,18 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
   'onboarding:kyc-start-fail': (op) =>
     op.operationName === 'kycFlowStart' ? networkError() : null,
   'migration:address-error': (op) => (op.operationName === 'addressScreen' ? networkError() : null),
+  'send:phone-recipient': (op) =>
+    op.operationName === 'accountDefaultWallet'
+      ? of({
+          data: {
+            accountDefaultWallet: {
+              __typename: 'BTCWallet',
+              id: 'fixture-phone-wallet-1',
+              walletCurrency: 'BTC',
+            },
+          },
+        })
+      : null,
   'onboarding:email-verify-ok': (op) => {
     if (op.operationName === 'userEmailRegistrationInitiate') {
       return of({

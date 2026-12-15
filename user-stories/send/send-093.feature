@@ -11,7 +11,7 @@ Feature: As a custodial user, I want my own address caught before I send, so tha
 
   Scenario: Custodial
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "send:own-address" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

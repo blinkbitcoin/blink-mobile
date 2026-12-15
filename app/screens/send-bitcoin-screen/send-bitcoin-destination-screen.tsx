@@ -594,10 +594,12 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
       if (scenario === 'send:clipboard:invalid-amount')
         return 'bitcoin:bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4?amount=-5';
       if (scenario === 'send:clipboard:expired') return EXPIRED_FIXTURE_INVOICE;
+      if (scenario === 'send:lnurl:no-comment') return 'alice@example.com';
       if (
-        scenario === 'send:fee-error' ||
+        scenario?.startsWith('send:fee-') ||
         scenario?.startsWith('send:onchain-fee:') ||
-        scenario?.startsWith('send:outcome:')
+        scenario?.startsWith('send:outcome:') ||
+        scenario === 'send:own-address'
       )
         return 'bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080';
       if (scenario?.startsWith('send:clipboard:')) return scenario.slice('send:clipboard:'.length);

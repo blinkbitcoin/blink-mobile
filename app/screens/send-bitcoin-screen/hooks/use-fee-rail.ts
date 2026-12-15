@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import type { WalletCurrency } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
@@ -96,6 +97,7 @@ export const useSelfCustodialFeeRail = ({
 
 export const useCustodialFeeRail = ({ paymentDetail, isActive }: FeeRailParams): FeeRail => {
   const { LL } = useI18nContext();
+  const devScenario = useDevScenario();
 
   const quotedAmount = paymentDetail?.destinationSpecifiedAmount
     ? paymentDetail.destinationSpecifiedAmount.amount
@@ -108,6 +110,17 @@ export const useCustodialFeeRail = ({ paymentDetail, isActive }: FeeRailParams):
     /** Read from the payment detail so the tiers always quote the endpoint the send uses. */
     quote: isActive ? paymentDetail?.feeQuote : undefined,
   });
+
+  if (__DEV__ && devScenario === 'send:own-address') {
+    return {
+      tiers: [],
+      errorMessage: LL.SendBitcoinScreen.onchainSelfPayment(),
+      isSelfPayment: true,
+      isAmountTooLow: false,
+      hasQuote: false,
+      isQuoting: false,
+    };
+  }
 
   /** The generic one is shared with the confirmation screen, so neither promises an
    *  impossible retry. */
