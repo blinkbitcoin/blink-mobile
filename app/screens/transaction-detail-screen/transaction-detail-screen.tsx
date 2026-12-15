@@ -10,6 +10,7 @@ import { TransactionDate } from '@app/components/transaction-date';
 import { useDescriptionDisplay } from '@app/components/transaction-item';
 import type { DeepPartialObject } from '@app/components/transaction-item/index.types';
 import { WalletSummary } from '@app/components/wallet-summary';
+import { useDevScenario } from '@app/config/dev-scenario';
 import {
   type SettlementVia,
   type TransactionFragment,
@@ -187,11 +188,20 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const selfCustodialFragments = useSelfCustodialTransactionFragments(selfCustodialTransactions);
 
   const hasTxData = Boolean(tx) && Object.keys(tx).length > 0;
-  const { status: resolveStatus, retry: retryResolve } = useResolveTransactionAccount({
+  const devScenario = useDevScenario();
+  const { status: rawResolveStatus, retry: retryResolve } = useResolveTransactionAccount({
     txid,
     hasTx: hasTxData || Boolean(selfCustodialPaymentType),
     recipientUserId: route.params.recipientUserId,
   });
+  const resolveStatus =
+    __DEV__ && devScenario === 'tx:resolve:finding'
+      ? 'resolving'
+      : __DEV__ && devScenario === 'tx:resolve:not-found'
+        ? 'notFound'
+        : __DEV__ && devScenario === 'tx:resolve:error'
+          ? 'error'
+          : rawResolveStatus;
 
   const description = useDescriptionDisplay({
     tx,

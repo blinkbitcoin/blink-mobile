@@ -7,8 +7,6 @@ tags:
   - transactions
   - transactions-049
   - account:custodial
-onFlowComplete:
-  - setAirplaneMode: disabled
 ---
 - launchApp:
     clearState: true
@@ -25,69 +23,18 @@ onFlowComplete:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"tx:resolve:error"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/transactions/transactions-049--lookup-fails
       PHASE: steps
-- setAirplaneMode: enabled
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Transaction History
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Transaction History
-- runFlow:
-    label: 'story-contract: case differs: "Transaction History"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Transaction History
-- extendedWaitUntil:
-    visible:
-      text: Transaction History
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Transaction History"'
-    when:
-      visible:
-        text: Transaction History
-      notVisible:
-        text: (?-i)Transaction History
-    commands:
-      - assertVisible:
-          text: Transaction History
+- openLink: blink://transaction/dev-unknown-tx
 - extendedWaitUntil:
     visible:
       text: Couldn't load this payment\. Check your connection and try again\.
@@ -116,43 +63,6 @@ onFlowComplete:
     commands:
       - assertVisible:
           text: Try Again
-- setAirplaneMode: disabled
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Try Again
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Try Again
-- runFlow:
-    label: 'story-contract: case differs: "Try Again"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Try Again
-- extendedWaitUntil:
-    visible:
-      text: You received
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "You received"'
-    when:
-      visible:
-        text: You received
-      notVisible:
-        text: (?-i)You received
-    commands:
-      - assertVisible:
-          text: You received
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

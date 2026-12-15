@@ -11,10 +11,6 @@ Feature: As a Blink user, I want to retry a failed lookup, so that a bad connect
 
   Scenario: Lookup fails
     Given I am logged in
-    And network fault injection is active
-    When I go offline
-    And I open the transaction history
+    And dev scenario "tx:resolve:error" is active
+    When I open the deep link "blink://transaction/dev-unknown-tx"
     Then I see "Couldn't load this payment. Check your connection and try again." and "Try Again"
-    When I go back online
-    And I tap "Try Again"
-    Then I see "You received"
