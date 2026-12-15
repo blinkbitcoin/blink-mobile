@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to copy a transaction's identifiers, so that I 
 
   Scenario: Copying the preimage
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
     And I tap text "1,000"
     And the user taps the copy icon on the "Preimage / Proof of Payment" row

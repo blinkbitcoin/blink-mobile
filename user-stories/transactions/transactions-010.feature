@@ -11,7 +11,7 @@ Feature: As a Blink user, I want the facts of a transaction on one screen, so th
 
   Scenario: A sent Lightning payment
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
     And I tap text "1,000"
     Then I see "Sending Balance", "Date" and "Fees"

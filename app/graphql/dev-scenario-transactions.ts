@@ -1,0 +1,232 @@
+import { WalletCurrency } from '@app/graphql/generated';
+import {
+  type NormalizedTransaction,
+  PaymentType,
+  TransactionDirection,
+  TransactionStatus,
+} from '@app/types/transaction';
+import { AccountType } from '@app/types/wallet';
+
+/**
+ * Deterministic GraphQL `Transaction` nodes for the `__DEV__`-only `transactions:fixture-list`
+ * dev scenario, covering settled Today/Yesterday, pending incoming, Lightning sent (with
+ * preImage + paymentRequest), OnChain received (with txHash), queued OnChain, and IntraLedger
+ * without a counterparty username.
+ */
+const nowSec = () => Math.floor(Date.now() / 1000);
+
+const BASE_PRICE = {
+  __typename: 'PriceOfOneSatInMinorUnit',
+  base: 50000,
+  offset: 6,
+  currencyUnit: 'USDCENT',
+  formattedAmount: '0.05',
+} as const;
+
+export const buildFixtureTransactionList = () => {
+  const now = nowSec();
+  const yesterday = now - 86_400;
+
+  const pendingIncoming = {
+    __typename: 'Transaction',
+    id: 'fixture-tx-pending-1',
+    status: 'PENDING',
+    direction: 'RECEIVE',
+    memo: 'Pending deposit',
+    createdAt: now - 60,
+    settlementAmount: 2000,
+    settlementFee: 0,
+    settlementDisplayFee: '0.00',
+    settlementCurrency: 'BTC',
+    settlementDisplayAmount: '1.00',
+    settlementDisplayCurrency: 'USD',
+    settlementPrice: BASE_PRICE,
+    initiationVia: {
+      __typename: 'InitiationViaOnChain',
+      address: 'bcrt1qfixturepending000000000000000000000000',
+    },
+    settlementVia: {
+      __typename: 'SettlementViaOnChain',
+      transactionHash: 'aaaa1111bbbb2222cccc3333dddd4444eeee5555ffff6666aaaa1111bbbb2222',
+      arrivalInMempoolEstimatedAt: now + 600,
+    },
+  };
+
+  const settledNodes = [
+    {
+      __typename: 'Transaction',
+      id: 'fixture-tx-receive-2000',
+      status: 'SUCCESS',
+      direction: 'RECEIVE',
+      memo: 'Received 2000 sats',
+      createdAt: now - 120,
+      settlementAmount: 2000,
+      settlementFee: 0,
+      settlementDisplayFee: '0.00',
+      settlementCurrency: 'BTC',
+      settlementDisplayAmount: '1.00',
+      settlementDisplayCurrency: 'USD',
+      settlementPrice: BASE_PRICE,
+      initiationVia: {
+        __typename: 'InitiationViaLn',
+        paymentHash: '1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff',
+        paymentRequest: 'lnbc20u1pfixture',
+      },
+      settlementVia: {
+        __typename: 'SettlementViaLn',
+        preImage: '0000111122223333444455556666777788889999aaaabbbbccccddddeeeeffff',
+      },
+    },
+    {
+      __typename: 'Transaction',
+      id: 'fixture-tx-send-ln-1000',
+      status: 'SUCCESS',
+      direction: 'SEND',
+      memo: 'Lightning payment',
+      createdAt: now - 300,
+      settlementAmount: -1000,
+      settlementFee: 5,
+      settlementDisplayFee: '0.01',
+      settlementCurrency: 'BTC',
+      settlementDisplayAmount: '-0.50',
+      settlementDisplayCurrency: 'USD',
+      settlementPrice: BASE_PRICE,
+      initiationVia: {
+        __typename: 'InitiationViaLn',
+        paymentHash: '2222333344445555666677778888999900001111aaaabbbbccccddddeeeeffff',
+        paymentRequest: 'lnbc10u1pfixture',
+      },
+      settlementVia: {
+        __typename: 'SettlementViaLn',
+        preImage: '1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff',
+      },
+    },
+    {
+      __typename: 'Transaction',
+      id: 'fixture-tx-send-500',
+      status: 'SUCCESS',
+      direction: 'SEND',
+      memo: 'IntraLedger transfer',
+      createdAt: now - 600,
+      settlementAmount: -500,
+      settlementFee: 0,
+      settlementDisplayFee: '0.00',
+      settlementCurrency: 'BTC',
+      settlementDisplayAmount: '-0.25',
+      settlementDisplayCurrency: 'USD',
+      settlementPrice: BASE_PRICE,
+      initiationVia: {
+        __typename: 'InitiationViaIntraLedger',
+        counterPartyWalletId: 'fixture-counterparty-wallet',
+        counterPartyUsername: null,
+      },
+      settlementVia: {
+        __typename: 'SettlementViaIntraLedger',
+        counterPartyWalletId: 'fixture-counterparty-wallet',
+        counterPartyUsername: null,
+        preImage: null,
+      },
+    },
+    {
+      __typename: 'Transaction',
+      id: 'fixture-tx-onchain-receive',
+      status: 'SUCCESS',
+      direction: 'RECEIVE',
+      memo: 'OnChain deposit',
+      createdAt: yesterday,
+      settlementAmount: 5000,
+      settlementFee: 0,
+      settlementDisplayFee: '0.00',
+      settlementCurrency: 'BTC',
+      settlementDisplayAmount: '2.50',
+      settlementDisplayCurrency: 'USD',
+      settlementPrice: BASE_PRICE,
+      initiationVia: {
+        __typename: 'InitiationViaOnChain',
+        address: 'bcrt1qfixturereceive0000000000000000000000',
+      },
+      settlementVia: {
+        __typename: 'SettlementViaOnChain',
+        transactionHash: 'bbbb2222cccc3333dddd4444eeee5555ffff6666aaaa1111bbbb2222cccc3333',
+        arrivalInMempoolEstimatedAt: null,
+      },
+    },
+  ];
+
+  return {
+    pendingIncomingTransactions: [pendingIncoming],
+    transactions: {
+      __typename: 'TransactionConnection',
+      pageInfo: {
+        __typename: 'PageInfo',
+        hasNextPage: false,
+        hasPreviousPage: false,
+        startCursor: settledNodes[0]?.id ?? null,
+        endCursor: settledNodes[settledNodes.length - 1]?.id ?? null,
+      },
+      edges: settledNodes.map((node) => ({
+        __typename: 'TransactionEdge',
+        cursor: node.id,
+        node,
+      })),
+    },
+  };
+};
+
+export const buildFixtureNormalizedTransactions = (): readonly NormalizedTransaction[] => {
+  const now = nowSec();
+  const yesterday = now - 86_400;
+  return [
+    {
+      id: 'fixture-sc-pending-1',
+      amount: { amount: 2000, currency: WalletCurrency.Btc },
+      direction: TransactionDirection.Receive,
+      status: TransactionStatus.Pending,
+      timestamp: now - 60,
+      paymentType: PaymentType.Onchain,
+      memo: 'Pending deposit',
+      sourceAccountType: AccountType.SelfCustodial,
+    },
+    {
+      id: 'fixture-sc-receive-2000',
+      amount: { amount: 2000, currency: WalletCurrency.Btc },
+      direction: TransactionDirection.Receive,
+      status: TransactionStatus.Completed,
+      timestamp: now - 120,
+      paymentType: PaymentType.Lightning,
+      memo: 'Received 2000 sats',
+      sourceAccountType: AccountType.SelfCustodial,
+    },
+    {
+      id: 'fixture-sc-send-ln-1000',
+      amount: { amount: 1000, currency: WalletCurrency.Btc },
+      direction: TransactionDirection.Send,
+      status: TransactionStatus.Completed,
+      timestamp: now - 300,
+      paymentType: PaymentType.Lightning,
+      memo: 'Lightning payment',
+      fee: { amount: 5, currency: WalletCurrency.Btc },
+      sourceAccountType: AccountType.SelfCustodial,
+    },
+    {
+      id: 'fixture-sc-send-500',
+      amount: { amount: 500, currency: WalletCurrency.Btc },
+      direction: TransactionDirection.Send,
+      status: TransactionStatus.Completed,
+      timestamp: now - 600,
+      paymentType: PaymentType.Spark,
+      memo: 'Spark transfer',
+      sourceAccountType: AccountType.SelfCustodial,
+    },
+    {
+      id: 'fixture-sc-onchain-receive',
+      amount: { amount: 5000, currency: WalletCurrency.Btc },
+      direction: TransactionDirection.Receive,
+      status: TransactionStatus.Completed,
+      timestamp: yesterday,
+      paymentType: PaymentType.Onchain,
+      memo: 'OnChain deposit',
+      sourceAccountType: AccountType.SelfCustodial,
+    },
+  ];
+};

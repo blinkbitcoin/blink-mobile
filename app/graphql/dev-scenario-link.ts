@@ -1,6 +1,7 @@
 import { ApolloLink } from '@apollo/client';
 import { getDevScenario } from '@app/config/dev-scenario';
 import { map, Observable, of } from 'rxjs';
+import { buildFixtureTransactionList } from './dev-scenario-transactions';
 
 type ScenarioHandler = (
   operation: ApolloLink.Operation,
@@ -84,6 +85,34 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
     op.operationName === 'transactionListForContact' ? networkError() : null,
   'transactions:list-error': (op) =>
     op.operationName === 'transactionListForDefaultAccount' ? networkError() : null,
+  'transactions:fixture-list': (op, forward) => {
+    if (op.operationName !== 'transactionListForDefaultAccount') return null;
+    return forward(op).pipe(
+      map((result) => {
+        const data = result.data as
+          | { me?: { defaultAccount?: Record<string, unknown> } & Record<string, unknown> }
+          | undefined;
+        if (!data?.me?.defaultAccount) return result;
+        const fixture = buildFixtureTransactionList();
+        return {
+          ...result,
+          data: {
+            ...data,
+            me: {
+              ...data.me,
+              defaultAccount: {
+                ...data.me.defaultAccount,
+                pendingIncomingTransactions: fixture.pendingIncomingTransactions,
+                transactions: fixture.transactions,
+              },
+            },
+          },
+        };
+      }),
+    );
+  },
+  'settings:csv-error': (op) =>
+    op.operationName === 'walletCsvTransactions' ? networkError() : null,
   'home:update-available': mobileUpdateOverride(999999, 1),
   'home:update-required': mobileUpdateOverride(999999, 999999),
   'home:wallet-count': (op, forward) => {

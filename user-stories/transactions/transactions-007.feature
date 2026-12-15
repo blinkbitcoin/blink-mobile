@@ -11,7 +11,7 @@ Feature: As a Blink user, I want new incoming payments to stand out, so that I n
 
   Scenario: A payment arrived while away
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
     Then I see "All accounts"
     And I see text "2,000"

@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to know that an on-chain send is queued rather 
 
   Scenario: Queued with an estimate
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
     And I tap text "OnChain"
     Then I see "Sending"

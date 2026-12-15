@@ -12,7 +12,7 @@ Feature: As a Blink user, I want my transactions grouped by day, so that I can f
 
   Scenario: Settled transactions across days
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
     Then I see "Today"
     And I see "Yesterday"

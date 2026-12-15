@@ -56,6 +56,10 @@ appId: ${APP_ID}
           commands:
             - tapOn: 'Settings'
             - tapOn: 'Account'
+            - scrollUntilVisible:
+                element: 'Backup/upgrade account'
+                speed: 90
+                timeout: 30000
             - tapOn: 'Backup/upgrade account'
             - tapOn: 'Upgrade to Level 1'
             - tapOn: '^SMS$'

@@ -10,7 +10,7 @@ Feature: As a Blink user, I want no fee row where I paid none, so that the detai
 
   Scenario: A received payment has no fee row
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
     And I tap text "OnChain"
     Then I see "Receiving Balance"

@@ -1,5 +1,7 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useFeatureFlags } from '@app/config/feature-flags-context';
 import { useNonCustodialLightningAddressOverride } from '@app/config/non-custodial-username-override';
+import { buildFixtureNormalizedTransactions } from '@app/graphql/dev-scenario-transactions';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { NO_TRANSACTIONS, type NormalizedTransaction } from '@app/types/transaction';
 import { AccountType, type ActiveWalletState, ActiveWalletStatus } from '@app/types/wallet';
@@ -289,7 +291,11 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
    * and its seen state, would announce that account's payment under the new one and
    * record it there as seen.
    */
-  const activeAccountTransactions = isSdkOnActiveAccount ? allTransactions : NO_TRANSACTIONS;
+  const devScenario = useDevScenario();
+  const activeAccountTransactions = useMemo(() => {
+    if (devScenario === 'transactions:fixture-list') return buildFixtureNormalizedTransactions();
+    return isSdkOnActiveAccount ? allTransactions : NO_TRANSACTIONS;
+  }, [devScenario, isSdkOnActiveAccount, allTransactions]);
 
   const devLightningAddressOverride = useNonCustodialLightningAddressOverride();
   const effectiveLightningAddress = devLightningAddressOverride ?? lightningAddress;

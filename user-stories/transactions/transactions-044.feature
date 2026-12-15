@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to inspect an invoice, so that I can check what
 
   Scenario: Lightning payment request
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
     And I tap "Lightning"
     And the user taps the arrow icon on the "Payment Request" row
