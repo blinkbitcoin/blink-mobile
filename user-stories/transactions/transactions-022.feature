@@ -11,9 +11,8 @@ Feature: As a non-custodial user, I want to be stopped from refunding without a 
 
   Scenario: Rates fail to load
     Given my active account is non-custodial
-    And a funded non-custodial wallet on regtest
-    And network fault injection is active
-    When I tap "Unclaimed Deposits"
+    And dev scenario "sc:unclaimed:fee-rates-fail" is active
+    When I tap the unclaimed deposits banner
     And I tap "Refund"
     And I type "bc1qtestaddress" into "Bitcoin address for refund"
     Then I see "Couldn't load network fees. Please check your connection and try again."

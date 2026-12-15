@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { recordAppError } from '@app/utils/error-reporting';
 import { ACCESSIBLE } from 'react-native-keychain';
 
@@ -335,6 +336,9 @@ export default class KeyStoreWrapper {
    * as enabled: a false there skips the lock screen outright.
    */
   public static async readIsPinEnabled(): Promise<SecureExists> {
+    if (__DEV__ && getDevScenario() === 'security:lock-state-unreadable') {
+      return { status: 'failed' };
+    }
     return existsThrough(KeyStoreWrapper.slotFor(KeyStoreWrapper.PIN));
   }
 
@@ -351,6 +355,7 @@ export default class KeyStoreWrapper {
    * spend the attempt budget of a user who typed nothing wrong.
    */
   public static async getPin(): Promise<string | null> {
+    if (__DEV__ && getDevScenario() === 'security:pin-unreadable') return null;
     return KeyStoreWrapper.migratedRead(KeyStoreWrapper.PIN);
   }
 
@@ -428,6 +433,7 @@ export default class KeyStoreWrapper {
    *  recorded at all, which a caller that must not lose an attempt has to act
    *  on. */
   public static async setPinFailureState(state: PinFailureState): Promise<boolean> {
+    if (__DEV__ && getDevScenario() === 'security:pin-attempt-unrecorded') return false;
     const written = await KeyStoreWrapper.migratedWrite(
       KeyStoreWrapper.PIN_FAILURE_STATE,
       serializePinFailureState(state),

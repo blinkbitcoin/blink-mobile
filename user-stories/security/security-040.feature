@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a storage glitch not to cost me tries, so that 
   no attempt is spent.
 
   Scenario: The PIN cannot be read
-    Given network fault injection is active
+    Given dev scenario "security:pin-unreadable" is active
     And I am on "Security and Privacy" with "PIN code" on
     When I open the app
     And I tap "1" and "2"

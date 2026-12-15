@@ -10,7 +10,7 @@ Feature: As a Blink user, I want every guess counted, so that a fault cannot giv
   the keypad says "Couldn't record the attempt securely."
 
   Scenario: The attempt cannot be recorded
-    Given network fault injection is active
+    Given dev scenario "security:pin-attempt-unrecorded" is active
     And I am on "Security and Privacy" with "PIN code" on
     When I open the app
     And I tap "1" and "2"
