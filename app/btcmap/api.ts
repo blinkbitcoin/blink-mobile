@@ -187,6 +187,7 @@ const FIXTURE_PLACES: readonly (BtcMapNamedPlace & { details: BtcMapPlaceDetails
     latitude: 13.496743,
     longitude: -89.439462,
     icon: 'cafe',
+    boostedUntil: '2099-01-01T00:00:00Z',
     name: 'Café Lolita',
     address: 'Main Street, El Zonte',
     details: {
@@ -197,7 +198,8 @@ const FIXTURE_PLACES: readonly (BtcMapNamedPlace & { details: BtcMapPlaceDetails
       website: 'https://cafelolita.sv',
       email: 'hola@cafelolita.sv',
       openingHours: 'Mo-Su 08:00-20:00',
-      verifiedAt: '2026-12-01T00:00:00Z',
+      verifiedAt: '2026-03-03T12:00:00Z',
+      boostedUntil: '2099-01-01T00:00:00Z',
       description: 'Specialty coffee and Bitcoin in El Zonte.',
       osmId: 'node:1001',
     },
