@@ -111,10 +111,10 @@ export default [
   ),
   When('I pull to refresh', () => [swipe('down')]),
   When('I slide to transfer', () => [swipe('right', textStartsWith('Transfer '))]),
-  When('I type {string} into {string}', (value, field) => [
-    type(value, text(field)),
-    hideKeyboard(),
-  ]),
+  When('I type {string} into {string}', (value, field) =>
+    // On Android, hideKeyboard presses Back, which closes full-screen Search modals (onRequestClose).
+    field === 'Search' ? [type(value, text(field))] : [type(value, text(field)), hideKeyboard()],
+  ),
   When('I background and return to the app', () => [background(), launch({ clearState: false })]),
   When('I go offline', () => [setNetwork(false)]),
   When('I go back online', () => [setNetwork(true)]),

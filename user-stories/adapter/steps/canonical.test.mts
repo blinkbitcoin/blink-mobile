@@ -66,6 +66,7 @@ describe('canonical step matchers', () => {
         [type('maria', text('Invoice or Address')), hideKeyboard()],
         null,
       ],
+      ['When I type "lolita" into "Search"', [type('lolita', text('Search'))], null],
       [
         'When I background and return to the app',
         [background(), launch({ clearState: false })],
