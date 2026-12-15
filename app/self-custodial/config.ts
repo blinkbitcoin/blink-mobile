@@ -172,9 +172,9 @@ const requireMainnetTokenIdentifier = (): string => {
 const DEV_REGTEST_SPARK_TOKEN = 'btknrt1devfixturetoken0000000000000000000000000000000000000000000';
 
 export const hasDevSparkTokenScenario = (scenario: string | null): boolean =>
-  scenario === 'sc:dollar' ||
-  scenario === 'sc:both' ||
-  scenario === 'sc:fund' ||
+  (scenario?.startsWith('sc:dollar') ?? false) ||
+  (scenario?.startsWith('sc:both') ?? false) ||
+  (scenario?.startsWith('sc:fund') ?? false) ||
   (scenario?.startsWith('convert:') ?? false) ||
   scenario === 'send:outcome:quote-moved' ||
   scenario === 'send:outcome:converted-not-sent' ||
