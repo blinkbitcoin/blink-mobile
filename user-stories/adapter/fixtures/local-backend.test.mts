@@ -143,4 +143,22 @@ describe('localBackend', () => {
     assert.deepEqual(runs[0]?.slice(0, 4), ['docker', 'exec', 'stack-lnd-outside-1-1', 'lncli']);
     assert.deepEqual(runs[0]?.slice(-4), ['payinvoice', '--force', '--pay_req', 'lnbcrt1']);
   });
+
+  it('creates a Level 0 device account with a signed dev App Check JWT', async () => {
+    const { fetch, sent } = fakeFetch([
+      jsonResponse({ result: 'device-session-token' }),
+      jsonResponse({ error: 'unauthorized' }, 401),
+      jsonResponse('not json', 502),
+      jsonResponse({}),
+    ]);
+    const backend = localBackend({ ...OPTIONS, fetch, exec: hydraExec([]) });
+    assert.equal(await backend.createDeviceAccount(), 'device-session-token');
+    assert.equal(sent[0]?.url, 'http://localhost:9/auth/create/device-account');
+    const headers = sent[0]?.init.headers as Record<string, string>;
+    assert.match(headers.Authorization, /^Basic /);
+    assert.equal(headers.Appcheck.split('.').length, 3);
+    await assert.rejects(backend.createDeviceAccount(), /createDeviceAccount: HTTP 401/);
+    await assert.rejects(backend.createDeviceAccount(), /createDeviceAccount: HTTP 502/);
+    await assert.rejects(backend.createDeviceAccount(), /createDeviceAccount: HTTP 200/);
+  });
 });

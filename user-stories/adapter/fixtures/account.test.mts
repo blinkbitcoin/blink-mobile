@@ -24,6 +24,10 @@ const fakeBackend = (answers: Record<string, unknown[]>) => {
     releaseUsername: async (accountId) => {
       calls.push({ api: 'release', query: accountId });
     },
+    createDeviceAccount: async () => {
+      calls.push({ api: 'device', query: 'createDeviceAccount' });
+      return 'device-token-1';
+    },
   };
   return { backend, calls, paid };
 };
@@ -199,15 +203,27 @@ describe('account fixture', () => {
       /usdCents must be a whole number above zero/,
     );
     await assert.rejects(fixture({ kind: 'custodial', bitcoinSats: '3' }), /has no BTC wallet/);
-    await assert.rejects(fixture({ kind: 'custodial', level: '3' }), /no level 3 \(1 or 2\)/);
-    await assert.rejects(
-      fixture({ kind: 'custodial', level: '0' }),
-      /trial \(Level 0\) account is a device account/,
-    );
+    await assert.rejects(fixture({ kind: 'custodial', level: '3' }), /no level 3 \(0, 1 or 2\)/);
     await assert.rejects(
       fixture({ kind: 'custodial', backup: 'done', phone: 'verified' }),
       /no support yet for backup=done, phone=verified/,
     );
+  });
+
+  it('creates a Level 0 trial (device) account via createDeviceAccount', async () => {
+    const { backend, calls } = fakeBackend({
+      available: [{ usernameAvailable: true }],
+      username: [{ userUpdateUsername: { errors: [] } }],
+    });
+    assert.deepEqual(await accountFixture(depsWith(backend))({ kind: 'custodial', level: '0' }), {
+      kind: 'custodial',
+      token: 'device-token-1',
+    });
+    assert.deepEqual(
+      await accountFixture(depsWith(backend))({ kind: 'custodial', level: '0', username: 'trial' }),
+      { kind: 'custodial', token: 'device-token-1' },
+    );
+    assert.ok(calls.some((call) => call.api === 'device'));
   });
 
   it('fails on the errors a mutation reports, or no answer', async () => {

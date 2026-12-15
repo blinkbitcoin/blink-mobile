@@ -4,7 +4,6 @@ import {
   type Action,
   a11y,
   back,
-  backend,
   credentials,
   device,
   expectBelow,
@@ -256,9 +255,7 @@ describe("Blink's step library", () => {
     assert.deepEqual(await needs('Given my active account is non-custodial'), [
       credentials('breez'),
     ]);
-    assert.deepEqual(await needs('Given I am logged in to a custodial account at Level 0'), [
-      backend('device-account'),
-    ]);
+    assert.deepEqual(await needs('Given I am logged in to a custodial account at Level 0'), []);
     assert.deepEqual(await needs('Given I am logged in to a custodial account at Level 2'), []);
     assert.deepEqual(await needs('When I open Settings'), []);
   });

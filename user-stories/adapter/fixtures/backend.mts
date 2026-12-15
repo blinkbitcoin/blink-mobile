@@ -18,4 +18,6 @@ export type Backend = {
    * it: Blink's API keeps a closed account's username for good.
    */
   releaseUsername(accountId: string): Promise<void>;
+  /** Creates a fresh Level 0 trial (device) account via /auth/create/device-account and returns its session token. */
+  createDeviceAccount(): Promise<string>;
 };

@@ -92,12 +92,8 @@ const walletOf = async (backend: Backend, token: string, currency: Currency): Pr
 };
 
 const setLevel = async (backend: Backend, phone: string, level: string): Promise<void> => {
-  if (level === '0')
-    throw new Error(
-      'account: a trial (Level 0) account is a device account the app creates; a phone account cannot stand in for it',
-    );
   const value = LEVELS[level];
-  if (value === undefined) throw new Error(`account: no level ${level} (1 or 2)`);
+  if (value === undefined) throw new Error(`account: no level ${level} (0, 1 or 2)`);
   const data = (await backend.admin(ACCOUNT_ID, { phone })) as {
     accountDetailsByUserPhone: { id: string };
   };
@@ -158,10 +154,19 @@ const fill = async (deps: AccountDeps, token: string, params: FixtureParams): Pr
 };
 
 const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<AccountResult> => {
+  const { level, username = 'none' } = params;
+  if (level === '0') {
+    const token = await deps.backend.createDeviceAccount();
+    if (username !== 'none') {
+      await claimUsername(deps.backend, username);
+      await setUsername(deps.backend, token, username);
+    }
+    await fill(deps, token, params);
+    return { kind: 'custodial', token };
+  }
   const nationalNumber = deps.newNationalNumber();
   const phone = `${COUNTRY_CODE}${nationalNumber}`;
   const token = await login(deps.backend, phone);
-  const { level, username = 'none' } = params;
   if (level !== undefined) await setLevel(deps.backend, phone, level);
   if (username !== 'none') {
     await claimUsername(deps.backend, username);

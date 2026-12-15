@@ -1,3 +1,7 @@
+import { createPrivateKey, createSign, type JsonWebKey, randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Backend, Variables } from './backend.mts';
 
 /*
@@ -34,6 +38,37 @@ const LNCLI_AUTH = [
   '--tlscertpath',
   '/root/.lnd/tls.cert',
 ];
+
+const FIREBASE_PROJECT_NUMBER = '72279297366';
+const JWKS_PATH = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../../dev/vendor/blink-quickstart/dev/config/ory/jwks.json',
+);
+
+const b64url = (input: Buffer | string): string => Buffer.from(input).toString('base64url');
+
+/** Signs a fresh RS256 App Check debug JWT with the quickstart's dev key (same as app/utils/local-app-check.ts). */
+const signDevAppCheckToken = (): string => {
+  const { keys } = JSON.parse(readFileSync(JWKS_PATH, 'utf8')) as {
+    keys: (JsonWebKey & { kid: string })[];
+  };
+  const key = keys[0];
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: 'RS256', kid: key.kid, typ: 'JWT' };
+  const body = {
+    sub: `1:${FIREBASE_PROJECT_NUMBER}:android:local-backend`,
+    aud: [`projects/${FIREBASE_PROJECT_NUMBER}`],
+    provider: 'debug',
+    iss: `https://firebaseappcheck.googleapis.com/${FIREBASE_PROJECT_NUMBER}`,
+    iat: now,
+    exp: now + 3600,
+    jti: randomUUID(),
+  };
+  const signingInput = `${b64url(JSON.stringify(header))}.${b64url(JSON.stringify(body))}`;
+  const signer = createSign('RSA-SHA256');
+  signer.update(signingInput);
+  return `${signingInput}.${signer.sign(createPrivateKey({ key, format: 'jwk' }), 'base64url')}`;
+};
 
 type GraphqlAnswer = { data?: unknown; errors?: readonly { message: string }[] };
 
@@ -136,6 +171,20 @@ export const localBackend = ({ gateway, project, fetch, exec }: LocalBackendOpti
       const { modifiedCount } = JSON.parse(answer) as { modifiedCount: number };
       if (modifiedCount !== 1)
         throw new Error(`releaseUsername: account ${accountId} had no username to release`);
+    },
+    createDeviceAccount: async () => {
+      const credentials = Buffer.from(`${randomUUID()}:${randomUUID()}`).toString('base64');
+      const response = await fetch(`${gateway}/auth/create/device-account`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${credentials}`,
+          Appcheck: signDevAppCheckToken(),
+        },
+      });
+      const body = (await response.json().catch(() => ({}))) as { result?: string };
+      if (!response.ok || typeof body.result !== 'string' || body.result.length === 0)
+        throw new Error(`createDeviceAccount: HTTP ${response.status}`);
+      return body.result;
     },
     payInvoice: async (paymentRequest) => {
       await exec('docker', [

@@ -142,7 +142,9 @@ export default [
 
   // Explicit capability requirements for stories that cannot run on local backend + emulator
   Given('a Blink Card backend is available', () => [], { requires: [backend('card')] }),
-  Given('a trial Level 0 device account', () => [], { requires: [backend('device-account')] }),
+  Given('a trial Level 0 device account', () => [], {
+    fixtures: [fixture('account', { kind: 'custodial', level: '0' })],
+  }),
   Given('a Spark dollar token is configured', () => [], {
     requires: [backend('spark-dollar-token')],
   }),

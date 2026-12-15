@@ -135,7 +135,7 @@ describe('canonical step matchers', () => {
       ['Given I have contacts "maria,jose"', ['backend:contacts'], 'non-custodial'],
       ['Given my Dollar Balance holds $5', ['backend:spark-dollar-token'], 'non-custodial'],
       ['Given a Blink Card backend is available', ['backend:card'], 'custodial'],
-      ['Given a trial Level 0 device account', ['backend:device-account'], 'custodial'],
+      ['Given a trial Level 0 device account', [], 'custodial'],
       ['Given a Spark dollar token is configured', ['backend:spark-dollar-token'], 'non-custodial'],
       [
         'Given a funded non-custodial wallet on regtest',
