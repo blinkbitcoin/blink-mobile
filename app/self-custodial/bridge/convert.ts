@@ -1,5 +1,6 @@
 /* eslint-disable camelcase */
 
+import { getDevScenario } from '@app/config/dev-scenario';
 import { toUsdMoneyAmount } from '@app/types/amounts';
 import {
   ConvertAmountAdjustment,
@@ -883,9 +884,59 @@ const toConvertQuote = (
   };
 };
 
+let convertErrorOnceUsed = false;
+
 export const createGetConversionQuote =
   (sdk: BreezSdkInterface): GetConversionQuoteAdapter =>
   async (params) => {
+    if (__DEV__) {
+      const scenario = getDevScenario();
+      if (scenario === 'convert:quote-pending') return new Promise(() => {});
+      if (scenario === 'convert:quote-error') throw new Error('Conversion quote failed');
+      if (scenario === 'convert:quote-error-once') {
+        if (!convertErrorOnceUsed) {
+          convertErrorOnceUsed = true;
+          throw new Error('Conversion quote failed');
+        }
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          execute: async () => ({ status: PaymentResultStatus.Success }),
+        };
+      }
+      if (scenario === 'convert:quote-dust') {
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          amountAdjustment: ConvertAmountAdjustment.IncreasedToAvoidDust,
+          execute: async () => ({ status: PaymentResultStatus.Success }),
+        };
+      }
+      if (scenario === 'convert:outcome-unknown') {
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          execute: async () => failed(OUTCOME_UNKNOWN_MESSAGE, ConvertErrorCode.OutcomeUnknown),
+        };
+      }
+      if (scenario === 'convert:earlier-pending') {
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          execute: async () =>
+            failed('Earlier conversion pending', ConvertErrorCode.EarlierConversionPending),
+        };
+      }
+      if (scenario === 'convert:earlier-found') {
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          execute: async () =>
+            failed('Earlier conversion found', ConvertErrorCode.EarlierConversionFound),
+        };
+      }
+      if (scenario === 'convert:already-converted') {
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          execute: async () => failed('Already converted', ConvertErrorCode.AlreadyConverted),
+        };
+      }
+    }
     const startedIn = measurementGeneration();
     try {
       const context = await withTimeout(

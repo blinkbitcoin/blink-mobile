@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want no transfer before its limits are known
 
   Scenario: Limits cannot be loaded
     Given a Spark dollar token is configured
-    And network fault injection is active
+    And dev scenario "convert:limits-error" is active
     And I am on "Transfer funds"
     When I type "5000" into "Bitcoin"
     Then the error line reads "Transfers are temporarily unavailable. Please try again."

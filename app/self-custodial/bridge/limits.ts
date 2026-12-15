@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { type ConversionLimits, ConvertDirection } from '@app/types/payment';
 import { tokenBaseUnitsToCentsCeil } from '@app/utils/amounts';
 import { toNumber } from '@app/utils/helper';
@@ -30,6 +31,9 @@ export const fetchConversionLimits = async (
   direction: ConvertDirection,
   tokenDecimalsHint?: number,
 ): Promise<ConversionLimits> => {
+  if (__DEV__ && getDevScenario() === 'convert:limits-error') {
+    throw new Error('Conversion limits unavailable');
+  }
   const isBtcToUsd = direction === ConvertDirection.BtcToUsd;
   const response = await sdk.fetchConversionLimits({
     conversionType: buildConversionType(direction),

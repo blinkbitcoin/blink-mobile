@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want a duplicate caught in the queue, so tha
 
   Scenario: Converted meanwhile
     Given a Spark dollar token is configured
-    And network fault injection is active
+    And dev scenario "convert:already-converted" is active
     And I am on "Transfer funds"
     When I type "1000" into "Bitcoin"
     And I tap "Review transfer"

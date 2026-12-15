@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want a differing earlier transfer shown, so 
 
   Scenario: Earlier transfer went through
     Given a Spark dollar token is configured
-    And network fault injection is active
+    And dev scenario "convert:earlier-found" is active
     And I am on "Transfer funds"
     When I type "3" into "Dollar"
     And I tap "Review transfer"

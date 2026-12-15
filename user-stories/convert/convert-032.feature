@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want no confirmation before the fee is known
 
   Scenario: Quote pending
     Given a Spark dollar token is configured
-    And network fault injection is active
+    And dev scenario "convert:quote-pending" is active
     And I am on "Transfer funds"
     When I type "2" into "Dollar"
     And I tap "Review transfer"

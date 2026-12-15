@@ -10,10 +10,11 @@ Feature: As a Blink user, I want to know when the fee could not be worked out, s
   and Next stays available.
 
   Scenario: Custodial
-    Given I am logged in to a custodial account
+    Given my Bitcoin Balance holds 10000 sats
     And dev scenario "send:fee-error" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
     Then I see "Unable to calculate fee"
     And "Next" is enabled

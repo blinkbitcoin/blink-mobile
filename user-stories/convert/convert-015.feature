@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want a retried transfer to never convert twi
 
   Scenario: Outcome unknown
     Given a Spark dollar token is configured
-    And network fault injection is active
+    And dev scenario "convert:outcome-unknown" is active
     And I am on "Transfer funds"
     When I type "1000" into "Bitcoin"
     And I tap "Review transfer"
