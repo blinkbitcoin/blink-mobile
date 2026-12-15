@@ -110,7 +110,7 @@ tags:
 - swipe:
     from:
       text: QR-Code
-    direction: LEFT
+    direction: RIGHT
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

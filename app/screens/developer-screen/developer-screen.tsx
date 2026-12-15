@@ -304,6 +304,9 @@ export const DeveloperScreen: React.FC = () => {
     <Screen>
       <ScrollView {...testProps('developer-screen-scroll-view')}>
         <View style={styles.screenContainer}>
+          {__DEV__ && (
+            <DevScenarioControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
+          )}
           <Button
             title="Log out"
             containerStyle={styles.button}
@@ -648,9 +651,6 @@ export const DeveloperScreen: React.FC = () => {
                 buttonStyle={styles.button}
                 headerStyle={styles.textHeader}
               />
-            )}
-            {__DEV__ && (
-              <DevScenarioControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
             )}
             {__DEV__ && (
               <Button
