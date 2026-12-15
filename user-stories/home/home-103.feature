@@ -10,8 +10,8 @@ Feature: As a non-custodial user, I want a dismissal to last until something cha
   cloud is still behind.
 
   Scenario: Dismissed for this bundle
-    Given network fault injection is active
-    And my active account is non-custodial
+    Given my active account is non-custodial
+    And dev scenario "home:stale-cloud-bundle" is active
     And I am on Home
     When Home loads
     And I press "Close"

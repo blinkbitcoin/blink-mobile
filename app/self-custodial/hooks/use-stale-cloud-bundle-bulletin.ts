@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { AccountType } from '@app/types/wallet';
@@ -62,6 +63,8 @@ export const useStaleCloudBundleBulletin = (): StaleCloudBundleBulletin => {
   const { backupState } = useBackupState();
   const network = useSparkNetwork();
   const { cloudBundleStaleAfterMs } = useRemoteConfig();
+  const devScenario = useDevScenario();
+  const [devDismissed, setDevDismissed] = useState(false);
   const [read, setRead] = useState<BulletinRead>(NOTHING_READ);
   const latestRead = useRef(0);
 
@@ -99,9 +102,16 @@ export const useStaleCloudBundleBulletin = (): StaleCloudBundleBulletin => {
   // oxlint-disable-next-line react/purity -- staleness is judged against the wall clock on every render, so the bulletin shows on the first render after the cloud copy falls behind rather than at a frozen timestamp
   const isStale = state !== null && isCloudBundleStale(state, Date.now(), cloudBundleStaleAfterMs);
   const isDismissedForThisBundle = state !== null && read.dismissedFor === state.bundleCreatedAt;
-  const shouldShow = isReadForTarget && isCloudBacked && isStale && !isDismissedForThisBundle;
+  const isDevStale = __DEV__ && devScenario === 'home:stale-cloud-bundle' && accountId !== null;
+  const shouldShow = isDevStale
+    ? !devDismissed
+    : isReadForTarget && isCloudBacked && isStale && !isDismissedForThisBundle;
 
   const dismiss = useCallback(() => {
+    if (isDevStale) {
+      setDevDismissed(true);
+      return;
+    }
     const isBundleShown = accountId !== null && state !== null;
     if (!isBundleShown) return;
     const { bundleCreatedAt } = state;
@@ -109,7 +119,7 @@ export const useStaleCloudBundleBulletin = (): StaleCloudBundleBulletin => {
     AsyncStorage.setItem(dismissalKeyFor(accountId, network), bundleCreatedAt).catch((err) =>
       reportError('Stale cloud bundle bulletin dismissal', err),
     );
-  }, [accountId, network, state]);
+  }, [accountId, isDevStale, network, state]);
 
   return { shouldShow, dismiss };
 };

@@ -12,15 +12,15 @@ Feature: As a non-custodial user, I want to know when my cloud backup stopped up
   Drive" on Android) with a "Back up again" button that opens the cloud backup.
 
   Scenario: Bulletin
-    Given network fault injection is active
-    And my active account is non-custodial
+    Given my active account is non-custodial
+    And dev scenario "home:stale-cloud-bundle" is active
     And I am on Home
     When Home loads
     Then I see "Update your cloud backup" and "Back up again"
 
   Scenario: Back up again
-    Given network fault injection is active
-    And my active account is non-custodial
+    Given my active account is non-custodial
+    And dev scenario "home:stale-cloud-bundle" is active
     And I am on Home
     When Home loads
     And I press "Back up again"

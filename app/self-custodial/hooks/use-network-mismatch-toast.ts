@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { AccountType } from '@app/types/wallet';
@@ -21,6 +22,7 @@ export const useSelfCustodialNetworkMismatchToast = (): void => {
   const { LL } = useI18nContext();
   const { activeAccount } = useAccountRegistry();
   const network = useSparkNetwork();
+  const devScenario = useDevScenario();
   const notifiedKeyRef = useRef<string | null>(null);
 
   const accountId = activeAccount?.type === AccountType.SelfCustodial ? activeAccount.id : null;
@@ -36,7 +38,10 @@ export const useSelfCustodialNetworkMismatchToast = (): void => {
     const notifyOnMismatch = async () => {
       const storedNetwork = await KeyStoreWrapper.getMnemonicNetworkForAccount(accountId);
       if (cancelled) return;
-      const walletNetwork = mismatchedNetworkLabel(storedNetwork, network);
+      const walletNetwork =
+        __DEV__ && devScenario === 'home:network-mismatch'
+          ? 'mainnet'
+          : mismatchedNetworkLabel(storedNetwork, network);
       if (!walletNetwork) {
         notifiedKeyRef.current = null;
         return;
@@ -56,5 +61,5 @@ export const useSelfCustodialNetworkMismatchToast = (): void => {
     return () => {
       cancelled = true;
     };
-  }, [accountId, network, LL]);
+  }, [accountId, network, devScenario, LL]);
 };

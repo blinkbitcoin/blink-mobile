@@ -11,15 +11,15 @@ Feature: As a developer switching networks, I want to be told why a wallet will 
   activation of that account.
 
   Scenario: Mismatch
-    Given network fault injection is active
-    And my active account is non-custodial
+    Given my active account is non-custodial
+    And dev scenario "home:network-mismatch" is active
     And I am on Home
     When Home opens
     Then I see text "This account was created on mainnet. Switch to mainnet to use it."
 
   Scenario: Shown once
-    Given network fault injection is active
-    And my active account is non-custodial
+    Given my active account is non-custodial
+    And dev scenario "home:network-mismatch" is active
     And I am on Home
     When Home opens
     And I pull the list down
