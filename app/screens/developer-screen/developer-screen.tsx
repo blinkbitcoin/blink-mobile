@@ -304,9 +304,6 @@ export const DeveloperScreen: React.FC = () => {
     <Screen>
       <ScrollView {...testProps('developer-screen-scroll-view')}>
         <View style={styles.screenContainer}>
-          {__DEV__ && (
-            <DevScenarioControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
-          )}
           <Button
             {...testProps('Save Changes')}
             title="Save changes"
@@ -314,6 +311,9 @@ export const DeveloperScreen: React.FC = () => {
             onPress={handleSave}
             disabled={!changesHaveBeenMade}
           />
+          {__DEV__ && (
+            <DevScenarioControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
+          )}
           <Text style={styles.textHeader}>Update Environment</Text>
           {possibleBlinkInstanceNames.map((instanceName) => (
             <Button
