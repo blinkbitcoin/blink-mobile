@@ -9,6 +9,8 @@ type ScenarioHandler = (
   forward: ApolloLink.ForwardFunction,
 ) => Observable<ApolloLink.Result> | null;
 
+let totpValidatedInSession = false;
+
 const networkError = (): Observable<ApolloLink.Result> =>
   new Observable((observer) => {
     observer.error(new TypeError('Network request failed'));
@@ -567,6 +569,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
   },
   'onboarding:totp-validate': (op, forward) => {
     if (op.operationName === 'userTotpRegistrationValidate') {
+      totpValidatedInSession = true;
       return of({
         data: {
           userTotpRegistrationValidate: {
@@ -582,6 +585,15 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
           },
         },
       });
+    }
+    if (op.operationName === 'SettingsScreen' && totpValidatedInSession) {
+      return forward(op).pipe(
+        map((result) => {
+          const data = result.data as { me?: Record<string, unknown> } | undefined;
+          if (!data?.me) return result;
+          return { ...result, data: { ...data, me: { ...data.me, totpEnabled: true } } };
+        }),
+      );
     }
     return null;
   },

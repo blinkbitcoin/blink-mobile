@@ -122,26 +122,39 @@ export const handleCardScenario = (
           },
         },
       });
-    case 'cardTransactionsPaginated':
+    case 'cardTransactionsPaginated': {
+      const year = new Date().getUTCFullYear();
+      const tx2 = {
+        ...FIXTURE_CARD_TX,
+        id: 'fixture-card-tx-2',
+        merchantName: 'Bakery',
+        createdAt: Math.floor(Date.UTC(year, 0, 15) / 1000),
+      };
+      const tx3 = {
+        ...FIXTURE_CARD_TX,
+        id: 'fixture-card-tx-3',
+        merchantName: 'Bookstore',
+        createdAt: Math.floor(Date.UTC(year, 1, 15) / 1000),
+      };
+      const edges = [FIXTURE_CARD_TX, tx2, tx3].map((node) => ({
+        __typename: 'CardTransactionEdge',
+        cursor: node.id,
+        node,
+      }));
       return of({
         data: {
           cardTransactions: {
             __typename: 'CardTransactionConnection',
-            edges: [
-              {
-                __typename: 'CardTransactionEdge',
-                cursor: FIXTURE_CARD_TX.id,
-                node: FIXTURE_CARD_TX,
-              },
-            ],
+            edges,
             pageInfo: {
               __typename: 'PageInfo',
               hasNextPage: false,
-              endCursor: FIXTURE_CARD_TX.id,
+              endCursor: tx3.id,
             },
           },
         },
       });
+    }
     case 'cardSpendingControls':
       return of({
         data: {
