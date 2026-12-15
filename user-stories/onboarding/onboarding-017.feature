@@ -10,8 +10,7 @@ Feature: As a Blink user, I want to know why my code was refused, so that I can 
   the field so a new code can be typed.
 
   Scenario: Wrong code
-    Given network fault injection is active
-    And I am not logged in
+    Given I am not logged in
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"

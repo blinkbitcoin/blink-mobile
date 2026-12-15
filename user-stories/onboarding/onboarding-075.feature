@@ -9,8 +9,7 @@ Feature: As a Blink user, I want to know why the code failed, so that I fix it.
   A rejected code shows the server's message in a red error box.
 
   Scenario: Rejected code
-    Given network fault injection is active
-    And I am not logged in
+    Given I am not logged in
     When I open "Login"
     And I tap "Email"
     And I press "Use Email"
