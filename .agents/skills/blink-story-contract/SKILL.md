@@ -73,13 +73,19 @@ When simplifying an imported or drafted `.feature` file so it compiles determini
 | `Given I am on {string} with {string} on/off` | Navigates to screen and sets switch state |
 | `Given the {string} modal is open` | Opens known modal (`"Set Lightning address"`, `"Share your wallet logs"`, etc.) |
 | `Given a PIN is set` | Sets PIN `1234` via Security and Privacy |
+| `Given a second custodial profile is saved` | Saves a custodial profile before creating a non-custodial wallet (`extraCustodial`) |
+| `Given a restricted region gate is active` | Enables `__DEV__`-only `restrictedRegion` dev switch |
+| `Given Blink is down` | Sets `GraphQL API` outage switch to `Refused` |
+| `Given the address server is down` | Sets `LNURL server` outage switch to `Refused` |
+| `Given custodial sends drop the answer` / `fail before sending` / `custodial send history lookups fail` | Enables `__DEV__`-only `SendFaultMode` on Local/Staging |
 
 ### Actions (`When`)
 | Canonical Step | Effect |
 | --- | --- |
 | `When I open {string}` | Navigates via `app-map.json`, or taps label |
-| `When I open Settings and tap {string}` / `When I tap {string} in Settings` | Opens Settings, scrolls to row, taps it |
-| `When I scroll to {string}` | Scrolls until static label is visible |
+| `When I open Settings and tap {string}` / `When I tap {string} in Settings` | Opens Settings, scrolls to row (centered), taps it |
+| `When I scroll to {string}` / `When I scroll to text {string}` | Scrolls until static or dynamic text is visible (centered) |
+| `When I scroll up to {string}` | Scrolls up until static label is visible |
 | `When I scroll to and tap {string}` | Scrolls to label and taps it |
 | `When I tap {string}` / `When I press {string}` | Taps static UI label (exact-case preferred) |
 | `When I tap text {string}` | Taps dynamic/fixture text (`dynamicText`) |
@@ -89,8 +95,12 @@ When simplifying an imported or drafted `.feature` file so it compiles determini
 | `When I type {string} and tap {string}` | Types into focused field, hides keyboard, taps button |
 | `When I switch {string} on` / `off` | Toggles switch into target state and verifies |
 | `When I swipe {word}` / `When I pull to refresh` | Swipe gesture (`up`, `down`, `left`, `right`) |
+| `When I swipe the QR code {word}` | Swipes directly on Receive's `QR-Code` carousel (`a11y('QR-Code')`) |
+| `When I slide to send` / `When I slide to transfer` | Slides confirmation slider right |
+| `When I open the deep link {string}` | Opens `blink://...` URI via Maestro `openLink` |
 | `When I press back` / `When I hide the keyboard` | Device back / dismiss keyboard |
-| `When I restart the app` | `launch({ clearState: false })` |
+| `When I restart the app` / `When I open the app` | Cold restart (`launch({ clearState: false, stopApp: true })`) |
+| `When I background and return to the app` | Background then foreground without stopping (`clearState: false`) |
 | `When I go offline` / `When I go back online` | Toggles airplane mode |
 
 ### Assertions (`Then`)
@@ -100,6 +110,8 @@ When simplifying an imported or drafted `.feature` file so it compiles determini
 | `Then I see {string} and {string}` | Asserts two static UI texts visible |
 | `Then I see {string}, {string} and {string}` | Asserts three static UI texts visible |
 | `Then I see text {string}` | Asserts dynamic/fixture text is visible (`dynamicText`) |
+| `Then I see the {string} icon` | Asserts element with accessibility label (`a11y`) is visible |
+| `Then the toast {string} appears` | Matches `BlinkToast` (`(.*\. )?<label>`) |
 | `Then I do not see {string}` / `Then there is no {string}` | Asserts static UI text is absent (after screen proof) |
 | `Then there is no {string} row` / `button` / `card` / `group` | Asserts element absent |
 | `Then {string} is enabled` / `disabled` | Asserts `enabled: true/false` |
@@ -110,6 +122,16 @@ When simplifying an imported or drafted `.feature` file so it compiles determini
 | `Then the {string} row reads {string}` | Asserts row label + value |
 | `Then the app returns to Get Started` | Asserts unique Get Started logo a11y + Create button |
 | `Then the login method screen opens` | Asserts unique `LoginMethodScreen.title` |
+| `Then the receipt opens` | Asserts `Amount` and `Recipient` on `SendBitcoinCompletedScreen` |
+
+### Android UI Gotchas (Verified on Emulator)
+- **Local instance addresses:** Local Galoy uses `@10.0.2.2:3000` (not `@blink.sv`).
+- **`BlinkToast`:** Renders `accessibilityLabel="[text1, text2].join('. ')"` (`"Success!. <msg>"`); always use `the toast "..." appears`.
+- **`DisplayCurrencyScreen`:** Rows render `"${id} - ${name} - ${flag}"` (e.g. `"EUR - Euro - 🇪🇺"`).
+- **`HiddenBalancePlaceholder`:** Uses `accessibilityLabel="Balance hidden"` (not `"****"`).
+- **`SendWalletSummary`:** Uses `accessibilityLabel="Switch to Dollar"` / `"Switch to Bitcoin"`.
+- **`QRCarousel` on Receive:** Sits in the top third; use `When I swipe the QR code left` (bare `swipe left` misses it).
+- **`navigateTo` after moving:** `navigateTo` declines once earlier steps have moved off the start screen; after `I press back` to Home, tap `"Transfer"` / `"Settings"` explicitly instead of `I open "Transfer funds"`.
 
 ---
 
