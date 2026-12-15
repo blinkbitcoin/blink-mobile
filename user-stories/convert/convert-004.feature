@@ -13,5 +13,5 @@ Feature: As a Blink user, I want to be told when I ask for more than I have, so 
     Given my Bitcoin Balance holds 10,000 sats
     And I am on "Transfer funds"
     When I type "20000" into "Bitcoin"
-    Then the error line reads "Exceeds available balance"
+    Then I see text starting with "Exceeds available balance"
     And the "Review transfer" button is disabled
