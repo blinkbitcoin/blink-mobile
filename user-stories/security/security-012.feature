@@ -13,7 +13,8 @@ Feature: As a Blink user, I want the challenge to be as strict as the lock, so t
     Given my active account is non-custodial
     And I am on "Security and Privacy" with "PIN code" on
     When I press back
-    And I scroll to and tap "Your funds are at risk"
+    And I scroll up to "Your funds are at risk"
+    And I tap "Your funds are at risk"
     And I tap "Manual backup"
     And I tap "I understand nobody can recover my wallet if I lose this phrase"
     And I tap "I understand if somebody gets this phrase, they can steal all my funds."
