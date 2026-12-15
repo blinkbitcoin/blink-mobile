@@ -78,7 +78,7 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
 
   useEffect(() => {
     if (!__DEV__ || getDevScenario() !== 'account:manual-backup-ok') return;
-    const timer = setTimeout(onComplete, 1000);
+    const timer = setTimeout(onComplete, 3500);
     return () => clearTimeout(timer);
   }, [onComplete]);
 
