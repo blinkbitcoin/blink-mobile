@@ -10,6 +10,7 @@ Feature: As a Blink user, I want every payment announced, so that none is lost u
 
   Scenario: Two deposits
     Given I am logged in on Home
-    And network fault injection is active
-    When I tap "Close"
+    And dev scenario "receive:splash:two" is active
+    When I wait 2 seconds
+    And I tap "Close"
     Then I see "You received"

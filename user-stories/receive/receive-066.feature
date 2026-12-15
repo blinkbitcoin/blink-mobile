@@ -11,7 +11,8 @@ Feature: As a Blink user, I want to open the payment from its announcement, so t
 
   Scenario: Details
     Given I am logged in on Home
-    And network fault injection is active
-    When I tap "Details"
+    And dev scenario "receive:splash" is active
+    When I wait 2 seconds
+    And I tap "Details"
     Then I see "You received"
     And I do not see "Close"

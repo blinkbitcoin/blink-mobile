@@ -11,6 +11,7 @@ Feature: As a non-custodial user, I want to know my wallet is offline before I s
   you're back online."
 
   Scenario: Offline
-    Given my non-custodial wallet cannot reach the network
+    Given my active account is non-custodial
+    And dev scenario "sc:degraded" is active
     When I press "Receive"
     Then I see "Wallet is offline" with a "Try again" button

@@ -10,7 +10,7 @@ Feature: As a Blink user, I want the payer's note on the announcement, so that I
 
   Scenario: A note
     Given I am logged in on Home
-    And network fault injection is active
+    And dev scenario "receive:splash:note" is active
     When I wait 2 seconds
     Then I see "Note"
     And I see text "Coffee"

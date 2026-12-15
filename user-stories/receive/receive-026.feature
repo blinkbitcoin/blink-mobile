@@ -11,7 +11,7 @@ Feature: As a Blink user, I want the splash only where it helps, so that it neve
 
   Scenario: In the middle of a send
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "receive:splash:send" is active
     And I am on "Send"
     When I type "maria"
     Then I see "Send to"

@@ -10,7 +10,7 @@ Feature: As a Blink user, I want no request before its amount can be shown, so t
 
   Scenario: Loading
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "receive:invoice-pending" is active
     When I open Receive
     Then I see "Receive Bitcoin"
     And I do not see "Copy"
