@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial","contacts":"maria"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","bitcoinSats":"100000","contacts":"maria"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:

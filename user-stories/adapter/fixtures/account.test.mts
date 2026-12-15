@@ -298,8 +298,8 @@ describe('account fixture', () => {
     assert.deepEqual(await fixture({ kind: 'logged-out' }), { kind: 'logged-out' });
     await assert.rejects(fixture({ kind: 'non-custodial', mode: 'loud' }), /no mode "loud"/);
     await assert.rejects(
-      fixture({ kind: 'non-custodial', bitcoinSats: '5' }),
-      /a non-custodial wallet cannot be given bitcoinSats yet/,
+      fixture({ kind: 'non-custodial', level: '1' }),
+      /a non-custodial wallet cannot be given level yet/,
     );
     await assert.rejects(fixture({ kind: 'other' }), /no kind "other"/);
     await assert.rejects(fixture({}), /no kind "undefined"/);

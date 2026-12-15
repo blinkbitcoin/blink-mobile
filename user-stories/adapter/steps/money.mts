@@ -2,7 +2,7 @@
 // backend: a funded wallet (a received transaction), contacts (users it has paid) and other
 // users. A request of the account fixture is folded into the account the variant starts in;
 // every name a story gives is a fresh user each run (fixtures/people.mts).
-import { backend, Given, runFixture } from '../../../tools/story-contract/src/dsl/index.mts';
+import { Given, runFixture } from '../../../tools/story-contract/src/dsl/index.mts';
 
 /** Whole sats as a story writes them, `10000` or `10,000`, as text; null for anything else. */
 const satsOf = (written: string): string | null =>
@@ -12,13 +12,9 @@ const satsOf = (written: string): string | null =>
 const WITH_TRANSACTIONS = '1000';
 
 export default [
-  Given('my Bitcoin Balance holds {word} sats', (amount, { namespace, require }) => {
+  Given('my Bitcoin Balance holds {word} sats', (amount) => {
     const sats = satsOf(amount);
     if (sats === null) return null;
-    if (namespace === 'non-custodial') {
-      require(backend('non-custodial-funding'));
-      return [runFixture('account', { kind: 'non-custodial' })];
-    }
     return [runFixture('account', { bitcoinSats: sats })];
   }),
   Given('I am logged in to a custodial account with transactions', () => [

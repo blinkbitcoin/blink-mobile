@@ -1,6 +1,10 @@
 import { useDevScenario } from '@app/config/dev-scenario';
 import { useFeatureFlags } from '@app/config/feature-flags-context';
 import { useNonCustodialLightningAddressOverride } from '@app/config/non-custodial-username-override';
+import {
+  applySelfCustodialScenarioWallets,
+  parseSelfCustodialScenario,
+} from '@app/graphql/dev-scenario-self-custodial';
 import { buildFixtureNormalizedTransactions } from '@app/graphql/dev-scenario-transactions';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { NO_TRANSACTIONS, type NormalizedTransaction } from '@app/types/transaction';
@@ -292,6 +296,13 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
    * record it there as seen.
    */
   const devScenario = useDevScenario();
+  const scOverride = useMemo(() => parseSelfCustodialScenario(devScenario), [devScenario]);
+  const effectiveWallets = useMemo(
+    () => applySelfCustodialScenarioWallets(wallets, scOverride),
+    [wallets, scOverride],
+  );
+  const effectiveStatus = scOverride?.status ?? status;
+  const effectiveStableBalanceActive = scOverride?.stableBalance ? true : isStableBalanceActive;
   const activeAccountTransactions = useMemo(() => {
     if (devScenario === 'transactions:fixture-list') return buildFixtureNormalizedTransactions();
     return isSdkOnActiveAccount ? allTransactions : NO_TRANSACTIONS;
@@ -302,15 +313,15 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
 
   const value = useMemo(
     (): SelfCustodialWalletContextValue => ({
-      wallets,
+      wallets: effectiveWallets,
       allTransactions: activeAccountTransactions,
-      status,
+      status: effectiveStatus,
       accountType: AccountType.SelfCustodial,
       retry,
       sdk,
       connectedAccountId,
       lightningAddress: effectiveLightningAddress,
-      isStableBalanceActive,
+      isStableBalanceActive: effectiveStableBalanceActive,
       lastPaymentEventKey,
       lastReceivedPaymentId,
       hasMoreTransactions,
@@ -321,14 +332,14 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
       updateCurrentSelfCustodialAccount,
     }),
     [
-      wallets,
+      effectiveWallets,
       activeAccountTransactions,
-      status,
+      effectiveStatus,
       retry,
       sdk,
       connectedAccountId,
       effectiveLightningAddress,
-      isStableBalanceActive,
+      effectiveStableBalanceActive,
       lastPaymentEventKey,
       lastReceivedPaymentId,
       hasMoreTransactions,

@@ -25,6 +25,8 @@ export default {
         'true: upgrade the trial Level 0 device account to Level 1 via local phone login, landing on Welcome to Level 1',
       loggedOutTabs:
         'true: open the Primary tab navigator while logged out (via the dev screen button)',
+      sparkDollar:
+        'true: enable Spark Dollar / Stable Balance dev override on a non-custodial wallet',
     },
   },
   user: {

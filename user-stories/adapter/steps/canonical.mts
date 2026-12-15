@@ -54,13 +54,12 @@ const learnAction = (namespace: string | null) =>
 export default [
   // Composable account & user preconditions
   Given('my username is {string}', (username) => [runFixture('account', { username })]),
-  Given('my Dollar Balance holds ${int}', (dollars, { namespace, require }) => {
-    if (namespace === 'non-custodial') {
-      require(backend('spark-dollar-token'));
-      return [runFixture('account', { kind: 'non-custodial' })];
-    }
-    return [runFixture('account', { kind: 'custodial', usdCents: String(Number(dollars) * 100) })];
-  }),
+  Given('my Dollar Balance holds ${int}', (dollars, { namespace }) => [
+    runFixture('account', {
+      kind: namespace === 'non-custodial' ? 'non-custodial' : 'custodial',
+      usdCents: String(Number(dollars) * 100),
+    }),
+  ]),
   Given('I have contacts {string}', (contacts, { namespace }) => {
     if (namespace === 'non-custodial') {
       return [runFixture('account', { kind: 'non-custodial', contacts })];
@@ -156,10 +155,11 @@ export default [
     fixtures: [fixture('account', { kind: 'custodial', level: '0', upgradeToLevel1: 'true' })],
   }),
   Given('a Spark dollar token is configured', () => [], {
-    requires: [backend('spark-dollar-token')],
+    fixtures: [fixture('account', { kind: 'non-custodial', sparkDollar: 'true' })],
   }),
   Given('a funded non-custodial wallet on regtest', () => [], {
-    requires: [credentials('breez'), backend('non-custodial-funding')],
+    requires: [credentials('breez')],
+    fixtures: [fixture('account', { kind: 'non-custodial', bitcoinSats: '10000' })],
   }),
   Given('a standalone bundled build is running', () => [], { requires: [backend('bundled-js')] }),
   Given('Blink is down', () => [], {

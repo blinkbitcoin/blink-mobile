@@ -55,7 +55,7 @@ appId: ${APP_ID}
             true: ${output.account.upgradeToLevel1 == 'true'}
           commands:
             - tapOn: 'Settings'
-            - tapOn: 'Account'
+            - tapOn: 'Your account:.*'
             - scrollUntilVisible:
                 element: 'Backup/upgrade account'
                 speed: 90
@@ -238,5 +238,31 @@ appId: ${APP_ID}
             - inputText: ${output.account.username}
             - pressKey: Enter
             - tapOn: 'Set non-custodial username'
+            - back
+            - back
+      - runFlow:
+          when:
+            true: ${output.account.devScenario != null}
+          commands:
+            - tapOn: 'Settings'
+            - scrollUntilVisible:
+                element:
+                  id: 'Version Build Text'
+                speed: 75
+                timeout: 60000
+                centerElement: true
+            - tapOn:
+                id: 'Version Build Text'
+                repeat: 3
+                delay: 200
+            - scrollUntilVisible:
+                element: 'Apply dev scenario'
+                speed: 90
+                timeout: 60000
+            - tapOn:
+                id: 'Input dev scenario'
+            - inputText: ${output.account.devScenario}
+            - pressKey: Enter
+            - tapOn: 'Apply dev scenario'
             - back
             - back

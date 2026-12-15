@@ -88,6 +88,6 @@ it('llm-1039bfb7: greyed Transfer requires spark-dollar-token in non-custodial',
   assert.deepEqual(result.actions, [{ kind: 'tap', target: { kind: 'text', value: 'Transfer' } }]);
   assert.deepEqual(
     result.requirements.map((requirement) => requirement.kind),
-    ['backend:spark-dollar-token'],
+    [],
   );
 });

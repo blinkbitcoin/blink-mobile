@@ -50,6 +50,8 @@ export type AccountResult = {
   readonly username?: string;
   /** 'true' when account.yaml should open the Primary tab navigator while logged out. */
   readonly loggedOutTabs?: string;
+  /** Dev scenario key to apply on DeveloperScreen for a non-custodial wallet (balances / Spark dollar). */
+  readonly devScenario?: string;
 };
 
 export type AccountDeps = {
@@ -200,12 +202,25 @@ const NON_CUSTODIAL: ReadonlySet<string> = new Set([
   'extraCustodial',
   'contacts',
   'username',
+  'bitcoinSats',
+  'usdCents',
+  'sparkDollar',
 ]);
+
+const nonCustodialScenario = (params: FixtureParams): string | undefined => {
+  const btc = params.bitcoinSats !== undefined ? amountOf(params, 'bitcoinSats') : undefined;
+  const usd = params.usdCents !== undefined ? amountOf(params, 'usdCents') : undefined;
+  const dollar = params.sparkDollar === 'true' || usd !== undefined;
+  if (btc !== undefined && dollar) return `sc:both:${btc}:${usd ?? 0}`;
+  if (btc !== undefined) return `sc:fund:${btc}`;
+  if (dollar) return `sc:dollar:${usd ?? 0}`;
+  return undefined;
+};
 
 /**
  * A non-custodial wallet: the app makes it on the device (its keys never leave it), so the
  * fixture only checks the request and answers the mode; account.yaml makes it through the
- * app's own screens. It holds nothing yet: funding it is Breez's regtest, not this backend.
+ * app's own screens.
  */
 const nonCustodial = async (deps: AccountDeps, params: FixtureParams): Promise<AccountResult> => {
   const other = Object.keys(params).filter((key) => !NON_CUSTODIAL.has(key));
@@ -213,11 +228,13 @@ const nonCustodial = async (deps: AccountDeps, params: FixtureParams): Promise<A
     throw new Error(`account: a non-custodial wallet cannot be given ${other.join(', ')} yet`);
   const { mode = 'enhanced', extraCustodial, contacts, username } = params;
   if (!MODES.has(mode)) throw new Error(`account: no mode "${mode}" (enhanced or incognito)`);
+  const devScenario = nonCustodialScenario(params);
   const base: AccountResult = {
     kind: 'non-custodial',
     mode,
     ...(contacts ? { contacts } : {}),
     ...(username && username !== 'none' ? { username } : {}),
+    ...(devScenario ? { devScenario } : {}),
   };
   if (extraCustodial === 'true') {
     const phone = `${COUNTRY_CODE}${deps.newNationalNumber()}`;

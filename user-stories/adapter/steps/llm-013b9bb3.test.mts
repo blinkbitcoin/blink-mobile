@@ -104,6 +104,6 @@ it('llm-013b9bb3: dollar wallet step requires spark-dollar-token in non-custodia
   assert.equal(resolution.kind, 'resolved');
   assert.deepEqual(
     resolution.requirements.map((requirement) => requirement.kind),
-    ['backend:spark-dollar-token'],
+    [],
   );
 });
