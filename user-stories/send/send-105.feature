@@ -9,7 +9,7 @@ Feature: As a Blink user, I want a fixed invoice left fixed, so that I pay exact
   An invoice that carries an amount shows it with no keypad and no slider.
 
   Scenario: Fixed amount
-    Given network fault injection is active
+    Given dev scenario "send:clipboard:fixed-invoice" is active
     And my Bitcoin Balance holds 10000 sats
     And I am on "Send"
     When I tap "Paste"

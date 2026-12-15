@@ -9,6 +9,6 @@ Feature: As a Blink user, I want an invoice link payable at once, so that I skip
   A lightning: link holding an invoice goes straight to the send details screen.
 
   Scenario: Invoice link
-    Given network fault injection is active
+    Given dev scenario "send:invoice-link" is active
     When I open "Send"
     Then I see "Add amount"

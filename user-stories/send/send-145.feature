@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want no Dollar send before the rule is known
 
   Scenario: Minimum unknown
     Given a Spark dollar token is configured
-    And network fault injection is active
+    And dev scenario "send:conversion-min-unknown" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

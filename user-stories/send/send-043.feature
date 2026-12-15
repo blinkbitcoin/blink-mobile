@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want to pay an invoice priced in fractions o
 
   Scenario: Fractional invoice
     Given a funded non-custodial wallet on regtest
-    And network fault injection is active
+    And dev scenario "send:clipboard:fractional" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
