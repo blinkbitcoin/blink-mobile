@@ -167,6 +167,8 @@ describe('canonical step matchers', () => {
       ['Given a Blink Card backend is available', ['backend:card'], 'custodial'],
       ['Given a trial Level 0 device account', [], 'custodial'],
       ['Given I just upgraded a trial account to Level 1', [], 'custodial'],
+      ['Given my Inner Circle has welcomed people', [], 'custodial'],
+      ['Given my Inner Circle has welcomed people in a quiet month', [], 'custodial'],
       ['Given a Spark dollar token is configured', ['backend:spark-dollar-token'], 'non-custodial'],
       [
         'Given a funded non-custodial wallet on regtest',
@@ -198,7 +200,6 @@ describe('canonical step matchers', () => {
       ['Given I have completed every Learn section', [], 'custodial'],
       ['Given I have completed every Learn section', ['backend:quiz-progress'], 'non-custodial'],
       ['Given a logged-out tab session is open', ['backend:logged-out-tab-session'], 'logged-out'],
-      ['Given my Inner Circle has welcomed people', ['backend:circles-referrals'], 'custodial'],
       ['Given quiz rewards are enabled on the backend', [], 'custodial'],
       ['When I complete the first Learn section', [], 'custodial'],
       ['Then I see the lesson marked completed', [], 'custodial'],

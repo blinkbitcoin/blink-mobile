@@ -16,6 +16,11 @@ const BTCMAP_CHOICES: Readonly<Record<string, string>> = {
   nearby: 'On',
 };
 const OUTAGE_CHOICES: Readonly<Record<string, string>> = { true: 'Refused', false: 'Up' };
+const CIRCLES_CHOICES: Readonly<Record<string, string>> = {
+  off: 'Off',
+  active: 'Active',
+  quiet: 'Quiet',
+};
 const SEND_FAULT_CHOICES: Readonly<Record<string, string>> = {
   off: 'Off',
   drop: 'Drop the answer',
@@ -33,6 +38,7 @@ const SWITCHES: Readonly<Record<string, SwitchSpec>> = {
   'lnurl-outage': { flag: 'LNURL server', choices: OUTAGE_CHOICES },
   'send-fault': { flag: 'Break custodial sends (staging)', choices: SEND_FAULT_CHOICES },
   'btcmap-fixture': { flag: 'BTC Map fixture', choices: BTCMAP_CHOICES },
+  'circles-fixture': { flag: 'Circles fixture', choices: CIRCLES_CHOICES },
 };
 
 export type DevSwitchResult = {

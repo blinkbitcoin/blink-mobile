@@ -14,6 +14,12 @@ import {
   useBtcMapFixtureMode,
 } from '@app/config/btcmap-fixture';
 import {
+  CIRCLES_FIXTURE_MODES,
+  CirclesFixtureMode,
+  setCirclesFixtureMode,
+  useCirclesFixtureMode,
+} from '@app/config/circles-fixture';
+import {
   FAKE_DEVICE_WALLET_MODES,
   FakeDeviceWalletMode,
   setFakeDeviceWalletMode,
@@ -113,6 +119,7 @@ export const DeveloperScreen: React.FC = () => {
   const fakeDeviceWalletMode = useFakeDeviceWalletMode();
   const btcMapFixtureMode = useBtcMapFixtureMode();
   const sanctionedRegionMode = useSanctionedRegionMode();
+  const circlesFixtureMode = useCirclesFixtureMode();
 
   const { data: dataLevel } = useLevelQuery({ fetchPolicy: 'cache-only' });
   const level = String(dataLevel?.me?.defaultAccount?.level);
@@ -620,6 +627,16 @@ export const DeveloperScreen: React.FC = () => {
                 headerStyle={styles.textHeader}
               />
             )}
+            {__DEV__ && (
+              <CirclesFixtureControls
+                mode={circlesFixtureMode}
+                buttonStyles={{
+                  selected: styles.selectedInstanceButton,
+                  notSelected: styles.notSelectedInstanceButton,
+                }}
+                headerStyle={styles.textHeader}
+              />
+            )}
           </View>
         </View>
       </ScrollView>
@@ -852,6 +869,37 @@ const SANCTIONED_REGION_LABELS: Record<SanctionedRegionMode, string> = {
   [SanctionedRegionMode.Off]: 'Off',
   [SanctionedRegionMode.On]: 'On',
 };
+
+const CIRCLES_FIXTURE_LABELS: Record<CirclesFixtureMode, string> = {
+  [CirclesFixtureMode.Off]: 'Off',
+  [CirclesFixtureMode.Active]: 'Active',
+  [CirclesFixtureMode.Quiet]: 'Quiet',
+};
+
+const CirclesFixtureControls: React.FC<{
+  mode: CirclesFixtureMode;
+  buttonStyles: OutageButtonStyles;
+  headerStyle: StyleProp<TextStyle>;
+}> = ({ mode, buttonStyles, headerStyle }) => (
+  <View>
+    <Text style={headerStyle}>Circles fixture</Text>
+    {CIRCLES_FIXTURE_MODES.map((option) => {
+      const isSelected = mode === option;
+      const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
+      return (
+        <Button
+          key={option}
+          title={CIRCLES_FIXTURE_LABELS[option]}
+          onPress={() => setCirclesFixtureMode(option)}
+          {...testProps(`circles fixture ${option}`)}
+          buttonStyle={style}
+          titleStyle={style}
+          containerStyle={style}
+        />
+      );
+    })}
+  </View>
+);
 
 const SanctionedRegionControls: React.FC<{
   mode: SanctionedRegionMode;

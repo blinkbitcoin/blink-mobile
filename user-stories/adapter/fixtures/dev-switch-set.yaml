@@ -3,9 +3,8 @@ appId: ${APP_ID}
 # On the developer screen: the fixture's switch to the state it asked for, then back out.
 - scrollUntilVisible:
     element: ${output['dev-switch'].flag}
-    speed: 75
+    speed: 90
     timeout: 60000
-    centerElement: true
 - tapOn:
     text: ${output['dev-switch'].choice}
     below: ${output['dev-switch'].flag}

@@ -216,7 +216,10 @@ export default [
     requires: [backend('logged-out-tab-session')],
   }),
   Given('my Inner Circle has welcomed people', () => [], {
-    requires: [backend('circles-referrals')],
+    fixtures: [fixture('dev-switch', { name: 'circles-fixture', on: 'active' })],
+  }),
+  Given('my Inner Circle has welcomed people in a quiet month', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'circles-fixture', on: 'quiet' })],
   }),
   Given('quiz rewards are enabled on the backend', () => [], {
     fixtures: [fixture('account', { quizRewards: 'true' })],

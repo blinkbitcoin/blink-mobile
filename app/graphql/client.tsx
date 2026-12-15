@@ -36,6 +36,7 @@ import {
 } from './blink-services-status';
 import { createCache } from './cache';
 import { createPersistedCache, type PersistedCache } from './cache-persistence';
+import { circlesFixtureLinksFor } from './circles-fixture-link';
 import { useRealtimePriceQuery } from './generated';
 import { HideAmountContainer } from './hide-amount-component';
 import { useApolloRebuildLifecycle } from './hooks/use-apollo-rebuild-lifecycle';
@@ -248,6 +249,7 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
       /** Dev builds against staging only: breaks custodial sends on the developer
        *  screen's say, to try a lost outcome on a real backend. */
       const sendFaultLinks = sendFaultInjectionLinksFor(appConfig.blinkInstance.id);
+      const circlesFixtureLinks = circlesFixtureLinksFor(appConfig.blinkInstance.id);
 
       const link = ApolloLink.split(
         ({ query }) => {
@@ -265,6 +267,7 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
           authLink,
           retry401ErrorLink,
           ...sendFaultLinks,
+          ...circlesFixtureLinks,
           persistedQueryLink,
           httpLink,
         ]),

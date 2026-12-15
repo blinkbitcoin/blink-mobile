@@ -11,6 +11,6 @@ Feature: As a Blink user, I want a test-network invoice refused, so that I do no
 
   Scenario: Wrong network
     Given I am on "Send"
-    When I type "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4" into "Invoice or Address"
+    When I type "lnbc2500u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4jsxqzpuaztrnwngzn3kdzw5hydlzf03qdgm2hdq27cqv3agm2awhz5se903vruatfhq77w3ls4evs3ch9zw97j25emudupq63nyw24cg27h2rspfj9srp" into "Invoice or Address"
     And I tap "Next"
     Then I see "This invoice is for a different network. Please generate a new invoice."
