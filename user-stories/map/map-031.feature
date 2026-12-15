@@ -14,4 +14,4 @@ Feature: As a Blink user, I want stale places flagged, so that I check before go
     When I tap "Search"
     And I type "old roast" into "Search"
     And I tap text "Old Roast"
-    Then I see text "Last verified"
+    Then I see text "Last verified January 1, 2024"
