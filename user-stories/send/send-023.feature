@@ -11,9 +11,8 @@ Feature: As a Blink user, I want to trade speed for fee on an on-chain send, so 
 
   Scenario: Row
     Given I am logged in to a custodial account
-    And network fault injection is active
     And I am on "Send"
-    When I tap "Paste"
+    When I type "bcrt1qhnx2y7xgdypncx07dxzhuv5ud43607maevkc3d" into "Invoice or Address"
     And I tap "Next"
     Then I see "Transaction priority"
     And I see "Priority"

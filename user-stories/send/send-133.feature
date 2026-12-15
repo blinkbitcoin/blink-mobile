@@ -9,11 +9,14 @@ Feature: As a Blink user, I want my tier on review, so that I confirm the speed 
   An on-chain review lists "Transaction priority" in the details card.
 
   Scenario: Tier listed
-    Given network fault injection is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
     And I am on "Send"
-    When I tap "Paste"
+    When I type "bcrt1qhnx2y7xgdypncx07dxzhuv5ud43607maevkc3d" into "Invoice or Address"
     And I tap "Next"
+    And I tap text "1"
+    And I tap text "0"
+    And I tap text "0"
+    And I tap text "0"
     And I tap "Transaction priority"
     And I tap "Economy"
     And I tap "Next"

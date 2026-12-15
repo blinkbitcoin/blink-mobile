@@ -9,9 +9,13 @@ Feature: As a Blink user, I want to know which rail pays, so that I understand t
   The Type row reads "Lightning", "Intraledger", "Onchain" or "Spark".
 
   Scenario: On-chain
-    Given network fault injection is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
     And I am on "Send"
-    When I tap "Paste"
+    When I type "bcrt1qhnx2y7xgdypncx07dxzhuv5ud43607maevkc3d" into "Invoice or Address"
+    And I tap "Next"
+    And I tap text "1"
+    And I tap text "0"
+    And I tap text "0"
+    And I tap text "0"
     And I tap "Next"
     Then the "Type" row reads "Onchain"
