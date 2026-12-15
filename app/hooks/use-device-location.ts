@@ -1,4 +1,5 @@
 import { useApolloClient } from '@apollo/client/react';
+import { FlagOverride, useFeatureFlagOverrides } from '@app/config/feature-flag-overrides';
 import { updateCountryCode } from '@app/graphql/client-only-query';
 import { useCountryCodeQuery, useSettingsScreenQuery } from '@app/graphql/generated';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
@@ -80,6 +81,7 @@ const useDeviceLocation = ({
   isCustodialFlow = false,
 }: DeviceLocationOptions = {}): DeviceLocation => {
   const { isAnonMode } = useSelfCustodialAccountMode();
+  const { restrictedRegion } = useFeatureFlagOverrides();
   const isDetectionBlocked = isAnonMode && !isCustodialFlow;
   const client = useApolloClient();
   const { data, error } = useCountryCodeQuery({ skip: isDetectionBlocked });
@@ -221,6 +223,14 @@ const useDeviceLocation = ({
   }, [isDetectionBlocked, data, client, userPhone, lookupGeneration]);
 
   if (isDetectionBlocked) return NO_LOCATION;
+  if (restrictedRegion === FlagOverride.On) {
+    return {
+      countryCode: 'IR',
+      loading: false,
+      detectionFailed: false,
+      source: LocationSource.Ip,
+    };
+  }
 
   return {
     countryCode,
@@ -257,6 +267,7 @@ type IpCountryLookup = {
 
 export const useIpCountryLookup = (enabled: boolean): IpCountryLookup => {
   const { isAnonMode } = useSelfCustodialAccountMode();
+  const { restrictedRegion } = useFeatureFlagOverrides();
   const isLookupEnabled = enabled && !isAnonMode;
   const [ipCountryCode, setIpCountryCode] = useState<CountryCode | undefined>();
   const [hasLookupFinished, setHasLookupFinished] = useState(false);
@@ -302,6 +313,13 @@ export const useIpCountryLookup = (enabled: boolean): IpCountryLookup => {
    *  the stored country a commit later, and returning it in between would leak a
    *  stale country as a settled verdict on the render where the lookup disables
    *  (e.g. entering Anon right after a resolve). */
+  if (isLookupEnabled && restrictedRegion === FlagOverride.On) {
+    return {
+      countryCode: 'IR',
+      isSettled: true,
+    };
+  }
+
   return {
     countryCode: isLookupEnabled ? ipCountryCode : undefined,
     isSettled: isLookupSettled,

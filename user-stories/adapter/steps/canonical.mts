@@ -145,7 +145,9 @@ export default [
   }),
   Given('a standalone bundled build is running', () => [], { requires: [backend('bundled-js')] }),
   Given('network fault injection is active', () => [], { requires: [backend('fault-injection')] }),
-  Given('a restricted region gate is active', () => [], { requires: [backend('region-gate')] }),
+  Given('a restricted region gate is active', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'region-gate', on: 'true' })],
+  }),
   Given('live BTCMap submission is available', () => [], { requires: [backend('btcmap')] }),
   Given('a physical device with NFC is attached', () => [], { requires: [device('nfc')] }),
   Given('a physical device with biometrics is attached', () => [], {

@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Pay this merchant
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Pay this merchant"'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Pay this merchant
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

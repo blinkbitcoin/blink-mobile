@@ -11,6 +11,7 @@ import type { FixtureParams } from '../../../tools/story-contract/src/dsl/index.
 const FLAGS: Readonly<Record<string, string>> = {
   'non-custodial': 'nonCustodialEnabled',
   'stable-balance': 'stableBalanceEnabled',
+  'region-gate': 'restrictedRegion',
 };
 
 /** The developer screen's buttons: On and Off force the flag; Remote hands it back. */

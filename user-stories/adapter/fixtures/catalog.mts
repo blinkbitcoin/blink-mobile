@@ -25,6 +25,6 @@ export default {
   },
   'dev-switch': {
     description: 'Sets a feature flag on the app’s developer screen before the steps.',
-    params: { name: 'non-custodial', on: 'true | false' },
+    params: { name: 'non-custodial | stable-balance | region-gate', on: 'true | false' },
   },
 };

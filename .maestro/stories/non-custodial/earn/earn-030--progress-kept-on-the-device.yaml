@@ -161,6 +161,7 @@ tags:
           text: Keep digging!
 - launchApp:
     clearState: false
+    stopApp: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

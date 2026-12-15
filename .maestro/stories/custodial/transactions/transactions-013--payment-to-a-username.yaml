@@ -140,6 +140,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Type
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Type"'
@@ -150,6 +151,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Type
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Type

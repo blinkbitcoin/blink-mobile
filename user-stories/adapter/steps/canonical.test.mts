@@ -138,7 +138,7 @@ describe('canonical step matchers', () => {
       ],
       ['Given a standalone bundled build is running', ['backend:bundled-js'], 'non-custodial'],
       ['Given network fault injection is active', ['backend:fault-injection'], 'custodial'],
-      ['Given a restricted region gate is active', ['backend:region-gate'], 'custodial'],
+      ['Given a restricted region gate is active', [], 'custodial'],
       ['Given live BTCMap submission is available', ['backend:btcmap'], 'custodial'],
       ['Given a physical device with NFC is attached', ['physical-device:nfc'], 'custodial'],
       [
