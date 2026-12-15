@@ -9,8 +9,8 @@ Feature: As a Blink user, I want the payee's minimum shown, so that I send enoug
   An amount under an LNURL's minimum reads "… minimum" under the amount and holds Next.
 
   Scenario: LNURL minimum
-    Given network fault injection is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:lnurl:bounds" is active
     And I am on "Send"
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"

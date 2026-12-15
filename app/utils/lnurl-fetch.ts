@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import axios from 'axios';
 import type { FetcGetArgs } from 'lnurl-pay';
 
@@ -27,6 +28,25 @@ export const fetchLnurlPayJson = async ({
   url,
   params,
 }: FetcGetArgs): Promise<Record<string, unknown>> => {
+  if (__DEV__) {
+    const scenario = getDevScenario();
+    if (scenario?.startsWith('send:lnurl:')) {
+      if (url.includes('/dev-callback')) {
+        if (scenario === 'send:lnurl:fetch-fail') {
+          throw lnurlServiceFailure('Failed to fetch lnurl invoice');
+        }
+        return { pr: '', routes: [] };
+      }
+      return {
+        tag: 'payRequest',
+        callback: 'https://example.com/dev-callback',
+        minSendable: 1_000_000,
+        maxSendable: 100_000_000,
+        metadata: JSON.stringify([['text/plain', 'Pay alice']]),
+        commentAllowed: 255,
+      };
+    }
+  }
   const { data } = await axios.get(url, { params, timeout: LNURL_REQUEST_TIMEOUT_MS });
   if (data?.status === LNURL_ERROR_STATUS) {
     throw lnurlServiceFailure(String(data.reason ?? ''));

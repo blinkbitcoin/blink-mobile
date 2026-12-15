@@ -9,8 +9,8 @@ Feature: As a Blink user, I want the payee's maximum shown, so that I do not sen
   An amount over an LNURL's maximum reads "… maximum" under the amount and holds Next.
 
   Scenario: LNURL maximum
-    Given network fault injection is active
-    And my Bitcoin Balance holds 300000 sats
+    Given my Bitcoin Balance holds 300000 sats
+    And dev scenario "send:lnurl:bounds" is active
     And I am on "Send"
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"
