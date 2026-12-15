@@ -164,7 +164,7 @@ describe('canonical step matchers', () => {
       ['Given my username is "satoshi"', [], 'non-custodial'],
       ['Given I have contacts "maria,jose"', [], 'non-custodial'],
       ['Given my Dollar Balance holds $5', ['backend:spark-dollar-token'], 'non-custodial'],
-      ['Given a Blink Card backend is available', ['backend:card'], 'custodial'],
+      ['Given a Blink Card backend is available', [], 'custodial'],
       ['Given a trial Level 0 device account', [], 'custodial'],
       ['Given I just upgraded a trial account to Level 1', [], 'custodial'],
       ['Given my Inner Circle has welcomed people', [], 'custodial'],

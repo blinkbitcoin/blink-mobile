@@ -36,12 +36,14 @@ import { UnseenTxAmountBadge, useUnseenTxBadgeState } from '@app/components/unse
 import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
 import { UsdConvertToBtcModal } from '@app/components/usd-convert-to-btc-modal';
 import WalletOverview from '@app/components/wallet-overview/wallet-overview';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
 import { TwoFactorNudgeCard } from '@app/custodial/components/two-factor-nudge-card';
 import { TwoFactorReminderBulletin } from '@app/custodial/components/two-factor-reminder-bulletin';
 import { TwoFactorSessionModal } from '@app/custodial/components/two-factor-session-modal';
 import { useCustodialRestrictions } from '@app/custodial/providers/restrictions';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
+import { isDevScenarioAvailable } from '@app/graphql/dev-scenario-link';
 import {
   AccountLevel,
   useBulletinsQuery,
@@ -345,7 +347,10 @@ export const HomeScreen: React.FC = () => {
    * every instance; then drop `isCardBackendAvailable` from the gate below.
    * Ref PR #3899.
    */
-  const isCardBackendAvailable = blinkInstanceId === 'Staging';
+  const devScenario = useDevScenario();
+  const isCardBackendAvailable =
+    blinkInstanceId === 'Staging' ||
+    (isDevScenarioAvailable(blinkInstanceId) && (devScenario?.startsWith('card:') ?? false));
   /** The card belongs to the custodial account, so a self-custodial session leaves it
    *  out like the other custodial queries above, rather than adding another account's
    *  card to its own total. */

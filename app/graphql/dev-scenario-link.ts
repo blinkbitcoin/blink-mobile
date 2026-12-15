@@ -1,6 +1,7 @@
 import { ApolloLink } from '@apollo/client';
 import { getDevScenario } from '@app/config/dev-scenario';
 import { map, Observable, of } from 'rxjs';
+import { handleCardScenario } from './dev-scenario-card';
 import { buildFixtureTransactionList } from './dev-scenario-transactions';
 
 type ScenarioHandler = (
@@ -153,7 +154,10 @@ export const isDevScenarioAvailable = (instanceId: string): boolean =>
 const createDevScenarioLink = (): ApolloLink =>
   new ApolloLink((operation, forward) => {
     const key = getDevScenario();
-    const handler = key ? SCENARIOS[key] : undefined;
+    if (!key) return forward(operation);
+    const cardHandled = handleCardScenario(key, operation);
+    if (cardHandled) return cardHandled;
+    const handler = SCENARIOS[key];
     const handled = handler?.(operation, forward);
     return handled ?? forward(operation);
   });

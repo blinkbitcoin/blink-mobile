@@ -289,7 +289,7 @@ describe("Blink's step library", () => {
       const resolution = await steps.resolve(line, 'custodial');
       return resolution.kind === 'resolved' ? resolution.requirements.map((item) => item.kind) : [];
     };
-    assert.deepEqual(await needs('Given I am on "Card limits"'), ['backend:card']);
+    assert.deepEqual(await needs('Given I am on "Card limits"'), []);
     assert.deepEqual(await needs('When I open Send'), []);
   });
 

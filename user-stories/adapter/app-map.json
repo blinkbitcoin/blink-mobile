@@ -33,9 +33,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingCompanyValuationScreen",
@@ -43,9 +41,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingSelectInvestScreen",
@@ -53,9 +49,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingTermSheetScreen",
@@ -63,9 +57,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingTransferInvestScreen",
@@ -73,9 +65,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingInsufficientBalanceScreen",
@@ -83,9 +73,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingDepositPendingScreen",
@@ -93,9 +81,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "twoFactorSetup",
@@ -1484,9 +1470,7 @@
           "value": "Blink Card"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardFeeScheduleScreen",
@@ -1501,9 +1485,7 @@
           "value": "Blink Card Fee Schedule"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardDetailsScreen",
@@ -1529,9 +1511,7 @@
           "value": "Card details"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardLimitsScreen",
@@ -1557,9 +1537,7 @@
           "value": "Card limits"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardAddToMobileWalletScreen",
@@ -1574,9 +1552,7 @@
           "value": "Add to mobile wallet"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardPersonalDetailsScreen",
@@ -1609,9 +1585,7 @@
           "value": "Personal details"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardSettingsScreen",
@@ -1637,9 +1611,7 @@
           "value": "Card settings"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardStatementsScreen",
@@ -1665,9 +1637,7 @@
           "value": "Statements"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardTransactionDetailsScreen",
@@ -1682,9 +1652,7 @@
           "value": "Transaction details"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardStatusScreen",
@@ -1699,9 +1667,7 @@
           "value": "Blink Card"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardShippingAddressScreen",
@@ -1716,9 +1682,7 @@
           "value": "Shipping address"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardCreatePinScreen",
@@ -1733,9 +1697,7 @@
           "value": "Create PIN"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardChangePinScreen",
@@ -1768,9 +1730,7 @@
           "value": "Change PIN"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "orderCardScreen",
@@ -1803,9 +1763,7 @@
           "value": "Order physical card"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "replaceCardScreen",
@@ -1838,9 +1796,7 @@
           "value": "Replace card"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "selectionScreen",
@@ -1871,9 +1827,7 @@
           "value": "Introducing"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingDetailsScreen",
@@ -1888,9 +1842,7 @@
           "value": "What’s included"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingWelcomeScreen",
@@ -1898,9 +1850,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingSubscribeScreen",
@@ -1908,9 +1858,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingVerifyIdentityScreen",
@@ -1918,9 +1866,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingPersonalInfoScreen",
@@ -1935,9 +1881,7 @@
           "value": "Final step"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingAcknowledgementScreen",
@@ -1945,9 +1889,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingProcessingScreen",
@@ -1955,9 +1897,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingPreapprovedScreen",
@@ -1965,9 +1905,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingDeclinedScreen",
@@ -1975,9 +1913,7 @@
       "titles": [],
       "reach": null,
       "landmarks": [],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "cardOnboardingApprovedScreen",
@@ -1992,9 +1928,7 @@
           "value": "Blink Card"
         }
       ],
-      "requires": [
-        "backend:card"
-      ]
+      "requires": []
     },
     {
       "route": "selfCustodialBackupMethod",

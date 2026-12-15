@@ -1,0 +1,246 @@
+import type { ApolloLink } from '@apollo/client';
+import { type Observable, of } from 'rxjs';
+
+const FIXTURE_CARD = {
+  __typename: 'Card',
+  id: 'fixture-card-1',
+  lastFour: '4242',
+  cardType: 'VIRTUAL',
+  status: 'ACTIVE',
+  createdAt: Math.floor(Date.now() / 1000) - 86_400 * 14,
+  dailyLimitCents: 100_000,
+  monthlyLimitCents: 500_000,
+  shippingAddress: {
+    __typename: 'CardShippingAddress',
+    firstName: 'Satoshi',
+    lastName: 'Nakamoto',
+    line1: '100 Bitcoin Way',
+    line2: null,
+    city: 'El Zonte',
+    region: 'La Libertad',
+    postalCode: '1501',
+    countryCode: 'SV',
+  },
+  spendingLimits: [
+    {
+      __typename: 'CardSpendingLimit',
+      category: 'ATM',
+      period: 'DAILY',
+      limitCents: 20_000,
+    },
+  ],
+  spendingToggles: [
+    {
+      __typename: 'CardSpendingToggle',
+      category: 'ATM',
+      enabled: true,
+    },
+    {
+      __typename: 'CardSpendingToggle',
+      category: 'ONLINE',
+      enabled: true,
+    },
+    {
+      __typename: 'CardSpendingToggle',
+      category: 'CONTACTLESS',
+      enabled: true,
+    },
+  ],
+} as const;
+
+const FIXTURE_CARD_TX = {
+  __typename: 'CardTransaction',
+  id: 'fixture-card-tx-1',
+  amount: 1250,
+  currency: 'USD',
+  merchantName: 'El Zonte Coffee',
+  merchantCategory: 'Food & Drink',
+  enrichedMerchantCategory: 'FOOD_AND_DRINK',
+  merchantCategoryCode: '5814',
+  merchantCity: 'El Zonte',
+  merchantCountry: 'SV',
+  status: 'SETTLED',
+  createdAt: Math.floor(Date.now() / 1000) - 3600,
+  cardId: FIXTURE_CARD.id,
+} as const;
+
+/**
+ * Handles Blink Card GraphQL operations when a `card:*` dev scenario is active on
+ * Local/Staging dev builds so Card E2E stories run deterministically without a live
+ * issuer backend.
+ */
+export const handleCardScenario = (
+  scenario: string,
+  op: ApolloLink.Operation,
+): Observable<ApolloLink.Result> | null => {
+  if (!scenario.startsWith('card:')) return null;
+  const status = scenario === 'card:frozen' ? 'LOCKED' : 'ACTIVE';
+  const card = { ...FIXTURE_CARD, status };
+
+  switch (op.operationName) {
+    case 'card':
+      return of({
+        data: {
+          me: {
+            __typename: 'User',
+            id: 'fixture-user-1',
+            defaultAccount: {
+              __typename: 'ConsumerAccount',
+              id: 'fixture-account-1',
+              cards: [card],
+              cardConsumerApplications: [
+                {
+                  __typename: 'CardConsumerApplication',
+                  id: 'fixture-app-1',
+                  applicationStatus: 'APPROVED',
+                },
+              ],
+            },
+          },
+        },
+      });
+    case 'cardCollateralBalance':
+      return of({
+        data: {
+          cardCollateralBalance: {
+            __typename: 'CardCollateralBalance',
+            availableSats: 250_000,
+            pendingSats: 0,
+          },
+        },
+      });
+    case 'cardTransactionsPaginated':
+      return of({
+        data: {
+          cardTransactions: {
+            __typename: 'CardTransactionConnection',
+            edges: [
+              {
+                __typename: 'CardTransactionEdge',
+                cursor: FIXTURE_CARD_TX.id,
+                node: FIXTURE_CARD_TX,
+              },
+            ],
+            pageInfo: {
+              __typename: 'PageInfo',
+              hasNextPage: false,
+              endCursor: FIXTURE_CARD_TX.id,
+            },
+          },
+        },
+      });
+    case 'cardSpendingControls':
+      return of({
+        data: {
+          me: {
+            __typename: 'User',
+            id: 'fixture-user-1',
+            defaultAccount: {
+              __typename: 'ConsumerAccount',
+              id: 'fixture-account-1',
+              cards: [card],
+            },
+          },
+        },
+      });
+    case 'personalDetails':
+      return of({
+        data: {
+          me: {
+            __typename: 'User',
+            id: 'fixture-user-1',
+            phone: '+50370001234',
+            email: { __typename: 'Email', address: 'satoshi@blink.sv' },
+            defaultAccount: {
+              __typename: 'ConsumerAccount',
+              id: 'fixture-account-1',
+              firstName: 'Satoshi',
+              lastName: 'Nakamoto',
+              onboardingStatus: 'APPROVED',
+              cards: [card],
+            },
+          },
+        },
+      });
+    case 'cardHolderKyc':
+      return of({
+        data: {
+          cardHolder: {
+            __typename: 'CardHolder',
+            dateOfBirth: '1975-04-05',
+            address: FIXTURE_CARD.shippingAddress,
+          },
+        },
+      });
+    case 'cardKycStatus':
+      return of({
+        data: {
+          me: {
+            __typename: 'User',
+            id: 'fixture-user-1',
+            defaultAccount: {
+              __typename: 'ConsumerAccount',
+              id: 'fixture-account-1',
+              onboardingStatus: 'APPROVED',
+              flowType: 'STANDARD',
+            },
+          },
+        },
+      });
+    case 'cardApplicationStatus':
+      return of({
+        data: {
+          me: {
+            __typename: 'User',
+            id: 'fixture-user-1',
+            defaultAccount: {
+              __typename: 'ConsumerAccount',
+              id: 'fixture-account-1',
+              cardConsumerApplications: [
+                {
+                  __typename: 'CardConsumerApplication',
+                  id: 'fixture-app-1',
+                  applicationStatus: 'APPROVED',
+                },
+              ],
+            },
+          },
+        },
+      });
+    case 'cardUpdate':
+    case 'cardUpdateLimits':
+    case 'cardClose':
+      return of({
+        data: {
+          cardUpdate: {
+            __typename: 'CardPayload',
+            card,
+            errors: [],
+          },
+        },
+      });
+    case 'cardCreate':
+    case 'cardReplace':
+      return of({
+        data: {
+          [op.operationName]: {
+            __typename: 'CardPayload',
+            card,
+            errors: [],
+          },
+        },
+      });
+    case 'cardPinUpdate':
+      return of({
+        data: {
+          cardPinUpdate: {
+            __typename: 'CardPinUpdatePayload',
+            success: true,
+            errors: [],
+          },
+        },
+      });
+    default:
+      return null;
+  }
+};

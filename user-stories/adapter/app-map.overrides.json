@@ -1,13 +1,6 @@
 {
   "$comment": "Hand-written overlay on the app map generated from the app's source (app-map/generate.mts): paths the source cannot give, names stories use, landmarks, requirements, and the namespaces (kinds of account) a path holds for. Routes must be ones the navigators declare; texts are translation keys of app/i18n/en. Regenerate with: node user-stories/adapter/app-map/main.mts",
-  "requires": [
-    {
-      "routes": "^card|Card",
-      "requires": [
-        "backend:card"
-      ]
-    }
-  ],
+  "requires": [],
   "screens": {
     "Home": {
       "$comment": "Home has no header; its two main actions show it has loaded.",

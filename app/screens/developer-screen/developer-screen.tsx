@@ -896,6 +896,7 @@ const DevScenarioControls: React.FC<{
   buttonStyle: StyleProp<ViewStyle>;
   headerStyle: StyleProp<TextStyle>;
 }> = ({ buttonStyle, headerStyle }) => {
+  const client = useApolloClient();
   const current = useDevScenario();
   const [value, setValue] = React.useState('');
 
@@ -913,7 +914,10 @@ const DevScenarioControls: React.FC<{
       <Button
         title="Apply dev scenario"
         containerStyle={buttonStyle}
-        onPress={() => setDevScenario(value.trim() || null)}
+        onPress={() => {
+          setDevScenario(value.trim() || null);
+          void client.resetStore();
+        }}
         {...testProps('Apply dev scenario')}
       />
     </View>
@@ -968,26 +972,32 @@ const CirclesFixtureControls: React.FC<{
   mode: CirclesFixtureMode;
   buttonStyles: OutageButtonStyles;
   headerStyle: StyleProp<TextStyle>;
-}> = ({ mode, buttonStyles, headerStyle }) => (
-  <View>
-    <Text style={headerStyle}>Circles fixture</Text>
-    {CIRCLES_FIXTURE_MODES.map((option) => {
-      const isSelected = mode === option;
-      const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
-      return (
-        <Button
-          key={option}
-          title={CIRCLES_FIXTURE_LABELS[option]}
-          onPress={() => setCirclesFixtureMode(option)}
-          {...testProps(`circles fixture ${option}`)}
-          buttonStyle={style}
-          titleStyle={style}
-          containerStyle={style}
-        />
-      );
-    })}
-  </View>
-);
+}> = ({ mode, buttonStyles, headerStyle }) => {
+  const client = useApolloClient();
+  return (
+    <View>
+      <Text style={headerStyle}>Circles fixture</Text>
+      {CIRCLES_FIXTURE_MODES.map((option) => {
+        const isSelected = mode === option;
+        const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
+        return (
+          <Button
+            key={option}
+            title={CIRCLES_FIXTURE_LABELS[option]}
+            onPress={() => {
+              setCirclesFixtureMode(option);
+              void client.resetStore();
+            }}
+            {...testProps(`circles fixture ${option}`)}
+            buttonStyle={style}
+            titleStyle={style}
+            containerStyle={style}
+          />
+        );
+      })}
+    </View>
+  );
+};
 
 const SanctionedRegionControls: React.FC<{
   mode: SanctionedRegionMode;
