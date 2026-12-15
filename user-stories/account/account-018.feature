@@ -17,4 +17,4 @@ Feature: As a non-custodial user, I want my phrase in my cloud, so that a new ph
     When I open Settings and tap "Your funds are at risk"
     And I tap "Google Drive"
     And I tap "Continue"
-    Then I see "Welcome to non-custodial Blink"
+    Then I see "Settings"

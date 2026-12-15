@@ -177,18 +177,18 @@ tags:
           text: Continue
 - extendedWaitUntil:
     visible:
-      text: Welcome to non-custodial Blink
+      text: Settings
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Welcome to non-custodial Blink"'
+    label: 'story-contract: case differs: "Settings"'
     when:
       visible:
-        text: Welcome to non-custodial Blink
+        text: Settings
       notVisible:
-        text: (?-i)Welcome to non-custodial Blink
+        text: (?-i)Settings
     commands:
       - assertVisible:
-          text: Welcome to non-custodial Blink
+          text: Settings
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
