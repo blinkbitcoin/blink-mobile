@@ -520,6 +520,42 @@ export const useSendPayment = (
                   errorsMessage: SendAllErrorCode.InsufficientBalance,
                 };
               }
+              if (scenario === 'send:outcome:quote-moved') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SelfCustodialErrorCode.QuoteMoved,
+                };
+              }
+              if (scenario === 'send:outcome:converted-not-sent') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SelfCustodialErrorCode.ConvertedNotSent,
+                };
+              }
+              if (scenario === 'send:outcome:converted-reverting') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SelfCustodialErrorCode.ConvertedNotSentConvertingBack,
+                };
+              }
+              if (scenario === 'send:outcome:success-note') {
+                return {
+                  status: PaymentSendResult.Success,
+                  transaction: {
+                    id: 'fixture-tx-note',
+                    memo: 'Thanks, order 42',
+                  } as Partial<Transaction>,
+                };
+              }
+              if (scenario === 'send:outcome:success') {
+                return { status: PaymentSendResult.Success };
+              }
+              if (scenario === 'send:outcome:queued') {
+                return { status: PaymentSendResult.Pending };
+              }
               if (scenario === 'send:outcome:unknown-then-sent') {
                 if (!devUnknownAttemptedRef.current) {
                   devUnknownAttemptedRef.current = true;

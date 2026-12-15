@@ -9,7 +9,7 @@ Feature: As a Blink user, I want my contacts kept to people, so that the list st
   A payment to a merchant LNURL creates no contact.
 
   Scenario: Merchant
-    Given network fault injection is active
+    Given dev scenario "send:outcome:success" is active
     And my Bitcoin Balance holds 10000 sats
     And I am on "Send"
     When I tap "Paste"

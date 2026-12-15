@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want to put my dollars back, so that a faile
 
   Scenario: Converted but not sent
     Given a Spark dollar token is configured
-    And network fault injection is active
+    And dev scenario "send:outcome:converted-not-sent" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
