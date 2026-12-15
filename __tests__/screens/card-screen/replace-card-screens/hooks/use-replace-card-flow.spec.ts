@@ -1,11 +1,32 @@
 import { act, renderHook } from "@testing-library/react-hooks"
 
+import { CardStatus } from "@app/graphql/generated"
+import type { FlowLockDecisionEvent } from "@app/screens/card-screen/replace-card-screens/flow-lock-machine"
+import { CardStatusChange } from "@app/screens/card-screen/replace-card-screens/hooks/use-lock-card"
 import {
   forgetFlowLock,
   PREVIOUS_DECISION_WAIT_MS,
   useReplaceCardFlow,
 } from "@app/screens/card-screen/replace-card-screens/hooks/use-replace-card-flow"
 import { ShippingAddress } from "@app/screens/card-screen/types"
+
+const CHANGE_SENT: FlowLockDecisionEvent = { type: "CHANGE_SENT" }
+const LOCK_LANDED: FlowLockDecisionEvent = {
+  type: "CHANGE_ANSWERED",
+  change: CardStatusChange.Done,
+  isLockedOnceDone: true,
+}
+const UNLOCK_LANDED: FlowLockDecisionEvent = {
+  type: "CHANGE_ANSWERED",
+  change: CardStatusChange.Done,
+  isLockedOnceDone: false,
+}
+
+type Flow = ReturnType<typeof useReplaceCardFlow>
+
+/** Records what a decision's lock or unlock left, as the screen does. */
+const recordInDecision = (flow: Flow, ...events: FlowLockDecisionEvent[]) =>
+  flow.queueFlowLockDecision(async ({ record }) => events.forEach(record))
 
 const mockAddListener = jest.fn()
 const mockNavigate = jest.fn()
@@ -157,7 +178,7 @@ describe("useReplaceCardFlow", () => {
 
   /** Lost and stolen lock the card before the request; the flow keeps whether it did,
    *  so it undoes only its own lock. */
-  describe("setLockedByFlow", () => {
+  describe("the flow's own lock", () => {
     it("starts with no lock of its own", () => {
       const { result } = renderPhysicalFlow()
 
@@ -165,7 +186,7 @@ describe("useReplaceCardFlow", () => {
     })
 
     /** Leaving the screen and coming back still knows the lock is the flow's. */
-    it("remembers its lock when the screen is opened again", () => {
+    it("remembers its lock when the screen is opened again", async () => {
       const first = renderHook(() =>
         useReplaceCardFlow({
           cardId: "card-left",
@@ -173,9 +194,7 @@ describe("useReplaceCardFlow", () => {
           initialAddress: mockAddress,
         }),
       )
-      act(() => {
-        first.result.current.setLockedByFlow(true)
-      })
+      await act(() => recordInDecision(first.result.current, LOCK_LANDED))
       first.unmount()
 
       const second = renderHook(() =>
@@ -189,7 +208,7 @@ describe("useReplaceCardFlow", () => {
       expect(second.result.current.state.isLockedByFlow).toBe(true)
     })
 
-    it("forgets its lock once the request goes", () => {
+    it("forgets its lock once the request goes", async () => {
       const first = renderHook(() =>
         useReplaceCardFlow({
           cardId: "card-sent",
@@ -197,9 +216,7 @@ describe("useReplaceCardFlow", () => {
           initialAddress: mockAddress,
         }),
       )
-      act(() => {
-        first.result.current.setLockedByFlow(true)
-      })
+      await act(() => recordInDecision(first.result.current, LOCK_LANDED))
       act(() => {
         first.result.current.completeFlow()
       })
@@ -216,18 +233,33 @@ describe("useReplaceCardFlow", () => {
       expect(second.result.current.state.isLockedByFlow).toBe(false)
     })
 
-    it("keeps that it locked the card, then that it unlocked it", () => {
+    it("keeps that it locked the card, then that it unlocked it", async () => {
       const { result } = renderPhysicalFlow()
 
-      act(() => {
-        result.current.setLockedByFlow(true)
-      })
+      await act(() => recordInDecision(result.current, LOCK_LANDED))
       expect(result.current.state.isLockedByFlow).toBe(true)
 
-      act(() => {
-        result.current.setLockedByFlow(false)
-      })
+      await act(() => recordInDecision(result.current, UNLOCK_LANDED))
       expect(result.current.state.isLockedByFlow).toBe(false)
+    })
+
+    /** The card was seen unlocked, so a later freeze is the member's own. */
+    it("forgets its lock once the card is seen unlocked, and keeps a change still unconfirmed", async () => {
+      const { result } = renderHook(() =>
+        useReplaceCardFlow({
+          cardId: "card-seen-unlocked",
+          isVirtualCard: false,
+          initialAddress: mockAddress,
+        }),
+      )
+      await act(() => recordInDecision(result.current, LOCK_LANDED, CHANGE_SENT))
+
+      act(() => result.current.markFlowLockGone())
+
+      expect(result.current.readFlowLock()).toEqual({
+        isLocked: false,
+        isUnconfirmed: true,
+      })
     })
   })
 
@@ -241,11 +273,7 @@ describe("useReplaceCardFlow", () => {
 
     it("keeps a change it couldn't confirm when the screen is opened again", async () => {
       const first = renderFlowFor("card-unconfirmed")
-      await act(() =>
-        first.result.current.queueFlowLockDecision(async ({ setFlowLock }) =>
-          setFlowLock({ isUnconfirmed: true }),
-        ),
-      )
+      await act(() => recordInDecision(first.result.current, CHANGE_SENT))
       first.unmount()
 
       const second = renderFlowFor("card-unconfirmed")
@@ -258,11 +286,7 @@ describe("useReplaceCardFlow", () => {
 
     it("forgets its lock and a change it couldn't confirm once the member freezes or unfreezes the card", async () => {
       const { result } = renderFlowFor("card-taken-over")
-      await act(() =>
-        result.current.queueFlowLockDecision(async ({ setFlowLock }) =>
-          setFlowLock({ isLocked: true, isUnconfirmed: true }),
-        ),
-      )
+      await act(() => recordInDecision(result.current, LOCK_LANDED, CHANGE_SENT))
       expect(result.current.state.isLockedByFlow).toBe(true)
 
       act(() => forgetFlowLock("card-taken-over"))
@@ -274,13 +298,13 @@ describe("useReplaceCardFlow", () => {
       })
     })
 
-    it("follows a lock that lands from a screen left since", () => {
+    it("follows a lock that lands from a screen left since", async () => {
       const first = renderFlowFor("card-landing")
       const second = renderFlowFor("card-landing")
-      const setLockedFromLeftScreen = first.result.current.setLockedByFlow
+      const leftScreen = first.result.current
       first.unmount()
 
-      act(() => setLockedFromLeftScreen(true))
+      await act(() => recordInDecision(leftScreen, LOCK_LANDED))
 
       expect(second.result.current.state.isLockedByFlow).toBe(true)
     })
@@ -330,10 +354,10 @@ describe("useReplaceCardFlow", () => {
       const { result } = renderFlowFor("card-frozen-meanwhile")
       let finishDecision: () => void = () => {}
       const decision = result.current.queueFlowLockDecision(
-        ({ setFlowLock }) =>
+        ({ record }) =>
           new Promise<void>((resolve) => {
             finishDecision = () => {
-              setFlowLock({ isLocked: true })
+              record(LOCK_LANDED)
               resolve()
             }
           }),
@@ -420,16 +444,14 @@ describe("useReplaceCardFlow", () => {
     it("keeps only that the card needs reading from a decision the next one stopped waiting for", async () => {
       const { result } = renderFlowFor("card-overtaken")
       let answerLate: () => void = () => {}
-      result.current.queueFlowLockDecision(async ({ setFlowLock }) => {
-        setFlowLock({ isUnconfirmed: true })
+      result.current.queueFlowLockDecision(async ({ record }) => {
+        record(CHANGE_SENT)
         await new Promise<void>((resolve) => {
           answerLate = resolve
         })
-        setFlowLock({ isLocked: true, isUnconfirmed: false })
+        record(LOCK_LANDED)
       })
-      result.current.queueFlowLockDecision(async ({ setFlowLock }) =>
-        setFlowLock({ isLocked: false, isUnconfirmed: false }),
-      )
+      recordInDecision(result.current, { type: "CARD_READ", status: CardStatus.Active })
       await settle()
       await advance(PREVIOUS_DECISION_WAIT_MS)
       expect(result.current.readFlowLock()).toEqual({

@@ -13,6 +13,13 @@ import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { useShippingAddressDraft } from "@app/screens/card-screen/hooks/use-shipping-address-draft"
 import { Delivery, DeliveryType, ShippingAddress } from "@app/screens/card-screen/types"
 
+import {
+  flowLockReducer,
+  NO_FLOW_LOCK,
+  type FlowLock,
+  type FlowLockDecisionEvent,
+  type FlowLockEvent,
+} from "../flow-lock-machine"
 import { IssueType } from "../steps/types"
 
 export const Step = {
@@ -22,16 +29,6 @@ export const Step = {
 } as const
 
 export type StepName = (typeof Step)[keyof typeof Step]
-
-export type FlowLock = {
-  /** The flow locked the card and hasn't unlocked or replaced it yet. */
-  isLocked: boolean
-  /** A lock or unlock of the flow's whose answer was lost and that couldn't be read back:
-   *  the next decision reads the card first to learn whether it landed. */
-  isUnconfirmed: boolean
-}
-
-const NO_FLOW_LOCK: FlowLock = { isLocked: false, isUnconfirmed: false }
 
 /** What the flow knows of its own lock on each card, for this app session. It outlives
  *  the screen, so leaving and coming back still knows a lock is the flow's, or that a
@@ -65,8 +62,8 @@ const readFlowLockGeneration = (cardId: string) => flowLockGenerations.get(cardI
 
 const readFlowLock = (cardId: string): FlowLock => flowLocks.get(cardId) ?? NO_FLOW_LOCK
 
-const writeFlowLock = (cardId: string, change: Partial<FlowLock>) => {
-  const next = { ...readFlowLock(cardId), ...change }
+const applyFlowLockEvent = (cardId: string, event: FlowLockEvent) => {
+  const next = flowLockReducer(readFlowLock(cardId), event)
   const isEmpty = !next.isLocked && !next.isUnconfirmed
   if (isEmpty) flowLocks.delete(cardId)
   else flowLocks.set(cardId, next)
@@ -84,10 +81,10 @@ export type FlowLockDecision = {
   /** Another decision for the card ran first, so what the screen read before it may be
    *  out of date. */
   isAfterAnother: boolean
-  /** Keeps what this decision's lock or unlock left, unless the member has frozen or
-   *  unfrozen the card since the decision began, or the next decision stopped waiting
-   *  for this one. */
-  setFlowLock: (change: Partial<FlowLock>) => void
+  /** Applies what this decision read, sent or was answered to the card's flow lock,
+   *  unless the member has frozen or unfrozen the card since the decision began. Once the
+   *  next decision stopped waiting for this one, it only marks the card to be read. */
+  record: (event: FlowLockDecisionEvent) => void
   /** Whether the decision still speaks for the card: the member hasn't frozen or unfrozen
    *  it since the decision began, and the next decision hasn't stopped waiting for it. One
    *  that no longer does sends nothing more. */
@@ -106,8 +103,9 @@ const waitAtMost = (pending: Promise<void>, ms: number, onTimeout: () => void) =
     })
   })
 
-/** What a decision overtaken by the next one leaves: only that the card needs reading. */
-const OVERTAKEN_CHANGE: Partial<FlowLock> = { isUnconfirmed: true }
+/** What a decision overtaken by the next one leaves: a change that may still land, so
+ *  the card needs reading. */
+const OVERTAKEN_EVENT: FlowLockDecisionEvent = { type: "CHANGE_SENT" }
 
 /** Runs a decision once the card's previous one has finished, from this screen or one
  *  left since, or once that one has run for too long. */
@@ -133,12 +131,12 @@ const queueFlowLockDecision = <T>(
     markStarted()
     const generation = readFlowLockGeneration(cardId)
     const isTakenOver = () => readFlowLockGeneration(cardId) !== generation
-    const setFlowLock = (change: Partial<FlowLock>) => {
+    const record = (event: FlowLockDecisionEvent) => {
       if (isTakenOver()) return
-      writeFlowLock(cardId, isOvertaken ? OVERTAKEN_CHANGE : change)
+      applyFlowLockEvent(cardId, isOvertaken ? OVERTAKEN_EVENT : event)
     }
     const isCurrent = () => !isTakenOver() && !isOvertaken
-    return decide({ isAfterAnother, setFlowLock, isCurrent })
+    return decide({ isAfterAnother, record, isCurrent })
   })
   const finished = decision.then(
     () => undefined,
@@ -163,7 +161,7 @@ const queueFlowLockDecision = <T>(
  *  left on it to undo, and no change of its own left to confirm. */
 export const forgetFlowLock = (cardId: string) => {
   flowLockGenerations.set(cardId, readFlowLockGeneration(cardId) + 1)
-  writeFlowLock(cardId, NO_FLOW_LOCK)
+  applyFlowLockEvent(cardId, { type: "RELEASED" })
 }
 
 const PHYSICAL_STEPS: StepName[] = [Step.ReportIssue, Step.Delivery, Step.Confirm]
@@ -196,7 +194,8 @@ type UseReplaceCardFlowReturn = {
   toggleUseKycAddress: () => void
   setCustomAddress: (address: ShippingAddress) => void
   goToNextStep: () => void
-  setLockedByFlow: (isLocked: boolean) => void
+  /** The card was seen unlocked, so the flow's lock is gone. */
+  markFlowLockGone: () => void
   /** The flow's lock on the card as it is now, read outside a render. */
   readFlowLock: () => FlowLock
   queueFlowLockDecision: <T>(
@@ -244,8 +243,8 @@ export const useReplaceCardFlow = ({
     return true
   }, [currentStepIndex])
 
-  const setLockedByFlow = useCallback(
-    (isLocked: boolean) => writeFlowLock(cardId, { isLocked }),
+  const markFlowLockGone = useCallback(
+    () => applyFlowLockEvent(cardId, { type: "LOCK_GONE" }),
     [cardId],
   )
   const readCardFlowLock = useCallback(() => readFlowLock(cardId), [cardId])
@@ -292,7 +291,7 @@ export const useReplaceCardFlow = ({
     toggleUseKycAddress,
     setCustomAddress,
     goToNextStep,
-    setLockedByFlow,
+    markFlowLockGone,
     readFlowLock: readCardFlowLock,
     queueFlowLockDecision: queueCardFlowLockDecision,
     completeFlow,
