@@ -19,6 +19,6 @@ Feature: As a Blink user, I want to back out of a secret, so that nothing is sho
     And I tap "I understand if somebody gets this phrase, they can steal all my funds."
     And I tap "Nobody is asking me for this information via message or a call"
     And I tap "Continue"
-    Then I see "Enter your PIN code"
+    Then the PIN keypad is shown
     When I press back
     Then I see "Keep your backup phrase secret!"

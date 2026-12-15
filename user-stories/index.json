@@ -20659,7 +20659,7 @@
       "scenarios": [
         {
           "name": "Declining the PIN challenge",
-          "hash": "sha256:d80d61be752dc89955a95e5cadad91c49f2243d5b0fd9a5bc78971459101c086"
+          "hash": "sha256:aab99e1f53fac767d365992c3a0dd2491147dfed774c292007a4025049549f3c"
         }
       ],
       "hash": "sha256:a81ebd24c006398443d4f68cfe78352801167b28adf2ce1bdb89531396fc4c5f",
@@ -20740,7 +20740,7 @@
       "scenarios": [
         {
           "name": "Wrong PIN on a challenge",
-          "hash": "sha256:42cbb285f8909f75efbba6a6e5c7a534d6b558dab3474fe3cbf0b58ee469badf"
+          "hash": "sha256:4bd5556b4cd2f6c68ba56db9516bd1ef068ede82fb0c3ce821dbcfc897c61751"
         }
       ],
       "hash": "sha256:fc1572bf1f345af25b794df41f12ad0684afdfaf424526abdfad8c5b08b6893e",
@@ -20766,7 +20766,7 @@
       "scenarios": [
         {
           "name": "Exhausting the attempts on a challenge",
-          "hash": "sha256:18241f2f7c506fda6bef111e9ce7be1f4907af664742f6d8786c5b8f238c568b"
+          "hash": "sha256:6bd488e801a3b987e964f0a87fd5d4ee3ae45dfb99a07f1213fa2aa36f62b107"
         }
       ],
       "hash": "sha256:b42593d74c8f63a40c2e41e4e149880f31083b15d8e515b80836d34e763f8d35",

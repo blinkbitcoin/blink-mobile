@@ -26,9 +26,10 @@ appId: ${APP_ID}
       - tapOn: 'Home'
       - tapOn: 'Settings'
       - scrollUntilVisible:
-          element: '.*Registered: .*'
+          element: '.*Detected: .*'
+          centerElement: true
       - tapOn:
-          text: '.*Registered: .*'
+          text: '.*Detected: .*'
           repeat: 3
           delay: 200
       - runFlow: dev-switch-set.yaml
