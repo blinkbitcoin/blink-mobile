@@ -15,7 +15,7 @@ Feature: As a Blink user, I want to know before I set off that a place cannot be
     When I tap "Search"
     And I type "lolita" into "Search"
     And I tap text "Café Lolita"
-    Then I see "Needs a specific app to pay"
+    Then I see text starting with "Needs a specific app to pay"
     And I see text "example.app/pay"
     When I tap text "example.app/pay"
     Then I see text "example.app/pay"

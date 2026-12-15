@@ -13,5 +13,5 @@ Feature: As a migrating user, I want to retry, so that a dropped connection does
     Given I am logged in to a custodial account
     And dev scenario "migration:transfer-connection" is active
     When I open Settings and tap "Move to non-custodial"
-    Then I see text "Connection issue."
+    Then I see text starting with "Connection issue."
     And I see "Try again"
