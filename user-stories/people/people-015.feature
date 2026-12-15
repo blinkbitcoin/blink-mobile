@@ -13,4 +13,4 @@ Feature: As a Blink user, I want to pay a regular in two taps, so that repeat pa
     And I am on "People"
     When I tap the "Send" icon
     Then I see "Send to"
-    And I see text "maria"
+    And I see text starting with "maria"

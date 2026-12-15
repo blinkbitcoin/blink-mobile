@@ -15,7 +15,6 @@ Feature: As a Blink operator, I want accounts holding a lot to be asked firmly, 
     Given I am logged in to a custodial account at Level 1
     And the non-custodial feature flag is on
     And my Bitcoin Balance holds 5000000 sats
-    When I open the app
     Then I see "Set two-factor authentication"
     And I see "You can dismiss this two more times."
     And I see "Set now" and "I don't want to"
