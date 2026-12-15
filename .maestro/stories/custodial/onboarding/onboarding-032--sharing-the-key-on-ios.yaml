@@ -174,7 +174,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Share to a password manager
+        text: (?-i)Save to a password manager
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -182,14 +182,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Share to a password manager
+          text: (?-i)Save to a password manager
 - runFlow:
-    label: 'story-contract: case differs: "Share to a password manager"'
+    label: 'story-contract: case differs: "Save to a password manager"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Share to a password manager
+          text: Save to a password manager
 - extendedWaitUntil:
     visible:
       text: Back up your key

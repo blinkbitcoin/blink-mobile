@@ -17,5 +17,5 @@ Feature: As a Blink user, I want to keep a copy of my setup key, so that losing 
     And I tap "Next"
     And I type "000000"
     Then I see "Back up your key"
-    When I tap "Share to a password manager"
+    When I tap "Save to a password manager"
     Then I see "Back up your key"

@@ -565,7 +565,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       }),
     );
   },
-  'onboarding:totp-validate': (op) => {
+  'onboarding:totp-validate': (op, forward) => {
     if (op.operationName === 'userTotpRegistrationValidate') {
       return of({
         data: {
