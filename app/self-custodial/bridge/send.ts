@@ -116,8 +116,35 @@ export type PrepareSendOptions = {
   feePolicy?: FeePolicy;
 };
 
-export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions) =>
-  sdk.prepareSendPayment(
+export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions) => {
+  if (__DEV__) {
+    const scenario = getDevScenario();
+    if (scenario?.startsWith('send:onchain-fee:') || scenario?.startsWith('send:outcome:')) {
+      const fee = BigInt(
+        scenario.startsWith('send:onchain-fee:')
+          ? Number(scenario.slice('send:onchain-fee:'.length)) || 500
+          : 10,
+      );
+      const speedQuote = { userFeeSat: fee, l1BroadcastFeeSat: BigInt(0) };
+      return Promise.resolve({
+        paymentMethod: {
+          tag: MethodTag.BitcoinAddress,
+          inner: {
+            address: { address: options.paymentRequest },
+            feeQuote: {
+              speedFast: speedQuote,
+              speedMedium: speedQuote,
+              speedSlow: speedQuote,
+              isEstimate: false,
+              expiresAt: BigInt(Math.floor(Date.now() / 1000) + 300),
+            },
+          },
+        },
+        amount: options.amount ?? BigInt(1000),
+      } as unknown as PrepareSendPaymentResponse);
+    }
+  }
+  return sdk.prepareSendPayment(
     PrepareSendPaymentRequest.create({
       /** Input is the parse-me variant of the 0.22 PaymentRequest enum; the CrossChain
        *  variant is deliberately unused (cross-chain sends stay disabled). */
@@ -128,6 +155,7 @@ export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions)
       feePolicy: options.feePolicy,
     }),
   );
+};
 
 /**
  * Convert a wallet-native amount into the unit the Spark SDK expects for send
