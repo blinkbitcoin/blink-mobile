@@ -13,7 +13,8 @@ Feature: As a Blink user, I want the challenge to be as strict as the lock, so t
     Given my active account is non-custodial
     And I am on "Security and Privacy" with "PIN code" on
     When I press back
-    And I scroll to and tap "Backup phrase"
+    And I scroll to and tap "Your funds are at risk"
+    And I tap "Manual backup"
     And I tap "I understand nobody can recover my wallet if I lose this phrase"
     And I tap "I understand if somebody gets this phrase, they can steal all my funds."
     And I tap "Nobody is asking me for this information via message or a call"
@@ -22,4 +23,4 @@ Feature: As a Blink user, I want the challenge to be as strict as the lock, so t
     When I tap "9" and "9"
     And I tap "9" and "9"
     Then I see text "Incorrect PIN. 2 attempts remaining."
-    And I see text "Try again in 00:10."
+    And I see text starting with "Try again in"

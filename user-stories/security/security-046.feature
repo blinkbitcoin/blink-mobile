@@ -11,7 +11,8 @@ Feature: As a non-custodial user with no lock, I want my phrase reachable, so th
   Scenario: No lock set for the backup phrase
     Given my active account is non-custodial
     And neither biometrics nor a PIN is set
-    When I open Settings and tap "Backup phrase"
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Manual backup"
     And I tap "I understand nobody can recover my wallet if I lose this phrase"
     And I tap "I understand if somebody gets this phrase, they can steal all my funds."
     And I tap "Nobody is asking me for this information via message or a call"

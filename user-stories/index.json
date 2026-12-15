@@ -7568,7 +7568,7 @@
       "scenarios": [
         {
           "name": "Switched to USD",
-          "hash": "sha256:74ff47ec00c3157e7651a3b3f268006ee033d3168b1213be081e4427743505b2"
+          "hash": "sha256:fc3678467adbf15722d047b6f8b7fb5390d4f771a78f1e94f4e7f3c25c97de49"
         }
       ],
       "hash": "sha256:65082c5b1982d698af394efe4a99f77a5563da413182aa66c25dd3edd98688fb",
@@ -20659,7 +20659,7 @@
       "scenarios": [
         {
           "name": "Declining the PIN challenge",
-          "hash": "sha256:708d0805d0dd36f52977be4963cc1cd85b54c75ae80556f161a71205317506a8"
+          "hash": "sha256:4350bb846b7e1c4ffd824919186e8ba3f7c38c74c564880460ac2e02898db388"
         }
       ],
       "hash": "sha256:a81ebd24c006398443d4f68cfe78352801167b28adf2ce1bdb89531396fc4c5f",
@@ -20713,7 +20713,7 @@
       "scenarios": [
         {
           "name": "No lock set for the backup phrase",
-          "hash": "sha256:293890a4f4dc21c01adcc46bcae0389d48fb96f66ea82f1a61ba9fa8c65e429c"
+          "hash": "sha256:f7d3e1e3f11b6fb61c6632d164d9abf8a28e19b508a363b15d697490438f7804"
         }
       ],
       "hash": "sha256:4319bcc33f57c789d98bc1575f3a4e88f0ac77ade2c08678b592f8c1e397e141",
@@ -20740,7 +20740,7 @@
       "scenarios": [
         {
           "name": "Wrong PIN on a challenge",
-          "hash": "sha256:47523a8d4cfaed0b941c5b2d5701a1109779c4e893c2fe043060ebb249c7e9a8"
+          "hash": "sha256:c59837e4c6058f02a7ed13136b1940dfa0b1eb5e690c5e0b346d2a225cd85b63"
         }
       ],
       "hash": "sha256:fc1572bf1f345af25b794df41f12ad0684afdfaf424526abdfad8c5b08b6893e",
@@ -20766,7 +20766,7 @@
       "scenarios": [
         {
           "name": "Exhausting the attempts on a challenge",
-          "hash": "sha256:42188d73fb73c0868c0e95cab27f53bcf2ad62179a23c7abc21a3aaaf44e9bcf"
+          "hash": "sha256:dd4e202e0066ce5ed7b60d29e8d9f18c38cc2a072a465e7cdc4f5e47376c5bf9"
         }
       ],
       "hash": "sha256:b42593d74c8f63a40c2e41e4e149880f31083b15d8e515b80836d34e763f8d35",
@@ -20901,7 +20901,7 @@
       "scenarios": [
         {
           "name": "Protection on",
-          "hash": "sha256:4deee0a1f5a0003638d96bfdd3fccbd0e7cba23ca6c7856acb80ab44e5259ce3"
+          "hash": "sha256:26692153c93da6591a25f2b2daefebba388ac0e5355afb08df6a89e3f3b449a7"
         }
       ],
       "hash": "sha256:71e6d4f11afd4141dfa36816017b40dc4f433fafab5ceca9abca424ab1130cf3",
