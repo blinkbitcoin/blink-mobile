@@ -15,6 +15,14 @@ import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
 import { useShippingAddressData } from "../card-shipping-address-screen/hooks"
 import { SteppedCardLayout } from "../stepped-card-layout"
 import { isAddressValid, toShippingAddressInput } from "../utils"
+import {
+  flowLockReducer,
+  isSettledByRead,
+  nextReportIssueAction,
+  ReportIssueAction,
+  type FlowLockDecisionEvent,
+  type ReportIssueView,
+} from "./flow-lock-machine"
 import { ReportIssueStep, DeliveryStep, ConfirmStep, Issue } from "./steps"
 import {
   CardStatusChange,
@@ -23,24 +31,9 @@ import {
   useReplaceCard,
   useReplaceCardFlow,
   Step,
-  type CardStatusChangeType,
   type FlowLockDecision,
   type StepName,
 } from "./hooks"
-
-/** What a lock or unlock of the flow's leaves: one that landed sets the flow's lock, and
- *  one whose answer was lost waits to be read on the next try. */
-const recordFlowLockChange = (
-  setFlowLock: FlowLockDecision["setFlowLock"],
-  change: CardStatusChangeType,
-  isLockedOnceDone: boolean,
-): boolean => {
-  const isDone = change === CardStatusChange.Done
-  const isUnconfirmed = change === CardStatusChange.Unconfirmed
-  if (isDone) setFlowLock({ isLocked: isLockedOnceDone, isUnconfirmed: false })
-  else setFlowLock({ isUnconfirmed })
-  return isDone
-}
 
 type StepConfig = {
   icon: "report-flag" | "delivery" | "approved"
@@ -99,7 +92,7 @@ export const ReplaceCardScreen: React.FC = () => {
     toggleUseKycAddress,
     setCustomAddress,
     goToNextStep,
-    setLockedByFlow,
+    markFlowLockGone,
     readFlowLock,
     queueFlowLockDecision,
     completeFlow,
@@ -135,63 +128,60 @@ export const ReplaceCardScreen: React.FC = () => {
   const isFlowLockGone =
     state.isLockedByFlow && isReplacedCardKnown && !isReplacedCardFrozen
   useEffect(() => {
-    if (isFlowLockGone) setLockedByFlow(false)
-  }, [isFlowLockGone, setLockedByFlow])
+    if (isFlowLockGone) markFlowLockGone()
+  }, [isFlowLockGone, markFlowLockGone])
 
-  /** Lost and stolen lock the card first, once. A card the member froze, here or on
-   *  another device, or one not activated yet is left as it is; one whose status can't be
-   *  read at all is locked, so a lost card never stays usable. Going back and picking
-   *  damaged unlocks the flow's lock, so the card keeps working until the new one arrives.
-   *  The decision waits for one still on its way for this card, from a screen left since,
-   *  and reads the flow's lock only then, so the lock or unlock that one sent has landed
-   *  and counts. After one, the status the screen read before is out of date, so a card
-   *  that can't be read is locked. A lock or unlock counts as unconfirmed until it's
-   *  answered, so a screen that stops waiting for it reads the card fresh. A decision the
-   *  member or a newer decision has taken the card from while it read sends nothing. Once
-   *  the change lands, the reason is the one it was made for. */
+  /** Runs the first step's decision as `nextReportIssueAction` takes it. It waits for one
+   *  still on its way for this card, from a screen left since, and reads the flow's lock
+   *  only then, so the lock or unlock that one sent has landed and counts. After one, the
+   *  status the screen read before is out of date. A decision the member or a newer
+   *  decision has taken the card from while it read sends nothing. Once the change lands,
+   *  the reason is the one it was made for. */
   const decideReportIssue = useCallback(
     async (
       isDamaged: boolean,
-      { isAfterAnother, setFlowLock, isCurrent }: FlowLockDecision,
+      { isAfterAnother, record, isCurrent }: FlowLockDecision,
     ): Promise<boolean> => {
-      const flowLock = readFlowLock()
-      let isHeld = flowLock.isLocked
-      let freshStatus: CardStatus | undefined
+      let view: ReportIssueView = {
+        isDamaged,
+        flowLock: readFlowLock(),
+        cachedStatus: isAfterAnother ? undefined : replacedCard?.status,
+      }
+      const apply = (event: FlowLockDecisionEvent) => {
+        view = { ...view, flowLock: flowLockReducer(view.flowLock, event) }
+        record(event)
+      }
 
-      if (flowLock.isUnconfirmed) {
-        freshStatus = await readFreshCardStatus(cardId)
-        const isStillUnknown = freshStatus === undefined
-        if (isStillUnknown) {
-          toastShow({ message: LL.CardFlow.CardDashboard.cardUpdateError(), LL })
-          return false
+      for (;;) {
+        const action = nextReportIssueAction(view)
+        switch (action) {
+          case ReportIssueAction.ReadCard: {
+            const status = await readFreshCardStatus(cardId)
+            const isSettling = isSettledByRead(view.flowLock, status)
+            view = { ...view, freshStatus: status ?? null }
+            if (isSettling) apply({ type: "CARD_READ", status })
+            break
+          }
+          case ReportIssueAction.Stop:
+            toastShow({ message: LL.CardFlow.CardDashboard.cardUpdateError(), LL })
+            return false
+          case ReportIssueAction.GoOn:
+            return true
+          case ReportIssueAction.Lock:
+          case ReportIssueAction.Unlock: {
+            if (!isCurrent()) return false
+            const isLock = action === ReportIssueAction.Lock
+            apply({ type: "CHANGE_SENT" })
+            const change = await (isLock ? lockCard : unlockCard)(cardId)
+            apply({ type: "CHANGE_ANSWERED", change, isLockedOnceDone: isLock })
+            return change === CardStatusChange.Done
+          }
+          default: {
+            const unhandled: never = action
+            return unhandled
+          }
         }
-        isHeld = freshStatus === CardStatus.Locked
-        setFlowLock({ isLocked: isHeld, isUnconfirmed: false })
       }
-
-      const isUnlockNeeded = isDamaged && isHeld
-      if (isUnlockNeeded) {
-        if (!isCurrent()) return false
-        setFlowLock({ isUnconfirmed: true })
-        const unlock = await unlockCard(cardId)
-        return recordFlowLockChange(setFlowLock, unlock, false)
-      }
-
-      const isLockConsidered = !isDamaged && !isHeld
-      if (!isLockConsidered) return true
-
-      freshStatus ??= await readFreshCardStatus(cardId)
-      const cachedStatus = isAfterAnother ? undefined : replacedCard?.status
-      const status = freshStatus ?? cachedStatus
-      const isStatusKnown = status !== undefined
-      const isCardActive = status === CardStatus.Active
-      const isLeftAsItIs = isStatusKnown && !isCardActive
-      if (isLeftAsItIs) return true
-
-      if (!isCurrent()) return false
-      setFlowLock({ isUnconfirmed: true })
-      const lock = await lockCard(cardId)
-      return recordFlowLockChange(setFlowLock, lock, true)
     },
     [
       readFlowLock,

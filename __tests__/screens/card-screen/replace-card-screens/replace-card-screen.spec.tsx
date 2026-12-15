@@ -1210,8 +1210,10 @@ describe("ReplaceCardScreen request inputs", () => {
     await pressText(rendered, "Damaged card")
     await pressText(rendered, "Continue")
     await pressText(rendered, "Lost card")
+    const readsBefore = mockRefetchCards.mock.calls.length
     await pressText(rendered, "Continue")
 
+    expect(mockRefetchCards.mock.calls.length - readsBefore).toBe(1)
     expect(mockLockCard).toHaveBeenCalledTimes(2)
     expect(rendered.getByText("Delivery options")).toBeTruthy()
   })
