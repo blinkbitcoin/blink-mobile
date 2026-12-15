@@ -11,6 +11,6 @@ Feature: As a Blink user, I want a failed load reported, so that I do not read w
 
   Scenario: Limits fail to load
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And Blink is down
     When I open "Transaction limits"
     Then I see "Unable to fetch limits at this time"

@@ -11,6 +11,6 @@ Feature: As a developer, I want a failed load reported, so that I do not think I
 
   Scenario: The keys fail to load
     Given I am logged in to a custodial account
-    And network fault injection is active
+    And Blink is down
     When I open "API integration"
     Then I see "Could not load your API keys. Please try again later."

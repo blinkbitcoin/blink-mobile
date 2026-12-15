@@ -10,8 +10,8 @@ Feature: As a developer, I want a failure told, so that I retry.
 
   Scenario: Creation fails
     Given I am logged in to a custodial account
+    And Blink is down
     And I am on "New API key"
-    And network fault injection is active
     When I type "Shop" into "Key name"
     And I tap "Create API key"
     Then I see "Could not create the API key. Please try again."
