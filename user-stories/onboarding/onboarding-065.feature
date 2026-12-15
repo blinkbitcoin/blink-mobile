@@ -9,7 +9,7 @@ Feature: As a Blink user, I want to fix my number or channel, so that the next c
   "Send Again" returns to the phone number screen.
 
   Scenario: Send Again
-    Given network fault injection is active
+    Given dev scenario "onboarding:phone-code-invalid" is active
     And I am not logged in
     When I open "Login"
     And I tap "SMS"

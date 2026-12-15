@@ -726,6 +726,102 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       }),
     );
   },
+  'onboarding:phone-too-many-requests': (op) => {
+    const name = op.operationName ?? '';
+    if (name === 'captchaRequestAuthCode' || name === 'userPhoneRegistrationInitiate') {
+      return of({
+        data: {
+          [name]: {
+            __typename: 'SuccessPayload',
+            success: false,
+            errors: [
+              {
+                __typename: 'GraphQLApplicationError',
+                code: 'TOO_MANY_REQUEST',
+                message: 'Too many requests',
+              },
+            ],
+          },
+        },
+      });
+    }
+    return null;
+  },
+  'onboarding:phone-code-invalid': (op) => {
+    const name = op.operationName ?? '';
+    if (name === 'captchaRequestAuthCode' || name === 'userPhoneRegistrationInitiate') {
+      return of({ data: { [name]: { __typename: 'SuccessPayload', success: true, errors: [] } } });
+    }
+    if (name === 'userLogin' || name === 'userPhoneRegistrationValidate') {
+      return of({
+        data: {
+          [name]: {
+            __typename: 'AuthTokenPayload',
+            authToken: null,
+            totpRequired: false,
+            errors: [
+              {
+                __typename: 'GraphQLApplicationError',
+                code: 'PHONE_CODE_ERROR',
+                message: 'Invalid code',
+              },
+            ],
+          },
+        },
+      });
+    }
+    return null;
+  },
+  'onboarding:phone-too-many-attempts': (op) => {
+    const name = op.operationName ?? '';
+    if (name === 'captchaRequestAuthCode' || name === 'userPhoneRegistrationInitiate') {
+      return of({ data: { [name]: { __typename: 'SuccessPayload', success: true, errors: [] } } });
+    }
+    if (name === 'userLogin' || name === 'userPhoneRegistrationValidate') {
+      return of({
+        data: {
+          [name]: {
+            __typename: 'AuthTokenPayload',
+            authToken: null,
+            totpRequired: false,
+            errors: [
+              {
+                __typename: 'GraphQLApplicationError',
+                code: 'TOO_MANY_REQUEST',
+                message: 'Too many attempts',
+              },
+            ],
+          },
+        },
+      });
+    }
+    return null;
+  },
+  'onboarding:phone-not-allowed': (op) => {
+    const name = op.operationName ?? '';
+    if (name === 'captchaRequestAuthCode' || name === 'userPhoneRegistrationInitiate') {
+      return of({ data: { [name]: { __typename: 'SuccessPayload', success: true, errors: [] } } });
+    }
+    if (name === 'userLogin' || name === 'userPhoneRegistrationValidate') {
+      return of({
+        data: {
+          [name]: {
+            __typename: 'AuthTokenPayload',
+            authToken: null,
+            totpRequired: false,
+            errors: [
+              {
+                __typename: 'GraphQLApplicationError',
+                code: 'PHONE_NOT_ALLOWED_TO_ONBOARD_ERROR',
+                message: 'Phone not allowed',
+              },
+            ],
+          },
+        },
+      });
+    }
+    return null;
+  },
 };
 
 export const isDevScenarioAvailable = (instanceId: string): boolean =>
