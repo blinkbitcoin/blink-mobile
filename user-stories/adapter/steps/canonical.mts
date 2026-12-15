@@ -115,10 +115,22 @@ export default [
   ]),
   When('I pull to refresh', () => [swipe('down')]),
   When('I slide to transfer', () => [swipe('right', textStartsWith('Transfer '))]),
-  When('I type {string} into {string}', (value, field) =>
+  When('I type {string} into {string}', (value, field) => {
     // On Android, hideKeyboard presses Back, which closes full-screen Search modals (onRequestClose).
-    field === 'Search' ? [type(value, text(field))] : [type(value, text(field)), hideKeyboard()],
-  ),
+    if (field === 'Search') return [type(value, text(field))];
+    // El Salvador 8-digit fixture numbers fail validation under US (+1) / EU country defaults.
+    if (field === 'Phone Number' && value === '66667777') {
+      return [
+        tap(textStartsWith('+')),
+        wait(500),
+        type('salv'),
+        tap(dynamicText('El Salvador (+503)')),
+        wait(500),
+        type(value, text(field)),
+      ];
+    }
+    return [type(value, text(field)), hideKeyboard()];
+  }),
   When('I background and return to the app', () => [background(), launch({ clearState: false })]),
   When('I go offline', () => [setNetwork(false)]),
   When('I go back online', () => [setNetwork(true)]),

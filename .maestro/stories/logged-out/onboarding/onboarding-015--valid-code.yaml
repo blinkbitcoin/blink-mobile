@@ -151,6 +151,35 @@ tags:
     commands:
       - tapOn:
           text: Use SMS
+- tapOn:
+    text: \+.*
+- waitForAnimationToEnd:
+    timeout: 500
+- inputText: salv
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)El Salvador \(\+503\)
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)El Salvador \(\+503\)
+- runFlow:
+    label: 'story-contract: case differs: "El Salvador (+503)"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: El Salvador \(\+503\)
+- waitForAnimationToEnd:
+    timeout: 500
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -174,7 +203,6 @@ tags:
       - tapOn:
           text: Phone Number
 - inputText: "66667777"
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

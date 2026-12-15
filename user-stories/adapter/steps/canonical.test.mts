@@ -75,6 +75,18 @@ describe('canonical step matchers', () => {
       ],
       ['When I type "lolita" into "Search"', [type('lolita', text('Search'))], null],
       [
+        'When I type "66667777" into "Phone Number"',
+        [
+          tap(textStartsWith('+')),
+          wait(500),
+          type('salv'),
+          tap(dynamicText('El Salvador (+503)')),
+          wait(500),
+          type('66667777', text('Phone Number')),
+        ],
+        null,
+      ],
+      [
         'When I background and return to the app',
         [background(), launch({ clearState: false })],
         null,
