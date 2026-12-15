@@ -364,6 +364,26 @@ export const DeveloperScreen: React.FC = () => {
             />
           )}
           {__DEV__ && (
+            <BtcMapFixtureControls
+              mode={btcMapFixtureMode}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {__DEV__ && (
+            <SanctionedRegionControls
+              mode={sanctionedRegionMode}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {__DEV__ && (
             <SeedContactsControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
           )}
           {__DEV__ && (
@@ -625,26 +645,6 @@ export const DeveloperScreen: React.FC = () => {
               </>
             )}
             <Text selectable>{appCheckToken}</Text>
-            {__DEV__ && (
-              <BtcMapFixtureControls
-                mode={btcMapFixtureMode}
-                buttonStyles={{
-                  selected: styles.selectedInstanceButton,
-                  notSelected: styles.notSelectedInstanceButton,
-                }}
-                headerStyle={styles.textHeader}
-              />
-            )}
-            {__DEV__ && (
-              <SanctionedRegionControls
-                mode={sanctionedRegionMode}
-                buttonStyles={{
-                  selected: styles.selectedInstanceButton,
-                  notSelected: styles.notSelectedInstanceButton,
-                }}
-                headerStyle={styles.textHeader}
-              />
-            )}
             {__DEV__ && (
               <CirclesFixtureControls
                 mode={circlesFixtureMode}

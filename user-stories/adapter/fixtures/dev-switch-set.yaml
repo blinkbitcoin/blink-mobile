@@ -22,7 +22,7 @@ appId: ${APP_ID}
     commands:
       - scrollUntilVisible:
           element: ${output['dev-switch'].flag}
-          speed: 40
+          speed: 75
           timeout: 60000
           centerElement: true
       - tapOn:
