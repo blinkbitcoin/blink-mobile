@@ -11,8 +11,8 @@ Feature: As a returning user, I want to retry, so that a hiccup does not end the
 
   Scenario: Restore fails
     Given I am not logged in
-    And network fault injection is active
-    When I tap "Login"
+    And dev scenario "account:restore-fail" is active
+    When I tap "Log in / Restore"
     And I tap "Restore wallet"
     And I press "Accept"
     Then the toast "Failed to restore wallet. Please try again." appears

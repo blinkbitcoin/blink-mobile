@@ -12,6 +12,6 @@ Feature: As a user with several wallets, I want to pick one, so that I restore t
     Given I am not logged in
     And non-custodial accounts are enabled
     And dev scenario "account:cloud:restore-many" is active
-    When I tap "Login"
+    When I tap "Log in / Restore"
     And I tap "Google Drive"
     Then I see "Choose a wallet"

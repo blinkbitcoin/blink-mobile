@@ -12,6 +12,7 @@ Feature: As a non-custodial user restoring during an outage, I want to be told i
 
   Scenario: The operators do not answer
     Given I am not logged in
-    And network fault injection is active
-    When I tap "Login"
+    And dev scenario "account:restore-outage" is active
+    When I tap "Log in / Restore"
+    And I tap "Restore wallet"
     Then I see "Operator unreachable", "Try again later" and "Close"

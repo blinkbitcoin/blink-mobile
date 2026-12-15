@@ -10,8 +10,9 @@ Feature: As a returning user, I want to stop for now, so that I come back later.
 
   Scenario: Giving up for now
     Given I am not logged in
-    And network fault injection is active
-    When I tap "Login"
+    And dev scenario "account:restore-outage" is active
+    When I tap "Log in / Restore"
+    And I tap "Restore wallet"
     Then I see "Operator unreachable"
     When I tap "Close"
     Then I see "Restore wallet"

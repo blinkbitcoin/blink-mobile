@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { createInFlightGuard, type InFlightStatus } from '@app/hooks/use-in-flight-guard';
@@ -112,6 +113,9 @@ export const useRestoreWallet = () => {
         }
 
         try {
+          if (__DEV__ && getDevScenario() === 'account:restore-fail') {
+            throw new Error('Simulated restore failure');
+          }
           const lookup = await findSelfCustodialAccountByMnemonic(normalized);
           if (lookup.status === StorageReadStatus.ReadFailed) throw lookup.error;
 

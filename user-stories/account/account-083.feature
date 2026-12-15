@@ -13,7 +13,7 @@ Feature: As a user who set a backup password, I want to enter it, so that my bac
     Given I am not logged in
     And non-custodial accounts are enabled
     And dev scenario "account:cloud:restore-encrypted" is active
-    When I tap "Login"
+    When I tap "Log in / Restore"
     And I tap "Google Drive"
     Then I see "Enter your encryption password"
     When I type "wrongpassword" and tap "Restore wallet"

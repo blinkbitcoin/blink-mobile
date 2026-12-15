@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
@@ -57,6 +58,15 @@ export const useBackupMethods = () => {
   /** The phrase is read from the keychain here, on the credential tap, rather than eagerly
    *  on mount: cloud and manual leave this screen and load it themselves. */
   const handleCredentialBackup = useCallback(async () => {
+    if (__DEV__ && getDevScenario() === 'account:password-manager-save') {
+      toastShow({
+        message: LL.BackupScreen.BackupMethod.passwordManagerBackupSaved(),
+        type: 'success',
+        LL,
+      });
+      completeBackup({ method: BackupMethod.Keychain });
+      return;
+    }
     const mnemonic = await loadMnemonic();
     const identityPubkey = mnemonic
       ? await deriveWalletIdentityPubkey(mnemonic, network).catch((err) => {
