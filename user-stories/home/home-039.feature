@@ -12,8 +12,8 @@ Feature: As a non-custodial user, I want my balance even when no price can be ha
   rate available".
 
   Scenario: No rate anywhere
-    Given network fault injection is active
-    And a funded non-custodial wallet on regtest
+    Given my Bitcoin Balance holds 25000 sats
+    And dev scenario "home:no-rate" is active
     And I am on Home
     When Home loads
     Then I see text "25,000 SAT"
