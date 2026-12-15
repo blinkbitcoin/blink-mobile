@@ -12,8 +12,13 @@ Feature: As a returning user, I want a bad word order explained, so that I check
 
   Scenario: An invalid phrase
     Given I am not logged in
-    And network fault injection is active
-    When I tap "Login"
+    And non-custodial accounts are enabled
+    And dev scenario "account:restore:invalid" is active
+    When I tap "Log in / Restore"
+    And I tap "Non-custodial"
+    And I tap "Continue"
     And I tap "Manual backup"
+    And I tap "Paste"
+    And I tap "Next 6 words"
     Then "Restore wallet" is disabled
     And I see "Invalid backup phrase. Please check if the word order is correct."

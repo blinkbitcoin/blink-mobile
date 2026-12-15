@@ -11,8 +11,11 @@ Feature: As a returning user, I want to paste my phrase, so that I do not type i
 
   Scenario: Pasting the whole phrase
     Given I am not logged in
-    And network fault injection is active
-    When I tap "Login"
+    And non-custodial accounts are enabled
+    And dev scenario "account:restore:valid" is active
+    When I tap "Log in / Restore"
+    And I tap "Non-custodial"
+    And I tap "Continue"
     And I tap "Manual backup"
     And I tap "Paste"
     Then I see "Enter first 6 words of your backup phrase"

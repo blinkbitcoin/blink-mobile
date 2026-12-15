@@ -12,11 +12,14 @@ Feature: As a non-custodial user, I want to type my phrase, so that I can restor
 
   Scenario: Typing the phrase
     Given I am not logged in
-    And network fault injection is active
-    When I tap "Login"
+    And non-custodial accounts are enabled
+    And dev scenario "account:restore:valid" is active
+    When I tap "Log in / Restore"
+    And I tap "Non-custodial"
+    And I tap "Continue"
     And I tap "Manual backup"
+    And I tap "Paste"
+    And I tap "Next 6 words"
     Then I see "Restore wallet"
-    When I tap "Next 6 words"
-    And I tap "Restore wallet"
     And I press "Accept"
     Then I see "Welcome to non-custodial Blink"

@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useBip39Input } from '@app/hooks/use-bip39-input';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -40,7 +41,13 @@ export const useRestorePhrase = ({ step, initialWords }: RestorePhraseParams) =>
    *  promise rejection; report and toast it instead, and let the user type manually. */
   const handlePasteFromClipboard = useCallback(async () => {
     try {
-      const text = await Clipboard.getString();
+      const scenario = __DEV__ ? getDevScenario() : null;
+      const text =
+        scenario === 'account:restore:valid'
+          ? 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about'
+          : scenario === 'account:restore:invalid'
+            ? 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon'
+            : await Clipboard.getString();
       if (text) handlePaste(text);
     } catch (err) {
       reportError('Restore phrase clipboard read', err);
