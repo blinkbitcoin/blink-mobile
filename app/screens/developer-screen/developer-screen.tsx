@@ -386,6 +386,16 @@ export const DeveloperScreen: React.FC = () => {
             />
           )}
           {__DEV__ && (
+            <SimulatedOutageControls
+              outage={simulatedOutage}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {__DEV__ && (
             <SanctionedRegionControls
               mode={sanctionedRegionMode}
               buttonStyles={{
@@ -474,16 +484,6 @@ export const DeveloperScreen: React.FC = () => {
               })
             }
           />
-          {__DEV__ && (
-            <SimulatedOutageControls
-              outage={simulatedOutage}
-              buttonStyles={{
-                selected: styles.selectedInstanceButton,
-                notSelected: styles.notSelectedInstanceButton,
-              }}
-              headerStyle={styles.textHeader}
-            />
-          )}
           {canInjectSendFaults && (
             <SendFaultControls
               mode={sendFaultMode}
