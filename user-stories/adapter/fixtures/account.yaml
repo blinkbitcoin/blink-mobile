@@ -45,6 +45,30 @@ appId: ${APP_ID}
           timeout: 60000
 - runFlow:
     when:
+      true: ${output.account.kind == 'logged-out'}
+    commands:
+      - extendedWaitUntil:
+          visible: 'Create new account'
+          timeout: 180000
+      - tapOn:
+          text: 'Blink logo'
+          repeat: 3
+          delay: 200
+      - scrollUntilVisible:
+          element: '^Local$'
+          speed: 90
+      - tapOn: '^Local$'
+      - scrollUntilVisible:
+          element: 'Save changes'
+          direction: UP
+      - tapOn: 'Save changes'
+      - launchApp:
+          stopApp: true
+      - extendedWaitUntil:
+          visible: 'Create new account'
+          timeout: 60000
+- runFlow:
+    when:
       true: ${output.account.kind == 'non-custodial'}
     commands:
       - runScript:
