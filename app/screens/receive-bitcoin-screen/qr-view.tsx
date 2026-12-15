@@ -3,6 +3,7 @@ import { usePressScale } from '@app/components/animations';
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
 import { SuccessIconAnimation } from '@app/components/success-animation';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
@@ -79,9 +80,23 @@ const QRViewBase: React.FC<Props> = ({
   } = useTheme();
   const isPayCodeAndCanUsePayCode = isPayCode && canUsePayCode;
 
+  const devScenario = useDevScenario();
+  const [devRegenerated, setDevRegenerated] = React.useState(false);
+  const isDevExpired =
+    __DEV__ && devScenario === 'receive:expired' && type === Invoice.Lightning && !devRegenerated;
+  const effectiveExpired = expired || isDevExpired;
+  const handleRegenerate = () => {
+    setDevRegenerated(true);
+    regenerateInvoiceFn?.();
+  };
+
   const isReady = (!isPayCodeAndCanUsePayCode || Boolean(getFullUri)) && !loading && !err;
   const displayingQR =
-    !completed && !converting && isReady && !expired && (!isPayCode || isPayCodeAndCanUsePayCode);
+    !completed &&
+    !converting &&
+    isReady &&
+    !effectiveExpired &&
+    (!isPayCode || isPayCodeAndCanUsePayCode);
 
   const styles = useStyles();
   const { width, height, scale } = useWindowDimensions();
@@ -191,7 +206,7 @@ const QRViewBase: React.FC<Props> = ({
       );
     }
 
-    if (expired) {
+    if (effectiveExpired) {
       return (
         <View style={[styles.container, style]}>
           <Text type="p2" style={styles.expiredInvoice}>
@@ -199,7 +214,7 @@ const QRViewBase: React.FC<Props> = ({
           </Text>
           <BlinkTertiaryButton
             title={LL.ReceiveScreen.regenerateInvoiceButtonTitle()}
-            onPress={regenerateInvoiceFn}
+            onPress={isDevExpired ? handleRegenerate : regenerateInvoiceFn}
           />
         </View>
       );

@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to refresh an expired request in one tap, so th
 
   Scenario: Regenerate
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "receive:expired" is active
     And I am on "Receive"
     When I tap "Regenerate Invoice"
     Then I see "Lightning invoice"

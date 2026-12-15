@@ -11,8 +11,7 @@ Feature: As a Blink user, I want an expired invoice marked, so that no one pays 
 
   Scenario: Expired
     Given I am logged in
-    And network fault injection is active
+    And dev scenario "receive:expired" is active
     And I am on "Receive"
-    When I tap "Bitcoin"
     Then I see "Invoice has expired"
     And I see "Regenerate Invoice"
