@@ -57,7 +57,7 @@ const UNRESOLVED_VERDICT: RegionCheckVerdict = Object.freeze({
 const RESTRICTED_OVERRIDE_VERDICT: RegionCheckVerdict = Object.freeze({
   countryCode: 'US',
   custodialCreationAllowed: false,
-  restricted: true,
+  restricted: false,
 });
 
 const UNRESTRICTED_OVERRIDE_VERDICT: RegionCheckVerdict = Object.freeze({
