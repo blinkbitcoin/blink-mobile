@@ -15,28 +15,42 @@ export type SelfCustodialScenarioOverride = {
  * - `sc:both:<sats>:<cents>` — override BTC + USD balances and enable Stable Balance
  * - `sc:degraded` — report `ActiveWalletStatus.Degraded`
  */
+let stickyBalanceOverride: SelfCustodialScenarioOverride | null = null;
+
 export const parseSelfCustodialScenario = (
   scenario: string | null,
 ): SelfCustodialScenarioOverride | null => {
-  if (!__DEV__ || !scenario?.startsWith('sc:')) return null;
+  if (!__DEV__ || !scenario) {
+    stickyBalanceOverride = null;
+    return null;
+  }
+  if (!scenario.startsWith('sc:')) return stickyBalanceOverride;
   const parts = scenario.split(':');
-  if (parts[1] === 'degraded') return { status: ActiveWalletStatus.Degraded };
+  if (parts[1] === 'degraded')
+    return { ...stickyBalanceOverride, status: ActiveWalletStatus.Degraded };
   if (parts[1] === 'fund') {
     const btcSats = Number(parts[2] ?? '10000');
-    return Number.isFinite(btcSats) ? { btcSats } : null;
+    const res = Number.isFinite(btcSats) ? { btcSats } : null;
+    if (res) stickyBalanceOverride = res;
+    return res;
   }
   if (parts[1] === 'dollar') {
     const usdCents = Number(parts[2] ?? '0');
-    return Number.isFinite(usdCents) ? { usdCents, stableBalance: true } : null;
+    const res = Number.isFinite(usdCents) ? { usdCents, stableBalance: true } : null;
+    if (res) stickyBalanceOverride = res;
+    return res;
   }
   if (parts[1] === 'both') {
     const btcSats = Number(parts[2] ?? '10000');
     const usdCents = Number(parts[3] ?? '0');
-    return Number.isFinite(btcSats) && Number.isFinite(usdCents)
-      ? { btcSats, usdCents, stableBalance: true }
-      : null;
+    const res =
+      Number.isFinite(btcSats) && Number.isFinite(usdCents)
+        ? { btcSats, usdCents, stableBalance: true }
+        : null;
+    if (res) stickyBalanceOverride = res;
+    return res;
   }
-  return null;
+  return stickyBalanceOverride;
 };
 
 export const applySelfCustodialScenarioWallets = (
