@@ -25,6 +25,7 @@ import { buildConversionType } from "../bridge"
 import { SparkToken } from "../config"
 import { ScRail } from "../measurement"
 
+import { centMovedSats, dollarSatsAmount } from "./dollar-quote"
 import {
   createGetFeeOnchain,
   createSendMutationOnchain,
@@ -91,8 +92,13 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
       WalletCurrency.Btc,
     ).amount
   /** The address fixes nothing, but the amount is in sats as an invoice's is: review's
-   *  fee is what the conversion takes and the tier's fee (SA5-IA). */
-  const dollarPolicy: DollarQuotePolicy = { kind: "fixedAmount", usdbToSats }
+   *  fee is what the conversion takes and the tier's fee (SA5-IA). Its quote is held at
+   *  the slide by the USDB it spends (blink-wip#2503). */
+  const dollarPolicy: DollarQuotePolicy = {
+    kind: "fixedAmount",
+    usdbToSats,
+    quoteRef: { movedSats: centMovedSats(convertMoneyAmount) },
+  }
 
   const feePolicy = sendAllFeePolicy(sendMax, sendingWalletDescriptor.currency)
   const isSendingMax = feePolicy !== undefined
@@ -100,7 +106,10 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
   const prepareParams = {
     sdk,
     paymentRequest: address,
-    amount: BigInt(btcAmount.amount),
+    /** From dollars, the sats are read at the send: with no display price (sats-only
+     *  mode) they are not finite, and the quote fails instead of the detail. */
+    amount: isUsdSend ? undefined : BigInt(btcAmount.amount),
+    readAmount: isUsdSend ? () => dollarSatsAmount(btcAmount.amount) : undefined,
     dollar: isUsdSend ? dollarPolicy : undefined,
     conversionOptions: isUsdSend
       ? {

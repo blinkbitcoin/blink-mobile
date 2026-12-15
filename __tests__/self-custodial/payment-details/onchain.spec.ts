@@ -4,12 +4,17 @@ import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import { FeePolicy } from "@breeztech/breez-sdk-spark-react-native"
 
+import { DollarQuoteUnavailableError } from "@app/self-custodial/payment-details/dollar-quote"
 import { createSelfCustodialOnchainPaymentDetails } from "@app/self-custodial/payment-details/onchain"
 import {
   createGetFeeOnchain,
   createSendMutationOnchain,
   sendAllFeePolicy,
 } from "@app/self-custodial/payment-details/send-helpers"
+import {
+  createPriceConverters,
+  satsOnlyPriceOfCurrencyInCurrency,
+} from "@app/utils/price-conversion"
 
 jest.mock("@app/self-custodial/payment-details/send-helpers", () => ({
   sendAllFeePolicy: jest.requireActual("@app/self-custodial/payment-details/send-helpers")
@@ -302,12 +307,32 @@ describe("createSelfCustodialOnchainPaymentDetails from the Dollar wallet", () =
     jest.clearAllMocks()
   })
 
-  it("asks the SDK for the amount in sats, never the cents", () => {
+  it("asks the SDK for the amount in sats, never the cents", async () => {
     const detail = createSelfCustodialOnchainPaymentDetails(usdParams())
 
     expect(detail.settlementAmount.amount).toBe(5_000)
-    expect(lastPrepareParams(createGetFeeOnchain).amount).toBe(BigInt(50_000))
-    expect(lastPrepareParams(createSendMutationOnchain).amount).toBe(BigInt(50_000))
+    expect(await lastPrepareParams(createGetFeeOnchain).readAmount()).toBe(BigInt(50_000))
+    expect(await lastPrepareParams(createSendMutationOnchain).readAmount()).toBe(
+      BigInt(50_000),
+    )
+  })
+
+  /** With no display price (sats-only mode) the sats are not finite: the quote fails,
+   *  never the detail the send screen builds. */
+  it("builds the detail and quotes nothing without a display price", async () => {
+    const satsOnly = createPriceConverters(satsOnlyPriceOfCurrencyInCurrency, "SAT")
+    const detail = createSelfCustodialOnchainPaymentDetails(
+      createParams({
+        unitOfAccountAmount: fiftyDollars,
+        convertMoneyAmount: satsOnly.convertMoneyAmount,
+        sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
+      }),
+    )
+
+    expect(detail.canGetFee).toBe(true)
+    await expect(lastPrepareParams(createGetFeeOnchain).readAmount()).rejects.toThrow(
+      DollarQuoteUnavailableError,
+    )
   })
 
   it("converts USDB to sats on the way out, for review's quote and the send alike", () => {
@@ -329,6 +354,9 @@ describe("createSelfCustodialOnchainPaymentDetails from the Dollar wallet", () =
 
     const { dollar } = lastPrepareParams(createGetFeeOnchain)
     expect(dollar.kind).toBe("fixedAmount")
+    // The send is held to the quote review records, by a cent.
+    expect(dollar.quoteRef).toEqual({ movedSats: expect.any(Number) })
+    expect(lastPrepareParams(createSendMutationOnchain).dollar).toBe(dollar)
     // USDB has 6 decimals: 50,000,000 base units are $50, 5,000 cents.
     expect(dollar.usdbToSats(BigInt(50_000_000))).toBe(50_000)
     expect(convertMoneyAmount).toHaveBeenLastCalledWith(

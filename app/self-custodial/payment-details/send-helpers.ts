@@ -405,7 +405,7 @@ export const createGetFeeOnchain = <T extends WalletCurrency>(
 ): GetFee<T> => {
   return async (): Promise<SelfCustodialFeeResult<T>> => {
     try {
-      const prepared = await prepareSend(params.sdk, toPrepareOptions(params))
+      const { prepared, amount } = await prepareFrom(params)
       assertFeePolicyApplied(params.feePolicy, prepared)
       const fees = extractOnchainFees(prepared)
       if (!fees) {
@@ -418,14 +418,16 @@ export const createGetFeeOnchain = <T extends WalletCurrency>(
       recordSendAllQuote(params.quoteRef, fees[feeTier])
       recordQuoteClock(params.quoteClockRef, prepared)
       /** From dollars, review's fee is what the conversion takes and the tier's fee. */
-      const feeSats = params.dollar
-        ? quoteOfDollarSend(params.dollar, {
-            amount: params.amount,
-            prepared,
-            routingFeeSats: fees[feeTier],
-          }).feeSats
-        : fees[feeTier]
-      return { amount: asGetFeeAmount<T>(feeSats) }
+      if (params.dollar) {
+        const quote = quoteOfDollarSend(params.dollar, {
+          amount,
+          prepared,
+          routingFeeSats: fees[feeTier],
+        })
+        recordDollarQuote(params.dollar.quoteRef, quote)
+        return { amount: asGetFeeAmount<T>(quote.feeSats) }
+      }
+      return { amount: asGetFeeAmount<T>(fees[feeTier]) }
     } catch (err) {
       return feeFailure<T>("Self-custodial onchain fee", err)
     }

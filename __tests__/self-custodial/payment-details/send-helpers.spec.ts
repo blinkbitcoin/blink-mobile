@@ -25,6 +25,7 @@ import {
   setMeasurementContext,
 } from "@app/self-custodial/measurement"
 import { scopeLostAttemptsTo } from "@app/self-custodial/payment-details/lost-attempts"
+import { type DollarQuoteRef } from "@app/self-custodial/payment-details/dollar-quote"
 import { SelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
 import { AccountMode } from "@app/types/account"
 import { ConvertAmountAdjustment } from "@app/types/payment"
@@ -607,16 +608,19 @@ describe("createGetFeeOnchain", () => {
       amount: BigInt(1_980),
       conversionEstimate: { amountIn: BigInt(1_200_000), amountOut: BigInt(1_980) },
     })
+    const quoteRef: DollarQuoteRef = { movedSats: 18 }
 
     const getFee = createGetFeeOnchain(
       {
         sdk: mockSdk,
         paymentRequest: "bc1q...",
-        amount: BigInt(1_980),
+        amount: undefined,
+        readAmount: () => Promise.resolve(BigInt(1_980)),
         conversionOptions: {},
         dollar: {
           kind: "fixedAmount",
           usdbToSats: (baseUnits: bigint) => Number(baseUnits) / 600,
+          quoteRef,
         },
       },
       "medium",
@@ -624,6 +628,10 @@ describe("createGetFeeOnchain", () => {
     const result = await getFee()
 
     expect(result.amount?.amount).toBe(420)
+    expect(mockPrepareSendPayment).toHaveBeenCalledWith(
+      expect.objectContaining({ amount: BigInt(1_980) }),
+    )
+    expect(quoteRef.reviewed?.usdbIn).toBe(BigInt(1_200_000))
   })
 
   it("quotes nothing for a dollar send the SDK quoted without a conversion", async () => {
@@ -875,6 +883,66 @@ describe("createSendMutationOnchain", () => {
 
     expect(result.status).toBe(PaymentSendResult.Failure)
     expect(result.errors?.[0].message).toBe(SelfCustodialErrorCode.NetworkError)
+  })
+
+  /** blink-wip#1602 and #2503, ruled 2026-12-08: a Bitcoin address paid from dollars
+   *  takes the fee on top, so a price that moved shows in the USDB it spends, held to
+   *  review's within a cent or 0.1%. */
+  describe("from dollars, the fee on top", () => {
+    const dollarOnchainQuote = (amountIn: number) => ({
+      paymentMethod: {
+        tag: "BitcoinAddress",
+        inner: {
+          feeQuote: {
+            speedFast: { userFeeSat: BigInt(500), l1BroadcastFeeSat: BigInt(300) },
+            speedMedium: { userFeeSat: BigInt(250), l1BroadcastFeeSat: BigInt(150) },
+            speedSlow: { userFeeSat: BigInt(100), l1BroadcastFeeSat: BigInt(60) },
+          },
+        },
+      },
+      amount: BigInt(1_980),
+      conversionEstimate: { amountIn: BigInt(amountIn), amountOut: BigInt(1_983) },
+    })
+
+    /** Review quotes 1,200,000 USDB; the slide's fresh quote spends `slideUsdbIn`. */
+    const sendAfterReviewSpending = async (slideUsdbIn: number) => {
+      const params = {
+        sdk: mockSdk,
+        paymentRequest: "bc1q...",
+        amount: undefined,
+        readAmount: () => Promise.resolve(BigInt(1_980)),
+        conversionOptions: {},
+        dollar: {
+          kind: "fixedAmount" as const,
+          usdbToSats: (baseUnits: bigint) => Number(baseUnits) / 600,
+          quoteRef: { movedSats: 18 },
+        },
+      }
+      mockPrepareSendPayment.mockResolvedValueOnce(dollarOnchainQuote(1_200_000))
+      await createGetFeeOnchain(params, "medium")()
+      mockPrepareSendPayment.mockResolvedValueOnce(dollarOnchainQuote(slideUsdbIn))
+      return createSendMutationOnchain(params, "medium", {
+        telemetry: telemetryOnchain,
+      })()
+    }
+
+    beforeEach(() => {
+      mockSendPayment.mockResolvedValue({ payment: { id: "p1", status: 0 } })
+    })
+
+    it("sends when the USDB it spends moved by a cent since review", async () => {
+      const result = await sendAfterReviewSpending(1_210_000)
+
+      expect(result.status).toBe(PaymentSendResult.Success)
+      expect(mockSendPayment).toHaveBeenCalledTimes(1)
+    })
+
+    it("says the price moved and sends nothing when it would spend over a cent more", async () => {
+      const result = await sendAfterReviewSpending(1_220_000)
+
+      expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved)
+      expect(mockSendPayment).not.toHaveBeenCalled()
+    })
   })
 })
 
