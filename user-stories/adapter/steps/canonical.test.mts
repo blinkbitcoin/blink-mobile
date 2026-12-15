@@ -134,6 +134,11 @@ describe('canonical step matchers', () => {
       ],
       ['Then I see contact handle "maria"', [expectVisible(dynamicText('maria'))], 'custodial'],
       [
+        'Given non-custodial accounts are enabled',
+        [runFixture('dev-switch', { name: 'non-custodial', on: 'true' })],
+        null,
+      ],
+      [
         'Given a sanctioned region is active',
         [runFixture('dev-switch', { name: 'sanctioned-region', on: 'true' })],
         null,

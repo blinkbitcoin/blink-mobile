@@ -193,6 +193,9 @@ export default [
   Given('an unrestricted region is active', () => [], {
     fixtures: [fixture('dev-switch', { name: 'region-gate', on: 'false' })],
   }),
+  Given('non-custodial accounts are enabled', () => [
+    runFixture('dev-switch', { name: 'non-custodial', on: 'true' }),
+  ]),
   Given('a sanctioned region is active', () => [], {
     fixtures: [fixture('dev-switch', { name: 'sanctioned-region', on: 'true' })],
   }),
