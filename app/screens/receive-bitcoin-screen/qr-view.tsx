@@ -151,7 +151,12 @@ const QRViewBase: React.FC<Props> = ({
       const uri = getFullUri({ uppercase: true });
 
       return (
-        <View accessible style={[styles.container, style]} {...testProps('QR-Code')}>
+        <View
+          accessible
+          accessibilityLabel="QR-Code"
+          style={[styles.container, style]}
+          {...testProps('QR-Code')}
+        >
           <View>
             <QRCode
               size={qrSize}
