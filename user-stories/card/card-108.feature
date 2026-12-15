@@ -14,6 +14,7 @@ Feature: As a cardholder, I want closing to check my balance at the last moment,
     Given dev scenario "card:balance-error" is active
     And I am on "Blink Card"
     When I tap the "Card settings" icon
+    And I expand "Danger zone"
     And I scroll to and tap "Close card account"
     Then I see "Warning"
     And I see "We couldn't check your card balance. Please try again in a moment."

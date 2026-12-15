@@ -14,6 +14,7 @@ Feature: As a cardholder, I want to close my card for good, so that it can never
     Given a Blink Card backend is available
     And I am on "Blink Card"
     When I tap the "Card settings" icon
+    And I expand "Danger zone"
     And I scroll to and tap "Close card account"
     And I tap "close"
     And I tap "Confirm"

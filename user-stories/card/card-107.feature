@@ -13,5 +13,6 @@ Feature: As a cardholder, I want to be stopped while money is on the card, so th
     Given a Blink Card backend is available
     And I am on "Blink Card"
     When I tap the "Card settings" icon
+    And I expand "Danger zone"
     And I scroll to and tap "Close card account"
     Then I see "Warning"
