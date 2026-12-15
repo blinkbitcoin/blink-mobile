@@ -41,7 +41,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Continue
+        text: (?-i)Let's go
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -49,14 +49,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Continue
+          text: (?-i)Let's go
 - runFlow:
-    label: 'story-contract: case differs: "Continue"'
+    label: "story-contract: case differs: \"Let's go\""
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Continue
+          text: Let's go
 - extendedWaitUntil:
     visible:
       text: The Blink Card

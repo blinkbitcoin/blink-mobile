@@ -14,7 +14,7 @@ Feature: As a Blink user, I want to know which benefits exist today, so that I d
   Scenario: The included features
     Given a Blink Card backend is available
     When I open the deep link "blink://card/onboarding"
-    And I tap "Continue"
+    And I tap "Let's go"
     And I tap "Continue"
     Then I see "Blink Card"
     And I see "Personal account manager"
