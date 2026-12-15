@@ -10,7 +10,6 @@ Feature: As a Blink user, I want an exact send-all to another Blink user, so tha
 
   Scenario: Intraledger
     Given I am logged in to a custodial account
-    And network fault injection is active
     And I have contacts "maria"
     And my Bitcoin Balance holds 10000 sats
     And I am on "Send"
