@@ -12,6 +12,6 @@ Feature: As a Blink user, I want to remove a profile from this phone, so that it
   Scenario: Removing an inactive profile
     Given dev scenario "account:profiles-multi" is active
     And I am on the profile screen
-    When I tap text "alice@10.0.2.2:3000"
+    When I tap the "Close" icon
     And I tap "Confirm"
     Then Home opens
