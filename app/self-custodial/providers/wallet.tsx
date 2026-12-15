@@ -1,4 +1,5 @@
 import { useFeatureFlags } from '@app/config/feature-flags-context';
+import { useNonCustodialLightningAddressOverride } from '@app/config/non-custodial-username-override';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { NO_TRANSACTIONS, type NormalizedTransaction } from '@app/types/transaction';
 import { AccountType, type ActiveWalletState, ActiveWalletStatus } from '@app/types/wallet';
@@ -290,6 +291,9 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
    */
   const activeAccountTransactions = isSdkOnActiveAccount ? allTransactions : NO_TRANSACTIONS;
 
+  const devLightningAddressOverride = useNonCustodialLightningAddressOverride();
+  const effectiveLightningAddress = devLightningAddressOverride ?? lightningAddress;
+
   const value = useMemo(
     (): SelfCustodialWalletContextValue => ({
       wallets,
@@ -299,7 +303,7 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
       retry,
       sdk,
       connectedAccountId,
-      lightningAddress,
+      lightningAddress: effectiveLightningAddress,
       isStableBalanceActive,
       lastPaymentEventKey,
       lastReceivedPaymentId,
@@ -317,7 +321,7 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
       retry,
       sdk,
       connectedAccountId,
-      lightningAddress,
+      effectiveLightningAddress,
       isStableBalanceActive,
       lastPaymentEventKey,
       lastReceivedPaymentId,

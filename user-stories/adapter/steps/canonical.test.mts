@@ -161,7 +161,7 @@ describe('canonical step matchers', () => {
     assert.equal((await steps.resolve('When I swipe diagonally')).kind, 'pending');
     assert.equal((await steps.resolve('When I swipe the QR code diagonally')).kind, 'pending');
     const cases: readonly (readonly [string, readonly string[], string | null])[] = [
-      ['Given my username is "satoshi"', ['backend:non-custodial-username'], 'non-custodial'],
+      ['Given my username is "satoshi"', [], 'non-custodial'],
       ['Given I have contacts "maria,jose"', [], 'non-custodial'],
       ['Given my Dollar Balance holds $5', ['backend:spark-dollar-token'], 'non-custodial'],
       ['Given a Blink Card backend is available', ['backend:card'], 'custodial'],
@@ -199,7 +199,7 @@ describe('canonical step matchers', () => {
       ['Given a second custodial profile is saved', [], 'non-custodial'],
       ['Given I have completed every Learn section', [], 'custodial'],
       ['Given I have completed every Learn section', ['backend:quiz-progress'], 'non-custodial'],
-      ['Given a logged-out tab session is open', ['backend:logged-out-tab-session'], 'logged-out'],
+      ['Given a logged-out tab session is open', [], 'logged-out'],
       ['Given quiz rewards are enabled on the backend', [], 'custodial'],
       ['When I complete the first Learn section', [], 'custodial'],
       ['Then I see the lesson marked completed', [], 'custodial'],

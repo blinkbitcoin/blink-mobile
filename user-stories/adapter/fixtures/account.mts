@@ -46,6 +46,10 @@ export type AccountResult = {
   readonly contacts?: string;
   /** 'true' when account.yaml should upgrade the trial Level 0 account to Level 1 via local SMS. */
   readonly upgradeToLevel1?: string;
+  /** Username override for account.yaml to set on a non-custodial wallet. */
+  readonly username?: string;
+  /** 'true' when account.yaml should open the Primary tab navigator while logged out. */
+  readonly loggedOutTabs?: string;
 };
 
 export type AccountDeps = {
@@ -190,7 +194,13 @@ const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<Acco
 const MODES: ReadonlySet<string> = new Set(['enhanced', 'incognito']);
 
 /** What a non-custodial wallet can be asked for: it is made on the device, not the backend. */
-const NON_CUSTODIAL: ReadonlySet<string> = new Set(['kind', 'mode', 'extraCustodial', 'contacts']);
+const NON_CUSTODIAL: ReadonlySet<string> = new Set([
+  'kind',
+  'mode',
+  'extraCustodial',
+  'contacts',
+  'username',
+]);
 
 /**
  * A non-custodial wallet: the app makes it on the device (its keys never leave it), so the
@@ -201,11 +211,14 @@ const nonCustodial = async (deps: AccountDeps, params: FixtureParams): Promise<A
   const other = Object.keys(params).filter((key) => !NON_CUSTODIAL.has(key));
   if (other.length > 0)
     throw new Error(`account: a non-custodial wallet cannot be given ${other.join(', ')} yet`);
-  const { mode = 'enhanced', extraCustodial, contacts } = params;
+  const { mode = 'enhanced', extraCustodial, contacts, username } = params;
   if (!MODES.has(mode)) throw new Error(`account: no mode "${mode}" (enhanced or incognito)`);
-  const base: AccountResult = contacts
-    ? { kind: 'non-custodial', mode, contacts }
-    : { kind: 'non-custodial', mode };
+  const base: AccountResult = {
+    kind: 'non-custodial',
+    mode,
+    ...(contacts ? { contacts } : {}),
+    ...(username && username !== 'none' ? { username } : {}),
+  };
   if (extraCustodial === 'true') {
     const phone = `${COUNTRY_CODE}${deps.newNationalNumber()}`;
     const extraToken = await login(deps.backend, phone);
@@ -221,7 +234,9 @@ export const accountFixture =
     unsupported(params);
     const { kind } = params;
     if (kind === 'custodial') return custodial(deps, params);
-    if (kind === 'logged-out') return { kind };
+    if (kind === 'logged-out') {
+      return params.loggedOutTabs === 'true' ? { kind, loggedOutTabs: 'true' } : { kind };
+    }
     if (kind === 'non-custodial') return nonCustodial(deps, params);
     throw new Error(`account: no kind "${String(kind)}" (custodial, non-custodial or logged-out)`);
   };

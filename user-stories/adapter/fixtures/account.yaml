@@ -100,6 +100,22 @@ appId: ${APP_ID}
       - extendedWaitUntil:
           visible: 'Create new account'
           timeout: 120000
+      - runFlow:
+          when:
+            true: ${output.account.loggedOutTabs == 'true'}
+          commands:
+            - tapOn:
+                text: 'Blink logo'
+                repeat: 4
+                delay: 120
+            - scrollUntilVisible:
+                element: 'Open logged-out tabs'
+                speed: 90
+                timeout: 60000
+            - tapOn: 'Open logged-out tabs'
+            - extendedWaitUntil:
+                visible: 'Balances|Send'
+                timeout: 60000
 - runFlow:
     when:
       true: ${output.account.kind == 'non-custodial'}
@@ -183,9 +199,8 @@ appId: ${APP_ID}
                 delay: 200
             - scrollUntilVisible:
                 element: 'Seed contacts'
-                speed: 75
+                speed: 90
                 timeout: 60000
-                centerElement: true
             - tapOn: 'Seed contacts input'
             - inputText: ${output.account.contacts}
             - pressKey: Enter
@@ -193,5 +208,31 @@ appId: ${APP_ID}
             - extendedWaitUntil:
                 visible: 'Contacts seeded'
                 timeout: 30000
+            - back
+            - back
+      - runFlow:
+          when:
+            true: ${output.account.username != null}
+          commands:
+            - tapOn: 'Settings'
+            - scrollUntilVisible:
+                element:
+                  id: 'Version Build Text'
+                speed: 75
+                timeout: 60000
+                centerElement: true
+            - tapOn:
+                id: 'Version Build Text'
+                repeat: 3
+                delay: 200
+            - scrollUntilVisible:
+                element: 'Set non-custodial username'
+                speed: 90
+                timeout: 60000
+            - tapOn:
+                id: 'Input non-custodial username'
+            - inputText: ${output.account.username}
+            - pressKey: Enter
+            - tapOn: 'Set non-custodial username'
             - back
             - back

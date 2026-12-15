@@ -53,13 +53,7 @@ const learnAction = (namespace: string | null) =>
 
 export default [
   // Composable account & user preconditions
-  Given('my username is {string}', (username, { namespace, require }) => {
-    if (namespace === 'non-custodial') {
-      require(backend('non-custodial-username'));
-      return [runFixture('account', { kind: 'non-custodial' })];
-    }
-    return [runFixture('account', { username })];
-  }),
+  Given('my username is {string}', (username) => [runFixture('account', { username })]),
   Given('my Dollar Balance holds ${int}', (dollars, { namespace, require }) => {
     if (namespace === 'non-custodial') {
       require(backend('spark-dollar-token'));
@@ -213,7 +207,7 @@ export default [
     return [runFixture('account', { allQuizzes: 'true' })];
   }),
   Given('a logged-out tab session is open', () => [], {
-    requires: [backend('logged-out-tab-session')],
+    fixtures: [fixture('account', { kind: 'logged-out', loggedOutTabs: 'true' })],
   }),
   Given('my Inner Circle has welcomed people', () => [], {
     fixtures: [fixture('dev-switch', { name: 'circles-fixture', on: 'active' })],

@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"circles-fixture","on":"quiet"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/people/people-030--quiet-month
@@ -141,7 +148,7 @@ tags:
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:
-    text: this month
+    text: \+ 2 this month
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

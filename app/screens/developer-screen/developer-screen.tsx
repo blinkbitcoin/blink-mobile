@@ -33,6 +33,10 @@ import {
   useFeatureFlagOverrides,
 } from '@app/config/feature-flag-overrides';
 import {
+  setNonCustodialLightningAddressOverride,
+  useNonCustodialLightningAddressOverride,
+} from '@app/config/non-custodial-username-override';
+import {
   SANCTIONED_REGION_MODES,
   SanctionedRegionMode,
   setSanctionedRegionMode,
@@ -62,7 +66,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { SeedContactsControls } from '@app/self-custodial/components/seed-contacts-controls';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { useNavigation } from '@react-navigation/native';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button, makeStyles, Text } from '@rn-vui/themed';
 import * as React from 'react';
@@ -106,7 +110,8 @@ export const DeveloperScreen: React.FC = () => {
   const { logout } = useLogout();
   const { saveProfile } = useSaveSessionProfile();
 
-  const { navigate } = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { navigate } = navigation;
   const testBulletins = useTestBulletins();
 
   const { appConfig, saveTokenAndInstance } = useAppConfig();
@@ -637,6 +642,24 @@ export const DeveloperScreen: React.FC = () => {
                 headerStyle={styles.textHeader}
               />
             )}
+            {__DEV__ && (
+              <NonCustodialUsernameControls
+                buttonStyle={styles.button}
+                headerStyle={styles.textHeader}
+              />
+            )}
+            {__DEV__ && (
+              <Button
+                title="Open logged-out tabs"
+                containerStyle={styles.button}
+                onPress={() =>
+                  navigation.dispatch(
+                    CommonActions.reset({ index: 0, routes: [{ name: 'Primary' }] }),
+                  )
+                }
+                {...testProps('Open logged-out tabs')}
+              />
+            )}
           </View>
         </View>
       </ScrollView>
@@ -864,6 +887,39 @@ const BtcMapFixtureControls: React.FC<{
     })}
   </View>
 );
+
+const NonCustodialUsernameControls: React.FC<{
+  buttonStyle: StyleProp<ViewStyle>;
+  headerStyle: StyleProp<TextStyle>;
+}> = ({ buttonStyle, headerStyle }) => {
+  const current = useNonCustodialLightningAddressOverride();
+  const [value, setValue] = React.useState('');
+
+  return (
+    <View>
+      <Text style={headerStyle}>Non-custodial Lightning address</Text>
+      <BlinkInput
+        value={value}
+        onChangeText={setValue}
+        placeholder={current ?? 'maria'}
+        autoCapitalize="none"
+        autoCorrect={false}
+        {...testProps('Input non-custodial username')}
+      />
+      <Button
+        title="Set non-custodial username"
+        containerStyle={buttonStyle}
+        onPress={() => {
+          const trimmed = value.trim();
+          setNonCustodialLightningAddressOverride(
+            trimmed ? (trimmed.includes('@') ? trimmed : `${trimmed}@blink.sv`) : null,
+          );
+        }}
+        {...testProps('Set non-custodial username')}
+      />
+    </View>
+  );
+};
 
 const SANCTIONED_REGION_LABELS: Record<SanctionedRegionMode, string> = {
   [SanctionedRegionMode.Off]: 'Off',
