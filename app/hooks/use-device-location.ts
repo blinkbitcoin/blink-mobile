@@ -86,7 +86,8 @@ const useDeviceLocation = ({
   const persistentState = useContext(PersistentStateContext)?.persistentState;
   const isLocalDevUnrestricted =
     __DEV__ &&
-    persistentState?.blinkInstance?.id === 'Local' &&
+    (persistentState?.blinkInstance?.id === 'Local' ||
+      persistentState?.blinkInstance?.id === 'Staging') &&
     restrictedRegion === FlagOverride.Default;
   const isDetectionBlocked = isAnonMode && !isCustodialFlow;
   const client = useApolloClient();
@@ -285,7 +286,8 @@ export const useIpCountryLookup = (enabled: boolean): IpCountryLookup => {
   const persistentState = useContext(PersistentStateContext)?.persistentState;
   const isLocalDevUnrestricted =
     __DEV__ &&
-    persistentState?.blinkInstance?.id === 'Local' &&
+    (persistentState?.blinkInstance?.id === 'Local' ||
+      persistentState?.blinkInstance?.id === 'Staging') &&
     restrictedRegion === FlagOverride.Default;
   const isLookupEnabled = enabled && !isAnonMode;
   const [ipCountryCode, setIpCountryCode] = useState<CountryCode | undefined>();
