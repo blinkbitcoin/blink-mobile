@@ -11,6 +11,7 @@ Feature: As a Blink user, I want to pay a place from its sheet, so that I need n
   Scenario: Pay this merchant
     Given live BTCMap submission is available
     And I am on "Map"
-    When I tap text "Café Lolita"
+    When I type "lolita" into "Search"
+    And I tap text "Café Lolita"
     And I scroll to and tap "Pay this merchant"
     Then I see "Pay this merchant"

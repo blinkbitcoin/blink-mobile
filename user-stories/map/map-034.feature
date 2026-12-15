@@ -11,5 +11,6 @@ Feature: As a Blink user, I want closed places marked, so that I go elsewhere.
   Scenario: Closed
     Given live BTCMap submission is available
     And I am on "Map"
-    When I tap text "Café Lolita"
+    When I type "lolita" into "Search"
+    And I tap text "Café Lolita"
     Then I see "Closed"

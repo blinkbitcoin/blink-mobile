@@ -12,6 +12,7 @@ Feature: As a Blink user, I want directions to a place in one tap, so that I can
   Scenario: Navigate with Google Maps installed
     Given live BTCMap submission is available
     And I am on "Map"
-    When I tap text "Café Lolita"
+    When I type "lolita" into "Search"
+    And I tap text "Café Lolita"
     And I tap "Navigate"
     Then I see text "Café Lolita"

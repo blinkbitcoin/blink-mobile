@@ -11,6 +11,7 @@ Feature: As an iPhone user, I want directions without installing an app, so that
   Scenario: Navigate without Google Maps on an iPhone
     Given live BTCMap submission is available
     And I am on "Map"
-    When I tap text "Café Lolita"
+    When I type "lolita" into "Search"
+    And I tap text "Café Lolita"
     And I tap "Navigate"
     Then I see text "Café Lolita"

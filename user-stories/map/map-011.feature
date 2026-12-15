@@ -12,7 +12,8 @@ Feature: As a Blink user, I want to know before I set off that a place cannot be
   Scenario: Required app
     Given live BTCMap submission is available
     And I am on "Map"
-    When I tap text "Café Lolita"
+    When I type "lolita" into "Search"
+    And I tap text "Café Lolita"
     Then I see "Needs a specific app to pay"
     And I see text "example.app/pay"
     When I tap text "example.app/pay"

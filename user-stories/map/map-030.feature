@@ -11,6 +11,7 @@ Feature: As a Blink user, I want the map back quickly, so that I keep browsing.
   Scenario: Closing the sheet
     Given live BTCMap submission is available
     And I am on "Map"
-    When I tap text "Café Lolita"
+    When I type "lolita" into "Search"
+    And I tap text "Café Lolita"
     And I pull the list down
     Then I see "Search"

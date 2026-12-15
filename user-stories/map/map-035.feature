@@ -11,7 +11,8 @@ Feature: As a Blink user far away, I want no badge that may be wrong, so that I 
   Scenario: No location
     Given live BTCMap submission is available
     And I am on "Map"
-    When I tap text "Café Lolita"
+    When I type "lolita" into "Search"
+    And I tap text "Café Lolita"
     Then I see "Navigate"
     And I do not see "Open now"
     And I do not see "Closed"

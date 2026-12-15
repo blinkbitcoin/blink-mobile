@@ -12,5 +12,6 @@ Feature: As a Blink user, I want a dead tap explained, so that I copy the detail
   Scenario: Unopenable link
     Given live BTCMap submission is available
     And I am on "Map"
-    When I tap text "Café Lolita"
+    When I type "lolita" into "Search"
+    And I tap text "Café Lolita"
     Then I see "Nothing on this phone can open that link"

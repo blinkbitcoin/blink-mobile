@@ -12,6 +12,7 @@ Feature: As a Blink user, I want a place's contact details, so that I can reach 
   Scenario: Expanding the sheet
     Given live BTCMap submission is available
     And I am on "Map"
-    When I tap text "Café Lolita"
+    When I type "lolita" into "Search"
+    And I tap text "Café Lolita"
     Then I see text "Instagram"
     And I see "Close"
