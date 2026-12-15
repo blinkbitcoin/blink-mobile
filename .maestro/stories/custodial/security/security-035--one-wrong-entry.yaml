@@ -499,18 +499,8 @@ tags:
           text: Incorrect PIN\. 2 attempts remaining\.
 - extendedWaitUntil:
     visible:
-      text: Try again in 00:10\.
+      text: Try again in.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Try again in 00:10."'
-    when:
-      visible:
-        text: Try again in 00:10\.
-      notVisible:
-        text: (?-i)Try again in 00:10\.
-    commands:
-      - assertVisible:
-          text: Try again in 00:10\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

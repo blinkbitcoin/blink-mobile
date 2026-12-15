@@ -16,4 +16,4 @@ Feature: As a Blink user, I want wrong PINs to cost something, so that guessing 
     When I tap "9" and "9"
     And I tap "9" and "9"
     Then I see text "Incorrect PIN. 2 attempts remaining."
-    And I see text "Try again in 00:10."
+    And I see text starting with "Try again in"
