@@ -34,64 +34,7 @@ tags:
     env:
       STORY: custodial/card/card-032--the-introduction
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Card
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Card
-- runFlow:
-    label: 'story-contract: case differs: "Card"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
-    when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
-    commands:
-      - assertVisible:
-          text: Blink Card
+- openLink: blink://card/onboarding
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -116,18 +59,54 @@ tags:
           text: Continue
 - extendedWaitUntil:
     visible:
-      text: for Bitcoiners
+      text: The Blink Card
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "for Bitcoiners"'
+    label: 'story-contract: case differs: "The Blink Card"'
     when:
       visible:
-        text: for Bitcoiners
+        text: The Blink Card
       notVisible:
-        text: (?-i)for Bitcoiners
+        text: (?-i)The Blink Card
     commands:
       - assertVisible:
-          text: for Bitcoiners
+          text: The Blink Card
+- extendedWaitUntil:
+    visible:
+      text: Bitcoiners
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Bitcoiners"'
+    when:
+      visible:
+        text: Bitcoiners
+      notVisible:
+        text: (?-i)Bitcoiners
+    commands:
+      - assertVisible:
+          text: Bitcoiners
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Continue
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Continue
 - extendedWaitUntil:
     visible:
       text: What’s included

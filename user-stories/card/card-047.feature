@@ -11,7 +11,8 @@ Feature: As a Blink user, I want to know who will contact me after a refusal, so
 
   Scenario: Declined
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Close"
+    When I open the deep link "blink://card/onboarding/declined"
     Then I see "We couldn't approve your card application"
     And I see "Your account manager will be in touch."
+    When I tap "Close"
+    Then I see "Balances"

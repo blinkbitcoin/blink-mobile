@@ -13,8 +13,9 @@ Feature: As a new user, I want my new address shown, so that I can share it.
     Given I just upgraded a trial account to Level 1
     When I press "Next"
     And I press "Not now"
-    And I press "Set up Custom Address"
-    And I type "satoshi" and tap "Set Lightning address"
+    And I tap "Set up Custom Address"
+    And I type "satoshi" into "SatoshiNakamoto"
+    And I tap "Set Lightning address"
     Then I see "Lightning address set"
     And I see text "satoshi@blink.sv"
     And I see "All set!"

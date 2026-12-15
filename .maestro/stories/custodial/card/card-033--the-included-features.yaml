@@ -34,13 +34,14 @@ tags:
     env:
       STORY: custodial/card/card-033--the-included-features
       PHASE: steps
+- openLink: blink://card/onboarding
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Continue
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -48,50 +49,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Continue
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: 'story-contract: case differs: "Continue"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Card
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Card
-- runFlow:
-    label: 'story-contract: case differs: "Card"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
-    when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
-    commands:
-      - assertVisible:
-          text: Blink Card
+          text: Continue
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -184,6 +149,28 @@ tags:
     commands:
       - assertVisible:
           text: Some features will be available within 12 months\. The card is ready today\.
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Continue
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Continue
 - extendedWaitUntil:
     visible:
       text: Subscribe

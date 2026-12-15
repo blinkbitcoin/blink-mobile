@@ -82,7 +82,8 @@ export const handleCardScenario = (
     statusOverride = null;
   }
   const status = statusOverride ?? (scenario === 'card:frozen' ? 'LOCKED' : 'ACTIVE');
-  const card = { ...FIXTURE_CARD, status };
+  const cardType = scenario === 'card:physical' ? 'PHYSICAL' : FIXTURE_CARD.cardType;
+  const card = { ...FIXTURE_CARD, status, cardType };
 
   switch (op.operationName) {
     case 'card':

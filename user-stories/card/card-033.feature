@@ -13,11 +13,13 @@ Feature: As a Blink user, I want to know which benefits exist today, so that I d
 
   Scenario: The included features
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Continue"
+    When I open the deep link "blink://card/onboarding"
+    And I tap "Continue"
+    And I tap "Continue"
     Then I see "Blink Card"
     And I see "Personal account manager"
     And I see "On/Off ramping"
     And I see text "in 12 months"
     And I see text "Some features will be available within 12 months. The card is ready today."
-    And I see "Subscribe"
+    When I tap "Continue"
+    Then I see "Subscribe"

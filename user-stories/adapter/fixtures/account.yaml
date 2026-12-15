@@ -134,6 +134,15 @@ appId: ${APP_ID}
             FIXTURE_PARAMS: '{"name":"non-custodial","on":"true"}'
       - runFlow:
           file: dev-switch.yaml
+      # Avoid api.blink.sv regionCheck rate-limiting during parallel E2E runs; stories that
+      # test region restrictions override restrictedRegion explicitly afterward.
+      - runScript:
+          file: ../../../tools/story-contract/maestro/run-fixture.js
+          env:
+            FIXTURE: dev-switch
+            FIXTURE_PARAMS: '{"name":"region-gate","on":"false"}'
+      - runFlow:
+          file: dev-switch.yaml
       - runFlow:
           when:
             true: ${output.account.extraToken != null}

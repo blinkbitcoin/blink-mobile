@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to read the fees before I agree to them, so tha
 
   Scenario: Reading the fee schedule
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Blink Card Fee Schedule"
+    When I open the deep link "blink://card/onboarding/subscribe"
+    And I tap "Blink Card Fee Schedule"
     And I press back
     Then I see "Blink Card Fee Schedule"

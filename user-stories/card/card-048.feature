@@ -12,11 +12,12 @@ Feature: As a new cardholder, I want the next step offered, so that I order the 
 
   Scenario: Approved with no physical card
     Given a Blink Card backend is available
-    And I am on "Blink Card"
+    When I open the deep link "blink://card/onboarding/approved"
     Then I see "Congratulations!"
     And I see "Order physical card"
 
   Scenario: Approved with a physical card
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    Then I see "Dashboard"
+    Given dev scenario "card:physical" is active
+    When I open the deep link "blink://card/onboarding/approved"
+    Then I see "Congratulations!"
+    And I see "Dashboard"

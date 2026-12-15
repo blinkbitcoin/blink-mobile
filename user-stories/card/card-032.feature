@@ -11,7 +11,9 @@ Feature: As a Blink user, I want to see the card before I apply, so that I know 
 
   Scenario: The introduction
     Given a Blink Card backend is available
-    And I am on "Blink Card"
+    When I open the deep link "blink://card/onboarding"
+    And I tap "Continue"
+    Then I see "The Blink Card"
+    And I see "Bitcoiners"
     When I tap "Continue"
-    Then I see text "for Bitcoiners"
-    And I see "What’s included"
+    Then I see "What’s included"
