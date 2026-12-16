@@ -11,21 +11,17 @@ Feature: As a cardholder, I want a P.O. box refused up front, so that the courie
   ("Apartado", "Apdo"), German ("Postfach") or Portuguese ("Caixa postal", "CP").
 
   Scenario: A P.O. box is refused
-    Given dev scenario "card:physical" is active
-    And I am on "Card settings"
-    When I scroll to and tap "Replace card"
-    And I tap "Lost card"
-    And I tap "Continue"
+    Given dev scenario "card:no-address" is active
+    When I open "Order physical card"
+    And I scroll to "Address line 1"
     And I type "P.O. Box 123" into "Address line 1"
     And I hide the keyboard
     Then I see "Cards cannot be delivered to P.O. boxes"
 
   Scenario: In German
-    Given dev scenario "card:physical" is active
-    And I am on "Card settings"
-    When I scroll to and tap "Replace card"
-    And I tap "Lost card"
-    And I tap "Continue"
+    Given dev scenario "card:no-address" is active
+    When I open "Order physical card"
+    And I scroll to "Address line 1"
     And I type "Postfach 12" into "Address line 1"
     And I hide the keyboard
     Then I see "Cards cannot be delivered to P.O. boxes"

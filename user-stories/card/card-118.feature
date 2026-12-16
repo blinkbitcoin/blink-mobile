@@ -12,14 +12,18 @@ Feature: As a cardholder abroad, I want my country's address form, so that the c
   follow the country; changing the country picks its first region.
 
   Scenario: United States
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap text "United States"
+    Given dev scenario "card:no-address" is active
+    When I open "Order physical card"
+    And I scroll to text "El Salvador"
+    And I tap text "El Salvador"
+    And I tap text "United States"
     Then I see "State"
     And I see "ZIP code"
 
   Scenario: Ireland
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap text "Ireland"
+    Given dev scenario "card:no-address" is active
+    When I open "Order physical card"
+    And I scroll to text "El Salvador"
+    And I tap text "El Salvador"
+    And I tap text "Ireland"
     Then I see "Eircode"
