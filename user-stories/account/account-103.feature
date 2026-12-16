@@ -13,6 +13,5 @@ Feature: As a migrating user, I want to retry or go on, so that a failed check d
     Given I am logged in to a custodial account
     And dev scenario "migration:address-error" is active
     When I open Settings and tap "Move to non-custodial"
-    And I tap "Continue"
     Then I see text "There was an error."
     And I see "Try Again" and "Continue"

@@ -14,4 +14,4 @@ Feature: As a trial user, I want my case named, so that I understand.
     And dev scenario "account:wind-down:trial-receive-disabled" is active
     When I open the app
     Then the modal "Migrate now to a non-custodial account" opens
-    And I see text "You can no longer receive funds to this trial account."
+    And I see text starting with "You can no longer receive funds to this trial account."

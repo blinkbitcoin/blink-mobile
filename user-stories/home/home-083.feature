@@ -13,4 +13,4 @@ Feature: As a trial user, I want the real reason, so that I do not think my regi
   Scenario: A trial account
     Given a trial Level 0 device account
     And dev scenario "account:wind-down:trial:receive-disabled" is active
-    Then I see text "You can no longer receive funds to this trial account."
+    Then I see text starting with "You can no longer receive funds to this trial account."

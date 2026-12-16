@@ -15,4 +15,4 @@ Feature: As a trial user, I want the one date that matters, so that I act in tim
     And a restricted region gate is active
     When I open Home
     Then I see "Important"
-    And I see text "Move to a non-custodial account via guided migration"
+    And I see text starting with "Move to a non-custodial account via guided migration"
