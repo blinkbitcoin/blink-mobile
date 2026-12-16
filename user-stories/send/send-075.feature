@@ -18,5 +18,4 @@ Feature: As a Blink user, I want my own invoice treated as a transfer, so that I
     And I press back
     And I tap "Send"
     And I tap "Paste"
-    And I tap "Next"
     Then I see "Transfer funds"
