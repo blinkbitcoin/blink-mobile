@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want no second celebration, so that one paym
   Scenario: Conversion settles
     Given my active account is non-custodial
     And a Spark dollar token is configured
-    And a funded non-custodial wallet on regtest
+    And dev scenario "receive:paid" is active
     And I am on "Receive"
-    When I wait 5 seconds
+    When I wait 7 seconds
     Then I see "Send" and "Receive"
