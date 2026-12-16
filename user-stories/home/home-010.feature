@@ -10,7 +10,7 @@ Feature: As a Blink user whose transfers are gated, I want the button kept in pl
   the Dollar Balance is gated. While the region is pending, a tap does nothing.
 
   Scenario: Region pending
-    Given a restricted region gate is active
+    Given dev scenario "convert:region-pending" is active
     When I tap "Transfer"
     Then I see "Send" and "Receive"
     And I do not see "Transfer funds"

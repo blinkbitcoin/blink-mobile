@@ -1071,6 +1071,25 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
           },
         })
       : null,
+  'onboarding:phone-already-exists': (op) =>
+    op.operationName === 'userLoginUpgrade'
+      ? of({
+          data: {
+            userLoginUpgrade: {
+              __typename: 'AuthTokenPayload',
+              errors: [
+                {
+                  __typename: 'GraphQLApplicationError',
+                  code: 'PHONE_ACCOUNT_ALREADY_EXISTS_ERROR',
+                  message: 'Phone account already exists',
+                },
+              ],
+              success: false,
+              authToken: null,
+            },
+          },
+        })
+      : null,
   'onboarding:kyc-start-fail': (op) =>
     op.operationName === 'kycFlowStart' ? networkError() : null,
   'migration:address-error': (op) => (op.operationName === 'addressScreen' ? networkError() : null),
