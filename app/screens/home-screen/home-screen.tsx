@@ -850,8 +850,13 @@ export const HomeScreen: React.FC = () => {
   /** Disabled while the region resolves so a fast tap cannot reach the gated flow before
    *  the verdict lands; the explanation waits, since it would be wrong for a user who
    *  turns out to be ungated. A sanctioned region disables it outright. */
-  const isTransferDisabled = isDollarBalanceGated || isRestrictedRegion || isRegionPending;
-  const onTransferDisabledPress = isRegionPending ? undefined : onGatedDollarTap;
+  const isTransferDisabled =
+    isDollarBalanceGated ||
+    isRestrictedRegion ||
+    isRegionPending ||
+    isRestrictedRegionEvaluationPending;
+  const onTransferDisabledPress =
+    isRegionPending || isRestrictedRegionEvaluationPending ? undefined : onGatedDollarTap;
 
   /** A gated transfer must not hide the button while something else already disables it:
    *  the disabled button is the user's entry point to the explanation (WalletOverview
