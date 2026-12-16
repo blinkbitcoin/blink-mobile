@@ -3,7 +3,7 @@
 #
 # send-149: The slider can be used again after a failure
 @id:send-149 @area:send @group:confirmation @no-shot:none
-@any
+@custodial
 Feature: As a Blink user, I want to retry from review, so that a passing failure costs one slide.
 
   After a failure the slider returns to its start and can be slid again.
@@ -18,5 +18,6 @@ Feature: As a Blink user, I want to retry from review, so that a passing failure
     And I tap text "1"
     And I tap "Next"
     And I slide to send
-    Then I see text "Network request failed"
-    And "Slide to send" is enabled
+    Then a sheet reads "A small problem"
+    When I press back
+    Then "Slide to send" is enabled

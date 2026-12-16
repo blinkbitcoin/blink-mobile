@@ -123,6 +123,9 @@ export type PrepareSendOptions = {
 export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions) => {
   if (__DEV__) {
     const scenario = getDevScenario();
+    if (scenario === 'send:fee-pending') {
+      return new Promise(() => {});
+    }
     if (scenario === 'send:fee-insufficient') {
       return Promise.reject(new Error('Insufficient funds'));
     }
