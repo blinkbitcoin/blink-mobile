@@ -13,5 +13,4 @@ Feature: As a trial user, I want the button to say I am adding a login, so that 
     And I am on the account screen
     When I scroll to and tap "Backup/upgrade account"
     And I tap "Upgrade to Level 1"
-    And I tap "WhatsApp"
-    Then the button reads "Set up WhatsApp login"
+    Then I see "Set up SMS login"
