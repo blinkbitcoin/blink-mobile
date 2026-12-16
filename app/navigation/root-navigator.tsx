@@ -198,6 +198,7 @@ import {
   RootStackParamList,
 } from "./stack-param-lists"
 import { useBottomTabBarStyle } from "./bottom-tab-bar-style"
+import { TAB_ICON_BOX, TabBarIcon } from "./tab-bar-icon"
 import { useResumeCompletedMigration } from "@app/screens/account-migration/hooks/use-resume-completed-migration"
 
 import { HomeGate } from "./home-gate"
@@ -221,15 +222,24 @@ const DeveloperScreen: React.ComponentType | null = __DEV__
     require("../screens/developer-screen").DeveloperScreen
   : null
 
+// Paragraph 5/Regular, 5 below the icon circle.
 const tabBarLabelStyles = StyleSheet.create({
   label: {
-    paddingBottom: 6,
-    fontSize: 12,
-    fontFamily: fonts.bold,
+    marginTop: 5,
+    fontSize: 10,
+    lineHeight: 13,
+    fontFamily: fonts.regular,
     width: "100%",
     textAlign: "center",
   },
 })
+
+// The navigator's icon box is 31x28; the selected circle needs 32x32.
+const tabBarIconStyles = StyleSheet.create({
+  box: { width: TAB_ICON_BOX, height: TAB_ICON_BOX },
+})
+
+type TabBarIconArgs = { color: string; focused: boolean }
 
 // Heading 2/Bold, as `styles.title`. A `headerTitle` function gets no `headerTitleStyle`, and
 // the library's `HeaderTitle` otherwise draws the platform font at 17 on iOS.
@@ -1409,6 +1419,7 @@ export const PrimaryNavigator = () => {
           tabBarActiveTintColor: colors.accent,
           tabBarInactiveTintColor: colors.textMuted,
           tabBarStyle,
+          tabBarIconStyle: tabBarIconStyles.box,
           tabBarLabel: renderTabBarLabel,
           tabBarHideOnKeyboard: true,
         }}
@@ -1420,8 +1431,10 @@ export const PrimaryNavigator = () => {
             title: LL.HomeScreen.title(),
             tabBarAccessibilityLabel: LL.HomeScreen.title(),
             tabBarButtonTestID: LL.HomeScreen.title(),
-            tabBarIcon: ({ color }: { color: string }) => (
-              <HomeIcon {...testProps("Home")} fill={color} color={color} />
+            tabBarIcon: ({ color, focused }: TabBarIconArgs) => (
+              <TabBarIcon focused={focused}>
+                <HomeIcon {...testProps("Home")} fill={color} color={color} />
+              </TabBarIcon>
             ),
             headerShown: false,
           }}
@@ -1434,8 +1447,10 @@ export const PrimaryNavigator = () => {
             title: LL.PeopleScreen.title(),
             tabBarAccessibilityLabel: LL.PeopleScreen.title(),
             tabBarButtonTestID: LL.PeopleScreen.title(),
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <PeopleTabIcon color={color} focused={focused} />
+            tabBarIcon: ({ color, focused }: TabBarIconArgs) => (
+              <TabBarIcon focused={focused}>
+                <PeopleTabIcon color={color} focused={focused} />
+              </TabBarIcon>
             ),
           }}
         />
@@ -1447,7 +1462,11 @@ export const PrimaryNavigator = () => {
             headerShown: false,
             tabBarAccessibilityLabel: LL.MapScreen.title(),
             tabBarButtonTestID: LL.MapScreen.title(),
-            tabBarIcon: ({ color }: { color: string }) => <MapIcon color={color} />,
+            tabBarIcon: ({ color, focused }: TabBarIconArgs) => (
+              <TabBarIcon focused={focused}>
+                <MapIcon color={color} />
+              </TabBarIcon>
+            ),
           }}
         />
         <Tab.Screen
@@ -1458,8 +1477,10 @@ export const PrimaryNavigator = () => {
             headerShown: false,
             tabBarAccessibilityLabel: LL.EarnScreen.title(),
             tabBarButtonTestID: LL.EarnScreen.title(),
-            tabBarIcon: ({ color }: { color: string }) => (
-              <LearnIcon {...testProps("Earn")} color={color} />
+            tabBarIcon: ({ color, focused }: TabBarIconArgs) => (
+              <TabBarIcon focused={focused}>
+                <LearnIcon {...testProps("Earn")} color={color} />
+              </TabBarIcon>
             ),
           }}
         />

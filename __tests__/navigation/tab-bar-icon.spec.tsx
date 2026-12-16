@@ -1,0 +1,42 @@
+import React from "react"
+import { StyleSheet, View } from "react-native"
+import { render, screen } from "@testing-library/react-native"
+import { ThemeProvider } from "@rn-vui/themed"
+
+import { TabBarIcon } from "@app/navigation/tab-bar-icon"
+import theme from "@app/rne-theme/theme"
+
+const renderIcon = (focused: boolean) =>
+  render(
+    <ThemeProvider theme={theme}>
+      <TabBarIcon focused={focused}>
+        <View testID="glyph" />
+      </TabBarIcon>
+    </ThemeProvider>,
+  )
+
+// The circle is the outermost view; the icon is its only child.
+const boxStyle = () => StyleSheet.flatten(screen.root.props.style)
+
+describe("TabBarIcon", () => {
+  it("draws a 32x32 surfaceInteractive circle behind the icon when focused", () => {
+    renderIcon(true)
+
+    expect(boxStyle()).toMatchObject({ width: 32, height: 32, borderRadius: 16 })
+    expect(boxStyle().backgroundColor).toBe(theme.lightColors?.surfaceInteractive)
+  })
+
+  it("draws no circle when not focused, in a box of the same size", () => {
+    renderIcon(false)
+
+    expect(boxStyle()).toMatchObject({ width: 32, height: 32 })
+    expect(boxStyle().backgroundColor).toBeUndefined()
+  })
+
+  it("centres the icon it is given", () => {
+    renderIcon(true)
+
+    expect(boxStyle()).toMatchObject({ alignItems: "center", justifyContent: "center" })
+    expect(screen.getByTestId("glyph")).toBeTruthy()
+  })
+})

@@ -48,10 +48,12 @@ describe("navigation text faces in root-navigator", () => {
     })
   })
 
-  it("draws tab bar labels in the bold face", () => {
+  it("draws tab bar labels in the regular face at 10/13 (Paragraph 5/Regular)", () => {
     expect(source).toContain("tabBarLabel: renderTabBarLabel")
     styleBlocks("label").forEach((label) => {
-      expect(label).toContain("fontFamily: fonts.bold")
+      expect(label).toContain("fontFamily: fonts.regular")
+      expect(label).toContain("fontSize: 10")
+      expect(label).toContain("lineHeight: 13")
       expect(label).not.toContain("fontWeight")
     })
   })
