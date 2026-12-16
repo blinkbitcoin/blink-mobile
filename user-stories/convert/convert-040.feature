@@ -12,6 +12,6 @@ Feature: As a Blink user, I want a spinner rather than a blank screen, so that I
   Scenario: Region check still pending
     Given dev scenario "convert:region-pending" is active
     And I am on "Home"
-    When I open "Transfer funds"
+    When I tap "Transfer"
     Then I see "Transfer funds"
     And I do not see "Review transfer"
