@@ -20,6 +20,6 @@ Feature: As a returning user, I want a typo caught at once, so that I fix it.
     And I tap "Manual backup"
     And I tap text "Word 1"
     And I type "xyz"
-    And I scroll to "Invalid word, please check the spelling"
+    And I tap text "Enter first 6 words of your backup phrase"
     Then I see "Invalid word, please check the spelling"
     And "Next 6 words" is disabled
