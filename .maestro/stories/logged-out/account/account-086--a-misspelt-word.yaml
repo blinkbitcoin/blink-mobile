@@ -145,6 +145,28 @@ tags:
       - tapOn:
           text: Word 1
 - inputText: xyz
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Word 2
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Word 2
+- runFlow:
+    label: 'story-contract: case differs: "Word 2"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Word 2
 - hideKeyboard
 - extendedWaitUntil:
     visible:
