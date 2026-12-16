@@ -107,13 +107,18 @@ tags:
     commands:
       - assertVisible:
           text: Send to
+- tapOn:
+    text: \+.*
+- waitForAnimationToEnd:
+    timeout: 500
+- inputText: salv
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Phone Number
+        text: (?-i)El Salvador \(\+503\)
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -121,15 +126,16 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Phone Number
+          text: (?-i)El Salvador \(\+503\)
 - runFlow:
-    label: 'story-contract: case differs: "Phone Number"'
+    label: 'story-contract: case differs: "El Salvador (+503)"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Phone Number
-- inputText: "+50366667777"
+          text: El Salvador \(\+503\)
+- waitForAnimationToEnd:
+    timeout: 500
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
