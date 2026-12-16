@@ -178,7 +178,8 @@ export const hasDevSparkTokenScenario = (scenario: string | null): boolean =>
   (scenario?.startsWith('convert:') ?? false) ||
   scenario === 'send:outcome:quote-moved' ||
   scenario === 'send:outcome:converted-not-sent' ||
-  scenario === 'send:outcome:converted-reverting';
+  scenario === 'send:outcome:converted-reverting' ||
+  scenario === 'settings:stable-balance-fail';
 
 export const sparkTokenIdentifierFor = (network: Network): string | null => {
   if (network === Network.Mainnet) return requireMainnetTokenIdentifier();

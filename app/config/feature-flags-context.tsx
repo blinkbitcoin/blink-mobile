@@ -1053,7 +1053,8 @@ export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({ 
     Boolean(
       devScenario?.startsWith('sc:dollar') ||
         devScenario?.startsWith('sc:both') ||
-        devScenario?.startsWith('sc:fund'),
+        devScenario?.startsWith('sc:fund') ||
+        devScenario === 'settings:stable-balance-fail',
     );
 
   const featureFlags: FeatureFlags = {
