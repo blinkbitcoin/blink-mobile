@@ -264,7 +264,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Bitcoin Balance
+        text: (?-i)Bitcoin
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -272,28 +272,28 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Bitcoin Balance
+          text: (?-i)Bitcoin
 - runFlow:
-    label: 'story-contract: case differs: "Bitcoin Balance"'
+    label: 'story-contract: case differs: "Bitcoin"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Bitcoin Balance
+          text: Bitcoin
 - extendedWaitUntil:
     visible:
-      text: Bitcoin Balance
+      text: Bitcoin
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Bitcoin Balance"'
+    label: 'story-contract: case differs: "Bitcoin"'
     when:
       visible:
-        text: Bitcoin Balance
+        text: Bitcoin
       notVisible:
-        text: (?-i)Bitcoin Balance
+        text: (?-i)Bitcoin
     commands:
       - assertVisible:
-          text: Bitcoin Balance
+          text: Bitcoin
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

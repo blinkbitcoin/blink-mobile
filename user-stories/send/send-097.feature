@@ -16,7 +16,6 @@ Feature: As a Blink user in a gated region, I want no switch to a balance I cann
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
     And I enter "1000" sats on the keypad
-    And I tap "Next"
-    And I tap "Bitcoin Balance"
-    Then I see "Bitcoin Balance"
-    And I do not see "Dollar Balance"
+    And I tap "Bitcoin"
+    Then I see "Bitcoin"
+    And I do not see "Dollar"

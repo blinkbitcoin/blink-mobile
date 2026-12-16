@@ -19,5 +19,5 @@ Feature: As a Blink user hiding amounts, I want to peek on review only, so that 
     And I tap "Next"
     And I tap text "1"
     And I tap "Next"
-    And I tap "Bitcoin Balance"
-    Then I see "Bitcoin Balance"
+    And I tap "Bitcoin"
+    Then I see "Bitcoin"
