@@ -151,6 +151,21 @@ tags:
     commands:
       - tapOn:
           text: Danger zone
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Close card account
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Close card account"'
+    when:
+      notVisible:
+        text: (?-i)Close card account
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Close card account
 - extendedWaitUntil:
     visible:
       text: Close card account
