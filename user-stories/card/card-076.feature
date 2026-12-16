@@ -18,6 +18,7 @@ Feature: As a cardholder, I want to paste my details into a checkout, so that I 
     And I tap "Details"
     And I wait 2 seconds
     And I enter "1234" on the keypad
+    And I scroll to "Cardholder name"
     And I tap text "4242 4242 4242 4242"
     Then a toast reads text "Card number has been copied to clipboard"
 
