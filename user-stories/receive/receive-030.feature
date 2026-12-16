@@ -14,4 +14,4 @@ Feature: As a Blink user, I want no request before its amount can be shown, so t
     When I tap "Receive"
     Then I see "Lightning invoice"
     When I tap "Copy"
-    Then I do not see text "Copied"
+    Then I do not see "Invoice has been copied in the clipboard"
