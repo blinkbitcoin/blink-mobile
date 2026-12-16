@@ -95,7 +95,7 @@ export const handleCardScenario = (
     ...FIXTURE_CARD,
     status,
     cardType,
-    ...(scenario === 'card:no-limits' ? { monthlyLimitCents: null } : {}),
+    ...(scenario === 'card:no-limits' ? { monthlyLimitCents: null, spendingLimits: [] } : {}),
   };
 
   switch (op.operationName) {
@@ -312,6 +312,11 @@ export const handleCardScenario = (
       if (scenario === 'card:lock-error') {
         return new Observable((observer) => {
           observer.error(new TypeError('Failed to lock card'));
+        });
+      }
+      if (scenario === 'card:limit-error') {
+        return new Observable((observer) => {
+          observer.error(new TypeError('Failed to update limit'));
         });
       }
       if (scenario === 'card:close-error') {

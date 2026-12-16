@@ -11,7 +11,7 @@ Feature: As a cardholder, I want a bad limit refused, so that I do not lock my c
   saved.
 
   Scenario: Zero is refused
-    Given a Blink Card backend is available
+    Given dev scenario "card:no-limits" is active
     And I am on "Card limits"
     When I scroll to "Daily ATM limits"
     And I type "0" into "Daily ATM limits"

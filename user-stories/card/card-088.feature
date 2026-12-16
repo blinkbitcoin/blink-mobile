@@ -9,6 +9,10 @@ Feature: As a cardholder, I want to know a limit did not change, so that I do no
   A limit save that fails shows "Failed to update limit", and the current limit stays as it was.
 
   Scenario: The save fails
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
+    Given dev scenario "card:limit-error" is active
+    And I am on "Card limits"
+    When I type "2500" into "Monthly spending limits"
+    And I hide the keyboard
+    And I scroll to "Daily ATM limits"
+    And I tap the "Daily ATM limits" input
     Then a toast reads "Failed to update limit"
