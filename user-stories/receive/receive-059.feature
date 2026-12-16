@@ -12,7 +12,7 @@ Feature: As a merchant, I want to keep reading the payment I opened, so that the
   Scenario: Details opened from the splash
     Given I am logged in
     And dev scenario "receive:splash:receive" is active
-    And I am on "Receive"
-    When I tap "Details"
+    When I tap "Receive"
+    And I tap "Details"
     And I wait 5 seconds
-    Then I see "You received"
+    Then I see "Transaction details"
