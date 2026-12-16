@@ -10,11 +10,13 @@ Feature: As a cardholder, I want my verification status named, so that I know wh
   input, or an error.
 
   Scenario: Pending
-    Given a Blink Card backend is available
+    Given dev scenario "card:kyc-pending" is active
+    And I am on "Blink Card"
     When I open "Personal details"
     Then I see "KYC verification pending"
 
   Scenario: Declined
-    Given a Blink Card backend is available
+    Given dev scenario "card:kyc-declined" is active
+    And I am on "Blink Card"
     When I open "Personal details"
     Then I see "KYC verification declined"

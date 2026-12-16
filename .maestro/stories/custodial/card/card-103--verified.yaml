@@ -92,6 +92,28 @@ tags:
     commands:
       - assertVisible:
           text: Blink Card
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Personal details
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Personal details
+- runFlow:
+    label: 'story-contract: case differs: "Personal details"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Personal details
 - extendedWaitUntil:
     visible:
       text: Change KYC information

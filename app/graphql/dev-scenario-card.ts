@@ -196,13 +196,23 @@ export const handleCardScenario = (
               id: 'fixture-account-1',
               firstName: 'Satoshi',
               lastName: 'Nakamoto',
-              onboardingStatus: 'APPROVED',
+              onboardingStatus:
+                scenario === 'card:kyc-pending'
+                  ? 'PROCESSING'
+                  : scenario === 'card:kyc-declined'
+                    ? 'DECLINED'
+                    : 'APPROVED',
               cards: scenario === 'card:none' ? [] : [card],
             },
           },
         },
       });
     case 'cardHolderKyc':
+      if (scenario === 'card:personal-details-error') {
+        return of({
+          errors: [{ message: 'Failed to load verified details' }],
+        });
+      }
       return of({
         data: {
           cardHolder: {
@@ -221,7 +231,12 @@ export const handleCardScenario = (
             defaultAccount: {
               __typename: 'ConsumerAccount',
               id: 'fixture-account-1',
-              onboardingStatus: 'APPROVED',
+              onboardingStatus:
+                scenario === 'card:kyc-pending'
+                  ? 'PROCESSING'
+                  : scenario === 'card:kyc-declined'
+                    ? 'DECLINED'
+                    : 'APPROVED',
               flowType: 'STANDARD',
             },
           },

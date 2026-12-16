@@ -13,6 +13,6 @@ Feature: As a custodial user past the cutoff, I want no way to create a request 
     Given a restricted region gate is active
     And my account is custodial
     And I am on Home
-    When I open "Receive"
+    When I open the deep link "blink://receive"
     Then I see "Send" and "Receive"
     And I do not see "Lightning invoice"

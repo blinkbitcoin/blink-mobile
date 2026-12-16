@@ -9,12 +9,14 @@ Feature: As a cardholder, I want the change button only when it applies, so that
   "Change KYC information" appears only once verification is approved. It does nothing yet.
 
   Scenario: Pending
-    Given a Blink Card backend is available
+    Given dev scenario "card:kyc-pending" is active
+    And I am on "Blink Card"
     When I open "Personal details"
-    Then I see "Blink Card"
+    Then I see "KYC verification pending"
     And I do not see "Change KYC information"
 
   Scenario: Verified
     Given a Blink Card backend is available
     And I am on "Blink Card"
+    When I open "Personal details"
     Then I see "Change KYC information"

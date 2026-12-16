@@ -12,6 +12,6 @@ Feature: As a merchant, I want an unmistakable signal that the payment arrived, 
   Scenario: Paid
     Given I am logged in
     And dev scenario "receive:paid" is active
-    And I am on "Receive"
-    When I wait 1 seconds
+    When I tap "Receive"
+    And I wait 1 seconds
     Then I see text "Success Icon"
