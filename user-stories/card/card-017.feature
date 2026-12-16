@@ -11,7 +11,7 @@ Feature: As a cardholder, I want to close my card for good, so that it can never
   Card has been permanently closed." with "Back to Home".
 
   Scenario: Closing an empty card
-    Given a Blink Card backend is available
+    Given dev scenario "card:empty" is active
     And I am on "Blink Card"
     When I tap the "Card settings" icon
     And I expand "Danger zone"
