@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { AccountType } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
@@ -190,13 +191,23 @@ export const BackupStateProvider: React.FC<React.PropsWithChildren> = ({ childre
     persist(defaultState);
   }, [persist]);
 
+  const devScenario = useDevScenario();
+  const isDevBackedUp =
+    __DEV__ && (devScenario === 'account:backed-up' || devScenario === 'account:manual-backup-ok');
+
   const value = useMemo(
     (): BackupStateContextValue => ({
-      backupState,
+      backupState: isDevBackedUp
+        ? {
+            status: BackupStatus.Completed,
+            method: BackupMethod.Manual,
+            completedMethods: [BackupMethod.Manual],
+          }
+        : backupState,
       setBackupCompleted,
       resetBackupState,
     }),
-    [backupState, setBackupCompleted, resetBackupState],
+    [backupState, isDevBackedUp, setBackupCompleted, resetBackupState],
   );
 
   return <BackupStateContext.Provider value={value}>{children}</BackupStateContext.Provider>;

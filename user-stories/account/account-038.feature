@@ -19,4 +19,5 @@ Feature: As a non-custodial user, I want a file that recovers my bitcoin without
     And I tap "Download bundle"
     Then the modal "Sensitive" opens
     When I tap "Download"
+    And I press back
     Then I see "Emergency exit"

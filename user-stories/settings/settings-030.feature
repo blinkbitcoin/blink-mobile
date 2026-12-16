@@ -11,6 +11,7 @@ Feature: As a non-custodial user, I want to reach my backup again, so that I can
 
   Scenario: The rows show after a backup
     Given my active account is non-custodial
+    And dev scenario "account:backed-up" is active
     When I open Settings
     And I scroll to "Security and Privacy"
     Then I see "Backup phrase" and "Back up your wallet"
