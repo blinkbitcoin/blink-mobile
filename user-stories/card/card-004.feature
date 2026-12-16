@@ -18,4 +18,4 @@ Feature: As a cardholder, I want to know from when the fees apply, so that I rea
     And I scroll to and tap "Blink Card Fee Schedule"
     Then I see text starting with "Effective"
     When I scroll to and tap "Back"
-    Then I see "Subscribe"
+    Then I see "Blink Card Fee Schedule"

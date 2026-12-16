@@ -196,18 +196,18 @@ tags:
           text: Back
 - extendedWaitUntil:
     visible:
-      text: Subscribe
+      text: Blink Card Fee Schedule
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Subscribe"'
+    label: 'story-contract: case differs: "Blink Card Fee Schedule"'
     when:
       visible:
-        text: Subscribe
+        text: Blink Card Fee Schedule
       notVisible:
-        text: (?-i)Subscribe
+        text: (?-i)Blink Card Fee Schedule
     commands:
       - assertVisible:
-          text: Subscribe
+          text: Blink Card Fee Schedule
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
