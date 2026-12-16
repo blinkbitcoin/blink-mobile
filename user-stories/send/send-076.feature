@@ -13,7 +13,6 @@ Feature: As a Blink user, I want to confirm on purpose, so that the check is not
     And I am on "Send"
     When I type "jackie" into "Invoice or Address"
     And I tap "Next"
-    And I tap text "jackie@10.0.2.2:3000 is the right address."
-    And I tap "I'm 100% sure"
+    And I confirm the recipient address
     Then I see text "jackie@10.0.2.2:3000"
     And I see "Add amount"

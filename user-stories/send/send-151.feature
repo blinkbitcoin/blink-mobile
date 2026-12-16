@@ -9,13 +9,12 @@ Feature: As a Blink user, I want a repeat of a settled payment recognised, so th
   The same payment found within 50 minutes shows as sent.
 
   Scenario: Same payment
-    Given I am logged in to a custodial account
-    And my Bitcoin Balance holds 100000 sats
+    Given my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    And I tap text "5"
+    And I enter "1000" sats on the keypad
     And I tap "Next"
     And I slide to send
     Then I see "Sent"
