@@ -584,7 +584,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   }, [route.params?.scanPressed, handleScanPress]);
 
   const EXPIRED_FIXTURE_INVOICE =
-    'lnbc10u1p0x7r5epp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdpl2pkx2ctnv5sxxmmwwd5kgetjypeh2ursdae8g6twvus8g6rfwvs8qun0dfjkxaq8rkx3yf5tcsyz3d73gafnh3cax9rn449d9p5uxz9ezhhypd0elx87sjle52x86fux2ypatgddc6k63n7erqz25le42c4u4ecky03ylcqca784w';
+    'lnbcrt10u1p04uyqqpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypsdqvv4u8q6tjv4jqxqzpucqpf2z5lhuevq3d5lfjslgnfzr4377m5qxp0s66ltk7j96n65nxz4xkspvsjse4ywgnxlfr6ex0ymze2r23yht0g08z5l0sjmml2ukqcmxsqjl0lae';
 
   const readClipboardWithDevScenario = async (): Promise<string> => {
     if (__DEV__) {
@@ -592,7 +592,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
       if (scenario === 'send:clipboard:error') throw new Error('Clipboard unavailable');
       if (scenario === 'send:clipboard:invalid') return 'not-a-valid-destination';
       if (scenario === 'send:clipboard:invalid-amount')
-        return 'bitcoin:bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4?amount=-5';
+        return 'bitcoin:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080?amount=-5';
       if (scenario === 'send:clipboard:expired') return EXPIRED_FIXTURE_INVOICE;
       if (scenario === 'send:lnurl:no-comment') return 'alice@example.com';
       if (

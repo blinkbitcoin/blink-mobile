@@ -11,12 +11,12 @@ Feature: As a Blink user, I want to see that my payment is on its way, so that a
   time now", "Hang tight", then "Still on its way" for as long as it takes.
 
   Scenario: Labels
-    Given dev scenario "send:payment-pending" is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 100000 sats
+    And dev scenario "send:payment-pending" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I enter "1000" sats on the keypad
+    And I enter "50000" sats on the keypad
     And I tap "Next"
     And I slide to send
     Then the slider reads "Reviewing"

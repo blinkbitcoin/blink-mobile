@@ -11,9 +11,9 @@ Feature: As a Blink user, I want to know when a payment is sent but not yet fina
   fail.
 
   Scenario: Pending
-    Given dev scenario "send:payment-status-pending" is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
+    And dev scenario "send:payment-status-pending" is active
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
