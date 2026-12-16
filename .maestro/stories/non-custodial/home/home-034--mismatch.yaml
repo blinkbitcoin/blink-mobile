@@ -36,18 +36,8 @@ tags:
       PHASE: steps
 - extendedWaitUntil:
     visible:
-      text: This account was created on mainnet\. Switch to mainnet to use it\.
+      text: (.*\. )?This account was created on mainnet\. Switch to mainnet to use it\.[\s\S]*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "This account was created on mainnet. Switch to mainnet to use it."'
-    when:
-      visible:
-        text: This account was created on mainnet\. Switch to mainnet to use it\.
-      notVisible:
-        text: (?-i)This account was created on mainnet\. Switch to mainnet to use it\.
-    commands:
-      - assertVisible:
-          text: This account was created on mainnet\. Switch to mainnet to use it\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

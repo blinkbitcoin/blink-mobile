@@ -71,6 +71,7 @@ tags:
     commands:
       - tapOn:
           text: Set up email login
+- hideKeyboard
 - extendedWaitUntil:
     visible:
       text: Send code

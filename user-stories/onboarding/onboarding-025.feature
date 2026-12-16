@@ -13,4 +13,5 @@ Feature: As a new user, I want to know why adding an email matters before I deci
     Given I just upgraded a trial account to Level 1
     When I press "Next"
     And I press "Set up email login"
+    And I hide the keyboard
     Then I see "Send code"

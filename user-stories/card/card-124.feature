@@ -15,4 +15,5 @@ Feature: As a cardholder, I want to change my shipping address, so that a move d
   Scenario: Editing the address
     Given dev scenario "card:shipping-address" is active
     When I open the deep link "blink://card"
+    And I scroll to "Important"
     Then I see "Important"

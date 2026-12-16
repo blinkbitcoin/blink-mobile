@@ -35,6 +35,23 @@ tags:
       STORY: custodial/card/card-124--editing-the-address
       PHASE: steps
 - openLink: blink://card
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Important
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Important"'
+    when:
+      notVisible:
+        text: (?-i)Important
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Important
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Important
