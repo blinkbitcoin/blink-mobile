@@ -114,6 +114,17 @@ describe('canonical step matchers', () => {
         ],
         null,
       ],
+      [
+        'When I accept the card acknowledgement terms',
+        [
+          tap(dynamicText('I accept the E-Sign Consent')),
+          tap(dynamicText('I accept the Issuer’s Privacy Policy, and Blink Card Terms')),
+          tap(textStartsWith('I certify that the information I have provided is accurate')),
+          tap(textStartsWith('I acknowledge that applying for the Blink Card')),
+          tap(text('Accept')),
+        ],
+        null,
+      ],
       ['When I choose Enhanced Mode', [tap(textMatches('Enhanced\\s+Mode'))], null],
       ['When I choose Incognito Mode', [tap(textMatches('Incognito\\s+Mode'))], null],
       [

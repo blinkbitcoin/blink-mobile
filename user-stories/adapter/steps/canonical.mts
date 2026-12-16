@@ -162,6 +162,13 @@ export default [
     tap(textStartsWith('I have reviewed and agree to the')),
     tap(text('Accept')),
   ]),
+  When('I accept the card acknowledgement terms', () => [
+    tap(dynamicText('I accept the E-Sign Consent')),
+    tap(dynamicText('I accept the Issuer’s Privacy Policy, and Blink Card Terms')),
+    tap(textStartsWith('I certify that the information I have provided is accurate')),
+    tap(textStartsWith('I acknowledge that applying for the Blink Card')),
+    tap(text('Accept')),
+  ]),
   When('I choose Enhanced Mode', () => [tap(textMatches('Enhanced\\s+Mode'))]),
   When('I choose Incognito Mode', () => [tap(textMatches('Incognito\\s+Mode'))]),
   When('I select country {string}', (country) => [

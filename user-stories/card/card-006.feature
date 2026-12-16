@@ -13,8 +13,19 @@ Feature: As a Blink user, I want to accept the issuer's terms explicitly, so tha
 
   Scenario: Accepting all four
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Accept"
+    When I open the deep link "blink://card/onboarding/subscribe"
+    And I accept the card subscription terms
+    And I see "Final step"
+    And I tap "Select"
+    And I tap text "Software Developers, Applications"
+    And I tap "Select salary"
+    And I tap text "Less than $25,000"
+    And I tap "Select purpose"
+    And I tap text "Personal spending"
+    And I tap "Select your spending range"
+    And I tap text "Less than $1,000"
+    And I tap "Continue"
+    And I accept the card acknowledgement terms
     Then I see "Processing your application"
     And I see "This can take up to a minute"
 
