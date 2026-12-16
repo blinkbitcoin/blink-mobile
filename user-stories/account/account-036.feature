@@ -16,6 +16,6 @@ Feature: As a Blink user, I want everything support needs in one place, so that 
     When I open Settings and tap "Move to non-custodial"
     Then I see "Contact support", "Reason" and "Account ID"
     And I see "pubKey"
-    When I swipe up
+    When I swipe up on "pubKey"
     And I tap "Copy"
     Then I see "Contact support"

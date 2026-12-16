@@ -71,6 +71,7 @@ describe('canonical step matchers', () => {
       ['When I open the quiz question', [tap(textStartsWith('Earn '))], 'custodial'],
       ['When I open the quiz question', [tap(text('Continue'))], 'non-custodial'],
       ['When I swipe left', [swipe('left')], null],
+      ['When I swipe up on "pubKey"', [swipe('up', text('pubKey'))], null],
       ['When I swipe the QR code left', [swipe('left', a11y('QR-Code'))], null],
       [
         'When I tap the unclaimed deposits banner',
@@ -312,6 +313,7 @@ describe('canonical step matchers', () => {
 
   it('declares explicit capability requirements for non-local/hardware preconditions', async () => {
     assert.equal((await steps.resolve('When I swipe diagonally')).kind, 'pending');
+    assert.equal((await steps.resolve('When I swipe diagonally on "pubKey"')).kind, 'pending');
     assert.equal((await steps.resolve('When I swipe the QR code diagonally')).kind, 'pending');
     const cases: readonly (readonly [string, readonly string[], string | null])[] = [
       ['Given my username is "satoshi"', [], 'non-custodial'],

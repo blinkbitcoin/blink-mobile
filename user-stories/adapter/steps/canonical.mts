@@ -128,6 +128,9 @@ export default [
   When('I swipe {word}', (direction) =>
     DIRECTIONS.has(direction as Direction) ? [swipe(direction as Direction)] : null,
   ),
+  When('I swipe {word} on {string}', (direction, label) =>
+    DIRECTIONS.has(direction as Direction) ? [swipe(direction as Direction, text(label))] : null,
+  ),
   When('I swipe the QR code {word}', (direction) =>
     DIRECTIONS.has(direction as Direction)
       ? [swipe(direction as Direction, a11y('QR-Code'))]
