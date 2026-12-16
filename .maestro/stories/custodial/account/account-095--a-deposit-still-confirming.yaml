@@ -136,6 +136,28 @@ tags:
     commands:
       - tapOn:
           text: Move to non-custodial
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)I understand
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)I understand
+- runFlow:
+    label: 'story-contract: case differs: "I understand"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: I understand
 - extendedWaitUntil:
     visible:
       text: There is a pending deposit to your account

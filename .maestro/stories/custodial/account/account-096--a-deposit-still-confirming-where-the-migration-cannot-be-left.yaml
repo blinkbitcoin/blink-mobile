@@ -54,7 +54,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Migrate now
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -62,21 +62,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Migrate now
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: 'story-contract: case differs: "Migrate now"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
+          text: Migrate now
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Settings
+        text: (?-i)I understand
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -84,65 +84,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Settings
+          text: (?-i)I understand
 - runFlow:
-    label: 'story-contract: case differs: "Settings"'
+    label: 'story-contract: case differs: "I understand"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Settings
-- extendedWaitUntil:
-    visible:
-      text: Account
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Account"'
-    when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
-    commands:
-      - assertVisible:
-          text: Account
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Move to non-custodial
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Move to non-custodial"'
-    when:
-      notVisible:
-        text: (?-i)Move to non-custodial
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Move to non-custodial
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Move to non-custodial
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Move to non-custodial
-- runFlow:
-    label: 'story-contract: case differs: "Move to non-custodial"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Move to non-custodial
+          text: I understand
 - extendedWaitUntil:
     visible:
       text: There is a pending deposit to your account
