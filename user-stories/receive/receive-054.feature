@@ -9,8 +9,7 @@ Feature: As a Blink user, I want my swap kept even when I cancel, so that I do n
   A swap is remembered the moment it is made, even when the sheet is closed without setting an amount.
 
   Scenario: A swap is remembered
-    Given I am logged in
-    And I open Settings and tap "Display currency"
+    Given I am on "Display currency"
     When I type "euro" into "Search"
     And I tap text "EUR - Euro - 🇪🇺"
     And I press back

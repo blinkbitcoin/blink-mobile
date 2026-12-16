@@ -115,9 +115,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
         })
       : null,
   'receive:address-error': (op) =>
-    op.operationName === 'onChainAddressCreate' || op.operationName === 'onChainAddressCurrent'
-      ? networkError()
-      : null,
+    op.operationName === 'onChainAddressCreate' ? networkError() : null,
   'receive:address-pending': (op) =>
     op.operationName === 'onChainAddressCreate' || op.operationName === 'onChainAddressCurrent'
       ? pendingForever()
