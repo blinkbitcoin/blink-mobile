@@ -34,15 +34,18 @@ export const tapping = (shown: string, label = shown) =>
 /** What warns when the text is on screen only in another case. */
 export const caseCheck = (shown: string) =>
   [
+    `- evalScript: ${'$'}{output.storyContractExactCase = false}`,
+    '- runFlow:',
+    '    when:',
+    '      visible:',
+    `        text: (?-i)${shown}`,
+    '    commands:',
+    `      - evalScript: ${'$'}{output.storyContractExactCase = true}`,
     '- runFlow:',
     `    label: 'story-contract: case differs: "${shown}"'`,
     '    when:',
-    '      visible:',
-    `        text: ${shown}`,
-    '      notVisible:',
-    `        text: (?-i)${shown}`,
+    `      "true": ${'$'}{!output.storyContractExactCase}`,
     '    commands:',
-    '      - assertVisible:',
-    `          text: ${shown}`,
+    `      - evalScript: ${'$'}{true}`,
     '',
   ].join('\n');

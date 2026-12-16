@@ -80,16 +80,19 @@ tags:
     visible:
       text: Biometric
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Biometric
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Biometric"'
     when:
-      visible:
-        text: Biometric
-      notVisible:
-        text: (?-i)Biometric
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Biometric
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -116,16 +119,19 @@ tags:
     visible:
       text: Use biometric to authenticate
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Use biometric to authenticate
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Use biometric to authenticate"'
     when:
-      visible:
-        text: Use biometric to authenticate
-      notVisible:
-        text: (?-i)Use biometric to authenticate
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Use biometric to authenticate
+      - evalScript: ${true}
 - assertVisible:
     text: Biometric
     enabled: true

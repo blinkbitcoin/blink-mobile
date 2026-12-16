@@ -64,17 +64,26 @@ export const tapCommands = (target: Selector, context: CaseContext): readonly Co
   ];
 };
 
-/** Runs only when the text is not on screen in the story's case, so the run warns. */
+/** Runs only when the text is not on screen in the story's case, so the run warns.
+ *  Checks `visible` (fast when exact case matches) rather than `notVisible` (which polls
+ *  5s and false-fails transient screens like Sent, Email verified, or toasts). */
 export const caseCheck = (target: Selector, context: CaseContext): readonly Command[] => {
   const exact = context.exact(target);
   return exact === null
     ? []
     : [
+        { evalScript: `\${${FOUND} = false}` },
+        {
+          runFlow: {
+            when: { visible: exact.select },
+            commands: [{ evalScript: `\${${FOUND} = true}` }],
+          },
+        },
         {
           runFlow: {
             label: caseLabel(exact.text),
-            when: { visible: context.select(target), notVisible: exact.select },
-            commands: [{ assertVisible: context.select(target) }],
+            when: { true: `\${!${FOUND}}` },
+            commands: [{ evalScript: '${true}' }],
           },
         },
       ];
