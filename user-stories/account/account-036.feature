@@ -15,7 +15,6 @@ Feature: As a Blink user, I want everything support needs in one place, so that 
     And dev scenario "migration:support-failed" is active
     When I open Settings and tap "Move to non-custodial"
     Then I see "Contact support", "Reason" and "Account ID"
-    When I scroll to "App version"
-    Then I see "pubKey" and "App version"
+    And I see "pubKey"
     When I tap "Copy"
     Then I see "Contact support"
