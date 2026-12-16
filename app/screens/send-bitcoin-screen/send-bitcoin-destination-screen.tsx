@@ -603,7 +603,8 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
         scenario?.startsWith('send:onchain-fee:') ||
         scenario?.startsWith('send:outcome:') ||
         scenario?.startsWith('send:payment-') ||
-        scenario === 'send:own-address'
+        scenario === 'send:own-address' ||
+        scenario === 'send:conversion-min-unknown'
       )
         return 'bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080';
       if (scenario?.startsWith('send:clipboard:')) return scenario.slice('send:clipboard:'.length);
