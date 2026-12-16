@@ -17,7 +17,7 @@ import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { Divider, makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { testProps } from "../../utils/testProps"
 import { PaymentSendCompletedStatus } from "./use-send-payment"
@@ -186,6 +186,9 @@ const PaymentDetailsSection: React.FC<{
   LL,
 }) => {
   const styles = useStyles()
+  const {
+    theme: { colors },
+  } = useTheme()
   const { copyToClipboard } = useClipboard()
 
   const formattedTime = createdAt
@@ -225,7 +228,7 @@ const PaymentDetailsSection: React.FC<{
               </Text>
             ) : null}
           </View>
-          <View style={styles.divider} />
+          <Divider color={colors.neutral} width={1} style={styles.divider} />
         </>
       ) : null}
 
@@ -385,7 +388,7 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
       {/* The shared image is the logo and the card only, captured in place: nothing on
           screen hides or moves for it, and a receipt taller than the screen is shared
           whole. */}
-      <ScrollView style={styles.container}>
+      <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
         <ViewShot ref={viewRef} style={styles.viewShot}>
           <View style={styles.logoWrap}>
             <Logo width={176} height={53.4} viewBox={LOGO_ARTWORK_VIEW_BOX} />
@@ -429,15 +432,18 @@ const useStyles = makeStyles(({ colors }) => ({
     marginTop: 20,
     marginHorizontal: 28,
   },
-  /** Figma's logo sits 30 under a 60-high header; the shared close row is 44, so 46
-   *  keeps the logo where Figma has it. */
   logoWrap: {
     alignItems: "center",
-    paddingTop: 46,
+    paddingTop: 30,
     paddingBottom: 40,
   },
   container: {
     flex: 1,
+  },
+  /** Figma's logo sits 30 under a 60-high header; the shared close row is 44, so the
+   *  other 16 go above the shared image rather than into it. */
+  scrollContent: {
+    paddingTop: 16,
   },
   actions: {
     gap: 10,
@@ -462,10 +468,8 @@ const useStyles = makeStyles(({ colors }) => ({
     textAlign: "center",
   },
   divider: {
-    height: 1,
     marginTop: -0.5,
     marginBottom: 9.5,
-    backgroundColor: colors.neutral,
   },
   rowTitle: {
     color: colors.textSecondary,
