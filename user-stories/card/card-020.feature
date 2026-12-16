@@ -19,6 +19,6 @@ Feature: As a cardholder, I want a physical card, so that I can pay in shops.
     And I see "Order summary"
     And I see "Card design"
     And I see "Blink Orange"
-    When I tap "Place order"
+    When I scroll to and tap "Place order"
     Then I see "Your physical card is on the way!"
     And I see "Create PIN"

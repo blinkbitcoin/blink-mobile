@@ -18,5 +18,5 @@ Feature: As a new non-custodial user, I want to retry, so that a hiccup does not
     And I tap "Continue"
     And I choose Enhanced Mode
     And I tap "Continue"
-    And I tap "Accept"
+    And I scroll to and tap "Accept"
     Then I see "Wallet creation failed", "Something went wrong. Please try again." and "Try again"
