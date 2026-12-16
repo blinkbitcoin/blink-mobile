@@ -44,9 +44,16 @@ appId: ${APP_ID}
       - setLocation:
           latitude: 13.496743
           longitude: -89.439462
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 3000
 - back
+- waitForAnimationToEnd:
+    timeout: 3000
 - runFlow:
     when:
-      visible: 'Apply dev scenario'
+      visible: 'Dev scenario|Apply dev scenario|Update Environment'
     commands:
       - back
+      - waitForAnimationToEnd:
+          timeout: 3000
