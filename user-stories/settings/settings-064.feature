@@ -12,6 +12,7 @@ Feature: As a non-custodial user who backed up, I want my address, so that I can
     Given my active account is non-custodial
     And dev scenario "account:backed-up" is active
     When I open Settings and tap "Create Lightning address"
-    And I type "satoshi" into "SatoshiNakamoto"
+    And I tap text "SatoshiNakamoto"
+    And I type "satoshi"
     And I tap the "Set Lightning address" button
     Then I see text "satoshi@blink.sv"

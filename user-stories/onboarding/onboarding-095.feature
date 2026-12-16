@@ -14,7 +14,8 @@ Feature: As a new user, I want my new address shown, so that I can share it.
     When I press "Next"
     And I press "Not now"
     And I tap "Set up Custom Address"
-    And I type "satoshi" into "SatoshiNakamoto"
+    And I tap text "SatoshiNakamoto"
+    And I type "satoshi"
     And I tap the "Set Lightning address" button
     Then I see "Lightning address set"
     And I see text "satoshi@10.0.2.2:3000"
