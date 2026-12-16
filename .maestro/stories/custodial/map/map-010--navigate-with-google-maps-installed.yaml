@@ -159,6 +159,9 @@ tags:
     commands:
       - tapOn:
           text: Navigate
+- waitForAnimationToEnd:
+    timeout: 2000
+- back
 - extendedWaitUntil:
     visible:
       text: Café Lolita

@@ -16,4 +16,6 @@ Feature: As a Blink user, I want directions to a place in one tap, so that I can
     And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     And I tap "Navigate"
+    And I wait 2 seconds
+    And I press back
     Then I see text "Café Lolita"
