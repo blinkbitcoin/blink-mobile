@@ -13,7 +13,7 @@ Feature: As a user in a restricted region, I want to empty my dollars, so that I
     And the non-custodial feature flag is on
     And a restricted region gate is active
     When I press back
-    And I open Settings
+    And I tap the "Settings" icon
     And I scroll to and tap "Move to non-custodial"
     And I tap "Transfer"
     Then I see "Transfer funds"
