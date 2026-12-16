@@ -47,7 +47,10 @@ const resolveLocalLnurlp = async (
     );
     const walletId = data?.data?.accountDefaultWallet?.id;
     if (!walletId) {
-      throw Object.assign(new Error('Not found'), { response: { status: 404 } });
+      throw Object.assign(new Error('Not found'), {
+        isAxiosError: true,
+        response: { status: 404 },
+      });
     }
     return {
       tag: 'payRequest',
@@ -112,7 +115,7 @@ export const fetchLnurlPayJson = async ({
       };
     }
     if (scenario === 'send:username-outage' || url.includes('unreachable.invalid')) {
-      throw Object.assign(new Error('Network Error'), { request: {} });
+      throw Object.assign(new Error('Network Error'), { isAxiosError: true, request: {} });
     }
     const localResult = await resolveLocalLnurlp(
       url,
