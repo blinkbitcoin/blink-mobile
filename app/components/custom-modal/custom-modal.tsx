@@ -1,3 +1,4 @@
+import { BlinkToast } from '@app/components/blink-toast';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
@@ -46,6 +47,7 @@ export type CustomModalProps = {
   titleTextAlignment?: 'auto' | 'center' | 'left' | 'right' | 'justify';
   backgroundModalColor?: string;
   titleFontSize?: number;
+  showToast?: boolean;
 };
 
 const CustomModal: React.FC<CustomModalProps> = ({
@@ -75,6 +77,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
   onModalHide,
   backgroundModalColor,
   titleFontSize,
+  showToast = false,
 }) => {
   const styles = useStyles({
     hasPrimaryButtonTextAbove: Boolean(primaryButtonTextAbove),
@@ -182,6 +185,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
           )}
         </View>
       </View>
+      {isVisible && showToast && <BlinkToast inModal />}
     </Modal>
   );
 };
@@ -196,6 +200,7 @@ type UseStylesProps = {
   titleMaxWidth?: DimensionValue;
   backgroundModalColor?: string;
   titleFontSize?: number;
+  showToast?: boolean;
 };
 
 const useStyles = makeStyles(({ colors }, props: UseStylesProps) => ({

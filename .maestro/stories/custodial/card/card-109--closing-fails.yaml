@@ -216,6 +216,7 @@ tags:
           text: close
 - inputText: close
 - hideKeyboard
+- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
