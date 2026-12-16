@@ -278,7 +278,7 @@ export const handleCardScenario = (
                     : scenario === 'card:kyc-declined'
                       ? 'DECLINED'
                       : 'APPROVED',
-              flowType: 'STANDARD',
+              flowType: 'CARD',
             },
           },
         },
