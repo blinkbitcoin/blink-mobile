@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import useDeviceLocation from '@app/hooks/use-device-location';
 import type { ShippingAddress } from '@app/screens/card-screen/types';
 import { getRegionsByCountry } from '@app/utils/address-metadata';
@@ -54,7 +55,11 @@ export const useShippingAddressDraft = (
   /** The device location can resolve after the member starts the address. Once they edit
    *  it, the country stays theirs: a late result would pair the city or postal code they
    *  typed with another country's region. */
-  if (!isCountrySettled && detectedCountry) {
+  if (
+    !isCountrySettled &&
+    detectedCountry &&
+    !(__DEV__ && getDevScenario() === 'card:no-address')
+  ) {
     setIsCountrySettled(true);
     setDraft((prev) => ({
       ...prev,

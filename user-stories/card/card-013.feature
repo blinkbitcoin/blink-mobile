@@ -13,8 +13,8 @@ Feature: As a cardholder, I want to cap my spending, so that a stolen card canno
   Scenario: Changing the daily limit
     Given dev scenario "card:no-limits" is active
     And I am on "Card limits"
-    When I type "2500" into "Monthly spending limits"
+    When I type "2500" into "Monthly spending"
     And I hide the keyboard
-    And I tap the "Daily limit" input
+    And I tap "Daily spending"
     Then a toast reads "Limit updated successfully"
-    And I see "Daily limit"
+    And I see "Daily spending"
