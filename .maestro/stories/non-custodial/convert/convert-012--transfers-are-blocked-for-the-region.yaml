@@ -76,7 +76,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Transfer funds
+        text: (?-i)Transfer
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -84,14 +84,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Transfer funds
+          text: (?-i)Transfer
 - runFlow:
-    label: 'story-contract: case differs: "Transfer funds"'
+    label: 'story-contract: case differs: "Transfer"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Transfer funds
+          text: Transfer
 - extendedWaitUntil:
     visible:
       text: Send

@@ -12,6 +12,6 @@ Feature: As a Blink user in a restricted region, I want the transfer screen to b
   Scenario: Transfers are blocked for the region
     Given a restricted region gate is active
     And I am on "Home"
-    When I open "Transfer funds"
+    When I tap "Transfer"
     Then I see "Send" and "Receive"
     And I do not see "Transfer funds"
