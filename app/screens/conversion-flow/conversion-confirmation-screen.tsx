@@ -233,6 +233,11 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
             hasError={nonCustodialConversion.hasQuoteError}
           />
         )}
+        {visibleErrorMessage && (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{visibleErrorMessage}</Text>
+          </View>
+        )}
         <View style={styles.infoContainer}>
           <Text style={styles.conversionInfoFieldTitle}>
             {toWallet.currency === WalletCurrency.Btc
@@ -240,11 +245,6 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
               : LL.ConversionConfirmationScreen.infoDollar()}
           </Text>
         </View>
-        {visibleErrorMessage && (
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>{visibleErrorMessage}</Text>
-          </View>
-        )}
       </ScrollView>
       <GestureDetector gesture={sliderAreaPan}>
         <View style={styles.sliderContainer}>
