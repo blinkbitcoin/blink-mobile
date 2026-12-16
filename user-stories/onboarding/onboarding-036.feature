@@ -11,6 +11,7 @@ Feature: As a non-custodial user, I want my wallet still locked after logging ou
 
   Scenario: After logging out with a wallet on the device
     Given my active account is non-custodial
+    And dev scenario "security:lock-immediately" is active
     And I am on "Security and Privacy" with "PIN code" on
     When I leave the app for 5 seconds and return
     Then I see "Enter your PIN code"

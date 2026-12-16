@@ -62,7 +62,11 @@ export const AppStateWrapper: React.FC = () => {
      *  be trusted, and locks rather than being let through. */
     const secondsInBackground = (Date.now() - backgroundedAt) / MILLISECONDS_PER_SECOND;
     const isWithinGracePeriod =
-      !(__DEV__ && getDevScenario() === 'security:lock-state-unreadable') &&
+      !(
+        __DEV__ &&
+        (getDevScenario() === 'security:lock-state-unreadable' ||
+          getDevScenario() === 'security:lock-immediately')
+      ) &&
       secondsInBackground >= 0 &&
       secondsInBackground < gracePeriodSecondsRef.current;
     if (isWithinGracePeriod) return;
