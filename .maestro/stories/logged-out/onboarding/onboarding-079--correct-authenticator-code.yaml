@@ -188,6 +188,7 @@ tags:
 - waitForAnimationToEnd:
     timeout: 500
 - hideKeyboard
+- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
