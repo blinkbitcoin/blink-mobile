@@ -16,5 +16,7 @@ Feature: As a non-custodial user, I want to send a stuck deposit back to an on-c
     When I tap the unclaimed deposits banner
     And I tap "Refund"
     Then I see "Bitcoin address for refund" and "Network fee"
-    When I scroll to "Priority"
-    Then I see "Priority", "Standard" and "Economy"
+    When I swipe up
+    Then I see text starting with "Priority"
+    And I see text starting with "Standard"
+    And I see text starting with "Economy"
