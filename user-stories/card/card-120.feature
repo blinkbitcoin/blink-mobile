@@ -15,7 +15,7 @@ Feature: As a cardholder, I want a P.O. box refused up front, so that the courie
     When I open "Order physical card"
     And I scroll to "Address line 1"
     And I type "P.O. Box 123" into "Address line 1"
-    And I hide the keyboard
+    And I tap "City"
     Then I see "Cards cannot be delivered to P.O. boxes"
 
   Scenario: In German
@@ -23,5 +23,5 @@ Feature: As a cardholder, I want a P.O. box refused up front, so that the courie
     When I open "Order physical card"
     And I scroll to "Address line 1"
     And I type "Postfach 12" into "Address line 1"
-    And I hide the keyboard
+    And I tap "City"
     Then I see "Cards cannot be delivered to P.O. boxes"

@@ -20,5 +20,6 @@ Feature: As a cardholder, I want mistakes caught before the order, so that the c
     And I tap text "United States"
     And I scroll to "ZIP code"
     And I type "123" into "ZIP code"
+    And I tap "City"
     Then I see "Invalid postal code, probably a typo"
     And "Continue" is disabled
