@@ -10,6 +10,7 @@ Feature: As a Blink user, I want an empty history said plainly, so that I know w
 
   Scenario: No transactions
     Given I have contacts "maria"
+    And dev scenario "people:contact-tx-empty" is active
     And I am on "All Contacts"
     When I tap text "maria@blink.sv"
     Then I see "No transaction to show" and "Send"

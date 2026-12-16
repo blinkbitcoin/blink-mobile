@@ -174,6 +174,40 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
   },
   'people:contact-tx-error': (op) =>
     op.operationName === 'transactionListForContact' ? networkError() : null,
+  'people:contact-tx-empty': (op, forward) => {
+    if (op.operationName !== 'transactionListForContact') return null;
+    return forward(op).pipe(
+      map((result) => {
+        const data = result.data as
+          | { me?: { contactByUsername?: Record<string, unknown> } & Record<string, unknown> }
+          | undefined;
+        if (!data?.me?.contactByUsername) return result;
+        return {
+          ...result,
+          data: {
+            ...data,
+            me: {
+              ...data.me,
+              contactByUsername: {
+                ...data.me.contactByUsername,
+                transactions: {
+                  __typename: 'TransactionConnection',
+                  edges: [],
+                  pageInfo: {
+                    __typename: 'PageInfo',
+                    endCursor: null,
+                    hasNextPage: false,
+                    hasPreviousPage: false,
+                    startCursor: null,
+                  },
+                },
+              },
+            },
+          },
+        };
+      }),
+    );
+  },
   'transactions:list-error': (op) =>
     op.operationName === 'transactionListForDefaultAccount' ? networkError() : null,
   'transactions:fixture-list': (op, forward) => {

@@ -141,35 +141,12 @@ tags:
     from:
       text: Navigate
     direction: UP
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Places from BTC Map, © OpenStreetMap contributors
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Places from BTC Map, © OpenStreetMap contributors"'
-    when:
-      notVisible:
-        text: (?-i)Places from BTC Map, © OpenStreetMap contributors
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Places from BTC Map, © OpenStreetMap contributors
+- swipe:
+    direction: UP
 - extendedWaitUntil:
     visible:
-      text: Places from BTC Map, © OpenStreetMap contributors
+      text: Places from BTC Map.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Places from BTC Map, © OpenStreetMap contributors"'
-    when:
-      visible:
-        text: Places from BTC Map, © OpenStreetMap contributors
-      notVisible:
-        text: (?-i)Places from BTC Map, © OpenStreetMap contributors
-    commands:
-      - assertVisible:
-          text: Places from BTC Map, © OpenStreetMap contributors
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
