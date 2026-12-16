@@ -12,6 +12,7 @@ Feature: As a Blink user, I want to pay a friend by their phone number, so that 
   Scenario: Valid number
     Given dev scenario "send:phone-recipient" is active
     And I am on "Send"
-    When I type "66667777" into "Phone Number"
+    When I select country "El Salvador (+503)"
+    And I type "66667778" into "Phone Number"
     And I tap "Next"
     Then I see "Add amount"
