@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { shareCsvBase64 } from '@app/utils/share-csv';
 import { useState } from 'react';
 
@@ -19,6 +20,9 @@ export const useExportSelfCustodialTransactionsCsv = () => {
   const [loading, setLoading] = useState(false);
 
   const exportCsv = async (): Promise<boolean> => {
+    if (__DEV__ && getDevScenario() === 'settings:csv-error') {
+      throw new Error('CSV export failed');
+    }
     if (!sdk) throw new Error('Cannot export transactions: SDK is not connected');
     setLoading(true);
     let csvEncoded: string | null;
