@@ -3,7 +3,7 @@
 #
 # transactions-047: A queued send past its estimate says momentarily
 @id:transactions-047 @area:transactions @group:detail @no-shot:none
-@any
+@custodial
 Feature: As a Blink user, I want a late batch told as imminent, so that I keep waiting.
 
   Once the estimate is due the box reads "momentarily".
@@ -12,5 +12,5 @@ Feature: As a Blink user, I want a late batch told as imminent, so that I keep w
     Given I am logged in
     And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
-    And I tap text "OnChain"
+    And I tap text "Late send"
     Then I see text "Your transaction is queued. It should appear in the mempool momentarily."

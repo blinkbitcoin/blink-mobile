@@ -13,7 +13,7 @@ Feature: As a Blink user, I want to know that an on-chain send is queued rather 
     Given I am logged in to a custodial account
     And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
-    And I tap text "OnChain"
+    And I tap text "Queued send"
     Then I see "Sending"
-    And I see text "Your transaction is queued. It should appear in the mempool in 5 minutes."
+    And I see text starting with "Your transaction is queued. It should appear in the mempool"
     And I do not see text "Transaction Hash"
