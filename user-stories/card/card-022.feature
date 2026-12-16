@@ -13,6 +13,6 @@ Feature: As a cardholder, I want my card in my phone's wallet, so that I can tap
 
   Scenario: Adding the card
     Given dev scenario "card:add-to-wallet" is active
-    And I am on "Blink Card"
+    When I open the deep link "blink://card"
     Then I see "Add your card"
     And I see "Add your Blink Card to your mobile wallet for quick and secure payments"
