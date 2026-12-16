@@ -101,6 +101,11 @@ appId: ${APP_ID}
             - hideKeyboard
             - tapOn: 'Send via SMS'
             - extendedWaitUntil:
+                visible: '6 Digit Code'
+                timeout: 30000
+            - tapOn: '6 Digit Code'
+            - inputText: '000000'
+            - extendedWaitUntil:
                 visible: 'Welcome to Level 1'
                 timeout: 60000
 - runFlow:
