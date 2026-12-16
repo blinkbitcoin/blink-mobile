@@ -37,11 +37,6 @@ onFlowComplete:
       STORY: non-custodial/transactions/transactions-024--wallet-offline
       PHASE: steps
 - setAirplaneMode: enabled
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: "Total: .*"
 - tapOn:
     text: You have .*
 - extendedWaitUntil:

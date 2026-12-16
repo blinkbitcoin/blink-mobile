@@ -108,10 +108,7 @@ export default [
       ? [swipe(direction as Direction, a11y('QR-Code'))]
       : null,
   ),
-  When('I tap the unclaimed deposits banner', () => [
-    scroll(textStartsWith('Total: ')),
-    tap(textStartsWith('You have ')),
-  ]),
+  When('I tap the unclaimed deposits banner', () => [tap(textStartsWith('You have '))]),
   When('I enter {string} on the keypad', (digits) => [...digits].map((d) => tap(text(d)))),
   When('I enter {string} sats on the keypad', (digits) => [
     tap(dynamicText('$0.00')),
