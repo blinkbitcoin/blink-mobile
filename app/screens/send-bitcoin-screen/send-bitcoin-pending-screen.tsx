@@ -81,7 +81,7 @@ const SendBitcoinPendingScreen: React.FC = () => {
       completion={{
         kind: 'timed',
         ...(__DEV__ && getDevScenario() === 'send:payment-status-pending'
-          ? { durationMs: 6000 }
+          ? { durationMs: 10000 }
           : {}),
       }}
       onDone={handleDone}
