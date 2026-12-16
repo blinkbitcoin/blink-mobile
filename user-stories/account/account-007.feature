@@ -18,7 +18,8 @@ Feature: As a Blink user, I want to close my account, so that Blink no longer ho
     When I expand "Danger zone"
     And I scroll to and tap "Close account"
     Then the modal "Close account" opens
-    When I type "delete" and tap "Confirm"
+    When I type "delete" into "delete"
+    And I tap "Confirm"
     Then the alert "Final Confirmation Required" opens
     When I tap "OK"
     Then the alert "Bye!" appears

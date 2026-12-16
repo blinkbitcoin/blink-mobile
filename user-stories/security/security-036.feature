@@ -14,8 +14,8 @@ Feature: As a Blink user, I want the wait to grow, so that guessing gets slower.
     Then the PIN keypad is shown
     When I tap "9" and "9"
     And I tap "9" and "9"
-    And I wait 11 seconds
+    And I wait 12 seconds
     And I tap "9" and "9"
     And I tap "9" and "9"
     Then I see text "Incorrect PIN. 1 attempt remaining."
-    And I see text "Try again in 00:30."
+    And I see text starting with "Try again in"

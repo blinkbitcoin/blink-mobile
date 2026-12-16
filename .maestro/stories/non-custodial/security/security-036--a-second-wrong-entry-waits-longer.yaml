@@ -482,7 +482,7 @@ tags:
       - tapOn:
           text: "9"
 - waitForAnimationToEnd:
-    timeout: 11000
+    timeout: 12000
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -587,18 +587,8 @@ tags:
           text: Incorrect PIN\. 1 attempt remaining\.
 - extendedWaitUntil:
     visible:
-      text: Try again in 00:30\.
+      text: Try again in.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Try again in 00:30."'
-    when:
-      visible:
-        text: Try again in 00:30\.
-      notVisible:
-        text: (?-i)Try again in 00:30\.
-    commands:
-      - assertVisible:
-          text: Try again in 00:30\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

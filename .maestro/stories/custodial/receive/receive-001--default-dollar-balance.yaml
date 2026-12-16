@@ -98,7 +98,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Dollar
+        text: (?-i)Dollar \(Stablesats\)
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -106,14 +106,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Dollar
+          text: (?-i)Dollar \(Stablesats\)
 - runFlow:
-    label: 'story-contract: case differs: "Dollar"'
+    label: 'story-contract: case differs: "Dollar (Stablesats)"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Dollar
+          text: Dollar \(Stablesats\)
 - back
 - back
 - waitForAnimationToEnd:

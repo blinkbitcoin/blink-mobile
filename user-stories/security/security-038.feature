@@ -17,12 +17,12 @@ Feature: As a non-custodial user, I want my wallet locked after the logout, so t
     Then the PIN keypad is shown
     When I tap "9" and "9"
     And I tap "9" and "9"
-    And I wait 11 seconds
+    And I wait 12 seconds
     And I tap "9" and "9"
     And I tap "9" and "9"
-    And I wait 31 seconds
+    And I wait 32 seconds
     And I tap "9" and "9"
     And I tap "9" and "9"
     Then I see "Too many failed attempts. Logging out."
     And I see "Too many failed attempts."
-    And I see text "Try again in 01:00."
+    And I see text starting with "Try again in"

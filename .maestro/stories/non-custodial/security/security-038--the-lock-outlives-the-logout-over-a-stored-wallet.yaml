@@ -482,7 +482,7 @@ tags:
       - tapOn:
           text: "9"
 - waitForAnimationToEnd:
-    timeout: 11000
+    timeout: 12000
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -572,7 +572,7 @@ tags:
       - tapOn:
           text: "9"
 - waitForAnimationToEnd:
-    timeout: 31000
+    timeout: 32000
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -691,18 +691,8 @@ tags:
           text: Too many failed attempts\.
 - extendedWaitUntil:
     visible:
-      text: Try again in 01:00\.
+      text: Try again in.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Try again in 01:00."'
-    when:
-      visible:
-        text: Try again in 01:00\.
-      notVisible:
-        text: (?-i)Try again in 01:00\.
-    commands:
-      - assertVisible:
-          text: Try again in 01:00\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

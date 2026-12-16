@@ -16,10 +16,10 @@ Feature: As a Blink user, I want my account closed off after three tries, so tha
     Then the PIN keypad is shown
     When I tap "9" and "9"
     And I tap "9" and "9"
-    And I wait 11 seconds
+    And I wait 12 seconds
     And I tap "9" and "9"
     And I tap "9" and "9"
-    And I wait 31 seconds
+    And I wait 32 seconds
     And I tap "9" and "9"
     And I tap "9" and "9"
     Then I see "Too many failed attempts. Logging out."
