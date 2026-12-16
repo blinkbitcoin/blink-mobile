@@ -11,9 +11,12 @@ Feature: As a custodial user, I want my own address caught before I send, so tha
 
   Scenario: Custodial
     Given I am logged in to a custodial account
+    And my Bitcoin Balance holds 100000 sats
     And dev scenario "send:own-address" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I enter "50000" sats on the keypad
     And I tap "Next"
     Then a sheet reads "This is your own wallet's address. You can't send an on-chain payment to yourself."
     And "Change destination" takes me back to the Send to screen with nothing entered

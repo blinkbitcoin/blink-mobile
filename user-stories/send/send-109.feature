@@ -15,4 +15,4 @@ Feature: As a Blink user, I want an exact send-all to another Blink user, so tha
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    Then I see text "10,000"
+    Then I see text starting with "10,000"

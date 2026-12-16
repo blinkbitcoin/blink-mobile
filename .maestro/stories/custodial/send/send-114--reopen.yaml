@@ -153,6 +153,7 @@ tags:
     commands:
       - tapOn:
           text: Next
+- back
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
