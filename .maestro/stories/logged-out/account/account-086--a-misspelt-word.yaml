@@ -145,6 +145,7 @@ tags:
       - tapOn:
           text: Word 1
 - inputText: xyz
+- hideKeyboard
 - extendedWaitUntil:
     visible:
       text: Invalid word, please check the spelling

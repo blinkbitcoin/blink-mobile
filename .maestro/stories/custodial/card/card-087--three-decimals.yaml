@@ -119,6 +119,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Daily ATM limits
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Daily ATM limits"'
@@ -129,6 +130,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Daily ATM limits
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -158,6 +160,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Monthly ATM limit
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Monthly ATM limit"'
@@ -168,6 +171,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Monthly ATM limit
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -192,7 +196,7 @@ tags:
           text: Monthly ATM limit
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Enter a valid amount with up to 2 decimals
+      text: (.*\. )?Enter a valid amount with up to 2 decimals[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

@@ -7,8 +7,6 @@ tags:
   - map
   - map-063
   - account:custodial
-onFlowComplete:
-  - setAirplaneMode: disabled
 ---
 - launchApp:
     clearState: true
@@ -28,7 +26,7 @@ onFlowComplete:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"btcmap-fixture","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"map:submit-fail-once"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -162,7 +160,6 @@ onFlowComplete:
     commands:
       - tapOn:
           text: Cafés
-- setAirplaneMode: enabled
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -199,7 +196,6 @@ onFlowComplete:
     commands:
       - assertVisible:
           text: The place could not be sent\. Check your connection and try again\.
-- setAirplaneMode: disabled
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -224,7 +220,7 @@ onFlowComplete:
           text: Submit request
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Place sent to BTC Map — thanks for adding it\. New places can take a while to appear on the map\.
+      text: (.*\. )?Place sent to BTC Map — thanks for adding it\. New places can take a while to appear on the map\.[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

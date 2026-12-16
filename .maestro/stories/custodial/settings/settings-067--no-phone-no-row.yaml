@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Ways to get paid
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Ways to get paid"'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Ways to get paid
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Ways to get paid

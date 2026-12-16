@@ -34,84 +34,20 @@ tags:
     env:
       STORY: non-custodial/home/home-034--mismatch
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
 - extendedWaitUntil:
     visible:
-      text: Send
+      text: Error\. This account was created on mainnet\. Switch to mainnet to use it\.
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Send"'
+    label: 'story-contract: case differs: "Error. This account was created on mainnet. Switch to mainnet to use it."'
     when:
       visible:
-        text: Send
+        text: Error\. This account was created on mainnet\. Switch to mainnet to use it\.
       notVisible:
-        text: (?-i)Send
+        text: (?-i)Error\. This account was created on mainnet\. Switch to mainnet to use it\.
     commands:
       - assertVisible:
-          text: Send
-- extendedWaitUntil:
-    visible:
-      text: Send
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Send"'
-    when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
-    commands:
-      - assertVisible:
-          text: Send
-- extendedWaitUntil:
-    visible:
-      text: Receive
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Receive"'
-    when:
-      visible:
-        text: Receive
-      notVisible:
-        text: (?-i)Receive
-    commands:
-      - assertVisible:
-          text: Receive
-- extendedWaitUntil:
-    visible:
-      text: This account was created on mainnet\. Switch to mainnet to use it\.
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "This account was created on mainnet. Switch to mainnet to use it."'
-    when:
-      visible:
-        text: This account was created on mainnet\. Switch to mainnet to use it\.
-      notVisible:
-        text: (?-i)This account was created on mainnet\. Switch to mainnet to use it\.
-    commands:
-      - assertVisible:
-          text: This account was created on mainnet\. Switch to mainnet to use it\.
+          text: Error\. This account was created on mainnet\. Switch to mainnet to use it\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

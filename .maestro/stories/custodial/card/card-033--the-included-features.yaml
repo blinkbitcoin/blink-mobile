@@ -151,21 +151,6 @@ tags:
           text: Some features will be available within 12 months\. The card is ready today\.
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Continue
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Continue"'
-    when:
-      notVisible:
-        text: (?-i)Continue
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Continue
-- waitForAnimationToEnd:
-    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
@@ -188,18 +173,18 @@ tags:
           text: Continue
 - extendedWaitUntil:
     visible:
-      text: Subscribe
+      text: Accept
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Subscribe"'
+    label: 'story-contract: case differs: "Accept"'
     when:
       visible:
-        text: Subscribe
+        text: Accept
       notVisible:
-        text: (?-i)Subscribe
+        text: (?-i)Accept
     commands:
       - assertVisible:
-          text: Subscribe
+          text: Accept
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

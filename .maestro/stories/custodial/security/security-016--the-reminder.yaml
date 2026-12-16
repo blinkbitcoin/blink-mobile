@@ -89,6 +89,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Set authenticator
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Set authenticator"'
@@ -99,6 +100,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Set authenticator
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

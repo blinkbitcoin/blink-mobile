@@ -40,28 +40,6 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Close
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Close
-- runFlow:
-    label: 'story-contract: case differs: "Close"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Close
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
         text: (?-i)Settings
     commands:
       - evalScript: ${output.storyContractExactCase = true}

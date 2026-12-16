@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Emergency exit
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Emergency exit"'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Emergency exit
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -146,7 +148,7 @@ tags:
           text: Download bundle
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?No emergency bundle yet\. It's created after your first transaction\.
+      text: (.*\. )?No emergency bundle yet\. It's created after your first transaction\.[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

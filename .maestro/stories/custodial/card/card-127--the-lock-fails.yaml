@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:lock-error"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -78,20 +78,81 @@ tags:
     commands:
       - tapOn:
           text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
     when:
       visible:
-        text: Blink Card
+        text: (?-i)Card settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Card settings
+- runFlow:
+    label: 'story-contract: case differs: "Card settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Card settings
+- extendedWaitUntil:
+    visible:
+      text: Card settings
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Card settings"'
+    when:
+      visible:
+        text: Card settings
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)Card settings
     commands:
       - assertVisible:
-          text: Blink Card
+          text: Card settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Replace card
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Replace card"'
+    when:
+      notVisible:
+        text: (?-i)Replace card
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Replace card
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Replace card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Replace card
+- runFlow:
+    label: 'story-contract: case differs: "Replace card"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Replace card
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -138,7 +199,7 @@ tags:
           text: Continue
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Failed to lock your card\. Please try again\.
+      text: (.*\. )?Failed to lock your card\. Please try again\.[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

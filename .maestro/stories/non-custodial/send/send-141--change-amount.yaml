@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial","bitcoinSats":"1000"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","bitcoinSats":"50000"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -61,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -71,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -179,6 +181,28 @@ tags:
 - runFlow:
     when:
       visible:
+        text: (?-i)4
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)4
+- runFlow:
+    label: 'story-contract: case differs: "4"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "4"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
         text: (?-i)9
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -195,6 +219,28 @@ tags:
     commands:
       - tapOn:
           text: "9"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)8
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)8
+- runFlow:
+    label: 'story-contract: case differs: "8"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "8"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -119,6 +119,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Danger zone
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Danger zone"'
@@ -129,6 +130,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Danger zone
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -156,6 +158,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Close card account
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Close card account"'
@@ -166,6 +169,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Close card account
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -258,7 +262,7 @@ tags:
           text: OK
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Failed to close card account\. Please contact support\.
+      text: (.*\. )?Failed to close card account\. Please contact support\.[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

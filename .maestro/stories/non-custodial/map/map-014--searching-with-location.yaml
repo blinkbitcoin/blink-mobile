@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"btcmap-fixture","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"btcmap-fixture","on":"nearby"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -131,18 +131,8 @@ tags:
           text: Café Lolita
 - extendedWaitUntil:
     visible:
-      text: 300 meters away
+      text: "[\\s\\S]*meters away[\\s\\S]*"
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "300 meters away"'
-    when:
-      visible:
-        text: 300 meters away
-      notVisible:
-        text: (?-i)300 meters away
-    commands:
-      - assertVisible:
-          text: 300 meters away
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

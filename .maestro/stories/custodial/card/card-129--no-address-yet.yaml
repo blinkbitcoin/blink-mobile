@@ -119,6 +119,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Replace card
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Replace card"'
@@ -129,6 +130,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Replace card
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -200,6 +202,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Continue
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Continue"'
@@ -210,6 +213,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Continue
+          centerElement: true
 - assertVisible:
     text: Continue
     enabled: false

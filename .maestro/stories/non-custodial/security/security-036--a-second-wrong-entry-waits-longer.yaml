@@ -76,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Security and privacy
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Security and privacy"'
@@ -86,6 +87,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Security and privacy
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -481,8 +483,10 @@ tags:
     commands:
       - tapOn:
           text: "9"
-- waitForAnimationToEnd:
-    timeout: 15000
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
+    timeout: 17000
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

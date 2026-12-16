@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:no-address"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -105,6 +105,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Order physical card
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Order physical card"'
@@ -115,6 +116,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Order physical card
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -151,6 +153,23 @@ tags:
     commands:
       - assertVisible:
           text: Order physical card
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)El Salvador
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "El Salvador"'
+    when:
+      notVisible:
+        text: (?-i)El Salvador
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: El Salvador
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: El Salvador

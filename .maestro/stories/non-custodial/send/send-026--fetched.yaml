@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial","contacts":"maria","bitcoinSats":"100000"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","bitcoinSats":"100000","contacts":"maria"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -122,7 +124,7 @@ tags:
     commands:
       - tapOn:
           text: Invoice or Address
-- inputText: maria@10.0.2.2:3000
+- inputText: maria
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000

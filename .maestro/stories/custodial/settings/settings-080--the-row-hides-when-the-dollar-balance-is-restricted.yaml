@@ -92,6 +92,23 @@ tags:
     commands:
       - assertVisible:
           text: Account
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Preferences
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Preferences"'
+    when:
+      notVisible:
+        text: (?-i)Preferences
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Preferences
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Preferences

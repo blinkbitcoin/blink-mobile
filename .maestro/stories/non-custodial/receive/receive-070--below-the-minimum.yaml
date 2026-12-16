@@ -70,8 +70,10 @@ tags:
       FIXTURE_PARAMS: '{"name":"dev-scenario","on":"receive:splash:small"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 2000
+    optional: true
 - extendedWaitUntil:
     visible:
       text: Send

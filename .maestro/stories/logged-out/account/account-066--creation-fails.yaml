@@ -63,6 +63,110 @@ tags:
     commands:
       - tapOn:
           text: Create new account
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Non-custodial
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Non-custodial
+- runFlow:
+    label: 'story-contract: case differs: "Non-custodial"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Non-custodial
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Continue
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Continue
+- tapOn:
+    text: Enhanced\s+Mode
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Continue
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Continue
+- extendedWaitUntil:
+    visible:
+      text: Accept
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Accept"'
+    when:
+      visible:
+        text: Accept
+      notVisible:
+        text: (?-i)Accept
+    commands:
+      - assertVisible:
+          text: Accept
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Accept
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Accept
+- runFlow:
+    label: 'story-contract: case differs: "Accept"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Accept
 - extendedWaitUntil:
     visible:
       text: Wallet creation failed

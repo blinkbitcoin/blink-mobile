@@ -93,20 +93,37 @@ tags:
     commands:
       - tapOn:
           text: Blink logo
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Update Environment
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Update Environment"'
+    when:
+      notVisible:
+        text: (?-i)Update Environment
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Update Environment
+          centerElement: true
 - extendedWaitUntil:
     visible:
-      text: Developer
+      text: Update Environment
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Developer"'
+    label: 'story-contract: case differs: "Update Environment"'
     when:
       visible:
-        text: Developer
+        text: Update Environment
       notVisible:
-        text: (?-i)Developer
+        text: (?-i)Update Environment
     commands:
       - assertVisible:
-          text: Developer
+          text: Update Environment
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

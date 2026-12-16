@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","bitcoinSats":"10000"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -97,6 +97,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Emergency exit
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Emergency exit"'
@@ -107,6 +108,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Emergency exit
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -129,6 +131,23 @@ tags:
     commands:
       - tapOn:
           text: Emergency exit
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Download bundle
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Download bundle"'
+    when:
+      notVisible:
+        text: (?-i)Download bundle
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Download bundle
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -175,7 +194,7 @@ tags:
           text: Download
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Could not download the emergency bundle\.
+      text: (.*\. )?Could not download the emergency bundle\.[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

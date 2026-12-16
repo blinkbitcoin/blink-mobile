@@ -116,6 +116,23 @@ tags:
           text: 1,000
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Preimage / Proof of Payment
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Preimage / Proof of Payment"'
+    when:
+      notVisible:
+        text: (?-i)Preimage / Proof of Payment
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Preimage / Proof of Payment
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
@@ -138,18 +155,18 @@ tags:
           text: Copy Preimage / Proof of Payment
 - extendedWaitUntil:
     visible:
-      text: Preimage / Proof of Payment has been copied to clipboard
+      text: Success\. Preimage / Proof of Payment has been copied to clipboard
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Preimage / Proof of Payment has been copied to clipboard"'
+    label: 'story-contract: case differs: "Success. Preimage / Proof of Payment has been copied to clipboard"'
     when:
       visible:
-        text: Preimage / Proof of Payment has been copied to clipboard
+        text: Success\. Preimage / Proof of Payment has been copied to clipboard
       notVisible:
-        text: (?-i)Preimage / Proof of Payment has been copied to clipboard
+        text: (?-i)Success\. Preimage / Proof of Payment has been copied to clipboard
     commands:
       - assertVisible:
-          text: Preimage / Proof of Payment has been copied to clipboard
+          text: Success\. Preimage / Proof of Payment has been copied to clipboard
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

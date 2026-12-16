@@ -61,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -71,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -151,28 +153,10 @@ tags:
     commands:
       - tapOn:
           text: Next
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)100%
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)100%
-- runFlow:
-    label: 'story-contract: case differs: "100%"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: 100%
+- swipe:
+    from:
+      text: Slide to select amount
+    direction: RIGHT
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -10,8 +10,8 @@ Feature: As a non-custodial user, I want a failed switch told, so that I know my
 
   Scenario: Offline
     Given my active account is non-custodial
+    And dev scenario "account:wallet-offline" is active
     When I open Settings and tap "Mode: Enhanced"
-    And I go offline
     And I choose Incognito Mode
     And I tap "Continue"
     Then the toast "Connection issue." appears

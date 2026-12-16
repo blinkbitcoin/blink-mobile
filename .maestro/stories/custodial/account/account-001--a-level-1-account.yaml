@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: "Your account: .*"
+    centerElement: true
 - extendedWaitUntil:
     visible:
       text: .*Level ONE

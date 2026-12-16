@@ -26,7 +26,14 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"region-gate","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"non-custodial","on":"false"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:wind-down:receive-disabled"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -34,42 +41,6 @@ tags:
     env:
       STORY: custodial/home/home-088--deep-link
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
-- extendedWaitUntil:
-    visible:
-      text: Send
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Send"'
-    when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
-    commands:
-      - assertVisible:
-          text: Send
 - openLink: blink://receive
 - extendedWaitUntil:
     visible:

@@ -119,6 +119,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Replace card
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Replace card"'
@@ -129,6 +130,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Replace card
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -219,7 +221,7 @@ tags:
           text: Submit request
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Your card was locked but the replacement failed\. Please contact support for assistance\.
+      text: (.*\. )?Your card was locked but the replacement failed\. Please contact support for assistance\.[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

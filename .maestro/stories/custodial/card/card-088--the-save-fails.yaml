@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:limit-error"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -78,23 +78,91 @@ tags:
     commands:
       - tapOn:
           text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
     when:
       visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)Set limits
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Set limits
+- runFlow:
+    label: 'story-contract: case differs: "Set limits"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Set limits
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Failed to update limit
+      text: Card limits
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Card limits"'
+    when:
+      visible:
+        text: Card limits
+      notVisible:
+        text: (?-i)Card limits
+    commands:
+      - assertVisible:
+          text: Card limits
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Daily spending
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Daily spending
+- runFlow:
+    label: 'story-contract: case differs: "Daily spending"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Daily spending
+- inputText: "2500"
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Monthly spending
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Monthly spending
+- runFlow:
+    label: 'story-contract: case differs: "Monthly spending"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Monthly spending
+- extendedWaitUntil:
+    visible:
+      text: (.*\. )?Failed to update limit[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

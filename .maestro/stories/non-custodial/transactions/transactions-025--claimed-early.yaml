@@ -39,6 +39,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: You have .*
+    centerElement: true
 - tapOn:
     text: You have .*
 - waitForAnimationToEnd:

@@ -76,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Security and privacy
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Security and privacy"'
@@ -86,6 +87,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Security and privacy
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -149,6 +151,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Hide balance
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Hide balance"'
@@ -159,6 +162,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Hide balance
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

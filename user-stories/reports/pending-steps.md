@@ -11,29 +11,31 @@ list; `propose` does (`--order unlock`).
 
 | Steps missing | Variants |
 | --- | --- |
-| 1 | 0 |
+| 1 | 1 |
 | 2 | 0 |
-| 3 | 0 |
+| 3 | 1 |
 
 ### Patterns by the variants they would complete
 
 | # | Completes | Alone | Steps | Pattern | Example stories |
 | --- | --- | --- | --- | --- | --- |
 
-### 1 step away (0)
+### 1 step away (1)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
+| 1 | text not in app: /(.*\. )?Preimage / Proof of Payment has been copied to clipboard[\s\S]*/ | custodial/transactions-011--copying-the-preimage |
 
 ### 2 steps away (0)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
 
-### 3 steps away (0)
+### 3 steps away (1)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
+| 1 | text not in app: Marketing + text not in app: Payments + text not in app: Price | custodial/settings-076--every-category-off |
 
 ## By frequency
 
@@ -49,6 +51,10 @@ Quoted text a definition would look for on screen that the app has no string for
 
 | # | Steps | Text | Example stories |
 | --- | --- | --- | --- |
+| 1 | 1 | /(.*\. )?Preimage / Proof of Payment has been copied to clipboard[\s\S]*/ | transactions-011 |
+| 2 | 1 | Marketing | settings-076 |
+| 3 | 1 | Payments | settings-076 |
+| 4 | 1 | Price | settings-076 |
 
 ## Screens the app map cannot reach
 

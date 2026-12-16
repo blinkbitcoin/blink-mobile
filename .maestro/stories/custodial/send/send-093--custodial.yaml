@@ -61,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -71,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -289,7 +291,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Next
+        text: (?-i)Something went wrong
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -297,14 +299,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Next
+          text: (?-i)Something went wrong
 - runFlow:
-    label: 'story-contract: case differs: "Next"'
+    label: 'story-contract: case differs: "Something went wrong"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Next
+          text: Something went wrong
 - extendedWaitUntil:
     visible:
       text: This is your own wallet's address\. You can't send an on-chain payment to yourself\.

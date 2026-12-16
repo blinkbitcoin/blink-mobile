@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Download logs
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Download logs"'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Download logs
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -158,20 +160,21 @@ tags:
     commands:
       - tapOn:
           text: Share logs
+- back
 - extendedWaitUntil:
     visible:
-      text: Share your wallet logs
+      text: Download logs
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Share your wallet logs"'
+    label: 'story-contract: case differs: "Download logs"'
     when:
       visible:
-        text: Share your wallet logs
+        text: Download logs
       notVisible:
-        text: (?-i)Share your wallet logs
+        text: (?-i)Download logs
     commands:
       - assertVisible:
-          text: Share your wallet logs
+          text: Download logs
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

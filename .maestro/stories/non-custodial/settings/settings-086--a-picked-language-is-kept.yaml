@@ -76,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: Language.*
+    centerElement: true
 - tapOn:
     text: Language.*
 - extendedWaitUntil:
@@ -144,6 +145,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: "(?-i)Idioma: Español"
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Idioma: Español"'
@@ -154,6 +156,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: "Idioma: Español"
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: "Idioma: Español"

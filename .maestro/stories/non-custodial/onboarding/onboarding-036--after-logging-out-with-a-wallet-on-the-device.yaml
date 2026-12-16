@@ -6,22 +6,15 @@ tags:
   - story
   - onboarding
   - onboarding-036
-  - account:custodial
+  - account:non-custodial
 ---
 - launchApp:
     clearState: true
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
-      STORY: custodial/onboarding/onboarding-036--after-logging-out-with-a-wallet-on-the-device
+      STORY: non-custodial/onboarding/onboarding-036--after-logging-out-with-a-wallet-on-the-device
       PHASE: setup
-- runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
-    env:
-      FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial"}'
-- runFlow:
-    file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
@@ -32,7 +25,7 @@ tags:
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
-      STORY: custodial/onboarding/onboarding-036--after-logging-out-with-a-wallet-on-the-device
+      STORY: non-custodial/onboarding/onboarding-036--after-logging-out-with-a-wallet-on-the-device
       PHASE: steps
 - waitForAnimationToEnd:
     timeout: 5000
@@ -83,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Security and privacy
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Security and privacy"'
@@ -93,6 +87,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Security and privacy
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -355,9 +350,14 @@ tags:
       rightOf:
         text: PIN code
     timeout: 15000
+- pressKey: Home
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
+    timeout: 5000
+    optional: true
 - launchApp:
     clearState: false
-    stopApp: true
+    stopApp: false
 - extendedWaitUntil:
     visible:
       text: Enter your PIN code
@@ -379,5 +379,5 @@ tags:
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
-      STORY: custodial/onboarding/onboarding-036--after-logging-out-with-a-wallet-on-the-device
+      STORY: non-custodial/onboarding/onboarding-036--after-logging-out-with-a-wallet-on-the-device
       PHASE: end

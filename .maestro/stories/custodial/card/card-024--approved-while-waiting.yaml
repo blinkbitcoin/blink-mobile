@@ -34,78 +34,21 @@ tags:
     env:
       STORY: custodial/card/card-024--approved-while-waiting
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Card
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Card
-- runFlow:
-    label: 'story-contract: case differs: "Card"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Card
+- openLink: blink://card/onboarding/approved
 - extendedWaitUntil:
     visible:
-      text: Blink Card
+      text: Congratulations!
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
+    label: 'story-contract: case differs: "Congratulations!"'
     when:
       visible:
-        text: Blink Card
+        text: Congratulations!
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)Congratulations!
     commands:
       - assertVisible:
-          text: Blink Card
-- extendedWaitUntil:
-    visible:
-      text: Your Blink Card is ready!
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Your Blink Card is ready!"'
-    when:
-      visible:
-        text: Your Blink Card is ready!
-      notVisible:
-        text: (?-i)Your Blink Card is ready!
-    commands:
-      - assertVisible:
-          text: Your Blink Card is ready!
+          text: Congratulations!
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

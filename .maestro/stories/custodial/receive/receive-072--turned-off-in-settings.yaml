@@ -83,6 +83,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: "Notifications: .*"
+    centerElement: true
 - tapOn:
     text: "Notifications: .*"
 - extendedWaitUntil:
@@ -123,8 +124,10 @@ tags:
     timeout: 15000
 - back
 - back
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 2000
+    optional: true
 - extendedWaitUntil:
     visible:
       text: Send

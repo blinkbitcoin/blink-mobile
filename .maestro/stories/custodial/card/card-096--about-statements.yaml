@@ -119,6 +119,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)About statements
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "About statements"'
@@ -129,6 +130,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: About statements
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Monthly statements are generated on the last day of each month

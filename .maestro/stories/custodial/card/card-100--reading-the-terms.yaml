@@ -116,40 +116,49 @@ tags:
           text: Card settings
 - waitForAnimationToEnd:
     timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Card Terms & Conditions
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Card Terms & Conditions
+- scrollUntilVisible:
+    element:
+      text: (?-i)Card Terms & Conditions
+    centerElement: true
+    optional: true
 - runFlow:
     label: 'story-contract: case differs: "Card Terms & Conditions"'
     when:
-      "true": ${!output.storyContractExactCase}
+      notVisible:
+        text: (?-i)Card Terms & Conditions
     commands:
-      - tapOn:
+      - scrollUntilVisible:
+          element:
+            text: Card Terms & Conditions
+          centerElement: true
+- extendedWaitUntil:
+    visible:
+      text: Card Terms & Conditions
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Card Terms & Conditions"'
+    when:
+      visible:
+        text: Card Terms & Conditions
+      notVisible:
+        text: (?-i)Card Terms & Conditions
+    commands:
+      - assertVisible:
           text: Card Terms & Conditions
 - extendedWaitUntil:
     visible:
-      text: Blink Card
+      text: Card Privacy Policy
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
+    label: 'story-contract: case differs: "Card Privacy Policy"'
     when:
       visible:
-        text: Blink Card
+        text: Card Privacy Policy
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)Card Privacy Policy
     commands:
       - assertVisible:
-          text: Blink Card
+          text: Card Privacy Policy
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

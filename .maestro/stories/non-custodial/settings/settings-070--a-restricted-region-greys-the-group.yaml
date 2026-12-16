@@ -36,11 +36,32 @@ tags:
       PHASE: steps
 - waitForAnimationToEnd:
     timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Settings
+- runFlow:
+    label: 'story-contract: case differs: "Settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Settings
+- waitForAnimationToEnd:
+    timeout: 5000
 - scrollUntilVisible:
     element:
       text: (?-i)Create Lightning address
-    direction: UP
-    speed: 90
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Create Lightning address"'
@@ -51,8 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Create Lightning address
-          direction: UP
-          speed: 90
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

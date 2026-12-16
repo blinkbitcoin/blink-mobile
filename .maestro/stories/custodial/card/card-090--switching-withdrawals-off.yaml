@@ -119,6 +119,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)ATM withdrawals
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "ATM withdrawals"'
@@ -129,6 +130,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: ATM withdrawals
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: ATM withdrawals

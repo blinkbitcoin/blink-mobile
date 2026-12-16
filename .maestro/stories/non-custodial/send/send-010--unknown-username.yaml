@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -148,18 +150,18 @@ tags:
           text: Next
 - extendedWaitUntil:
     visible:
-      text: mariaa@blink\.sv doesn't seem to be a Blink address that exists\.
+      text: Either make sure the spelling is right or ask the recipient for an LN invoice or BTC address instead\.
     timeout: 15000
 - runFlow:
-    label: "story-contract: case differs: \"mariaa@blink.sv doesn't seem to be a Blink address that exists.\""
+    label: 'story-contract: case differs: "Either make sure the spelling is right or ask the recipient for an LN invoice or BTC address instead."'
     when:
       visible:
-        text: mariaa@blink\.sv doesn't seem to be a Blink address that exists\.
+        text: Either make sure the spelling is right or ask the recipient for an LN invoice or BTC address instead\.
       notVisible:
-        text: (?-i)mariaa@blink\.sv doesn't seem to be a Blink address that exists\.
+        text: (?-i)Either make sure the spelling is right or ask the recipient for an LN invoice or BTC address instead\.
     commands:
       - assertVisible:
-          text: mariaa@blink\.sv doesn't seem to be a Blink address that exists\.
+          text: Either make sure the spelling is right or ask the recipient for an LN invoice or BTC address instead\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

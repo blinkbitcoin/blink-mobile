@@ -91,24 +91,26 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Danger zone
+      text: (?-i)Danger Zone
+    centerElement: true
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Danger zone"'
+    label: 'story-contract: case differs: "Danger Zone"'
     when:
       notVisible:
-        text: (?-i)Danger zone
+        text: (?-i)Danger Zone
     commands:
       - scrollUntilVisible:
           element:
-            text: Danger zone
+            text: Danger Zone
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Danger zone
+        text: (?-i)Danger Zone
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -116,36 +118,38 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Danger zone
+          text: (?-i)Danger Zone
 - runFlow:
-    label: 'story-contract: case differs: "Danger zone"'
+    label: 'story-contract: case differs: "Danger Zone"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Danger zone
+          text: Danger Zone
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Log out
+      text: (?-i)Log out and clear all local data
+    centerElement: true
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Log out"'
+    label: 'story-contract: case differs: "Log out and clear all local data"'
     when:
       notVisible:
-        text: (?-i)Log out
+        text: (?-i)Log out and clear all local data
     commands:
       - scrollUntilVisible:
           element:
-            text: Log out
+            text: Log out and clear all local data
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Log out
+        text: (?-i)Log out and clear all local data
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -153,14 +157,36 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Log out
+          text: (?-i)Log out and clear all local data
 - runFlow:
-    label: 'story-contract: case differs: "Log out"'
+    label: 'story-contract: case differs: "Log out and clear all local data"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Log out
+          text: Log out and clear all local data
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)I understand\. Please log me out\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)I understand\. Please log me out\.
+- runFlow:
+    label: 'story-contract: case differs: "I understand. Please log me out."'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: I understand\. Please log me out\.
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

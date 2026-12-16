@@ -35,6 +35,10 @@ tags:
       STORY: custodial/card/card-041--picking-a-salary-range
       PHASE: steps
 - openLink: blink://card/onboarding/subscribe
+- tapOn:
+    text: I understand Blink Orange is free for now.*
+- tapOn:
+    text: I have reviewed and agree to the.*
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -57,6 +61,20 @@ tags:
     commands:
       - tapOn:
           text: Accept
+- extendedWaitUntil:
+    visible:
+      text: Final step
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Final step"'
+    when:
+      visible:
+        text: Final step
+      notVisible:
+        text: (?-i)Final step
+    commands:
+      - assertVisible:
+          text: Final step
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

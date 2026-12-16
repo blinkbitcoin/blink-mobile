@@ -58,18 +58,18 @@ tags:
           text: Receive
 - extendedWaitUntil:
     visible:
-      text: Receive
+      text: Lightning invoice
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Receive"'
+    label: 'story-contract: case differs: "Lightning invoice"'
     when:
       visible:
-        text: Receive
+        text: Lightning invoice
       notVisible:
-        text: (?-i)Receive
+        text: (?-i)Lightning invoice
     commands:
       - assertVisible:
-          text: Receive
+          text: Lightning invoice
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

@@ -114,20 +114,28 @@ tags:
     commands:
       - tapOn:
           text: Statements
-- extendedWaitUntil:
-    visible:
-      text: Select year
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Select year"'
     when:
       visible:
-        text: Select year
-      notVisible:
-        text: (?-i)Select year
+        text: (?-i)2026
     commands:
-      - assertVisible:
-          text: Select year
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)2026
+- runFlow:
+    label: 'story-contract: case differs: "2026"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "2026"
 - extendedWaitUntil:
     visible:
       text: No statements

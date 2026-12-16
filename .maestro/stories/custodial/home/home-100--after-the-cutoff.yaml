@@ -26,14 +26,14 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:wind-down:receive-disabled"}'
+      FIXTURE_PARAMS: '{"name":"non-custodial","on":"false"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"non-custodial","on":"false"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:wind-down:receive-disabled"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -43,18 +43,8 @@ tags:
       PHASE: steps
 - extendedWaitUntil:
     visible:
-      text: Receiving has stopped\.
+      text: Receiving has stopped\..*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Receiving has stopped."'
-    when:
-      visible:
-        text: Receiving has stopped\.
-      notVisible:
-        text: (?-i)Receiving has stopped\.
-    commands:
-      - assertVisible:
-          text: Receiving has stopped\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

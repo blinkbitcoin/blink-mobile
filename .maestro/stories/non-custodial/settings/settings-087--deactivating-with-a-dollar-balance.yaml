@@ -19,9 +19,16 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial","sparkDollar":"true","bitcoinSats":"10000"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","sparkDollar":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"sc:both:100000:5000"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
@@ -90,6 +97,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Stable Balance
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Stable Balance"'
@@ -100,6 +108,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Stable Balance
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -180,8 +189,10 @@ tags:
     commands:
       - tapOn:
           text: Cancel
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 5000
+    optional: true
 - extendedWaitUntil:
     visible:
       text: Active

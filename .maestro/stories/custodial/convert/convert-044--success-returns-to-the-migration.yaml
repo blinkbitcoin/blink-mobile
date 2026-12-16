@@ -97,6 +97,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Move to non-custodial
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Move to non-custodial"'
@@ -107,6 +108,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Move to non-custodial
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -177,28 +179,32 @@ tags:
     visible:
       text: Transfer .+ to .+
     timeout: 15000
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 1500
+    optional: true
 - swipe:
     from:
       text: Transfer .+ to .+
     direction: RIGHT
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 3000
+    optional: true
 - extendedWaitUntil:
     visible:
-      text: Move to non-custodial
+      text: Time to upgrade
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Move to non-custodial"'
+    label: 'story-contract: case differs: "Time to upgrade"'
     when:
       visible:
-        text: Move to non-custodial
+        text: Time to upgrade
       notVisible:
-        text: (?-i)Move to non-custodial
+        text: (?-i)Time to upgrade
     commands:
       - assertVisible:
-          text: Move to non-custodial
+          text: Time to upgrade
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

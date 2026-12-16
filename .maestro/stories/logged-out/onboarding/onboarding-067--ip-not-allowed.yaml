@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"region-gate","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"onboarding:phone-ip-not-allowed"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -235,18 +235,8 @@ tags:
 - inputText: "000000"
 - extendedWaitUntil:
     visible:
-      text: "000000"
+      text: We are unable to support customers.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "000000"'
-    when:
-      visible:
-        text: "000000"
-      notVisible:
-        text: (?-i)000000
-    commands:
-      - assertVisible:
-          text: "000000"
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

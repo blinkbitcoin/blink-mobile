@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","level":"1"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","level":"0","upgradeToLevel1":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -40,7 +40,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Next
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -48,21 +48,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Next
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: 'story-contract: case differs: "Next"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
+          text: Next
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Settings
+        text: (?-i)Set up email login
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -70,65 +70,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Settings
+          text: (?-i)Set up email login
 - runFlow:
-    label: 'story-contract: case differs: "Settings"'
+    label: 'story-contract: case differs: "Set up email login"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Settings
-- extendedWaitUntil:
-    visible:
-      text: Account
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Account"'
-    when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
-    commands:
-      - assertVisible:
-          text: Account
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Tap to add email
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Tap to add email"'
-    when:
-      notVisible:
-        text: (?-i)Tap to add email
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Tap to add email
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Tap to add email
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Tap to add email
-- runFlow:
-    label: 'story-contract: case differs: "Tap to add email"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Tap to add email
+          text: Set up email login
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

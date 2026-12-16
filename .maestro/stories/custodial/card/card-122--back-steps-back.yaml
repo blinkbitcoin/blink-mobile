@@ -78,20 +78,104 @@ tags:
     commands:
       - tapOn:
           text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
     when:
       visible:
-        text: Blink Card
+        text: (?-i)Card settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Card settings
+- runFlow:
+    label: 'story-contract: case differs: "Card settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Card settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Order physical card
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Order physical card"'
+    when:
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)Order physical card
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Order physical card
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Order physical card
+- runFlow:
+    label: 'story-contract: case differs: "Order physical card"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Order physical card
+- extendedWaitUntil:
+    visible:
+      text: Order physical card
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Order physical card"'
+    when:
+      visible:
+        text: Order physical card
+      notVisible:
+        text: (?-i)Order physical card
     commands:
       - assertVisible:
-          text: Blink Card
+          text: Order physical card
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Continue
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Continue
+- back
 - extendedWaitUntil:
     visible:
       text: Shipping

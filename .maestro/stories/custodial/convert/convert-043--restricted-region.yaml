@@ -41,7 +41,28 @@ tags:
     env:
       STORY: custodial/convert/convert-043--restricted-region
       PHASE: steps
-- back
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Home
+- runFlow:
+    label: 'story-contract: case differs: "Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Home
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -64,11 +85,26 @@ tags:
     commands:
       - tapOn:
           text: Settings
+- extendedWaitUntil:
+    visible:
+      text: Account
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Account"'
+    when:
+      visible:
+        text: Account
+      notVisible:
+        text: (?-i)Account
+    commands:
+      - assertVisible:
+          text: Account
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
     element:
       text: (?-i)Move to non-custodial
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Move to non-custodial"'
@@ -79,6 +115,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Move to non-custodial
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

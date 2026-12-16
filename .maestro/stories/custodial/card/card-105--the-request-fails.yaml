@@ -141,6 +141,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Try Again
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Try Again"'
@@ -151,6 +152,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Try Again
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Unexpected error occurred

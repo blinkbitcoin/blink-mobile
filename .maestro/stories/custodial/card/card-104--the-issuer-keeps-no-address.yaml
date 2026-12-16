@@ -141,6 +141,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Date of birth
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Date of birth"'
@@ -151,6 +152,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Date of birth
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Date of birth

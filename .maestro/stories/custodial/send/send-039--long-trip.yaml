@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"send:outcome:success"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/send/send-039--long-trip
@@ -54,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -64,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -216,9 +225,11 @@ tags:
     commands:
       - tapOn:
           text: Receipt
-- waitForAnimationToEnd:
-    timeout: 31000
 - pressKey: Home
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
+    timeout: 31000
+    optional: true
 - launchApp:
     clearState: false
     stopApp: false

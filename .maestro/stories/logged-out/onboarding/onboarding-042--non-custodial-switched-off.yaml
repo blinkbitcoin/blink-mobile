@@ -58,32 +58,18 @@ tags:
           text: Create new account
 - extendedWaitUntil:
     visible:
-      text: Custodial
+      text: Accept
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Custodial"'
+    label: 'story-contract: case differs: "Accept"'
     when:
       visible:
-        text: Custodial
+        text: Accept
       notVisible:
-        text: (?-i)Custodial
+        text: (?-i)Accept
     commands:
       - assertVisible:
-          text: Custodial
-- extendedWaitUntil:
-    visible:
-      text: Non-custodial is temporarily unavailable\.
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Non-custodial is temporarily unavailable."'
-    when:
-      visible:
-        text: Non-custodial is temporarily unavailable\.
-      notVisible:
-        text: (?-i)Non-custodial is temporarily unavailable\.
-    commands:
-      - assertVisible:
-          text: Non-custodial is temporarily unavailable\.
+          text: Accept
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

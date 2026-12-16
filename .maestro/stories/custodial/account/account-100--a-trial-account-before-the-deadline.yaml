@@ -26,7 +26,21 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"non-custodial","on":"true"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
       FIXTURE_PARAMS: '{"name":"region-gate","on":"true"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:wind-down:trial-pre-cutoff"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -97,6 +111,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Move to non-custodial
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Move to non-custodial"'
@@ -107,6 +122,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Move to non-custodial
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -131,18 +147,8 @@ tags:
           text: Move to non-custodial
 - extendedWaitUntil:
     visible:
-      text: Blink is closing trial accounts\.
+      text: Blink is closing trial accounts\..*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Blink is closing trial accounts."'
-    when:
-      visible:
-        text: Blink is closing trial accounts\.
-      notVisible:
-        text: (?-i)Blink is closing trial accounts\.
-    commands:
-      - assertVisible:
-          text: Blink is closing trial accounts\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

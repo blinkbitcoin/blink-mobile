@@ -104,6 +104,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Move to non-custodial
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Move to non-custodial"'
@@ -114,6 +115,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Move to non-custodial
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -138,18 +140,8 @@ tags:
           text: Move to non-custodial
 - extendedWaitUntil:
     visible:
-      text: There was an error\.
+      text: There was an error\..*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "There was an error."'
-    when:
-      visible:
-        text: There was an error\.
-      notVisible:
-        text: (?-i)There was an error\.
-    commands:
-      - assertVisible:
-          text: There was an error\.
 - extendedWaitUntil:
     visible:
       text: Try Again

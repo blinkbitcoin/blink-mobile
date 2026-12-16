@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Receive
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Receive
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -124,7 +126,7 @@ tags:
           text: Copy
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Invoice has been copied in the clipboard
+      text: (.*\. )?Invoice has been copied in the clipboard[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

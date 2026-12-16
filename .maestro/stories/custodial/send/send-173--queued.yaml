@@ -61,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -71,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -311,18 +313,8 @@ tags:
           text: Receipt
 - extendedWaitUntil:
     visible:
-      text: Your transaction is queued\. It should appear in the mempool
+      text: Your transaction is queued\..*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Your transaction is queued. It should appear in the mempool"'
-    when:
-      visible:
-        text: Your transaction is queued\. It should appear in the mempool
-      notVisible:
-        text: (?-i)Your transaction is queued\. It should appear in the mempool
-    commands:
-      - assertVisible:
-          text: Your transaction is queued\. It should appear in the mempool
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

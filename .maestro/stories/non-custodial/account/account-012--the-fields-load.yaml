@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: "Your account: .*"
+    centerElement: true
 - tapOn:
     text: "Your account: .*"
 - extendedWaitUntil:

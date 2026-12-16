@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","level":"1"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -96,9 +96,19 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: "Your account: .*"
-- tapOn:
-    text: "Your account: .*"
+      text: (?-i)Login methods
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Login methods"'
+    when:
+      notVisible:
+        text: (?-i)Login methods
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Login methods
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -159,7 +169,7 @@ tags:
           text: "Yes"
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Email deleted successfully
+      text: (.*\. )?Email deleted successfully[\s\S]*
     timeout: 15000
 - extendedWaitUntil:
     visible:

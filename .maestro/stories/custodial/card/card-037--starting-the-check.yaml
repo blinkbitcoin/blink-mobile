@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:kyc-none"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -34,13 +34,18 @@ tags:
     env:
       STORY: custodial/card/card-037--starting-the-check
       PHASE: steps
+- openLink: blink://card/onboarding/subscribe
+- tapOn:
+    text: I understand Blink Orange is free for now.*
+- tapOn:
+    text: I have reviewed and agree to the.*
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Accept
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -48,50 +53,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Accept
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: 'story-contract: case differs: "Accept"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Card
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Card
-- runFlow:
-    label: 'story-contract: case differs: "Card"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
-    when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
-    commands:
-      - assertVisible:
-          text: Blink Card
+          text: Accept
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

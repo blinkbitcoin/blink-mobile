@@ -83,6 +83,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)API integration
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "API integration"'
@@ -93,6 +94,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: API integration
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -115,27 +117,30 @@ tags:
     commands:
       - tapOn:
           text: API integration
-- extendedWaitUntil:
-    visible:
-      text: API integration
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Create API key
+    centerElement: true
+    optional: true
 - runFlow:
-    label: 'story-contract: case differs: "API integration"'
+    label: 'story-contract: case differs: "Create API key"'
     when:
-      visible:
-        text: API integration
       notVisible:
-        text: (?-i)API integration
+        text: (?-i)Create API key
     commands:
-      - assertVisible:
-          text: API integration
+      - scrollUntilVisible:
+          element:
+            text: Create API key
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Back
+        text: (?-i)Create API key
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -143,14 +148,75 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Back
+          text: (?-i)Create API key
 - runFlow:
-    label: 'story-contract: case differs: "Back"'
+    label: 'story-contract: case differs: "Create API key"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Back
+          text: Create API key
+- extendedWaitUntil:
+    visible:
+      text: New API key
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "New API key"'
+    when:
+      visible:
+        text: New API key
+      notVisible:
+        text: (?-i)New API key
+    commands:
+      - assertVisible:
+          text: New API key
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Key name
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Key name
+- runFlow:
+    label: 'story-contract: case differs: "Key name"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Key name
+- inputText: Shop
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Create API key
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Create API key
+- runFlow:
+    label: 'story-contract: case differs: "Create API key"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Create API key
+- back
 - extendedWaitUntil:
     visible:
       text: Discard this API key\?

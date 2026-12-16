@@ -143,6 +143,8 @@ tags:
     direction: UP
 - swipe:
     direction: UP
+- swipe:
+    direction: UP
 - extendedWaitUntil:
     visible:
       text: Places from BTC Map.*

@@ -115,6 +115,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Security and Privacy
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
@@ -125,6 +126,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Security and Privacy
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Back up your wallet

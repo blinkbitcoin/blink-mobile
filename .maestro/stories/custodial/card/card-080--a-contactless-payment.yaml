@@ -97,6 +97,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Coffee Shop
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Coffee Shop"'
@@ -107,6 +108,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Coffee Shop
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

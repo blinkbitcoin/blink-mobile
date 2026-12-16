@@ -141,6 +141,7 @@ tags:
       text: (?-i)You Earned
     direction: UP
     speed: 90
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "You Earned"'
@@ -153,6 +154,7 @@ tags:
             text: You Earned
           direction: UP
           speed: 90
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: You Earned

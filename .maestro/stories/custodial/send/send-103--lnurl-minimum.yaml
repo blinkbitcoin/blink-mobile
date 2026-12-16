@@ -61,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -71,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -243,18 +245,18 @@ tags:
           text: "0"
 - extendedWaitUntil:
     visible:
-      text: 1,000 SAT minimum
+      text: 1,000 sats minimum
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "1,000 SAT minimum"'
+    label: 'story-contract: case differs: "1,000 sats minimum"'
     when:
       visible:
-        text: 1,000 SAT minimum
+        text: 1,000 sats minimum
       notVisible:
-        text: (?-i)1,000 SAT minimum
+        text: (?-i)1,000 sats minimum
     commands:
       - assertVisible:
-          text: 1,000 SAT minimum
+          text: 1,000 sats minimum
 - assertVisible:
     text: Next
     enabled: false

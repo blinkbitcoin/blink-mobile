@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: "Default receive: .*"
+    centerElement: true
 - tapOn:
     text: "Default receive: .*"
 - waitForAnimationToEnd:

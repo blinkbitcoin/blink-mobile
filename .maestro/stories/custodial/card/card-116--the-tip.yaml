@@ -105,6 +105,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Order physical card
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Order physical card"'
@@ -115,6 +116,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Order physical card
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -76,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: "Notifications: .*"
+    centerElement: true
 - tapOn:
     text: "Notifications: .*"
 - extendedWaitUntil:
@@ -94,26 +95,92 @@ tags:
           text: Notification settings
 - waitForAnimationToEnd:
     timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: Enable all
-        checked: true
-        rightOf:
-          text: Enable all
+        text: (?-i)Transaction alerts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Enable all
-          checked: true
-          rightOf:
-            text: Enable all
-- extendedWaitUntil:
-    visible:
-      text: Enable all
-      checked: false
-      rightOf:
-        text: Enable all
-    timeout: 15000
+          text: (?-i)Transaction alerts
+- runFlow:
+    label: 'story-contract: case differs: "Transaction alerts"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Transaction alerts
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Circles
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Circles
+- runFlow:
+    label: 'story-contract: case differs: "Circles"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Circles
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Price changes
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Price changes
+- runFlow:
+    label: 'story-contract: case differs: "Price changes"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Price changes
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Features and updates
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Features and updates
+- runFlow:
+    label: 'story-contract: case differs: "Features and updates"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Features and updates
 - back
 - extendedWaitUntil:
     visible:

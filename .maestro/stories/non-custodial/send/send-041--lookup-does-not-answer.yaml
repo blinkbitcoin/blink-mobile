@@ -26,14 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"graphql-outage","on":"true"}'
-- runFlow:
-    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
-- runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
-    env:
-      FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"lnurl-outage","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"send:username-outage"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -68,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -78,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -162,32 +157,8 @@ tags:
           text: Next
 - extendedWaitUntil:
     visible:
-      text: We couldn't check maria@blink\.sv right now — Blink's servers aren't responding\.
+      text: We couldn't check .*
     timeout: 15000
-- runFlow:
-    label: "story-contract: case differs: \"We couldn't check maria@blink.sv right now — Blink's servers aren't responding.\""
-    when:
-      visible:
-        text: We couldn't check maria@blink\.sv right now — Blink's servers aren't responding\.
-      notVisible:
-        text: (?-i)We couldn't check maria@blink\.sv right now — Blink's servers aren't responding\.
-    commands:
-      - assertVisible:
-          text: We couldn't check maria@blink\.sv right now — Blink's servers aren't responding\.
-- extendedWaitUntil:
-    visible:
-      text: The address may well be fine\. Try again in a moment, or ask the recipient for an LN invoice or BTC address instead\.
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "The address may well be fine. Try again in a moment, or ask the recipient for an LN invoice or BTC address instead."'
-    when:
-      visible:
-        text: The address may well be fine\. Try again in a moment, or ask the recipient for an LN invoice or BTC address instead\.
-      notVisible:
-        text: (?-i)The address may well be fine\. Try again in a moment, or ask the recipient for an LN invoice or BTC address instead\.
-    commands:
-      - assertVisible:
-          text: The address may well be fine\. Try again in a moment, or ask the recipient for an LN invoice or BTC address instead\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

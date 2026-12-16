@@ -83,6 +83,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Transaction limits
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Transaction limits"'
@@ -93,6 +94,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Transaction limits
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

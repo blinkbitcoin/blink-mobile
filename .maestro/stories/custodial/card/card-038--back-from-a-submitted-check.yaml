@@ -35,6 +35,10 @@ tags:
       STORY: custodial/card/card-038--back-from-a-submitted-check
       PHASE: steps
 - openLink: blink://card/onboarding/subscribe
+- tapOn:
+    text: I understand Blink Orange is free for now.*
+- tapOn:
+    text: I have reviewed and agree to the.*
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

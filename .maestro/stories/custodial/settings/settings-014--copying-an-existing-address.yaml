@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Ways to get paid
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Ways to get paid"'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Ways to get paid
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -124,7 +126,7 @@ tags:
           text: satoshi@10\.0\.2\.2:3000
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Copied Lightning address to clipboard
+      text: (.*\. )?Copied Lightning address to clipboard[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

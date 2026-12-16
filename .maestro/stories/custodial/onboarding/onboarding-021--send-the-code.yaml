@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Tap to add email
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Tap to add email"'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Tap to add email
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

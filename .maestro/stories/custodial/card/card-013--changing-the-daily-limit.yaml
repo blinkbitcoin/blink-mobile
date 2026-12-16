@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:no-limits"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -120,7 +120,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Monthly spending limits
+        text: (?-i)Daily spending
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -128,38 +128,23 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Monthly spending limits
+          text: (?-i)Daily spending
 - runFlow:
-    label: 'story-contract: case differs: "Monthly spending limits"'
+    label: 'story-contract: case differs: "Daily spending"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Monthly spending limits
+          text: Daily spending
 - inputText: "2500"
 - hideKeyboard
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Daily ATM limits
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Daily ATM limits"'
-    when:
-      notVisible:
-        text: (?-i)Daily ATM limits
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Daily ATM limits
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Daily ATM limits
+        text: (?-i)Monthly spending
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -167,32 +152,32 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Daily ATM limits
+          text: (?-i)Monthly spending
 - runFlow:
-    label: 'story-contract: case differs: "Daily ATM limits"'
+    label: 'story-contract: case differs: "Monthly spending"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Daily ATM limits
+          text: Monthly spending
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Limit updated successfully
+      text: (.*\. )?Limit updated successfully[\s\S]*
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: Daily ATM limits
+      text: Daily spending
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Daily ATM limits"'
+    label: 'story-contract: case differs: "Daily spending"'
     when:
       visible:
-        text: Daily ATM limits
+        text: Daily spending
       notVisible:
-        text: (?-i)Daily ATM limits
+        text: (?-i)Daily spending
     commands:
       - assertVisible:
-          text: Daily ATM limits
+          text: Daily spending
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

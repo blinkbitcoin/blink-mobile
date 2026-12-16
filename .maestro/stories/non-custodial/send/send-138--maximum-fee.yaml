@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"send:onchain-fee:500"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"send:fee-max"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -61,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -71,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -321,18 +323,18 @@ tags:
           text: Fee
 - extendedWaitUntil:
     visible:
-      text: This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
+      text: \*This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "This is the maximum fee you will be charged for this transaction.  It may end up being less once the payment has been made."'
+    label: 'story-contract: case differs: "*This is the maximum fee you will be charged for this transaction.  It may end up being less once the payment has been made."'
     when:
       visible:
-        text: This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
+        text: \*This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
       notVisible:
-        text: (?-i)This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
+        text: (?-i)\*This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
     commands:
       - assertVisible:
-          text: This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
+          text: \*This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -209,6 +209,20 @@ tags:
     commands:
       - tapOn:
           text: Restore wallet
+- extendedWaitUntil:
+    visible:
+      text: Accept
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Accept"'
+    when:
+      visible:
+        text: Accept
+      notVisible:
+        text: (?-i)Accept
+    commands:
+      - assertVisible:
+          text: Accept
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

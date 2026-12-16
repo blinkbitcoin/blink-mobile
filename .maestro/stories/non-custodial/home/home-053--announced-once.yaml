@@ -91,8 +91,10 @@ tags:
     commands:
       - assertVisible:
           text: Receive
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 6000
+    optional: true
 - launchApp:
     clearState: false
     stopApp: true

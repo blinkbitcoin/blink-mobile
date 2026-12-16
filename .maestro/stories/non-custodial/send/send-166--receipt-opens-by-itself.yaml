@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"send:outcome:success"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/send/send-166--receipt-opens-by-itself
@@ -54,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -64,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -194,8 +203,24 @@ tags:
     from:
       text: Slide to send
     direction: RIGHT
-- waitForAnimationToEnd:
-    timeout: 4000
+- extendedWaitUntil:
+    visible:
+      text: Sent
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Sent"'
+    when:
+      visible:
+        text: Sent
+      notVisible:
+        text: (?-i)Sent
+    commands:
+      - assertVisible:
+          text: Sent
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
+    timeout: 5000
+    optional: true
 - extendedWaitUntil:
     visible:
       text: Amount

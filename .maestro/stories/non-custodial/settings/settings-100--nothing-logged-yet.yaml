@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"settings:logs-empty"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/settings/settings-100--nothing-logged-yet
@@ -90,6 +97,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Download logs
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Download logs"'
@@ -100,6 +108,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Download logs
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -160,7 +169,7 @@ tags:
           text: Share logs
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?There are no logs to share yet\. Open your wallet and try again\.
+      text: (.*\. )?There are no logs to share yet\. Open your wallet and try again\.[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

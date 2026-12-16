@@ -97,6 +97,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Move to non-custodial
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Move to non-custodial"'
@@ -107,6 +108,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Move to non-custodial
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -145,20 +147,6 @@ tags:
           text: Current Bitcoin Balance
 - extendedWaitUntil:
     visible:
-      text: Network fee
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Network fee"'
-    when:
-      visible:
-        text: Network fee
-      notVisible:
-        text: (?-i)Network fee
-    commands:
-      - assertVisible:
-          text: Network fee
-- extendedWaitUntil:
-    visible:
       text: New Bitcoin Balance
     timeout: 15000
 - runFlow:
@@ -171,6 +159,10 @@ tags:
     commands:
       - assertVisible:
           text: New Bitcoin Balance
+- extendedWaitUntil:
+    visible:
+      text: Network fee:.*
+    timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

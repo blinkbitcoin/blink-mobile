@@ -114,6 +114,23 @@ tags:
     commands:
       - assertVisible:
           text: Card limits
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Contactless payments
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Contactless payments"'
+    when:
+      notVisible:
+        text: (?-i)Contactless payments
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Contactless payments
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Online purchases

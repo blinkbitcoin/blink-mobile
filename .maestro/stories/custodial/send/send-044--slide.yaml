@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","contacts":"maria","bitcoinSats":"10000"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","bitcoinSats":"10000","contacts":"maria"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -146,20 +148,42 @@ tags:
     commands:
       - tapOn:
           text: Next
-- extendedWaitUntil:
-    visible:
-      text: 50%
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "50%"'
     when:
       visible:
-        text: 50%
+        text: (?-i)Slide to select amount
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Slide to select amount
+- runFlow:
+    label: 'story-contract: case differs: "Slide to select amount"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Slide to select amount
+- extendedWaitUntil:
+    visible:
+      text: 5,000 SAT
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "5,000 SAT"'
+    when:
+      visible:
+        text: 5,000 SAT
       notVisible:
-        text: (?-i)50%
+        text: (?-i)5,000 SAT
     commands:
       - assertVisible:
-          text: 50%
+          text: 5,000 SAT
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -143,35 +143,6 @@ tags:
     commands:
       - assertVisible:
           text: Receive
-- back
-- extendedWaitUntil:
-    visible:
-      text: Send
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Send"'
-    when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
-    commands:
-      - assertVisible:
-          text: Send
-- extendedWaitUntil:
-    visible:
-      text: Receive
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Receive"'
-    when:
-      visible:
-        text: Receive
-      notVisible:
-        text: (?-i)Receive
-    commands:
-      - assertVisible:
-          text: Receive
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -94,7 +94,8 @@ const CardDashboardScreenContent: React.FC = () => {
       navigation.navigate('cardOnboardingDepositPendingScreen');
     } else if (
       devScenario === 'card:invest:transfer' ||
-      devScenario === 'card:invest:invoice-fail'
+      devScenario === 'card:invest:invoice-fail' ||
+      devScenario === 'card:invest:no-deposit'
     ) {
       openedDevInvest.current = true;
       navigation.navigate('cardOnboardingTransferInvestScreen', {

@@ -27,8 +27,10 @@ tags:
     env:
       STORY: custodial/home/home-019--auto-show
       PHASE: steps
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 2000
+    optional: true
 - extendedWaitUntil:
     visible:
       text: Upgrade for more benefits

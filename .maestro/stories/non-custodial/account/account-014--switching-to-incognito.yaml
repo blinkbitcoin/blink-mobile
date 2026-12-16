@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: "Mode: .*"
+    centerElement: true
 - extendedWaitUntil:
     visible:
       text: .*Enhanced
@@ -124,8 +125,10 @@ tags:
     visible:
       text: Switched to Incognito.*
     timeout: 15000
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 3000
+    optional: true
 - extendedWaitUntil:
     visible:
       text: "Mode: Incognito"

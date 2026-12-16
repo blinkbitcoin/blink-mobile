@@ -26,14 +26,14 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"sanctioned-region","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"onboarding:first-custodial-refused"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"non-custodial","on":"false"}'
+      FIXTURE_PARAMS: '{"name":"non-custodial","on":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -63,6 +63,50 @@ tags:
     commands:
       - tapOn:
           text: Create new account
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Custodial
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Custodial
+- runFlow:
+    label: 'story-contract: case differs: "Custodial"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Custodial
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Continue
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Continue
 - extendedWaitUntil:
     visible:
       text: Unsupported region
@@ -101,32 +145,18 @@ tags:
           text: Close
 - extendedWaitUntil:
     visible:
-      text: Blink logo
+      text: Custodial
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Blink logo"'
+    label: 'story-contract: case differs: "Custodial"'
     when:
       visible:
-        text: Blink logo
+        text: Custodial
       notVisible:
-        text: (?-i)Blink logo
+        text: (?-i)Custodial
     commands:
       - assertVisible:
-          text: Blink logo
-- extendedWaitUntil:
-    visible:
-      text: Create new account
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Create new account"'
-    when:
-      visible:
-        text: Create new account
-      notVisible:
-        text: (?-i)Create new account
-    commands:
-      - assertVisible:
-          text: Create new account
+          text: Custodial
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -97,6 +97,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Move to non-custodial
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Move to non-custodial"'
@@ -107,6 +108,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Move to non-custodial
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -129,28 +131,6 @@ tags:
     commands:
       - tapOn:
           text: Move to non-custodial
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Contact us
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Contact us
-- runFlow:
-    label: 'story-contract: case differs: "Contact us"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Contact us
 - extendedWaitUntil:
     visible:
       text: Contact support
@@ -165,6 +145,20 @@ tags:
     commands:
       - assertVisible:
           text: Contact support
+- extendedWaitUntil:
+    visible:
+      text: Contact us
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Contact us"'
+    when:
+      visible:
+        text: Contact us
+      notVisible:
+        text: (?-i)Contact us
+    commands:
+      - assertVisible:
+          text: Contact us
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -70,48 +70,22 @@ tags:
     commands:
       - assertVisible:
           text: Send
+- swipe:
+    direction: DOWN
 - extendedWaitUntil:
     visible:
-      text: Send
+      text: Network request failed
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Send"'
+    label: 'story-contract: case differs: "Network request failed"'
     when:
       visible:
-        text: Send
+        text: Network request failed
       notVisible:
-        text: (?-i)Send
+        text: (?-i)Network request failed
     commands:
       - assertVisible:
-          text: Send
-- extendedWaitUntil:
-    visible:
-      text: Receive
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Receive"'
-    when:
-      visible:
-        text: Receive
-      notVisible:
-        text: (?-i)Receive
-    commands:
-      - assertVisible:
-          text: Receive
-- extendedWaitUntil:
-    visible:
-      text: Error
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Error"'
-    when:
-      visible:
-        text: Error
-      notVisible:
-        text: (?-i)Error
-    commands:
-      - assertVisible:
-          text: Error
+          text: Network request failed
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

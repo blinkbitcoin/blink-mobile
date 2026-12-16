@@ -26,6 +26,13 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"non-custodial","on":"true"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
       FIXTURE_PARAMS: '{"name":"region-gate","on":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
@@ -41,13 +48,10 @@ tags:
     env:
       STORY: custodial/account/account-118--receiving-disabled-on-a-trial-account
       PHASE: steps
-- launchApp:
-    clearState: false
-    stopApp: true
 - extendedWaitUntil:
     visible:
       text: Migrate now to a non-custodial account
-    timeout: 180000
+    timeout: 15000
 - runFlow:
     label: 'story-contract: case differs: "Migrate now to a non-custodial account"'
     when:
@@ -60,18 +64,8 @@ tags:
           text: Migrate now to a non-custodial account
 - extendedWaitUntil:
     visible:
-      text: You can no longer receive funds to this trial account\.
+      text: You can no longer receive funds to this trial account\..*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "You can no longer receive funds to this trial account."'
-    when:
-      visible:
-        text: You can no longer receive funds to this trial account\.
-      notVisible:
-        text: (?-i)You can no longer receive funds to this trial account\.
-    commands:
-      - assertVisible:
-          text: You can no longer receive funds to this trial account\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

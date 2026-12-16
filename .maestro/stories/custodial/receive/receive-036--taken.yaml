@@ -95,6 +95,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Create Lightning address
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Create Lightning address"'
@@ -105,6 +106,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Create Lightning address
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -61,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -71,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -289,7 +291,7 @@ tags:
     direction: RIGHT
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?The price moved, so the amounts were updated\. Check them before you send\.
+      text: (.*\. )?The price moved, so the amounts were updated\. Check them before you send\.[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

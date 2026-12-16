@@ -39,6 +39,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: You have .*
+    centerElement: true
 - tapOn:
     text: You have .*
 - waitForAnimationToEnd:
@@ -92,6 +93,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Refund now
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Refund now"'
@@ -102,6 +104,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Refund now
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

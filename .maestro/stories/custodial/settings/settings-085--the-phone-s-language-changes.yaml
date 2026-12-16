@@ -86,6 +86,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: "(?-i)Language: Set by OS"
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Language: Set by OS"'
@@ -96,6 +97,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: "Language: Set by OS"
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: "Language: .*"

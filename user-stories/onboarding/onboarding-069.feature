@@ -16,8 +16,10 @@ Feature: As a trial user, I want to know my number is taken, so that I log in in
     And I am on the account screen
     When I scroll to and tap "Backup/upgrade account"
     And I tap "Upgrade to Level 1"
+    And I tap "SMS"
+    And I tap "Use SMS"
     And I select country "El Salvador (+503)"
     And I type "66667778" into "Phone Number"
-    And I tap "Set up SMS login"
+    And I tap "Send via SMS"
     And I type "000000" into "6 Digit Code" keeping focus
     Then I see "This phone account already exists. Please log out of your trial account and then log in with your phone number."

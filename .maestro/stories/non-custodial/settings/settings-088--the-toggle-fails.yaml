@@ -97,6 +97,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Stable Balance
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Stable Balance"'
@@ -107,6 +108,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Stable Balance
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -153,10 +155,12 @@ tags:
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Could not update Stable Balance\. Please try again\.
+      text: (.*\. )?Could not update Stable Balance\. Please try again\.[\s\S]*
     timeout: 15000
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 5000
+    optional: true
 - extendedWaitUntil:
     visible:
       text: Active

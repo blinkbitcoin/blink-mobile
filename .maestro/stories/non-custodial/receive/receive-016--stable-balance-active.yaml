@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Receive
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Receive
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -115,7 +117,7 @@ tags:
       - assertVisible:
           text: Dollar
 - assertVisible:
-    text: Dollar
+    text: Toggle wallet
     enabled: false
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

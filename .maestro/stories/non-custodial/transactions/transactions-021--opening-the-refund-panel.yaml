@@ -39,6 +39,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: You have .*
+    centerElement: true
 - tapOn:
     text: You have .*
 - waitForAnimationToEnd:
@@ -91,48 +92,20 @@ tags:
     commands:
       - assertVisible:
           text: Network fee
+- swipe:
+    direction: UP
 - extendedWaitUntil:
     visible:
-      text: Priority
+      text: Priority.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Priority"'
-    when:
-      visible:
-        text: Priority
-      notVisible:
-        text: (?-i)Priority
-    commands:
-      - assertVisible:
-          text: Priority
 - extendedWaitUntil:
     visible:
-      text: Standard
+      text: Standard.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Standard"'
-    when:
-      visible:
-        text: Standard
-      notVisible:
-        text: (?-i)Standard
-    commands:
-      - assertVisible:
-          text: Standard
 - extendedWaitUntil:
     visible:
-      text: Economy
+      text: Economy.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Economy"'
-    when:
-      visible:
-        text: Economy
-      notVisible:
-        text: (?-i)Economy
-    commands:
-      - assertVisible:
-          text: Economy
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

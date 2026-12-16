@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:invest"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -34,13 +34,14 @@ tags:
     env:
       STORY: custodial/card/card-051--choosing-an-amount
       PHASE: steps
+- openLink: blink://card
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Continue
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -48,21 +49,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Continue
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: 'story-contract: case differs: "Continue"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
+          text: Continue
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Card
+        text: (?-i)Got it
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -70,28 +71,17 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Card
+          text: (?-i)Got it
 - runFlow:
-    label: 'story-contract: case differs: "Card"'
+    label: 'story-contract: case differs: "Got it"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
-    when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
-    commands:
-      - assertVisible:
-          text: Blink Card
+          text: Got it
+- assertVisible:
+    text: Next
+    enabled: false
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -150,9 +140,6 @@ tags:
     commands:
       - assertVisible:
           text: Term Sheet
-- assertVisible:
-    text: Next
-    enabled: false
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Receive
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Receive
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -100,6 +102,14 @@ tags:
     commands:
       - assertVisible:
           text: Set amount
+- swipe:
+    from:
+      text: QR-Code
+    direction: LEFT
+- swipe:
+    from:
+      text: QR-Code
+    direction: LEFT
 - extendedWaitUntil:
     visible:
       text: Set your username to accept via Paycode QR \(LNURL\) and Lightning Address

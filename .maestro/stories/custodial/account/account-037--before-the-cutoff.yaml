@@ -82,6 +82,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Migrate
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Migrate"'
@@ -92,6 +93,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Migrate
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Important

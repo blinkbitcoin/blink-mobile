@@ -76,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: "Notifications: .*"
+    centerElement: true
 - tapOn:
     text: "Notifications: .*"
 - extendedWaitUntil:
@@ -138,7 +139,7 @@ tags:
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Splash screen is off
+      text: (.*\. )?Splash screen is off[\s\S]*
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000

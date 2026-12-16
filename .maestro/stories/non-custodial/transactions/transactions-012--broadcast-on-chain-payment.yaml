@@ -119,6 +119,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Open Transaction Hash in browser
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Open Transaction Hash in browser"'
@@ -129,6 +130,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Open Transaction Hash in browser
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -151,8 +153,10 @@ tags:
     commands:
       - tapOn:
           text: Open Transaction Hash in browser
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 2000
+    optional: true
 - pressKey: Home
 - launchApp:
     clearState: false

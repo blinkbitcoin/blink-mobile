@@ -10,13 +10,7 @@ Feature: As an investor, I want to know payments are not open yet, so that I do 
   not open yet. Please try again later." and "Continue" is disabled.
 
   Scenario: No deposit wallet configured
-    Given my Dollar Balance holds $2000
-    And dev scenario "card:invest" is active
+    Given dev scenario "card:invest:no-deposit" is active
     When I open the deep link "blink://card"
-    And I tap "Continue"
-    And I tap "Got it"
-    And I tap text "$1,000 for ~0.01%"
-    And I tap "Next"
-    And I tap "Proceed to Sign"
     Then I see "Investment payments are not open yet. Please try again later."
     And "Continue" is disabled

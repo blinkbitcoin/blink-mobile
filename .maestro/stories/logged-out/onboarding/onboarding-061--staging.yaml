@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"onboarding:hold-code"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: logged-out/onboarding/onboarding-061--staging
@@ -205,18 +212,18 @@ tags:
           text: Send via SMS
 - extendedWaitUntil:
     visible:
-      text: "000000"
+      text: 6 Digit Code
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "000000"'
+    label: 'story-contract: case differs: "6 Digit Code"'
     when:
       visible:
-        text: "000000"
+        text: 6 Digit Code
       notVisible:
-        text: (?-i)000000
+        text: (?-i)6 Digit Code
     commands:
       - assertVisible:
-          text: "000000"
+          text: 6 Digit Code
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -65,18 +65,18 @@ tags:
           text: Migrate now
 - extendedWaitUntil:
     visible:
-      text: Move to non-custodial
+      text: Time to upgrade
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Move to non-custodial"'
+    label: 'story-contract: case differs: "Time to upgrade"'
     when:
       visible:
-        text: Move to non-custodial
+        text: Time to upgrade
       notVisible:
-        text: (?-i)Move to non-custodial
+        text: (?-i)Time to upgrade
     commands:
       - assertVisible:
-          text: Move to non-custodial
+          text: Time to upgrade
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

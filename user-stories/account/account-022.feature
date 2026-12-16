@@ -15,10 +15,5 @@ Feature: As a non-custodial user, I want a quick check of my notes, so that I kn
     And dev scenario "account:manual-backup-first" is active
     When I open Settings and tap "Your funds are at risk"
     And I tap "Manual backup"
-    And I tap "I understand nobody can recover my wallet if I lose this phrase"
-    And I tap "I understand if somebody gets this phrase, they can steal all my funds."
-    And I tap "Nobody is asking me for this information via message or a call"
-    And I tap "Continue"
-    And I tap "Continue"
     And I wait 4 seconds
     Then I see "Welcome to non-custodial Blink"

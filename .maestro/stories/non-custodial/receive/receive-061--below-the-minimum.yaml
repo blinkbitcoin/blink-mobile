@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Receive
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Receive
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -106,6 +108,28 @@ tags:
 - runFlow:
     when:
       visible:
+        text: (?-i)Bitcoin
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Bitcoin
+- runFlow:
+    label: 'story-contract: case differs: "Bitcoin"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Bitcoin
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
         text: (?-i)Set amount
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -122,6 +146,28 @@ tags:
     commands:
       - tapOn:
           text: Set amount
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)\$0\.00
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)\$0\.00
+- runFlow:
+    label: 'story-contract: case differs: "$0.00"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: \$0\.00
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -168,18 +214,8 @@ tags:
           text: Set Amount
 - extendedWaitUntil:
     visible:
-      text: Amounts below
+      text: Amounts below.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Amounts below"'
-    when:
-      visible:
-        text: Amounts below
-      notVisible:
-        text: (?-i)Amounts below
-    commands:
-      - assertVisible:
-          text: Amounts below
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

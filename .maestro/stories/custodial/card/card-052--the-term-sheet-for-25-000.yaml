@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:invest"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -34,13 +34,14 @@ tags:
     env:
       STORY: custodial/card/card-052--the-term-sheet-for-25-000
       PHASE: steps
+- openLink: blink://card
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Continue
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -48,21 +49,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Continue
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: 'story-contract: case differs: "Continue"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
+          text: Continue
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Card
+        text: (?-i)Got it
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -70,35 +71,38 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Card
+          text: (?-i)Got it
 - runFlow:
-    label: 'story-contract: case differs: "Card"'
+    label: 'story-contract: case differs: "Got it"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
+          text: Got it
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)\$25,000 for ~0\.25%
+    centerElement: true
+    optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
+    label: 'story-contract: case differs: "$25,000 for ~0.25%"'
     when:
-      visible:
-        text: Blink Card
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)\$25,000 for ~0\.25%
     commands:
-      - assertVisible:
-          text: Blink Card
+      - scrollUntilVisible:
+          element:
+            text: \$25,000 for ~0\.25%
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Proceed to Sign
+        text: (?-i)\$25,000 for ~0\.25%
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -106,14 +110,36 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Proceed to Sign
+          text: (?-i)\$25,000 for ~0\.25%
 - runFlow:
-    label: 'story-contract: case differs: "Proceed to Sign"'
+    label: 'story-contract: case differs: "$25,000 for ~0.25%"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Proceed to Sign
+          text: \$25,000 for ~0\.25%
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Next
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Next
+- runFlow:
+    label: 'story-contract: case differs: "Next"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Next
 - extendedWaitUntil:
     visible:
       text: Term Sheet
@@ -156,6 +182,28 @@ tags:
     commands:
       - assertVisible:
           text: You receive 25,000 units ~0\.25% of Blink
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Proceed to Sign
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Proceed to Sign
+- runFlow:
+    label: 'story-contract: case differs: "Proceed to Sign"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Proceed to Sign
 - extendedWaitUntil:
     visible:
       text: Transfer your investment

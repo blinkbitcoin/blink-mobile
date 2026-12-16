@@ -56,22 +56,24 @@ tags:
     commands:
       - tapOn:
           text: Receive
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 1000
+    optional: true
 - extendedWaitUntil:
     visible:
-      text: Success Icon
+      text: Invoice has been paid
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Success Icon"'
+    label: 'story-contract: case differs: "Invoice has been paid"'
     when:
       visible:
-        text: Success Icon
+        text: Invoice has been paid
       notVisible:
-        text: (?-i)Success Icon
+        text: (?-i)Invoice has been paid
     commands:
       - assertVisible:
-          text: Success Icon
+          text: Invoice has been paid
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -61,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)View My Circles
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "View My Circles"'
@@ -71,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: View My Circles
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -34,64 +34,46 @@ tags:
     env:
       STORY: custodial/card/card-137--transaction-fees
       PHASE: steps
+- openLink: blink://card/onboarding/subscribe
 - waitForAnimationToEnd:
     timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
+- scrollUntilVisible:
+    element:
+      text: (?-i)Blink Card Fee Schedule
+    centerElement: true
+    optional: true
 - runFlow:
+    label: 'story-contract: case differs: "Blink Card Fee Schedule"'
     when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Card
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Card
-- runFlow:
-    label: 'story-contract: case differs: "Card"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
-    when:
-      visible:
-        text: Blink Card
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)Blink Card Fee Schedule
     commands:
-      - assertVisible:
-          text: Blink Card
+      - scrollUntilVisible:
+          element:
+            text: Blink Card Fee Schedule
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card Fee Schedule
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Blink Card Fee Schedule
+- runFlow:
+    label: 'story-contract: case differs: "Blink Card Fee Schedule"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Blink Card Fee Schedule
 - extendedWaitUntil:
     visible:
       text: USD transaction fee

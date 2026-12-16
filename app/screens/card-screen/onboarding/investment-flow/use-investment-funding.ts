@@ -68,6 +68,7 @@ export const useInvestmentFunding = (
     if (
       scenario === 'card:invest:transfer' ||
       scenario === 'card:invest:invoice-fail' ||
+      scenario === 'card:invest:no-deposit' ||
       scenario === 'card:invest:covered'
     ) {
       return {

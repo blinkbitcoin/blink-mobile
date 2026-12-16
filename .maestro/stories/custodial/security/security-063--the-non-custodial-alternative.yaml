@@ -104,6 +104,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Set two-factor authentication
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Set two-factor authentication"'
@@ -114,6 +115,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Set two-factor authentication
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -196,18 +198,18 @@ tags:
           text: Move to non-custodial
 - extendedWaitUntil:
     visible:
-      text: I understand
+      text: Time to upgrade
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "I understand"'
+    label: 'story-contract: case differs: "Time to upgrade"'
     when:
       visible:
-        text: I understand
+        text: Time to upgrade
       notVisible:
-        text: (?-i)I understand
+        text: (?-i)Time to upgrade
     commands:
       - assertVisible:
-          text: I understand
+          text: Time to upgrade
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

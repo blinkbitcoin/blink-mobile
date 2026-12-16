@@ -84,6 +84,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Continue
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Continue"'
@@ -94,6 +95,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Continue
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -121,6 +123,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Blink Card Fee Schedule
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Blink Card Fee Schedule"'
@@ -131,6 +134,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Blink Card Fee Schedule
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -162,6 +166,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Back
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Back"'
@@ -172,6 +177,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Back
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

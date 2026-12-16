@@ -77,6 +77,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Security and privacy
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Security and privacy"'
@@ -87,6 +88,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Security and privacy
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -169,10 +171,12 @@ tags:
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Please register at least one biometric sensor in order to use biometric based authentication\.
+      text: (.*\. )?Please register at least one biometric sensor in order to use biometric based authentication\.[\s\S]*
     timeout: 15000
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 5000
+    optional: true
 - extendedWaitUntil:
     visible:
       text: Biometric

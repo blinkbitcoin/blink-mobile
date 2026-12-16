@@ -118,6 +118,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Login methods
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Login methods"'
@@ -128,6 +129,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Login methods
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Login methods
@@ -147,6 +149,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Preferences
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Preferences"'
@@ -157,6 +160,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Preferences
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Preferences
@@ -176,6 +180,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Security and Privacy
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
@@ -186,6 +191,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Security and Privacy
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Security and Privacy
@@ -205,6 +211,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Support
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Support"'
@@ -215,6 +222,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Support
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Advanced

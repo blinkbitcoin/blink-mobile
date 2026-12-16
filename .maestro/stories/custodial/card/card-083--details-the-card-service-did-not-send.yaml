@@ -94,6 +94,23 @@ tags:
           text: Blink Card
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Coffee Shop
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Coffee Shop"'
+    when:
+      notVisible:
+        text: (?-i)Coffee Shop
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Coffee Shop
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
@@ -118,17 +135,19 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Category
+      text: (?-i)MCC code
+    centerElement: true
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Category"'
+    label: 'story-contract: case differs: "MCC code"'
     when:
       notVisible:
-        text: (?-i)Category
+        text: (?-i)MCC code
     commands:
       - scrollUntilVisible:
           element:
-            text: Category
+            text: MCC code
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Category

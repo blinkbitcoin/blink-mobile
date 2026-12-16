@@ -133,14 +133,18 @@ tags:
     visible:
       text: Transfer .+ to .+
     timeout: 15000
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 1500
+    optional: true
 - swipe:
     from:
       text: Transfer .+ to .+
     direction: RIGHT
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 3000
+    optional: true
 - extendedWaitUntil:
     visible:
       text: Select non-custodial mode

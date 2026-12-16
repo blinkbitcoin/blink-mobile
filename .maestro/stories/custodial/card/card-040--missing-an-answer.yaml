@@ -35,6 +35,10 @@ tags:
       STORY: custodial/card/card-040--missing-an-answer
       PHASE: steps
 - openLink: blink://card/onboarding/subscribe
+- tapOn:
+    text: I understand Blink Orange is free for now.*
+- tapOn:
+    text: I have reviewed and agree to the.*
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -71,6 +75,50 @@ tags:
     commands:
       - assertVisible:
           text: Final step
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Select
+- runFlow:
+    label: 'story-contract: case differs: "Select"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Select
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Software Developers, Applications
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Software Developers, Applications
+- runFlow:
+    label: 'story-contract: case differs: "Software Developers, Applications"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Software Developers, Applications
 - assertVisible:
     text: Select
     enabled: false

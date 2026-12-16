@@ -174,22 +174,12 @@ tags:
       - tapOn:
           text: Next 6 words
 - assertVisible:
-    text: Restore wallet
+    text: Restore wallet button
     enabled: false
 - extendedWaitUntil:
     visible:
-      text: Invalid backup phrase\. Please check if the word order is correct\.
+      text: Invalid backup phrase\. Please check if the word order is correct\..*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Invalid backup phrase. Please check if the word order is correct."'
-    when:
-      visible:
-        text: Invalid backup phrase\. Please check if the word order is correct\.
-      notVisible:
-        text: (?-i)Invalid backup phrase\. Please check if the word order is correct\.
-    commands:
-      - assertVisible:
-          text: Invalid backup phrase\. Please check if the word order is correct\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

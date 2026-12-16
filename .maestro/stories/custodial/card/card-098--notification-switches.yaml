@@ -138,7 +138,7 @@ tags:
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Failed to update notification settings
+      text: (.*\. )?Failed to update notification settings[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

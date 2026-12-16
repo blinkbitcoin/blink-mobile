@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","level":"1"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -96,9 +96,19 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: "Your account: .*"
-- tapOn:
-    text: "Your account: .*"
+      text: (?-i)Email \(Unverified\)
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Email (Unverified)"'
+    when:
+      notVisible:
+        text: (?-i)Email \(Unverified\)
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Email \(Unverified\)
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

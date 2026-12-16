@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"region-gate","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"convert:region-pending"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -76,7 +76,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Transfer funds
+        text: (?-i)Transfer
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -84,14 +84,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Transfer funds
+          text: (?-i)Transfer
 - runFlow:
-    label: 'story-contract: case differs: "Transfer funds"'
+    label: 'story-contract: case differs: "Transfer"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Transfer funds
+          text: Transfer
 - extendedWaitUntil:
     visible:
       text: Transfer funds

@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -152,7 +154,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)5
+        text: (?-i)1
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -160,14 +162,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)5
+          text: (?-i)1
 - runFlow:
-    label: 'story-contract: case differs: "5"'
+    label: 'story-contract: case differs: "1"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "5"
+          text: "1"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

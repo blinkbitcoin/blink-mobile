@@ -76,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Security and privacy
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Security and privacy"'
@@ -86,6 +87,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Security and privacy
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -351,6 +353,20 @@ tags:
 - launchApp:
     clearState: false
     stopApp: true
+- extendedWaitUntil:
+    visible:
+      text: Forgot PIN\? Remove wallets
+    timeout: 180000
+- runFlow:
+    label: 'story-contract: case differs: "Forgot PIN? Remove wallets"'
+    when:
+      visible:
+        text: Forgot PIN\? Remove wallets
+      notVisible:
+        text: (?-i)Forgot PIN\? Remove wallets
+    commands:
+      - assertVisible:
+          text: Forgot PIN\? Remove wallets
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

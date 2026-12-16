@@ -83,6 +83,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Switch account
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Switch account"'
@@ -93,6 +94,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Switch account
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -153,7 +155,7 @@ tags:
           text: Remove account
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Couldn't verify the wallet's balance\. Please try again\.
+      text: (.*\. )?Couldn't verify the wallet's balance\. Please try again\.[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

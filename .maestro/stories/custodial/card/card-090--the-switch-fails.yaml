@@ -119,6 +119,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)ATM withdrawals
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "ATM withdrawals"'
@@ -129,28 +130,29 @@ tags:
       - scrollUntilVisible:
           element:
             text: ATM withdrawals
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: ATM withdrawals
-        checked: true
-        rightOf:
-          text: ATM withdrawals
+        text: (?-i)ATM withdrawals
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)ATM withdrawals
+- runFlow:
+    label: 'story-contract: case differs: "ATM withdrawals"'
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
           text: ATM withdrawals
-          checked: true
-          rightOf:
-            text: ATM withdrawals
-- extendedWaitUntil:
-    visible:
-      text: ATM withdrawals
-      checked: false
-      rightOf:
-        text: ATM withdrawals
-    timeout: 15000
 - extendedWaitUntil:
     visible:
       text: ATM withdrawals

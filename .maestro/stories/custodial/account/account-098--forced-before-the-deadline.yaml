@@ -104,6 +104,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Move to non-custodial
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Move to non-custodial"'
@@ -114,6 +115,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Move to non-custodial
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -138,18 +140,8 @@ tags:
           text: Move to non-custodial
 - extendedWaitUntil:
     visible:
-      text: It's required for regulatory reasons\.
+      text: It's time to migrate your custodial account to a non-custodial account\. It's required for regulatory reasons\..*
     timeout: 15000
-- runFlow:
-    label: "story-contract: case differs: \"It's required for regulatory reasons.\""
-    when:
-      visible:
-        text: It's required for regulatory reasons\.
-      notVisible:
-        text: (?-i)It's required for regulatory reasons\.
-    commands:
-      - assertVisible:
-          text: It's required for regulatory reasons\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

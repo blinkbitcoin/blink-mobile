@@ -116,40 +116,35 @@ tags:
           text: Card settings
 - waitForAnimationToEnd:
     timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Contact Support
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Contact Support
+- scrollUntilVisible:
+    element:
+      text: (?-i)Contact Support
+    centerElement: true
+    optional: true
 - runFlow:
     label: 'story-contract: case differs: "Contact Support"'
     when:
-      "true": ${!output.storyContractExactCase}
+      notVisible:
+        text: (?-i)Contact Support
     commands:
-      - tapOn:
-          text: Contact Support
+      - scrollUntilVisible:
+          element:
+            text: Contact Support
+          centerElement: true
 - extendedWaitUntil:
     visible:
-      text: Blink Card
+      text: Contact Support
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
+    label: 'story-contract: case differs: "Contact Support"'
     when:
       visible:
-        text: Blink Card
+        text: Contact Support
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)Contact Support
     commands:
       - assertVisible:
-          text: Blink Card
+          text: Contact Support
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

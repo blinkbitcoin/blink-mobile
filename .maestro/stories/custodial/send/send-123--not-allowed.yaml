@@ -61,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -71,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -113,7 +115,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Paste
+        text: (?-i)Invoice or Address
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -121,14 +123,16 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Paste
+          text: (?-i)Invoice or Address
 - runFlow:
-    label: 'story-contract: case differs: "Paste"'
+    label: 'story-contract: case differs: "Invoice or Address"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Paste
+          text: Invoice or Address
+- inputText: alice@example.com
+- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

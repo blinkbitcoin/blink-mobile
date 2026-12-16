@@ -159,8 +159,10 @@ tags:
     commands:
       - tapOn:
           text: Navigate
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 2000
+    optional: true
 - pressKey: Home
 - launchApp:
     clearState: false

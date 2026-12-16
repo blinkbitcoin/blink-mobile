@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:controls-error"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -114,36 +114,51 @@ tags:
     commands:
       - assertVisible:
           text: Card limits
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Could not load your ATM limits
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Could not load your ATM limits"'
+    when:
+      notVisible:
+        text: (?-i)Could not load your ATM limits
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Could not load your ATM limits
+          centerElement: true
 - extendedWaitUntil:
     visible:
-      text: Daily spending
+      text: Could not load your ATM limits
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Daily spending"'
+    label: 'story-contract: case differs: "Could not load your ATM limits"'
     when:
       visible:
-        text: Daily spending
+        text: Could not load your ATM limits
       notVisible:
-        text: (?-i)Daily spending
+        text: (?-i)Could not load your ATM limits
     commands:
       - assertVisible:
-          text: Daily spending
-- waitForAnimationToEnd:
-    timeout: 5000
-- assertNotVisible:
-    text: ATM withdrawal limits
-- waitForAnimationToEnd:
-    timeout: 5000
-- assertNotVisible:
-    text: Could not load your ATM limits
-- waitForAnimationToEnd:
-    timeout: 5000
-- assertNotVisible:
-    text: Try Again
-- waitForAnimationToEnd:
-    timeout: 5000
-- assertNotVisible:
-    text: Transaction types
+          text: Could not load your ATM limits
+- extendedWaitUntil:
+    visible:
+      text: Try Again
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Try Again"'
+    when:
+      visible:
+        text: Try Again
+      notVisible:
+        text: (?-i)Try Again
+    commands:
+      - assertVisible:
+          text: Try Again
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

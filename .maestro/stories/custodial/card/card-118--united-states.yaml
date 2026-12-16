@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:no-address"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -78,27 +78,13 @@ tags:
     commands:
       - tapOn:
           text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
-    when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
-    commands:
-      - assertVisible:
-          text: Blink Card
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)United States
+        text: (?-i)Card settings
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -106,14 +92,84 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)United States
+          text: (?-i)Card settings
 - runFlow:
-    label: 'story-contract: case differs: "United States"'
+    label: 'story-contract: case differs: "Card settings"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: United States
+          text: Card settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Order physical card
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Order physical card"'
+    when:
+      notVisible:
+        text: (?-i)Order physical card
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Order physical card
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Order physical card
+- runFlow:
+    label: 'story-contract: case differs: "Order physical card"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Order physical card
+- extendedWaitUntil:
+    visible:
+      text: Order physical card
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Order physical card"'
+    when:
+      visible:
+        text: Order physical card
+      notVisible:
+        text: (?-i)Order physical card
+    commands:
+      - assertVisible:
+          text: Order physical card
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)ZIP code
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "ZIP code"'
+    when:
+      notVisible:
+        text: (?-i)ZIP code
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ZIP code
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: State

@@ -36,18 +36,8 @@ tags:
       PHASE: steps
 - extendedWaitUntil:
     visible:
-      text: free of any Blink charge
+      text: Blink cannot offer custodial accounts in your region\..*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "free of any Blink charge"'
-    when:
-      visible:
-        text: free of any Blink charge
-      notVisible:
-        text: (?-i)free of any Blink charge
-    commands:
-      - assertVisible:
-          text: free of any Blink charge
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

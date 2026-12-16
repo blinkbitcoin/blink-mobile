@@ -76,6 +76,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: Display currency.*
+    centerElement: true
 - tapOn:
     text: Display currency.*
 - extendedWaitUntil:
@@ -189,6 +190,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Display currency
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Display currency"'
@@ -199,6 +201,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Display currency
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

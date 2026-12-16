@@ -94,6 +94,23 @@ tags:
           text: Blink Card
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Coffee Shop
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Coffee Shop"'
+    when:
+      notVisible:
+        text: (?-i)Coffee Shop
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Coffee Shop
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
@@ -119,6 +136,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Transaction help
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Transaction help"'
@@ -129,6 +147,9 @@ tags:
       - scrollUntilVisible:
           element:
             text: Transaction help
+          centerElement: true
+- swipe:
+    direction: UP
 - extendedWaitUntil:
     visible:
       text: Transaction help
@@ -145,18 +166,8 @@ tags:
           text: Transaction help
 - extendedWaitUntil:
     visible:
-      text: support team
+      text: If you don't recognize this transaction.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "support team"'
-    when:
-      visible:
-        text: support team
-      notVisible:
-        text: (?-i)support team
-    commands:
-      - assertVisible:
-          text: support team
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

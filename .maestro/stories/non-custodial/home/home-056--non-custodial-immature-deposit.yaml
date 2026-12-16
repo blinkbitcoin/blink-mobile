@@ -98,28 +98,8 @@ tags:
     commands:
       - assertVisible:
           text: Receive
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)pending
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)pending
-- runFlow:
-    label: 'story-contract: case differs: "pending"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: pending
+- tapOn:
+    text: .*pending
 - extendedWaitUntil:
     visible:
       text: Unclaimed Deposits

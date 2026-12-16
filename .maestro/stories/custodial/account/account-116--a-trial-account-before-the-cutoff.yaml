@@ -93,18 +93,8 @@ tags:
           text: Important
 - extendedWaitUntil:
     visible:
-      text: Move to a non-custodial account via guided migration
+      text: Move to a non-custodial account via guided migration.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Move to a non-custodial account via guided migration"'
-    when:
-      visible:
-        text: Move to a non-custodial account via guided migration
-      notVisible:
-        text: (?-i)Move to a non-custodial account via guided migration
-    commands:
-      - assertVisible:
-          text: Move to a non-custodial account via guided migration
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

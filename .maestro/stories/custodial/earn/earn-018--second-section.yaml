@@ -397,12 +397,56 @@ tags:
     commands:
       - tapOn:
           text: Keep digging!
-- back
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Keep digging!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Keep digging!
+- runFlow:
+    label: 'story-contract: case differs: "Keep digging!"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Keep digging!
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Learn
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Learn
+- runFlow:
+    label: 'story-contract: case differs: "Learn"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Learn
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
     element:
       text: "(?-i)What is Money\\? "
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "What is Money? "'
@@ -413,6 +457,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: "What is Money\\? "
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -460,26 +505,11 @@ tags:
 - back
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: "(?-i)How Does Money Work\\? "
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "How Does Money Work? "'
-    when:
-      notVisible:
-        text: "(?-i)How Does Money Work\\? "
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: "How Does Money Work\\? "
-- waitForAnimationToEnd:
-    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: "(?-i)How Does Money Work\\? "
+        text: "(?-i)What is Money\\? "
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -487,14 +517,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "(?-i)How Does Money Work\\? "
+          text: "(?-i)What is Money\\? "
 - runFlow:
-    label: 'story-contract: case differs: "How Does Money Work? "'
+    label: 'story-contract: case differs: "What is Money? "'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "How Does Money Work\\? "
+          text: "What is Money\\? "
 - extendedWaitUntil:
     visible:
       text: Continue

@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: "Mode: .*"
+    centerElement: true
 - extendedWaitUntil:
     visible:
       text: .*Enhanced

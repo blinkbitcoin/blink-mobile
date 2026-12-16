@@ -97,6 +97,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Back up your wallet
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Back up your wallet"'
@@ -107,6 +108,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Back up your wallet
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

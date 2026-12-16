@@ -97,6 +97,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Move to non-custodial
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Move to non-custodial"'
@@ -107,6 +108,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Move to non-custodial
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -171,6 +173,23 @@ tags:
     commands:
       - assertVisible:
           text: Account ID
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)App version
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "App version"'
+    when:
+      notVisible:
+        text: (?-i)App version
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: App version
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: pubKey

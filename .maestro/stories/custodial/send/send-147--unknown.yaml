@@ -61,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -71,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -203,18 +205,18 @@ tags:
     direction: RIGHT
 - extendedWaitUntil:
     visible:
-      text: Something went wrong
+      text: A small problem
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Something went wrong"'
+    label: 'story-contract: case differs: "A small problem"'
     when:
       visible:
-        text: Something went wrong
+        text: A small problem
       notVisible:
-        text: (?-i)Something went wrong
+        text: (?-i)A small problem
     commands:
       - assertVisible:
-          text: Something went wrong
+          text: A small problem
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

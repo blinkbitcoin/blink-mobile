@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Transfer
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Transfer"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Transfer
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -148,14 +150,18 @@ tags:
     visible:
       text: Transfer .+ to .+
     timeout: 15000
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 1500
+    optional: true
 - swipe:
     from:
       text: Transfer .+ to .+
     direction: RIGHT
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 3000
+    optional: true
 - back
 - extendedWaitUntil:
     visible:

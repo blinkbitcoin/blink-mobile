@@ -33,14 +33,14 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:migration-pending-deposit"}'
+      FIXTURE_PARAMS: '{"name":"region-gate","on":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"sanctioned-region","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:migration-pending-deposit-gated"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -54,7 +54,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Migrate now
+        text: (?-i)Home
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -62,14 +62,89 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Migrate now
+          text: (?-i)Home
 - runFlow:
-    label: 'story-contract: case differs: "Migrate now"'
+    label: 'story-contract: case differs: "Home"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Migrate now
+          text: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Settings
+- runFlow:
+    label: 'story-contract: case differs: "Settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Settings
+- extendedWaitUntil:
+    visible:
+      text: Account
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Account"'
+    when:
+      visible:
+        text: Account
+      notVisible:
+        text: (?-i)Account
+    commands:
+      - assertVisible:
+          text: Account
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Move to non-custodial
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Move to non-custodial"'
+    when:
+      notVisible:
+        text: (?-i)Move to non-custodial
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Move to non-custodial
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Move to non-custodial
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Move to non-custodial
+- runFlow:
+    label: 'story-contract: case differs: "Move to non-custodial"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Move to non-custodial
 - extendedWaitUntil:
     visible:
       text: There is a pending deposit to your account

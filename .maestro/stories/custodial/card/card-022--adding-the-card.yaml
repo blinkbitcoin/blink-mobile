@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:add-to-wallet"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -92,42 +92,34 @@ tags:
     commands:
       - assertVisible:
           text: Blink Card
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Add to
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Add to
-- runFlow:
-    label: 'story-contract: case differs: "Add to"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Add to
 - extendedWaitUntil:
     visible:
-      text: Blink Card
+      text: Add your card
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
+    label: 'story-contract: case differs: "Add your card"'
     when:
       visible:
-        text: Blink Card
+        text: Add your card
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)Add your card
     commands:
       - assertVisible:
-          text: Blink Card
+          text: Add your card
+- extendedWaitUntil:
+    visible:
+      text: Add your Blink Card to your mobile wallet for quick and secure payments
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Add your Blink Card to your mobile wallet for quick and secure payments"'
+    when:
+      visible:
+        text: Add your Blink Card to your mobile wallet for quick and secure payments
+      notVisible:
+        text: (?-i)Add your Blink Card to your mobile wallet for quick and secure payments
+    commands:
+      - assertVisible:
+          text: Add your Blink Card to your mobile wallet for quick and secure payments
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

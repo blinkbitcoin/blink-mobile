@@ -7,8 +7,6 @@ tags:
   - account
   - account-064
   - account:non-custodial
-onFlowComplete:
-  - setAirplaneMode: disabled
 ---
 - launchApp:
     clearState: true
@@ -24,6 +22,13 @@ onFlowComplete:
       FIXTURE_PARAMS: '{"kind":"non-custodial"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:wallet-offline"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
@@ -92,13 +97,13 @@ onFlowComplete:
 - scrollUntilVisible:
     element:
       text: "Mode: .*"
+    centerElement: true
 - extendedWaitUntil:
     visible:
       text: .*Enhanced
     timeout: 15000
 - tapOn:
     text: "Mode: .*"
-- setAirplaneMode: enabled
 - tapOn:
     text: Incognito\s+Mode
 - waitForAnimationToEnd:
@@ -125,18 +130,8 @@ onFlowComplete:
           text: Continue
 - extendedWaitUntil:
     visible:
-      text: Connection issue\.
+      text: (.*\. )?Connection issue\.[\s\S]*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Connection issue."'
-    when:
-      visible:
-        text: Connection issue\.
-      notVisible:
-        text: (?-i)Connection issue\.
-    commands:
-      - assertVisible:
-          text: Connection issue\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

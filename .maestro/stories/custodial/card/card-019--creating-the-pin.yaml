@@ -78,20 +78,159 @@ tags:
     commands:
       - tapOn:
           text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
     when:
       visible:
-        text: Blink Card
+        text: (?-i)Card settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Card settings
+- runFlow:
+    label: 'story-contract: case differs: "Card settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Card settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Order physical card
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Order physical card"'
+    when:
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)Order physical card
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Order physical card
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Order physical card
+- runFlow:
+    label: 'story-contract: case differs: "Order physical card"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Order physical card
+- extendedWaitUntil:
+    visible:
+      text: Order physical card
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Order physical card"'
+    when:
+      visible:
+        text: Order physical card
+      notVisible:
+        text: (?-i)Order physical card
     commands:
       - assertVisible:
-          text: Blink Card
+          text: Order physical card
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Continue
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      notVisible:
+        text: (?-i)Continue
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Continue
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Continue
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Continue
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Place order
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Place order"'
+    when:
+      notVisible:
+        text: (?-i)Place order
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Place order
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Place order
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Place order
+- runFlow:
+    label: 'story-contract: case differs: "Place order"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Place order
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -114,13 +253,17 @@ tags:
     commands:
       - tapOn:
           text: Create PIN
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
+    timeout: 2000
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Your physical card is on the way!
+        text: (?-i)2
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -128,21 +271,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Your physical card is on the way!
+          text: (?-i)2
 - runFlow:
-    label: 'story-contract: case differs: "Your physical card is on the way!"'
+    label: 'story-contract: case differs: "2"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Your physical card is on the way!
+          text: "2"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)2580
+        text: (?-i)5
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -150,14 +293,150 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)2580
+          text: (?-i)5
 - runFlow:
-    label: 'story-contract: case differs: "2580"'
+    label: 'story-contract: case differs: "5"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "2580"
+          text: "5"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)8
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)8
+- runFlow:
+    label: 'story-contract: case differs: "8"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "8"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)0
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)0
+- runFlow:
+    label: 'story-contract: case differs: "0"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "0"
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
+    timeout: 2000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)2
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)2
+- runFlow:
+    label: 'story-contract: case differs: "2"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "2"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)5
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)5
+- runFlow:
+    label: 'story-contract: case differs: "5"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "5"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)8
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)8
+- runFlow:
+    label: 'story-contract: case differs: "8"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "8"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)0
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)0
+- runFlow:
+    label: 'story-contract: case differs: "0"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "0"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -182,18 +461,8 @@ tags:
           text: Confirm
 - extendedWaitUntil:
     visible:
-      text: PIN has been created successfully
+      text: (.*\. )?PIN has been created successfully[\s\S]*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "PIN has been created successfully"'
-    when:
-      visible:
-        text: PIN has been created successfully
-      notVisible:
-        text: (?-i)PIN has been created successfully
-    commands:
-      - assertVisible:
-          text: PIN has been created successfully
 - extendedWaitUntil:
     visible:
       text: Card settings

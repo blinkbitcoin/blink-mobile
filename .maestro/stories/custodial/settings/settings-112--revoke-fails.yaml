@@ -83,6 +83,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)API integration
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "API integration"'
@@ -93,6 +94,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: API integration
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -135,28 +137,6 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Shop
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Shop
-- runFlow:
-    label: 'story-contract: case differs: "Shop"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Shop
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
         text: (?-i)Revoke
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -197,7 +177,7 @@ tags:
           text: Revoke
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Could not revoke the API key\. Please try again\.
+      text: (.*\. )?Could not revoke the API key\. Please try again\.[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

@@ -83,6 +83,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Switch account
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Switch account"'
@@ -93,6 +94,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Switch account
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -175,7 +177,7 @@ tags:
           text: Confirm
 - extendedWaitUntil:
     visible:
-      text: You removed account.*
+      text: (.*\. )?You removed account[\s\S]*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

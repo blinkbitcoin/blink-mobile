@@ -90,6 +90,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Need help\? Contact us\.
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Need help? Contact us."'
@@ -100,6 +101,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Need help\? Contact us\.
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -162,8 +164,10 @@ tags:
     visible:
       text: Switched to Enhanced.*
     timeout: 15000
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 3000
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -171,6 +175,7 @@ tags:
       text: (?-i)Account
     direction: UP
     speed: 90
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Account"'
@@ -183,6 +188,7 @@ tags:
             text: Account
           direction: UP
           speed: 90
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: "Mode: .*"

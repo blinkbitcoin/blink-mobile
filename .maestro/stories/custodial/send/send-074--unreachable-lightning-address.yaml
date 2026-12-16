@@ -54,6 +54,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -64,6 +65,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -148,18 +150,18 @@ tags:
           text: Next
 - extendedWaitUntil:
     visible:
-      text: We can't reach this Lightning address\. If you are sure it exists, you can try again later\.
+      text: We could not process this code\. It may have expired, or the service may be temporarily unavailable\.
     timeout: 15000
 - runFlow:
-    label: "story-contract: case differs: \"We can't reach this Lightning address. If you are sure it exists, you can try again later.\""
+    label: 'story-contract: case differs: "We could not process this code. It may have expired, or the service may be temporarily unavailable."'
     when:
       visible:
-        text: We can't reach this Lightning address\. If you are sure it exists, you can try again later\.
+        text: We could not process this code\. It may have expired, or the service may be temporarily unavailable\.
       notVisible:
-        text: (?-i)We can't reach this Lightning address\. If you are sure it exists, you can try again later\.
+        text: (?-i)We could not process this code\. It may have expired, or the service may be temporarily unavailable\.
     commands:
       - assertVisible:
-          text: We can't reach this Lightning address\. If you are sure it exists, you can try again later\.
+          text: We could not process this code\. It may have expired, or the service may be temporarily unavailable\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

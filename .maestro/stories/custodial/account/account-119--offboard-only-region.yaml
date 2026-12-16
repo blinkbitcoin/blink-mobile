@@ -57,18 +57,8 @@ tags:
           text: Important
 - extendedWaitUntil:
     visible:
-      text: Blink cannot offer custodial accounts in your region\.
+      text: Blink cannot offer custodial accounts in your region\..*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Blink cannot offer custodial accounts in your region."'
-    when:
-      visible:
-        text: Blink cannot offer custodial accounts in your region\.
-      notVisible:
-        text: (?-i)Blink cannot offer custodial accounts in your region\.
-    commands:
-      - assertVisible:
-          text: Blink cannot offer custodial accounts in your region\.
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

@@ -7,8 +7,6 @@ tags:
   - map
   - map-040
   - account:non-custodial
-onFlowComplete:
-  - setAirplaneMode: disabled
 ---
 - launchApp:
     clearState: true
@@ -28,7 +26,7 @@ onFlowComplete:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"btcmap-fixture","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"map:details-error"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -117,7 +115,6 @@ onFlowComplete:
       - tapOn:
           text: Search
 - inputText: lolita
-- setAirplaneMode: enabled
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -140,6 +137,10 @@ onFlowComplete:
     commands:
       - tapOn:
           text: Café Lolita
+- swipe:
+    from:
+      text: Navigate
+    direction: UP
 - extendedWaitUntil:
     visible:
       text: Couldn't load this place
@@ -168,7 +169,6 @@ onFlowComplete:
     commands:
       - assertVisible:
           text: Try Again
-- setAirplaneMode: disabled
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

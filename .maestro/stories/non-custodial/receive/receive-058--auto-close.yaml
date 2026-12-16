@@ -56,8 +56,10 @@ tags:
     commands:
       - tapOn:
           text: Receive
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 7000
+    optional: true
 - extendedWaitUntil:
     visible:
       text: Send

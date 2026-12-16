@@ -39,6 +39,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: You have .*
+    centerElement: true
 - tapOn:
     text: You have .*
 - waitForAnimationToEnd:
@@ -65,7 +66,7 @@ tags:
           text: Claim now
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Deposit claimed successfully
+      text: (.*\. )?Deposit claimed successfully[\s\S]*
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000

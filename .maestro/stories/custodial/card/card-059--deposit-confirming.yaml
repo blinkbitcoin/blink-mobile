@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:invest:pending"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -34,64 +34,21 @@ tags:
     env:
       STORY: custodial/card/card-059--deposit-confirming
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Card
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Card
-- runFlow:
-    label: 'story-contract: case differs: "Card"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Card
+- openLink: blink://card
 - extendedWaitUntil:
     visible:
-      text: Blink Card
+      text: Waiting for your deposit to settle, please wait 2 on-chain confirmations
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
+    label: 'story-contract: case differs: "Waiting for your deposit to settle, please wait 2 on-chain confirmations"'
     when:
       visible:
-        text: Blink Card
+        text: Waiting for your deposit to settle, please wait 2 on-chain confirmations
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)Waiting for your deposit to settle, please wait 2 on-chain confirmations
     commands:
       - assertVisible:
-          text: Blink Card
+          text: Waiting for your deposit to settle, please wait 2 on-chain confirmations
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -116,18 +73,18 @@ tags:
           text: Okay
 - extendedWaitUntil:
     visible:
-      text: Waiting for your deposit to settle, please wait 2 on-chain confirmations
+      text: Blink Card
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Waiting for your deposit to settle, please wait 2 on-chain confirmations"'
+    label: 'story-contract: case differs: "Blink Card"'
     when:
       visible:
-        text: Waiting for your deposit to settle, please wait 2 on-chain confirmations
+        text: Blink Card
       notVisible:
-        text: (?-i)Waiting for your deposit to settle, please wait 2 on-chain confirmations
+        text: (?-i)Blink Card
     commands:
       - assertVisible:
-          text: Waiting for your deposit to settle, please wait 2 on-chain confirmations
+          text: Blink Card
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

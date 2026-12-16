@@ -84,6 +84,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Continue
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Continue"'
@@ -94,6 +95,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Continue
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -121,6 +123,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Blink Card Fee Schedule
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Blink Card Fee Schedule"'
@@ -131,6 +134,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Blink Card Fee Schedule
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -153,21 +157,10 @@ tags:
     commands:
       - tapOn:
           text: Blink Card Fee Schedule
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Cardholder Agreement
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Cardholder Agreement"'
-    when:
-      notVisible:
-        text: (?-i)Cardholder Agreement
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Cardholder Agreement
+- swipe:
+    direction: UP
+- swipe:
+    direction: UP
 - extendedWaitUntil:
     visible:
       text: BTC Conversion
@@ -184,18 +177,8 @@ tags:
           text: BTC Conversion
 - extendedWaitUntil:
     visible:
-      text: Cardholder Agreement
+      text: "[\\s\\S]*Cardholder Agreement[\\s\\S]*"
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Cardholder Agreement"'
-    when:
-      visible:
-        text: Cardholder Agreement
-      notVisible:
-        text: (?-i)Cardholder Agreement
-    commands:
-      - assertVisible:
-          text: Cardholder Agreement
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -114,8 +114,10 @@ tags:
     commands:
       - tapOn:
           text: OnChain queued send
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 2000
+    optional: true
 - extendedWaitUntil:
     visible:
       text: Transaction Hash

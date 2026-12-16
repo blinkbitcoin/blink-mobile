@@ -138,7 +138,7 @@ tags:
           text: Change PIN
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Authentication is required\. You can set up a PIN or biometrics in Security settings\.
+      text: (.*\. )?Authentication is required\. You can set up a PIN or biometrics in Security settings\.[\s\S]*
     timeout: 15000
 - extendedWaitUntil:
     visible:

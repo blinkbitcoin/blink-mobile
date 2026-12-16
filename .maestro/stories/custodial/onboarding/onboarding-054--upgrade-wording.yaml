@@ -33,7 +33,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Login
+        text: (?-i)Home
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -41,21 +41,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Login
+          text: (?-i)Home
 - runFlow:
-    label: 'story-contract: case differs: "Login"'
+    label: 'story-contract: case differs: "Home"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Login
+          text: Home
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)WhatsApp
+        text: (?-i)Settings
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -63,28 +63,149 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)WhatsApp
+          text: (?-i)Settings
 - runFlow:
-    label: 'story-contract: case differs: "WhatsApp"'
+    label: 'story-contract: case differs: "Settings"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: WhatsApp
+          text: Settings
+- tapOn:
+    text: Your account.*
 - extendedWaitUntil:
     visible:
-      text: Set up WhatsApp login
+      text: Account
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Set up WhatsApp login"'
+    label: 'story-contract: case differs: "Account"'
     when:
       visible:
-        text: Set up WhatsApp login
+        text: Account
       notVisible:
-        text: (?-i)Set up WhatsApp login
+        text: (?-i)Account
     commands:
       - assertVisible:
-          text: Set up WhatsApp login
+          text: Account
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Backup/upgrade account
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Backup/upgrade account"'
+    when:
+      notVisible:
+        text: (?-i)Backup/upgrade account
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Backup/upgrade account
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Backup/upgrade account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Backup/upgrade account
+- runFlow:
+    label: 'story-contract: case differs: "Backup/upgrade account"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Backup/upgrade account
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Upgrade to Level 1
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Upgrade to Level 1
+- runFlow:
+    label: 'story-contract: case differs: "Upgrade to Level 1"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Upgrade to Level 1
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)SMS
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)SMS
+- runFlow:
+    label: 'story-contract: case differs: "SMS"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: SMS
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Use SMS
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Use SMS
+- runFlow:
+    label: 'story-contract: case differs: "Use SMS"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Use SMS
+- extendedWaitUntil:
+    visible:
+      text: Set up SMS login
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Set up SMS login"'
+    when:
+      visible:
+        text: Set up SMS login
+      notVisible:
+        text: (?-i)Set up SMS login
+    commands:
+      - assertVisible:
+          text: Set up SMS login
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

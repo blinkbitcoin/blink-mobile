@@ -70,8 +70,10 @@ tags:
       FIXTURE_PARAMS: '{"name":"dev-scenario","on":"receive:splash"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 2000
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -96,22 +98,32 @@ tags:
           text: Details
 - extendedWaitUntil:
     visible:
-      text: You received
+      text: Receiving Balance
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "You received"'
+    label: 'story-contract: case differs: "Receiving Balance"'
     when:
       visible:
-        text: You received
+        text: Receiving Balance
       notVisible:
-        text: (?-i)You received
+        text: (?-i)Receiving Balance
     commands:
       - assertVisible:
-          text: You received
-- waitForAnimationToEnd:
-    timeout: 5000
-- assertNotVisible:
-    text: Close
+          text: Receiving Balance
+- extendedWaitUntil:
+    visible:
+      text: Date
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Date"'
+    when:
+      visible:
+        text: Date
+      notVisible:
+        text: (?-i)Date
+    commands:
+      - assertVisible:
+          text: Date
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

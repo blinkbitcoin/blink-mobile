@@ -55,6 +55,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Scan
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Scan"'
@@ -65,6 +66,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Scan
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -87,8 +89,10 @@ tags:
     commands:
       - tapOn:
           text: Scan
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
     timeout: 3000
+    optional: true
 - extendedWaitUntil:
     visible:
       text: Add amount

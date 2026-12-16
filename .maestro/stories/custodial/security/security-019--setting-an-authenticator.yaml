@@ -97,6 +97,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Set two-factor authentication
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Set two-factor authentication"'
@@ -107,6 +108,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Set two-factor authentication
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

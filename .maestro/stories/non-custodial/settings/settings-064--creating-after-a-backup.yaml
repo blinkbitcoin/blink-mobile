@@ -97,6 +97,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Create Lightning address
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Create Lightning address"'
@@ -107,6 +108,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Create Lightning address
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -153,14 +155,13 @@ tags:
           text: SatoshiNakamoto
 - inputText: satoshi
 - hideKeyboard
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Set Lightning address button
+        text: (?-i)Set Lightning address
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -168,14 +169,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Set Lightning address button
+          text: (?-i)Set Lightning address
 - runFlow:
-    label: 'story-contract: case differs: "Set Lightning address button"'
+    label: 'story-contract: case differs: "Set Lightning address"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Set Lightning address button
+          text: Set Lightning address
 - extendedWaitUntil:
     visible:
       text: satoshi@blink\.sv

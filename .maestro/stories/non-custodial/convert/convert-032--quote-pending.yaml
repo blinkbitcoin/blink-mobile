@@ -61,6 +61,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Transfer
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Transfer"'
@@ -71,6 +72,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Transfer
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -192,6 +194,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Transfer fee
+    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Transfer fee"'
@@ -202,6 +205,7 @@ tags:
       - scrollUntilVisible:
           element:
             text: Transfer fee
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Transfer fee

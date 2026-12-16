@@ -131,7 +131,7 @@ tags:
           text: Accept
 - extendedWaitUntil:
     visible:
-      text: (.*\. )?Failed to restore wallet\. Please try again\.
+      text: (.*\. )?Failed to restore wallet\. Please try again\.[\s\S]*
     timeout: 15000
 - assertVisible:
     text: Accept

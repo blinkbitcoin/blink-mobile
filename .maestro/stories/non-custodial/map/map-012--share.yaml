@@ -161,18 +161,18 @@ tags:
           text: Share
 - extendedWaitUntil:
     visible:
-      text: btcmap\.org
+      text: https://btcmap\.org/merchant/node:1001
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "btcmap.org"'
+    label: 'story-contract: case differs: "https://btcmap.org/merchant/node:1001"'
     when:
       visible:
-        text: btcmap\.org
+        text: https://btcmap\.org/merchant/node:1001
       notVisible:
-        text: (?-i)btcmap\.org
+        text: (?-i)https://btcmap\.org/merchant/node:1001
     commands:
       - assertVisible:
-          text: btcmap\.org
+          text: https://btcmap\.org/merchant/node:1001
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
