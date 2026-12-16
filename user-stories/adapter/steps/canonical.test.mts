@@ -253,6 +253,7 @@ describe('canonical step matchers', () => {
       ['When I complete the first Learn section', [], 'custodial'],
       ['When I select country "El Salvador (+503)"', [], 'logged-out'],
       ['When I tap the "Monthly spending limits" input', [], 'custodial'],
+      ['Then I see a truncated invoice', [], 'custodial'],
       ['Then I see the lesson marked completed', [], 'custodial'],
     ];
     for (const [line, expected, namespace] of cases) {

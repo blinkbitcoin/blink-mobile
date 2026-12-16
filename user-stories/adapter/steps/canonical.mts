@@ -24,6 +24,7 @@ import {
   Then,
   tap,
   text,
+  textMatches,
   textStartsWith,
   type,
   When,
@@ -177,6 +178,7 @@ export default [
     expectVisible(dynamicText(namespace === 'non-custodial' ? `${name}@blink.sv` : name)),
   ]),
   Then('I see text starting with {string}', (prefix) => [expectVisible(textStartsWith(prefix))]),
+  Then('I see a truncated invoice', () => [expectVisible(textMatches('.*\\.\\.\\..*'))]),
   Then('I see the {string} icon', (label) => [expectVisible(a11y(label))]),
   Then('the PIN keypad is shown', () => [
     expectVisible(text('1')),
