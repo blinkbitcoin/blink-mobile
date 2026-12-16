@@ -12,6 +12,6 @@ Feature: As a non-custodial user, I want my wallet still locked after logging ou
   Scenario: After logging out with a wallet on the device
     Given my active account is non-custodial
     And I am on "Security and Privacy" with "PIN code" on
-    When I open the app
+    When I leave the app for 5 seconds and return
     Then I see "Enter your PIN code"
     And I do not see "Create new account"

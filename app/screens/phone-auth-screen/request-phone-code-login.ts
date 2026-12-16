@@ -267,6 +267,13 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
       return;
     }
 
+    if (__DEV__ && getDevScenario() === 'onboarding:phone-request-error') {
+      // oxlint-disable-next-line react/set-state-in-effect -- dev scenario short-circuits the request state machine on Local
+      setStatus(RequestPhoneCodeStatus.Error);
+      setError(ErrorType.RequestCodeError);
+      return;
+    }
+
     const skipRequestPhoneCode =
       appConfig.blinkInstance.name === 'Local' || appConfig.blinkInstance.name === 'Staging';
 
