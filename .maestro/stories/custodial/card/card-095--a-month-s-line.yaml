@@ -118,33 +118,33 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)1 transactions, \$12\.50 spent
+      text: (?-i)1 transactions, \$1,250\.00 spent
     centerElement: true
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "1 transactions, $12.50 spent"'
+    label: 'story-contract: case differs: "1 transactions, $1,250.00 spent"'
     when:
       notVisible:
-        text: (?-i)1 transactions, \$12\.50 spent
+        text: (?-i)1 transactions, \$1,250\.00 spent
     commands:
       - scrollUntilVisible:
           element:
-            text: 1 transactions, \$12\.50 spent
+            text: 1 transactions, \$1,250\.00 spent
           centerElement: true
 - extendedWaitUntil:
     visible:
-      text: 1 transactions, \$12\.50 spent
+      text: 1 transactions, \$1,250\.00 spent
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "1 transactions, $12.50 spent"'
+    label: 'story-contract: case differs: "1 transactions, $1,250.00 spent"'
     when:
       visible:
-        text: 1 transactions, \$12\.50 spent
+        text: 1 transactions, \$1,250\.00 spent
       notVisible:
-        text: (?-i)1 transactions, \$12\.50 spent
+        text: (?-i)1 transactions, \$1,250\.00 spent
     commands:
       - assertVisible:
-          text: 1 transactions, \$12\.50 spent
+          text: 1 transactions, \$1,250\.00 spent
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
