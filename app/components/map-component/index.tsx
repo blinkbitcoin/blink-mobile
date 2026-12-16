@@ -269,6 +269,10 @@ export default function MapComponent({
   };
 
   const centerOnUser = async () => {
+    if (__DEV__ && getDevScenario() === 'map:location-blocked') {
+      respondToBlocked(RESULTS.BLOCKED);
+      return;
+    }
     if (__DEV__ && getDevScenario() === 'map:location-error') {
       alertOnLocationError();
       return;
