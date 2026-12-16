@@ -344,6 +344,11 @@ export const handleCardScenario = (
         },
       });
     case 'cardReplace':
+      if (scenario === 'card:replace-error') {
+        return new Observable((observer) => {
+          observer.error(new TypeError('Failed to replace card'));
+        });
+      }
       return of({
         data: {
           cardReplace: {

@@ -10,6 +10,10 @@ Feature: As a cardholder, I want to choose where the replacement goes, so that a
   home; "Continue" waits until the address is valid and the account has a phone number for the courier.
 
   Scenario: No address yet
-    Given a Blink Card backend is available
+    Given dev scenario "card:physical" is active
     And I am on "Blink Card"
+    When I open "Card settings"
+    And I scroll to and tap "Replace card"
+    And I tap "Lost card"
+    And I tap "Continue"
     Then "Continue" is disabled
