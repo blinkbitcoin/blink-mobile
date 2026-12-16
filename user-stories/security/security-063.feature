@@ -18,4 +18,4 @@ Feature: As a Blink user, I want the other option explained, so that I pick know
     And I tap "Move to non-custodial"
     Then "If you don't want to set two-factor authentication" opens
     When I tap "Move to non-custodial"
-    Then I see "I understand"
+    Then I see "Time to upgrade"
