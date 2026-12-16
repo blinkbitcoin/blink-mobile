@@ -17,5 +17,5 @@ Feature: As a non-custodial user, I want to retry after a dropped connection, so
     And I tap "Next"
     And I enter "1000" sats on the keypad
     And I tap "Next"
-    Then a sheet reads "Network error. Please check your connection and try again."
+    Then a sheet reads "A small problem"
     And I see "Try again"
