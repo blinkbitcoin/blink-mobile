@@ -10,5 +10,14 @@ Feature: As a cardholder, I want to go back a step, so that I can pick another P
 
   Scenario: Back goes to the previous step
     Given a Blink Card backend is available
-    And I am on "Blink Card"
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Card settings"
+    And I tap "Change PIN"
+    And I wait 2 seconds
+    And I enter "1234" on the keypad
+    And I enter "2580" on the keypad
+    And I press back
     Then I see "Enter new PIN"

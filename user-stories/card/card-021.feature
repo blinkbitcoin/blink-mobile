@@ -14,4 +14,6 @@ Feature: As a cardholder, I want a replacement fast, so that losing a card does 
     Given dev scenario "card:physical" is active
     And I am on "Card settings"
     When I scroll to and tap "Replace card"
+    And I tap "Lost card"
+    And I tap "Continue"
     Then I see "Delivery options"
