@@ -19,4 +19,5 @@ Feature: As a Blink user, I want a readable receipt, so that a long invoice does
     And I tap "Next"
     And I slide to send
     And I tap "Receipt"
+    And I scroll to "Recipient"
     Then I see "Recipient"

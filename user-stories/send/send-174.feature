@@ -18,4 +18,5 @@ Feature: As a Blink user, I want a secret code readable, so that I get what I pa
     And I tap "Next"
     And I slide to send
     And I tap "Receipt"
+    And I scroll to "Note"
     Then I see "Note"

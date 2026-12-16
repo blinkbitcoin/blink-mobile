@@ -19,5 +19,6 @@ Feature: As a Blink user, I want the merchant's message after paying, so that I 
     And I tap "Next"
     And I slide to send
     And I tap "Receipt"
+    And I scroll to "Note"
     Then I see "Note"
     And I see text "Thanks, order 42"

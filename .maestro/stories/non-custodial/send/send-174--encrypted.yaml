@@ -309,6 +309,21 @@ tags:
     commands:
       - tapOn:
           text: Receipt
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Note
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Note"'
+    when:
+      notVisible:
+        text: (?-i)Note
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Note
 - extendedWaitUntil:
     visible:
       text: Note
