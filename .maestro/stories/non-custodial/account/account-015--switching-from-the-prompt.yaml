@@ -164,6 +164,25 @@ tags:
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Account
+    direction: UP
+    speed: 90
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Account"'
+    when:
+      notVisible:
+        text: (?-i)Account
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Account
+          direction: UP
+          speed: 90
 - extendedWaitUntil:
     visible:
       text: "Mode: .*"

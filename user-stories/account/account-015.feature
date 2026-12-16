@@ -17,4 +17,5 @@ Feature: As a non-custodial user, I want a way out of Incognito when I need a fe
     When I tap "Switch to Enhanced"
     Then I see text starting with "Switched to Enhanced"
     When I wait 3 seconds
+    And I scroll up to "Account"
     Then Settings reads "Mode: Enhanced"

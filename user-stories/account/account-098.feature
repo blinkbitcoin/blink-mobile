@@ -11,6 +11,7 @@ Feature: As a user who must migrate, I want the reason, so that I know it is req
 
   Scenario: Forced before the deadline
     Given I am logged in to a custodial account
-    And a restricted region gate is active
+    And the non-custodial feature flag is on
+    And dev scenario "account:wind-down:pre-cutoff" is active
     When I open Settings and tap "Move to non-custodial"
     Then I see text "It's required for regulatory reasons."

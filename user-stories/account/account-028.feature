@@ -17,7 +17,8 @@ Feature: As a merchant, I want to know what breaks before I migrate, so that I c
     And I tap "Create API key"
     And I scroll to and tap "Done"
     And I press back
-    And I scroll to and tap "Move to non-custodial"
+    And I scroll up to "Move to non-custodial"
+    And I tap "Move to non-custodial"
     Then I see "About your API keys"
     When I tap "Continue the Migration"
     Then I see "Time to upgrade"
