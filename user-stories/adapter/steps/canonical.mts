@@ -79,6 +79,7 @@ export default [
   // Canonical actions
   step('I tap text {string}', (value, { namespace }) => [tap(localDynamicText(value, namespace))]),
   When('I tap the {string} icon', (label) => [tap(a11y(label))]),
+  When('I tap the {string} input', (label) => [tap(a11y(label))]),
   When('I tap the {string} button', (label) => [hideKeyboard(), tap(a11y(`${label} button`))]),
   When('I scroll to {string}', (label) => [scroll(text(label))]),
   When('I scroll to text {string}', (value, { namespace }) => [
@@ -119,6 +120,13 @@ export default [
   ]),
   When('I pull to refresh', () => [swipe('down')]),
   When('I slide to transfer', () => [swipe('right', textStartsWith('Transfer '))]),
+  When('I select country {string}', (country) => [
+    tap(textStartsWith('+')),
+    wait(500),
+    type(country.split(' ')[0].toLowerCase()),
+    tap(dynamicText(country)),
+    wait(500),
+  ]),
   When('I type {string} into {string}', (value, field) => {
     // On Android, hideKeyboard presses Back, which closes full-screen Search modals (onRequestClose).
     if (field === 'Search') return [type(value, text(field))];

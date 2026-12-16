@@ -14,5 +14,5 @@ Feature: As an Argentinian user, I want the number rule shown, so that the code 
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"
-    Then I see "Account set up"
-    And I see "Argentinian phone numbers require adding a 9 to the beginning of the number."
+    And I select country "Argentina (+54)"
+    Then I see "Argentinian phone numbers require adding a 9 to the beginning of the number."

@@ -13,5 +13,6 @@ Feature: As a Blink user abroad, I want to pick my country, so that the code goe
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"
-    Then I see "Account set up"
+    And I select country "El Salvador (+503)"
+    Then I see text "+503"
     And I see "Phone Number"
