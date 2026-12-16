@@ -14,4 +14,6 @@ Feature: As a Blink user, I want the same guard on Lightning, so that a costly r
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
+    And I tap "Next"
     Then a sheet reads "High fee alert!"
