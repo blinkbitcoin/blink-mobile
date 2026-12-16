@@ -11,8 +11,9 @@ Feature: As an invited member, I want the valuation first, so that I judge the p
   with its superusers. "Got it" moves on.
 
   Scenario: The valuation
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Got it"
+    Given dev scenario "card:invest" is active
+    When I open the deep link "blink://card"
+    And I tap "Continue"
     Then I see "In this investment round the pre-money valuation of Blink is $10 million."
-    And I see "How much would you like to invest?"
+    When I tap "Got it"
+    Then I see "How much would you like to invest?"

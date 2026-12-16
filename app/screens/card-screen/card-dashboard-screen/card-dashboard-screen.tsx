@@ -8,6 +8,7 @@ import {
 } from '@app/components/card-screen';
 import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
 import { Screen } from '@app/components/screen';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useCardBalance, useCardData } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -79,6 +80,20 @@ const CardDashboardScreenContent: React.FC = () => {
       )),
     );
   }, [navigation, styles.headerRight, colors.textOnBackground, handleSettingsPress, LL]);
+
+  const devScenario = useDevScenario();
+  const openedDevInvest = useRef(false);
+
+  useEffect(() => {
+    if (!__DEV__ || !isFocused || openedDevInvest.current) return;
+    if (devScenario === 'card:invest') {
+      openedDevInvest.current = true;
+      navigation.navigate('cardOnboardingWelcomeInvestScreen');
+    } else if (devScenario === 'card:invest:pending') {
+      openedDevInvest.current = true;
+      navigation.navigate('cardOnboardingDepositPendingScreen');
+    }
+  }, [isFocused, devScenario, navigation]);
 
   useEffect(() => {
     if (isFocused) refetch();

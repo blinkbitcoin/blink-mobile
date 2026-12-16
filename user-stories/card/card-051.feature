@@ -12,9 +12,11 @@ Feature: As an invited member, I want each amount beside its share, so that I kn
   The rows grow with the phone's text size rather than clipping.
 
   Scenario: Choosing an amount
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
+    Given dev scenario "card:invest" is active
+    When I open the deep link "blink://card"
+    And I tap "Continue"
+    And I tap "Got it"
+    Then "Next" is disabled
     When I tap text "$10,000 for ~0.1%"
     And I tap "Next"
     Then I see "Term Sheet"
-    And "Next" is disabled

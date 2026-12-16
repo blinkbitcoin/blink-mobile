@@ -12,14 +12,16 @@ Feature: As an invited member, I want to know the invitation is personal, so tha
   or share publicly." "Continue" goes on; a close button at the top leaves the flow on every screen.
 
   Scenario: The invitation
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Continue"
+    Given dev scenario "card:invest" is active
+    When I open the deep link "blink://card"
     Then I see "Welcome to become part of Blink"
-    And I see "Company valuation"
-    And I do not see "This is a personal invitation. Please do not forward or share publicly."
+    And I see "This is a personal invitation. Please do not forward or share publicly."
+    When I tap "Continue"
+    Then I see "Company valuation"
 
   Scenario: Leaving the flow
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
+    Given dev scenario "card:invest" is active
+    When I open the deep link "blink://card"
+    Then I see "Welcome to become part of Blink"
+    When I press back
     Then I see "Blink Card"

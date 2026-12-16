@@ -10,7 +10,8 @@ Feature: As an investor, I want to know why I wait after depositing, so that I d
   "Okay", tells an investor whose deposit is still confirming to come back.
 
   Scenario: Deposit confirming
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Okay"
+    Given dev scenario "card:invest:pending" is active
+    When I open the deep link "blink://card"
     Then I see "Waiting for your deposit to settle, please wait 2 on-chain confirmations"
+    When I tap "Okay"
+    Then I see "Blink Card"
