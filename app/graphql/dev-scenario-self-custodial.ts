@@ -24,7 +24,12 @@ export const parseSelfCustodialScenario = (
     stickyBalanceOverride = null;
     return null;
   }
-  if (!scenario.startsWith('sc:')) return stickyBalanceOverride;
+  if (!scenario.startsWith('sc:')) {
+    if (scenario.startsWith('convert:') && !stickyBalanceOverride) {
+      return { btcSats: 10_000, usdCents: 1_000, stableBalance: true };
+    }
+    return stickyBalanceOverride;
+  }
   const parts = scenario.split(':');
   if (parts[1] === 'degraded')
     return { ...stickyBalanceOverride, status: ActiveWalletStatus.Degraded };
