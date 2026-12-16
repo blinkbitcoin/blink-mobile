@@ -1,4 +1,5 @@
 import { gql } from '@apollo/client';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   PhoneCodeChannelType,
   useCaptchaRequestAuthCodeMutation,
@@ -258,6 +259,13 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
         }
       }
     };
+
+    if (__DEV__ && getDevScenario() === 'onboarding:phone-too-many-requests') {
+      // oxlint-disable-next-line react/set-state-in-effect -- dev scenario short-circuits the request state machine on Local
+      setStatus(RequestPhoneCodeStatus.Error);
+      setError(ErrorType.TooManyAttemptsError);
+      return;
+    }
 
     const skipRequestPhoneCode =
       appConfig.blinkInstance.name === 'Local' || appConfig.blinkInstance.name === 'Staging';
