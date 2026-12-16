@@ -32,8 +32,7 @@ import {
   ReceivePaymentRequest,
   SendPaymentRequest,
 } from '@breeztech/breez-sdk-spark-react-native';
-
-import { MAX_SLIPPAGE_BPS, requireSparkTokenIdentifier } from '../config';
+import { hasDevSparkTokenScenario, MAX_SLIPPAGE_BPS, requireSparkTokenIdentifier } from '../config';
 import { measureIn, measurementGeneration, measureSettlement, ScEvent } from '../measurement';
 import {
   type FoundUserTransfer,
@@ -934,6 +933,12 @@ export const createGetConversionQuote =
         return {
           feeAmount: toUsdMoneyAmount(5),
           execute: async () => failed('Already converted', ConvertErrorCode.AlreadyConverted),
+        };
+      }
+      if (scenario && hasDevSparkTokenScenario?.(scenario)) {
+        return {
+          feeAmount: toUsdMoneyAmount(2),
+          execute: async () => ({ status: PaymentResultStatus.Success }),
         };
       }
     }

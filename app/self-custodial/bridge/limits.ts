@@ -4,7 +4,7 @@ import { tokenBaseUnitsToCentsCeil } from '@app/utils/amounts';
 import { toNumber } from '@app/utils/helper';
 import { type BreezSdkInterface, ConversionType } from '@breeztech/breez-sdk-spark-react-native';
 
-import { requireSparkTokenIdentifier } from '../config';
+import { hasDevSparkTokenScenario, requireSparkTokenIdentifier } from '../config';
 
 import { fetchUsdbDecimals } from './token-balance';
 
@@ -31,8 +31,14 @@ export const fetchConversionLimits = async (
   direction: ConvertDirection,
   tokenDecimalsHint?: number,
 ): Promise<ConversionLimits> => {
-  if (__DEV__ && getDevScenario() === 'convert:limits-error') {
+  const scenario = __DEV__ ? getDevScenario() : null;
+  if (scenario === 'convert:limits-error') {
     throw new Error('Conversion limits unavailable');
+  }
+  if (scenario && hasDevSparkTokenScenario?.(scenario)) {
+    return direction === ConvertDirection.BtcToUsd
+      ? { minFromAmount: 1000, minToAmount: 100 }
+      : { minFromAmount: 100, minToAmount: 1000 };
   }
   const isBtcToUsd = direction === ConvertDirection.BtcToUsd;
   const response = await sdk.fetchConversionLimits({
