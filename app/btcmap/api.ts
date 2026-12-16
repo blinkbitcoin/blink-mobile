@@ -186,7 +186,7 @@ const FIXTURE_PLACES: readonly (BtcMapNamedPlace & { details: BtcMapPlaceDetails
     id: 1001,
     latitude: 13.496743,
     longitude: -89.439462,
-    icon: 'cafe',
+    icon: 'local_cafe',
     boostedUntil: '2099-01-01T00:00:00Z',
     name: 'Café Lolita',
     address: 'Main Street, El Zonte',
@@ -243,7 +243,7 @@ const FIXTURE_PLACES: readonly (BtcMapNamedPlace & { details: BtcMapPlaceDetails
     id: 1004,
     latitude: 13.4962,
     longitude: -89.4391,
-    icon: 'cafe',
+    icon: 'local_cafe',
     name: 'Old Roast',
     address: 'North Road, El Zonte',
     details: {
@@ -258,7 +258,7 @@ const FIXTURE_PLACES: readonly (BtcMapNamedPlace & { details: BtcMapPlaceDetails
     id: 1005,
     latitude: 13.4971,
     longitude: -89.4398,
-    icon: 'cafe',
+    icon: 'local_cafe',
     name: 'New Brew',
     address: 'South Road, El Zonte',
     details: {
@@ -272,7 +272,7 @@ const FIXTURE_PLACES: readonly (BtcMapNamedPlace & { details: BtcMapPlaceDetails
     id: 1006,
     latitude: 13.4965,
     longitude: -89.4388,
-    icon: 'cafe',
+    icon: 'local_cafe',
     name: 'Night Owl',
     address: 'West Road, El Zonte',
     details: {

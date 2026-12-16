@@ -98,7 +98,7 @@ export const useBtcMapPlaceSearch = ({
                 address: 'El Zonte',
                 latitude,
                 longitude,
-                icon: 'cafe',
+                icon: 'local_cafe',
               },
             ],
             isLoading: false,
