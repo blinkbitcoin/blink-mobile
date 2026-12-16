@@ -1142,7 +1142,13 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
           data: {
             globals: {
               __typename: 'Globals',
-              supportedCountries: [],
+              supportedCountries: [
+                {
+                  __typename: 'Country',
+                  id: 'DE',
+                  supportedAuthChannels: ['SMS'],
+                },
+              ],
             },
           },
         })
