@@ -129,8 +129,9 @@ export default [
     wait(500),
   ]),
   When('I type {string} into {string}', (value, field) => {
-    // On Android, hideKeyboard presses Back, which closes full-screen Search modals (onRequestClose).
-    if (field === 'Search') return [type(value, text(field))];
+    // On Android, hideKeyboard presses Back, which closes full-screen Search modals (onRequestClose)
+    // and blurs "Invoice or Address" (hiding the Clear icon and restoring Paste).
+    if (field === 'Search' || field === 'Invoice or Address') return [type(value, text(field))];
     // Unclaimed deposit refund input uses regtest placeholder "bcrt1q..." below its label.
     if (field === 'Bitcoin address for refund') {
       return [type(value, dynamicText('bcrt1q...')), hideKeyboard()];
