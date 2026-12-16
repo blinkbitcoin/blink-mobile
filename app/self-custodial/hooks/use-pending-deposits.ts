@@ -1,6 +1,7 @@
 import { useDevScenario } from '@app/config/dev-scenario';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { usePayments } from '@app/hooks/use-payments';
+import { getDevScenarioDeposits } from '@app/self-custodial/adapters/deposit';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import type { PendingDeposit } from '@app/types/payment';
 import { useFocusEffect } from '@react-navigation/native';
@@ -47,6 +48,14 @@ export const usePendingDeposits = (): {
       // is still resolving when the adapter has just vanished.
       fetchGenerationRef.current += 1;
 
+      if (__DEV__ && devScenario?.startsWith('sc:unclaimed')) {
+        const devDeposits = getDevScenarioDeposits();
+        if (devDeposits !== null) {
+          setDeposits((prev) => (sameDeposits(prev, devDeposits) ? prev : devDeposits));
+          return;
+        }
+      }
+
       // The adapter also vanishes on a same-account SDK teardown (spark-network
       // change, reconnect): keep the last known deposits — clearing here made
       // the pill and banner flash on every reconnect. The account-switch
@@ -67,7 +76,7 @@ export const usePendingDeposits = (): {
     })();
     latestFetchRef.current = fetch;
     return fetch;
-  }, [listPendingDeposits]);
+  }, [devScenario, listPendingDeposits]);
 
   const refetch = useCallback(async (): Promise<void> => {
     await fetchDeposits();

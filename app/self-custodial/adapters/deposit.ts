@@ -112,7 +112,7 @@ const syncUnclaimedScenario = (scenario: string): void => {
   }
 };
 
-const getDevScenarioDeposits = (): PendingDeposit[] | null => {
+export const getDevScenarioDeposits = (): PendingDeposit[] | null => {
   const scenario = getDevScenario();
   if (!__DEV__ || !scenario?.startsWith('sc:unclaimed')) return null;
   syncUnclaimedScenario(scenario);
