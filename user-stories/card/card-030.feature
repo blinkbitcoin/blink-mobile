@@ -12,4 +12,4 @@ Feature: As a signed-out user, I want to be told the card needs a sign-in, so th
   Scenario: Signed out
     Given my active account is non-custodial
     When I open the deep link "blink://card"
-    Then I see "Sign in required"
+    Then I see "Custodial account required"
