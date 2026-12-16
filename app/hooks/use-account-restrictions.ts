@@ -169,9 +169,6 @@ export const useAccountRestrictions = (accountTypeOverride?: AccountType): Accou
   const { countryCode, isPending: isRegionPending } =
     useRestrictionRegion(isSelfCustodialPrediction);
 
-  if (__DEV__ && devScenario === 'convert:region-pending') {
-    return { ...UNRESTRICTED, isSettled: false, isRegionDetermined: false };
-  }
   if (restrictedRegion === FlagOverride.On) {
     return {
       dollarBalance: true,
