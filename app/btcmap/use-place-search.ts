@@ -91,7 +91,8 @@ export const useBtcMapPlaceSearch = ({
         if (
           scenario === 'map:place-requires-app' ||
           scenario === 'map:unnamed-place' ||
-          scenario === 'map:closing-soon'
+          scenario === 'map:closing-soon' ||
+          scenario === 'map:details-error'
         ) {
           loadedAreaRef.current = areaKey;
           setState({

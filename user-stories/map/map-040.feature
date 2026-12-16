@@ -10,12 +10,12 @@ Feature: As a Blink user, I want to retry rather than assume the place has no de
   the header keeps the name from the snapshot.
 
   Scenario: Failed
-    Given live BTCMap submission is available
+    Given dev scenario "map:details-error" is active
     And I am on "Map"
     When I tap "Search"
     And I type "lolita" into "Search"
-    And I go offline
     And I tap text "Café Lolita"
+    And I expand the place sheet
     Then I see "Couldn't load this place" and "Try Again"
-    When the connection returns and the user taps "Try Again"
+    When I tap "Try Again"
     Then I see "Navigate"

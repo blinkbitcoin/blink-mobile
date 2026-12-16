@@ -81,6 +81,20 @@ export const useBtcMapPlaceDetails = (id?: number) => {
         });
         return;
       }
+      if (devScenario === 'map:details-error' && id === 999011) {
+        if (attempt === 0) {
+          setState({ id, attempt, details: null, isLoading: false, hasError: true });
+        } else {
+          setState({
+            id,
+            attempt,
+            details: { id, name: 'Café Lolita', address: 'El Zonte' },
+            isLoading: false,
+            hasError: false,
+          });
+        }
+        return;
+      }
       if (devScenario === 'map:closing-soon' && id === 999011) {
         const now = new Date();
         const pad = (n: number) => String(n).padStart(2, '0');
