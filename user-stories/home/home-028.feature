@@ -10,15 +10,13 @@ Feature: As a non-custodial user, I want to know when an on-chain deposit is wai
   deposit(s)" with "Total: {sats} sats available to claim"; tapping opens the Unclaimed Deposits screen.
 
   Scenario: Banner
-    Given a funded non-custodial wallet on regtest
-    And I am on Home
-    When Home loads
+    Given my active account is non-custodial
+    And dev scenario "sc:unclaimed" is active
     Then I see text "You have 2 unclaimed deposit(s)"
-    And I see text "Total: 50000 sats available to claim"
+    And I see text "Total: 52000 sats available to claim"
 
   Scenario: Open
-    Given a funded non-custodial wallet on regtest
-    And I am on Home
-    When Home loads
-    And I tap text "You have 2 unclaimed deposit(s)"
+    Given my active account is non-custodial
+    And dev scenario "sc:unclaimed" is active
+    When I tap text "You have 2 unclaimed deposit(s)"
     Then I see "Unclaimed Deposits"
