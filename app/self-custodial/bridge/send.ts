@@ -226,14 +226,18 @@ export const executeSend = (
   sdk: BreezSdkInterface,
   prepareResponse: Awaited<ReturnType<typeof prepareSend>>,
   { confirmationSpeed, idempotencyKey }: ExecuteSendOptions = {},
-) =>
-  sdk.sendPayment(
+) => {
+  if (__DEV__ && getDevScenario() === 'send:payment-pending') {
+    return new Promise<Awaited<ReturnType<BreezSdkInterface['sendPayment']>>>(() => {});
+  }
+  return sdk.sendPayment(
     SendPaymentRequest.create({
       prepareResponse,
       options: buildSendOptions(prepareResponse, confirmationSpeed),
       idempotencyKey: hasTokenLeg(prepareResponse) ? undefined : idempotencyKey,
     }),
   );
+};
 
 const buildSendOptions = (
   prepared: PrepareSendPaymentResponse,
