@@ -15,4 +15,4 @@ Feature: As a Blink user, I want to share a place, so that a friend can find the
     And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     And I tap the "Share" icon
-    Then I see text "btcmap.org"
+    Then I see text "https://btcmap.org/merchant/node:1001"
