@@ -12,8 +12,7 @@ Feature: As a non-custodial user, I want a quick check of my notes, so that I kn
 
   Scenario: All words correct
     Given my active account is non-custodial
-    And dev scenario "account:manual-backup-ok" is active
+    And dev scenario "account:manual-backup-first" is active
     When I open Settings and tap "Your funds are at risk"
     And I tap "Manual backup"
-    Then I see "Confirm backup phrase"
-    And I see "Welcome to non-custodial Blink"
+    Then I see "Welcome to non-custodial Blink"

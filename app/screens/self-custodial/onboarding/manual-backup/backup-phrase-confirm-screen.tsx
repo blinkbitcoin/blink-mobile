@@ -77,7 +77,9 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
   }, [focusRequest, clearFocusRequest]);
 
   useEffect(() => {
-    if (!__DEV__ || getDevScenario() !== 'account:manual-backup-ok') return;
+    const devScenario = __DEV__ ? getDevScenario() : null;
+    if (devScenario !== 'account:manual-backup-ok' && devScenario !== 'account:manual-backup-first')
+      return;
     const timer = setTimeout(onComplete, 3500);
     return () => clearTimeout(timer);
   }, [onComplete]);

@@ -102,7 +102,11 @@ export const useBackupMethods = () => {
   }, [navigation]);
 
   const handleManualBackup = useCallback(() => {
-    if (__DEV__ && getDevScenario() === 'account:manual-backup-ok') {
+    const devScenario = __DEV__ ? getDevScenario() : null;
+    if (
+      devScenario === 'account:manual-backup-ok' ||
+      devScenario === 'account:manual-backup-first'
+    ) {
       navigation.navigate('selfCustodialBackupPhraseConfirm', {
         challenges: [
           { index: 0, word: 'abandon' },
