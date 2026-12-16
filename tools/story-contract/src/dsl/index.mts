@@ -29,6 +29,7 @@ export {
   designId,
   device,
   dynamicText,
+  dynamicTextMatches,
   expectBelow,
   expectDisabled,
   expectEnabled,

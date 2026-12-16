@@ -2,6 +2,7 @@
 import {
   a11y,
   dynamicText,
+  dynamicTextMatches,
   expectBelow,
   expectDisabled,
   expectEnabled,
@@ -36,6 +37,9 @@ const shows = (label: string) => visible(label);
 const toast = (label: string) => [
   expectVisible(textMatches(`(.*\\. )?${escapeRegex(label)}[\\s\\S]*`)),
 ];
+const dynamicToast = (label: string) => [
+  expectVisible(dynamicTextMatches(`(.*\\. )?${escapeRegex(label)}[\\s\\S]*`)),
+];
 /** A row the app composes from its label and value ("Language: Español"). */
 const reads = (label: string) => composedText(label).map((selector) => expectVisible(selector));
 /** Get Started's unique logo accessibility label plus its Create button (unlike Login). */
@@ -60,6 +64,7 @@ export default [
   Then('the text {string}', shows),
   Then('the toast {string} appears', toast),
   Then('a toast reads {string}', toast),
+  Then('a toast reads text {string}', dynamicToast),
   Then('the alert {string} appears', shows),
   Then('the alert {string} opens', shows),
   Then('an alert reads {string}', shows),

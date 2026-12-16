@@ -17,6 +17,7 @@ const TARGETS: Readonly<Record<Selector['kind'], (selector: Selector) => Target>
   dynamicText: ({ value }) => ({ by: 'text', value }),
   textStartsWith: pattern,
   textMatches: pattern,
+  dynamicTextMatches: pattern,
   a11yLabel: ({ value }) => ({ by: 'label', value }),
   designId: ({ value }) =>
     fail(

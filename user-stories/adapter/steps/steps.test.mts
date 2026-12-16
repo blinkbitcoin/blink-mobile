@@ -7,6 +7,7 @@ import {
   credentials,
   device,
   dynamicText,
+  dynamicTextMatches,
   expectBelow,
   expectDisabled,
   expectEnabled,
@@ -104,6 +105,10 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   ['Then the text "Send"', SEEN(SEND)],
   ['Then the toast "Send" appears', [expectVisible(textMatches('(.*\\. )?Send[\\s\\S]*'))]],
   ['Then a toast reads "Send"', [expectVisible(textMatches('(.*\\. )?Send[\\s\\S]*'))]],
+  [
+    'Then a toast reads text "Claim failed: timeout"',
+    [expectVisible(dynamicTextMatches('(.*\\. )?Claim failed: timeout[\\s\\S]*'))],
+  ],
   ['Then the alert "Send" appears', SEEN(SEND)],
   ['Then the alert "Send" opens', SEEN(SEND)],
   ['Then an alert reads "Send"', SEEN(SEND)],

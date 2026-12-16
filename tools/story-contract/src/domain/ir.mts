@@ -17,6 +17,8 @@ export type Selector =
   | { readonly kind: 'dynamicText'; readonly value: string }
   | { readonly kind: 'textStartsWith'; readonly value: string }
   | { readonly kind: 'textMatches'; readonly value: string }
+  /** Runtime/fixture regex pattern exempt from static i18n string checks. */
+  | { readonly kind: 'dynamicTextMatches'; readonly value: string }
   | { readonly kind: 'a11yLabel'; readonly value: string }
   | { readonly kind: 'designId'; readonly value: string };
 
@@ -95,6 +97,7 @@ const SELECTOR_KINDS: ReadonlySet<string> = new Set([
   'dynamicText',
   'textStartsWith',
   'textMatches',
+  'dynamicTextMatches',
   'a11yLabel',
   'designId',
 ]);
@@ -118,7 +121,9 @@ export const selectorsOf = (action: Action): Selector[] => [
  */
 export const selectorPattern = (selector: Selector): string | null => {
   if (selector.kind === 'textStartsWith') return `${escapeRegex(selector.value)}.*`;
-  return selector.kind === 'textMatches' ? selector.value : null;
+  return selector.kind === 'textMatches' || selector.kind === 'dynamicTextMatches'
+    ? selector.value
+    : null;
 };
 
 /** What the app's strings are looked up by: an exact text, or a pattern one of them matches. */

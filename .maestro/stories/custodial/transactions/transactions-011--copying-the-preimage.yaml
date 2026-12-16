@@ -155,18 +155,8 @@ tags:
           text: Copy Preimage / Proof of Payment
 - extendedWaitUntil:
     visible:
-      text: Preimage / Proof of Payment has been copied to clipboard
+      text: (.*\. )?Preimage / Proof of Payment has been copied to clipboard[\s\S]*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Preimage / Proof of Payment has been copied to clipboard"'
-    when:
-      visible:
-        text: Preimage / Proof of Payment has been copied to clipboard
-      notVisible:
-        text: (?-i)Preimage / Proof of Payment has been copied to clipboard
-    commands:
-      - assertVisible:
-          text: Preimage / Proof of Payment has been copied to clipboard
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

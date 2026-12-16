@@ -22,6 +22,12 @@ export const textMatches = (pattern: string): Selector => {
   if (why !== null) fail('usage', `textMatches(${JSON.stringify(pattern)}): ${why}`);
   return { kind: 'textMatches', value: pattern };
 };
+/** Runtime or fixture regex pattern exempt from static i18n string checks. */
+export const dynamicTextMatches = (pattern: string): Selector => {
+  const why = regexError(pattern);
+  if (why !== null) fail('usage', `dynamicTextMatches(${JSON.stringify(pattern)}): ${why}`);
+  return { kind: 'dynamicTextMatches', value: pattern };
+};
 /** An accessibility label (`accessibilityLabel` in React Native). */
 export const a11y = (value: string): Selector => ({ kind: 'a11yLabel', value });
 /** An id in a design export; no strategy resolves it yet (docs/roadmap.md). */

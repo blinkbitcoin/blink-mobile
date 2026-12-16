@@ -106,18 +106,8 @@ tags:
           text: Digital money
 - extendedWaitUntil:
     visible:
-      text: Unknown refusal
+      text: (.*\. )?Unknown refusal[\s\S]*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Unknown refusal"'
-    when:
-      visible:
-        text: Unknown refusal
-      notVisible:
-        text: (?-i)Unknown refusal
-    commands:
-      - assertVisible:
-          text: Unknown refusal
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
