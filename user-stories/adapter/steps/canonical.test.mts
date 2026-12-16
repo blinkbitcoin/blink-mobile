@@ -192,7 +192,11 @@ describe('canonical step matchers', () => {
         [expectVisible(dynamicText('maria@blink.sv'))],
         'non-custodial',
       ],
-      ['Then I see contact handle "maria"', [expectVisible(dynamicText('maria'))], 'custodial'],
+      [
+        'Then I see contact handle "maria"',
+        [expectVisible(dynamicText('maria@10.0.2.2:3000'))],
+        'custodial',
+      ],
       [
         'Given non-custodial accounts are enabled',
         [runFixture('dev-switch', { name: 'non-custodial', on: 'true' })],

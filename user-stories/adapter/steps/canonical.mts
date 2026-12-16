@@ -198,7 +198,9 @@ export default [
     expectVisible(localDynamicText(value, namespace)),
   ]),
   Then('I see contact handle {string}', (name, { namespace }) => [
-    expectVisible(dynamicText(namespace === 'non-custodial' ? `${name}@blink.sv` : name)),
+    expectVisible(
+      dynamicText(namespace === 'non-custodial' ? `${name}@blink.sv` : `${name}@10.0.2.2:3000`),
+    ),
   ]),
   Then('I see text starting with {string}', (prefix) => [expectVisible(textStartsWith(prefix))]),
   Then('I see a truncated invoice', () => [expectVisible(textMatches('.*\\.\\.\\..*'))]),
