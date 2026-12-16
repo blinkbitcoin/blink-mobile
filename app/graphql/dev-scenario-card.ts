@@ -269,11 +269,7 @@ export const handleCardScenario = (
       };
       return of({
         data: {
-          cardUpdate: {
-            __typename: 'CardPayload',
-            card: updatedCard,
-            errors: [],
-          },
+          cardUpdate: updatedCard,
         },
       });
     }
@@ -327,13 +323,18 @@ export const handleCardScenario = (
       });
     }
     case 'cardCreate':
+      return of({
+        data: {
+          cardCreate: card,
+        },
+      });
     case 'cardReplace':
       return of({
         data: {
-          [op.operationName]: {
-            __typename: 'CardPayload',
-            card,
-            errors: [],
+          cardReplace: {
+            __typename: 'CardReplacement',
+            id: 'fixture-replacement-1',
+            status: 'REQUESTED',
           },
         },
       });
@@ -348,11 +349,7 @@ export const handleCardScenario = (
     case 'cardPinUpdate':
       return of({
         data: {
-          cardPinUpdate: {
-            __typename: 'CardPinUpdatePayload',
-            success: true,
-            errors: [],
-          },
+          cardPinUpdate: true,
         },
       });
     default:
