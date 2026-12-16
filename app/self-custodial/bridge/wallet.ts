@@ -8,6 +8,7 @@ import {
   type Payment,
   PaymentType,
   RegisterLightningAddressRequest,
+  SdkError,
   SdkError_Tags as SdkErrorTags,
   SyncWalletRequest,
   type SyncWalletResponse,
@@ -243,7 +244,7 @@ export const getLightningAddress = (sdk: BreezSdkInterface) => sdk.getLightningA
 
 export const checkLightningAddressAvailable = (sdk: BreezSdkInterface, username: string) => {
   if (__DEV__ && getSimulatedOutage().lnurlServer !== OutageMode.Off) {
-    return Promise.reject(new Error('Network error: LNURL server unreachable'));
+    return Promise.reject(new SdkError.NetworkError('LNURL server unreachable'));
   }
   return sdk.checkLightningAddressAvailable({ username });
 };

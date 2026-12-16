@@ -17,6 +17,7 @@ import {
   type PrepareLnurlPayResponse,
   PrepareSendPaymentRequest,
   type PrepareSendPaymentResponse,
+  SdkError,
   type SendOnchainSpeedFeeQuote,
   SendPaymentOptions,
   SendPaymentRequest,
@@ -128,10 +129,10 @@ export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions)
       return new Promise(() => {});
     }
     if (scenario === 'send:fee-insufficient') {
-      return Promise.reject(new Error('Insufficient funds'));
+      return Promise.reject(new SdkError.InsufficientFunds('Insufficient funds'));
     }
     if (scenario === 'send:fee-network-error') {
-      return Promise.reject(new Error('Network error'));
+      return Promise.reject(new SdkError.NetworkError('Network error'));
     }
     if (scenario === 'send:fee-other-error') {
       return Promise.reject(new Error('Fee estimation failed'));
