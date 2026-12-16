@@ -13,8 +13,6 @@ Feature: As a developer switching networks, I want to be told why a wallet will 
   Scenario: Mismatch
     Given my active account is non-custodial
     And dev scenario "home:network-mismatch" is active
-    And I am on Home
-    When Home opens
     Then I see text "Error. This account was created on mainnet. Switch to mainnet to use it."
 
   Scenario: Shown once
