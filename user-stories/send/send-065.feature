@@ -15,5 +15,5 @@ Feature: As a Blink user, I want to start over in one tap, so that I do not dele
     And I tap the "Clear" icon
     And I hide the keyboard
     Then I see "Paste"
-    And I see text "maria"
-    And I see text "jackie"
+    And I see contact handle "maria"
+    And I see contact handle "jackie"
