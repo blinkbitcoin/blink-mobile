@@ -17,4 +17,4 @@ Feature: As a non-custodial user, I want an empty wallet removed, so that the li
     When I tap the "Remove account" icon
     Then the modal "Confirm account removal" opens
     When I type "delete" and tap "Confirm"
-    Then I see text starting with "You removed account"
+    Then I see text "Success. You removed account hal@blink.sv."
