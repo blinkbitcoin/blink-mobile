@@ -112,7 +112,7 @@ export const fetchLnurlPayJson = async ({
       };
     }
     if (url.includes('unreachable.invalid')) {
-      throw new Error('Network Error');
+      throw Object.assign(new Error('Network Error'), { request: {} });
     }
     const localResult = await resolveLocalLnurlp(
       url,
