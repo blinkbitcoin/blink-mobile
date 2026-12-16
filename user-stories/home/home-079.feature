@@ -11,10 +11,7 @@ Feature: As a level-zero user, I want the upgrade one tap from the reminder, so 
 
   Scenario: Upgrade
     Given a trial Level 0 device account
-    And I am logged in to a custodial account at Level 0
     And my Bitcoin Balance holds 3,000 sats
-    And I am on Home
-    When Home is focused
-    And I wait 2 seconds
+    When I wait 2 seconds
     And I tap text "Upgrade to Level 1"
     Then the login method screen opens
