@@ -281,6 +281,13 @@ export const createClaimDeposit = (sdk: BreezSdkInterface): ClaimDepositAdapter 
       syncUnclaimedScenario(scenario);
       if (scenario === 'sc:unclaimed:claim-fail') return failed('timeout');
       if (scenario === 'sc:unclaimed:claim-pending') return new Promise(() => {});
+      if (scenario === 'sc:unclaimed:fee') {
+        return {
+          ...failed('Claim needs 3000 sats in fees'),
+          deferral: DepositClaimDeferral.FeeExceeded,
+          requiredFeeSats: 3_000,
+        };
+      }
       claimedScenarioIds.add(depositId);
       return { status: PaymentResultStatus.Success };
     }
