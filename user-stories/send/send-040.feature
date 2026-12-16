@@ -15,6 +15,8 @@ Feature: As a Blink user, I want a paid address remembered, so that the next pay
     And I am on "Send"
     When I type "alice@10.0.2.2:3000" into "Invoice or Address"
     And I tap "Next"
+    And I tap text "alice@10.0.2.2:3000 is the right address."
+    And I tap "I'm 100% sure"
     And I tap text "1"
     And I tap "Next"
     And I slide to send

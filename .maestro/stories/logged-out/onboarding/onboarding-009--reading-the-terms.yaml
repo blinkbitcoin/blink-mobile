@@ -136,6 +136,7 @@ tags:
     commands:
       - tapOn:
           text: View Terms and Conditions
+- back
 - extendedWaitUntil:
     visible:
       text: Terms and Conditions

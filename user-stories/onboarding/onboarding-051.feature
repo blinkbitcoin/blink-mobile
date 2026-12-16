@@ -10,8 +10,9 @@ Feature: As a new user on a device without app check, I want a way in, so that m
   mode.
 
   Scenario: No app-check token
-    Given dev scenario "onboarding:device-account-fail" is active
-    And I am not logged in
+    Given I am not logged in
+    And an unrestricted region is active
+    And dev scenario "onboarding:device-account-fail" is active
     When I open "Terms and Conditions"
     And I press "Accept"
     Then the login method screen opens in create-account mode
