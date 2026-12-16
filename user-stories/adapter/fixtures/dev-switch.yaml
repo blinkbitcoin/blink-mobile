@@ -45,6 +45,14 @@ appId: ${APP_ID}
           timeout: 3000
       - runFlow:
           when:
+            visible:
+              id: 'Version Build Text'
+          commands:
+            - back
+            - waitForAnimationToEnd:
+                timeout: 3000
+      - runFlow:
+          when:
             visible: 'Settings|Need help\? Contact us\.|Join the community'
             notVisible: 'Home'
           commands:
