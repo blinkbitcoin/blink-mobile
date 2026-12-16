@@ -10,12 +10,13 @@ Feature: As a user switching to Anon Mode, I want to finish the switch, so that 
   preselected.
 
   Scenario: Success returns to the mode selection
-    Given a Spark dollar token is configured
-    And a funded non-custodial wallet on regtest
-    And I am on "Settings"
-    When I open "Transfer funds"
+    Given my active account is non-custodial
+    And dev scenario "convert:success" is active
+    When I open Settings and tap "Mode: Enhanced"
+    And I choose Incognito Mode
+    And I tap "Continue"
+    And I tap "Transfer"
     And I tap "Review transfer"
     And I slide to transfer
-    And I wait 3 seconds
     Then I see "Select non-custodial mode"
     And I see "For maximum privacy. Less features."

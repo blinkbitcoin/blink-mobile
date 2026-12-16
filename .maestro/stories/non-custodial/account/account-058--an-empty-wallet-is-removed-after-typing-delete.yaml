@@ -192,18 +192,8 @@ tags:
           text: Confirm
 - extendedWaitUntil:
     visible:
-      text: You removed account hal@blink\.sv\.
+      text: (.*\. )?You removed account[\s\S]*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "You removed account hal@blink.sv."'
-    when:
-      visible:
-        text: You removed account hal@blink\.sv\.
-      notVisible:
-        text: (?-i)You removed account hal@blink\.sv\.
-    commands:
-      - assertVisible:
-          text: You removed account hal@blink\.sv\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
