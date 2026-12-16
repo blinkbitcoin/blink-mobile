@@ -34,13 +34,14 @@ tags:
     env:
       STORY: custodial/card/card-042--opening-a-linked-document
       PHASE: steps
+- openLink: blink://card/onboarding/subscribe
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Accept
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -48,21 +49,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Accept
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: 'story-contract: case differs: "Accept"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
+          text: Accept
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Card
+        text: (?-i)Select
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -70,64 +71,221 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Card
+          text: (?-i)Select
 - runFlow:
-    label: 'story-contract: case differs: "Card"'
+    label: 'story-contract: case differs: "Select"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Card
+          text: Select
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Software Developers, Applications
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Software Developers, Applications
+- runFlow:
+    label: 'story-contract: case differs: "Software Developers, Applications"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Software Developers, Applications
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select salary
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Select salary
+- runFlow:
+    label: 'story-contract: case differs: "Select salary"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Select salary
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Less than \$25,000
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Less than \$25,000
+- runFlow:
+    label: 'story-contract: case differs: "Less than $25,000"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Less than \$25,000
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select purpose
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Select purpose
+- runFlow:
+    label: 'story-contract: case differs: "Select purpose"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Select purpose
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Personal spending
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Personal spending
+- runFlow:
+    label: 'story-contract: case differs: "Personal spending"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Personal spending
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select your spending range
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Select your spending range
+- runFlow:
+    label: 'story-contract: case differs: "Select your spending range"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Select your spending range
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Less than \$1,000
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Less than \$1,000
+- runFlow:
+    label: 'story-contract: case differs: "Less than $1,000"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Less than \$1,000
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Continue
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Continue
 - extendedWaitUntil:
     visible:
-      text: Blink Card
+      text: Terms and conditions
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
+    label: 'story-contract: case differs: "Terms and conditions"'
     when:
       visible:
-        text: Blink Card
+        text: Terms and conditions
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)Terms and conditions
     commands:
       - assertVisible:
-          text: Blink Card
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)E-Sign Consent
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)E-Sign Consent
+          text: Terms and conditions
+- extendedWaitUntil:
+    visible:
+      text: E-Sign Consent
+    timeout: 15000
 - runFlow:
     label: 'story-contract: case differs: "E-Sign Consent"'
     when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: E-Sign Consent
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
-    when:
       visible:
-        text: Blink Card
+        text: E-Sign Consent
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)E-Sign Consent
     commands:
       - assertVisible:
-          text: Blink Card
+          text: E-Sign Consent
+- assertVisible:
+    text: Accept
+    enabled: false
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

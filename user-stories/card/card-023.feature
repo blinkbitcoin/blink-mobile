@@ -11,8 +11,9 @@ Feature: As a Blink user, I want to know what the identity check needs, so that 
   address" and "A few questions about you".
 
   Scenario: The requirements
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
+    Given dev scenario "card:kyc-none" is active
+    When I open the deep link "blink://card/onboarding/subscribe"
+    And I tap "Accept"
     Then I see "Verify your identity"
     And I see "A government-issued ID"
     And I see "A selfie / liveness check"

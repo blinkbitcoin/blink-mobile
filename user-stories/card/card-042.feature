@@ -11,6 +11,17 @@ Feature: As a Blink user, I want to read each document from where I accept it, s
 
   Scenario: Opening a linked document
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "E-Sign Consent"
-    Then I see "Blink Card"
+    When I open the deep link "blink://card/onboarding/subscribe"
+    And I tap "Accept"
+    And I tap "Select"
+    And I tap text "Software Developers, Applications"
+    And I tap "Select salary"
+    And I tap text "Less than $25,000"
+    And I tap "Select purpose"
+    And I tap text "Personal spending"
+    And I tap "Select your spending range"
+    And I tap text "Less than $1,000"
+    And I tap "Continue"
+    Then I see "Terms and conditions"
+    And I see "E-Sign Consent"
+    And "Accept" is disabled

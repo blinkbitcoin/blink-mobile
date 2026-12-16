@@ -34,13 +34,14 @@ tags:
     env:
       STORY: custodial/card/card-041--picking-a-salary-range
       PHASE: steps
+- openLink: blink://card/onboarding/subscribe
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Accept
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -48,21 +49,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Accept
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: 'story-contract: case differs: "Accept"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
+          text: Accept
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Card
+        text: (?-i)Select salary
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -70,50 +71,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Card
+          text: (?-i)Select salary
 - runFlow:
-    label: 'story-contract: case differs: "Card"'
+    label: 'story-contract: case differs: "Select salary"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
-    when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
-    commands:
-      - assertVisible:
-          text: Blink Card
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)\$50,000 - \$74,999
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)\$50,000 - \$74,999
-- runFlow:
-    label: 'story-contract: case differs: "$50,000 - $74,999"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: \$50,000 - \$74,999
+          text: Select salary
 - extendedWaitUntil:
     visible:
       text: Less than \$25,000
@@ -142,6 +107,28 @@ tags:
     commands:
       - assertVisible:
           text: \$250,000 or more
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)\$50,000 - \$74,999
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)\$50,000 - \$74,999
+- runFlow:
+    label: 'story-contract: case differs: "$50,000 - $74,999"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: \$50,000 - \$74,999
 - extendedWaitUntil:
     visible:
       text: Annual salary

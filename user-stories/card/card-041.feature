@@ -14,16 +14,20 @@ Feature: As a Blink user, I want to pick rather than type, so that the applicati
 
   Scenario: Picking a salary range
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap text "$50,000 - $74,999"
+    When I open the deep link "blink://card/onboarding/subscribe"
+    And I tap "Accept"
+    And I tap "Select salary"
     Then I see text "Less than $25,000"
     And I see text "$250,000 or more"
-    And I see "Annual salary"
+    When I tap text "$50,000 - $74,999"
+    Then I see "Annual salary"
     And I see text "$50,000 - $74,999"
 
   Scenario: The purposes
     Given a Blink Card backend is available
-    And I am on "Blink Card"
+    When I open the deep link "blink://card/onboarding/subscribe"
+    And I tap "Accept"
+    And I tap "Select purpose"
     Then I see text "Personal spending"
     And I see text "Business card"
     And I see "Other"

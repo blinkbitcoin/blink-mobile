@@ -10,5 +10,7 @@ Feature: As a Blink user, I want to see that an answer is missing, so that I do 
 
   Scenario: Missing an answer
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    Then "Select" is disabled
+    When I open the deep link "blink://card/onboarding/subscribe"
+    And I tap "Accept"
+    Then I see "Final step"
+    And "Select" is disabled
