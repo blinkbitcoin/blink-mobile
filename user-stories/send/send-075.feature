@@ -12,7 +12,8 @@ Feature: As a Blink user, I want my own invoice treated as a transfer, so that I
     Given I am logged in to a custodial account
     And an unrestricted region is active
     And I am on "Receive"
-    When I tap "Copy"
+    When I wait 2 seconds
+    And I tap "Copy"
     And I press back
     And I tap "Send"
     And I tap "Paste"
