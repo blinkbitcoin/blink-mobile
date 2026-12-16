@@ -194,7 +194,6 @@ tags:
           text: Key name
 - inputText: Shop
 - hideKeyboard
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
