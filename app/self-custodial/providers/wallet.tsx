@@ -3,6 +3,7 @@ import { useFeatureFlags } from '@app/config/feature-flags-context';
 import { useNonCustodialLightningAddressOverride } from '@app/config/non-custodial-username-override';
 import {
   applySelfCustodialScenarioWallets,
+  getSyntheticSelfCustodialTransactions,
   parseSelfCustodialScenario,
 } from '@app/graphql/dev-scenario-self-custodial';
 import { buildFixtureNormalizedTransactions } from '@app/graphql/dev-scenario-transactions';
@@ -305,7 +306,12 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
   const effectiveStableBalanceActive = scOverride?.stableBalance ? true : isStableBalanceActive;
   const activeAccountTransactions = useMemo(() => {
     if (devScenario === 'transactions:fixture-list') return buildFixtureNormalizedTransactions();
-    return isSdkOnActiveAccount ? allTransactions : NO_TRANSACTIONS;
+    if (!isSdkOnActiveAccount) return NO_TRANSACTIONS;
+    if (__DEV__ && devScenario && allTransactions.length === 0) {
+      const synthetic = getSyntheticSelfCustodialTransactions?.(devScenario) ?? [];
+      if (synthetic.length > 0) return synthetic;
+    }
+    return allTransactions;
   }, [devScenario, isSdkOnActiveAccount, allTransactions]);
 
   const devLightningAddressOverride = useNonCustodialLightningAddressOverride();
