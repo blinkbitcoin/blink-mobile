@@ -1147,7 +1147,11 @@ const createDevScenarioLink = (): ApolloLink =>
         },
       });
     }
-    if (key === 'send:low-daily-limit' && operation.operationName === 'sendBitcoinDetailsScreen') {
+    if (
+      key === 'send:low-daily-limit' &&
+      (operation.operationName === 'sendBitcoinDetailsScreen' ||
+        SEND_LIMIT_OPS.has(operation.operationName ?? ''))
+    ) {
       return forward(operation).pipe(
         map((result) => {
           const me = result.data?.me as
