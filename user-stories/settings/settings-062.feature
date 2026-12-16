@@ -9,7 +9,9 @@ Feature: As a Blink user, I want the length rule stated, so that I fix the name.
   The address must be 3 to 50 characters of letters, digits and underscores.
 
   Scenario: A too-short address is refused
-    Given the "Set Lightning address" modal is open
-    When I type "ab" into "SatoshiNakamoto"
+    Given I am logged in to a custodial account
+    When I open Settings and tap "Create Lightning address"
+    And I tap text "SatoshiNakamoto"
+    And I type "ab"
     And I tap the "Set Lightning address" button
     Then I see "Address must be at least 3 characters long"
