@@ -12,6 +12,7 @@ Feature: As a Blink user, I want one prompt at a time, so that modals never stac
 
   Scenario: Another modal is open
     Given a trial Level 0 device account
+    And dev scenario "account:wind-down:trial" is active
     And a restricted region gate is active
     And I am on Home
     When Home opens

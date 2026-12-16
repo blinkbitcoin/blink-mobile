@@ -12,6 +12,5 @@ Feature: As a Blink user in a gated region, I want to see dollars I still hold, 
   Scenario: Gated with a balance
     Given my Dollar Balance holds $5
     And a restricted region gate is active
-    When I press back
     Then I see "Dollar"
     And I see text "$5.00"

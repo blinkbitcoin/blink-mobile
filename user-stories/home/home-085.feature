@@ -9,9 +9,9 @@ Feature: As a custodial user, I want to postpone the prompt, so that I finish wh
   Closing the prompt dismisses it for the session.
 
   Scenario: Dismiss
-    Given a restricted region gate is active
+    Given my account is custodial
     And dev scenario "account:wind-down:receive-disabled" is active
-    And my account is custodial
+    And a restricted region gate is active
     When I press "Close"
     Then I see "Send" and "Receive"
     And I do not see "Migrate now to a non-custodial account"
