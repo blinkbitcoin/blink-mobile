@@ -11,8 +11,12 @@ Feature: As a Blink user, I want a dead tap explained, so that I copy the detail
 
   Scenario: Unopenable link
     Given live BTCMap submission is available
+    And dev scenario "map:unopenable-link" is active
     And I am on "Map"
     When I tap "Search"
     And I type "lolita" into "Search"
     And I tap text "Café Lolita"
-    Then I see "Nothing on this phone can open that link"
+    And I expand the place sheet
+    And I scroll to text "hola@cafelolita.sv"
+    And I tap text "hola@cafelolita.sv"
+    Then a toast reads "Nothing on this phone can open that link"
