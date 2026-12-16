@@ -163,7 +163,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   });
 
   const tx = React.useMemo<TransactionFragment>(() => {
-    if (rawTx && Object.keys(rawTx).length > 0) return rawTx;
+    if (rawTx?.direction) return rawTx;
     if (__DEV__ && txid.startsWith('dev-splash')) {
       return {
         __typename: 'Transaction',
