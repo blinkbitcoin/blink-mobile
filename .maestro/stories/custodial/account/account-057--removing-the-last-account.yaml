@@ -135,7 +135,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Remove account
+        text: (?-i)Close
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -143,14 +143,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Remove account
+          text: (?-i)Close
 - runFlow:
-    label: 'story-contract: case differs: "Remove account"'
+    label: 'story-contract: case differs: "Close"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Remove account
+          text: Close
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
