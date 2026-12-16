@@ -9,8 +9,13 @@ Feature: As a new user, I want no return to a finished email step, so that I do 
   When the step was reached after confirming an email, going back is blocked.
 
   Scenario: Back blocked after email
-    Given a trial Level 0 device account
-    And I am logged in to a custodial account at Level 1
-    When I open Home
+    Given I just upgraded a trial account to Level 1
+    And dev scenario "onboarding:email-verify-ok" is active
+    When I press "Next"
+    And I press "Set up email login"
+    And I type "hal@finney.org" into "hal@finney.org"
+    And I press "Send code"
+    And I type "000000" into "6 Digit Code" keeping focus
+    And I wait 4 seconds
     And I press back
     Then I see "Set up Custom Lightning Address"

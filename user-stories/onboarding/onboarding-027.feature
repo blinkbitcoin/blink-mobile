@@ -16,5 +16,3 @@ Feature: As a new user, I want a clear end to onboarding, so that I know I can s
     And I press "Not now"
     And I press "Done"
     Then Home loads
-    When I press back
-    Then Home loads

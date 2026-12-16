@@ -10,11 +10,10 @@ Feature: As a new user, I want confirmation and to move on, so that I know the e
   in it continues to the next welcome step.
 
   Scenario: Email confirmed during onboarding
-    Given I am logged in to a custodial account at Level 1
+    Given I just upgraded a trial account to Level 1
     And dev scenario "onboarding:email-verify-ok" is active
-    And I am on "Settings"
-    When I scroll to "Tap to add email"
-    And I tap "Tap to add email"
+    When I press "Next"
+    And I press "Set up email login"
     And I type "hal@finney.org" into "hal@finney.org"
     And I press "Send code"
     And I type "000000" into "6 Digit Code" keeping focus

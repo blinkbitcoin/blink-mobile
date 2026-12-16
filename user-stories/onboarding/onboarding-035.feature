@@ -13,7 +13,7 @@ Feature: As a Blink user who logged out, I want a clean start, so that the next 
     Given I am logged in to a custodial account at Level 1
     And I am on "Account"
     When I scroll to and tap "Danger Zone"
-    And I scroll to and tap "Log out"
+    And I scroll to and tap "Log out and clear all local data"
     And I tap "I understand. Please log me out."
     And I tap "OK"
     Then the app returns to Get Started

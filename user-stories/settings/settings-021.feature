@@ -12,7 +12,7 @@ Feature: As a Blink user, I want a phone on my account, so that I can log in by 
   Scenario: Adding a phone
     Given I am logged in to a custodial account at Level 1
     And dev scenario "settings:no-phone" is active
-    And I am on "Settings"
+    And I am on "Account"
     When I scroll to "Tap to add phone number"
     And I tap "Tap to add phone number"
     Then I see "Phone Number"
