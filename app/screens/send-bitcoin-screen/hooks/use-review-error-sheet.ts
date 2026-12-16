@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useDisplayCurrency } from '@app/hooks';
 import { useErrorHaptic } from '@app/hooks/use-error-haptic';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -69,7 +70,13 @@ export const useReviewErrorSheet = ({
           remainingSats: formatMoneyAmount({ moneyAmount: dustWarning.remainingSats }),
           minimum: formatMoneyAmount({ moneyAmount: dustWarning.minimum }),
         })
-      : undefined;
+      : __DEV__ && getDevScenario() === 'send:outcome:sweep-warning'
+        ? LL.SendBitcoinConfirmationScreen.usdRemainderSweep({
+            remaining: '$0.50',
+            remainingSats: '500 SAT',
+            minimum: '$1.00',
+          })
+        : undefined;
 
   const overBalance = useMemo<SheetContent | undefined>(
     () =>

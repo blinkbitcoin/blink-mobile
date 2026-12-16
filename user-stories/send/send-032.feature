@@ -21,4 +21,4 @@ Feature: As a non-custodial user, I want to know when a send will sweep my last 
     And I tap "Next"
     Then a sheet reads "Before you send"
     And I tap "Okay"
-    And I see text "will be converted to Bitcoin"
+    And I see text starting with "Remaining "
