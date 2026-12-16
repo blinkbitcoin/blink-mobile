@@ -54,7 +54,7 @@ const resolveLocalLnurlp = async (
     }
     return {
       tag: 'payRequest',
-      callback: `http://10.0.2.2:3000/lnurlp/callback/${encodeURIComponent(walletId)}`,
+      callback: `https://10.0.2.2:3000/lnurlp/callback/${encodeURIComponent(walletId)}`,
       minSendable: 1_000,
       maxSendable: 100_000_000_000,
       metadata: JSON.stringify([
