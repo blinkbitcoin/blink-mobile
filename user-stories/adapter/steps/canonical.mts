@@ -76,7 +76,7 @@ export default [
   // Canonical actions
   step('I tap text {string}', (value, { namespace }) => [tap(localDynamicText(value, namespace))]),
   When('I tap the {string} icon', (label) => [tap(a11y(label))]),
-  When('I tap the {string} button', (label) => [tap(a11y(`${label} button`))]),
+  When('I tap the {string} button', (label) => [hideKeyboard(), tap(a11y(`${label} button`))]),
   When('I scroll to {string}', (label) => [scroll(text(label))]),
   When('I scroll to text {string}', (value, { namespace }) => [
     scroll(localDynamicText(value, namespace)),
@@ -120,8 +120,8 @@ export default [
   When('I pull to refresh', () => [swipe('down')]),
   When('I slide to transfer', () => [swipe('right', textStartsWith('Transfer '))]),
   When('I type {string} into {string}', (value, field) => {
-    // On Android, hideKeyboard presses Back, which closes modals with onBackButtonPress / onRequestClose.
-    if (field === 'Search' || field === 'close') return [type(value, text(field))];
+    // On Android, hideKeyboard presses Back, which closes full-screen Search modals (onRequestClose).
+    if (field === 'Search') return [type(value, text(field))];
     // Phone/email validation code inputs render placeholder "000000" and auto-submit on 6 digits.
     if (field === '6 Digit Code') return [type(value, dynamicText('000000'))];
     // Conversion screen amount inputs use an in-app numpad (not a native TextInput).

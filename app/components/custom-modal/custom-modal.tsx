@@ -4,7 +4,13 @@ import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, type TextProps, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import type { ReactNode } from 'react';
-import { type DimensionValue, type StyleSheet, TouchableOpacity, View } from 'react-native';
+import {
+  type DimensionValue,
+  Keyboard,
+  type StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Modal from 'react-native-modal';
 import { BlinkIcon } from '../atomic/blink-icon';
@@ -92,7 +98,17 @@ const CustomModal: React.FC<CustomModalProps> = ({
       backdropTransitionOutTiming={0}
       avoidKeyboard={true}
       onBackdropPress={dismissable ? toggleModal : undefined}
-      onBackButtonPress={dismissable ? toggleModal : undefined}
+      onBackButtonPress={
+        dismissable
+          ? () => {
+              if (Keyboard.isVisible()) {
+                Keyboard.dismiss();
+                return;
+              }
+              toggleModal();
+            }
+          : undefined
+      }
       onModalHide={onModalHide}
     >
       <View style={styles.container}>

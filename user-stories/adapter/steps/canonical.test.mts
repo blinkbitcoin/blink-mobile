@@ -46,7 +46,7 @@ describe('canonical step matchers', () => {
       ['When I tap the "Home" icon', [tap(a11y('Home'))], null],
       [
         'When I tap the "Set Lightning address" button',
-        [tap(a11y('Set Lightning address button'))],
+        [hideKeyboard(), tap(a11y('Set Lightning address button'))],
         null,
       ],
       ['When I scroll to "Send"', [scroll(text('Send'))], null],
