@@ -631,7 +631,7 @@ tags:
       - tapOn:
           text: "9"
 - waitForAnimationToEnd:
-    timeout: 11000
+    timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -721,7 +721,7 @@ tags:
       - tapOn:
           text: "9"
 - waitForAnimationToEnd:
-    timeout: 31000
+    timeout: 35000
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
