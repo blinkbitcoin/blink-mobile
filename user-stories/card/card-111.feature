@@ -11,12 +11,26 @@ Feature: As a cardholder, I want an obvious PIN refused, so that a thief cannot 
 
   Scenario: A sequence
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I type "1234"
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Card settings"
+    And I tap "Change PIN"
+    And I wait 2 seconds
+    And I enter "1234" on the keypad
+    And I enter "1234" on the keypad
     Then I see "This PIN is too easy to guess. Please choose a stronger PIN."
 
   Scenario: A repeated digit
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I type "7777"
-    Then I see "Blink Card"
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Card settings"
+    And I tap "Change PIN"
+    And I wait 2 seconds
+    And I enter "1234" on the keypad
+    And I enter "7777" on the keypad
+    Then I see "This PIN is too easy to guess. Please choose a stronger PIN."

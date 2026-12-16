@@ -11,7 +11,14 @@ Feature: As a cardholder, I want a typo caught, so that I do not set a PIN I do 
 
   Scenario: A mismatch
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I type "2581"
-    Then I see "Blink Card"
-    And I do not see "PINs do not match. Re-enter to confirm or go back to change your PIN."
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Card settings"
+    And I tap "Change PIN"
+    And I wait 2 seconds
+    And I enter "1234" on the keypad
+    And I enter "2580" on the keypad
+    And I enter "2581" on the keypad
+    Then I see "PINs do not match. Re-enter to confirm or go back to change your PIN."
