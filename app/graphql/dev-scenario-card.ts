@@ -296,6 +296,16 @@ export const handleCardScenario = (
           },
         },
       });
+    case 'cardConsumerApplicationCreate':
+      return of({
+        data: {
+          cardConsumerApplicationCreate: {
+            __typename: 'CardConsumerApplication',
+            id: 'fixture-app-1',
+            applicationStatus: 'APPROVED',
+          },
+        },
+      });
     case 'cardApplicationStatus':
       return of({
         data: {
