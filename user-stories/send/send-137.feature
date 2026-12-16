@@ -20,5 +20,4 @@ Feature: As a Blink user, I want to fix and retry after a failure, so that I do 
     And I slide to send
     And I wait 2 seconds
     And I press back
-    And I press back
     Then I see "Next"
