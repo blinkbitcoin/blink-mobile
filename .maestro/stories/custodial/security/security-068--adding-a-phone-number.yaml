@@ -71,6 +71,8 @@ tags:
     commands:
       - tapOn:
           text: Settings
+- tapOn:
+    text: Your account.*
 - extendedWaitUntil:
     visible:
       text: Account
@@ -87,26 +89,11 @@ tags:
           text: Account
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Phone number
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Phone number"'
-    when:
-      notVisible:
-        text: (?-i)Phone number
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Phone number
-- waitForAnimationToEnd:
-    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Phone number
+        text: (?-i)Tap to add phone number
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -114,28 +101,28 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Phone number
+          text: (?-i)Tap to add phone number
 - runFlow:
-    label: 'story-contract: case differs: "Phone number"'
+    label: 'story-contract: case differs: "Tap to add phone number"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Phone number
+          text: Tap to add phone number
 - extendedWaitUntil:
     visible:
-      text: Add phone number
+      text: Phone Number
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Add phone number"'
+    label: 'story-contract: case differs: "Phone Number"'
     when:
       visible:
-        text: Add phone number
+        text: Phone Number
       notVisible:
-        text: (?-i)Add phone number
+        text: (?-i)Phone Number
     commands:
       - assertVisible:
-          text: Add phone number
+          text: Phone Number
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

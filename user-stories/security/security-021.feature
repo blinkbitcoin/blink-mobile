@@ -12,7 +12,7 @@ Feature: As a Blink operator, I want 2FA on a large balance removed only by supp
 
   Scenario: Asking to turn it off
     Given I am logged in to a custodial account at Level 1
-    And my Bitcoin Balance holds 5000000 sats
+    And dev scenario "security:totp-delete-mandatory" is active
     When I open Settings and tap "2FA: Enabled"
     Then I see "2FA manual reset"
     And I do not see "We don't recommend disabling 2FA"
