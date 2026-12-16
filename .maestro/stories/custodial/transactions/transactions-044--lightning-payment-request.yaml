@@ -116,6 +116,21 @@ tags:
           text: 1,000
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Payment Request
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Payment Request"'
+    when:
+      notVisible:
+        text: (?-i)Payment Request
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Payment Request
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
