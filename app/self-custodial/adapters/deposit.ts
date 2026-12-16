@@ -155,6 +155,14 @@ const getDevScenarioDeposits = (): PendingDeposit[] | null => {
         status: DepositStatus.Claiming,
         errorReason: null,
       },
+      {
+        id: `${txB}:0`,
+        txid: txB,
+        vout: 0,
+        amount: toBtcMoneyAmount(2_000),
+        status: DepositStatus.Claimable,
+        errorReason: null,
+      },
     ];
   } else if (scenario === 'sc:unclaimed:dust') {
     base = [

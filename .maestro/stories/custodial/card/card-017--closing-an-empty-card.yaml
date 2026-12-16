@@ -211,7 +211,6 @@ tags:
       - tapOn:
           text: close
 - inputText: close
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
