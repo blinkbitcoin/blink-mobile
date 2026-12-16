@@ -18,7 +18,6 @@ Feature: As a trial user, I want to know my number is taken, so that I log in in
     And I tap "Upgrade to Level 1"
     And I tap "SMS"
     And I tap "Use SMS"
-    And I select country "El Salvador (+503)"
     And I type "66667778" into "Phone Number"
     And I hide the keyboard
     And I tap "Send via SMS"
