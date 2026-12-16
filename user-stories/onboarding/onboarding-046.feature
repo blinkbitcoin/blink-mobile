@@ -9,9 +9,9 @@ Feature: As a new user, I want to leave the refusal, so that I can go back.
   "Close" returns to the screen the user came from.
 
   Scenario: Close
-    Given a sanctioned region is active
+    Given I am not logged in
+    And a sanctioned region is active
     And the non-custodial feature flag is off
-    And I am not logged in
     When I open the Get Started screen
     And I press "Create new account"
     Then I see "Unsupported region"
