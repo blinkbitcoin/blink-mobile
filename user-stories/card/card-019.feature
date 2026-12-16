@@ -20,6 +20,6 @@ Feature: As a cardholder, I want to set my physical card's PIN before it arrives
     And I enter "2580" on the keypad
     And I wait 2 seconds
     And I enter "2580" on the keypad
-    And I tap "Confirm"
+    And I tap the "Confirm button" icon
     Then a toast reads "PIN has been created successfully"
     And I see "Card settings"

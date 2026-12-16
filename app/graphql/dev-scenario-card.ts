@@ -323,7 +323,7 @@ export const handleCardScenario = (
     case 'cardUpdateLimits':
     case 'cardClose': {
       if (scenario === 'card:lock-error') {
-        return of({ errors: [{ message: 'Failed to lock card' }] });
+        return of({ data: { cardUpdate: null } });
       }
       if (scenario === 'card:limit-error') {
         return of({ errors: [{ message: 'Failed to update limit' }] });

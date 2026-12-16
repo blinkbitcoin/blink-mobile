@@ -24,7 +24,7 @@ Feature: As a cardholder, I want to review the replacement, so that I submit wha
     And I see "Delivery time"
     And I see "Courier delivery"
     And I see "Important information"
-    And I see "Your new card will have the same PIN number"
+    And I scroll to "Your new card will have the same PIN number"
     When I scroll to and tap "Submit request"
     Then I see "Your new card is on the way!"
     And I see "Back to dashboard"

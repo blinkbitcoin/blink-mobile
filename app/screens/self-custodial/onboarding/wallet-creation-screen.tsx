@@ -23,9 +23,10 @@ export const WalletCreationScreen: React.FC = () => {
 
   useEffect(() => {
     if (autoTriggeredRef.current) return;
+    if (__DEV__ && devScenario === 'account:wallet-create-fail') return;
     autoTriggeredRef.current = true;
     create(mode);
-  }, [create, mode]);
+  }, [create, mode, devScenario]);
 
   if (
     status === CreationStatus.Error ||
