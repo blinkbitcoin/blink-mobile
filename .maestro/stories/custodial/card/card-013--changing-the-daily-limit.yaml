@@ -144,7 +144,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Monthly spending
+        text: (?-i)Monthly spending limits
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -152,14 +152,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Monthly spending
+          text: (?-i)Monthly spending limits
 - runFlow:
-    label: 'story-contract: case differs: "Monthly spending"'
+    label: 'story-contract: case differs: "Monthly spending limits"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Monthly spending
+          text: Monthly spending limits
 - extendedWaitUntil:
     visible:
       text: (.*\. )?Limit updated successfully[\s\S]*

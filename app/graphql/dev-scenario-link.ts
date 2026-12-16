@@ -511,60 +511,72 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       }),
     );
   },
-  'settings:verified-email-phone': (op, forward) => {
-    if (op.operationName === 'userEmailDelete') {
-      return of({
-        data: {
-          userEmailDelete: {
-            __typename: 'UserEmailDeletePayload',
-            errors: [],
-            me: {
-              __typename: 'User',
-              id: 'fixture-user-1',
-              phone: '+50366667777',
-              totpEnabled: false,
-              email: { __typename: 'Email', address: null, verified: false },
-            },
-          },
-        },
-      });
-    }
-    if (op.operationName === 'userPhoneDelete') {
-      return of({
-        data: {
-          userPhoneDelete: {
-            __typename: 'UserPhoneDeletePayload',
-            errors: [],
-            me: {
-              __typename: 'User',
-              id: 'fixture-user-1',
-              phone: null,
-              totpEnabled: false,
-              email: { __typename: 'Email', address: 'verified@blink.sv', verified: true },
-            },
-          },
-        },
-      });
-    }
-    if (op.operationName !== 'SettingsScreen') return null;
-    return forward(op).pipe(
-      map((result) => {
-        const data = result.data as { me?: Record<string, unknown> } | undefined;
-        if (!data?.me) return result;
-        return {
-          ...result,
+  'settings:verified-email-phone': (() => {
+    let emailDeleted = false;
+    let phoneDeleted = false;
+    let lastUserId = 'fixture-user-1';
+    return (op: ApolloLink.Operation, forward: ApolloLink.ForwardFunction) => {
+      if (op.operationName === 'userEmailDelete') {
+        emailDeleted = true;
+        return of({
           data: {
-            ...data,
-            me: {
-              ...data.me,
-              phone: '+50366667777',
-              email: { __typename: 'Email', address: 'verified@blink.sv', verified: true },
+            userEmailDelete: {
+              __typename: 'UserEmailDeletePayload',
+              errors: [],
+              me: {
+                __typename: 'User',
+                id: lastUserId,
+                phone: phoneDeleted ? null : '+50366667777',
+                totpEnabled: false,
+                email: { __typename: 'Email', address: null, verified: false },
+              },
             },
           },
-        };
-      }),
-    );
-  },
+        });
+      }
+      if (op.operationName === 'userPhoneDelete') {
+        phoneDeleted = true;
+        return of({
+          data: {
+            userPhoneDelete: {
+              __typename: 'UserPhoneDeletePayload',
+              errors: [],
+              me: {
+                __typename: 'User',
+                id: lastUserId,
+                phone: null,
+                totpEnabled: false,
+                email: emailDeleted
+                  ? { __typename: 'Email', address: null, verified: false }
+                  : { __typename: 'Email', address: 'verified@blink.sv', verified: true },
+              },
+            },
+          },
+        });
+      }
+      if (op.operationName !== 'SettingsScreen') return null;
+      return forward(op).pipe(
+        map((result) => {
+          const data = result.data as { me?: Record<string, unknown> } | undefined;
+          if (!data?.me) return result;
+          if (typeof data.me.id === 'string') lastUserId = data.me.id;
+          return {
+            ...result,
+            data: {
+              ...data,
+              me: {
+                ...data.me,
+                phone: phoneDeleted ? null : '+50366667777',
+                email: emailDeleted
+                  ? { __typename: 'Email', address: null, verified: false }
+                  : { __typename: 'Email', address: 'verified@blink.sv', verified: true },
+              },
+            },
+          };
+        }),
+      );
+    };
+  })(),
   'map:submit-ok': (op) =>
     op.operationName === 'btcMapPlaceSubmit'
       ? of({

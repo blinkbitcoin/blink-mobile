@@ -15,6 +15,6 @@ Feature: As a cardholder, I want to cap my spending, so that a stolen card canno
     And I am on "Card limits"
     When I type "2500" into "Daily spending"
     And I hide the keyboard
-    And I tap "Monthly spending"
+    And I tap "Monthly spending limits"
     Then a toast reads "Limit updated successfully"
     And I see "Daily spending"

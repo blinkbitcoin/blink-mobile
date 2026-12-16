@@ -13,5 +13,5 @@ Feature: As a cardholder, I want to know a limit did not change, so that I do no
     And I am on "Card limits"
     When I type "2500" into "Daily spending"
     And I hide the keyboard
-    And I tap "Monthly spending"
+    And I tap "Monthly spending limits"
     Then a toast reads "Failed to update limit"

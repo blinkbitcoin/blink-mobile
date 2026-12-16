@@ -14,5 +14,5 @@ Feature: As a Blink user, I want the length rule stated, so that I fix the name.
     And I tap text "SatoshiNakamoto"
     And I type "ab"
     And I hide the keyboard
-    And I tap "Set Lightning address"
+    And I tap the "Set Lightning address" button
     Then I see "Address must be at least 3 characters long"
