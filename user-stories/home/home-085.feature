@@ -10,7 +10,7 @@ Feature: As a custodial user, I want to postpone the prompt, so that I finish wh
 
   Scenario: Dismiss
     Given my account is custodial
-    And a restricted region gate is active
+    And the non-custodial feature flag is on
     And dev scenario "account:wind-down:receive-disabled" is active
     When I press "Close"
     Then I see "Send" and "Receive"

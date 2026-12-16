@@ -12,8 +12,8 @@ Feature: As a Blink user, I want one prompt at a time, so that modals never stac
 
   Scenario: Another modal is open
     Given a trial Level 0 device account
-    And a restricted region gate is active
-    And dev scenario "account:wind-down:trial" is active
+    And the non-custodial feature flag is on
+    And dev scenario "account:wind-down:receive-disabled:trial" is active
     And I am on Home
     When Home opens
     And I press "Not now"
