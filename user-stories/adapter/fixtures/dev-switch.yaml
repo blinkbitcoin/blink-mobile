@@ -23,7 +23,9 @@ appId: ${APP_ID}
     when:
       visible: 'Balances'
     commands:
-      - tapOn: 'Home'
+      - tapOn:
+          text: 'Home'
+          optional: true
       - tapOn: 'Settings'
       - extendedWaitUntil:
           visible: 'Settings'
