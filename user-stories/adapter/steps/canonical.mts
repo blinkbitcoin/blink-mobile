@@ -143,7 +143,10 @@ export default [
     }
     return [type(value, text(field)), hideKeyboard()];
   }),
-  When('I background and return to the app', () => [background(), launch({ clearState: false })]),
+  When('I background and return to the app', () => [
+    background(),
+    launch({ clearState: false, stopApp: false }),
+  ]),
   When('I go offline', () => [setNetwork(false)]),
   When('I go back online', () => [setNetwork(true)]),
   When('I wait {int} seconds', (seconds) => [wait(Number(seconds) * 1000)]),

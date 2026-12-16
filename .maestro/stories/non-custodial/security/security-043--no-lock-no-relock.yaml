@@ -66,6 +66,7 @@ tags:
 - pressKey: Home
 - launchApp:
     clearState: false
+    stopApp: false
 - extendedWaitUntil:
     visible:
       text: Send
