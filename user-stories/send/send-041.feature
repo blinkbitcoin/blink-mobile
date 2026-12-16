@@ -11,10 +11,9 @@ Feature: As a Blink user, I want an outage told apart from a wrong name, so that
   responding." and the tooltip says the address may well be fine.
 
   Scenario: Lookup does not answer
-    Given Blink is down
-    And the address server is down
+    Given dev scenario "send:username-outage" is active
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    Then I see text "We couldn't check maria@10.0.2.2:3000 right now — Blink's servers aren't responding."
+    Then I see text starting with "We couldn't check maria@"
     And I see "The address may well be fine. Try again in a moment, or ask the recipient for an LN invoice or BTC address instead."

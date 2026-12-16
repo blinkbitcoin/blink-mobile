@@ -14,4 +14,4 @@ Feature: As a user who must migrate, I want the reason, so that I know it is req
     And the non-custodial feature flag is on
     And dev scenario "account:wind-down:pre-cutoff" is active
     When I open Settings and tap "Move to non-custodial"
-    Then I see text "It's required for regulatory reasons."
+    Then I see text starting with "It's time to migrate your custodial account to a non-custodial account. It's required for regulatory reasons."

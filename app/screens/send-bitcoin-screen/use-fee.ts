@@ -10,11 +10,12 @@ import {
   useOnChainUsdTxFeeAsBtcDenominatedLazyQuery,
   useOnChainUsdTxFeeLazyQuery,
   useSendBitcoinConfirmationScreenLazyQuery,
-  type WalletCurrency,
+  WalletCurrency,
 } from '@app/graphql/generated';
 import type { SelfCustodialFeeResult } from '@app/self-custodial/payment-details/send-helpers';
 import type { WalletAmount } from '@app/types/amounts';
 import type { ConvertAmountAdjustment } from '@app/types/payment';
+import { getDevScenario } from '@app/utils/dev-scenario';
 import { reportError } from '@app/utils/error-logging';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -178,6 +179,13 @@ const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null, quoteRoun
     };
 
     const getFee = async () => {
+      if (__DEV__ && getDevScenario() === 'send:fee-max') {
+        return setCurrentFee({
+          status: 'error',
+          amount: { amount: 500, currency: WalletCurrency.Btc },
+        });
+      }
+
       setFee({
         status: 'loading',
       });

@@ -520,6 +520,8 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       }),
     );
   },
+  'send:username-outage': (op) =>
+    op.operationName === 'accountDefaultWallet' ? networkError() : null,
   'account:migration-pending-deposit': (op) => {
     if (op.operationName !== 'migrationPendingDeposits') return null;
     const nowSec = Math.floor(Date.now() / 1000);
@@ -559,7 +561,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
                 settlementVia: {
                   __typename: 'SettlementViaOnChain',
                   transactionHash: 'a'.repeat(64),
-                  vout: 0,
+                  arrivalInMempoolEstimatedAt: nowSec - 60,
                 },
               },
             ],
@@ -1130,14 +1132,18 @@ const createDevScenarioLink = (): ApolloLink =>
         });
       }
     }
-    if (key.startsWith('account:wind-down:') && operation.operationName === 'windDown') {
+    if (
+      (key.startsWith('account:wind-down:') || key === 'account:migration-pending-deposit-gated') &&
+      operation.operationName === 'windDown'
+    ) {
       const now = Math.floor(Date.now() / 1000);
       const isTrial = key.includes('trial');
-      const status = key.includes('gated-closed')
-        ? 'GATED_CLOSED'
-        : key.includes('receive-disabled')
-          ? 'RECEIVE_DISABLED'
-          : 'PRE_CUTOFF';
+      const status =
+        key.includes('gated-closed') || key === 'account:migration-pending-deposit-gated'
+          ? 'GATED_CLOSED'
+          : key.includes('receive-disabled')
+            ? 'RECEIVE_DISABLED'
+            : 'PRE_CUTOFF';
       return of({
         data: {
           windDown: {
@@ -1195,7 +1201,12 @@ const createDevScenarioLink = (): ApolloLink =>
     }
     const cardHandled = handleCardScenario(key, operation);
     if (cardHandled) return cardHandled;
-    const handler = SCENARIOS[key];
+    const handler =
+      SCENARIOS[
+        key === 'account:migration-pending-deposit-gated'
+          ? 'account:migration-pending-deposit'
+          : key
+      ];
     const handled = handler?.(operation, forward);
     return handled ?? forward(operation);
   });

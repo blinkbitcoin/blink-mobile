@@ -111,7 +111,7 @@ export const fetchLnurlPayJson = async ({
         commentAllowed: scenario === 'send:lnurl:no-comment' ? 0 : 255,
       };
     }
-    if (url.includes('unreachable.invalid')) {
+    if (scenario === 'send:username-outage' || url.includes('unreachable.invalid')) {
       throw Object.assign(new Error('Network Error'), { request: {} });
     }
     const localResult = await resolveLocalLnurlp(

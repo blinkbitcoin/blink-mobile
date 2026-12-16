@@ -10,6 +10,7 @@ Feature: As a custodial user, I want a clear stop, so that I know to come back.
 
   Scenario: Non-custodial disabled
     Given I am logged in to a custodial account
+    And the non-custodial feature flag is on
     And dev scenario "migration:disabled" is active
     When I open Settings and tap "Move to non-custodial"
     Then I see "Temporarily unavailable"

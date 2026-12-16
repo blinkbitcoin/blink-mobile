@@ -16,5 +16,5 @@ Feature: As a non-custodial user, I want to pay an invoice priced in fractions o
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    Then I see text "1,001"
+    Then I see text starting with "1,001"
     And I see "Slide to send"

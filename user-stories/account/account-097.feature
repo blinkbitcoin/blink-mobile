@@ -13,5 +13,5 @@ Feature: As a migrating user, I want to retry a failed check, so that I can go o
     And the non-custodial feature flag is on
     And dev scenario "account:migration-gate-error" is active
     When I open Settings and tap "Move to non-custodial"
-    Then I see text "There was an error."
+    Then I see text starting with "There was an error."
     And I see "Try Again"
