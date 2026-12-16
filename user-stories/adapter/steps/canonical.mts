@@ -94,6 +94,7 @@ export default [
   ]),
   When('I tap the {string} input', (label) => [tap(a11y(label))]),
   When('I tap the {string} button', (label) => [hideKeyboard(), tap(a11y(`${label} button`))]),
+  When('I tap the {string} action button', (label) => [tap(a11y(`${label} button`))]),
   When('I scroll to {string}', (label) => [scroll(text(label))]),
   When('I scroll to text {string}', (value, { namespace }) => [
     scroll(localDynamicText(value, namespace)),

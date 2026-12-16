@@ -55,6 +55,7 @@ describe('canonical step matchers', () => {
         [hideKeyboard(), tap(a11y('Set Lightning address button'))],
         null,
       ],
+      ['When I tap the "Confirm" action button', [tap(a11y('Confirm button'))], null],
       ['When I scroll to "Send"', [scroll(text('Send'))], null],
       [
         'When I scroll to text "Blink Internal Id"',

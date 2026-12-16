@@ -23,6 +23,6 @@ Feature: As a cardholder, I want to change my PIN, so that a PIN someone saw is 
     And I enter "1234" on the keypad
     And I enter "2580" on the keypad
     And I enter "2580" on the keypad
-    And I tap the "Confirm" button
+    And I tap the "Confirm" action button
     Then a toast reads "PIN has been changed successfully"
     And I see "Card settings"
