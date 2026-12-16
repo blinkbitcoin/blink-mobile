@@ -13,4 +13,6 @@ Feature: As a merchant, I want my register in my currency, so that I price in it
     And my username is "satoshi"
     When I open Settings
     And I scroll to and tap "Point of Sale"
+    And I wait 2 seconds
+    And I background and return to the app
     Then I see "Point of Sale"
