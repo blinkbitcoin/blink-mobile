@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want an empty wallet removed, so that the li
 
   Scenario: An empty wallet is removed after typing delete
     Given my active account is non-custodial
-    And dev scenario "account:profiles-sc-empty" is active
+    And dev scenario "account:delete-sc-empty" is active
     And I am on the profile screen
     When I tap the "Remove account" icon
     Then the modal "Confirm account removal" opens
