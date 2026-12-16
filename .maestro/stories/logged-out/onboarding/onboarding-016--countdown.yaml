@@ -154,7 +154,27 @@ tags:
 - tapOn:
     text: \+.*
 - waitForAnimationToEnd:
-    timeout: 500
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Enter country name
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Enter country name
+- runFlow:
+    label: 'story-contract: case differs: "Enter country name"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Enter country name
 - inputText: salv
 - waitForAnimationToEnd:
     timeout: 5000

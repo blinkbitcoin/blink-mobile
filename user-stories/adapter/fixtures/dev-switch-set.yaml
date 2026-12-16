@@ -25,6 +25,15 @@ appId: ${APP_ID}
           element: ${output['dev-switch'].flag}
           speed: 35
           timeout: 60000
+      - runFlow:
+          when:
+            notVisible:
+              text: ${output['dev-switch'].choice}
+              below: ${output['dev-switch'].flag}
+          commands:
+            - swipe:
+                start: 50%, 60%
+                end: 50%, 40%
       - tapOn:
           text: ${output['dev-switch'].choice}
           below: ${output['dev-switch'].flag}
