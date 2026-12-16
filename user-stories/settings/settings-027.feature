@@ -13,8 +13,7 @@ Feature: As a non-custodial user, I want to hold part of my wallet in USD, so th
 
   Scenario: Activating with a Bitcoin balance
     Given my active account is non-custodial
-    And a Spark dollar token is configured
-    And a funded non-custodial wallet on regtest
+    And dev scenario "sc:fund:100000" is active
     When I tap "Stable Balance" in Settings
     And I switch "Active" on
     Then the modal "Activate Stable Balance" opens

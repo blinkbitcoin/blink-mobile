@@ -10,6 +10,7 @@ Feature: As a non-custodial user, I want to know there is nothing to send, so th
 
   Scenario: Nothing logged yet
     Given my active account is non-custodial
+    And dev scenario "settings:logs-empty" is active
     And the "Share your wallet logs" modal is open
     When I tap "Share logs"
     Then the toast "There are no logs to share yet. Open your wallet and try again." appears
