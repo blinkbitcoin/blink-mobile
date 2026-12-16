@@ -14,5 +14,5 @@ Feature: As a non-custodial user, I want to follow a confirming deposit, so that
     And dev scenario "sc:unclaimed:immature" is active
     And I am on Home
     When Home loads
-    And I tap text "pending"
+    And I tap the pending deposit pill
     Then I see "Unclaimed Deposits"

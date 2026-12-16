@@ -156,6 +156,7 @@ export default [
     tap(textMatches('.*is the right address\\.')),
     tap(text("I'm 100% sure")),
   ]),
+  When('I tap the pending deposit pill', () => [tap(textMatches('.*pending'))]),
   When('I choose Enhanced Mode', () => [tap(textMatches('Enhanced\\s+Mode'))]),
   When('I choose Incognito Mode', () => [tap(textMatches('Incognito\\s+Mode'))]),
   When('I select country {string}', (country) => [

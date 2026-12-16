@@ -104,6 +104,7 @@ describe('canonical step matchers', () => {
         [tap(textMatches('.*is the right address\\.')), tap(text("I'm 100% sure"))],
         null,
       ],
+      ['When I tap the pending deposit pill', [tap(textMatches('.*pending'))], null],
       ['When I choose Enhanced Mode', [tap(textMatches('Enhanced\\s+Mode'))], null],
       ['When I choose Incognito Mode', [tap(textMatches('Incognito\\s+Mode'))], null],
       [
