@@ -14,4 +14,4 @@ Feature: As a merchant, I want an unmistakable signal that the payment arrived, 
     And dev scenario "receive:paid" is active
     When I tap "Receive"
     And I wait 1 seconds
-    Then I see text "Success Icon"
+    Then I see "Invoice has been paid"

@@ -14,5 +14,5 @@ Feature: As a Blink user, I want to open the payment from its announcement, so t
     And dev scenario "receive:splash" is active
     When I wait 2 seconds
     And I tap "Details"
-    Then I see "You received"
+    Then I see "Transaction details"
     And I do not see "Close"
