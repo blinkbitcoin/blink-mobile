@@ -11,6 +11,7 @@ Feature: As a visitor, I want a way into an account, so that Settings is not a d
 
   Scenario: A logged-out visitor is sent to Get Started
     Given I am not logged in
+    And a logged-out tab session is open
     When I open Settings
     Then I see "Log in or create account"
     And I do not see "Custodial account"

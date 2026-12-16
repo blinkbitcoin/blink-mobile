@@ -19,14 +19,14 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","username":"maria"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"sanctioned-region","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"region-gate","on":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -36,23 +36,62 @@ tags:
       PHASE: steps
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Restricted region detected
-    direction: UP
-    speed: 90
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Restricted region detected"'
     when:
-      notVisible:
-        text: (?-i)Restricted region detected
+      visible:
+        text: (?-i)Home
     commands:
-      - scrollUntilVisible:
-          element:
-            text: Restricted region detected
-          direction: UP
-          speed: 90
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Home
+- runFlow:
+    label: 'story-contract: case differs: "Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Settings
+- runFlow:
+    label: 'story-contract: case differs: "Settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Settings
+- extendedWaitUntil:
+    visible:
+      text: Account
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Account"'
+    when:
+      visible:
+        text: Account
+      notVisible:
+        text: (?-i)Account
+    commands:
+      - assertVisible:
+          text: Account
 - extendedWaitUntil:
     visible:
       text: Restricted region detected
