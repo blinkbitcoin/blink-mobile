@@ -169,6 +169,7 @@ export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions)
           },
         },
         amount: options.amount ?? BigInt(1000),
+        feePolicy: options.feePolicy ?? FeePolicy.FeesExcluded,
       } as unknown as PrepareSendPaymentResponse);
     }
   }

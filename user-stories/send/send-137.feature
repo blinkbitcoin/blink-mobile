@@ -18,6 +18,7 @@ Feature: As a Blink user, I want to fix and retry after a failure, so that I do 
     And I tap text "1"
     And I tap "Next"
     And I slide to send
-    And I wait 2 seconds
+    Then I see "A small problem"
+    When I press back
     And I press back
     Then I see "Next"
