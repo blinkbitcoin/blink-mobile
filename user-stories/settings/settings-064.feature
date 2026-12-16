@@ -14,5 +14,6 @@ Feature: As a non-custodial user who backed up, I want my address, so that I can
     When I open Settings and tap "Create Lightning address"
     And I tap text "SatoshiNakamoto"
     And I type "satoshi"
+    And I hide the keyboard
     And I tap "Set Lightning address"
     Then I see text "satoshi@blink.sv"

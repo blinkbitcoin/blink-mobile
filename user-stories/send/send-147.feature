@@ -18,4 +18,4 @@ Feature: As a Blink user, I want a failure acknowledged even when unexplained, s
     And I tap text "1"
     And I tap "Next"
     And I slide to send
-    Then I see "Something went wrong"
+    Then a sheet reads "A small problem"
