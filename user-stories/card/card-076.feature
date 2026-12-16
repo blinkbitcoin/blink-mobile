@@ -18,7 +18,7 @@ Feature: As a cardholder, I want to paste my details into a checkout, so that I 
     And I tap "Details"
     And I wait 2 seconds
     And I enter "1234" on the keypad
-    And I tap text "4242 4242 4242 4242"
+    And I tap "Card number"
     Then a toast reads text "Card number has been copied to clipboard"
 
   Scenario: Copying the CVV
