@@ -12,7 +12,7 @@ Feature: As a Blink user with a growing balance, I want a reminder that does not
 
   Scenario: The reminder
     Given I am logged in to a custodial account at Level 1
-    And my Bitcoin Balance holds 1250000 sats
+    And dev scenario "settings:totp-required" is active
     When I open Home
     Then I see "Add an authenticator to protect your funds" and "Set authenticator"
     When I tap "Set authenticator"
