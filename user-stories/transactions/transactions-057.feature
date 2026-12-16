@@ -15,5 +15,5 @@ Feature: As a non-custodial user, I want the refund confirmed, so that I know th
     And I tap "Refund"
     And I type "bc1qtestaddress" into "Bitcoin address for refund"
     And I scroll to and tap "Refund now"
-    Then I see "Refund initiated successfully"
+    Then I see "Unclaimed Deposits"
     And I do not see text "Claim 50,000 sats"

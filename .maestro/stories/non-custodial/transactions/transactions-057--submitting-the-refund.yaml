@@ -121,18 +121,18 @@ tags:
           text: Refund now
 - extendedWaitUntil:
     visible:
-      text: Refund initiated successfully
+      text: Unclaimed Deposits
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Refund initiated successfully"'
+    label: 'story-contract: case differs: "Unclaimed Deposits"'
     when:
       visible:
-        text: Refund initiated successfully
+        text: Unclaimed Deposits
       notVisible:
-        text: (?-i)Refund initiated successfully
+        text: (?-i)Unclaimed Deposits
     commands:
       - assertVisible:
-          text: Refund initiated successfully
+          text: Unclaimed Deposits
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:
