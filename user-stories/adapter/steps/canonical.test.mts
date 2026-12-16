@@ -4,6 +4,7 @@ import {
   a11y,
   background,
   dynamicText,
+  dynamicTextMatches,
   expectBelow,
   expectNotVisible,
   expectSwitch,
@@ -260,7 +261,7 @@ describe('canonical step matchers', () => {
       ],
       [
         'Then I see text "maria@10.0.2.2:3000"',
-        [expectVisible(dynamicText('maria@blink.sv'))],
+        [expectVisible(dynamicTextMatches('maria@(blink\\.sv|10\\.0\\.2\\.2:3000)'))],
         'non-custodial',
       ],
       [

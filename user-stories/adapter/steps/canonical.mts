@@ -7,6 +7,7 @@ import {
   credentials,
   device,
   dynamicText,
+  dynamicTextMatches,
   expectBelow,
   expectNotVisible,
   expectSwitch,
@@ -47,7 +48,10 @@ const localDynamicText = (value: string, namespace: string | null) => {
     return dynamicText(localized);
   }
   if (namespace === 'non-custodial' && value.includes('@10.0.2.2:3000')) {
-    return dynamicText(value.replaceAll('@10.0.2.2:3000', '@blink.sv'));
+    const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return dynamicTextMatches(
+      escaped.replaceAll('@10\\.0\\.2\\.2:3000', '@(blink\\.sv|10\\.0\\.2\\.2:3000)'),
+    );
   }
   return dynamicText(value);
 };

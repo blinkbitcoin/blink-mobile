@@ -15,5 +15,5 @@ Feature: As a Blink user, I want the payee's minimum shown, so that I send enoug
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"
     And I enter "100" sats on the keypad
-    Then I see text "1,000 sats minimum"
+    Then I see text "1,000 SAT minimum"
     And "Next" is disabled
