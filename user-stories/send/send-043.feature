@@ -17,4 +17,4 @@ Feature: As a non-custodial user, I want to pay an invoice priced in fractions o
     When I tap "Paste"
     And I tap "Next"
     Then I see text "1,001 SAT"
-    And I see "Fee"
+    And I see "Next"

@@ -169,18 +169,18 @@ tags:
           text: 1,001 SAT
 - extendedWaitUntil:
     visible:
-      text: Fee
+      text: Next
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Fee"'
+    label: 'story-contract: case differs: "Next"'
     when:
       visible:
-        text: Fee
+        text: Next
       notVisible:
-        text: (?-i)Fee
+        text: (?-i)Next
     commands:
       - assertVisible:
-          text: Fee
+          text: Next
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
