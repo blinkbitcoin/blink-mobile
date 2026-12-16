@@ -11,7 +11,6 @@ Feature: As a Blink user in a restricted region, I want the reason, so that I am
   Scenario: A restricted region explains instead of copying
     Given my active account is non-custodial
     And a sanctioned region is active
-    When I tap "Close"
-    And I tap the "Settings" icon
+    When I tap the "Settings" icon
     And I tap "Non-custodial account"
     Then the "Restricted region detected" modal opens
