@@ -12,5 +12,6 @@ Feature: As a Blink user, I want a title even for unnamed places, so that the sh
     Given dev scenario "map:unnamed-place" is active
     And I am on "Map"
     When I tap "Search"
+    And I type "zonte" into "Search"
     And I tap text "El Zonte"
     Then I see "Unnamed place"

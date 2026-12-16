@@ -124,6 +124,7 @@ tags:
     commands:
       - tapOn:
           text: Tap to add email
+- hideKeyboard
 - extendedWaitUntil:
     visible:
       text: Add your email

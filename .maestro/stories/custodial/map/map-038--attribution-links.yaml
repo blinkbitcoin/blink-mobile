@@ -141,10 +141,23 @@ tags:
     from:
       text: Navigate
     direction: UP
-- swipe:
-    direction: UP
-- swipe:
-    direction: UP
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Close
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Close"'
+    when:
+      notVisible:
+        text: (?-i)Close
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Close
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Places from BTC Map.*
