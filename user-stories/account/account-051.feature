@@ -15,6 +15,7 @@ Feature: As a Blink user, I want a failed close explained, so that I contact sup
     And I am on the account screen
     When I expand "Danger zone"
     And I scroll to and tap "Close account"
-    And I type "delete" and tap "Confirm"
+    And I type "delete" into "delete"
+    And I tap "Confirm"
     And I tap "OK"
     Then I see "Account"

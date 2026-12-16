@@ -15,6 +15,7 @@ Feature: As a new non-custodial user, I want my wallet made once I agree, so tha
     And I press "Create new account"
     And I tap "Non-custodial"
     And I press "Continue"
+    And I tap "We use your region to unlock valuable services available where you are."
     And I press "Continue"
     And I press "Accept"
     Then I see "Creating your wallet..."

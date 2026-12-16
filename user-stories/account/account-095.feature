@@ -12,6 +12,7 @@ Feature: As a migrating user, I want my deposit credited first, so that it is no
 
   Scenario: A deposit still confirming
     Given I am logged in to a custodial account
+    And the non-custodial feature flag is on
     And dev scenario "account:migration-pending-deposit" is active
     When I open Settings and tap "Move to non-custodial"
     Then the modal "There is a pending deposit to your account" opens

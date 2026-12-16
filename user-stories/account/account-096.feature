@@ -11,7 +11,8 @@ Feature: As a user who must migrate, I want to retry the deposit check, so that 
 
   Scenario: A deposit still confirming where the migration cannot be left
     Given I am logged in to a custodial account
-    And a restricted region gate is active
+    And the non-custodial feature flag is on
+    And a sanctioned region is active
     And dev scenario "account:migration-pending-deposit" is active
     When I open Settings and tap "Move to non-custodial"
     Then the modal "There is a pending deposit to your account" opens
