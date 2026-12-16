@@ -9,7 +9,8 @@ Feature: As a non-custodial user, I want to know the fee does not fit, so that I
   "Insufficient funds" stays on the line when the balance cannot cover amount and fee.
 
   Scenario: Insufficient
-    Given a funded non-custodial wallet on regtest
+    Given my active account is non-custodial
+    And my Bitcoin Balance holds 100000 sats
     And dev scenario "send:fee-insufficient" is active
     And I am on "Send"
     When I tap "Paste"
