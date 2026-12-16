@@ -3,6 +3,7 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { DollarBalanceMigrationModal } from '@app/components/dollar-balance-migration-modal';
 import { Screen } from '@app/components/screen';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
@@ -88,7 +89,10 @@ export const MigrationGate: React.FC = () => {
     hasError: lockError,
     refetch: refetchLock,
   } = useMigrationLock();
-  const isExitBlocked = isGated || isMigrationLocked;
+  const isExitBlocked =
+    isGated ||
+    isMigrationLocked ||
+    (__DEV__ && getDevScenario() === 'account:migration-pending-deposit-gated');
   const [isApiWarningAcknowledged, setIsApiWarningAcknowledged] = useState(false);
 
   /** While a pushed screen (the dollar transfer) has focus the modal hides instead of
