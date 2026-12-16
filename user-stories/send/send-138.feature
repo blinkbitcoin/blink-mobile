@@ -11,9 +11,11 @@ Feature: As a Blink user, I want to know the fee is a ceiling, so that I am not 
 
   Scenario: Maximum fee
     Given dev scenario "send:onchain-fee:500" is active
-    And my Bitcoin Balance holds 10000 sats
+    And my Bitcoin Balance holds 100000 sats
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I enter "1000" sats on the keypad
     And I tap "Next"
     Then I see "Fee"
     And I see "This is the maximum fee you will be charged for this transaction.  It may end up being less once the payment has been made."

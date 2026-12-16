@@ -11,9 +11,11 @@ Feature: As a Blink user, I want no send with an unknown fee, so that I never pa
 
   Scenario: Unavailable
     Given dev scenario "send:fee-error" is active
-    And my Bitcoin Balance holds 10000 sats
+    And my Bitcoin Balance holds 100000 sats
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I enter "1000" sats on the keypad
     And I tap "Next"
     Then I see "Fee"
     And the slider reads "Unable to calculate fee"

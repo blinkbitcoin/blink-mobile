@@ -12,6 +12,4 @@ Feature: As a Blink user with an unusual account, I want to be told Home cannot 
   Scenario: Wallet count
     Given dev scenario "home:wallet-count" is active
     And my account is custodial
-    And I am on Home
-    When Home renders
     Then an alert reads "Wallet count is not 2. Please use the dashboard to see all the wallets and funds of this account"
