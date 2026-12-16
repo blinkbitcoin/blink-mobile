@@ -23,4 +23,5 @@ Feature: As a returning user, I want a typo caught at once, so that I fix it.
     And I hide the keyboard
     And I scroll to "Invalid word, please check the spelling"
     Then I see "Invalid word, please check the spelling"
-    And "Next 6 words" is disabled
+    When I tap "Next 6 words"
+    Then I see "Invalid word, please check the spelling"
