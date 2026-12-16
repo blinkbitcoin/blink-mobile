@@ -14,7 +14,7 @@ Feature: As a Blink user, I want a repeat of a settled payment recognised, so th
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    And I enter "1000" sats on the keypad
+    And I tap text "1"
     And I tap "Next"
     And I slide to send
     Then I see "Sent"
