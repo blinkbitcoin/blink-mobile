@@ -84,6 +84,21 @@ tags:
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Refund now
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Refund now"'
+    when:
+      notVisible:
+        text: (?-i)Refund now
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Refund now
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
