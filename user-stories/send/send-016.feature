@@ -11,6 +11,6 @@ Feature: As a Blink user, I want a link someone sends me to open ready to pay, s
 
   Scenario: Payment link
     Given I have contacts "maria"
-    When I open the deep link "https://pay.blink.sv/maria"
+    When I open the deep link "blink://maria"
     Then I see "Send to"
     And I see text "maria"
