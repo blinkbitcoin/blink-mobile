@@ -13,6 +13,5 @@ Feature: As a level-zero user holding real money, I want to be reminded that a t
   Scenario: Auto show
     Given a trial Level 0 device account
     And my Bitcoin Balance holds 3,000 sats
-    When Home is focused
-    And I wait 2 seconds
+    When I wait 2 seconds
     Then the "Upgrade for more benefits" modal opens
