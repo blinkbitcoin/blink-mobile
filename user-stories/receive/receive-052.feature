@@ -14,4 +14,4 @@ Feature: As a Blink user, I want a failed New reported, so that I do not hand ou
     And I am on "Receive"
     When I swipe the QR code left
     And I tap "New"
-    Then I see "Couldn't generate a new address. Please try again."
+    Then a toast reads "Couldn't generate a new address. Please try again."

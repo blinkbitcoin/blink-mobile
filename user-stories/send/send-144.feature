@@ -15,5 +15,7 @@ Feature: As a Blink user, I want no false stop on a send-all, so that emptying a
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
+    And I tap "Next"
     Then I see "Slide to send"
     And I do not see text "Total exceeds your balance"

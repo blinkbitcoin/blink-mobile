@@ -14,6 +14,6 @@ Feature: As a Blink user, I want to turn the splash off where I see it, so that 
     And dev scenario "receive:splash" is active
     When I wait 2 seconds
     And I tick "Don’t show me this again" and press "Close"
-    Then I see "Splash screen is off"
+    Then a toast reads "Splash screen is off"
     And I see "Send" and "Receive"
     And I do not see "You received"

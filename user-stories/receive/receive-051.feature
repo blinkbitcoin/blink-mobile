@@ -15,4 +15,4 @@ Feature: As a Blink user, I want to know why New stopped, so that I wait instead
     And I am on "Receive"
     When I swipe the QR code left
     And I tap "New"
-    Then I see "Too many new addresses. Please wait a while and try again."
+    Then a toast reads "Too many new addresses. Please wait a while and try again."

@@ -13,8 +13,10 @@ Feature: As a Blink user, I want the fee taken from the whole, so that a send-al
 
   Scenario: Fee taken out
     Given dev scenario "send:onchain-fee:500" is active
-    And my Bitcoin Balance holds 10000 sats
+    And my Bitcoin Balance holds 100000 sats
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I enter "1000" sats on the keypad
     And I tap "Next"
     Then I see "Slide to send"
