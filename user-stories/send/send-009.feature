@@ -11,6 +11,6 @@ Feature: As a Blink user, I want to know what the field accepts, so that I enter
 
   Scenario: Unknown text
     Given I am on "Send"
-    When I type "hello" into "Invoice or Address"
+    When I type "not a destination!!!" into "Invoice or Address"
     And I tap "Next"
     Then I see "Enter a valid destination"

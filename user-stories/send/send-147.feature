@@ -9,9 +9,8 @@ Feature: As a Blink user, I want a failure acknowledged even when unexplained, s
   A custodial failure without a known cause reads "Something went wrong".
 
   Scenario: Unknown
-    Given I am logged in to a custodial account
+    Given my Bitcoin Balance holds 100000 sats
     And custodial sends fail before sending
-    And my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"

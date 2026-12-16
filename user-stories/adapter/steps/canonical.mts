@@ -152,6 +152,10 @@ export default [
     swipe('right', a11y('Slide to select amount')),
   ]),
   When('I tap the middle of the amount slider', () => [tap(a11y('Slide to select amount'))]),
+  When('I confirm the recipient address', () => [
+    tap(textMatches('.*is the right address\\.')),
+    tap(text("I'm 100% sure")),
+  ]),
   When('I choose Enhanced Mode', () => [tap(textMatches('Enhanced\\s+Mode'))]),
   When('I choose Incognito Mode', () => [tap(textMatches('Incognito\\s+Mode'))]),
   When('I select country {string}', (country) => [
