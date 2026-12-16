@@ -12,6 +12,7 @@ Feature: As a Blink user, I want to be told when my limit could not be checked, 
 
   Scenario: Unread
     Given I am logged in to a custodial account
+    And my Bitcoin Balance holds 100000 sats
     And dev scenario "send:limit-error" is active
     And I have contacts "maria"
     And I am on "Send"

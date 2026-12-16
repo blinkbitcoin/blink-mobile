@@ -10,6 +10,8 @@ Feature: As a trial user, I want the button to say I am adding a login, so that 
 
   Scenario: Upgrade wording
     Given I am logged in to a custodial account at Level 0
-    When I open Settings and tap "Tap to add phone number"
+    And I am on the account screen
+    When I scroll to and tap "Backup/upgrade account"
+    And I tap "Upgrade to Level 1"
     And I tap "WhatsApp"
     Then the button reads "Set up WhatsApp login"
