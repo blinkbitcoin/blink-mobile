@@ -1042,6 +1042,7 @@ export const HomeScreen: React.FC = () => {
         />
         {homeErrorMessage && <BlinkErrorBox errorMessage={homeErrorMessage} />}
         {shownCardFailureMessage && <BlinkErrorBox errorMessage={shownCardFailureMessage} />}
+        {isSelfCustodial && <UnclaimedDepositBanner deposits={deposits} />}
         <View style={styles.listItemsContainer}>
           {buttons.map((item) => (
             <React.Fragment key={item.icon}>
@@ -1064,7 +1065,6 @@ export const HomeScreen: React.FC = () => {
             </React.Fragment>
           ))}
         </View>
-        {isSelfCustodial && <UnclaimedDepositBanner deposits={deposits} />}
         <NetworkStatusBanner />
         {shouldShowBanner && <BackupNudgeBanner onDismiss={dismissBanner} />}
         {shouldShowTwoFactorNudgeCard && <TwoFactorNudgeCard />}
