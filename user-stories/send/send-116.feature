@@ -9,10 +9,12 @@ Feature: As a non-custodial user, I want a sensible default, so that I do not ov
   A non-custodial account defaults to Standard, with ETAs of 10m, 30m and 60m.
 
   Scenario: Non-custodial default
-    Given my active account is non-custodial
+    Given my Bitcoin Balance holds 100000 sats
     And dev scenario "send:clipboard:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "50000" sats on the keypad
+    And I wait 2 seconds
     Then I see "Transaction priority"
     And I see "Standard"
