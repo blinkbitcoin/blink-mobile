@@ -231,6 +231,11 @@ export const handleCardScenario = (
         },
       });
     case 'cardKycStatus':
+      if (scenario === 'card:kyc-error') {
+        return new Observable((observer) => {
+          observer.error(new TypeError('Unexpected error occurred'));
+        });
+      }
       return of({
         data: {
           me: {
@@ -240,11 +245,13 @@ export const handleCardScenario = (
               __typename: 'ConsumerAccount',
               id: 'fixture-account-1',
               onboardingStatus:
-                scenario === 'card:kyc-pending'
-                  ? 'PROCESSING'
-                  : scenario === 'card:kyc-declined'
-                    ? 'DECLINED'
-                    : 'APPROVED',
+                scenario === 'card:kyc-none'
+                  ? 'NOT_STARTED'
+                  : scenario === 'card:kyc-pending'
+                    ? 'PROCESSING'
+                    : scenario === 'card:kyc-declined'
+                      ? 'DECLINED'
+                      : 'APPROVED',
               flowType: 'STANDARD',
             },
           },
