@@ -309,6 +309,7 @@ appId: ${APP_ID}
                 timeout: 60000
             - tapOn:
                 id: 'Input dev scenario'
+            - eraseText: 50
             - inputText: ${output.account.devScenario}
             - pressKey: Enter
             - back
