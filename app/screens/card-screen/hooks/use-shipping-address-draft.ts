@@ -8,15 +8,20 @@ const FALLBACK_COUNTRY = 'US';
 
 const firstRegionOf = (countryCode: string) => getRegionsByCountry(countryCode)[0]?.value ?? '';
 
+const shouldPrefillDevAddress = () =>
+  __DEV__ && (getDevScenario() === 'card:active' || getDevScenario() === 'card:physical');
+
 const emptyAddressIn = (countryCode: string, cardholder: ShippingAddress | null) => ({
   firstName: cardholder?.firstName ?? '',
   lastName: cardholder?.lastName ?? '',
-  line1: '',
+  line1: shouldPrefillDevAddress() ? (cardholder?.line1 ?? '') : '',
   line2: '',
-  city: '',
-  region: firstRegionOf(countryCode),
-  postalCode: '',
-  countryCode,
+  city: shouldPrefillDevAddress() ? (cardholder?.city ?? '') : '',
+  region: shouldPrefillDevAddress()
+    ? (cardholder?.region ?? firstRegionOf(countryCode))
+    : firstRegionOf(countryCode),
+  postalCode: shouldPrefillDevAddress() ? (cardholder?.postalCode ?? '') : '',
+  countryCode: shouldPrefillDevAddress() ? (cardholder?.countryCode ?? countryCode) : countryCode,
 });
 
 /** A new shipping address. The member is invited to send the card somewhere other than
@@ -42,6 +47,15 @@ export const useShippingAddressDraft = (
       ...prev,
       firstName: prev.firstName || cardholder.firstName,
       lastName: prev.lastName || cardholder.lastName,
+      ...(shouldPrefillDevAddress()
+        ? {
+            line1: prev.line1 || cardholder.line1,
+            city: prev.city || cardholder.city,
+            region: cardholder.region || prev.region,
+            postalCode: prev.postalCode || cardholder.postalCode,
+            countryCode: cardholder.countryCode || prev.countryCode,
+          }
+        : {}),
     }));
   }
 
