@@ -109,7 +109,7 @@ export const MigrationEntryScreen: React.FC = () => {
         return;
       }
       if (scenario === 'migration:funds-on-way') {
-        toastShow({ message: LL.AccountMigration.fundsOnTheirWay(), LL, type: 'warning' });
+        toastShow({ message: LL.AccountMigration.transferInProgress.body(), LL, type: 'warning' });
         leave();
         return;
       }
