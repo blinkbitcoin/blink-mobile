@@ -15,7 +15,7 @@ Feature: As a Blink user reading on, I want to be asked once, so that I am not i
     When I tap "Bitcoin: What is it?"
     And I complete the first Learn section
     And I press back
-    And I tap "What is Money? "
+    And I scroll to and tap "What is Money? "
     And I tap "Continue (No Rewards)"
     And I press back
     And I scroll to and tap "How Does Money Work? "
