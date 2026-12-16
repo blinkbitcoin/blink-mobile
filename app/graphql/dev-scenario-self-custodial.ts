@@ -38,6 +38,23 @@ export const parseSelfCustodialScenario = (
         stableBalance: true,
       };
     }
+    if (
+      scenario.startsWith('send:outcome:') ||
+      scenario.startsWith('send:fee-') ||
+      scenario.startsWith('send:onchain-fee:') ||
+      scenario.startsWith('send:payment-')
+    ) {
+      const needsUsd =
+        scenario === 'send:outcome:quote-moved' ||
+        scenario === 'send:outcome:converted-not-sent' ||
+        scenario === 'send:outcome:converted-reverting';
+      return {
+        btcSats: stickyBalanceOverride?.btcSats || 100_000,
+        ...(needsUsd || stickyBalanceOverride?.stableBalance
+          ? { usdCents: stickyBalanceOverride?.usdCents || 500, stableBalance: true }
+          : {}),
+      };
+    }
     return stickyBalanceOverride;
   }
   const parts = scenario.split(':');
