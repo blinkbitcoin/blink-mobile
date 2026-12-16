@@ -41,6 +41,20 @@ appId: ${APP_ID}
       # Closes the keyboard (hideKeyboard presses Back on Android, which would leave the
       # screen unsaved); a tap on a button while it is open only closes it.
       - pressKey: Enter
+      - runFlow:
+          when:
+            true: ${output.account.devScenario != null}
+          commands:
+            - scrollUntilVisible:
+                element: 'Apply dev scenario'
+                speed: 55
+                timeout: 60000
+                centerElement: true
+            - tapOn:
+                id: 'Input dev scenario'
+            - eraseText: 50
+            - inputText: ${output.account.devScenario}
+            - pressKey: Enter
       - scrollUntilVisible:
           centerElement: true
           element: 'Save changes'

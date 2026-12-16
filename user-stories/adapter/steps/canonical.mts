@@ -284,6 +284,16 @@ export default [
   Given('I just upgraded a trial account to Level 1', () => [], {
     fixtures: [fixture('account', { kind: 'custodial', level: '0', upgradeToLevel1: 'true' })],
   }),
+  Given('I just upgraded a trial account to Level 1 with email verification active', () => [], {
+    fixtures: [
+      fixture('account', {
+        kind: 'custodial',
+        level: '0',
+        upgradeToLevel1: 'true',
+        devScenario: 'onboarding:email-verify-ok',
+      }),
+    ],
+  }),
   Given('a Spark dollar token is configured', () => [], {
     fixtures: [fixture('account', { kind: 'non-custodial', sparkDollar: 'true' })],
   }),

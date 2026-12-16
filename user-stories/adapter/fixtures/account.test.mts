@@ -242,6 +242,21 @@ describe('account fixture', () => {
         upgradeToLevel1: 'true',
       },
     );
+    assert.deepEqual(
+      await accountFixture(depsWith(backend))({
+        kind: 'custodial',
+        level: '0',
+        upgradeToLevel1: 'true',
+        devScenario: 'onboarding:email-verify-ok',
+      }),
+      {
+        kind: 'custodial',
+        token: 'device-token-1',
+        nationalNumber: '70001234',
+        upgradeToLevel1: 'true',
+        devScenario: 'onboarding:email-verify-ok',
+      },
+    );
     assert.ok(calls.some((call) => call.api === 'device'));
   });
 

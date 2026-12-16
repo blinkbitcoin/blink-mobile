@@ -313,6 +313,11 @@ describe('canonical step matchers', () => {
       ['Given a Blink Card backend is available', [], 'custodial'],
       ['Given a trial Level 0 device account', [], 'custodial'],
       ['Given I just upgraded a trial account to Level 1', [], 'custodial'],
+      [
+        'Given I just upgraded a trial account to Level 1 with email verification active',
+        [],
+        'custodial',
+      ],
       ['Given my Inner Circle has welcomed people', [], 'custodial'],
       ['Given my Inner Circle has welcomed people in a quiet month', [], 'custodial'],
       ['Given dev scenario "earn:empty-reward" is active', [], 'custodial'],

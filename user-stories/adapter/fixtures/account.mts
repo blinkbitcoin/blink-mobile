@@ -174,7 +174,13 @@ const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<Acco
     await fill(deps, token, params);
     if (params.upgradeToLevel1 === 'true') {
       const nationalNumber = deps.newNationalNumber();
-      return { kind: 'custodial', token, nationalNumber, upgradeToLevel1: 'true' };
+      return {
+        kind: 'custodial',
+        token,
+        nationalNumber,
+        upgradeToLevel1: 'true',
+        ...(params.devScenario ? { devScenario: params.devScenario } : {}),
+      };
     }
     return { kind: 'custodial', token };
   }

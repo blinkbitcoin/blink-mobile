@@ -10,8 +10,7 @@ Feature: As a new user, I want confirmation and to move on, so that I know the e
   in it continues to the next welcome step.
 
   Scenario: Email confirmed during onboarding
-    Given I just upgraded a trial account to Level 1
-    And dev scenario "onboarding:email-verify-ok" is active
+    Given I just upgraded a trial account to Level 1 with email verification active
     When I press "Next"
     And I press "Set up email login"
     And I type "hal@finney.org" into "hal@finney.org"

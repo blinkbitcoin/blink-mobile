@@ -9,8 +9,7 @@ Feature: As a new user, I want no return to a finished email step, so that I do 
   When the step was reached after confirming an email, going back is blocked.
 
   Scenario: Back blocked after email
-    Given I just upgraded a trial account to Level 1
-    And dev scenario "onboarding:email-verify-ok" is active
+    Given I just upgraded a trial account to Level 1 with email verification active
     When I press "Next"
     And I press "Set up email login"
     And I type "hal@finney.org" into "hal@finney.org"

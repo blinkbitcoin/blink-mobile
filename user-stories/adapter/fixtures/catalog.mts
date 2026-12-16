@@ -28,6 +28,8 @@ export default {
         'true: open the Primary tab navigator while logged out (via the dev screen button)',
       sparkDollar:
         'true: enable Spark Dollar / Stable Balance dev override on a non-custodial wallet',
+      devScenario:
+        'optional dev-scenario key to set on DeveloperScreen before upgrading a custodial trial account',
     },
   },
   user: {
