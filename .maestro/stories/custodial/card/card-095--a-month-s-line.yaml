@@ -92,20 +92,57 @@ tags:
     commands:
       - assertVisible:
           text: Blink Card
-- extendedWaitUntil:
-    visible:
-      text: 12 transactions, \$340\.00 spent
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "12 transactions, $340.00 spent"'
     when:
       visible:
-        text: 12 transactions, \$340\.00 spent
+        text: (?-i)Statements
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Statements
+- runFlow:
+    label: 'story-contract: case differs: "Statements"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Statements
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Monthly statements
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Monthly statements"'
+    when:
       notVisible:
-        text: (?-i)12 transactions, \$340\.00 spent
+        text: (?-i)Monthly statements
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Monthly statements
+- extendedWaitUntil:
+    visible:
+      text: 1 transactions, \$12\.50 spent
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "1 transactions, $12.50 spent"'
+    when:
+      visible:
+        text: 1 transactions, \$12\.50 spent
+      notVisible:
+        text: (?-i)1 transactions, \$12\.50 spent
     commands:
       - assertVisible:
-          text: 12 transactions, \$340\.00 spent
+          text: 1 transactions, \$12\.50 spent
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

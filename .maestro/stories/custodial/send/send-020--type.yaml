@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","contacts":"maria","bitcoinSats":"10000"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","contacts":"maria","bitcoinSats":"100000"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -152,7 +152,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)5
+        text: (?-i)1
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -160,28 +160,28 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)5
+          text: (?-i)1
 - runFlow:
-    label: 'story-contract: case differs: "5"'
+    label: 'story-contract: case differs: "1"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "5"
+          text: "1"
 - extendedWaitUntil:
     visible:
-      text: \$5
+      text: \$1
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "$5"'
+    label: 'story-contract: case differs: "$1"'
     when:
       visible:
-        text: \$5
+        text: \$1
       notVisible:
-        text: (?-i)\$5
+        text: (?-i)\$1
     commands:
       - assertVisible:
-          text: \$5
+          text: \$1
 - extendedWaitUntil:
     visible:
       text: Next

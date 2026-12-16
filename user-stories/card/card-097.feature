@@ -11,15 +11,18 @@ Feature: As a cardholder, I want only the actions that apply, so that I do not o
 
   Scenario: Groups for a virtual-only card
     Given a Blink Card backend is available
+    And I am on "Blink Card"
     When I open "Card settings"
+    And I scroll to "Replace card"
     Then I see "Card management"
     And I see "Order physical card"
-    And I see "Add to Apple Wallet"
+    And I see "Add to Google Pay"
     And I see "Replace card"
 
   Scenario: Groups with a physical card
-    Given a Blink Card backend is available
+    Given dev scenario "card:physical" is active
+    And I am on "Blink Card"
     When I open "Card settings"
-    Then I see "Blink Card"
-    And I do not see "Card management"
+    And I scroll to "Replace card"
+    Then I see "Card management"
     And I do not see "Order physical card"

@@ -78,6 +78,20 @@ tags:
     commands:
       - tapOn:
           text: Card
+- extendedWaitUntil:
+    visible:
+      text: Blink Card
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Blink Card"'
+    when:
+      visible:
+        text: Blink Card
+      notVisible:
+        text: (?-i)Blink Card
+    commands:
+      - assertVisible:
+          text: Blink Card
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -100,20 +114,21 @@ tags:
     commands:
       - tapOn:
           text: Statements
-- extendedWaitUntil:
-    visible:
-      text: Statements
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)About statements
+    optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Statements"'
+    label: 'story-contract: case differs: "About statements"'
     when:
-      visible:
-        text: Statements
       notVisible:
-        text: (?-i)Statements
+        text: (?-i)About statements
     commands:
-      - assertVisible:
-          text: Statements
+      - scrollUntilVisible:
+          element:
+            text: About statements
 - extendedWaitUntil:
     visible:
       text: Monthly statements are generated on the last day of each month

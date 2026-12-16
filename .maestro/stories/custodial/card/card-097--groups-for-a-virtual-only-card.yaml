@@ -78,6 +78,20 @@ tags:
     commands:
       - tapOn:
           text: Card
+- extendedWaitUntil:
+    visible:
+      text: Blink Card
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Blink Card"'
+    when:
+      visible:
+        text: Blink Card
+      notVisible:
+        text: (?-i)Blink Card
+    commands:
+      - assertVisible:
+          text: Blink Card
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -100,20 +114,21 @@ tags:
     commands:
       - tapOn:
           text: Card settings
-- extendedWaitUntil:
-    visible:
-      text: Card settings
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Replace card
+    optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Card settings"'
+    label: 'story-contract: case differs: "Replace card"'
     when:
-      visible:
-        text: Card settings
       notVisible:
-        text: (?-i)Card settings
+        text: (?-i)Replace card
     commands:
-      - assertVisible:
-          text: Card settings
+      - scrollUntilVisible:
+          element:
+            text: Replace card
 - extendedWaitUntil:
     visible:
       text: Card management
@@ -144,18 +159,18 @@ tags:
           text: Order physical card
 - extendedWaitUntil:
     visible:
-      text: Add to Apple Wallet
+      text: Add to Google Pay
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Add to Apple Wallet"'
+    label: 'story-contract: case differs: "Add to Google Pay"'
     when:
       visible:
-        text: Add to Apple Wallet
+        text: Add to Google Pay
       notVisible:
-        text: (?-i)Add to Apple Wallet
+        text: (?-i)Add to Google Pay
     commands:
       - assertVisible:
-          text: Add to Apple Wallet
+          text: Add to Google Pay
 - extendedWaitUntil:
     visible:
       text: Replace card

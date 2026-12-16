@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:no-transactions"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -92,24 +92,56 @@ tags:
     commands:
       - assertVisible:
           text: Blink Card
-- extendedWaitUntil:
-    visible:
-      text: Monthly statements
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Monthly statements"'
-    when:
-      visible:
-        text: Monthly statements
-      notVisible:
-        text: (?-i)Monthly statements
-    commands:
-      - assertVisible:
-          text: Monthly statements
 - waitForAnimationToEnd:
     timeout: 5000
-- assertNotVisible:
-    text: No statements
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Statements
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Statements
+- runFlow:
+    label: 'story-contract: case differs: "Statements"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Statements
+- extendedWaitUntil:
+    visible:
+      text: Select year
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Select year"'
+    when:
+      visible:
+        text: Select year
+      notVisible:
+        text: (?-i)Select year
+    commands:
+      - assertVisible:
+          text: Select year
+- extendedWaitUntil:
+    visible:
+      text: No statements
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "No statements"'
+    when:
+      visible:
+        text: No statements
+      notVisible:
+        text: (?-i)No statements
+    commands:
+      - assertVisible:
+          text: No statements
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

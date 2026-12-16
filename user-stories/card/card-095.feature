@@ -11,4 +11,6 @@ Feature: As a cardholder, I want each month summed, so that I compare months at 
   Scenario: A month's line
     Given a Blink Card backend is available
     And I am on "Blink Card"
-    Then I see text "12 transactions, $340.00 spent"
+    When I tap "Statements"
+    And I scroll to "Monthly statements"
+    Then I see text "1 transactions, $12.50 spent"

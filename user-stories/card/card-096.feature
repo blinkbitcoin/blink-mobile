@@ -12,5 +12,7 @@ Feature: As a cardholder, I want to know when statements appear, so that I do no
 
   Scenario: About statements
     Given a Blink Card backend is available
-    And I am on "Statements"
-    Then "About statements" reads "Monthly statements are generated on the last day of each month"
+    And I am on "Blink Card"
+    When I tap "Statements"
+    And I scroll to "About statements"
+    Then I see "Monthly statements are generated on the last day of each month"

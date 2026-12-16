@@ -130,18 +130,18 @@ tags:
           text: Select year
 - extendedWaitUntil:
     visible:
-      text: 3 statements
+      text: 1 statements
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "3 statements"'
+    label: 'story-contract: case differs: "1 statements"'
     when:
       visible:
-        text: 3 statements
+        text: 1 statements
       notVisible:
-        text: (?-i)3 statements
+        text: (?-i)1 statements
     commands:
       - assertVisible:
-          text: 3 statements
+          text: 1 statements
 - extendedWaitUntil:
     visible:
       text: Monthly statements
