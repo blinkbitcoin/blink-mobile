@@ -1,5 +1,6 @@
 import { getDevScenario } from '@app/config/dev-scenario';
 import { getSimulatedOutage, OutageMode } from '@app/config/simulated-outage';
+import { SparkToken } from '@app/self-custodial/config';
 import { reportError } from '@app/utils/error-logging';
 import {
   type BreezSdkInterface,
@@ -14,6 +15,7 @@ import {
   SyncWalletRequest,
   type SyncWalletResponse,
 } from '@breeztech/breez-sdk-spark-react-native';
+import { getDevStableBalanceActive } from './stable-balance';
 
 /** defaultExternalSigners is typed with the bare signer interfaces, which omit the
  *  uniffi lifecycle method, though the concrete objects always carry it. */
@@ -239,7 +241,17 @@ export const listAllPayments = async (
   );
 };
 
-export const getUserSettings = (sdk: BreezSdkInterface) => sdk.getUserSettings();
+export const getUserSettings = async (sdk: BreezSdkInterface) => {
+  const settings = await sdk.getUserSettings();
+  const devActive = getDevStableBalanceActive();
+  if (devActive !== null) {
+    return {
+      ...settings,
+      stableBalanceActiveLabel: devActive ? SparkToken.Label : undefined,
+    };
+  }
+  return settings;
+};
 
 let devRegisteredLnAddress: {
   lightningAddress: string;

@@ -46,10 +46,15 @@ export const deactivateStableBalance = (sdk: BreezSdkInterface): Promise<void> =
   );
 };
 
+/** Returns the dev-scenario override for stable balance activation, or null when inactive. */
+export const getDevStableBalanceActive = (): boolean | null =>
+  syncDevStableBalance()?.startsWith('sc:fund') ? devStableBalanceActive : null;
+
 /** With stable balance on, the SDK turns sats it receives back into dollars by itself. */
 export const isStableBalanceActive = async (sdk: BreezSdkInterface): Promise<boolean> => {
-  if (syncDevStableBalance()?.startsWith('sc:fund') && devStableBalanceActive !== null) {
-    return devStableBalanceActive;
+  const devActive = getDevStableBalanceActive();
+  if (devActive !== null) {
+    return devActive;
   }
   return (await sdk.getUserSettings()).stableBalanceActiveLabel !== undefined;
 };
