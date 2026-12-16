@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to see that an answer is missing, so that I do 
   Scenario: Missing an answer
     Given a Blink Card backend is available
     When I open the deep link "blink://card/onboarding/subscribe"
-    And I tap "Accept"
+    And I accept the card subscription terms
     Then I see "Final step"
     When I tap "Select"
     And I tap text "Software Developers, Applications"

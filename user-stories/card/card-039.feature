@@ -12,5 +12,5 @@ Feature: As a Blink user, I want a failed check of my status to be retryable, so
   Scenario: The status cannot be read
     Given dev scenario "card:kyc-error" is active
     When I open the deep link "blink://card/onboarding/subscribe"
-    And I tap "Accept"
+    And I accept the card subscription terms
     Then I see "Try Again"

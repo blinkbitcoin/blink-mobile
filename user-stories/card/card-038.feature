@@ -12,11 +12,11 @@ Feature: As a Blink user, I want the app to notice my finished check, so that I 
   Scenario: Back from a submitted check
     Given dev scenario "card:kyc-pending" is active
     When I open the deep link "blink://card/onboarding/subscribe"
-    And I tap "Accept"
+    And I accept the card subscription terms
     Then I see "Final step"
 
   Scenario: Verification already approved
     Given a Blink Card backend is available
     When I open the deep link "blink://card/onboarding/subscribe"
-    And I tap "Accept"
+    And I accept the card subscription terms
     Then I see "Final step"

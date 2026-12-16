@@ -13,7 +13,7 @@ Feature: As a Blink user, I want to know what the identity check needs, so that 
   Scenario: The requirements
     Given dev scenario "card:kyc-none" is active
     When I open the deep link "blink://card/onboarding/subscribe"
-    And I tap "Accept"
+    And I accept the card subscription terms
     Then I see "Verify your identity"
     And I see "A government-issued ID"
     And I see "A selfie / liveness check"

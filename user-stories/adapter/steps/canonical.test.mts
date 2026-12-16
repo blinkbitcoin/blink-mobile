@@ -105,6 +105,15 @@ describe('canonical step matchers', () => {
         null,
       ],
       ['When I tap the pending deposit pill', [tap(textMatches('.*pending'))], null],
+      [
+        'When I accept the card subscription terms',
+        [
+          tap(textStartsWith('I understand Blink Orange is free for now')),
+          tap(textStartsWith('I have reviewed and agree to the')),
+          tap(text('Accept')),
+        ],
+        null,
+      ],
       ['When I choose Enhanced Mode', [tap(textMatches('Enhanced\\s+Mode'))], null],
       ['When I choose Incognito Mode', [tap(textMatches('Incognito\\s+Mode'))], null],
       [

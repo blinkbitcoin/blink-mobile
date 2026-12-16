@@ -21,7 +21,7 @@ Feature: As a Blink user, I want to accept the issuer's terms explicitly, so tha
   Scenario: One box unticked
     Given a Blink Card backend is available
     When I open the deep link "blink://card/onboarding/subscribe"
-    And I tap "Accept"
+    And I accept the card subscription terms
     And I see "Final step"
     And I tap "Select"
     And I tap text "Software Developers, Applications"
