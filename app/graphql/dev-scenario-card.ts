@@ -1,5 +1,5 @@
 import type { ApolloLink } from '@apollo/client';
-import { Observable, of } from 'rxjs';
+import { type Observable, of } from 'rxjs';
 
 const FIXTURE_CARD = {
   __typename: 'Card',
@@ -130,9 +130,7 @@ export const handleCardScenario = (
       });
     case 'cardCollateralBalance':
       if (scenario === 'card:balance-error') {
-        return new Observable((observer) => {
-          observer.error(new TypeError('Error'));
-        });
+        return of({ errors: [{ message: 'Error' }] });
       }
       return of({
         data: {
@@ -205,9 +203,7 @@ export const handleCardScenario = (
     }
     case 'cardSpendingControls':
       if (scenario === 'card:controls-error') {
-        return new Observable((observer) => {
-          observer.error(new TypeError('Failed to load ATM controls'));
-        });
+        return of({ errors: [{ message: 'Failed to load ATM controls' }] });
       }
       return of({
         data: {
@@ -254,9 +250,7 @@ export const handleCardScenario = (
       });
     case 'cardHolderKyc':
       if (scenario === 'card:personal-details-error') {
-        return new Observable((observer) => {
-          observer.error(new TypeError('Failed to load verified details'));
-        });
+        return of({ errors: [{ message: 'Failed to load verified details' }] });
       }
       return of({
         data: {
@@ -279,9 +273,7 @@ export const handleCardScenario = (
       });
     case 'cardKycStatus':
       if (scenario === 'card:kyc-error') {
-        return new Observable((observer) => {
-          observer.error(new TypeError('Unexpected error occurred'));
-        });
+        return of({ errors: [{ message: 'Unexpected error occurred' }] });
       }
       return of({
         data: {
@@ -331,14 +323,10 @@ export const handleCardScenario = (
     case 'cardUpdateLimits':
     case 'cardClose': {
       if (scenario === 'card:lock-error') {
-        return new Observable((observer) => {
-          observer.error(new TypeError('Failed to lock card'));
-        });
+        return of({ errors: [{ message: 'Failed to lock card' }] });
       }
       if (scenario === 'card:limit-error') {
-        return new Observable((observer) => {
-          observer.error(new TypeError('Failed to update limit'));
-        });
+        return of({ errors: [{ message: 'Failed to update limit' }] });
       }
       if (scenario === 'card:close-error') {
         return of({ data: { cardUpdate: null } });
@@ -420,9 +408,7 @@ export const handleCardScenario = (
       });
     case 'cardReplace':
       if (scenario === 'card:replace-error') {
-        return new Observable((observer) => {
-          observer.error(new TypeError('Failed to replace card'));
-        });
+        return of({ errors: [{ message: 'Failed to replace card' }] });
       }
       return of({
         data: {
@@ -436,16 +422,12 @@ export const handleCardScenario = (
     case 'accountDisableNotificationCategory':
     case 'accountEnableNotificationCategory':
       if (scenario === 'card:notif-error') {
-        return new Observable((observer) => {
-          observer.error(new TypeError('Failed to update notifications'));
-        });
+        return of({ errors: [{ message: 'Failed to update notifications' }] });
       }
       return null;
     case 'cardPinUpdate':
       if (scenario === 'card:pin-error') {
-        return new Observable((observer) => {
-          observer.error(new TypeError('Failed to update PIN'));
-        });
+        return of({ errors: [{ message: 'Failed to update PIN' }] });
       }
       return of({
         data: {
@@ -454,9 +436,7 @@ export const handleCardScenario = (
       });
     case 'cardSecretsEncrypted':
       if (scenario === 'card:secrets-error') {
-        return new Observable((observer) => {
-          observer.error(new TypeError('Unexpected error occurred'));
-        });
+        return of({ errors: [{ message: 'Unexpected error occurred' }] });
       }
       return null;
     default:
