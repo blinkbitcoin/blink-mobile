@@ -2,6 +2,7 @@ import { gql } from '@apollo/client';
 import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
 import { BlinkInfo } from '@app/components/atomic/blink-info';
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   PhoneCodeChannelType,
   useUserLoginMutation,
@@ -339,8 +340,13 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
       return;
     }
 
-    // oxlint-disable-next-line react/set-state-in-effect -- dev-only autofill for the Local instance: setCode also fires the login mutation, and it re-runs whenever setCode's identity changes with status; moving it into render or a handler would change when (and how often) that network call happens
-    appConfig.blinkInstance.id === 'Local' && setCode('000000');
+    if (
+      appConfig.blinkInstance.id === 'Local' &&
+      !(__DEV__ && getDevScenario()?.startsWith('onboarding:'))
+    ) {
+      // oxlint-disable-next-line react/set-state-in-effect -- dev-only autofill for the Local instance: setCode also fires the login mutation, and it re-runs whenever setCode's identity changes with status; moving it into render or a handler would change when (and how often) that network call happens
+      setCode('000000');
+    }
   }, [appConfig, setCode]);
 
   const errorMessage = error && mapValidatePhoneCodeErrorsToMessage(error, LL);

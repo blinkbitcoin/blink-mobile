@@ -11,6 +11,7 @@ Feature: As a Blink user, I want to know why my code was refused, so that I can 
 
   Scenario: Wrong code
     Given I am not logged in
+    And dev scenario "onboarding:manual-code" is active
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"
