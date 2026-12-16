@@ -125,7 +125,10 @@ export default [
       ? [swipe(direction as Direction, a11y('QR-Code'))]
       : null,
   ),
-  When('I tap the unclaimed deposits banner', () => [tap(textStartsWith('You have '))]),
+  When('I tap the unclaimed deposits banner', () => [
+    scroll(a11y('unclaimed-deposit-banner')),
+    tap(a11y('unclaimed-deposit-banner')),
+  ]),
   When('I tap the phone Lightning address', () => [tap(textStartsWith('+'))]),
   When('I tap the Expiration Time selector', () => [
     scroll(textStartsWith('Expiration Time')),
