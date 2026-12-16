@@ -16,7 +16,6 @@ Feature: As a Blink user, I want the reason back after closing it, so that I can
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    And I enter "1" sats on the keypad
     And I press back
     And I tap "Something went wrong"
     Then a sheet reads "A small problem"
