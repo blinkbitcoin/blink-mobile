@@ -13,4 +13,4 @@ Feature: As a Blink user, I want to see the check running, so that I do not pres
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    Then I see "Send to"
+    Then I see "Add amount"

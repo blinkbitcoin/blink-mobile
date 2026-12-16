@@ -148,18 +148,18 @@ tags:
           text: Next
 - extendedWaitUntil:
     visible:
-      text: Send to
+      text: Add amount
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Send to"'
+    label: 'story-contract: case differs: "Add amount"'
     when:
       visible:
-        text: Send to
+        text: Add amount
       notVisible:
-        text: (?-i)Send to
+        text: (?-i)Add amount
     commands:
       - assertVisible:
-          text: Send to
+          text: Add amount
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

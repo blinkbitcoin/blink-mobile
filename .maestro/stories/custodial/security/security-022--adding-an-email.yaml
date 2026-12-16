@@ -129,7 +129,30 @@ tags:
     commands:
       - tapOn:
           text: Tap to add email
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)hal@finney\.org
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)hal@finney\.org
+- runFlow:
+    label: 'story-contract: case differs: "hal@finney.org"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: hal@finney\.org
 - inputText: hal@finney.org
+- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -14,4 +14,4 @@ Feature: As a non-custodial user, I want to retry from the notice, so that I do 
     When I open Receive
     Then I see "Wallet is offline"
     When I tap "Try again"
-    Then the receive screen opens
+    Then I see "Lightning invoice"

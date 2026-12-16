@@ -145,8 +145,18 @@ tags:
           text: Try again
 - extendedWaitUntil:
     visible:
-      text: Lightning invoice|Lightning address|Bitcoin onchain
+      text: Lightning invoice
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Lightning invoice"'
+    when:
+      visible:
+        text: Lightning invoice
+      notVisible:
+        text: (?-i)Lightning invoice
+    commands:
+      - assertVisible:
+          text: Lightning invoice
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
