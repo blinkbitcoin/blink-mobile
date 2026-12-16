@@ -10,8 +10,10 @@ Feature: As a non-custodial user, I want an outage told apart, so that I do not 
 
   Scenario: The address server does not answer
     Given my active account is non-custodial
+    And dev scenario "account:backed-up" is active
     And the address server is down
     When I open Settings and tap "Create Lightning address"
-    And I type "satoshi" into "SatoshiNakamoto"
-    And I tap the "Set Lightning address" button
+    And I tap text "SatoshiNakamoto"
+    And I type "satoshi"
+    And I tap "Set Lightning address"
     Then I see "Couldn't reach the address server. Try again in a moment."
