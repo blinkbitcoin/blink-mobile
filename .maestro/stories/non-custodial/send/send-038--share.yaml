@@ -238,6 +238,7 @@ tags:
     commands:
       - tapOn:
           text: Share
+- back
 - extendedWaitUntil:
     visible:
       text: Share
