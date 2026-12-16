@@ -551,7 +551,12 @@ export const useSendPayment = (
                 };
               }
               if (scenario === 'send:outcome:success') {
-                return { status: PaymentSendResult.Success };
+                return {
+                  status: PaymentSendResult.Success,
+                  transaction: {
+                    createdAt: Math.floor(Date.now() / 1000),
+                  } as Partial<Transaction>,
+                };
               }
               if (scenario === 'send:outcome:queued') {
                 return {

@@ -45,6 +45,7 @@ export const extractOnchainFees = (
       scenario?.startsWith('send:payment-') ||
       scenario === 'send:fee-max' ||
       scenario === 'send:fee-error' ||
+      scenario === 'send:fee-insufficient' ||
       scenario === 'send:fee-confirm-pending' ||
       scenario === 'send:conversion-min-unknown'
     ) {
@@ -131,9 +132,6 @@ export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions)
     if (scenario === 'send:fee-pending') {
       return new Promise(() => {});
     }
-    if (scenario === 'send:fee-insufficient') {
-      return Promise.reject(new SdkError.InsufficientFunds('Insufficient funds'));
-    }
     if (scenario === 'send:fee-network-error') {
       return Promise.reject(new SdkError.NetworkError('Network error'));
     }
@@ -146,6 +144,7 @@ export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions)
       scenario?.startsWith('send:payment-') ||
       scenario === 'send:fee-max' ||
       scenario === 'send:fee-error' ||
+      scenario === 'send:fee-insufficient' ||
       scenario === 'send:fee-confirm-pending' ||
       scenario === 'send:conversion-min-unknown'
     ) {

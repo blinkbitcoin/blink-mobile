@@ -16,6 +16,7 @@ import {
 import type { SelfCustodialFeeResult } from '@app/self-custodial/payment-details/send-helpers';
 import type { WalletAmount } from '@app/types/amounts';
 import type { ConvertAmountAdjustment } from '@app/types/payment';
+import { SelfCustodialErrorCode } from '@app/types/sdk-error-code';
 import { reportError } from '@app/utils/error-logging';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -186,6 +187,18 @@ const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null, quoteRoun
         return setCurrentFee({
           status: 'error',
           amount: { amount: 500, currency: WalletCurrency.Btc },
+        });
+      }
+      if (__DEV__ && getDevScenario() === 'send:fee-insufficient') {
+        return setCurrentFee({
+          status: 'error',
+          amount: undefined,
+          errors: [
+            {
+              __typename: 'GraphQLApplicationError',
+              message: SelfCustodialErrorCode.InsufficientFunds,
+            },
+          ],
         });
       }
       if (__DEV__ && getDevScenario() === 'send:fee-error') {
