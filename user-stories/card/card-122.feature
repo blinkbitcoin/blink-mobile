@@ -10,5 +10,7 @@ Feature: As a cardholder, I want to correct the address before ordering, so that
 
   Scenario: Back steps back
     Given a Blink Card backend is available
-    And I am on "Blink Card"
+    When I open "Order physical card"
+    And I tap "Continue"
+    And I press back
     Then I see "Shipping"

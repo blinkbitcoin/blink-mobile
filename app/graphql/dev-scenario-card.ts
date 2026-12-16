@@ -109,13 +109,16 @@ export const handleCardScenario = (
               __typename: 'ConsumerAccount',
               id: 'fixture-account-1',
               cards: scenario === 'card:none' ? [] : [card],
-              cardConsumerApplications: [
-                {
-                  __typename: 'CardConsumerApplication',
-                  id: 'fixture-app-1',
-                  applicationStatus: 'APPROVED',
-                },
-              ],
+              cardConsumerApplications:
+                scenario === 'card:no-application'
+                  ? []
+                  : [
+                      {
+                        __typename: 'CardConsumerApplication',
+                        id: 'fixture-app-1',
+                        applicationStatus: 'APPROVED',
+                      },
+                    ],
             },
           },
         },
@@ -284,13 +287,16 @@ export const handleCardScenario = (
             defaultAccount: {
               __typename: 'ConsumerAccount',
               id: 'fixture-account-1',
-              cardConsumerApplications: [
-                {
-                  __typename: 'CardConsumerApplication',
-                  id: 'fixture-app-1',
-                  applicationStatus: 'APPROVED',
-                },
-              ],
+              cardConsumerApplications:
+                scenario === 'card:no-application'
+                  ? []
+                  : [
+                      {
+                        __typename: 'CardConsumerApplication',
+                        id: 'fixture-app-1',
+                        applicationStatus: 'APPROVED',
+                      },
+                    ],
             },
           },
         },

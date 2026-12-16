@@ -11,7 +11,8 @@ Feature: As a cardholder, I want delivery time and cost before I order, so that 
 
   Scenario: The delivery
     Given a Blink Card backend is available
-    And I am on "Blink Card"
+    When I open "Order physical card"
+    And I tap "Continue"
     Then I see "Courier delivery"
     And I see text "3-7 business days"
     And I see "FREE"
