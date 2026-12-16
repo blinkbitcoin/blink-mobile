@@ -32,8 +32,8 @@ appId: ${APP_ID}
               below: ${output['dev-switch'].flag}
           commands:
             - swipe:
-                start: 50%, 60%
-                end: 50%, 40%
+                start: 50%, 70%
+                end: 50%, 30%
       - tapOn:
           text: ${output['dev-switch'].choice}
           below: ${output['dev-switch'].flag}
