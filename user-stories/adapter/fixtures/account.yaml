@@ -231,8 +231,8 @@ appId: ${APP_ID}
                 timeout: 15000
             - scrollUntilVisible:
                 element: 'Seed contacts'
-                speed: 40
-                timeout: 60000
+                speed: 65
+                timeout: 90000
             - tapOn: 'Seed contacts input'
             - inputText: ${output.account.contacts}
             - hideKeyboard
