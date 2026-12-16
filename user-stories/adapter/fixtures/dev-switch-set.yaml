@@ -12,6 +12,7 @@ appId: ${APP_ID}
           element: 'Apply dev scenario'
           speed: 55
           timeout: 120000
+          centerElement: true
       - tapOn:
           id: 'Input dev scenario'
       - eraseText: 50
@@ -25,6 +26,7 @@ appId: ${APP_ID}
           element: ${output['dev-switch'].flag}
           speed: 45
           timeout: 90000
+          centerElement: true
       - runFlow:
           when:
             notVisible:
@@ -49,7 +51,7 @@ appId: ${APP_ID}
     timeout: 3000
 - runFlow:
     when:
-      visible: 'Dev scenario|Apply dev scenario|Update Environment'
+      visible: 'Dev scenario|Apply dev scenario|Update Environment|restrictedRegion|Sanctioned region|nonCustodialEnabled|stableBalanceEnabled'
     commands:
       - back
       - waitForAnimationToEnd:
