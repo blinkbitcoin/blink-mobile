@@ -14,6 +14,7 @@ Feature: As a Blink user without a username, I want to be told how to get a payc
     Given I am logged in to a custodial account
     When I open Receive
     And I swipe the QR code left
+    And I wait 2 seconds
     And I swipe the QR code left
     Then I see "Set your username to accept via Paycode QR (LNURL) and Lightning Address"
     And I see "Set Username"

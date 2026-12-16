@@ -12,6 +12,7 @@ Feature: As a non-custodial user, I want to know a small amount stays in bitcoin
   Scenario: Below the minimum
     Given my active account is non-custodial
     And a Spark dollar token is configured
+    And dev scenario "sc:dollar:500" is active
     And I am on "Receive"
     When I tap "Bitcoin"
     And I tap "Set amount"

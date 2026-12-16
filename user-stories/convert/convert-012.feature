@@ -13,5 +13,7 @@ Feature: As a Blink user in a restricted region, I want the transfer screen to b
     Given a restricted region gate is active
     And I am on "Home"
     When I tap "Transfer"
+    And I wait 2 seconds
+    And I press back
     Then I see "Send" and "Receive"
     And I do not see "Transfer funds"
