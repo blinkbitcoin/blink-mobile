@@ -18,4 +18,4 @@ Feature: As a Blink user, I want to know the fee is a ceiling, so that I am not 
     And I enter "50000" sats on the keypad
     And I tap "Next"
     Then I see "Fee"
-    And I see "This is the maximum fee you will be charged for this transaction.  It may end up being less once the payment has been made."
+    And I see text "*This is the maximum fee you will be charged for this transaction.  It may end up being less once the payment has been made."
