@@ -17,4 +17,4 @@ Feature: As a migrating user, I want to continue where I was, so that the migrat
     And I tap "Review transfer"
     And I slide to transfer
     And I wait 3 seconds
-    Then I see "Move to non-custodial"
+    Then I see "Time to upgrade"
