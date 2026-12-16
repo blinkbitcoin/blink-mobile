@@ -131,6 +131,11 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
   'send:fee-error': (op) => (SEND_FEE_OPS.has(op.operationName ?? '') ? networkError() : null),
   'send:fee-pending': (op) => (SEND_FEE_OPS.has(op.operationName ?? '') ? pendingForever() : null),
   'send:limit-error': (op) => (SEND_LIMIT_OPS.has(op.operationName ?? '') ? networkError() : null),
+  'send:limit-error-once': (op) => {
+    if (!SEND_LIMIT_OPS.has(op.operationName ?? '')) return null;
+    setDevScenario(null);
+    return networkError();
+  },
   'send:payment-pending': (op) =>
     SEND_PAYMENT_OPS.has(op.operationName ?? '') ? pendingForever() : null,
   'send:payment-status-pending': (op) => {
