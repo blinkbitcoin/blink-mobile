@@ -13,7 +13,7 @@ Feature: As a cardholder, I want missing data marked, so that I do not mistake i
     And I am on "Blink Card"
     When I scroll to text "Coffee Shop"
     And I tap text "Coffee Shop"
-    And I scroll to "Category"
+    And I scroll to "MCC code"
     Then I see "Category"
     And I see "Location"
     And I see "MCC code"

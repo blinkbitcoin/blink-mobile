@@ -12,8 +12,13 @@ Feature: As a cardholder, I want the secrets fetched only when I look, so that t
 
   Scenario: The number cannot be fetched
     Given dev scenario "card:secrets-error" is active
-    And I am on "Blink Card"
-    When I tap "Details"
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Details"
+    And I wait 2 seconds
+    And I enter "1234" on the keypad
     Then I see "Unexpected error occurred"
     And I see "Try Again"
     And I see "Card number"
