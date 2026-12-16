@@ -244,9 +244,7 @@ export const handleCardScenario = (
     case 'cardUpdateLimits':
     case 'cardClose': {
       if (scenario === 'card:close-error') {
-        return new Observable((observer) => {
-          observer.error(new TypeError('Failed to close card'));
-        });
+        return of({ data: { cardUpdate: null } });
       }
       const requestedStatus = (op.variables as { input?: { status?: string } })?.input?.status;
       if (requestedStatus) statusOverride = requestedStatus;
