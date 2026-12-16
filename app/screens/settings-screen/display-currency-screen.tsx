@@ -106,7 +106,7 @@ export const DisplayCurrencyScreen: React.FC = () => {
   };
 
   return (
-    <Screen preset="scroll">
+    <Screen preset="scroll" keyboardShouldPersistTaps="handled">
       <SearchBar
         {...labelledTestProps(LL.common.search())}
         placeholder={LL.common.search()}
