@@ -41,28 +41,21 @@ tags:
     env:
       STORY: custodial/convert/convert-043--restricted-region
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
+- extendedWaitUntil:
+    visible:
+      text: Dollar Balance is not available in your region
+    timeout: 15000
 - runFlow:
+    label: 'story-contract: case differs: "Dollar Balance is not available in your region"'
     when:
       visible:
-        text: (?-i)Close
+        text: Dollar Balance is not available in your region
+      notVisible:
+        text: (?-i)Dollar Balance is not available in your region
     commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Close
-- runFlow:
-    label: 'story-contract: case differs: "Close"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Close
+      - assertVisible:
+          text: Dollar Balance is not available in your region
+- back
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
