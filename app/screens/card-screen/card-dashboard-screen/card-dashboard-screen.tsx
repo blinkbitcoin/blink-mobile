@@ -118,6 +118,9 @@ const CardDashboardScreenContent: React.FC = () => {
     } else if (devScenario === 'card:shipping-address') {
       openedDevInvest.current = true;
       navigation.navigate('cardShippingAddressScreen');
+    } else if (devScenario === 'card:add-to-wallet') {
+      openedDevInvest.current = true;
+      navigation.navigate('cardAddToMobileWalletScreen');
     }
   }, [isFocused, devScenario, navigation]);
 
