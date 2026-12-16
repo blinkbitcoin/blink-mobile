@@ -10,8 +10,8 @@ Feature: As a Blink user, I want to slide to a share of my balance, so that I ca
   shows the percent above it, and the amount follows in whole percents.
 
   Scenario: Slide
-    Given I have contacts "maria"
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

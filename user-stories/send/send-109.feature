@@ -9,10 +9,10 @@ Feature: As a Blink user, I want an exact send-all to another Blink user, so tha
   A Blink-to-Blink send has no fee, so 100% is the balance as it stands.
 
   Scenario: Intraledger
-    Given I am logged in to a custodial account
+    Given my Bitcoin Balance holds 10000 sats
     And I have contacts "maria"
-    And my Bitcoin Balance holds 10000 sats
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    Then I see text "10,000 sats"
+    And I slide the amount slider to the end
+    Then I see text "10,000 SAT"

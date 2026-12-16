@@ -10,8 +10,8 @@ Feature: As a Blink user, I want a wrong invoice refused, so that I never pay mo
   since asking again could only bring another wrong invoice.
 
   Scenario: Wrong amount
-    Given dev scenario "send:lnurl:wrong-amount" is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:lnurl:wrong-amount" is active
     And I am on "Send"
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"
