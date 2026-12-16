@@ -23,13 +23,6 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
-    env:
-      FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"send:lnurl:no-comment"}'
-- runFlow:
-    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
-- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/send/send-123--not-allowed
@@ -131,7 +124,7 @@ tags:
     commands:
       - tapOn:
           text: Invoice or Address
-- inputText: alice@example.com
+- inputText: bitcoin:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080?message=Coffee
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000

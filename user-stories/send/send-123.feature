@@ -9,8 +9,7 @@ Feature: As a Blink user, I want no note that would be lost, so that I do not wr
   The note field is greyed when the destination does not allow a note.
 
   Scenario: Not allowed
-    Given dev scenario "send:lnurl:no-comment" is active
-    And I am on "Send"
-    When I type "alice@example.com" into "Invoice or Address"
+    Given I am on "Send"
+    When I type "bitcoin:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080?message=Coffee" into "Invoice or Address"
     And I tap "Next"
     Then "Add note" is disabled
