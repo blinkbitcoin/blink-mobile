@@ -10,10 +10,12 @@ Feature: As a new user, I want to leave the refusal, so that I can go back.
 
   Scenario: Close
     Given I am not logged in
-    And a sanctioned region is active
-    And the non-custodial feature flag is off
+    And dev scenario "onboarding:first-custodial-refused" is active
+    And the non-custodial feature flag is on
     When I open the Get Started screen
     And I press "Create new account"
+    And I tap "Custodial"
+    And I press "Continue"
     Then I see "Unsupported region"
     When I press "Close"
-    Then the Get Started screen opens
+    Then I see "Custodial"
