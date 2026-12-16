@@ -24,11 +24,13 @@ appId: ${APP_ID}
           repeat: 3
           delay: 200
       - scrollUntilVisible:
+          centerElement: true
           element: '^Local$'
           speed: 50
           timeout: 60000
       - tapOn: '^Local$'
       - scrollUntilVisible:
+          centerElement: true
           element:
             id: 'Input access token'
           speed: 75
@@ -40,6 +42,7 @@ appId: ${APP_ID}
       # screen unsaved); a tap on a button while it is open only closes it.
       - pressKey: Enter
       - scrollUntilVisible:
+          centerElement: true
           element: 'Save changes'
           direction: UP
           speed: 80
@@ -59,6 +62,7 @@ appId: ${APP_ID}
             - tapOn: 'Settings'
             - tapOn: 'Your account:.*'
             - scrollUntilVisible:
+                centerElement: true
                 element: 'Backup/upgrade account'
                 speed: 90
                 timeout: 30000
@@ -96,11 +100,13 @@ appId: ${APP_ID}
           repeat: 3
           delay: 200
       - scrollUntilVisible:
+          centerElement: true
           element: '^Local$'
           speed: 50
           timeout: 60000
       - tapOn: '^Local$'
       - scrollUntilVisible:
+          centerElement: true
           element: 'Save changes'
           direction: UP
           speed: 80
@@ -120,6 +126,7 @@ appId: ${APP_ID}
                 repeat: 3
                 delay: 200
             - scrollUntilVisible:
+                centerElement: true
                 element: 'Open logged-out tabs'
                 speed: 40
                 timeout: 60000
@@ -156,11 +163,13 @@ appId: ${APP_ID}
                 repeat: 3
                 delay: 200
             - scrollUntilVisible:
+                centerElement: true
                 element: '^Local$'
                 speed: 50
                 timeout: 60000
             - tapOn: '^Local$'
             - scrollUntilVisible:
+                centerElement: true
                 element:
                   id: 'Input access token'
                 speed: 75
@@ -170,6 +179,7 @@ appId: ${APP_ID}
             - inputText: ${output.account.extraToken}
             - pressKey: Enter
             - scrollUntilVisible:
+                centerElement: true
                 element: 'Save changes'
                 direction: UP
             - tapOn: 'Save changes'
@@ -180,6 +190,7 @@ appId: ${APP_ID}
                 timeout: 120000
             - tapOn: 'Settings'
             - scrollUntilVisible:
+                centerElement: true
                 element: 'Switch account'
             - tapOn: 'Switch account'
             - tapOn: 'Add account'
@@ -218,6 +229,7 @@ appId: ${APP_ID}
                 visible: 'Settings'
                 timeout: 15000
             - scrollUntilVisible:
+                centerElement: true
                 element:
                   id: 'Version Build Text'
                 speed: 85
@@ -230,6 +242,7 @@ appId: ${APP_ID}
                 visible: 'Dev scenario|Apply dev scenario|Update Environment'
                 timeout: 15000
             - scrollUntilVisible:
+                centerElement: true
                 element: 'Seed contacts'
                 speed: 65
                 timeout: 90000
@@ -256,6 +269,7 @@ appId: ${APP_ID}
                 visible: 'Settings'
                 timeout: 15000
             - scrollUntilVisible:
+                centerElement: true
                 element:
                   id: 'Version Build Text'
                 speed: 85
@@ -268,6 +282,7 @@ appId: ${APP_ID}
                 visible: 'Dev scenario|Apply dev scenario|Update Environment'
                 timeout: 15000
             - scrollUntilVisible:
+                centerElement: true
                 element: 'Set non-custodial username'
                 speed: 40
                 timeout: 60000
@@ -292,6 +307,7 @@ appId: ${APP_ID}
                 visible: 'Settings'
                 timeout: 15000
             - scrollUntilVisible:
+                centerElement: true
                 element:
                   id: 'Version Build Text'
                 speed: 85
@@ -304,6 +320,7 @@ appId: ${APP_ID}
                 visible: 'Dev scenario|Apply dev scenario|Update Environment'
                 timeout: 15000
             - scrollUntilVisible:
+                centerElement: true
                 element: 'Apply dev scenario'
                 speed: 40
                 timeout: 60000
