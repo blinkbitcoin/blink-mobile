@@ -1147,6 +1147,43 @@ const createDevScenarioLink = (): ApolloLink =>
         },
       });
     }
+    if (key === 'send:low-daily-limit' && operation.operationName === 'sendBitcoinDetailsScreen') {
+      return forward(operation).pipe(
+        map((result) => {
+          const me = result.data?.me as
+            | {
+                defaultAccount?: {
+                  limits?: {
+                    internalSend?: { remainingLimit?: number | null }[];
+                    withdrawal?: { remainingLimit?: number | null }[];
+                  };
+                };
+              }
+            | undefined;
+          const limits = me?.defaultAccount?.limits;
+          if (!limits) return result;
+          const cap = (arr?: { remainingLimit?: number | null }[]) =>
+            arr?.map((item) => ({ ...item, remainingLimit: 500 }));
+          return {
+            ...result,
+            data: {
+              ...result.data,
+              me: {
+                ...me,
+                defaultAccount: {
+                  ...me?.defaultAccount,
+                  limits: {
+                    ...limits,
+                    internalSend: cap(limits.internalSend),
+                    withdrawal: cap(limits.withdrawal),
+                  },
+                },
+              },
+            },
+          };
+        }),
+      );
+    }
     const cardHandled = handleCardScenario(key, operation);
     if (cardHandled) return cardHandled;
     const handler = SCENARIOS[key];

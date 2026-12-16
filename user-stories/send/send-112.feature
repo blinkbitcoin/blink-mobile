@@ -10,15 +10,12 @@ Feature: As a Blink user, I want to start the amount over, so that I type a smal
 
   Scenario: Change amount
     Given I am logged in to a custodial account at Level 1
+    And my Bitcoin Balance holds 100000 sats
+    And dev scenario "send:low-daily-limit" is active
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    And I tap text "9"
-    And I tap text "9"
-    And I tap text "9"
-    And I tap text "9"
-    And I tap text "9"
-    And I tap text "9"
+    And I enter "10" on the keypad
     And I tap "Change amount"
     Then the button reads "Add amount" and is disabled

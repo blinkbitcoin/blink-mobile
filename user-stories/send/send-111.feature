@@ -10,16 +10,12 @@ Feature: As a high-level user, I want to reach support for a higher limit, so th
 
   Scenario: Top level over the limit
     Given I am logged in to a custodial account at Level 2
+    And my Bitcoin Balance holds 100000 sats
+    And dev scenario "send:low-daily-limit" is active
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    And I tap text "9"
-    And I tap text "9"
-    And I tap text "9"
-    And I tap text "9"
-    And I tap text "9"
-    And I tap text "9"
-    And I tap text "9"
+    And I enter "10" on the keypad
     Then a sheet reads "A small problem"
     And I see "Contact support"

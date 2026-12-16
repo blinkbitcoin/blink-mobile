@@ -19,5 +19,7 @@ Feature: As a Blink user, I want no second payment while the first is unknown, s
     And I tap text "1"
     And I tap "Next"
     And I slide to send
+    And I wait 2 seconds
+    And I press back
     And I slide to send
     Then I see "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you."
