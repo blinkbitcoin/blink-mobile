@@ -78,8 +78,6 @@ tags:
     commands:
       - tapOn:
           text: Settings
-- tapOn:
-    text: Your account.*
 - extendedWaitUntil:
     visible:
       text: Account

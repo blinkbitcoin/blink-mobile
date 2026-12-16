@@ -11,7 +11,8 @@ Feature: As a Blink user, I want an email on my account, so that I can log in wi
 
   Scenario: Adding an email
     Given I am logged in to a custodial account at Level 1
-    And I am on "Account"
-    When I tap "Tap to add email"
+    And I am on "Settings"
+    When I scroll to "Tap to add email"
+    And I tap "Tap to add email"
     Then I see "Add your email"
     And I see "Send code"
