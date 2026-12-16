@@ -10,5 +10,6 @@ Feature: As a non-custodial user, I want to back up again, so that I can add or 
 
   Scenario: Redoing the backup
     Given my active account is non-custodial
+    And dev scenario "account:backed-up" is active
     When I open Settings and tap "Back up your wallet"
     Then the "Choose your backup method" screen opens

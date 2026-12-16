@@ -14,6 +14,7 @@ Feature: As a Blink user, I want to know why parts of Settings are off, so that 
     Given my active account is non-custodial
     And my username is "maria"
     And a sanctioned region is active
-    When I open Settings
+    When I press back
+    And I tap the "Settings" icon
     Then I see "Restricted region detected"
     And "Non-custodial account" is below "Restricted region detected"

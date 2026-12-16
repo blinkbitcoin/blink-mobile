@@ -12,6 +12,7 @@ Feature: As a Blink user in a restricted region, I want the reason, so that I am
     Given my active account is non-custodial
     And my username is "maria"
     And a sanctioned region is active
-    When I open Settings
+    When I press back
+    And I tap the "Settings" icon
     And I tap "Non-custodial account"
     Then the "Restricted region detected" modal opens
