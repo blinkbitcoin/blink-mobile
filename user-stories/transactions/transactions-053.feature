@@ -13,5 +13,5 @@ Feature: As a non-custodial user, I want a failed claim reported, so that I try 
     And dev scenario "sc:unclaimed:claim-fail" is active
     When I tap the unclaimed deposits banner
     And I tap "Claim now"
-    Then a toast reads "Claim failed: timeout"
+    Then I see text "Claim failed: timeout"
     And I see text "Claim 50,000 sats"
