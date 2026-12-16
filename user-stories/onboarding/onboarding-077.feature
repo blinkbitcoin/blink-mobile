@@ -17,6 +17,6 @@ Feature: As a new user, I want confirmation and to move on, so that I know the e
     And I tap "Tap to add email"
     And I type "hal@finney.org" into "hal@finney.org"
     And I press "Send code"
-    And I type "000000" into "6 Digit Code"
+    And I type "000000" into "6 Digit Code" keeping focus
     Then I see "Email verified"
     And I see text "hal@finney.org"

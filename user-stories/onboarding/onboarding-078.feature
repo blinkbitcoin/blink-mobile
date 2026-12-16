@@ -16,5 +16,5 @@ Feature: As a Blink user, I want to land back in Settings, so that I carry on wh
     And I tap "Tap to add email"
     And I type "hal@finney.org" into "hal@finney.org"
     And I press "Send code"
-    And I type "000000" into "6 Digit Code"
+    And I type "000000" into "6 Digit Code" keeping focus
     Then I see "Email verified"
