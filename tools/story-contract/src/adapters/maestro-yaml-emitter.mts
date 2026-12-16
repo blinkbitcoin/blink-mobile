@@ -114,7 +114,7 @@ const COMMANDS: Commands = {
   tap: ({ target }, context) => tapCommands(target, context),
   type: ({ text, target }, context) => [
     ...(target === null ? [] : tapCommands(target, context)),
-    { inputText: text },
+    text === '' ? { eraseText: 50 } : { inputText: text },
   ],
   expectVisible: ({ target }, context) => [
     {

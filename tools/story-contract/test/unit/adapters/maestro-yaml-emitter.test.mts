@@ -183,6 +183,7 @@ const SNAPSHOTS: readonly [Action, string][] = [
   [background(), '- pressKey: Home\n'],
   [hideKeyboard(), '- hideKeyboard\n'],
   [wait(500), '- waitForAnimationToEnd:\n    timeout: 500\n'],
+  [type('', null), '- eraseText: 50\n'],
   [
     wait(3000),
     '- extendedWaitUntil:\n    visible: __story_contract_sleep__\n    timeout: 3000\n    optional: true\n',
