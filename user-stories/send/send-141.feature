@@ -9,12 +9,12 @@ Feature: As a Blink user, I want to lower the amount without re-entering the rec
   "Change amount" returns to the amount step with the amount empty and the destination kept.
 
   Scenario: Change amount
-    Given my Bitcoin Balance holds 1000 sats
+    Given my Bitcoin Balance holds 50000 sats
     And dev scenario "send:onchain-fee:500" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I enter "900" sats on the keypad
+    And I enter "49800" sats on the keypad
     And I tap "Next"
     And I tap "Change amount"
     Then the button reads "Add amount" and is disabled

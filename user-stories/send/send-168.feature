@@ -17,5 +17,6 @@ Feature: As a Blink user, I want to leave after Sent, so that I skip the receipt
     And I tap text "1"
     And I tap "Next"
     And I slide to send
-    And I tap "Close"
+    Then I see "Sent"
+    When I tap "Close"
     Then I see "Send" and "Receive"

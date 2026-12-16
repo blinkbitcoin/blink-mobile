@@ -19,4 +19,5 @@ Feature: As a Blink user, I want to be told when my limit could not be checked, 
     And I tap "Next"
     And I tap text "5"
     Then a sheet reads "We couldn't check your daily limit. Try again in a moment."
-    And "Next" is disabled
+    When I press back
+    Then "Next" is disabled
