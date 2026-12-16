@@ -63,6 +63,7 @@ appId: ${APP_ID}
       - runFlow:
           when:
             visible: 'Secure your funds'
+            true: ${output['dev-switch'].scenario != 'sc:fund:50000'}
           commands:
             - back
             - waitForAnimationToEnd:

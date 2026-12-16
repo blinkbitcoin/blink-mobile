@@ -19,4 +19,5 @@ Feature: As a non-custodial user, I want to check my written copy, so that I tru
     And I scroll to "Test your backup"
     Then I see "Test your backup"
     When I tap "Test your backup"
+    And I wait 4 seconds
     Then I see "Your backup phrase is correct"
