@@ -252,7 +252,7 @@ export default [
   Then('the slider shows payment progress', () => [
     expectVisible(
       textMatches(
-        'Reviewing|Signing|Finding route|Broadcasting|Checking delivery|Almost there|Any time now|Hang tight|Still on its way',
+        '(Reviewing|Signing|Finding route|Broadcasting|Checking delivery|Almost there|Any time now|Hang tight|Still on its way).*',
       ),
     ),
   ]),

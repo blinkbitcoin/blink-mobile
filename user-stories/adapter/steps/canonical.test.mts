@@ -204,7 +204,7 @@ describe('canonical step matchers', () => {
         [
           expectVisible(
             textMatches(
-              'Reviewing|Signing|Finding route|Broadcasting|Checking delivery|Almost there|Any time now|Hang tight|Still on its way',
+              '(Reviewing|Signing|Finding route|Broadcasting|Checking delivery|Almost there|Any time now|Hang tight|Still on its way).*',
             ),
           ),
         ],
