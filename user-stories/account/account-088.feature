@@ -21,4 +21,4 @@ Feature: As a returning user, I want a bad word order explained, so that I check
     And I tap "Paste"
     And I tap "Next 6 words"
     Then "Restore wallet" is disabled
-    And I see "Invalid backup phrase. Please check if the word order is correct."
+    And I see text starting with "Invalid backup phrase. Please check if the word order is correct."

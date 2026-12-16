@@ -16,6 +16,7 @@ Feature: As a non-custodial user, I want a file that recovers my bitcoin without
     Given my active account is non-custodial
     And a funded non-custodial wallet on regtest
     When I open Settings and tap "Emergency exit"
+    And I scroll to "Download bundle"
     And I tap "Download bundle"
     Then the modal "Sensitive" opens
     When I tap "Download"

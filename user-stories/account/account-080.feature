@@ -12,6 +12,7 @@ Feature: As a non-custodial user, I want a failed download told, so that I retry
     Given my active account is non-custodial
     And dev scenario "account:bundle-export-fail" is active
     When I open Settings and tap "Emergency exit"
+    And I scroll to "Download bundle"
     And I tap "Download bundle"
     And I tap "Download"
     Then the toast "Could not download the emergency bundle." appears
