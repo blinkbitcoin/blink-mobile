@@ -11,7 +11,7 @@ list; `propose` does (`--order unlock`).
 
 | Steps missing | Variants |
 | --- | --- |
-| 1 | 0 |
+| 1 | 1 |
 | 2 | 0 |
 | 3 | 0 |
 
@@ -20,10 +20,11 @@ list; `propose` does (`--order unlock`).
 | # | Completes | Alone | Steps | Pattern | Example stories |
 | --- | --- | --- | --- | --- | --- |
 
-### 1 step away (0)
+### 1 step away (1)
 
 | Scenarios | Missing | Examples |
 | --- | --- | --- |
+| 1 | text not in app: Monthly limit | custodial/card-013--changing-the-daily-limit |
 
 ### 2 steps away (0)
 
@@ -49,6 +50,7 @@ Quoted text a definition would look for on screen that the app has no string for
 
 | # | Steps | Text | Example stories |
 | --- | --- | --- | --- |
+| 1 | 1 | Monthly limit | card-013 |
 
 ## Screens the app map cannot reach
 
