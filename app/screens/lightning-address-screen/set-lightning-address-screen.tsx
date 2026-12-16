@@ -210,6 +210,7 @@ export const SetLightningAddressScreen: React.FC<{
       <View style={styles.bottom}>
         <BlinkPrimaryButton
           title={LL.SetAddressModal.setLightningAddress()}
+          accessibilityLabel={`${LL.SetAddressModal.setLightningAddress()} button`}
           loading={loading}
           disabled={!username}
           onPress={onSetLightningAddress}
