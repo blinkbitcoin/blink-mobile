@@ -14,4 +14,6 @@ Feature: As a Blink user, I want the right wallets before I type, so that I do n
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    Then I see "Loading"
+    Then I see the "Go back" icon
+    And I do not see "Add amount"
+    And I do not see "Next"

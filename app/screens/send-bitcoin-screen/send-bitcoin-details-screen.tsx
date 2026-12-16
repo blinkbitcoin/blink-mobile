@@ -407,17 +407,11 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   if (isWalletListPending || (__DEV__ && getDevScenario() === 'send:region-pending')) {
     return (
       <Screen>
-        <View
-          style={styles.walletListPendingContainer}
-          accessible
-          importantForAccessibility="yes"
-          accessibilityLabel={LL.common.loading()}
-        >
+        <View style={styles.walletListPendingContainer}>
           <ActivityIndicator
             size="large"
             color={colors.accent}
             {...testProps('send-wallet-list-pending')}
-            importantForAccessibility="no-hide-descendants"
             accessibilityLabel={LL.common.loading()}
           />
         </View>
