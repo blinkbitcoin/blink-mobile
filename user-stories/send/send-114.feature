@@ -10,11 +10,13 @@ Feature: As a Blink user, I want the reason back after closing it, so that I can
 
   Scenario: Reopen
     Given I am logged in to a custodial account
+    And my Bitcoin Balance holds 100000 sats
     And dev scenario "send:limit-error" is active
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
+    And I tap text "1"
     And I press back
     And I tap "Something went wrong"
     Then a sheet reads "A small problem"
