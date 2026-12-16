@@ -100,6 +100,20 @@ tags:
     commands:
       - tapOn:
           text: Card settings
+- extendedWaitUntil:
+    visible:
+      text: Card settings
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Card settings"'
+    when:
+      visible:
+        text: Card settings
+      notVisible:
+        text: (?-i)Card settings
+    commands:
+      - assertVisible:
+          text: Card settings
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -137,38 +151,64 @@ tags:
     commands:
       - tapOn:
           text: Replace card
-- extendedWaitUntil:
-    visible:
-      text: Replace card
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Replace card"'
-    when:
-      visible:
-        text: Replace card
-      notVisible:
-        text: (?-i)Replace card
-    commands:
-      - assertVisible:
-          text: Replace card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
-    when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
-    commands:
-      - assertVisible:
-          text: Blink Card
 - waitForAnimationToEnd:
     timeout: 5000
-- assertNotVisible:
-    text: Confirm replacement
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Damaged card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Damaged card
+- runFlow:
+    label: 'story-contract: case differs: "Damaged card"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Damaged card
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Continue
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Continue
+- extendedWaitUntil:
+    visible:
+      text: Confirm replacement
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Confirm replacement"'
+    when:
+      visible:
+        text: Confirm replacement
+      notVisible:
+        text: (?-i)Confirm replacement
+    commands:
+      - assertVisible:
+          text: Confirm replacement
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

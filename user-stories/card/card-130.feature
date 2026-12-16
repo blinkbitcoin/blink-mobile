@@ -10,6 +10,8 @@ Feature: As a cardholder of a virtual card, I want no delivery questions, so tha
 
   Scenario: A damaged virtual card
     Given a Blink Card backend is available
-    When I open "Replace card"
-    Then I see "Blink Card"
-    And I do not see "Confirm replacement"
+    And I am on "Card settings"
+    When I scroll to and tap "Replace card"
+    And I tap "Damaged card"
+    And I tap "Continue"
+    Then I see "Confirm replacement"

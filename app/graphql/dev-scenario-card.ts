@@ -88,7 +88,12 @@ export const handleCardScenario = (
   }
   const status = statusOverride ?? (scenario === 'card:frozen' ? 'LOCKED' : 'ACTIVE');
   const cardType = scenario === 'card:physical' ? 'PHYSICAL' : FIXTURE_CARD.cardType;
-  const card = { ...FIXTURE_CARD, status, cardType };
+  const card = {
+    ...FIXTURE_CARD,
+    status,
+    cardType,
+    ...(scenario === 'card:no-limits' ? { monthlyLimitCents: null } : {}),
+  };
 
   switch (op.operationName) {
     case 'card':
@@ -148,11 +153,14 @@ export const handleCardScenario = (
         merchantName: 'Bookstore',
         createdAt: new Date(Date.UTC(year, 1, 15)).toISOString(),
       };
-      const edges = [FIXTURE_CARD_TX, tx2, tx3].map((node) => ({
-        __typename: 'CardTransactionEdge',
-        cursor: node.id,
-        node,
-      }));
+      const edges =
+        scenario === 'card:no-transactions'
+          ? []
+          : [FIXTURE_CARD_TX, tx2, tx3].map((node) => ({
+              __typename: 'CardTransactionEdge',
+              cursor: node.id,
+              node,
+            }));
       return of({
         data: {
           cardTransactionsPaginated: {
@@ -218,7 +226,7 @@ export const handleCardScenario = (
           cardHolder: {
             __typename: 'CardHolder',
             dateOfBirth: '1975-04-05',
-            address: FIXTURE_CARD.shippingAddress,
+            address: scenario === 'card:no-address' ? null : FIXTURE_CARD.shippingAddress,
           },
         },
       });

@@ -11,16 +11,21 @@ Feature: As a cardholder, I want a P.O. box refused up front, so that the courie
   ("Apartado", "Apdo"), German ("Postfach") or Portuguese ("Caixa postal", "CP").
 
   Scenario: A P.O. box is refused
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I type "P.O. Box 123"
-    Then I see "Blink Card"
-    And "Continue" is disabled
-    And I do not see "Cards cannot be delivered to P.O. boxes"
+    Given dev scenario "card:physical" is active
+    And I am on "Card settings"
+    When I scroll to and tap "Replace card"
+    And I tap "Lost card"
+    And I tap "Continue"
+    And I type "P.O. Box 123" into "Address line 1"
+    And I hide the keyboard
+    Then I see "Cards cannot be delivered to P.O. boxes"
 
   Scenario: In German
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I type "Postfach 12"
-    Then I see "Blink Card"
-    And I do not see "Cards cannot be delivered to P.O. boxes"
+    Given dev scenario "card:physical" is active
+    And I am on "Card settings"
+    When I scroll to and tap "Replace card"
+    And I tap "Lost card"
+    And I tap "Continue"
+    And I type "Postfach 12" into "Address line 1"
+    And I hide the keyboard
+    Then I see "Cards cannot be delivered to P.O. boxes"

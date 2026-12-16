@@ -16,4 +16,5 @@ Feature: As a cardholder, I want to choose where the replacement goes, so that a
     And I scroll to and tap "Replace card"
     And I tap "Lost card"
     And I tap "Continue"
+    And I scroll to "Continue"
     Then "Continue" is disabled

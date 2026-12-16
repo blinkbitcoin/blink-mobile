@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:no-limits"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -84,7 +84,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Set limits
+        text: (?-i)Card settings
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -92,50 +92,64 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Set limits
+          text: (?-i)Card settings
 - runFlow:
-    label: 'story-contract: case differs: "Set limits"'
+    label: 'story-contract: case differs: "Card settings"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Set limits
+          text: Card settings
 - extendedWaitUntil:
     visible:
-      text: Card limits
+      text: Card settings
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Card settings"'
+    when:
+      visible:
+        text: Card settings
+      notVisible:
+        text: (?-i)Card settings
+    commands:
+      - assertVisible:
+          text: Card settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Card limits
 - runFlow:
     label: 'story-contract: case differs: "Card limits"'
     when:
-      visible:
-        text: Card limits
-      notVisible:
-        text: (?-i)Card limits
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
+      - tapOn:
           text: Card limits
 - extendedWaitUntil:
     visible:
-      text: Blink Card
+      text: No limit
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
+    label: 'story-contract: case differs: "No limit"'
     when:
       visible:
-        text: Blink Card
+        text: No limit
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)No limit
     commands:
       - assertVisible:
-          text: Blink Card
-- waitForAnimationToEnd:
-    timeout: 5000
-- assertNotVisible:
-    text: Monthly spending
-- waitForAnimationToEnd:
-    timeout: 5000
-- assertNotVisible:
-    text: No limit
+          text: No limit
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
