@@ -123,8 +123,8 @@ export default [
     if (field === 'Bitcoin address for refund') {
       return [type(value, dynamicText('bcrt1q...')), hideKeyboard()];
     }
-    // Phone/email validation code inputs render placeholder "000000" and auto-submit on 6 digits.
-    if (field === '6 Digit Code') return [type(value, dynamicText('000000'))];
+    // Phone/email validation code inputs carry accessibilityLabel "6 Digit Code" and auto-submit on 6 digits.
+    if (field === '6 Digit Code') return [type(value, text(field))];
     // Conversion screen amount inputs use an in-app numpad (not a native TextInput).
     const tapNumpad = (digits: string) =>
       [...digits].map((ch) => tap(ch === '.' ? dynamicText('.') : text(ch)));

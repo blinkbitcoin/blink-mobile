@@ -79,7 +79,7 @@ describe('canonical step matchers', () => {
         null,
       ],
       ['When I type "lolita" into "Search"', [type('lolita', text('Search'))], null],
-      ['When I type "000000" into "6 Digit Code"', [type('000000', dynamicText('000000'))], null],
+      ['When I type "000000" into "6 Digit Code"', [type('000000', text('6 Digit Code'))], null],
       [
         'When I type "1000" into "Bitcoin"',
         [tap(dynamicText('0 SAT')), tap(text('1')), tap(text('0')), tap(text('0')), tap(text('0'))],
@@ -94,8 +94,7 @@ describe('canonical step matchers', () => {
         'When I type "66667777" into "Phone Number"',
         [
           tap(textStartsWith('+')),
-          wait(500),
-          type('salv'),
+          type('salv', dynamicText('Enter country name')),
           tap(dynamicText('El Salvador (+503)')),
           wait(500),
           type('66667777', text('Phone Number')),
@@ -105,7 +104,7 @@ describe('canonical step matchers', () => {
       ],
       [
         'When I background and return to the app',
-        [background(), launch({ clearState: false })],
+        [background(), launch({ clearState: false, stopApp: false })],
         null,
       ],
       ['When I go offline', [setNetwork(false)], null],

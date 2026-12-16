@@ -203,7 +203,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)000000
+        text: (?-i)6 Digit Code
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -211,14 +211,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)000000
+          text: (?-i)6 Digit Code
 - runFlow:
-    label: 'story-contract: case differs: "000000"'
+    label: 'story-contract: case differs: "6 Digit Code"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "000000"
+          text: 6 Digit Code
 - inputText: "111111"
 - extendedWaitUntil:
     visible:
