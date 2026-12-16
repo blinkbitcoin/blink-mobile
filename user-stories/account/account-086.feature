@@ -13,12 +13,14 @@ Feature: As a returning user, I want a typo caught at once, so that I fix it.
   Scenario: A misspelt word
     Given I am not logged in
     And the non-custodial feature flag is on
+    And an unrestricted region is active
     When I tap "Log in / Restore"
     And I tap "Non-custodial"
     And I tap "Continue"
     And I tap "Manual backup"
     And I tap text "Word 1"
     And I type "xyz"
+    And I hide the keyboard
     And I tap text "Word 2"
     And I hide the keyboard
     Then I see "Invalid word, please check the spelling"

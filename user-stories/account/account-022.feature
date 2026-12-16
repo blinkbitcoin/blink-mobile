@@ -15,4 +15,5 @@ Feature: As a non-custodial user, I want a quick check of my notes, so that I kn
     And dev scenario "account:manual-backup-first" is active
     When I open Settings and tap "Your funds are at risk"
     And I tap "Manual backup"
-    Then I see "Welcome to non-custodial Blink"
+    Then I see "Send" and "Receive"
+    And I do not see "Your funds are at risk"

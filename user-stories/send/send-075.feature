@@ -9,7 +9,7 @@ Feature: As a Blink user, I want my own invoice treated as a transfer, so that I
   An invoice from one of the account's own wallets also opens the conversion screen.
 
   Scenario: Own invoice
-    Given my username is "maria"
+    Given I am logged in to a custodial account
     And an unrestricted region is active
     And I am on "Receive"
     When I tap "Copy"

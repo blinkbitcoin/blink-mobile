@@ -155,18 +155,36 @@ tags:
           text: Manual backup
 - extendedWaitUntil:
     visible:
-      text: Welcome to non-custodial Blink
+      text: Send
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Welcome to non-custodial Blink"'
+    label: 'story-contract: case differs: "Send"'
     when:
       visible:
-        text: Welcome to non-custodial Blink
+        text: Send
       notVisible:
-        text: (?-i)Welcome to non-custodial Blink
+        text: (?-i)Send
     commands:
       - assertVisible:
-          text: Welcome to non-custodial Blink
+          text: Send
+- extendedWaitUntil:
+    visible:
+      text: Receive
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Receive"'
+    when:
+      visible:
+        text: Receive
+      notVisible:
+        text: (?-i)Receive
+    commands:
+      - assertVisible:
+          text: Receive
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible:
+    text: Your funds are at risk
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
