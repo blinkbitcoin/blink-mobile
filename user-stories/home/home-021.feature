@@ -10,6 +10,7 @@ Feature: As a custodial user in a region winding down, I want a clear push to mi
   available, each session opens "Migrate now to a non-custodial account" with the final date.
 
   Scenario: Prompt
-    Given a sanctioned region is active
+    Given a restricted region gate is active
+    And dev scenario "account:wind-down:receive-disabled" is active
     And my account is custodial
     Then a modal titled "Migrate now to a non-custodial account" opens

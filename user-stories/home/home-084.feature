@@ -9,7 +9,8 @@ Feature: As a custodial user winding down, I want the migration one tap from the
   "Migrate now" opens the migration entry screen.
 
   Scenario: Migrate
-    Given a sanctioned region is active
+    Given a restricted region gate is active
+    And dev scenario "account:wind-down:receive-disabled" is active
     And my account is custodial
     When I press "Migrate now"
     Then I see "Move to non-custodial"

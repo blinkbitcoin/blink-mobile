@@ -9,7 +9,8 @@ Feature: As a custodial user, I want to postpone the prompt, so that I finish wh
   Closing the prompt dismisses it for the session.
 
   Scenario: Dismiss
-    Given a sanctioned region is active
+    Given a restricted region gate is active
+    And dev scenario "account:wind-down:receive-disabled" is active
     And my account is custodial
     When I press "Close"
     Then I see "Send" and "Receive"
