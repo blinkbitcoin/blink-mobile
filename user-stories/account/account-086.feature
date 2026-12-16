@@ -17,6 +17,6 @@ Feature: As a returning user, I want a typo caught at once, so that I fix it.
     And I tap "Non-custodial"
     And I tap "Continue"
     And I tap "Manual backup"
-    And I type "xyz"
+    And I type "xyz" into "Word 1"
     Then I see "Invalid word, please check the spelling"
     And "Next 6 words" is disabled
