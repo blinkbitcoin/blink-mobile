@@ -747,10 +747,10 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
 
   useEffect(() => {
     if (!__DEV__ || devScenario !== 'receive:paid') return;
-    if (requestState !== PaymentRequestState.Created) return;
+    if (requestState === PaymentRequestState.Paid) return;
     const timer = setTimeout(() => {
       setRequestState(PaymentRequestState.Paid);
-    }, 300);
+    }, 500);
     return () => clearTimeout(timer);
   }, [devScenario, requestState]);
 
