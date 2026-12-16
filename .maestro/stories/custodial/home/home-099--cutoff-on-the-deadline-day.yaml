@@ -30,6 +30,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:wind-down:pre-cutoff"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/home/home-099--cutoff-on-the-deadline-day
@@ -98,6 +105,21 @@ tags:
     commands:
       - assertVisible:
           text: Receive
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Migrate
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Migrate"'
+    when:
+      notVisible:
+        text: (?-i)Migrate
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Migrate
 - extendedWaitUntil:
     visible:
       text: Migrate
