@@ -24,6 +24,7 @@ import { surfaceColor } from "../helpers/surface-color"
 import { ContextForScreen, ContextForScreenWithTheme } from "./helper"
 import { AppStateStatus, Linking, StyleSheet, View, ViewStyle } from "react-native"
 import { light, dark } from "@app/rne-theme/colors"
+import Clipboard from "@react-native-clipboard/clipboard"
 
 const screenshotState = { isTakingScreenshot: false }
 const mockCaptureAndShare = jest.fn()
@@ -249,12 +250,24 @@ describe("SendBitcoinCompletedScreen actions", () => {
     expect(mockPopToTop).toHaveBeenCalledTimes(1)
   })
 
-  it("keeps Close out of the shared receipt image", () => {
+  it("shares the logo and the card only, without the buttons", () => {
+    renderReceipt()
+
+    const shot = within(screen.getByTestId("view-shot"))
+    expect(shot.getByText("$0.03")).toBeTruthy()
+    expect(shot.getByText(LL.SendBitcoinScreen.feeLabel())).toBeTruthy()
+    expect(shot.queryByText(LL.common.share())).toBeNull()
+    expect(shot.queryByText(LL.common.close())).toBeNull()
+    expect(shot.queryByTestId("close")).toBeNull()
+  })
+
+  it("keeps the screen as it is while the image is taken", () => {
     screenshotState.isTakingScreenshot = true
     renderReceipt()
 
-    expect(screen.getByText("$0.03")).toBeTruthy()
-    expect(screen.queryByText(LL.common.close())).toBeNull()
+    expect(screen.getByTestId("close")).toBeTruthy()
+    expect(screen.getByText(LL.common.share())).toBeTruthy()
+    expect(screen.getByText(LL.common.close())).toBeTruthy()
   })
 
   it("bolds the amount and the row values and leaves the labels and SAT line regular", () => {
@@ -881,9 +894,7 @@ describe("SendBitcoinCompletedScreen", () => {
       expect(mockCaptureAndShare).toHaveBeenCalled()
     })
 
-    it("drops the close button out of the capture while sharing", () => {
-      screenshotState.isTakingScreenshot = true
-
+    it("leaves the close button out of the capture", () => {
       render(
         <ContextForScreen>
           <SuccessAction route={timedRoute} />
@@ -894,7 +905,8 @@ describe("SendBitcoinCompletedScreen", () => {
         jest.advanceTimersByTime(2300)
       })
 
-      expect(screen.queryByTestId("close")).toBeNull()
+      expect(screen.getByTestId("close")).toBeTruthy()
+      expect(within(screen.getByTestId("view-shot")).queryByTestId("close")).toBeNull()
     })
   })
 
@@ -1187,6 +1199,183 @@ describe("SendBitcoinCompletedScreen success action surface", () => {
         screen.findByText(urlRoute.params.successAction.url),
       )
       expect(surfaceColor(url)).toBe(grey7)
+    })
+  })
+})
+
+describe("SendBitcoinCompletedScreen copy on tap", () => {
+  const invoice =
+    "lnbc1p5t8x87upp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq0qq0dcam0c"
+  const copyRoute = {
+    key: "sendBitcoinCompleted",
+    name: "sendBitcoinCompleted",
+    params: {
+      status: "SUCCESS",
+      currencyAmount: "$0.03",
+      satAmount: "25 SAT",
+      currencyFeeAmount: "$0.00",
+      satFeeAmount: "0 SAT",
+      destination: invoice,
+      paymentType: "lightning",
+      createdAt: 1747691078,
+    },
+  } as const
+
+  let LL: ReturnType<typeof i18nObject>
+
+  const renderCopyReceipt = (graphqlMocks = mocks) => {
+    render(
+      <ContextForScreen>
+        <MockedProvider mocks={graphqlMocks} cache={createCache()}>
+          <IsAuthedContextProvider value={true}>
+            <SendBitcoinCompletedScreen route={copyRoute} />
+          </IsAuthedContextProvider>
+        </MockedProvider>
+      </ContextForScreen>,
+    )
+    act(() => {
+      jest.advanceTimersByTime(2300)
+    })
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    loadLocale("en")
+    LL = i18nObject("en")
+    screenshotState.isTakingScreenshot = false
+  })
+
+  it("copies the whole invoice from the Recipient row, not the shortened one", () => {
+    renderCopyReceipt()
+
+    expect(screen.queryByText(invoice)).toBeNull()
+    fireEvent.press(screen.getByTestId(`${LL.SendBitcoinScreen.recipient()} row`))
+
+    expect(Clipboard.setString).toHaveBeenCalledWith(invoice)
+  })
+
+  it("copies the sender's username from the Sender row", async () => {
+    renderCopyReceipt()
+
+    await screen.findByText("test1")
+    fireEvent.press(screen.getByTestId(`${LL.SendBitcoinScreen.sender()} row`))
+
+    expect(Clipboard.setString).toHaveBeenCalledWith("test1")
+  })
+
+  it("does not make a fallback sender name tappable", () => {
+    renderCopyReceipt([])
+
+    expect(screen.getByText(LL.common.blinkUser())).toBeTruthy()
+    expect(screen.getByTestId(`${LL.SendBitcoinScreen.recipient()} row`)).toBeTruthy()
+    expect(screen.queryByTestId(`${LL.SendBitcoinScreen.sender()} row`)).toBeNull()
+  })
+
+  it("leaves the Fee, Time and Type rows untappable", () => {
+    renderCopyReceipt()
+
+    expect(screen.getByTestId(`${LL.SendBitcoinScreen.recipient()} row`)).toBeTruthy()
+    expect(screen.queryByTestId(`${LL.SendBitcoinScreen.feeLabel()} row`)).toBeNull()
+    expect(screen.queryByTestId(`${LL.SendBitcoinScreen.time()} row`)).toBeNull()
+    expect(screen.queryByTestId(`${LL.SendBitcoinScreen.type()} row`)).toBeNull()
+  })
+})
+
+/** With no fiat price, review formats the display amount in sats too, so the amount and
+ *  fee arrive with both halves the same, or with the display half empty. */
+describe("SendBitcoinCompletedScreen without a price", () => {
+  const routeWith = (amounts: {
+    currencyAmount: string
+    satAmount: string
+    currencyFeeAmount: string
+    satFeeAmount: string
+  }) =>
+    ({
+      key: "sendBitcoinCompleted",
+      name: "sendBitcoinCompleted",
+      params: {
+        status: "SUCCESS",
+        ...amounts,
+        destination: "alice",
+        paymentType: "intraledger",
+        createdAt: 1747691078,
+      },
+    }) as const
+
+  const renderWith = (route: ReturnType<typeof routeWith>) => {
+    render(
+      <ContextForScreen>
+        <MockedScreen route={route} />
+      </ContextForScreen>,
+    )
+    act(() => {
+      jest.advanceTimersByTime(2300)
+    })
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    loadLocale("en")
+    screenshotState.isTakingScreenshot = false
+  })
+
+  it("prints a sats-only amount once, not twice", () => {
+    renderWith(
+      routeWith({
+        currencyAmount: "1,000 SAT",
+        satAmount: "1,000 SAT",
+        currencyFeeAmount: "21 SAT",
+        satFeeAmount: "21 SAT",
+      }),
+    )
+
+    const header = within(screen.getByTestId("Receipt Amount"))
+    expect(header.getAllByText("1,000 SAT")).toHaveLength(1)
+    expect(screen.getByText("21 SAT")).toBeTruthy()
+    expect(screen.queryByText("21 SAT (21 SAT)")).toBeNull()
+  })
+
+  it("still shows the fee when only its sats are known", () => {
+    renderWith(
+      routeWith({
+        currencyAmount: "",
+        satAmount: "1,000 SAT",
+        currencyFeeAmount: "",
+        satFeeAmount: "21 SAT",
+      }),
+    )
+
+    expect(screen.getByText(i18nObject("en").SendBitcoinScreen.feeLabel())).toBeTruthy()
+    expect(screen.getByText("21 SAT")).toBeTruthy()
+  })
+})
+
+describe("SendBitcoinCompletedScreen close button", () => {
+  const modes = [
+    { mode: "light", surfaceInteractive: light.surfaceInteractive },
+    { mode: "dark", surfaceInteractive: dark.surfaceInteractive },
+  ] as const
+
+  modes.forEach(({ mode, surfaceInteractive }) => {
+    it(`sits on a surfaceInteractive circle in ${mode} mode`, () => {
+      render(
+        <ContextForScreenWithTheme mode={mode}>
+          <MockedScreen route={timedRoute} />
+        </ContextForScreenWithTheme>,
+      )
+      act(() => {
+        jest.advanceTimersByTime(2300)
+      })
+
+      const filled = screen
+        .getByTestId("close")
+        .findAll((node) => Boolean(StyleSheet.flatten(node.props.style)?.backgroundColor))
+        .map((node) => StyleSheet.flatten(node.props.style))
+      expect(filled[0]).toMatchObject({
+        backgroundColor: surfaceInteractive,
+        width: 32,
+        height: 32,
+      })
     })
   })
 })

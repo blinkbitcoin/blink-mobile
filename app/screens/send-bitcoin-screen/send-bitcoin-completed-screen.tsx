@@ -12,7 +12,7 @@ import {
 } from "@app/components/success-animation"
 import { SuccessActionComponent } from "@app/components/success-action"
 import { useSettingsScreenQuery } from "@app/graphql/generated"
-import { useScreenshot } from "@app/hooks"
+import { useClipboard, useScreenshot } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { RouteProp, useNavigation } from "@react-navigation/native"
@@ -164,6 +164,9 @@ const PaymentDetailsSection: React.FC<{
   satFeeAmount?: string
   currencyFeeAmount?: string
   usernameTitle: string
+  /** The sender's own username, when they have one; the "Blink user" fallback is not
+   *  worth copying. */
+  username?: string
   destination?: string
   createdAt?: number
   paymentType?: PaymentDetailType
@@ -175,6 +178,7 @@ const PaymentDetailsSection: React.FC<{
   satFeeAmount,
   currencyFeeAmount,
   usernameTitle,
+  username,
   destination,
   createdAt,
   paymentType,
@@ -182,14 +186,30 @@ const PaymentDetailsSection: React.FC<{
   LL,
 }) => {
   const styles = useStyles()
+  const { copyToClipboard } = useClipboard()
 
   const formattedTime = createdAt
     ? formatUnixTimestampYMDHM({ timestampSeconds: createdAt })
     : ""
 
-  /** Sats lead only when there is no display amount to lead with. */
+  /** Sats lead only when there is no display amount to lead with. With no fiat price the
+   *  display currency is sats too, so a second line that repeats the first is dropped. */
   const amountTitle = currencyAmount || satAmount
-  const amountSubtitle = currencyAmount ? satAmount : undefined
+  const amountSubtitle =
+    currencyAmount && satAmount !== currencyAmount ? satAmount : undefined
+  const feeText = currencyFeeAmount || satFeeAmount
+  const feeSubValue =
+    currencyFeeAmount && satFeeAmount !== currencyFeeAmount ? satFeeAmount : undefined
+
+  /** Tapping Sender or Recipient copies it in full, with no hint on the row. */
+  const copySender = username ? () => copyToClipboard({ content: username }) : undefined
+  const copyRecipient = destination
+    ? () =>
+        copyToClipboard({
+          content: destination,
+          message: LL.SendBitcoinConfirmationScreen.copiedDestination(),
+        })
+    : undefined
 
   return (
     <View style={styles.receiptCard}>
@@ -211,17 +231,18 @@ const PaymentDetailsSection: React.FC<{
 
       <SuccessActionComponent
         title={LL.SendBitcoinScreen.feeLabel()}
-        text={currencyFeeAmount}
-        subValue={satFeeAmount}
+        text={feeText}
+        subValue={feeSubValue}
         inlineSubValue
         titleStyle={styles.rowTitle}
         key="fee"
-        visible={Boolean(currencyFeeAmount)}
+        visible={Boolean(feeText)}
       />
       <SuccessActionComponent
         title={LL.SendBitcoinScreen.sender()}
         text={usernameTitle}
         titleStyle={styles.rowTitle}
+        onPress={copySender}
         key="sender"
         visible={Boolean(usernameTitle)}
       />
@@ -233,6 +254,7 @@ const PaymentDetailsSection: React.FC<{
             : destination
         }
         titleStyle={styles.rowTitle}
+        onPress={copyRecipient}
         key="recipient"
         visible={Boolean(destination)}
       />
@@ -265,16 +287,22 @@ const PaymentDetailsSection: React.FC<{
 }
 
 const HeaderSection: React.FC<{
-  isTakingScreenshot: boolean
   onClose: () => void
-}> = ({ isTakingScreenshot, onClose }) => {
+}> = ({ onClose }) => {
   const styles = useStyles()
-
-  if (isTakingScreenshot) return null
+  const {
+    theme: { colors },
+  } = useTheme()
 
   return (
     <View style={styles.headerContainer}>
-      <GaloyIconButton iconOnly size="large" name="close" onPress={onClose} />
+      <GaloyIconButton
+        name="close"
+        size={32}
+        iconSize={20}
+        backgroundColor={colors.surfaceInteractive}
+        onPress={onClose}
+      />
     </View>
   )
 }
@@ -316,7 +344,7 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
   const noteMessage = successActionMessage || note?.trim() || ""
   const Logo = mode === "dark" ? LogoDarkMode : LogoLightMode
 
-  const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef)
+  const { captureAndShare } = useScreenshot(viewRef)
 
   useEffect(() => {
     if (!showSuccessIcon) return
@@ -373,49 +401,40 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
 
   return (
     <Screen headerShown={false}>
-      <HeaderSection
-        isTakingScreenshot={isTakingScreenshot}
-        onClose={handleNavigateHome}
-      />
+      <HeaderSection onClose={handleNavigateHome} />
 
-      <ViewShot ref={viewRef} style={styles.viewShot}>
-        <View style={styles.screenContainer}>
+      {/* The shared image is the logo and the card only, captured in place: nothing on
+          screen hides or moves for it, and a receipt taller than the screen is shared
+          whole. */}
+      <ScrollView style={styles.container}>
+        <ViewShot ref={viewRef} style={styles.viewShot}>
           <View style={styles.logoWrap}>
             <Logo width={176} height={53.4} viewBox={LOGO_ARTWORK_VIEW_BOX} />
           </View>
+          <PaymentDetailsSection
+            currencyAmount={currencyAmount}
+            satAmount={satAmount}
+            satFeeAmount={satFeeAmount}
+            currencyFeeAmount={currencyFeeAmount}
+            usernameTitle={usernameTitle}
+            username={data?.me?.username ?? undefined}
+            destination={destination}
+            createdAt={createdAt}
+            paymentType={paymentType}
+            noteMessage={noteMessage}
+            LL={LL}
+          />
+        </ViewShot>
+      </ScrollView>
 
-          <View style={styles.container}>
-            <ScrollView>
-              <PaymentDetailsSection
-                currencyAmount={currencyAmount}
-                satAmount={satAmount}
-                satFeeAmount={satFeeAmount}
-                currencyFeeAmount={currencyFeeAmount}
-                usernameTitle={usernameTitle}
-                destination={destination}
-                createdAt={createdAt}
-                paymentType={paymentType}
-                noteMessage={noteMessage}
-                LL={LL}
-              />
-            </ScrollView>
-          </View>
-
-          {!isTakingScreenshot && (
-            <View style={styles.actions}>
-              <GaloyPrimaryButton
-                onPress={captureAndShare}
-                title={LL.common.share()}
-                underlayColor="transparent"
-              />
-              <GaloySecondaryButton
-                title={LL.common.close()}
-                onPress={handleNavigateHome}
-              />
-            </View>
-          )}
-        </View>
-      </ViewShot>
+      <View style={styles.actions}>
+        <GaloyPrimaryButton
+          onPress={captureAndShare}
+          title={LL.common.share()}
+          underlayColor="transparent"
+        />
+        <GaloySecondaryButton title={LL.common.close()} onPress={handleNavigateHome} />
+      </View>
     </Screen>
   )
 }
@@ -425,27 +444,22 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: "row",
     justifyContent: "flex-end",
     alignItems: "center",
-    padding: 16,
-    paddingBottom: 6,
-  },
-  screenContainer: {
-    flexGrow: 1,
-    marginHorizontal: 20,
+    height: 60,
+    paddingHorizontal: 14,
   },
   viewShot: {
-    flexGrow: 1,
     backgroundColor: colors.backgroundDefault,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
   },
   completedText: {
     textAlign: "center",
     marginTop: 20,
     marginHorizontal: 28,
   },
-  /** Figma puts the logo 30 under a 60-high header; this header is 73 high (16 + the
-   *  51 close button + 6), so 17 lands the logo at the same 90. */
   logoWrap: {
     alignItems: "center",
-    paddingTop: 17,
+    paddingTop: 30,
     paddingBottom: 40,
   },
   container: {
@@ -454,6 +468,7 @@ const useStyles = makeStyles(({ colors }) => ({
   actions: {
     gap: 10,
     marginTop: 10,
+    marginHorizontal: 20,
     marginBottom: 20,
   },
   receiptCard: {

@@ -11,6 +11,7 @@ type SuccessActionComponentProps = {
   subValue?: string
   inlineSubValue?: boolean
   titleStyle?: StyleProp<TextStyle>
+  onPress?: () => void
 }
 
 export enum SuccessActionTag {
@@ -26,6 +27,7 @@ export const SuccessActionComponent: React.FC<SuccessActionComponentProps> = ({
   subValue,
   inlineSubValue,
   titleStyle,
+  onPress,
 }) => {
   const styles = useStyles()
 
@@ -40,6 +42,7 @@ export const SuccessActionComponent: React.FC<SuccessActionComponentProps> = ({
         subValue={subValue}
         inlineSubValue={inlineSubValue}
         titleStyle={titleStyle}
+        onPress={onPress}
       />
     </View>
   )

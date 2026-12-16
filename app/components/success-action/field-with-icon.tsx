@@ -1,5 +1,5 @@
 import React from "react"
-import { View, Linking, StyleProp, TextStyle } from "react-native"
+import { View, Linking, Pressable, StyleProp, TextStyle } from "react-native"
 import { makeStyles, Text } from "@rn-vui/themed"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { testProps } from "@app/utils/testProps"
@@ -17,6 +17,8 @@ type FieldWithEventProps = {
   /** Puts the sub value on the value's line, `$0.20 (21 SAT)`, instead of under it. */
   inlineSubValue?: boolean
   titleStyle?: StyleProp<TextStyle>
+  /** Makes the whole row tappable, with no change to how it looks. */
+  onPress?: () => void
 }
 
 export const FieldWithEvent = ({
@@ -25,6 +27,7 @@ export const FieldWithEvent = ({
   subValue,
   inlineSubValue = false,
   titleStyle,
+  onPress,
 }: FieldWithEventProps) => {
   const styles = useStyles()
   const { LL } = useI18nContext()
@@ -46,8 +49,13 @@ export const FieldWithEvent = ({
     ? `${textData.text} (${subValue})`.trim()
     : textData.text
 
+  const Row = onPress ? Pressable : View
+
   return (
-    <View style={styles.successActionFieldContainer}>
+    <Row
+      style={styles.successActionFieldContainer}
+      {...(onPress && { onPress, accessibilityRole: "button", testID: `${title} row` })}
+    >
       <Text style={[styles.titleFieldBackground, titleStyle]} type={"p3"}>
         {title}
       </Text>
@@ -78,7 +86,7 @@ export const FieldWithEvent = ({
           )}
         </View>
       </View>
-    </View>
+    </Row>
   )
 }
 
