@@ -20,6 +20,7 @@ const DRAWN = {
   lightningAddressPlaceholder: 'SatoshiNakamoto',
   qrCodeA11y: 'QR-Code',
   setLightningAddressButtonA11y: 'Set Lightning address button',
+  confirmButtonA11y: 'Confirm button',
   unclaimedDepositBannerA11y: 'unclaimed-deposit-banner',
   copiedDescription: 'Description has been copied to clipboard',
   depositFeePrefix: 'Deposit fee:',
