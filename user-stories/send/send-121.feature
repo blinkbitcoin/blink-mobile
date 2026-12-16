@@ -10,9 +10,12 @@ Feature: As a non-custodial user, I want a way forward after a failed quote, so 
 
   Scenario: Other failure
     Given my active account is non-custodial
+    And my Bitcoin Balance holds 100000 sats
     And dev scenario "send:fee-other-error" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
+    And I enter "1000" sats on the keypad
     And I tap "Next"
     Then a sheet reads "A small problem"
     And I see "Change amount"
