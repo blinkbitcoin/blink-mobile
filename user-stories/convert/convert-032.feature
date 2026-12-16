@@ -16,4 +16,5 @@ Feature: As a non-custodial user, I want no confirmation before the fee is known
     When I type "2" into "Dollar"
     And I tap "Review transfer"
     Then I see "Confirm transfer"
-    And I see "Transfer fee"
+    When I scroll to "Transfer fee"
+    Then I see "Transfer fee"
