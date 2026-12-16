@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { WalletCurrency } from '@app/graphql/generated';
 import { usePriceConversion } from '@app/hooks';
 import { useSendWallets } from '@app/screens/send-bitcoin-screen/hooks/use-send-wallets';
@@ -61,6 +62,38 @@ export const useInvestmentFunding = (
       };
     }, empty);
   }, [wallets, btcWallet, convertMoneyAmount]);
+
+  if (__DEV__) {
+    const scenario = getDevScenario();
+    if (
+      scenario === 'card:invest:transfer' ||
+      scenario === 'card:invest:invoice-fail' ||
+      scenario === 'card:invest:covered'
+    ) {
+      return {
+        ...resolveInvestmentFunding({
+          largestWalletUsd: totalUsd,
+          combinedUsd: totalUsd,
+          totalUsd,
+        }),
+        balanceCurrency: WalletCurrency.Btc,
+        balanceWalletId: btcWallet?.id ?? 'fixture-btc-wallet',
+        isLoading: false,
+      };
+    }
+    if (scenario === 'card:invest:split') {
+      return {
+        ...resolveInvestmentFunding({
+          largestWalletUsd: totalUsd * 0.6,
+          combinedUsd: totalUsd * 1.2,
+          totalUsd,
+        }),
+        balanceCurrency: WalletCurrency.Btc,
+        balanceWalletId: btcWallet?.id ?? 'fixture-btc-wallet',
+        isLoading: false,
+      };
+    }
+  }
 
   return {
     ...resolveInvestmentFunding({ largestWalletUsd, combinedUsd, totalUsd }),

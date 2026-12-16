@@ -12,7 +12,7 @@ Feature: As an investor, I want to be told to consolidate, so that I do not depo
   transfer between wallets.
 
   Scenario: Split funds
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Convert"
+    Given dev scenario "card:invest:split" is active
+    When I open the deep link "blink://card"
     Then I see "Your funds are split"
+    And I see "Convert"

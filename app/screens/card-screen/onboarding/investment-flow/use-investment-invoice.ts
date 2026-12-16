@@ -1,4 +1,5 @@
 import { gql } from '@apollo/client';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useLnInvoiceCreateOnBehalfOfRecipientMutation } from '@app/graphql/generated';
 import { reportError } from '@app/utils/error-logging';
 import * as React from 'react';
@@ -60,6 +61,16 @@ export const useInvestmentInvoice = (): {
 
   const requestInvoice = React.useCallback(
     async (recipientWalletId: string, satoshis: number) => {
+      if (__DEV__) {
+        const scenario = getDevScenario();
+        if (scenario === 'card:invest:invoice-fail') return null;
+        if (scenario === 'card:invest:transfer') {
+          return {
+            paymentRequest:
+              'lnbcrt10u1p04uyqqpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypsdqvv4u8q6tjv4jqxqzpucqpf2z5lhuevq3d5lfjslgnfzr4377m5qxp0s66ltk7j96n65nxz4xkspvsjse4ywgnxlfr6ex0ymze2r23yht0g08z5l0sjmml2ukqcmxsqjl0lae',
+          };
+        }
+      }
       try {
         const { data } = await createInvoice({
           variables: {

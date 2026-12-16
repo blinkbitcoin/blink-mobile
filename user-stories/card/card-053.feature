@@ -12,8 +12,8 @@ Feature: As an investor, I want to pay from the app, so that the investment sett
   subscription", and opens the send flow on it from the wallet that holds the most.
 
   Scenario: Paying
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
+    Given dev scenario "card:invest:transfer" is active
+    When I open the deep link "blink://card"
+    Then I see "Transfer your investment"
     When I tap "Continue"
-    And I tap "Transfer your investment"
-    Then I see "Blink Card"
+    Then I see "Send to"

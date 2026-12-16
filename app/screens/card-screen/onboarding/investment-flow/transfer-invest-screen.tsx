@@ -2,6 +2,7 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import { CloseHeader } from '@app/components/close-header';
 import { IconHero } from '@app/components/icon-hero';
 import { Screen } from '@app/components/screen';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -29,7 +30,13 @@ export const TransferInvestScreen: React.FC = () => {
 
   const terms = React.useMemo(() => resolveInvestmentTerms(selectedAmountUsd), [selectedAmountUsd]);
 
-  const { cardInvestmentDepositBtcWalletId } = useRemoteConfig();
+  const { cardInvestmentDepositBtcWalletId: rawDepositWalletId } = useRemoteConfig();
+  const cardInvestmentDepositBtcWalletId =
+    rawDepositWalletId ||
+    (__DEV__ &&
+    (getDevScenario() === 'card:invest:transfer' || getDevScenario() === 'card:invest:invoice-fail')
+      ? 'fixture-deposit-wallet'
+      : '');
   const { hasEnoughBalance, balanceWalletId, isLoading } = useInvestmentFunding(terms.totalUsd);
   const totalSats = useInvestmentSats(terms.totalUsd);
   const { requestInvoice, isRequesting } = useInvestmentInvoice();

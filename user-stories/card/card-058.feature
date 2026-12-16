@@ -16,6 +16,6 @@ Feature: As an investor, I want the shortfall screen to step aside when I have t
     Then I see "Blink Card"
 
   Scenario: Topped up while looking
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
+    Given dev scenario "card:invest:covered" is active
+    When I open the deep link "blink://card"
     Then I see "Transfer your investment"

@@ -92,6 +92,29 @@ const CardDashboardScreenContent: React.FC = () => {
     } else if (devScenario === 'card:invest:pending') {
       openedDevInvest.current = true;
       navigation.navigate('cardOnboardingDepositPendingScreen');
+    } else if (
+      devScenario === 'card:invest:transfer' ||
+      devScenario === 'card:invest:invoice-fail'
+    ) {
+      openedDevInvest.current = true;
+      navigation.navigate('cardOnboardingTransferInvestScreen', {
+        selectedAmountUsd: 25_000,
+        settlementSats: 25_000_000,
+      });
+    } else if (devScenario === 'card:invest:split') {
+      openedDevInvest.current = true;
+      navigation.navigate('cardOnboardingInsufficientBalanceScreen', {
+        selectedAmountUsd: 25_000,
+      });
+    } else if (devScenario === 'card:invest:covered') {
+      openedDevInvest.current = true;
+      navigation.navigate('cardOnboardingTransferInvestScreen', {
+        selectedAmountUsd: 25_000,
+        settlementSats: 25_000_000,
+      });
+      navigation.navigate('cardOnboardingInsufficientBalanceScreen', {
+        selectedAmountUsd: 25_000,
+      });
     }
   }, [isFocused, devScenario, navigation]);
 
