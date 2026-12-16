@@ -320,6 +320,8 @@ appId: ${APP_ID}
             - extendedWaitUntil:
                 visible: 'Balances|Home|Secure your funds'
                 timeout: 10000
+            - waitForAnimationToEnd:
+                timeout: 3000
             - runFlow:
                 when:
                   visible: 'Secure your funds'
