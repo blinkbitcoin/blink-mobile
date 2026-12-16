@@ -72,7 +72,8 @@ export const useShippingAddressDraft = (
   if (
     !isCountrySettled &&
     detectedCountry &&
-    !(__DEV__ && getDevScenario() === 'card:no-address')
+    !(__DEV__ && getDevScenario() === 'card:no-address') &&
+    !shouldPrefillDevAddress()
   ) {
     setIsCountrySettled(true);
     setDraft((prev) => ({
