@@ -13,6 +13,7 @@ Feature: As a non-custodial user, I want to see a deposit that is on its way, so
     Given my active account is non-custodial
     And dev scenario "sc:unclaimed:claiming" is active
     When I tap the unclaimed deposits banner
+    And I tap "Claim now"
     Then I see "Claiming..."
     And I do not see "Claim now"
     And I do not see "Refund"

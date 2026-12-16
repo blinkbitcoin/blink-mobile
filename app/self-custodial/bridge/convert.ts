@@ -884,12 +884,17 @@ const toConvertQuote = (
 };
 
 let convertErrorOnceUsed = false;
+let lastConvertQuoteScenario: string | undefined;
 
 export const createGetConversionQuote =
   (sdk: BreezSdkInterface): GetConversionQuoteAdapter =>
   async (params) => {
     if (__DEV__) {
       const scenario = getDevScenario();
+      if (scenario !== lastConvertQuoteScenario) {
+        lastConvertQuoteScenario = scenario;
+        convertErrorOnceUsed = false;
+      }
       if (scenario === 'convert:quote-pending') return new Promise(() => {});
       if (scenario === 'convert:quote-error') throw new Error('Conversion quote failed');
       if (scenario === 'convert:quote-error-once') {

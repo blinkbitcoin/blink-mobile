@@ -13,4 +13,5 @@ Feature: As a non-custodial user, I want an empty screen explained, so that I am
     And dev scenario "sc:unclaimed" is active
     When I tap the unclaimed deposits banner
     And I tap "Claim now"
+    And I tap "Claim now"
     Then I see "Unable to claim this deposit"

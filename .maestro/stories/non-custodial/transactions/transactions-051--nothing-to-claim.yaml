@@ -58,6 +58,28 @@ tags:
     commands:
       - tapOn:
           text: Claim now
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Claim now
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Claim now
+- runFlow:
+    label: 'story-contract: case differs: "Claim now"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Claim now
 - extendedWaitUntil:
     visible:
       text: Unable to claim this deposit
