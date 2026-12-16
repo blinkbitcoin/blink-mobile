@@ -7,6 +7,7 @@ import { PERCENTAGE_OPTIONS, PercentageSelector } from '@app/components/percenta
 import { Screen } from '@app/components/screen';
 import { AmountInputScreen, ConvertInputType } from '@app/components/transfer-amount-input';
 import { WalletAmountRow, WalletToggleButton } from '@app/components/wallet-selector';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   useConversionScreenQuery,
   useRealtimePriceQuery,
@@ -100,8 +101,10 @@ export const ConversionDetailsScreen = () => {
   const dollarBalanceGuard = useDollarBalanceRestrictionGuard({ enabled: isGuardEnabled });
   const transferGuard = useTransferBlockedGuard({ enabled: isGuardEnabled });
 
-  const isRefused = dollarBalanceGuard.isGated || transferGuard.isGated;
-  const isRegionPending = dollarBalanceGuard.isRegionPending || transferGuard.isRegionPending;
+  const devRegionPending = __DEV__ && getDevScenario() === 'convert:region-pending';
+  const isRefused = !devRegionPending && (dollarBalanceGuard.isGated || transferGuard.isGated);
+  const isRegionPending =
+    devRegionPending || dollarBalanceGuard.isRegionPending || transferGuard.isRegionPending;
 
   /** A refusal is already navigating the user away, so there is nothing to render. */
   if (isRefused) return null;
