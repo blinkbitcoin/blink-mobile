@@ -13,7 +13,9 @@ Feature: As a Blink user, I want my settings sorted into groups, so that I find 
   Scenario: A custodial Level 1 account sees every group
     Given I am logged in to a custodial account at Level 1
     When I open Settings
-    Then I see "Account", "Ways to get paid" and "Login methods"
+    Then I see "Account" and "Ways to get paid"
+    When I scroll to "Login methods"
+    Then I see "Login methods"
     When I scroll to "Preferences"
     Then I see "Preferences" and "Security and Privacy"
     When I scroll to "Support"

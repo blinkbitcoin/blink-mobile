@@ -13,7 +13,7 @@ Feature: As a Blink user, I want a paid address remembered, so that the next pay
     Given the user "alice" exists
     And my Bitcoin Balance holds 10000 sats
     And I am on "Send"
-    When I type "alice@10.0.2.2:3000" into "Invoice or Address"
+    When I type "alice" into "Invoice or Address"
     And I tap "Next"
     And I tap text "alice@10.0.2.2:3000 is the right address."
     And I tap "I'm 100% sure"

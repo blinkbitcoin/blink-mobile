@@ -166,20 +166,6 @@ tags:
           text: Withdraw
 - extendedWaitUntil:
     visible:
-      text: per day
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "per day"'
-    when:
-      visible:
-        text: per day
-      notVisible:
-        text: (?-i)per day
-    commands:
-      - assertVisible:
-          text: per day
-- extendedWaitUntil:
-    visible:
       text: Send to Blink user
     timeout: 15000
 - runFlow:

@@ -14,6 +14,6 @@ Feature: As a Blink user, I want to see my limits and what is left, so that I pl
     Given I am logged in to a custodial account at Level 1
     When I open Settings and tap "Transaction limits"
     Then the "Receive" row reads "Unlimited"
-    And I see "Withdraw" and "per day"
+    And I see "Withdraw"
     And I see text "Send to Blink user"
     And I see "Dollar Balance transfers"

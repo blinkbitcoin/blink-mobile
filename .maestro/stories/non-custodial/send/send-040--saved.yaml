@@ -127,7 +127,7 @@ tags:
     commands:
       - tapOn:
           text: Invoice or Address
-- inputText: alice@10.0.2.2:3000
+- inputText: alice
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000

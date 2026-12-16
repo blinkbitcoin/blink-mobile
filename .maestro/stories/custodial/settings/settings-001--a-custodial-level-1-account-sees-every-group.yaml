@@ -113,6 +113,21 @@ tags:
     commands:
       - assertVisible:
           text: Ways to get paid
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Login methods
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Login methods"'
+    when:
+      notVisible:
+        text: (?-i)Login methods
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Login methods
 - extendedWaitUntil:
     visible:
       text: Login methods
