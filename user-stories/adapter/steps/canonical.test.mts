@@ -93,6 +93,12 @@ describe('canonical step matchers', () => {
         ],
         null,
       ],
+      [
+        'When I slide the amount slider to the end',
+        [swipe('right', a11y('Slide to select amount'))],
+        null,
+      ],
+      ['When I tap the middle of the amount slider', [tap(a11y('Slide to select amount'))], null],
       ['When I choose Enhanced Mode', [tap(textMatches('Enhanced\\s+Mode'))], null],
       ['When I choose Incognito Mode', [tap(textMatches('Incognito\\s+Mode'))], null],
       [

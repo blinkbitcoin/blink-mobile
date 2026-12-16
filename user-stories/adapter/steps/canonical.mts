@@ -148,6 +148,10 @@ export default [
     wait(1500),
     swipe('right', textMatches('Transfer .+ to .+')),
   ]),
+  When('I slide the amount slider to the end', () => [
+    swipe('right', a11y('Slide to select amount')),
+  ]),
+  When('I tap the middle of the amount slider', () => [tap(a11y('Slide to select amount'))]),
   When('I choose Enhanced Mode', () => [tap(textMatches('Enhanced\\s+Mode'))]),
   When('I choose Incognito Mode', () => [tap(textMatches('Incognito\\s+Mode'))]),
   When('I select country {string}', (country) => [

@@ -14,4 +14,5 @@ Feature: As a Blink user, I want to empty a balance in one move, so that I do no
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    Then I see text "100%"
+    And I slide the amount slider to the end
+    Then I see text "10,000 SAT"

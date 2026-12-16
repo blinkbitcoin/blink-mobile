@@ -15,4 +15,5 @@ Feature: As a Blink user, I want to slide to a share of my balance, so that I ca
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    Then I see text "50%"
+    And I tap the middle of the amount slider
+    Then I see text "5,000 SAT"

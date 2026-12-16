@@ -3,13 +3,14 @@
 #
 # send-075: Paying your own invoice goes to Transfer
 @id:send-075 @area:send @group:destination @no-shot:none
-@any
+@custodial
 Feature: As a Blink user, I want my own invoice treated as a transfer, so that I do not pay myself through Lightning.
 
   An invoice from one of the account's own wallets also opens the conversion screen.
 
   Scenario: Own invoice
-    Given I am on "Receive"
+    Given my username is "maria"
+    And I am on "Receive"
     When I tap "Copy"
     And I press back
     And I tap "Send"

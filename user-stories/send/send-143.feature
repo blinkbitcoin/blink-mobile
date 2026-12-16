@@ -15,6 +15,6 @@ Feature: As a Blink user, I want a send-all that would leave nothing refused, so
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I tap text "100%"
+    And I slide the amount slider to the end
     And I tap "Next"
     Then I see "The network fee is more than the amount you're sending"

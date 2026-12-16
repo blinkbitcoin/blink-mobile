@@ -15,4 +15,6 @@ Feature: As a Blink user, I want to pay a friend by their phone number, so that 
     When I select country "El Salvador (+503)"
     And I type "66667778" into "Phone Number"
     And I tap "Next"
+    And I tap "is the right address."
+    And I tap "I'm 100% sure"
     Then I see "Add amount"
