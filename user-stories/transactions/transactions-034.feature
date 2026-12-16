@@ -13,4 +13,4 @@ Feature: As a Blink user, I want only money that arrived highlighted, so that my
     And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
     Then I see "Transaction History"
-    And I see text "500"
+    And I see text "IntraLedger"

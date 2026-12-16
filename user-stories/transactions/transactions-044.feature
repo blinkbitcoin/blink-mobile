@@ -12,7 +12,7 @@ Feature: As a Blink user, I want to inspect an invoice, so that I can check what
     Given I am logged in
     And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
-    And I tap "Lightning"
+    And I tap text "1,000"
     And the user taps the arrow icon on the "Payment Request" row
     And I wait 2 seconds
     And I background and return to the app
