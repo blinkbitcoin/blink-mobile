@@ -104,7 +104,7 @@ export const fetchLnurlPayJson = async ({
           };
         }
         return {
-          pr: 'lnbcrt10n1p4j952qpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq02pshjgrpd35kxegxqxfvcqcqcqpfh9pqdsm2wsd2zucg9qun9k8my7g59h45jvmcasf02djkcwedg43k0g22mx62kng3fntflxtpjky48p4q4s2qr40guk7ucqp5acfm4cqqytcrg5',
+          pr: 'lnbcrt10n1p4j96pspp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqhp562gxtw9zjapczwx2kq0aykj7qdgqn3zwrpvkytv7y4ma9uughh7sxqxfvcqcqcqpfr0cwuvd6ga9rd2lhrv8gpqdklltpy6pv6u67lcjtg3hzn295w8ez3yntr2ea6qcmc0u86a25lu9x6fcdnr4wj04nr3yu7082xj4v05qqd9wzt9',
           routes: [],
         };
       }
