@@ -17,6 +17,6 @@ Feature: As a custodial user, I want my own address caught before I send, so tha
     When I tap "Paste"
     And I tap "Next"
     And I enter "50000" sats on the keypad
-    And I tap "Next"
+    And I tap "Something went wrong"
     Then a sheet reads "This is your own wallet's address. You can't send an on-chain payment to yourself."
     And "Change destination" takes me back to the Send to screen with nothing entered
