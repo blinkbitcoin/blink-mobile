@@ -87,7 +87,10 @@ export const handleCardScenario = (
     statusOverride = null;
   }
   const status = statusOverride ?? (scenario === 'card:frozen' ? 'LOCKED' : 'ACTIVE');
-  const cardType = scenario === 'card:physical' ? 'PHYSICAL' : FIXTURE_CARD.cardType;
+  const cardType =
+    scenario === 'card:physical' || scenario === 'card:lock-error'
+      ? 'PHYSICAL'
+      : FIXTURE_CARD.cardType;
   const card = {
     ...FIXTURE_CARD,
     status,
@@ -295,6 +298,11 @@ export const handleCardScenario = (
     case 'cardUpdate':
     case 'cardUpdateLimits':
     case 'cardClose': {
+      if (scenario === 'card:lock-error') {
+        return new Observable((observer) => {
+          observer.error(new TypeError('Failed to lock card'));
+        });
+      }
       if (scenario === 'card:close-error') {
         return of({ data: { cardUpdate: null } });
       }

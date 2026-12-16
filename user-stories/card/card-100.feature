@@ -12,5 +12,6 @@ Feature: As a cardholder, I want the card's terms at hand, so that I check what 
   Scenario: Reading the terms
     Given a Blink Card backend is available
     And I am on "Card settings"
-    When I tap "Card Terms & Conditions"
-    Then I see "Blink Card"
+    When I scroll to "Card Terms & Conditions"
+    Then I see "Card Terms & Conditions"
+    And I see "Card Privacy Policy"

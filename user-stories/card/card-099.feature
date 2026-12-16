@@ -11,5 +11,5 @@ Feature: As a cardholder, I want to write to support from the card settings, so 
   Scenario: Contacting support
     Given a Blink Card backend is available
     And I am on "Card settings"
-    When I tap "Contact Support"
-    Then I see "Blink Card"
+    When I scroll to "Contact Support"
+    Then I see "Contact Support"

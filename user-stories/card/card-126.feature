@@ -9,8 +9,10 @@ Feature: As a cardholder, I want a damaged card to keep working, so that I can p
   "Damaged card" does not lock the current card, which stays usable until the new one arrives.
 
   Scenario: A damaged card
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Damaged card"
+    Given dev scenario "card:physical" is active
+    And I am on "Card settings"
+    When I scroll to "Replace card"
+    And I tap "Replace card"
+    And I tap "Damaged card"
     And I tap "Continue"
-    Then I see "Blink Card"
+    Then I see "Shipping"

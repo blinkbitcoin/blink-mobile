@@ -12,14 +12,19 @@ Feature: As a cardholder, I want to review the replacement, so that I submit wha
   with "Back to dashboard" and no card art, as the new card does not exist yet.
 
   Scenario: Submitting
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Submit request"
+    Given dev scenario "card:physical" is active
+    And I am on "Card settings"
+    When I scroll to "Replace card"
+    And I tap "Replace card"
+    And I tap "Damaged card"
+    And I tap "Continue"
+    And I tap "Continue"
     Then I see "Issue type"
     And I see "Delivery"
     And I see "Delivery time"
     And I see "Courier delivery"
     And I see "Important information"
     And I see "Your new card will have the same PIN number"
-    And I see "Your new card is on the way!"
+    When I tap "Submit request"
+    Then I see "Your new card is on the way!"
     And I see "Back to dashboard"
