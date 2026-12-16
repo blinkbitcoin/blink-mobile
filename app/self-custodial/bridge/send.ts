@@ -43,6 +43,9 @@ export const extractOnchainFees = (
       scenario?.startsWith('send:onchain-fee:') ||
       scenario?.startsWith('send:outcome:') ||
       scenario?.startsWith('send:payment-') ||
+      scenario === 'send:fee-max' ||
+      scenario === 'send:fee-error' ||
+      scenario === 'send:fee-confirm-pending' ||
       scenario === 'send:conversion-min-unknown'
     ) {
       const fee = scenario.startsWith('send:onchain-fee:')
@@ -141,6 +144,9 @@ export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions)
       scenario?.startsWith('send:onchain-fee:') ||
       scenario?.startsWith('send:outcome:') ||
       scenario?.startsWith('send:payment-') ||
+      scenario === 'send:fee-max' ||
+      scenario === 'send:fee-error' ||
+      scenario === 'send:fee-confirm-pending' ||
       scenario === 'send:conversion-min-unknown'
     ) {
       const fee = BigInt(

@@ -179,6 +179,9 @@ const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null, quoteRoun
     };
 
     const getFee = async () => {
+      if (__DEV__ && getDevScenario() === 'send:fee-confirm-pending') {
+        return setCurrentFee({ status: 'loading' });
+      }
       if (__DEV__ && getDevScenario() === 'send:fee-max') {
         return setCurrentFee({
           status: 'error',

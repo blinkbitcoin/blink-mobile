@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to know the fee before I send, so that I can de
 
   Scenario: Loading
     Given my Bitcoin Balance holds 100000 sats
-    And dev scenario "send:fee-pending" is active
+    And dev scenario "send:fee-confirm-pending" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
