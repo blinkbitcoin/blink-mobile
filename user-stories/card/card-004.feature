@@ -11,6 +11,11 @@ Feature: As a cardholder, I want to know from when the fees apply, so that I rea
 
   Scenario: The date
     Given a Blink Card backend is available
-    When I open "Blink Card"
-    And I tap "Back"
-    Then I see text "Effective"
+    When I open the deep link "blink://card/onboarding"
+    And I tap "Let's go"
+    And I tap "Continue"
+    And I scroll to and tap "Continue"
+    And I scroll to and tap "Blink Card Fee Schedule"
+    Then I see text starting with "Effective"
+    When I scroll to and tap "Back"
+    Then I see "Subscribe"
