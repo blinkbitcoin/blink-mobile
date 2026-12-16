@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"onboarding:kyc-start-fail"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/onboarding/onboarding-099--verification-cannot-start
@@ -76,7 +83,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Transaction limits
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Transaction limits"'
@@ -87,7 +93,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Transaction limits
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -115,7 +120,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Increase your limits
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Increase your limits"'
@@ -126,7 +130,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Increase your limits
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -254,7 +257,7 @@ tags:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Yes
+          text: "Yes"
 - extendedWaitUntil:
     visible:
       text: OK

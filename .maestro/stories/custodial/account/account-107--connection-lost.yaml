@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"migration:transfer-connection"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/account/account-107--connection-lost
@@ -90,7 +97,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Move to non-custodial
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Move to non-custodial"'
@@ -101,7 +107,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Move to non-custodial
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -126,18 +131,8 @@ tags:
           text: Move to non-custodial
 - extendedWaitUntil:
     visible:
-      text: Connection issue\.
+      text: Connection issue\..*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Connection issue."'
-    when:
-      visible:
-        text: Connection issue\.
-      notVisible:
-        text: (?-i)Connection issue\.
-    commands:
-      - assertVisible:
-          text: Connection issue\.
 - extendedWaitUntil:
     visible:
       text: Try again

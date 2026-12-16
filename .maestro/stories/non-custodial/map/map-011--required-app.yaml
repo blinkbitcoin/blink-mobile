@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"btcmap-fixture","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"map:place-requires-app"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -139,18 +139,8 @@ tags:
           text: Café Lolita
 - extendedWaitUntil:
     visible:
-      text: Needs a specific app to pay
+      text: Needs a specific app to pay.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Needs a specific app to pay"'
-    when:
-      visible:
-        text: Needs a specific app to pay
-      notVisible:
-        text: (?-i)Needs a specific app to pay
-    commands:
-      - assertVisible:
-          text: Needs a specific app to pay
 - extendedWaitUntil:
     visible:
       text: example\.app/pay

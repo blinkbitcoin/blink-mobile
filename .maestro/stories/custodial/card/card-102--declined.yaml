@@ -105,7 +105,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Personal Details
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Personal Details"'
@@ -116,7 +115,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Personal Details
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -90,7 +90,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Move to non-custodial
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Move to non-custodial"'
@@ -101,7 +100,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Move to non-custodial
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

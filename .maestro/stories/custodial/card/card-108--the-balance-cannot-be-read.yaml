@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:balance-error"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -92,6 +92,80 @@ tags:
     commands:
       - assertVisible:
           text: Blink Card
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Card settings
+- runFlow:
+    label: 'story-contract: case differs: "Card settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Card settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Danger zone
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Danger zone"'
+    when:
+      notVisible:
+        text: (?-i)Danger zone
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Danger zone
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Danger zone
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Danger zone
+- runFlow:
+    label: 'story-contract: case differs: "Danger zone"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Danger zone
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Close card account
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Close card account"'
+    when:
+      notVisible:
+        text: (?-i)Close card account
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Close card account
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

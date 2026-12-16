@@ -23,6 +23,20 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"non-custodial","on":"true"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:restore-fail"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: logged-out/account/account-089--restore-fails
@@ -33,7 +47,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Login
+        text: (?-i)Log in / Restore
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -41,21 +55,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Login
+          text: (?-i)Log in / Restore
 - runFlow:
-    label: 'story-contract: case differs: "Login"'
+    label: 'story-contract: case differs: "Log in / Restore"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Login
+          text: Log in / Restore
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Restore wallet
+        text: (?-i)Non-custodial
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -63,14 +77,36 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Restore wallet
+          text: (?-i)Non-custodial
 - runFlow:
-    label: 'story-contract: case differs: "Restore wallet"'
+    label: 'story-contract: case differs: "Non-custodial"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Restore wallet
+          text: Non-custodial
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Continue
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Continue
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

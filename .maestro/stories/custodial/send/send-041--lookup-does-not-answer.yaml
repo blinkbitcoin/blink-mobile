@@ -68,7 +68,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Send
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Send"'
@@ -79,7 +78,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Send
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

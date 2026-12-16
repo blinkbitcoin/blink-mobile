@@ -92,7 +92,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Log out
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Log out"'
@@ -103,7 +102,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Log out
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

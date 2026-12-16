@@ -51,28 +51,62 @@ tags:
           text: Home
 - waitForAnimationToEnd:
     timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Settings
+- runFlow:
+    label: 'story-contract: case differs: "Settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Settings
+- extendedWaitUntil:
+    visible:
+      text: Account
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Account"'
+    when:
+      visible:
+        text: Account
+      notVisible:
+        text: (?-i)Account
+    commands:
+      - assertVisible:
+          text: Account
+- waitForAnimationToEnd:
+    timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Receive
-    centerElement: true
+      text: (?-i)Create Lightning address
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Receive"'
+    label: 'story-contract: case differs: "Create Lightning address"'
     when:
       notVisible:
-        text: (?-i)Receive
+        text: (?-i)Create Lightning address
     commands:
       - scrollUntilVisible:
           element:
-            text: Receive
-          centerElement: true
+            text: Create Lightning address
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Receive
+        text: (?-i)Create Lightning address
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -80,54 +114,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Receive
+          text: (?-i)Create Lightning address
 - runFlow:
-    label: 'story-contract: case differs: "Receive"'
+    label: 'story-contract: case differs: "Create Lightning address"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Receive
-- extendedWaitUntil:
-    visible:
-      text: Set amount
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Set amount"'
-    when:
-      visible:
-        text: Set amount
-      notVisible:
-        text: (?-i)Set amount
-    commands:
-      - assertVisible:
-          text: Set amount
-- swipe:
-    from:
-      text: QR-Code
-    direction: RIGHT
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Set Username
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Set Username
-- runFlow:
-    label: 'story-contract: case differs: "Set Username"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Set Username
+          text: Create Lightning address
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -151,7 +145,6 @@ tags:
       - tapOn:
           text: SatoshiNakamoto
 - inputText: maria!
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

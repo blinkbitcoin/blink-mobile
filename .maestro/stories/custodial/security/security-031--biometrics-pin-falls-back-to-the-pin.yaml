@@ -76,7 +76,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Security and privacy
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Security and privacy"'
@@ -87,7 +86,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Security and privacy
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -151,7 +149,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Biometrics/PIN
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Biometrics/PIN"'
@@ -162,7 +159,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Biometrics/PIN
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

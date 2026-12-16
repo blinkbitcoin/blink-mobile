@@ -90,7 +90,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)API integration
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "API integration"'
@@ -101,7 +100,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: API integration
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

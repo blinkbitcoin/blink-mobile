@@ -90,7 +90,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Ways to get paid
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Ways to get paid"'
@@ -101,7 +100,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Ways to get paid
-          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Point of Sale
@@ -149,7 +147,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)WooCommerce
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "WooCommerce"'
@@ -160,7 +157,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: WooCommerce
-          centerElement: true
 - extendedWaitUntil:
     visible:
       text: BTCPay Server

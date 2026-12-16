@@ -90,7 +90,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Emergency exit
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Emergency exit"'
@@ -101,7 +100,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Emergency exit
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

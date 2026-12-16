@@ -228,18 +228,18 @@ tags:
           text: Send via SMS
 - extendedWaitUntil:
     visible:
-      text: 6 Digit Code
+      text: "000000"
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "6 Digit Code"'
+    label: 'story-contract: case differs: "000000"'
     when:
       visible:
-        text: 6 Digit Code
+        text: "000000"
       notVisible:
-        text: (?-i)6 Digit Code
+        text: (?-i)000000
     commands:
       - assertVisible:
-          text: 6 Digit Code
+          text: "000000"
 - extendedWaitUntil:
     visible:
       text: Send Again

@@ -47,7 +47,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Login
+        text: (?-i)Log in / Restore
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -55,14 +55,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Login
+          text: (?-i)Log in / Restore
 - runFlow:
-    label: 'story-contract: case differs: "Login"'
+    label: 'story-contract: case differs: "Log in / Restore"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Login
+          text: Log in / Restore
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

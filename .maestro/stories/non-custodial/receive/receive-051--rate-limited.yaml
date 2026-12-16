@@ -61,7 +61,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Receive
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
@@ -72,7 +71,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Receive
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

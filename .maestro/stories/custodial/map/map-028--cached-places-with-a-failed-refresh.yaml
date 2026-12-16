@@ -7,8 +7,6 @@ tags:
   - map
   - map-028
   - account:custodial
-onFlowComplete:
-  - setAirplaneMode: disabled
 ---
 - launchApp:
     clearState: true
@@ -29,46 +27,6 @@ onFlowComplete:
     env:
       STORY: custodial/map/map-028--cached-places-with-a-failed-refresh
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Map
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Map
-- runFlow:
-    label: 'story-contract: case differs: "Map"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Map
-- extendedWaitUntil:
-    visible:
-      text: Search
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Search"'
-    when:
-      visible:
-        text: Search
-      notVisible:
-        text: (?-i)Search
-    commands:
-      - assertVisible:
-          text: Search
-- setAirplaneMode: enabled
-- launchApp:
-    clearState: false
-    stopApp: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -97,7 +97,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Email
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Email"'
@@ -108,7 +107,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Email
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -183,7 +181,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)6 Digit Code
+        text: (?-i)000000
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -191,16 +189,15 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)6 Digit Code
+          text: (?-i)000000
 - runFlow:
-    label: 'story-contract: case differs: "6 Digit Code"'
+    label: 'story-contract: case differs: "000000"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: 6 Digit Code
+          text: "000000"
 - inputText: "000000"
-- hideKeyboard
 - extendedWaitUntil:
     visible:
       text: Email verified

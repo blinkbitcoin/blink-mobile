@@ -126,7 +126,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Blink Internal Id
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Blink Internal Id"'
@@ -137,7 +136,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Blink Internal Id
-          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Blink Internal Id

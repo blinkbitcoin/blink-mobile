@@ -61,7 +61,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)View all contacts
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "View all contacts"'
@@ -72,7 +71,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: View all contacts
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

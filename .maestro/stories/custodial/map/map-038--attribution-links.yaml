@@ -146,7 +146,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Places from BTC Map, © OpenStreetMap contributors
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Places from BTC Map, © OpenStreetMap contributors"'
@@ -157,7 +156,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Places from BTC Map, © OpenStreetMap contributors
-          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Places from BTC Map, © OpenStreetMap contributors

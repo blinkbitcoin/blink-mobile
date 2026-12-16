@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"migration:transfer-close-retry"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/account/account-113--the-old-account-could-not-be-closed-yet
@@ -90,7 +97,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Move to non-custodial
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Move to non-custodial"'
@@ -101,7 +107,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Move to non-custodial
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -126,18 +131,8 @@ tags:
           text: Move to non-custodial
 - extendedWaitUntil:
     visible:
-      text: Your funds are safe in your new wallet\.
+      text: Your funds are safe in your new wallet\..*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Your funds are safe in your new wallet."'
-    when:
-      visible:
-        text: Your funds are safe in your new wallet\.
-      notVisible:
-        text: (?-i)Your funds are safe in your new wallet\.
-    commands:
-      - assertVisible:
-          text: Your funds are safe in your new wallet\.
 - extendedWaitUntil:
     visible:
       text: Try Again

@@ -83,7 +83,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: Display currency.*
-    centerElement: true
 - tapOn:
     text: Display currency.*
 - extendedWaitUntil:

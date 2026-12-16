@@ -92,7 +92,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Danger zone
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Danger zone"'
@@ -103,7 +102,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Danger zone
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -131,7 +129,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Delete account and data
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Delete account and data"'
@@ -142,7 +139,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Delete account and data
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -110,7 +110,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)View all contacts
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "View all contacts"'
@@ -121,7 +120,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: View all contacts
-          centerElement: true
 - extendedWaitUntil:
     visible:
       text: View all contacts

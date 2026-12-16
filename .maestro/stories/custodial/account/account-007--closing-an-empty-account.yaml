@@ -92,7 +92,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Danger zone
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Danger zone"'
@@ -103,7 +102,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Danger zone
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -131,7 +129,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Close account
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Close account"'
@@ -142,7 +139,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Close account
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

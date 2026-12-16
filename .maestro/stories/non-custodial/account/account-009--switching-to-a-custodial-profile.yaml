@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:profiles-multi"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/account/account-009--switching-to-a-custodial-profile
@@ -76,7 +83,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Switch account
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Switch account"'
@@ -87,7 +93,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Switch account
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

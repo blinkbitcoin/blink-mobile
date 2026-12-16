@@ -7,8 +7,6 @@ tags:
   - map
   - map-049
   - account:custodial
-onFlowComplete:
-  - setAirplaneMode: disabled
 ---
 - launchApp:
     clearState: true
@@ -25,11 +23,17 @@ onFlowComplete:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"map:search-error"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/map/map-049--failed
       PHASE: steps
-- setAirplaneMode: enabled
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -116,7 +120,6 @@ onFlowComplete:
     commands:
       - assertVisible:
           text: Try Again
-- setAirplaneMode: disabled
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -83,7 +83,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: "Notifications: .*"
-    centerElement: true
 - tapOn:
     text: "Notifications: .*"
 - extendedWaitUntil:

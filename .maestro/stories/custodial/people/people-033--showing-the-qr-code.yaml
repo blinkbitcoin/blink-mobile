@@ -54,7 +54,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Invite a friend
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Invite a friend"'
@@ -65,7 +64,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Invite a friend
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

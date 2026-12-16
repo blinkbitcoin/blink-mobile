@@ -97,7 +97,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Backup phrase
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Backup phrase"'
@@ -108,7 +107,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Backup phrase
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

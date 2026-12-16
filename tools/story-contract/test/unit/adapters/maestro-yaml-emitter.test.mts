@@ -93,17 +93,17 @@ const SNAPSHOTS: readonly [Action, string][] = [
     [
       '- waitForAnimationToEnd:',
       '    timeout: 5000',
-      '- scrollUntilVisible:\n    element:\n      text: (?-i)Help\n    centerElement: true\n    optional: true',
+      '- scrollUntilVisible:\n    element:\n      text: (?-i)Help\n    optional: true',
       `- runFlow:\n    label: 'story-contract: case differs: "Help"'`,
       '    when:\n      notVisible:\n        text: (?-i)Help',
-      '    commands:\n      - scrollUntilVisible:\n          element:\n            text: Help\n          centerElement: true',
+      '    commands:\n      - scrollUntilVisible:\n          element:\n            text: Help',
       '',
     ].join('\n'),
   ],
   // A pattern is matched as it is: no case to prefer.
   [
     scroll(textMatches('Pay .+')),
-    '- waitForAnimationToEnd:\n    timeout: 5000\n- scrollUntilVisible:\n    element:\n      text: Pay .+\n    centerElement: true\n',
+    '- waitForAnimationToEnd:\n    timeout: 5000\n- scrollUntilVisible:\n    element:\n      text: Pay .+\n',
   ],
   [
     swipe('right', a11y('Slide to send')),

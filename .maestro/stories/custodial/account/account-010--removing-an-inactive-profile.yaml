@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:profiles-multi"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/account/account-010--removing-an-inactive-profile
@@ -76,7 +83,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Switch account
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Switch account"'
@@ -87,7 +93,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Switch account
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -130,7 +135,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)alice@10\.0\.2\.2:3000
+        text: (?-i)Close
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -138,14 +143,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)alice@10\.0\.2\.2:3000
+          text: (?-i)Close
 - runFlow:
-    label: 'story-contract: case differs: "alice@10.0.2.2:3000"'
+    label: 'story-contract: case differs: "Close"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: alice@10\.0\.2\.2:3000
+          text: Close
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

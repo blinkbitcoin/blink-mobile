@@ -54,7 +54,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Transfer
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Transfer"'
@@ -65,7 +64,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Transfer
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -108,7 +106,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Dollar
+        text: (?-i)\$0
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -116,14 +114,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Dollar
+          text: (?-i)\$0
 - runFlow:
-    label: 'story-contract: case differs: "Dollar"'
+    label: 'story-contract: case differs: "$0"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Dollar
+          text: \$0
 - inputText: "1"
 - hideKeyboard
 - waitForAnimationToEnd:

@@ -61,7 +61,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)View My Circles
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "View My Circles"'
@@ -72,7 +71,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: View My Circles
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -178,7 +176,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Share your circles
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Share your circles"'
@@ -189,7 +186,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Share your circles
-          centerElement: true
 - extendedWaitUntil:
     visible:
       text: Share your circles

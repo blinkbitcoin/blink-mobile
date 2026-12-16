@@ -97,7 +97,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: "Your account: .*"
-    centerElement: true
 - tapOn:
     text: "Your account: .*"
 - waitForAnimationToEnd:
@@ -157,7 +156,7 @@ tags:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Yes
+          text: "Yes"
 - extendedWaitUntil:
     visible:
       text: (.*\. )?Phone deleted successfully

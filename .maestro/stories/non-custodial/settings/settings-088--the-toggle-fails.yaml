@@ -97,7 +97,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Stable Balance
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Stable Balance"'
@@ -108,7 +107,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Stable Balance
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

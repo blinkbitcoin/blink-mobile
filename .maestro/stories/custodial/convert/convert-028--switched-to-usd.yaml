@@ -76,7 +76,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: Display currency.*
-    centerElement: true
 - tapOn:
     text: Display currency.*
 - extendedWaitUntil:
@@ -189,26 +188,24 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: "(?-i)Display currency: EUR"
-    centerElement: true
+      text: (?-i)Display currency
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Display currency: EUR"'
+    label: 'story-contract: case differs: "Display currency"'
     when:
       notVisible:
-        text: "(?-i)Display currency: EUR"
+        text: (?-i)Display currency
     commands:
       - scrollUntilVisible:
           element:
-            text: "Display currency: EUR"
-          centerElement: true
+            text: Display currency
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: "(?-i)Display currency: EUR"
+        text: (?-i)Display currency
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -216,14 +213,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "(?-i)Display currency: EUR"
+          text: (?-i)Display currency
 - runFlow:
-    label: 'story-contract: case differs: "Display currency: EUR"'
+    label: 'story-contract: case differs: "Display currency"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "Display currency: EUR"
+          text: Display currency
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

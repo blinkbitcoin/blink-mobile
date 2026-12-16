@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"security:login-method-code-invalid"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/security/security-069--a-wrong-code
@@ -90,7 +97,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Email
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Email"'
@@ -101,7 +107,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Email
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -124,6 +129,29 @@ tags:
     commands:
       - tapOn:
           text: Email
+- inputText: wrong@example.com
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send code
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Send code
+- runFlow:
+    label: 'story-contract: case differs: "Send code"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Send code
 - inputText: "000000"
 - extendedWaitUntil:
     visible:

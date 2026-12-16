@@ -86,7 +86,7 @@ export const scrollCommands = (
   context: CaseContext,
   direction?: 'up' | 'down',
 ): readonly Command[] => {
-  const dir = direction === 'up' ? { direction: 'UP', speed: 90 } : { centerElement: true };
+  const dir = direction === 'up' ? { direction: 'UP', speed: 90 } : {};
   const exact = context.exact(until);
   if (exact === null) {
     return [SETTLE, { scrollUntilVisible: { element: context.select(until), ...dir } }];

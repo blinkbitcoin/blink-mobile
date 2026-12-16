@@ -76,7 +76,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)API integration
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "API integration"'
@@ -87,7 +86,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: API integration
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -115,7 +113,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Create API key
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Create API key"'
@@ -126,7 +123,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Create API key
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

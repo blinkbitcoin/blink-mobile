@@ -491,7 +491,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: "(?-i)How Does Money Work\\? "
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "How Does Money Work? "'
@@ -502,7 +501,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: "How Does Money Work\\? "
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

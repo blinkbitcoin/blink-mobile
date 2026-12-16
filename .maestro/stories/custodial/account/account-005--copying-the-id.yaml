@@ -92,7 +92,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Account ID
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Account ID"'
@@ -103,7 +102,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Account ID
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

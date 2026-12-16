@@ -239,7 +239,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)6 Digit Code
+        text: (?-i)000000
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -247,16 +247,15 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)6 Digit Code
+          text: (?-i)000000
 - runFlow:
-    label: 'story-contract: case differs: "6 Digit Code"'
+    label: 'story-contract: case differs: "000000"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: 6 Digit Code
+          text: "000000"
 - inputText: "111111"
-- hideKeyboard
 - extendedWaitUntil:
     visible:
       text: Too many attempts\. Please try again later\.

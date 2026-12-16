@@ -54,7 +54,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Transfer
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Transfer"'
@@ -65,7 +64,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Transfer
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

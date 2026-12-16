@@ -76,7 +76,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: Theme.*
-    centerElement: true
 - tapOn:
     text: Theme.*
 - extendedWaitUntil:

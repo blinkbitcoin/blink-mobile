@@ -62,7 +62,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: (?-i)Scan
-    centerElement: true
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "Scan"'
@@ -73,7 +72,6 @@ tags:
       - scrollUntilVisible:
           element:
             text: Scan
-          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
