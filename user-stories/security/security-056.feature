@@ -11,6 +11,7 @@ Feature: As a Blink user, I want to be left alone after saying no, so that the r
   Scenario: Closed three times
     Given I am logged in to a custodial account at Level 1
     And my Bitcoin Balance holds 1250000 sats
+    And dev scenario "security:totp-reminder-dismissed" is active
     When I open Home
     Then Home loads
     And I do not see "Add an authenticator to protect your funds"

@@ -479,9 +479,12 @@ export const TwoFactorEnforcementProvider: React.FC<React.PropsWithChildren> = (
       isPreparingSessionStart,
       isProtectionGateActive: isDevMandatory ? true : isProtectionGateActive,
       shouldShowNudgeCard: isDevNudge ? true : shouldShowNudgeCard,
-      reminderBulletinReason: isDevReminder
-        ? TwoFactorReminderReason.FirstSessions
-        : reminderBulletinReason,
+      reminderBulletinReason:
+        devScenario === 'security:totp-reminder-dismissed'
+          ? null
+          : isDevReminder
+            ? TwoFactorReminderReason.FirstSessions
+            : reminderBulletinReason,
       shouldShowSettingsBanner:
         isDevBanner || isDevNudge || isDevReminder || isDevModal || isDevMandatory
           ? true
@@ -493,6 +496,7 @@ export const TwoFactorEnforcementProvider: React.FC<React.PropsWithChildren> = (
       registerDismissal,
     }),
     [
+      devScenario,
       devTier,
       isDevMandatory,
       isDevBanner,

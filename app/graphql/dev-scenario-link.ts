@@ -11,6 +11,7 @@ type ScenarioHandler = (
 
 let totpValidatedInSession = false;
 let onchainBroadcastFetches = 0;
+let btcMapSubmitFails = 0;
 
 const networkError = (): Observable<ApolloLink.Result> =>
   new Observable((observer) => {
@@ -519,6 +520,34 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
         };
       }),
     );
+  },
+  'map:submit-ok': (op) =>
+    op.operationName === 'btcMapPlaceSubmit'
+      ? of({
+          data: {
+            btcMapPlaceSubmit: {
+              __typename: 'BtcMapPlacePayload',
+              errors: [],
+              place: { __typename: 'BtcMapPlace', id: 'fixture-place-1' },
+            },
+          },
+        })
+      : null,
+  'map:submit-fail-once': (op) => {
+    if (op.operationName !== 'btcMapPlaceSubmit') return null;
+    if (btcMapSubmitFails === 0) {
+      btcMapSubmitFails += 1;
+      return networkError();
+    }
+    return of({
+      data: {
+        btcMapPlaceSubmit: {
+          __typename: 'BtcMapPlacePayload',
+          errors: [],
+          place: { __typename: 'BtcMapPlace', id: 'fixture-place-1' },
+        },
+      },
+    });
   },
   'send:username-outage': (op) =>
     op.operationName === 'accountDefaultWallet' ? networkError() : null,
@@ -1108,6 +1137,7 @@ const createDevScenarioLink = (): ApolloLink =>
   new ApolloLink((operation, forward) => {
     const key = getDevScenario();
     if (key !== 'tx:onchain-broadcast') onchainBroadcastFetches = 0;
+    if (key !== 'map:submit-fail-once') btcMapSubmitFails = 0;
     if (!key) return forward(operation);
     if (
       key.startsWith('send:onchain-fee:') ||
