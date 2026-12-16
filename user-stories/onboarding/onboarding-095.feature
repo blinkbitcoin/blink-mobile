@@ -11,6 +11,7 @@ Feature: As a new user, I want my new address shown, so that I can share it.
 
   Scenario: Setting the address
     Given I just upgraded a trial account to Level 1
+    And the username "satoshi" is available
     When I press "Next"
     And I press "Not now"
     And I tap "Set up Custom Address"

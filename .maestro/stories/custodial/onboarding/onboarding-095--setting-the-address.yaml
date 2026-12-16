@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","level":"0","upgradeToLevel1":"true"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","level":"0","upgradeToLevel1":"true","freeUsername":"satoshi"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
