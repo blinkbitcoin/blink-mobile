@@ -11,8 +11,6 @@ Feature: As a custodial user, I want to postpone the prompt, so that I finish wh
   Scenario: Dismiss
     Given a sanctioned region is active
     And my account is custodial
-    And I am on Home
-    When Home opens
-    And I press "Close"
+    When I press "Close"
     Then I see "Send" and "Receive"
     And I do not see "Migrate now to a non-custodial account"

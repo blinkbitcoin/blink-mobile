@@ -11,7 +11,5 @@ Feature: As a custodial user winding down, I want the migration one tap from the
   Scenario: Migrate
     Given a sanctioned region is active
     And my account is custodial
-    And I am on Home
-    When Home opens
-    And I press "Migrate now"
+    When I press "Migrate now"
     Then I see "Move to non-custodial"

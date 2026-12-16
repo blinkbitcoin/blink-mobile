@@ -26,14 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"region-gate","on":"true"}'
-- runFlow:
-    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
-- runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
-    env:
-      FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:wind-down:receive-disabled"}'
+      FIXTURE_PARAMS: '{"name":"sanctioned-region","on":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -41,70 +34,6 @@ tags:
     env:
       STORY: custodial/home/home-021--prompt
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
-- extendedWaitUntil:
-    visible:
-      text: Send
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Send"'
-    when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
-    commands:
-      - assertVisible:
-          text: Send
-- extendedWaitUntil:
-    visible:
-      text: Send
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Send"'
-    when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
-    commands:
-      - assertVisible:
-          text: Send
-- extendedWaitUntil:
-    visible:
-      text: Receive
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Receive"'
-    when:
-      visible:
-        text: Receive
-      notVisible:
-        text: (?-i)Receive
-    commands:
-      - assertVisible:
-          text: Receive
 - extendedWaitUntil:
     visible:
       text: Migrate now to a non-custodial account

@@ -10,7 +10,7 @@ Feature: As a new user in a restricted region, I want to be told plainly why I c
   users from your current region."
 
   Scenario: Closed region
-    Given a restricted region gate is active
+    Given a sanctioned region is active
     And I am not logged in
     When I open the Get Started screen
     And I press "Create new account"
