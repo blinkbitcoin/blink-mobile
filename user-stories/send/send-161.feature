@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a repriced send-all shown, so that I check it.
 
   Scenario: Price moved
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:outcome:requote-balance" is active
+    And dev scenario "send:outcome:quote-moved" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

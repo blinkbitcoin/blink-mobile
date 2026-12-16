@@ -16,7 +16,8 @@ Feature: As a non-custodial user, I want to know what became of my dollars when 
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I enter "1000" sats on the keypad
+    And I tap the "Switch to Dollar" icon
+    And I enter "1" on the keypad
     And I tap "Next"
     And I slide to send
     Then a sheet reads "The price changed"
