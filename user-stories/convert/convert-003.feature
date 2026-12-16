@@ -12,6 +12,7 @@ Feature: As a Blink user, I want preset percentages of my balance, so that I can
 
   Scenario: Tapping a chip
     Given my Bitcoin Balance holds 10,000 sats
+    And my Dollar Balance holds $5
     And I am on "Transfer funds"
     When I tap text "50%"
     Then I see text "5,000 SAT"
