@@ -13,8 +13,8 @@ Feature: As a Blink user, I want to finish verifying my email, so that it works 
   Scenario: Re-verifying
     Given I am logged in to a custodial account at Level 1
     And dev scenario "settings:unverified-email" is active
-    When I open Settings
-    And I scroll to and tap "Email (Unverified)"
+    And I am on "Account"
+    When I scroll to and tap "Email (Unverified)"
     Then the alert "Your email is unverified" opens
     When I tap "OK"
     Then I see "Code Confirmation"
