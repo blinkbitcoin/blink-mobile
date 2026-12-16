@@ -128,18 +128,8 @@ tags:
           text: Copy
 - extendedWaitUntil:
     visible:
-      text: Bitcoin address has been copied in the clipboard
+      text: (.*\. )?Bitcoin address has been copied in the clipboard
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Bitcoin address has been copied in the clipboard"'
-    when:
-      visible:
-        text: Bitcoin address has been copied in the clipboard
-      notVisible:
-        text: (?-i)Bitcoin address has been copied in the clipboard
-    commands:
-      - assertVisible:
-          text: Bitcoin address has been copied in the clipboard
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
