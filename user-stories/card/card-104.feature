@@ -12,5 +12,6 @@ Feature: As a cardholder, I want no empty rows, so that missing data does not lo
     Given dev scenario "card:no-address" is active
     And I am on "Card settings"
     When I tap "Personal Details"
+    And I scroll to "Date of birth"
     Then I see "Date of birth"
     And I do not see "Registered address"

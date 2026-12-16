@@ -136,6 +136,21 @@ tags:
     commands:
       - tapOn:
           text: Personal Details
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Date of birth
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Date of birth"'
+    when:
+      notVisible:
+        text: (?-i)Date of birth
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Date of birth
 - extendedWaitUntil:
     visible:
       text: Date of birth
@@ -150,6 +165,21 @@ tags:
     commands:
       - assertVisible:
           text: Date of birth
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Registered address
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Registered address"'
+    when:
+      notVisible:
+        text: (?-i)Registered address
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Registered address
 - extendedWaitUntil:
     visible:
       text: Registered address

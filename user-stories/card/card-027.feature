@@ -15,5 +15,7 @@ Feature: As a cardholder, I want to see the birth date and address the issuer ho
     And I am on "Blink Card"
     When I tap "Card settings"
     And I tap "Personal Details"
+    And I scroll to "Date of birth"
     Then I see "Date of birth"
-    And I see "Registered address"
+    When I scroll to "Registered address"
+    Then I see "Registered address"
