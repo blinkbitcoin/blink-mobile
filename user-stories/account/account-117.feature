@@ -12,8 +12,8 @@ Feature: As a user who can no longer receive, I want to be told, so that I migra
 
   Scenario: Receiving disabled
     Given I am logged in to a custodial account
-    And dev scenario "account:wind-down:receive-disabled" is active
     And a restricted region gate is active
+    And dev scenario "account:wind-down:receive-disabled" is active
     When I open the app
     Then the modal "Migrate now to a non-custodial account" opens
     When I press back

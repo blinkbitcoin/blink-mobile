@@ -11,7 +11,7 @@ Feature: As a user past the deadline, I want my balances shown, so that I know m
 
   Scenario: Gated after the deadline
     Given I am logged in to a custodial account
-    And dev scenario "account:wind-down:gated-closed" is active
     And a restricted region gate is active
+    And dev scenario "account:wind-down:gated-closed" is active
     When I open the app
     Then I see "Account not accessible"
