@@ -48,13 +48,13 @@ describe("navigation text faces in root-navigator", () => {
     })
   })
 
-  it("draws tab bar labels in the regular face at 10/13 (Paragraph 5/Regular)", () => {
+  // The label itself is pinned in tab-bar-label.spec.
+  it("draws tab bar labels with the app's own label", () => {
     expect(source).toContain("tabBarLabel: renderTabBarLabel")
-    styleBlocks("label").forEach((label) => {
-      expect(label).toContain("fontFamily: fonts.regular")
-      expect(label).toContain("fontSize: 10")
-      expect(label).toContain("lineHeight: 13")
-      expect(label).not.toContain("fontWeight")
-    })
+  })
+
+  // The label overrides this for itself; the icons keep it.
+  it("tints unselected tab icons textMuted", () => {
+    expect(source).toContain("tabBarInactiveTintColor: colors.textMuted")
   })
 })

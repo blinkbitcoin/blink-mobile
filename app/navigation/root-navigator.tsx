@@ -199,13 +199,14 @@ import {
 } from "./stack-param-lists"
 import { useBottomTabBarStyle } from "./bottom-tab-bar-style"
 import { TAB_ICON_BOX, TabBarIcon } from "./tab-bar-icon"
+import { renderTabBarLabel } from "./tab-bar-label"
 import { useResumeCompletedMigration } from "@app/screens/account-migration/hooks/use-resume-completed-migration"
 
 import { HomeGate } from "./home-gate"
 import { LAUNCH_ROUTE } from "./unlock-routes"
 import { WindDownReceiveGate } from "@app/screens/account-migration/wind-down-receive-gate"
 import { AcceptTermsAndConditionsScreen } from "@app/screens/accept-t-and-c"
-import { StyleSheet, Text as RNText, TouchableOpacity } from "react-native"
+import { StyleSheet, TouchableOpacity } from "react-native"
 
 import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 import { RouteProp, useNavigation } from "@react-navigation/native"
@@ -221,18 +222,6 @@ const DeveloperScreen: React.ComponentType | null = __DEV__
   ? // eslint-disable-next-line @typescript-eslint/no-var-requires
     require("../screens/developer-screen").DeveloperScreen
   : null
-
-// Paragraph 5/Regular, 5 below the icon circle.
-const tabBarLabelStyles = StyleSheet.create({
-  label: {
-    marginTop: 5,
-    fontSize: 10,
-    lineHeight: 13,
-    fontFamily: fonts.regular,
-    width: "100%",
-    textAlign: "center",
-  },
-})
 
 // The navigator's icon box is 31x28; the selected circle needs 32x32.
 const tabBarIconStyles = StyleSheet.create({
@@ -251,16 +240,6 @@ const headerTitleStyles = StyleSheet.create({
 })
 
 /**
- * The tab labels are drawn by the navigator's own Text, which the theme's ceiling never
- * reaches, and they sit in a bar of fixed height: at the largest OS text sizes they grow
- * out of it and clip to "Hom..", "Peop..". Rendering the label here is what lets them carry
- * the same ceiling as the rest of the app, and it replaces `tabBarLabelStyle`, which the
- * navigator only applies to the label it renders itself.
- *
- * Built once, like the header controls above, so the option keeps one identity across
- * renders rather than remounting every label.
- */
-/**
  * The header title is drawn by the navigator too, and it is the widest single line in the
  * app: at the largest OS text sizes it grows until a screen name clips mid-word
  * ("Lightning in…"). Wrapping the library's own title keeps its placement and tint, and
@@ -274,16 +253,6 @@ const renderHeaderTitle = (props: { children: string; tintColor?: string }) => (
     maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
     style={headerTitleStyles.title}
   />
-)
-
-const renderTabBarLabel = ({ color, children }: { color: string; children: string }) => (
-  <RNText
-    style={[tabBarLabelStyles.label, { color }]}
-    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-    numberOfLines={1}
-  >
-    {children}
-  </RNText>
 )
 
 /** `headerBackVisible: false` hides only the native button, while the navigators here
