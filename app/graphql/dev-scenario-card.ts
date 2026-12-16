@@ -209,8 +209,8 @@ export const handleCardScenario = (
       });
     case 'cardHolderKyc':
       if (scenario === 'card:personal-details-error') {
-        return of({
-          errors: [{ message: 'Failed to load verified details' }],
+        return new Observable((observer) => {
+          observer.error(new TypeError('Failed to load verified details'));
         });
       }
       return of({
