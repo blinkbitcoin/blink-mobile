@@ -12,5 +12,6 @@ Feature: As a non-custodial user holding a lot, I want a stronger backup reminde
   Scenario: Modal
     Given my active account is non-custodial
     And dev scenario "sc:fund:50000" is active
-    When I open the app
+    And I am on Home
+    When Home loads
     Then a modal titled "Secure your funds" opens
