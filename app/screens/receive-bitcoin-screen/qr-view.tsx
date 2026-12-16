@@ -85,6 +85,7 @@ const QRViewBase: React.FC<Props> = ({
   const isDevExpired =
     __DEV__ && devScenario === 'receive:expired' && type === Invoice.Lightning && !devRegenerated;
   const effectiveExpired = expired || isDevExpired;
+  const effectiveConverting = converting || (__DEV__ && devScenario === 'receive:converting');
   const handleRegenerate = () => {
     setDevRegenerated(true);
     regenerateInvoiceFn?.();
@@ -93,7 +94,7 @@ const QRViewBase: React.FC<Props> = ({
   const isReady = (!isPayCodeAndCanUsePayCode || Boolean(getFullUri)) && !loading && !err;
   const displayingQR =
     !completed &&
-    !converting &&
+    !effectiveConverting &&
     isReady &&
     !effectiveExpired &&
     (!isPayCode || isPayCodeAndCanUsePayCode);
@@ -149,7 +150,7 @@ const QRViewBase: React.FC<Props> = ({
       );
     }
 
-    if (converting) {
+    if (effectiveConverting) {
       return (
         <View {...testProps('Converting')} style={[styles.container, style]}>
           <View style={styles.convertingContent}>

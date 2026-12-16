@@ -11,8 +11,6 @@ Feature: As a non-custodial user, I want incoming sats converted to my stable ba
 
   Scenario: Converting
     Given my active account is non-custodial
-    And a Spark dollar token is configured
-    And a funded non-custodial wallet on regtest
+    And dev scenario "receive:converting" is active
     And I am on "Receive"
-    When I wait 2 seconds
     Then I see "Please wait until the conversion is done"
