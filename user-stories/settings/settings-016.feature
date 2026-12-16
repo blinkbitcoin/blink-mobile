@@ -13,5 +13,5 @@ Feature: As a Blink user, I want an address made of my phone number, so that con
     Given I am logged in to a custodial account at Level 1
     When I open Settings
     And I scroll to "Ways to get paid"
-    And I tap text "+50370000000@10.0.2.2:3000"
+    And I tap the phone Lightning address
     Then the toast "Copied Lightning address to clipboard" appears

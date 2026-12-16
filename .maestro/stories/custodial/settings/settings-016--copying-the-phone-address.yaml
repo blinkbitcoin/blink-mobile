@@ -100,28 +100,8 @@ tags:
       - scrollUntilVisible:
           element:
             text: Ways to get paid
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)\+50370000000@10\.0\.2\.2:3000
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)\+50370000000@10\.0\.2\.2:3000
-- runFlow:
-    label: 'story-contract: case differs: "+50370000000@10.0.2.2:3000"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: \+50370000000@10\.0\.2\.2:3000
+- tapOn:
+    text: \+.*
 - extendedWaitUntil:
     visible:
       text: (.*\. )?Copied Lightning address to clipboard

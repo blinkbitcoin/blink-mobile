@@ -71,6 +71,7 @@ describe('canonical step matchers', () => {
       ['When I swipe left', [swipe('left')], null],
       ['When I swipe the QR code left', [swipe('left', a11y('QR-Code'))], null],
       ['When I tap the unclaimed deposits banner', [tap(textStartsWith('You have '))], null],
+      ['When I tap the phone Lightning address', [tap(textStartsWith('+'))], null],
       ['When I enter "50" on the keypad', [tap(text('5')), tap(text('0'))], null],
       ['When I clear 2 digits on the keypad', [tap(dynamicText('⌫')), tap(dynamicText('⌫'))], null],
       [
