@@ -13,7 +13,6 @@ Feature: As a developer, I want a failed revoke told, so that I know the key sti
     Given I am logged in to a custodial account
     And dev scenario "settings:api-revoke-error" is active
     When I open "API integration"
-    And I tap text "Shop"
-    And I tap "Revoke"
+    And I tap the "Revoke" icon
     And I tap "Revoke"
     Then the toast "Could not revoke the API key. Please try again." appears

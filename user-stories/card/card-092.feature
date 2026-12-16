@@ -13,7 +13,7 @@ Feature: As a cardholder, I want to see which controls are coming, so that I do 
   Scenario: Transaction types not offered yet
     Given a Blink Card backend is available
     And I am on "Card limits"
-    When I scroll to "Online purchases"
+    When I scroll to "Contactless payments"
     Then I see "Online purchases"
     And I see "Contactless payments"
     And I see "Coming soon!"
