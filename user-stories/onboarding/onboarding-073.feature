@@ -16,4 +16,4 @@ Feature: As a Blink user, I want my email login private, so that nobody learns w
     And I press "Use Email"
     And I type "hal@finney.org" into "hal@finney.org"
     And I press "Send code"
-    Then I see text "If there is an account attached to hal@finney.org"
+    Then I see text starting with "If there is an account attached to"

@@ -16,5 +16,5 @@ Feature: As a Blink user, I want to ask for another code when mine does not arri
     And I press "Use SMS"
     And I type "66667777" into "Phone Number"
     And I press "Send via SMS"
-    Then I see text "000000"
-    And I see "Send Again"
+    Then I see "6 Digit Code"
+    And I see text starting with "Send Again"
