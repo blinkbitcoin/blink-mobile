@@ -15,4 +15,4 @@ Feature: As a cardholder, I want help from the purchase itself, so that I report
     When I tap text "Coffee Shop"
     And I scroll to "Transaction help"
     Then I see "Transaction help"
-    And I see "support team"
+    And I see text starting with "If you don't recognize this transaction"
