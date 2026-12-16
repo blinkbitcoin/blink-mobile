@@ -72,7 +72,7 @@ describe('canonical step matchers', () => {
       ['When I swipe the QR code left', [swipe('left', a11y('QR-Code'))], null],
       [
         'When I tap the unclaimed deposits banner',
-        [scroll(a11y('unclaimed-deposit-banner')), tap(a11y('unclaimed-deposit-banner'))],
+        [scroll(textStartsWith('You have ')), tap(textStartsWith('You have '))],
         null,
       ],
       ['When I tap the phone Lightning address', [tap(textStartsWith('+'))], null],

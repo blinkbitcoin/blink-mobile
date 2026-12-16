@@ -126,8 +126,8 @@ export default [
       : null,
   ),
   When('I tap the unclaimed deposits banner', () => [
-    scroll(a11y('unclaimed-deposit-banner')),
-    tap(a11y('unclaimed-deposit-banner')),
+    scroll(textStartsWith('You have ')),
+    tap(textStartsWith('You have ')),
   ]),
   When('I tap the phone Lightning address', () => [tap(textStartsWith('+'))]),
   When('I tap the Expiration Time selector', () => [
