@@ -15,4 +15,4 @@ Feature: As a non-custodial user, I want my phrase in my password manager, so th
     When I open Settings and tap "Your funds are at risk"
     And I tap "Password manager"
     Then the toast "Backup saved to password manager" appears
-    And I see "Welcome to non-custodial Blink"
+    And I see "Settings"

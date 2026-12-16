@@ -3,7 +3,7 @@
 #
 # account-057: Removing the last account returns to Get Started
 @id:account-057 @area:account @group:switching-accounts @no-shot:none
-@any
+@custodial
 Feature: As a Blink user, I want a clean start, so that nothing of mine remains.
 
   Removing the last account returns to Get Started.

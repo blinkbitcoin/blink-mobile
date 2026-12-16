@@ -3,7 +3,7 @@
 #
 # account-056: Removing the active profile switches to another
 @id:account-056 @area:account @group:switching-accounts @no-shot:none
-@any
+@custodial
 Feature: As a Blink user, I want to keep using the app, so that removing one account does not log me out of all.
 
   Removing the active profile makes the next custodial profile active, otherwise a non-custodial
