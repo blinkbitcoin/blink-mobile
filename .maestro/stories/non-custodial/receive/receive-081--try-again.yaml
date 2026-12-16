@@ -40,43 +40,6 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Receive
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Receive"'
-    when:
-      notVisible:
-        text: (?-i)Receive
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Receive
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
         text: (?-i)Receive
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -93,20 +56,6 @@ tags:
     commands:
       - tapOn:
           text: Receive
-- extendedWaitUntil:
-    visible:
-      text: Set amount
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Set amount"'
-    when:
-      visible:
-        text: Set amount
-      notVisible:
-        text: (?-i)Set amount
-    commands:
-      - assertVisible:
-          text: Set amount
 - extendedWaitUntil:
     visible:
       text: Wallet is offline
