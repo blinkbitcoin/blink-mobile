@@ -44,9 +44,6 @@ appId: ${APP_ID}
       - setLocation:
           latitude: 13.496743
           longitude: -89.439462
-- hideKeyboard
-- waitForAnimationToEnd:
-    timeout: 3000
 - back
 - waitForAnimationToEnd:
     timeout: 3000
