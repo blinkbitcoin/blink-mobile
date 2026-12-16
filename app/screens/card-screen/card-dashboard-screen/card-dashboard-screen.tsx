@@ -115,6 +115,9 @@ const CardDashboardScreenContent: React.FC = () => {
       navigation.navigate('cardOnboardingInsufficientBalanceScreen', {
         selectedAmountUsd: 25_000,
       });
+    } else if (devScenario === 'card:shipping-address') {
+      openedDevInvest.current = true;
+      navigation.navigate('cardShippingAddressScreen');
     }
   }, [isFocused, devScenario, navigation]);
 

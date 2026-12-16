@@ -15,4 +15,4 @@ Feature: As a cardholder, I want a damaged card to keep working, so that I can p
     And I tap "Replace card"
     And I tap "Damaged card"
     And I tap "Continue"
-    Then I see "Shipping"
+    Then I see "Courier delivery"

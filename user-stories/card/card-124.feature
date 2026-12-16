@@ -13,6 +13,6 @@ Feature: As a cardholder, I want to change my shipping address, so that a move d
   switched off.
 
   Scenario: Editing the address
-    Given a Blink Card backend is available
+    Given dev scenario "card:shipping-address" is active
     And I am on "Blink Card"
     Then I see "Important"
