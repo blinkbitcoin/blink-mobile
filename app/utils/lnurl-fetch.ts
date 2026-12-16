@@ -103,7 +103,7 @@ export const fetchLnurlPayJson = async ({
       return {
         tag: 'payRequest',
         callback: 'https://example.com/dev-callback',
-        minSendable: 1_000,
+        minSendable: scenario === 'send:lnurl:bounds' ? 1_000_000 : 1_000,
         maxSendable: 100_000_000,
         metadata: JSON.stringify([['text/plain', 'Pay alice']]),
         commentAllowed: scenario === 'send:lnurl:no-comment' ? 0 : 255,

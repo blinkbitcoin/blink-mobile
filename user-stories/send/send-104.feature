@@ -14,6 +14,6 @@ Feature: As a Blink user, I want the payee's maximum shown, so that I do not sen
     And I am on "Send"
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"
-    And I tap text "2"
+    And I enter "200000" sats on the keypad
     Then I see text "100,000 SAT maximum"
     And "Next" is disabled
