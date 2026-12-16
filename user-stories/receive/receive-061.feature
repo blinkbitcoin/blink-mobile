@@ -15,6 +15,6 @@ Feature: As a non-custodial user, I want to know a small amount stays in bitcoin
     And dev scenario "sc:dollar:500" is active
     And I am on "Receive"
     When I tap "Set amount"
-    And I enter "1" sats on the keypad
+    And I enter "1" on the keypad
     And I tap "Set Amount"
     Then I see text starting with "Amounts below"

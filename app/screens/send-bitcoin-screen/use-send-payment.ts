@@ -570,7 +570,7 @@ export const useSendPayment = (
                 return { status: PaymentSendResult.Pending };
               }
               if (scenario === 'send:payment-pending') {
-                return new Promise(() => {});
+                return await new Promise(() => {});
               }
               if (scenario === 'send:outcome:unknown-then-sent') {
                 if (!devUnknownAttemptedRef.current) {

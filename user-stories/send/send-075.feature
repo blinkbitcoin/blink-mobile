@@ -10,6 +10,7 @@ Feature: As a Blink user, I want my own invoice treated as a transfer, so that I
 
   Scenario: Own invoice
     Given I am logged in to a custodial account
+    And my username is "alice"
     And an unrestricted region is active
     And I am on "Receive"
     When I wait 2 seconds
