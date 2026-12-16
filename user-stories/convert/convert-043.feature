@@ -10,6 +10,7 @@ Feature: As a user in a restricted region, I want to empty my dollars, so that I
 
   Scenario: Restricted region
     Given a restricted region gate is active
+    And the non-custodial feature flag is on
     And my Dollar Balance holds $5
     And I am on "Settings"
     When I scroll to and tap "Move to non-custodial"

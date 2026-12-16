@@ -10,6 +10,7 @@ Feature: As a migrating user, I want the amount fixed, so that nothing is left b
 
   Scenario: Controls locked
     Given my Dollar Balance holds $5
+    And the non-custodial feature flag is on
     And I am on "Settings"
     When I scroll to and tap "Move to non-custodial"
     Then I see "Transfer funds"

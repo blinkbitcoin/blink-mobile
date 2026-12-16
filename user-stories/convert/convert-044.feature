@@ -10,6 +10,7 @@ Feature: As a migrating user, I want to continue where I was, so that the migrat
 
   Scenario: Success returns to the migration
     Given my Dollar Balance holds $5
+    And the non-custodial feature flag is on
     And I am on "Settings"
     When I scroll to and tap "Move to non-custodial"
     And I tap "Review transfer"
