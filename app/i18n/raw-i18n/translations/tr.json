@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Bazı cüzdanlar kaldırılamadı. Lütfen tekrar deneyin."
   },
   "PeopleScreen": {
-    "title": "İnsanlar",
+    "title": "Kişiler",
     "copy": "Kopyala",
     "noContactsTitle": "Kontakt bulunamadı",
     "noContactsYet": "Kullanıcı adını kullanarak ödeme alıp/gönderdiğinde kontakt bilgileri otomatik olarak eklenecektir.",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} beklemede",
     "receive": "Al",
     "send": "Gönder",
-    "title": "Ev",
+    "title": "Cüzdan",
     "scan": "Tara",
     "updateAvailable": "Bir güncelleme mevcut\nGüncellemek için dokun",
     "useLightning": "Lightning ağını kullanıyoruz. ",

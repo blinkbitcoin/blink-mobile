@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Ezinye izipaji azikwazanga ukususwa. Nceda uzame kwakhona."
   },
   "PeopleScreen": {
-    "title": "Abantu",
+    "title": "IiQhagamshelwano",
     "copy": "Khuphela",
     "noContactsTitle": "Akukho Qhagamshelwano Zifunyenweyo",
     "noContactsYet": "Thumela okanye ufumane intlawulo usebenzisa igama lomsebenzisi kwaye abaqhagamshelwano baya kongezwa apha ngokuzenzekelayo",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} pending",
     "receive": "Yamkela",
     "send": "Thumela",
-    "title": "Ekhaya",
+    "title": "Isipaji",
     "scan": "Scan",
     "updateAvailable": "Uhlaziyo luyafumaneka. Cofa ukuhlaziya ngoku",
     "useLightning": "Sisebenzisa inethiwekhi yombane.",

@@ -227,6 +227,75 @@ const ALLOWED_NEAR_MATCHES = [
   "Custodial účet",
 ]
 
+/**
+ * The first two tabs were renamed from Home and People to Wallet and Contacts (#2720). A
+ * translated value always wins over English, so a locale left on its old word keeps
+ * showing it while every check above stays green. These are the words each locale used
+ * before the rename.
+ */
+const RETIRED_TAB_TITLES: Record<string, string[]> = {
+  HomeScreen: [
+    "Home",
+    "Tuis",
+    "الرئيسية",
+    "Inici",
+    "Domů",
+    "Hjem",
+    "Αρχική σελίδα ",
+    "Inicio",
+    "Accueil",
+    "Doma",
+    "Kezdőlap",
+    "Ընդհանուր",
+    "Beranda",
+    "ホーム",
+    "Ewaka",
+    "Rumah",
+    "Thuisscherm",
+    "Página Inicial",
+    "Ayllu",
+    "Acasă",
+    "Domov",
+    "Почетна",
+    "Nyumbani",
+    "หน้าหลัก",
+    "Ev",
+    "Nhà",
+    "Ekhaya",
+  ],
+  PeopleScreen: [
+    "People",
+    "Mense",
+    "Gent",
+    "Lidé",
+    "Mennesker",
+    "Leute",
+    "Άνθρωποι ",
+    "Personas",
+    "Cercles",
+    "Ljudi",
+    "Մարդիկ",
+    "Orang-orang",
+    "Persone",
+    "つながり",
+    "Abantu",
+    "Mensen",
+    "Pessoas",
+    "Persoane",
+    "Ľudia",
+    "Watunzi",
+    "İnsanlar",
+  ],
+}
+
+const retiredTabTitles = (parsed: AnyTranslation): string[] =>
+  Object.entries(RETIRED_TAB_TITLES).flatMap(([section, retired]) => {
+    const title = (parsed[section] as AnyTranslation | undefined)?.title
+    return typeof title === "string" && retired.includes(title)
+      ? [`${section}.title: ${title}`]
+      : []
+  })
+
 const localeFiles = fs
   .readdirSync(TRANSLATIONS_DIR)
   .filter((name) => name.endsWith(".json"))
@@ -253,6 +322,10 @@ describe("locale parity", () => {
       // this.
       it("interpolates the same placeholders as the English source", () => {
         expect(placeholderDrift(localeFile, parsed)).toEqual([])
+      })
+
+      it("names the first two tabs Wallet and Contacts, not Home and People", () => {
+        expect(retiredTabTitles(parsed)).toEqual([])
       })
 
       if (localeFile in TRANSLATED_CUSTODY_TERMS) {

@@ -90,7 +90,7 @@
         "removeWalletsFailed": "No se pudieron eliminar algunas billeteras. Inténtalo de nuevo."
     },
     "PeopleScreen": {
-        "title": "Personas",
+        "title": "Contactos",
         "copy": "Copiar",
         "noContactsTitle": "No se encontraron contactos",
         "noContactsYet": "Envía o recibe un pago utilizando un nombre de usuario y los contactos se agregarán automáticamente aquí",
@@ -2178,7 +2178,7 @@
         "pendingReceiveBadge": "+{amount: string} pendiente",
         "receive": "Recibir",
         "send": "Enviar",
-        "title": "Inicio",
+        "title": "Billetera",
         "scan": "Escanear",
         "updateAvailable": "Hay una actualización disponible.\nToque para actualizar ahora",
         "useLightning": "Usamos la red Lightning.",

@@ -90,7 +90,7 @@
     "removeWalletsFailed": "تعذرت إزالة بعض المحافظ. يرجى المحاولة مرة أخرى."
   },
   "PeopleScreen": {
-    "title": "People",
+    "title": "جهات الاتصال",
     "copy": "Copy",
     "noContactsTitle": "لم توجد أي جهات اتصال",
     "noContactsYet": "أرسل الدفع أو تسلّمه باستعمال اسم المستخدم، ستُضاف جهات اتصالك هنا تلقائيًّا",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} قيد الانتظار",
     "receive": "استقبال",
     "send": "إرسال",
-    "title": "الرئيسية",
+    "title": "المحفظة",
     "scan": "Scan",
     "updateAvailable": "تحديث متاح.\nانقر للتحديث الآن",
     "useLightning": "نحن نستخدم شبكة البرق.",

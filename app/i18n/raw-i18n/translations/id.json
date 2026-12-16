@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Beberapa dompet tidak dapat dihapus. Silakan coba lagi."
   },
   "PeopleScreen": {
-    "title": "Orang-orang",
+    "title": "Kontak",
     "copy": "Salin",
     "noContactsTitle": "Tidak ada kontak yang ditemukan",
     "noContactsYet": "Kirim atau terima pembayaran menggunakan nama pengguna dan kontak akan secara otomatis ditambahkan di sini",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} tertunda",
     "receive": "Terima",
     "send": "Kirim",
-    "title": "Beranda",
+    "title": "Dompet",
     "scan": "Pindai",
     "updateAvailable": "Pembaruan tersedia.\nKetuk untuk memperbarui sekarang",
     "useLightning": "Kami menggunakan Jaringan Lightning.",

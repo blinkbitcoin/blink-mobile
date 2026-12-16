@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Неке новчанике није било могуће уклонити. Покушајте поново."
   },
   "PeopleScreen": {
-    "title": "People",
+    "title": "Контакти",
     "copy": "Copy",
     "noContactsTitle": "Није пронађен ниједан контакт",
     "noContactsYet": "Пошаљите или примите уплату помоћу корисничког имена и контакти ће бити аутоматски додати овде",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} на чекању",
     "receive": "Прими",
     "send": "Пошаљи",
-    "title": "Почетна",
+    "title": "Новчаник",
     "scan": "Скенирај",
     "updateAvailable": "Доступно је ажурирање.\nДодирните да ажурирате сада",
     "useLightning": "Користимо мрежу Lightning.",

@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Neke novčanike nije bilo moguće ukloniti. Pokušajte ponovno."
   },
   "PeopleScreen": {
-    "title": "Ljudi",
+    "title": "Kontakti",
     "copy": "Kopiraj",
     "noContactsTitle": "Nema pronađenih kontakata",
     "noContactsYet": "Pošaljite ili primite uplatu koristeći korisničko ime i kontakti će se automatski dodati ovdje",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} u tijeku",
     "receive": "Primi",
     "send": "Šalji",
-    "title": "Doma",
+    "title": "Novčanik",
     "scan": "Skeniraj",
     "updateAvailable": "Ažuriranje je dostupno.\nDodirnite za ažuriranje sada",
     "useLightning": "Koristimo Lightning Network.",

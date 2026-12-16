@@ -90,7 +90,7 @@
         "removeWalletsFailed": "Einige Brieftaschen konnten nicht entfernt werden. Bitte versuchen Sie es erneut."
     },
     "PeopleScreen": {
-        "title": "Leute",
+        "title": "Kontakte",
         "copy": "Kopieren",
         "noContactsTitle": "Bislang keine Kontakte",
         "noContactsYet": "Benutze einen Usernamen, um Zahlungen zu senden oder zu empfangen. Nutzer, die etwas gesendet oder empfangen haben, werden hier automatisch hinzugefügt",
@@ -2178,7 +2178,7 @@
         "pendingReceiveBadge": "+{amount: string} Ausstehend",
         "receive": "Erhalten",
         "send": "Senden",
-        "title": "Home",
+        "title": "Wallet",
         "scan": "Scannen",
         "updateAvailable": "Ein Update ist verfügbar. \nKlicke, um zu updaten",
         "useLightning": "Wir nutzen das Lightning Netzwerk.",

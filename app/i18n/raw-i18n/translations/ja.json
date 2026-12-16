@@ -90,7 +90,7 @@
         "removeWalletsFailed": "一部のウォレットを削除できませんでした。もう一度お試しください。"
     },
     "PeopleScreen": {
-        "title": "つながり",
+        "title": "連絡先",
         "copy": "コピー",
         "noContactsTitle": "コンタクトリストがありません",
         "noContactsYet": "ユーザー名を使って送受金すると、コンタクトリストに自動登録されます",
@@ -2178,7 +2178,7 @@
         "pendingReceiveBadge": "+{amount: string} 保留中",
         "receive": "受金",
         "send": "送金",
-        "title": "ホーム",
+        "title": "ウォレット",
         "scan": "スキャン",
         "updateAvailable": "新しいアップデートがあります。\n今すぐ更新をタップして、アップデートしてください",
         "useLightning": "私たちはライトニング・ネットワークを使っています。",

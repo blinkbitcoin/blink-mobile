@@ -90,7 +90,7 @@
         "removeWalletsFailed": "Certains portefeuilles n'ont pas pu être supprimés. Veuillez réessayer."
     },
     "PeopleScreen": {
-        "title": "Cercles",
+        "title": "Contacts",
         "copy": "Copier",
         "noContactsTitle": "Aucun contact trouvé",
         "noContactsYet": "Envoyez ou recevez un paiement en utilisant un nom d’utilisateur et il sera automatiquement ajouté à vos contacts ici",
@@ -2178,7 +2178,7 @@
         "pendingReceiveBadge": "+{amount: string} en attente",
         "receive": "Recevoir",
         "send": "Envoyer",
-        "title": "Accueil",
+        "title": "Portefeuille",
         "scan": "Scanner",
         "updateAvailable": "Une mise à jour est disponible. Appuyez pour mettre à jour maintenant",
         "useLightning": "Nous utilisons le réseau Lightning.",
