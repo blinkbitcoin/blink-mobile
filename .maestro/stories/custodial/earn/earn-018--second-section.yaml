@@ -403,6 +403,8 @@ tags:
 - scrollUntilVisible:
     element:
       text: "(?-i)What is Money\\? "
+    direction: UP
+    speed: 90
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "What is Money? "'
@@ -413,6 +415,8 @@ tags:
       - scrollUntilVisible:
           element:
             text: "What is Money\\? "
+          direction: UP
+          speed: 90
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -463,6 +467,8 @@ tags:
 - scrollUntilVisible:
     element:
       text: "(?-i)How Does Money Work\\? "
+    direction: UP
+    speed: 90
     optional: true
 - runFlow:
     label: 'story-contract: case differs: "How Does Money Work? "'
@@ -473,6 +479,8 @@ tags:
       - scrollUntilVisible:
           element:
             text: "How Does Money Work\\? "
+          direction: UP
+          speed: 90
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
