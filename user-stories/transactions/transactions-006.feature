@@ -3,7 +3,7 @@
 #
 # transactions-006: A history that fails to load says so
 @id:transactions-006 @area:transactions @group:history @shot:transactions-006
-@any
+@custodial
 Feature: As a Blink user, I want to be told when the history cannot load, so that I know to try again later.
 
   When the transactions query fails, a toast reads **Error loading transactions** and the screen

@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want an accepted claim acknowledged, so that
 
   Scenario: Claim accepted, not settled yet
     Given my active account is non-custodial
-    And a funded non-custodial wallet on regtest
+    And dev scenario "sc:unclaimed:claiming" is active
     When I tap the unclaimed deposits banner
     And I tap "Claim now"
     Then I see "Claiming..."
