@@ -20,5 +20,5 @@ Feature: As a returning user, I want a bad word order explained, so that I check
     And I tap "Manual backup"
     And I tap "Paste"
     And I tap "Next 6 words"
-    Then "Restore wallet" is disabled
+    Then "Restore wallet button" is disabled
     And I see text starting with "Invalid backup phrase. Please check if the word order is correct."

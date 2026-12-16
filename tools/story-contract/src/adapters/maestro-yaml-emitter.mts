@@ -169,7 +169,18 @@ const COMMANDS: Commands = {
   openLink: ({ url }) => [{ openLink: url }],
   background: () => [{ pressKey: 'Home' }],
   hideKeyboard: () => ['hideKeyboard'],
-  wait: ({ ms }) => [{ waitForAnimationToEnd: { timeout: ms } }],
+  wait: ({ ms }) =>
+    ms >= 1000
+      ? [
+          {
+            extendedWaitUntil: {
+              visible: '__story_contract_sleep__',
+              timeout: ms,
+              optional: true,
+            },
+          },
+        ]
+      : [{ waitForAnimationToEnd: { timeout: ms } }],
   runFixture: ({ name, params }, { script }) => script(name, params),
   // Fixture parameters are text, as the fixture service takes them.
   setDevSwitch: ({ name, on }, { script }) => script('dev-switch', { name, on: String(on) }),

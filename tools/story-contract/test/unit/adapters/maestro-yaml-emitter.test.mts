@@ -184,6 +184,10 @@ const SNAPSHOTS: readonly [Action, string][] = [
   [hideKeyboard(), '- hideKeyboard\n'],
   [wait(500), '- waitForAnimationToEnd:\n    timeout: 500\n'],
   [
+    wait(3000),
+    '- extendedWaitUntil:\n    visible: __story_contract_sleep__\n    timeout: 3000\n    optional: true\n',
+  ],
+  [
     runFixture('account', { kind: 'custodial' }),
     '- runScript:\n    file: ../fixtures/run.js\n    env:\n      FIXTURE: account\n      FIXTURE_PARAMS: \'{"kind":"custodial"}\'\n',
   ],
