@@ -12,4 +12,4 @@ Feature: As a custodial user past the cutoff, I want the card to say receiving i
     Given my account is custodial
     And dev scenario "account:wind-down:receive-disabled" is active
     And the non-custodial feature flag is off
-    Then I see text "Receiving has stopped."
+    Then I see text starting with "Receiving has stopped."

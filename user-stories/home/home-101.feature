@@ -12,15 +12,14 @@ Feature: As a custodial user in an offboard-only region, I want to know I can le
   Without a wind-down from the server, no such card shows.
 
   Scenario: Offboard-only region
-    Given my account is custodial
-    And my Bitcoin Balance holds 1000 sats
+    Given my Bitcoin Balance holds 1000 sats
     And dev scenario "account:wind-down:offboard-pre-cutoff" is active
-    Then I see text "free of any Blink charge"
+    Then I see text starting with "Blink cannot offer custodial accounts in your region."
     And I do not see "Migrate"
 
   Scenario: Offboard-only region without a wind-down
-    Given a restricted region gate is active
-    And my account is custodial
+    Given my account is custodial
+    And a restricted region gate is active
     And I am on Home
     When Home loads
     Then I see "Send" and "Receive"

@@ -10,8 +10,8 @@ Feature: As a custodial user past the cutoff, I want no way to create a request 
   Home.
 
   Scenario: Deep link
-    Given a restricted region gate is active
-    And my account is custodial
+    Given I am logged in to a custodial account
+    And dev scenario "account:wind-down:receive-disabled" is active
     And I am on Home
     When I open the deep link "blink://receive"
     Then I see "Send" and "Receive"
