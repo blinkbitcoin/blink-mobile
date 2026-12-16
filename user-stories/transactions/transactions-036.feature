@@ -10,8 +10,7 @@ Feature: As a Blink user, I want sends marked as sends, so that I never mistake 
 
   Scenario: A sent payment
     Given I am logged in
-    And my Bitcoin Balance holds 1000 sats
-    And I have contacts "maria"
+    And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
-    And I tap text "To maria"
+    And I tap text "1,000"
     Then I see "You sent"
