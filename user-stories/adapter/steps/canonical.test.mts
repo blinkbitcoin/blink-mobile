@@ -98,6 +98,11 @@ describe('canonical step matchers', () => {
       ['When I type "250" into "Daily spending"', [type('250', a11y('Daily spending'))], null],
       ['When I type "200" into "Daily ATM limits"', [type('200', a11y('Daily ATM limits'))], null],
       [
+        'When I type "abc" into "Minimum amount (SAT)"',
+        [type('abc', a11y('Minimum amount (SAT)'))],
+        null,
+      ],
+      [
         'When I tap the Expiration Time selector',
         [scroll(textStartsWith('Expiration Time')), tap(textStartsWith('Expiration Time'))],
         null,
