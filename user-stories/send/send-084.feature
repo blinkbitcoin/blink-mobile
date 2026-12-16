@@ -9,6 +9,7 @@ Feature: As a Blink user, I want a saved number reused, so that I do not retype 
   Tapping a phone contact puts its number in the phone field.
 
   Scenario: Phone contact
-    Given I am on "Send"
+    Given I have contacts "maria"
+    And I am on "Send"
     When I tap "Or Saved"
     Then I see "Or Mobile Number"
