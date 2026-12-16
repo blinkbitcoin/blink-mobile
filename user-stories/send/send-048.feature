@@ -22,5 +22,4 @@ Feature: As a Blink user, I want a send that lost its answer checked before I pa
     And I tap "Next"
     And I slide to send
     Then I see "Your earlier payment to this destination already went through, for a different amount. Check it before sending again."
-    When I scroll to "View transaction"
-    Then I see "View transaction"
+    And I see "View transaction"
