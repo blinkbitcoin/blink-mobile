@@ -13,4 +13,4 @@ Feature: As a custodial user winding down, I want the migration one tap from the
     And dev scenario "account:wind-down:receive-disabled" is active
     And a restricted region gate is active
     When I press "Migrate now"
-    Then I see "Move to non-custodial"
+    Then I see "Time to upgrade"

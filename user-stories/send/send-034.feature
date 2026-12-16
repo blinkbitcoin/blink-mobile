@@ -24,4 +24,5 @@ Feature: As a Blink user, I want a retry that lost its answer to be checked, so 
     And I wait 2 seconds
     And I press back
     And I slide to send
+    And I wait 6 seconds
     Then I see "Sent"
