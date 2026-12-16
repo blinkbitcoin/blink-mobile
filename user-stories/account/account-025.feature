@@ -18,4 +18,4 @@ Feature: As a non-custodial user, I want my cloud backup found for me, so that I
     And I tap "Continue"
     And I tap "Google Drive"
     And I press "Accept"
-    Then I see "Welcome to non-custodial Blink"
+    Then I see "Balances"
