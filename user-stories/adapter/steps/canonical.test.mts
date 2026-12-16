@@ -80,12 +80,12 @@ describe('canonical step matchers', () => {
       ['When I slide to transfer', [swipe('right', textStartsWith('Transfer '))], null],
       [
         'When I type "maria" into "Invoice or Address"',
-        [type('maria', text('Invoice or Address'))],
+        [type('maria', text('Invoice or Address')), hideKeyboard()],
         null,
       ],
       [
-        'When I type "Coffee" into "Add note"',
-        [type('Coffee', text('Add note')), hideKeyboard()],
+        'When I type "maria" into "Invoice or Address" keeping focus',
+        [type('maria', text('Invoice or Address'))],
         null,
       ],
       ['When I type "lolita" into "Search"', [type('lolita', text('Search'))], null],

@@ -11,8 +11,9 @@ Feature: As a Blink user, I want to start over in one tap, so that I do not dele
   Scenario: Clear
     Given I have contacts "maria" and "jackie"
     And I am on "Send"
-    When I type "mar" into "Invoice or Address"
+    When I type "mar" into "Invoice or Address" keeping focus
     And I tap the "Clear" icon
+    And I hide the keyboard
     Then I see "Paste"
     And I see text "maria"
     And I see text "jackie"
