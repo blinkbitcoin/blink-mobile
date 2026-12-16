@@ -11,14 +11,12 @@ Feature: As a cardholder, I want my verification status named, so that I know wh
 
   Scenario: Pending
     Given dev scenario "card:kyc-pending" is active
-    And I am on "Blink Card"
-    When I tap "Card settings"
-    And I tap "Personal Details"
+    And I am on "Card settings"
+    When I tap "Personal Details"
     Then I see "KYC verification pending"
 
   Scenario: Declined
     Given dev scenario "card:kyc-declined" is active
-    And I am on "Blink Card"
-    When I tap "Card settings"
-    And I tap "Personal Details"
+    And I am on "Card settings"
+    When I tap "Personal Details"
     Then I see "KYC verification declined"

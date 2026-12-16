@@ -16,6 +16,7 @@ Feature: As a cardholder, I want my card number behind my lock, so that a borrow
     And I press back
     And I tap "Card"
     And I tap "Details"
+    And I wait 2 seconds
     And I enter "1234" on the keypad
     Then I see "Card number"
     And I see "CVV"

@@ -199,6 +199,11 @@ export const handleCardScenario = (
       });
     }
     case 'cardSpendingControls':
+      if (scenario === 'card:controls-error') {
+        return new Observable((observer) => {
+          observer.error(new TypeError('Failed to load ATM controls'));
+        });
+      }
       return of({
         data: {
           me: {
