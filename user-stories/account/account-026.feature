@@ -22,6 +22,6 @@ Feature: As a non-custodial user, I want to type my phrase, so that I can restor
     And I tap "Next 6 words"
     Then I see "Restore wallet"
     When I tap "Restore wallet"
-    And I wait 1 seconds
-    And I tap "Accept"
+    Then I see "Accept"
+    When I tap "Accept"
     Then I see "Welcome to non-custodial Blink"
