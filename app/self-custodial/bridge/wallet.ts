@@ -1,3 +1,4 @@
+import { getSimulatedOutage, OutageMode } from '@app/config/simulated-outage';
 import { reportError } from '@app/utils/error-logging';
 import {
   type BreezSdkInterface,
@@ -240,8 +241,12 @@ export const getUserSettings = (sdk: BreezSdkInterface) => sdk.getUserSettings()
 
 export const getLightningAddress = (sdk: BreezSdkInterface) => sdk.getLightningAddress();
 
-export const checkLightningAddressAvailable = (sdk: BreezSdkInterface, username: string) =>
-  sdk.checkLightningAddressAvailable({ username });
+export const checkLightningAddressAvailable = (sdk: BreezSdkInterface, username: string) => {
+  if (__DEV__ && getSimulatedOutage().lnurlServer !== OutageMode.Off) {
+    return Promise.reject(new Error('Network error: LNURL server unreachable'));
+  }
+  return sdk.checkLightningAddressAvailable({ username });
+};
 
 export const registerLightningAddress = (sdk: BreezSdkInterface, username: string) =>
   sdk.registerLightningAddress(RegisterLightningAddressRequest.create({ username }));
