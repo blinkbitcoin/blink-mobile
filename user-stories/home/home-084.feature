@@ -9,7 +9,7 @@ Feature: As a custodial user winding down, I want the migration one tap from the
   "Migrate now" opens the migration entry screen.
 
   Scenario: Migrate
-    Given a restricted region gate is active
+    Given a sanctioned region is active
     And my account is custodial
     And I am on Home
     When Home opens

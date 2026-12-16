@@ -9,7 +9,7 @@ Feature: As a custodial user, I want to postpone the prompt, so that I finish wh
   Closing the prompt dismisses it for the session.
 
   Scenario: Dismiss
-    Given a restricted region gate is active
+    Given a sanctioned region is active
     And my account is custodial
     And I am on Home
     When Home opens

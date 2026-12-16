@@ -13,4 +13,4 @@ Feature: As a Blink user, I want the ends of the request visible, so that I can 
     Given I am logged in
     When I open Receive
     Then I see "Lightning invoice"
-    And I see text "..."
+    And I see text starting with "lnbc"
