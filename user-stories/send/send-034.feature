@@ -13,7 +13,7 @@ Feature: As a Blink user, I want a retry that lost its answer to be checked, so 
   Scenario: First attempt settled
     Given I am logged in to a custodial account
     And custodial sends drop the answer
-    And my Bitcoin Balance holds 10000 sats
+    And my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"

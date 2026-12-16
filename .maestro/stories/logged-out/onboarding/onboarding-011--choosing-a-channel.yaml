@@ -165,6 +165,7 @@ tags:
     commands:
       - tapOn:
           text: Use SMS
+- hideKeyboard
 - extendedWaitUntil:
     visible:
       text: Phone Number

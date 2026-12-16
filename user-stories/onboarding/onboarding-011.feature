@@ -16,5 +16,6 @@ Feature: As a Blink user, I want to log in through the channel that works in my 
     And I tap "SMS"
     Then I see "Use SMS"
     When I press "Use SMS"
+    And I hide the keyboard
     Then I see "Phone Number"
     And I see "Send via SMS"
