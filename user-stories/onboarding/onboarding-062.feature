@@ -10,7 +10,7 @@ Feature: As a Blink user, I want no extra digits, so that a stray tap does not b
 
   Scenario: More than six digits
     Given I am not logged in
-    And dev scenario "onboarding:manual-code" is active
+    And dev scenario "onboarding:phone-code-pending" is active
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"

@@ -839,6 +839,20 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
     }
     return null;
   },
+  'onboarding:phone-code-pending': (op) => {
+    const name = op.operationName ?? '';
+    if (name === 'captchaRequestAuthCode' || name === 'userPhoneRegistrationInitiate') {
+      return of({ data: { [name]: { __typename: 'SuccessPayload', success: true, errors: [] } } });
+    }
+    if (
+      name === 'userLogin' ||
+      name === 'userLoginUpgrade' ||
+      name === 'userPhoneRegistrationValidate'
+    ) {
+      return new Observable(() => {});
+    }
+    return null;
+  },
   'onboarding:phone-code-invalid': (op) => {
     const name = op.operationName ?? '';
     if (name === 'captchaRequestAuthCode' || name === 'userPhoneRegistrationInitiate') {
