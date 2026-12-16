@@ -4070,6 +4070,11 @@
     "apiServiceBody": "A fiókodban aktív API-kulcsok vannak. Az API nem lesz elérhető, miután átállsz önrendelkező módra.\n\nA Blinknek vannak önrendelkező alkalmazásai, amelyek az API legtöbb funkcióját helyettesítik, a küldés kivételével. A Beállítások menüben találod őket.\n\nHa az API-t küldésre használod, sajnos ez már nem lesz lehetséges.",
     "apiServiceContactCta": "Lépj kapcsolatba velünk",
     "apiServiceContinueCta": "Migráció folytatása",
+    "dollarBalanceAlert": {
+      "title": "A dollár-egyenleg nem elérhető",
+      "body": "Salvadori felhasználók nem letétkezelt módban nem férnek hozzá a dollár-egyenleghez",
+      "cta": "Értem"
+    },
     "merchantTools": {
       "title": "Mindenre gondoltunk",
       "body": "A bejövő fizetésekhez használt összes eszköz továbbra is működik. Csak add meg a Lightning címedet.",

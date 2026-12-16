@@ -4070,6 +4070,11 @@
     "apiServiceBody": "Tài khoản của bạn có khóa API đang hoạt động. API sẽ không còn khả dụng sau khi bạn chuyển sang non-custodial.\n\nBlink có các ứng dụng non-custodial thay thế hầu hết chức năng của API, ngoại trừ gửi. Bạn sẽ tìm thấy chúng trong menu Cài đặt.\n\nNếu bạn dùng API để gửi, rất tiếc điều đó sẽ không còn thực hiện được nữa.",
     "apiServiceContactCta": "Liên hệ với chúng tôi",
     "apiServiceContinueCta": "Tiếp tục chuyển đổi",
+    "dollarBalanceAlert": {
+      "title": "Số dư đô la không khả dụng",
+      "body": "Người dùng tại El Salvador không thể sử dụng số dư đô la ở chế độ không lưu ký",
+      "cta": "Đã hiểu"
+    },
     "merchantTools": {
       "title": "Chúng tôi đã lo liệu tất cả",
       "body": "Tất cả công cụ nhận thanh toán vẫn hoạt động. Chỉ cần thêm địa chỉ Lightning của bạn.",

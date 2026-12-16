@@ -4070,6 +4070,11 @@
     "apiServiceBody": "Akaunti yako ina funguo za API zinazotumika. API haitapatikana baada ya kuhamia non-custodial.\n\nBlink ina programu za non-custodial zinazochukua nafasi ya kazi nyingi za API, isipokuwa kutuma. Utazipata katika menyu ya Mipangilio.\n\nIkiwa unatumia API kutuma, kwa bahati mbaya haitawezekana tena.",
     "apiServiceContactCta": "Wasiliana nasi",
     "apiServiceContinueCta": "Endelea na uhamishaji",
+    "dollarBalanceAlert": {
+      "title": "Salio la dola halipatikani",
+      "body": "Watumiaji wa El Salvador hawawezi kufikia salio la dola katika hali isiyo ya udhamini",
+      "cta": "Nimeelewa"
+    },
     "merchantTools": {
       "title": "Tumeshughulikia kila kitu",
       "body": "Zana zote za malipo yanayoingia zinaendelea kufanya kazi. Ongeza tu anwani yako ya Lightning.",

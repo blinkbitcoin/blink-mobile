@@ -4070,6 +4070,11 @@
     "apiServiceBody": "Akawunti yo erina ebisumuluzo bya API ebikola. API tejja kubeerawo ng'omaze okudda mu non-custodial.\n\nBlink erina puloguramu za non-custodial eziddira mu kifo kya bingi ku bikolwa bya API, okuggyako okusindika. Ojja kuzisanga mu menu ya Ensengeka.\n\nBw'oba okozesa API okusindika, eky'ennaku kino tekijja kuddamu kusoboka.",
     "apiServiceContactCta": "Tukwatagane naffe",
     "apiServiceContinueCta": "Weeyongere n'enkyukakyuka",
+    "dollarBalanceAlert": {
+      "title": "Bbalansi ya doola tezeewo",
+      "body": "Abakozesa mu El Salvador tebasobola kukozesa bbalansi ya doola mu akawunti etakuumibwa",
+      "cta": "Ntegedde"
+    },
     "merchantTools": {
       "title": "Twalowooza ku byonna",
       "body": "Ebikozesebwa byonna eby'okufuna ssente bikyakola. Yongerako bukyakala endagiriro yo eya Lightning.",

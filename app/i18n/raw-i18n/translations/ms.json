@@ -4070,6 +4070,11 @@
     "apiServiceBody": "Akaun anda mempunyai kunci API aktif. API tidak akan tersedia selepas anda beralih ke non-custodial.\n\nBlink mempunyai aplikasi non-custodial yang menggantikan kebanyakan fungsi API, kecuali menghantar. Anda akan menemuinya dalam menu Tetapan.\n\nJika anda menggunakan API untuk menghantar, malangnya ia tidak lagi boleh dilakukan.",
     "apiServiceContactCta": "Hubungi kami",
     "apiServiceContinueCta": "Teruskan migrasi",
+    "dollarBalanceAlert": {
+      "title": "Baki dolar tidak tersedia",
+      "body": "Pengguna di El Salvador tidak mempunyai akses kepada baki dolar dalam mod bukan kustodial",
+      "cta": "Faham"
+    },
     "merchantTools": {
       "title": "Semua sudah kami sediakan",
       "body": "Semua alat untuk bayaran masuk terus berfungsi. Hanya tambah alamat Lightning anda.",

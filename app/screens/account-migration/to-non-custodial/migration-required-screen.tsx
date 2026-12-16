@@ -8,7 +8,7 @@ import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { CloseHeader } from "@app/components/close-header"
 import { IconHero } from "@app/components/icon-hero"
 import { RichText } from "@app/components/rich-text"
-import { useAddressScreenQuery } from "@app/graphql/generated"
+import { useAddressScreenQuery, useGetUsernamesQuery } from "@app/graphql/generated"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { useContactSupport } from "@app/hooks/use-contact-support"
 import { useI18nContext } from "@app/i18n/i18n-react"
@@ -18,6 +18,7 @@ import { useMigrationNextStep } from "@app/screens/account-migration/hooks"
 import { useCustodialWindDown } from "@app/screens/account-migration/hooks/use-custodial-wind-down"
 import { WindDownReason } from "@app/types/wind-down"
 import { StepLayout } from "@app/components/step-layout"
+import { isSalvadoranPhoneNumber } from "@app/utils/phone"
 import { testProps } from "@app/utils/testProps"
 
 /**
@@ -75,9 +76,30 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
   })
   const hasLightningAddress = Boolean(addressData?.me?.username)
 
+  const {
+    data: phoneData,
+    loading: phoneLoading,
+    error: phoneError,
+  } = useGetUsernamesQuery({
+    fetchPolicy: "cache-first",
+    skip: !isAuthed,
+  })
+  /** A Salvadoran number loses the Dollar balance on the way to non-custodial, so it hears
+   *  so first (blink-wip#2288). A failed lookup can't rule +503 out and warns too: an
+   *  unwarned Salvadoran user loses the balance for good, while anyone else only reads a
+   *  notice about a region that isn't theirs. */
+  const shouldWarnDollarBalance =
+    isSalvadoranPhoneNumber(phoneData?.me?.phone) ||
+    (Boolean(phoneError) && !phoneData?.me)
+
   /** With a lightning address the intro passes through the keep-receiving screen;
-   *  otherwise it routes straight into the flow's next step. */
+   *  otherwise it routes straight into the flow's next step. A Salvadoran number sees the
+   *  Dollar balance notice first, which continues into keep-receiving itself. */
   const handleMigrate = useCallback(() => {
+    if (shouldWarnDollarBalance) {
+      navigation.navigate("accountMigrationDollarBalanceAlert")
+      return
+    }
     /** Route through keep-receiving whenever an address cannot be ruled out (has one, or the
      *  query errored): skipping to the next step would drop the warning for a user whose
      *  address an offline query just failed to return. */
@@ -87,11 +109,17 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
       return
     }
     goToNextStep()
-  }, [navigation, hasLightningAddress, addressError, goToNextStep])
+  }, [
+    shouldWarnDollarBalance,
+    navigation,
+    hasLightningAddress,
+    addressError,
+    goToNextStep,
+  ])
 
-  /** Held until the address query settles so a fast cold-start tap can't route past the
-   *  keep-receiving warning for a user who actually has an address. */
-  const isMigrateLoading = nextStepLoading || addressLoading
+  /** Held until the address and phone queries settle so a fast cold-start tap can't route
+   *  past the keep-receiving warning or the Dollar balance notice for a user who needs it. */
+  const isMigrateLoading = nextStepLoading || addressLoading || phoneLoading
 
   const handleClose = useCallback(() => {
     if (onClose) {

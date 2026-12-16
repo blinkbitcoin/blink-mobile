@@ -4269,6 +4269,11 @@ const en: BaseTranslation = {
       "Your account has active API keys. The API won't be available after you move to non-custodial.\n\nBlink has non-custodial apps that replace most functions of the API, except sending. You will find them in the Settings menu.\n\nIf you use the API to send, unfortunately it will no longer be possible.",
     apiServiceContactCta: "Contact us",
     apiServiceContinueCta: "Continue the Migration",
+    dollarBalanceAlert: {
+      title: "Dollar Balance not available",
+      body: "El Salvador users don’t have access to Dollar Balance in non-custodial mode",
+      cta: "Got it",
+    },
     merchantTools: {
       title: "We got you covered",
       body: "All tools for incoming payments keep working. Just add your Lightning address.",

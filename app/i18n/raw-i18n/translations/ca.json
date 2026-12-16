@@ -4070,6 +4070,11 @@
     "apiServiceBody": "El teu compte té claus API actives. L'API no estarà disponible després de passar al mode no custodial.\n\nBlink té aplicacions no custodials que substitueixen la majoria de funcions de l'API, excepte enviar. Les trobaràs al menú de Configuració.\n\nSi utilitzes l'API per enviar, malauradament ja no serà possible.",
     "apiServiceContactCta": "Contacta'ns",
     "apiServiceContinueCta": "Continua la migració",
+    "dollarBalanceAlert": {
+      "title": "Saldo en dòlars no disponible",
+      "body": "Els usuaris d'El Salvador no tenen accés al saldo en dòlars en el mode no custodi",
+      "cta": "Entesos"
+    },
     "merchantTools": {
       "title": "Hem pensat en tot",
       "body": "Totes les eines per a pagaments entrants segueixen funcionant. Només has d'afegir la teva adreça Lightning.",

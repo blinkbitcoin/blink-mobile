@@ -13481,6 +13481,20 @@ type RootTranslation = {
 		 * C​o​n​t​i​n​u​e​ ​t​h​e​ ​M​i​g​r​a​t​i​o​n
 		 */
 		apiServiceContinueCta: string
+		dollarBalanceAlert: {
+			/**
+			 * D​o​l​l​a​r​ ​B​a​l​a​n​c​e​ ​n​o​t​ ​a​v​a​i​l​a​b​l​e
+			 */
+			title: string
+			/**
+			 * E​l​ ​S​a​l​v​a​d​o​r​ ​u​s​e​r​s​ ​d​o​n​’​t​ ​h​a​v​e​ ​a​c​c​e​s​s​ ​t​o​ ​D​o​l​l​a​r​ ​B​a​l​a​n​c​e​ ​i​n​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​m​o​d​e
+			 */
+			body: string
+			/**
+			 * G​o​t​ ​i​t
+			 */
+			cta: string
+		}
 		merchantTools: {
 			/**
 			 * W​e​ ​g​o​t​ ​y​o​u​ ​c​o​v​e​r​e​d
@@ -28051,6 +28065,20 @@ export type TranslationFunctions = {
 		 * Continue the Migration
 		 */
 		apiServiceContinueCta: () => LocalizedString
+		dollarBalanceAlert: {
+			/**
+			 * Dollar Balance not available
+			 */
+			title: () => LocalizedString
+			/**
+			 * El Salvador users don’t have access to Dollar Balance in non-custodial mode
+			 */
+			body: () => LocalizedString
+			/**
+			 * Got it
+			 */
+			cta: () => LocalizedString
+		}
 		merchantTools: {
 			/**
 			 * We got you covered
