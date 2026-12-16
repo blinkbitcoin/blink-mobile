@@ -11,7 +11,7 @@ Feature: As a Blink user with 2FA, I want re-verification to need my authenticat
   Scenario: Re-verifying with an authenticator
     Given I am logged in to a custodial account at Level 1
     And dev scenario "settings:unverified-email-totp" is active
-    And I am on "Account"
+    And I am on "Settings"
     When I scroll to and tap "Email (Unverified)"
     And I tap "OK"
     Then I see "Add email"
