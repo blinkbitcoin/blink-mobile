@@ -17,7 +17,7 @@ const FIXTURE_CARD = {
     line1: '100 Bitcoin Way',
     line2: null,
     city: 'New York',
-    region: 'New York',
+    region: 'NY',
     postalCode: '10001',
     country: 'United States',
     countryCode: 'US',
