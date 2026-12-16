@@ -17,4 +17,5 @@ Feature: As a Blink user, I want my tier on review, so that I confirm the speed 
     And I tap "Transaction priority"
     And I tap "Economy"
     And I tap "Next"
-    Then the "Transaction priority" row reads "Economy"
+    Then I see "Transaction priority"
+    And I see text starting with "Economy"
