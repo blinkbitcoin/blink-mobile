@@ -13,4 +13,4 @@ Feature: As a Blink user, I want an outage told apart from a typo, so that I try
     Given I am on "Send"
     When I type "alice@unreachable.invalid" into "Invoice or Address"
     And I tap "Next"
-    Then I see "We can't reach this Lightning address. If you are sure it exists, you can try again later."
+    Then I see "We could not process this code. It may have expired, or the service may be temporarily unavailable."

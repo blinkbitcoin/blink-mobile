@@ -13,6 +13,5 @@ Feature: As a cardholder, I want to know a limit did not change, so that I do no
     And I am on "Card limits"
     When I type "2500" into "Monthly spending limits"
     And I hide the keyboard
-    And I scroll to "Daily ATM limits"
-    And I tap the "Daily ATM limits" input
+    And I tap the "Daily limit" input
     Then a toast reads "Failed to update limit"
