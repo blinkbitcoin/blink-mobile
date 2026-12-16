@@ -27,6 +27,11 @@ tags:
     env:
       STORY: non-custodial/transactions/transactions-060--claim-accepted-not-settled-yet
       PHASE: steps
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "Total: .*"
 - tapOn:
     text: "Total: .*"
 - waitForAnimationToEnd:

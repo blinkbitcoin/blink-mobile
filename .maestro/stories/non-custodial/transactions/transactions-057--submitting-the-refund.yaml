@@ -34,6 +34,11 @@ tags:
     env:
       STORY: non-custodial/transactions/transactions-057--submitting-the-refund
       PHASE: steps
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "Total: .*"
 - tapOn:
     text: "Total: .*"
 - waitForAnimationToEnd:

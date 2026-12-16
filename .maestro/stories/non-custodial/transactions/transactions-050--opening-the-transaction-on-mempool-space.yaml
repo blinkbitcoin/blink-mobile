@@ -34,6 +34,11 @@ tags:
     env:
       STORY: non-custodial/transactions/transactions-050--opening-the-transaction-on-mempool-space
       PHASE: steps
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "Total: .*"
 - tapOn:
     text: "Total: .*"
 - extendedWaitUntil:

@@ -27,6 +27,11 @@ tags:
     env:
       STORY: non-custodial/transactions/transactions-058--cancelling
       PHASE: steps
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "Total: .*"
 - tapOn:
     text: "Total: .*"
 - waitForAnimationToEnd:
