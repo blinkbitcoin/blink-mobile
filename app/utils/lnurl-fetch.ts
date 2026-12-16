@@ -24,6 +24,63 @@ const lnurlServiceFailure = (reason: string): LnurlServiceFailure =>
  * arrives already vetted: lnurl-pay checks it is a URL and refuses onion hosts
  * before calling a fetcher, and the app vets the lnurl this was derived from.
  */
+const LOCAL_LNURLP_RE = /^https?:\/\/10\.0\.2\.2:3000\/\.well-known\/lnurlp\/([^/?#]+)$/i;
+const LOCAL_LNURLP_CB_RE = /^https?:\/\/10\.0\.2\.2:3000\/lnurlp\/callback\/([^/?#]+)$/i;
+const LOCAL_GRAPHQL_URL = 'http://10.0.2.2:8082/graphql';
+
+const resolveLocalLnurlp = async (
+  url: string,
+  params?: Record<string, unknown>,
+): Promise<Record<string, unknown> | null> => {
+  const userMatch = url.match(LOCAL_LNURLP_RE);
+  if (userMatch) {
+    const username = decodeURIComponent(userMatch[1]);
+    const { data } = await axios.post(
+      LOCAL_GRAPHQL_URL,
+      {
+        query: 'query ($username: Username!) { accountDefaultWallet(username: $username) { id } }',
+        variables: { username },
+      },
+      { timeout: LNURL_REQUEST_TIMEOUT_MS },
+    );
+    const walletId = data?.data?.accountDefaultWallet?.id;
+    if (!walletId) {
+      throw Object.assign(new Error('Not found'), { response: { status: 404 } });
+    }
+    return {
+      tag: 'payRequest',
+      callback: `http://10.0.2.2:3000/lnurlp/callback/${encodeURIComponent(walletId)}`,
+      minSendable: 1_000,
+      maxSendable: 100_000_000_000,
+      metadata: JSON.stringify([
+        ['text/plain', `Payment to ${username}`],
+        ['text/identifier', `${username}@10.0.2.2:3000`],
+      ]),
+      commentAllowed: 255,
+    };
+  }
+  const cbMatch = url.match(LOCAL_LNURLP_CB_RE);
+  if (cbMatch) {
+    const recipientWalletId = decodeURIComponent(cbMatch[1]);
+    const msats = Number(params?.amount ?? 1_000);
+    const amount = Math.max(1, Math.round(msats / 1_000));
+    const memo = typeof params?.comment === 'string' ? params.comment : undefined;
+    const { data } = await axios.post(
+      LOCAL_GRAPHQL_URL,
+      {
+        query:
+          'mutation ($input: LnInvoiceCreateOnBehalfOfRecipientInput!) { lnInvoiceCreateOnBehalfOfRecipient(input: $input) { invoice { paymentRequest } errors { message } } }',
+        variables: { input: { recipientWalletId, amount, ...(memo ? { memo } : {}) } },
+      },
+      { timeout: LNURL_REQUEST_TIMEOUT_MS },
+    );
+    const pr = data?.data?.lnInvoiceCreateOnBehalfOfRecipient?.invoice?.paymentRequest;
+    if (!pr) throw lnurlServiceFailure('Failed to create local recipient invoice');
+    return { pr, routes: [] };
+  }
+  return null;
+};
+
 export const fetchLnurlPayJson = async ({
   url,
   params,
@@ -52,6 +109,11 @@ export const fetchLnurlPayJson = async ({
         commentAllowed: scenario === 'send:lnurl:no-comment' ? 0 : 255,
       };
     }
+    const localResult = await resolveLocalLnurlp(
+      url,
+      params as Record<string, unknown> | undefined,
+    );
+    if (localResult) return localResult;
   }
   const { data } = await axios.get(url, { params, timeout: LNURL_REQUEST_TIMEOUT_MS });
   if (data?.status === LNURL_ERROR_STATUS) {
