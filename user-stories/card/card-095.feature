@@ -12,6 +12,5 @@ Feature: As a cardholder, I want each month summed, so that I compare months at 
     Given a Blink Card backend is available
     And I am on "Blink Card"
     When I tap "Statements"
-    And I scroll to "Monthly statements"
-    And I swipe up
+    And I scroll to text "1 transactions, $12.50 spent"
     Then I see text "1 transactions, $12.50 spent"
