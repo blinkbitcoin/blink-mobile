@@ -1,5 +1,11 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import { ActiveWalletStatus, toWalletId, type WalletState } from '@app/types/wallet';
+import {
+  type NormalizedTransaction,
+  PaymentType,
+  TransactionDirection,
+  TransactionStatus,
+} from '@app/types/transaction';
+import { AccountType, ActiveWalletStatus, toWalletId, type WalletState } from '@app/types/wallet';
 
 export type SelfCustodialScenarioOverride = {
   readonly btcSats?: number;
@@ -72,11 +78,49 @@ export const applySelfCustodialScenarioWallets = (
   const next = wallets.map((w) => ({ ...w }));
   if (override.btcSats !== undefined) {
     const btcIdx = next.findIndex((w) => w.walletCurrency === WalletCurrency.Btc);
+    const existingTxs = next[btcIdx]?.transactions ?? [];
+    const nowSec = Math.floor(Date.now() / 1000);
+    const syntheticTxs: NormalizedTransaction[] =
+      existingTxs.length === 0 && override.btcSats > 0
+        ? [
+            {
+              id: 'sc-fixture-tx-ln',
+              amount: { amount: override.btcSats, currency: WalletCurrency.Btc },
+              direction: TransactionDirection.Receive,
+              status: TransactionStatus.Completed,
+              timestamp: nowSec - 120,
+              paymentType: PaymentType.Lightning,
+              memo: 'Invoice',
+              sourceAccountType: AccountType.SelfCustodial,
+            },
+            {
+              id: 'sc-fixture-tx-spark',
+              amount: { amount: 500, currency: WalletCurrency.Btc },
+              direction: TransactionDirection.Receive,
+              status: TransactionStatus.Completed,
+              timestamp: nowSec - 240,
+              paymentType: PaymentType.Spark,
+              memo: 'Spark',
+              sourceAccountType: AccountType.SelfCustodial,
+            },
+            {
+              id: 'sc-fixture-tx-note',
+              amount: { amount: 250, currency: WalletCurrency.Btc },
+              direction: TransactionDirection.Receive,
+              status: TransactionStatus.Completed,
+              timestamp: nowSec - 360,
+              paymentType: PaymentType.Lightning,
+              memo: 'Thanks for lunch',
+              lnAddress: 'maria@blink.sv',
+              sourceAccountType: AccountType.SelfCustodial,
+            },
+          ]
+        : existingTxs;
     const btcWallet: WalletState = {
       id: next[btcIdx]?.id ?? toWalletId('sc-btc-fixture'),
       walletCurrency: WalletCurrency.Btc,
       balance: { amount: override.btcSats, currency: WalletCurrency.Btc },
-      transactions: next[btcIdx]?.transactions ?? [],
+      transactions: syntheticTxs,
     };
     if (btcIdx >= 0) next[btcIdx] = btcWallet;
     else next.unshift(btcWallet);
