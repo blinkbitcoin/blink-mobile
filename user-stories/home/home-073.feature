@@ -12,7 +12,7 @@ Feature: As a Blink user in a gated region, I want to see dollars I still hold, 
   Scenario: Gated with a balance
     Given my Dollar Balance holds $5
     And a restricted region gate is active
-    When I see "Dollar Balance is not available in your region"
-    And I press back
-    Then I see "Dollar"
+    Then I see "Dollar Balance is not available in your region"
+    And I see "You have"
     And I see text "$5.00"
+    And I see "Transfer"
