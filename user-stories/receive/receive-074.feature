@@ -11,5 +11,6 @@ Feature: As a non-custodial user, I want my address back in Enhanced mode, so th
 
   Scenario: Enhanced
     Given my active account is non-custodial
+    And my username is "maria"
     When I open Receive
     Then I see "Lightning address"
