@@ -15,6 +15,8 @@ import {
   type SettlementVia,
   type TransactionFragment,
   TransactionFragmentDoc,
+  TxDirection,
+  TxStatus,
   useHomeAuthedQuery,
   useTransactionListForDefaultAccountLazyQuery,
   WalletCurrency,

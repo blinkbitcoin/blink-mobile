@@ -63,7 +63,11 @@ export const resolveDestination = async (
   if (!sdk) {
     const parsed = await parseDestination(params);
     if (isUnresolvedUsername(parsed)) {
-      return parseDestination({ ...params, preferLnurlForInternalHandles: true });
+      const lnurlResult = await parseDestination({
+        ...params,
+        preferLnurlForInternalHandles: true,
+      });
+      return lnurlResult.valid ? lnurlResult : parsed;
     }
     return parsed;
   }

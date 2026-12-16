@@ -103,7 +103,10 @@ export const fetchLnurlPayJson = async ({
             routes: [],
           };
         }
-        return { pr: '', routes: [] };
+        return {
+          pr: 'lnbcrt10n1p4j952qpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq02pshjgrpd35kxegxqxfvcqcqcqpfh9pqdsm2wsd2zucg9qun9k8my7g59h45jvmcasf02djkcwedg43k0g22mx62kng3fntflxtpjky48p4q4s2qr40guk7ucqp5acfm4cqqytcrg5',
+          routes: [],
+        };
       }
       return {
         tag: 'payRequest',
