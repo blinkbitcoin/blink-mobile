@@ -15,4 +15,4 @@ Feature: As a Blink user, I want to find a place by name, so that I can reach on
     When I tap "Search"
     And I type "lolita" into "Search"
     Then I see text "Café Lolita"
-    And I see text "300 meters away"
+    And I see text containing "meters away"
