@@ -17,4 +17,5 @@ Feature: As a Blink user, I want a send-all that would leave nothing refused, so
     And I tap "Next"
     And I slide the amount slider to the end
     And I tap "Next"
+    And I tap "Accept fee"
     Then I see "The network fee is more than the amount you're sending"
