@@ -41,7 +41,8 @@ export const extractOnchainFees = (
     if (
       scenario?.startsWith('send:onchain-fee:') ||
       scenario?.startsWith('send:outcome:') ||
-      scenario?.startsWith('send:payment-')
+      scenario?.startsWith('send:payment-') ||
+      scenario === 'send:conversion-min-unknown'
     ) {
       const fee = scenario.startsWith('send:onchain-fee:')
         ? Number(scenario.slice('send:onchain-fee:'.length)) || 500
@@ -138,7 +139,8 @@ export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions)
     if (
       scenario?.startsWith('send:onchain-fee:') ||
       scenario?.startsWith('send:outcome:') ||
-      scenario?.startsWith('send:payment-')
+      scenario?.startsWith('send:payment-') ||
+      scenario === 'send:conversion-min-unknown'
     ) {
       const fee = BigInt(
         scenario.startsWith('send:onchain-fee:')
@@ -271,8 +273,9 @@ export const prepareLnurl = (sdk: BreezSdkInterface, options: PrepareLnurlOption
     __DEV__ &&
     (getDevScenario()?.startsWith('sc:fund') ||
       getDevScenario()?.startsWith('sc:both') ||
-      getDevScenario() === 'send:payment-status-pending' ||
-      getDevScenario() === 'send:outcome:success')
+      getDevScenario()?.startsWith('send:outcome:') ||
+      getDevScenario()?.startsWith('send:payment-') ||
+      getDevScenario() === 'send:lnurl:comment')
   ) {
     return Promise.resolve({
       amountSats: options.amount,
@@ -322,8 +325,9 @@ export const executeLnurl = (
     __DEV__ &&
     (getDevScenario()?.startsWith('sc:fund') ||
       getDevScenario()?.startsWith('sc:both') ||
-      getDevScenario() === 'send:payment-status-pending' ||
-      getDevScenario() === 'send:outcome:success')
+      getDevScenario()?.startsWith('send:outcome:') ||
+      getDevScenario()?.startsWith('send:payment-') ||
+      getDevScenario() === 'send:lnurl:comment')
   ) {
     const isPending = getDevScenario() === 'send:payment-status-pending';
     return Promise.resolve({

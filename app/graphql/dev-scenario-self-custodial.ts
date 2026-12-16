@@ -42,7 +42,9 @@ export const parseSelfCustodialScenario = (
       scenario.startsWith('send:outcome:') ||
       scenario.startsWith('send:fee-') ||
       scenario.startsWith('send:onchain-fee:') ||
-      scenario.startsWith('send:payment-')
+      scenario.startsWith('send:payment-') ||
+      scenario === 'send:conversion-min-unknown' ||
+      scenario === 'send:lnurl:comment'
     ) {
       const needsUsd =
         scenario === 'send:outcome:quote-moved' ||
