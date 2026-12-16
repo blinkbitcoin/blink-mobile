@@ -20,4 +20,6 @@ Feature: As a non-custodial user, I want a retry after a lost answer to never pa
     And I tap "Next"
     And I slide to send
     Then I see "This payment may already have gone through. Check your transaction history before sending it again."
-    And I see "Transaction History"
+    And I see "Home"
+    When I press back
+    Then I see "Transaction History"
