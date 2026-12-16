@@ -10,6 +10,7 @@ Feature: As a Blink user in a gated region, I want no switch to a balance I cann
 
   Scenario: Gated
     Given a restricted region gate is active
+    And my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"

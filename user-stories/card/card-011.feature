@@ -11,7 +11,11 @@ Feature: As a cardholder, I want my card number behind my lock, so that a borrow
 
   Scenario: Viewing the details
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Details"
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Details"
+    And I enter "1234" on the keypad
     Then I see "Card number"
     And I see "CVV"

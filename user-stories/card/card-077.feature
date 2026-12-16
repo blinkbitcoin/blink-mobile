@@ -11,12 +11,22 @@ Feature: As a cardholder, I want the expiry in the form checkouts ask for, so th
 
   Scenario: An expiry set
     Given a Blink Card backend is available
-    And I am on "Blink Card"
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Details"
+    And I enter "1234" on the keypad
     Then I see "Expiry date"
     And I see text "03/29"
 
   Scenario: No expiry yet
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
+    Given dev scenario "card:no-expiry" is active
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Details"
+    And I enter "1234" on the keypad
     Then I see "Expiry date"
     And I see text "—"

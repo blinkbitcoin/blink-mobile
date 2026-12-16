@@ -152,6 +152,28 @@ tags:
 - runFlow:
     when:
       visible:
+        text: (?-i)\$0\.00
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)\$0\.00
+- runFlow:
+    label: 'story-contract: case differs: "$0.00"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: \$0\.00
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
         text: (?-i)5
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -168,42 +190,20 @@ tags:
     commands:
       - tapOn:
           text: "5"
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)\$5
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)\$5
-- runFlow:
-    label: 'story-contract: case differs: "$5"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: \$5
 - extendedWaitUntil:
     visible:
-      text: SAT
+      text: 5 SAT
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "SAT"'
+    label: 'story-contract: case differs: "5 SAT"'
     when:
       visible:
-        text: SAT
+        text: 5 SAT
       notVisible:
-        text: (?-i)SAT
+        text: (?-i)5 SAT
     commands:
       - assertVisible:
-          text: SAT
+          text: 5 SAT
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

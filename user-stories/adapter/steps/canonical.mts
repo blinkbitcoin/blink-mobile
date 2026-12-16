@@ -34,8 +34,17 @@ import {
 const absent = (label: string) => [expectNotVisible(text(label))];
 /** Custodial stories run on the Local backend (`10.0.2.2:3000`); non-custodial stories use `blink.sv`. */
 const localDynamicText = (value: string, namespace: string | null) => {
-  if (namespace === 'custodial' && value.includes('@blink.sv') && value !== 'feedback@blink.sv') {
-    return dynamicText(value.replaceAll('@blink.sv', '@10.0.2.2:3000'));
+  if (namespace === 'custodial') {
+    let localized = value;
+    if (localized.includes('@blink.sv') && localized !== 'feedback@blink.sv') {
+      localized = localized.replaceAll('@blink.sv', '@10.0.2.2:3000');
+    }
+    if (localized.includes('@10.0.2.2:3000')) {
+      localized = localized
+        .replaceAll('a Blink address', 'a Local address')
+        .replaceAll("Blink's servers", "Local's servers");
+    }
+    return dynamicText(localized);
   }
   if (namespace === 'non-custodial' && value.includes('@10.0.2.2:3000')) {
     return dynamicText(value.replaceAll('@10.0.2.2:3000', '@blink.sv'));

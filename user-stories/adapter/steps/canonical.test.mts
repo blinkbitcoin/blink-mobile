@@ -171,6 +171,15 @@ describe('canonical step matchers', () => {
         'custodial',
       ],
       [
+        'Then I see text "mariaa@10.0.2.2:3000 doesn\'t seem to be a Blink address that exists."',
+        [
+          expectVisible(
+            dynamicText("mariaa@10.0.2.2:3000 doesn't seem to be a Local address that exists."),
+          ),
+        ],
+        'custodial',
+      ],
+      [
         'Then I see text "maria@blink.sv"',
         [expectVisible(dynamicText('maria@blink.sv'))],
         'non-custodial',

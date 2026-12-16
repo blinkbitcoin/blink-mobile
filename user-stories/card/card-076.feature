@@ -11,12 +11,22 @@ Feature: As a cardholder, I want to paste my details into a checkout, so that I 
 
   Scenario: Copying the card number
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Card number"
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Details"
+    And I enter "1234" on the keypad
+    And I tap "Card number"
     Then I see text "Success. Card number has been copied to clipboard"
 
   Scenario: Copying the CVV
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "CVV"
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Details"
+    And I enter "1234" on the keypad
+    And I tap "CVV"
     Then I see text "Success. CVV has been copied to clipboard"

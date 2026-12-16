@@ -10,7 +10,7 @@ Feature: As a Blink user hiding amounts, I want to peek on review only, so that 
 
   Scenario: Hidden balance
     Given I am on "Security and Privacy" with "Always hide balance" on
-    And my Bitcoin Balance holds 10000 sats
+    And my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
     When I press back
     And I press back

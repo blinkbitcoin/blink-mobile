@@ -62,6 +62,307 @@ tags:
 - runFlow:
     when:
       visible:
+        text: (?-i)Settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Settings
+- runFlow:
+    label: 'story-contract: case differs: "Settings"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Security and privacy
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Security and privacy"'
+    when:
+      notVisible:
+        text: (?-i)Security and privacy
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Security and privacy
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Security and privacy
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Security and privacy
+- runFlow:
+    label: 'story-contract: case differs: "Security and privacy"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Security and privacy
+- extendedWaitUntil:
+    visible:
+      text: Security and Privacy
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Security and Privacy"'
+    when:
+      visible:
+        text: Security and Privacy
+      notVisible:
+        text: (?-i)Security and Privacy
+    commands:
+      - assertVisible:
+          text: Security and Privacy
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible:
+        text: PIN code
+        checked: false
+        rightOf:
+          text: PIN code
+    commands:
+      - tapOn:
+          text: PIN code
+          checked: false
+          rightOf:
+            text: PIN code
+      - extendedWaitUntil:
+          visible:
+            text: Set your PIN code
+          timeout: 15000
+      - runFlow:
+          label: 'story-contract: case differs: "Set your PIN code"'
+          when:
+            visible:
+              text: Set your PIN code
+            notVisible:
+              text: (?-i)Set your PIN code
+          commands:
+            - assertVisible:
+                text: Set your PIN code
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - evalScript: ${output.storyContractExactCase = false}
+      - runFlow:
+          when:
+            visible:
+              text: (?-i)1
+          commands:
+            - evalScript: ${output.storyContractExactCase = true}
+      - runFlow:
+          when:
+            "true": ${output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: (?-i)1
+      - runFlow:
+          label: 'story-contract: case differs: "1"'
+          when:
+            "true": ${!output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: "1"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - evalScript: ${output.storyContractExactCase = false}
+      - runFlow:
+          when:
+            visible:
+              text: (?-i)2
+          commands:
+            - evalScript: ${output.storyContractExactCase = true}
+      - runFlow:
+          when:
+            "true": ${output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: (?-i)2
+      - runFlow:
+          label: 'story-contract: case differs: "2"'
+          when:
+            "true": ${!output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: "2"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - evalScript: ${output.storyContractExactCase = false}
+      - runFlow:
+          when:
+            visible:
+              text: (?-i)3
+          commands:
+            - evalScript: ${output.storyContractExactCase = true}
+      - runFlow:
+          when:
+            "true": ${output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: (?-i)3
+      - runFlow:
+          label: 'story-contract: case differs: "3"'
+          when:
+            "true": ${!output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: "3"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - evalScript: ${output.storyContractExactCase = false}
+      - runFlow:
+          when:
+            visible:
+              text: (?-i)4
+          commands:
+            - evalScript: ${output.storyContractExactCase = true}
+      - runFlow:
+          when:
+            "true": ${output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: (?-i)4
+      - runFlow:
+          label: 'story-contract: case differs: "4"'
+          when:
+            "true": ${!output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: "4"
+      - extendedWaitUntil:
+          visible:
+            text: Verify your PIN code
+          timeout: 15000
+      - runFlow:
+          label: 'story-contract: case differs: "Verify your PIN code"'
+          when:
+            visible:
+              text: Verify your PIN code
+            notVisible:
+              text: (?-i)Verify your PIN code
+          commands:
+            - assertVisible:
+                text: Verify your PIN code
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - evalScript: ${output.storyContractExactCase = false}
+      - runFlow:
+          when:
+            visible:
+              text: (?-i)1
+          commands:
+            - evalScript: ${output.storyContractExactCase = true}
+      - runFlow:
+          when:
+            "true": ${output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: (?-i)1
+      - runFlow:
+          label: 'story-contract: case differs: "1"'
+          when:
+            "true": ${!output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: "1"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - evalScript: ${output.storyContractExactCase = false}
+      - runFlow:
+          when:
+            visible:
+              text: (?-i)2
+          commands:
+            - evalScript: ${output.storyContractExactCase = true}
+      - runFlow:
+          when:
+            "true": ${output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: (?-i)2
+      - runFlow:
+          label: 'story-contract: case differs: "2"'
+          when:
+            "true": ${!output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: "2"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - evalScript: ${output.storyContractExactCase = false}
+      - runFlow:
+          when:
+            visible:
+              text: (?-i)3
+          commands:
+            - evalScript: ${output.storyContractExactCase = true}
+      - runFlow:
+          when:
+            "true": ${output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: (?-i)3
+      - runFlow:
+          label: 'story-contract: case differs: "3"'
+          when:
+            "true": ${!output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: "3"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - evalScript: ${output.storyContractExactCase = false}
+      - runFlow:
+          when:
+            visible:
+              text: (?-i)4
+          commands:
+            - evalScript: ${output.storyContractExactCase = true}
+      - runFlow:
+          when:
+            "true": ${output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: (?-i)4
+      - runFlow:
+          label: 'story-contract: case differs: "4"'
+          when:
+            "true": ${!output.storyContractExactCase}
+          commands:
+            - tapOn:
+                text: "4"
+- extendedWaitUntil:
+    visible:
+      text: PIN code
+      checked: true
+      rightOf:
+        text: PIN code
+    timeout: 15000
+- back
+- back
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
         text: (?-i)Card
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -78,20 +379,6 @@ tags:
     commands:
       - tapOn:
           text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
-    when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
-    commands:
-      - assertVisible:
-          text: Blink Card
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -114,6 +401,94 @@ tags:
     commands:
       - tapOn:
           text: Details
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)1
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)1
+- runFlow:
+    label: 'story-contract: case differs: "1"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "1"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)2
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)2
+- runFlow:
+    label: 'story-contract: case differs: "2"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "2"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)3
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)3
+- runFlow:
+    label: 'story-contract: case differs: "3"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "3"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)4
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)4
+- runFlow:
+    label: 'story-contract: case differs: "4"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "4"
 - extendedWaitUntil:
     visible:
       text: Card number
