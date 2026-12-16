@@ -12,5 +12,5 @@ Feature: As a Blink user, I want no request before its amount can be shown, so t
     Given I am logged in
     And dev scenario "receive:invoice-pending" is active
     When I tap "Receive"
-    Then I see "Receive Bitcoin"
+    Then I see "Lightning invoice"
     And I do not see "Copy"

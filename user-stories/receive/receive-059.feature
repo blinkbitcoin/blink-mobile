@@ -15,4 +15,5 @@ Feature: As a merchant, I want to keep reading the payment I opened, so that the
     When I tap "Receive"
     And I tap "Details"
     And I wait 5 seconds
-    Then I see "Transaction details"
+    Then I see "Receiving Account"
+    And I see "Date"
