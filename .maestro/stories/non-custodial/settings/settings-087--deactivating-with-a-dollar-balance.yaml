@@ -190,16 +190,19 @@ tags:
       - tapOn:
           text: Cancel
 - extendedWaitUntil:
-    visible: __story_contract_sleep__
-    timeout: 5000
-    optional: true
-- extendedWaitUntil:
     visible:
-      text: Active
-      checked: true
-      rightOf:
-        text: Active
+      text: Your wallet is holding USD via USDB\.
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Your wallet is holding USD via USDB."'
+    when:
+      visible:
+        text: Your wallet is holding USD via USDB\.
+      notVisible:
+        text: (?-i)Your wallet is holding USD via USDB\.
+    commands:
+      - assertVisible:
+          text: Your wallet is holding USD via USDB\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

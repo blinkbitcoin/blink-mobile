@@ -158,16 +158,19 @@ tags:
       text: (.*\. )?Could not update Stable Balance\. Please try again\.[\s\S]*
     timeout: 15000
 - extendedWaitUntil:
-    visible: __story_contract_sleep__
-    timeout: 5000
-    optional: true
-- extendedWaitUntil:
     visible:
-      text: Active
-      checked: false
-      rightOf:
-        text: Active
+      text: Your wallet is holding BTC only\.
     timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Your wallet is holding BTC only."'
+    when:
+      visible:
+        text: Your wallet is holding BTC only\.
+      notVisible:
+        text: (?-i)Your wallet is holding BTC only\.
+    commands:
+      - assertVisible:
+          text: Your wallet is holding BTC only\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

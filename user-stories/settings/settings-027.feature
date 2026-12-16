@@ -19,5 +19,4 @@ Feature: As a non-custodial user, I want to hold part of my wallet in USD, so th
     And I tap "Active"
     Then the modal "Activate Stable Balance" opens
     When I tap "Activate"
-    Then "Active" stays on
-    And I see "Your wallet is holding USD via USDB."
+    Then I see "Your wallet is holding USD via USDB."

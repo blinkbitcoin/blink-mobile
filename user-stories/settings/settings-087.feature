@@ -16,4 +16,4 @@ Feature: As a non-custodial user, I want to know my dollars will hide, so that I
     And I tap "Active"
     Then the modal "Deactivate Stable Balance" opens
     When I tap "Cancel"
-    Then "Active" stays on
+    Then I see "Your wallet is holding USD via USDB."

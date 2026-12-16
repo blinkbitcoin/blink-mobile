@@ -12,6 +12,7 @@ Feature: As a new user, I want to know why there is one choice, so that I am not
   Scenario: Non-custodial switched off
     Given I am not logged in
     And the non-custodial feature flag is off
+    And an unrestricted region is active
     When I open the Get Started screen
     And I press "Create new account"
     Then I see "Accept"
