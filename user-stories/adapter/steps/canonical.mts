@@ -120,7 +120,9 @@ export default [
     // On Android, hideKeyboard presses Back, which closes full-screen Search modals (onRequestClose).
     if (field === 'Search') return [type(value, text(field))];
     // Unclaimed deposit refund input uses regtest placeholder "bcrt1q..." below its label.
-    if (field === 'Bitcoin address for refund') return [type(value, dynamicText('bcrt1q...'))];
+    if (field === 'Bitcoin address for refund') {
+      return [type(value, dynamicText('bcrt1q...')), hideKeyboard()];
+    }
     // Phone/email validation code inputs render placeholder "000000" and auto-submit on 6 digits.
     if (field === '6 Digit Code') return [type(value, dynamicText('000000'))];
     // Conversion screen amount inputs use an in-app numpad (not a native TextInput).

@@ -81,6 +81,7 @@ tags:
       - tapOn:
           text: bcrt1q\.\.\.
 - inputText: bc1qtestaddress
+- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
