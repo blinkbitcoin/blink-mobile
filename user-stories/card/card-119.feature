@@ -14,10 +14,6 @@ Feature: As a cardholder, I want mistakes caught before the order, so that the c
   Scenario: A bad ZIP code
     Given dev scenario "card:no-address" is active
     When I open "Order physical card"
-    And I scroll to text "El Salvador"
-    And I tap text "El Salvador"
-    And I scroll to text "United States"
-    And I tap text "United States"
     And I scroll to "ZIP code"
     And I type "123" into "ZIP code"
     And I tap "City"

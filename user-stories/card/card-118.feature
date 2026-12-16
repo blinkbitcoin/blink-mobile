@@ -14,18 +14,19 @@ Feature: As a cardholder abroad, I want my country's address form, so that the c
   Scenario: United States
     Given dev scenario "card:no-address" is active
     When I open "Order physical card"
-    And I scroll to text "El Salvador"
-    And I tap text "El Salvador"
-    And I scroll to text "United States"
-    And I tap text "United States"
+    And I scroll to "ZIP code"
     Then I see "State"
     And I see "ZIP code"
 
   Scenario: Ireland
     Given dev scenario "card:no-address" is active
     When I open "Order physical card"
-    And I scroll to text "El Salvador"
-    And I tap text "El Salvador"
+    And I scroll to "Country"
+    And I tap "Country"
+    And I swipe up
+    And I swipe up
+    And I swipe up
     And I scroll to text "Ireland"
     And I tap text "Ireland"
+    And I scroll to "Eircode"
     Then I see "Eircode"

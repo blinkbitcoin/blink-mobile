@@ -110,7 +110,10 @@ export const handleCardScenario = (
             defaultAccount: {
               __typename: 'ConsumerAccount',
               id: 'fixture-account-1',
-              cards: scenario === 'card:none' ? [] : [card],
+              cards:
+                scenario === 'card:none'
+                  ? []
+                  : [scenario === 'card:no-address' ? { ...card, shippingAddress: null } : card],
               cardConsumerApplications:
                 scenario === 'card:no-application'
                   ? []
@@ -214,7 +217,10 @@ export const handleCardScenario = (
             defaultAccount: {
               __typename: 'ConsumerAccount',
               id: 'fixture-account-1',
-              cards: scenario === 'card:none' ? [] : [card],
+              cards:
+                scenario === 'card:none'
+                  ? []
+                  : [scenario === 'card:no-address' ? { ...card, shippingAddress: null } : card],
             },
           },
         },
@@ -238,7 +244,10 @@ export const handleCardScenario = (
                   : scenario === 'card:kyc-declined'
                     ? 'DECLINED'
                     : 'APPROVED',
-              cards: scenario === 'card:none' ? [] : [card],
+              cards:
+                scenario === 'card:none'
+                  ? []
+                  : [scenario === 'card:no-address' ? { ...card, shippingAddress: null } : card],
             },
           },
         },
