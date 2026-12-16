@@ -12,6 +12,7 @@ Feature: As a non-custodial user, I want to be reminded to back up, so that I do
 
   Scenario: The card shows before the first backup
     Given my active account is non-custodial
+    And my username is "maria"
     When I open Settings
     Then I see "Your funds are at risk"
     And "Your funds are at risk" is below "Non-custodial account"

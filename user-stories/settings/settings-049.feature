@@ -11,6 +11,7 @@ Feature: As a non-custodial user in Incognito, I want to know why my address is 
 
   Scenario: Incognito Mode marks the address disabled
     Given my active account is non-custodial in Incognito Mode
+    And my username is "maria"
     When I open Settings
     Then I see "Non-custodial account"
     When I tap "Non-custodial account"

@@ -11,6 +11,7 @@ Feature: As a non-custodial user, I want my address at the top of Settings, so t
 
   Scenario: Copying the address in Enhanced Mode
     Given my active account is non-custodial
+    And my username is "maria"
     When I open Settings
     Then I see "Non-custodial account"
     When I tap "Non-custodial account"

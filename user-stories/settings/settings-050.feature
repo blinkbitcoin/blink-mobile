@@ -10,6 +10,7 @@ Feature: As a Blink user in a restricted region, I want the reason, so that I am
 
   Scenario: A restricted region explains instead of copying
     Given my active account is non-custodial
+    And my username is "maria"
     And a restricted region gate is active
     When I open Settings
     And I tap "Non-custodial account"
