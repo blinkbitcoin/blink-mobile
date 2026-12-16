@@ -257,18 +257,18 @@ tags:
           text: Send Again
 - extendedWaitUntil:
     visible:
-      text: Account set up
+      text: Use SMS
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Account set up"'
+    label: 'story-contract: case differs: "Use SMS"'
     when:
       visible:
-        text: Account set up
+        text: Use SMS
       notVisible:
-        text: (?-i)Account set up
+        text: (?-i)Use SMS
     commands:
       - assertVisible:
-          text: Account set up
+          text: Use SMS
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

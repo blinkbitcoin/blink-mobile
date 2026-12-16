@@ -18,4 +18,4 @@ Feature: As a Blink user, I want to fix my number or channel, so that the next c
     And I press "Send via SMS"
     And I type "111111" into "6 Digit Code"
     And I press "Send Again"
-    Then I see "Account set up"
+    Then I see "Use SMS"
