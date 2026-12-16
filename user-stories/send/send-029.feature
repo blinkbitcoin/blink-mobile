@@ -10,10 +10,10 @@ Feature: As a Blink user, I want to know the fee before I send, so that I can de
   disabled.
 
   Scenario: Loading
-    Given my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 100000 sats
     And dev scenario "send:fee-pending" is active
     And I am on "Send"
-    When I tap "Paste"
+    When I type "bcrt1qhnx2y7xgdypncx07dxzhuv5ud43607maevkc3d" into "Invoice or Address"
     And I tap "Next"
     And I enter "1000" sats on the keypad
     And I tap "Next"

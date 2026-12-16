@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","bitcoinSats":"10000"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","bitcoinSats":"100000"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -113,7 +113,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Paste
+        text: (?-i)Invoice or Address
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -121,14 +121,16 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Paste
+          text: (?-i)Invoice or Address
 - runFlow:
-    label: 'story-contract: case differs: "Paste"'
+    label: 'story-contract: case differs: "Invoice or Address"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Paste
+          text: Invoice or Address
+- inputText: bcrt1qhnx2y7xgdypncx07dxzhuv5ud43607maevkc3d
+- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
