@@ -9,9 +9,9 @@ Feature: As a Blink user, I want the hint gone once learned, so that the screen 
   "Slide to select amount" sits under the slider until a send whose amount I slid to goes through.
 
   Scenario: Hint learned
-    Given dev scenario "send:slider-learned" is active
+    Given my Bitcoin Balance holds 10000 sats
     And I have contacts "maria"
-    And my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:slider-learned" is active
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
