@@ -1,3 +1,4 @@
+import { BlinkToast } from '@app/components/blink-toast';
 import { makeStyles } from '@rn-vui/themed';
 import React from 'react';
 import {
@@ -567,6 +568,7 @@ export const BottomSheet: React.FC<Props> = ({
         </Animated.View>
 
         {sheet}
+        {isVisible && <BlinkToast />}
       </GestureHandlerRootView>
     </Modal>
   );
