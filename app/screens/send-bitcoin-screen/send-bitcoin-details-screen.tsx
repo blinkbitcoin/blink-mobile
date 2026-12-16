@@ -4,6 +4,7 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import { CurrencyKeyboard } from '@app/components/currency-keyboard';
 import { NoteInput } from '@app/components/note-input';
 import { Screen } from '@app/components/screen';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   useSendBitcoinInternalLimitsQuery,
   useSendBitcoinWithdrawalLimitsQuery,
@@ -403,7 +404,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
 
   /** Held rather than blanked: the seeding above waits for the region, so without this the
    *  user sits on an empty screen for as long as the country takes to resolve. */
-  if (isWalletListPending) {
+  if (isWalletListPending || (__DEV__ && getDevScenario() === 'send:region-pending')) {
     return (
       <Screen>
         <View style={styles.walletListPendingContainer}>
@@ -411,6 +412,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             size="large"
             color={colors.accent}
             {...testProps('send-wallet-list-pending')}
+            accessibilityLabel={LL.common.loading()}
           />
         </View>
       </Screen>
