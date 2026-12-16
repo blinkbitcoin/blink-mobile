@@ -11,7 +11,7 @@ Feature: As a Blink user, I want my expiry kept when I switch wallets, so that I
   Scenario: Switching back
     Given I am logged in
     And I am on "Receive"
-    When I tap "Expiration Time"
+    When I tap the Expiration Time selector
     And I tap text "4 hours"
     And I tap "Bitcoin"
     And I tap "Dollar"

@@ -12,7 +12,8 @@ Feature: As a cardholder, I want to retry a failed read, so that I see my detail
   Scenario: The request fails
     Given dev scenario "card:personal-details-error" is active
     And I am on "Blink Card"
-    When I open "Personal details"
+    When I tap "Card settings"
+    And I tap "Personal Details"
     And I tap "Try Again"
     Then I see "Unexpected error occurred"
     And I see "Try Again"

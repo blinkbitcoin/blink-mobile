@@ -12,5 +12,5 @@ Feature: As a Blink user receiving dollars, I want a short-lived invoice, so tha
     Given I am logged in
     And I am on "Receive"
     When I tap "Bitcoin"
-    And I tap "Expiration Time"
+    And I tap the Expiration Time selector
     Then I see text "5 minutes"

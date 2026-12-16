@@ -12,6 +12,6 @@ Feature: As a Blink user, I want to control how long a request stays valid, so t
   Scenario: Choose
     Given I am logged in
     And I am on "Receive"
-    When I tap "Expiration Time"
+    When I tap the Expiration Time selector
     And I tap text "4 hours"
     Then I see text "Expiration Time: 4h"

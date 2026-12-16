@@ -11,12 +11,14 @@ Feature: As a cardholder, I want the change button only when it applies, so that
   Scenario: Pending
     Given dev scenario "card:kyc-pending" is active
     And I am on "Blink Card"
-    When I open "Personal details"
+    When I tap "Card settings"
+    And I tap "Personal Details"
     Then I see "KYC verification pending"
     And I do not see "Change KYC information"
 
   Scenario: Verified
     Given a Blink Card backend is available
     And I am on "Blink Card"
-    When I open "Personal details"
+    When I tap "Card settings"
+    And I tap "Personal Details"
     Then I see "Change KYC information"

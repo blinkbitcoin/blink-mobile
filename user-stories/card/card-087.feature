@@ -13,11 +13,19 @@ Feature: As a cardholder, I want a bad limit refused, so that I do not lock my c
   Scenario: Zero is refused
     Given a Blink Card backend is available
     And I am on "Card limits"
-    When I type "Monthly spending limits" into "0"
-    Then I see "Limit must be greater than zero"
+    When I scroll to "Daily ATM limits"
+    And I type "0" into "Daily ATM limits"
+    And I hide the keyboard
+    And I scroll to "Monthly ATM limit"
+    And I tap the "Monthly ATM limit" input
+    Then a toast reads "Limit must be greater than zero"
 
   Scenario: Three decimals
     Given a Blink Card backend is available
     And I am on "Card limits"
-    When I type "10.555"
-    Then I see "Enter a valid amount with up to 2 decimals"
+    When I scroll to "Daily ATM limits"
+    And I type "10.555" into "Daily ATM limits"
+    And I hide the keyboard
+    And I scroll to "Monthly ATM limit"
+    And I tap the "Monthly ATM limit" input
+    Then a toast reads "Enter a valid amount with up to 2 decimals"

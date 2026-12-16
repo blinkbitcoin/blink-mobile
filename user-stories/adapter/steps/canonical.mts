@@ -127,6 +127,10 @@ export default [
   ),
   When('I tap the unclaimed deposits banner', () => [tap(textStartsWith('You have '))]),
   When('I tap the phone Lightning address', () => [tap(textStartsWith('+'))]),
+  When('I tap the Expiration Time selector', () => [
+    scroll(textStartsWith('Expiration Time')),
+    tap(textStartsWith('Expiration Time')),
+  ]),
   When('I enter {string} on the keypad', (digits) => [...digits].map((d) => tap(text(d)))),
   When('I clear {int} digits on the keypad', (count) =>
     Array.from({ length: Number(count) }, () => tap(dynamicText('⌫'))),

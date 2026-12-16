@@ -14,6 +14,7 @@ Feature: As a cardholder, I want to cap my spending, so that a stolen card canno
     Given a Blink Card backend is available
     And I am on "Card limits"
     When I type "2500" into "Monthly spending limits"
+    And I hide the keyboard
     And I scroll to "Daily ATM limits"
     And I tap the "Daily ATM limits" input
     Then a toast reads "Limit updated successfully"
