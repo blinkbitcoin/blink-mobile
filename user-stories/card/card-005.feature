@@ -12,6 +12,15 @@ Feature: As a Blink user, I want to answer the application questions, so that my
 
   Scenario: All four answered
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    Then I see "Continue"
-    And I see "Terms and conditions"
+    When I open the deep link "blink://card/onboarding/subscribe"
+    And I tap "Accept"
+    And I tap "Select"
+    And I tap text "Software Developers, Applications"
+    And I tap "Select salary"
+    And I tap text "Less than $25,000"
+    And I tap "Select purpose"
+    And I tap text "Personal spending"
+    And I tap "Select your spending range"
+    And I tap text "Less than $1,000"
+    And I tap "Continue"
+    Then I see "Terms and conditions"
