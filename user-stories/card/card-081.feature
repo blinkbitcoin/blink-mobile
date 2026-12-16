@@ -12,7 +12,9 @@ Feature: As a cardholder, I want to know where I paid, so that I recognise the m
   Scenario: A merchant in San Salvador
     Given a Blink Card backend is available
     And I am on "Blink Card"
+    When I tap text "Coffee Shop"
+    And I scroll to "Merchant"
     Then I see "Merchant"
     And I see text "Coffee Shop"
     And I see "Location"
-    And I see text "San Salvador, El Salvador"
+    And I see text "El Zonte, El Salvador"

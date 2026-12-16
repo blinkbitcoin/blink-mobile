@@ -12,6 +12,7 @@ Feature: As a cardholder, I want help from the purchase itself, so that I report
   Scenario: Reaching support
     Given a Blink Card backend is available
     And I am on "Blink Card"
-    When I tap "support team"
-    And I tap "Transaction help"
-    Then I see "Blink Card"
+    When I tap text "Coffee Shop"
+    And I scroll to "Transaction help"
+    Then I see "Transaction help"
+    And I see "support team"

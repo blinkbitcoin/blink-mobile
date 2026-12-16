@@ -141,6 +141,21 @@ export const handleCardScenario = (
       });
     case 'cardTransactionsPaginated': {
       const year = new Date().getUTCFullYear();
+      const tx1 =
+        scenario === 'card:tx-declined'
+          ? { ...FIXTURE_CARD_TX, status: 'DECLINED', declineReason: 'INSUFFICIENT_FUNDS' }
+          : scenario === 'card:tx-declined-unknown'
+            ? { ...FIXTURE_CARD_TX, status: 'DECLINED', declineReason: null }
+            : scenario === 'card:tx-missing-fields'
+              ? {
+                  ...FIXTURE_CARD_TX,
+                  merchantCategory: null,
+                  enrichedMerchantCategory: null,
+                  merchantCity: null,
+                  merchantCountry: null,
+                  merchantCategoryCode: null,
+                }
+              : FIXTURE_CARD_TX;
       const tx2 = {
         ...FIXTURE_CARD_TX,
         id: 'fixture-card-tx-2',
@@ -156,7 +171,7 @@ export const handleCardScenario = (
       const edges =
         scenario === 'card:no-transactions'
           ? []
-          : [FIXTURE_CARD_TX, tx2, tx3].map((node) => ({
+          : [tx1, tx2, tx3].map((node) => ({
               __typename: 'CardTransactionEdge',
               cursor: node.id,
               node,

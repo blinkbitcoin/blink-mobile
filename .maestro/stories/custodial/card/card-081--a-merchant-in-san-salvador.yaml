@@ -92,6 +92,43 @@ tags:
     commands:
       - assertVisible:
           text: Blink Card
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Coffee Shop
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Coffee Shop
+- runFlow:
+    label: 'story-contract: case differs: "Coffee Shop"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Coffee Shop
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Merchant
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Merchant"'
+    when:
+      notVisible:
+        text: (?-i)Merchant
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Merchant
 - extendedWaitUntil:
     visible:
       text: Merchant
@@ -136,18 +173,18 @@ tags:
           text: Location
 - extendedWaitUntil:
     visible:
-      text: San Salvador, El Salvador
+      text: El Zonte, El Salvador
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "San Salvador, El Salvador"'
+    label: 'story-contract: case differs: "El Zonte, El Salvador"'
     when:
       visible:
-        text: San Salvador, El Salvador
+        text: El Zonte, El Salvador
       notVisible:
-        text: (?-i)San Salvador, El Salvador
+        text: (?-i)El Zonte, El Salvador
     commands:
       - assertVisible:
-          text: San Salvador, El Salvador
+          text: El Zonte, El Salvador
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

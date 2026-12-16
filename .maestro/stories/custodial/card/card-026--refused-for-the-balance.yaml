@@ -26,7 +26,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:active"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:tx-declined"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -92,6 +92,43 @@ tags:
     commands:
       - assertVisible:
           text: Blink Card
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Coffee Shop
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Coffee Shop
+- runFlow:
+    label: 'story-contract: case differs: "Coffee Shop"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Coffee Shop
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Decline reason
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Decline reason"'
+    when:
+      notVisible:
+        text: (?-i)Decline reason
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Decline reason
 - extendedWaitUntil:
     visible:
       text: Declined

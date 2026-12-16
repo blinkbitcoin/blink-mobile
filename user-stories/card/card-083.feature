@@ -9,8 +9,10 @@ Feature: As a cardholder, I want missing data marked, so that I do not mistake i
   Fields the card service does not supply read "---" rather than leaving a gap.
 
   Scenario: Details the card service did not send
-    Given a Blink Card backend is available
+    Given dev scenario "card:tx-missing-fields" is active
     And I am on "Blink Card"
+    When I tap text "Coffee Shop"
+    And I scroll to "Category"
     Then I see "Category"
     And I see "Location"
     And I see "MCC code"
