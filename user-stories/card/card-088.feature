@@ -11,7 +11,7 @@ Feature: As a cardholder, I want to know a limit did not change, so that I do no
   Scenario: The save fails
     Given dev scenario "card:limit-error" is active
     And I am on "Card limits"
-    When I type "2500" into "Monthly spending"
+    When I type "2500" into "Daily spending"
     And I hide the keyboard
-    And I tap "Daily spending"
+    And I tap "Monthly spending"
     Then a toast reads "Failed to update limit"
