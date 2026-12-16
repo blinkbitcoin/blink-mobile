@@ -55,7 +55,11 @@ const perState = (
   Object.entries(STATES).flatMap(([word, on]) => build(word as keyof typeof STATES, on));
 
 export default [
-  step('I slide to send', () => [swipe('right', SLIDER)]),
+  step('I slide to send', () => [
+    expectVisible(text(appString('SendBitcoinConfirmationScreen.slideToSend'))),
+    wait(500),
+    swipe('right', SLIDER),
+  ]),
   step('I pull the list down', () => [swipe('down')]),
   step('I expand the place sheet', () => [swipe('up', text(appString('MapScreen.navigate')))]),
   ...perState((word, on) => [

@@ -11,8 +11,8 @@ Feature: As a Blink user, I want to check my history first, so that I decide whe
 
   Scenario: History unreadable
     Given my Bitcoin Balance holds 100000 sats
-    And custodial send history lookups fail
     And I have contacts "maria"
+    And custodial send history lookups fail
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

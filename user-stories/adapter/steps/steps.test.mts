@@ -233,7 +233,11 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   // gestures, switches and the network
   [
     'When I slide to send',
-    [swipe('right', a11y(appString('SendBitcoinConfirmationScreen.slideToSend')))],
+    [
+      expectVisible(text(appString('SendBitcoinConfirmationScreen.slideToSend'))),
+      wait(500),
+      swipe('right', a11y(appString('SendBitcoinConfirmationScreen.slideToSend'))),
+    ],
   ],
   ['When I pull the list down', [swipe('down')]],
   ['When I switch "Biometric" off', [setSwitch(a11y('Biometric'), false)]],
