@@ -59,9 +59,14 @@ const FIXTURE_CARD_TX = {
   merchantCategoryCode: '5814',
   merchantCity: 'El Zonte',
   merchantCountry: 'SV',
-  status: 'SETTLED',
-  createdAt: Math.floor(Date.now() / 1000) - 3600,
+  status: 'SUCCESS',
+  createdAt: new Date(Date.now() - 3600 * 1000).toISOString(),
   cardId: FIXTURE_CARD.id,
+  satsAmount: 15_000,
+  btcRate: 83_333,
+  cardLastFour: '4242',
+  paymentMethod: 'CONTACTLESS',
+  declineReason: null,
 } as const;
 
 /**
@@ -135,13 +140,13 @@ export const handleCardScenario = (
         ...FIXTURE_CARD_TX,
         id: 'fixture-card-tx-2',
         merchantName: 'Bakery',
-        createdAt: Math.floor(Date.UTC(year, 0, 15) / 1000),
+        createdAt: new Date(Date.UTC(year, 0, 15)).toISOString(),
       };
       const tx3 = {
         ...FIXTURE_CARD_TX,
         id: 'fixture-card-tx-3',
         merchantName: 'Bookstore',
-        createdAt: Math.floor(Date.UTC(year, 1, 15) / 1000),
+        createdAt: new Date(Date.UTC(year, 1, 15)).toISOString(),
       };
       const edges = [FIXTURE_CARD_TX, tx2, tx3].map((node) => ({
         __typename: 'CardTransactionEdge',
@@ -150,12 +155,14 @@ export const handleCardScenario = (
       }));
       return of({
         data: {
-          cardTransactions: {
+          cardTransactionsPaginated: {
             __typename: 'CardTransactionConnection',
             edges,
             pageInfo: {
-              __typename: 'PageInfo',
+              __typename: 'CardTransactionPageInfo',
               hasNextPage: false,
+              hasPreviousPage: false,
+              startCursor: FIXTURE_CARD_TX.id,
               endCursor: tx3.id,
             },
           },
