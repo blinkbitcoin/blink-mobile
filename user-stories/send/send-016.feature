@@ -15,4 +15,5 @@ Feature: As a Blink user, I want a link someone sends me to open ready to pay, s
     Then I see "Send to"
     And I see text "maria"
     When I wait 2 seconds
-    Then "Next" is enabled
+    And I tap "Next"
+    Then I see "Add amount"
