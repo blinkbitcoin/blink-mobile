@@ -16,6 +16,6 @@ Feature: As a merchant, I want my static code back, so that I can take any amoun
     And I tap text "5"
     And I tap "Set Amount"
     And I tap text "$5.00"
-    And I tap text "0"
+    And I tap the "Delete" icon
     And I tap "Set Amount"
     Then I see "Lightning address"

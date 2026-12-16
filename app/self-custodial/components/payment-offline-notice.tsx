@@ -1,6 +1,7 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
+import { getDevScenario, setDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { testProps } from '@app/utils/testProps';
@@ -31,6 +32,9 @@ export const PaymentOfflineNotice: React.FC = () => {
    * connected wallet, and refreshing is the right answer.
    */
   const handleRetry = () => {
+    if (__DEV__ && getDevScenario() === 'sc:offline') {
+      setDevScenario(null);
+    }
     if (sdk) {
       refreshWallets();
       return;

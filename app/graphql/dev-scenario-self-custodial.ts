@@ -37,6 +37,8 @@ export const parseSelfCustodialScenario = (
   const parts = scenario.split(':');
   if (parts[1] === 'degraded')
     return { ...stickyBalanceOverride, status: ActiveWalletStatus.Degraded };
+  if (parts[1] === 'offline' || scenario === 'sc:unclaimed:offline')
+    return { ...stickyBalanceOverride, status: ActiveWalletStatus.Offline };
   if (parts[1] === 'fund') {
     const btcSats = Number(parts[2] ?? '10000');
     const res = Number.isFinite(btcSats) ? { btcSats } : null;

@@ -80,6 +80,8 @@ describe('canonical step matchers', () => {
       ],
       ['When I type "lolita" into "Search"', [type('lolita', text('Search'))], null],
       ['When I type "000000" into "6 Digit Code"', [type('000000', text('6 Digit Code'))], null],
+      ['When I type "250" into "Daily spending"', [type('250', a11y('Daily spending'))], null],
+      ['When I type "200" into "Daily ATM limits"', [type('200', a11y('Daily ATM limits'))], null],
       [
         'When I type "1000" into "Bitcoin"',
         [tap(dynamicText('0 SAT')), tap(text('1')), tap(text('0')), tap(text('0')), tap(text('0'))],

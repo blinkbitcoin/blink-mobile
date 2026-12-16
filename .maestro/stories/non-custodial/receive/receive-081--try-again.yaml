@@ -7,8 +7,6 @@ tags:
   - receive
   - receive-081
   - account:non-custodial
-onFlowComplete:
-  - setAirplaneMode: disabled
 ---
 - launchApp:
     clearState: true
@@ -25,11 +23,17 @@ onFlowComplete:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"sc:offline"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/receive/receive-081--try-again
       PHASE: steps
-- setAirplaneMode: enabled
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -117,7 +121,6 @@ onFlowComplete:
     commands:
       - assertVisible:
           text: Wallet is offline
-- setAirplaneMode: disabled
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -137,14 +137,13 @@ tags:
       - tapOn:
           text: Daily spending
 - inputText: "250"
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Current limits
+        text: (?-i)Monthly spending limits
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -152,14 +151,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Current limits
+          text: (?-i)Monthly spending limits
 - runFlow:
-    label: 'story-contract: case differs: "Current limits"'
+    label: 'story-contract: case differs: "Monthly spending limits"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Current limits
+          text: Monthly spending limits
 - extendedWaitUntil:
     visible:
       text: Limit updated successfully

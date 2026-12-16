@@ -11,8 +11,7 @@ Feature: As a non-custodial user, I want to be told when deposits cannot be mana
 
   Scenario: Wallet offline
     Given my active account is non-custodial
-    And dev scenario "sc:unclaimed" is active
-    When I go offline
-    And I tap the unclaimed deposits banner
+    And dev scenario "sc:unclaimed:offline" is active
+    When I tap the unclaimed deposits banner
     Then I see "Wallet is offline" and "Try again"
     And I do not see "Claim now"

@@ -19,16 +19,16 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","level":"0"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","level":"1"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
-      FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","level":"1"}'
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"onboarding:email-verify-ok"}'
 - runFlow:
-    file: ../../../../user-stories/adapter/fixtures/account.yaml
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
@@ -96,24 +96,24 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Email
+      text: (?-i)Tap to add email
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Email"'
+    label: 'story-contract: case differs: "Tap to add email"'
     when:
       notVisible:
-        text: (?-i)Email
+        text: (?-i)Tap to add email
     commands:
       - scrollUntilVisible:
           element:
-            text: Email
+            text: Tap to add email
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Email
+        text: (?-i)Tap to add email
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -121,14 +121,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Email
+          text: (?-i)Tap to add email
 - runFlow:
-    label: 'story-contract: case differs: "Email"'
+    label: 'story-contract: case differs: "Tap to add email"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Email
+          text: Tap to add email
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

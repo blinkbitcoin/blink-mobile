@@ -9,7 +9,8 @@ Feature: As a Blink user, I want to see the check running, so that I do not pres
   Next shows a spinner while the destination is validated and is disabled while it is invalid.
 
   Scenario: Validating
-    Given I am on "Send"
+    Given I have contacts "maria"
+    And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
     Then I see "Send to"

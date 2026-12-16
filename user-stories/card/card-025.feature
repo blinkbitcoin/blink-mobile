@@ -15,5 +15,5 @@ Feature: As a cardholder, I want to cap cash withdrawals, so that a stolen card 
     And I am on "Card limits"
     When I scroll to "Daily ATM limits"
     And I type "200" into "Daily ATM limits"
-    And I tap "ATM withdrawal limits"
+    And I tap "Monthly ATM limit"
     Then I see "Limit updated successfully"

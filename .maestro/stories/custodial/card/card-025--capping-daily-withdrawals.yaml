@@ -152,14 +152,13 @@ tags:
       - tapOn:
           text: Daily ATM limits
 - inputText: "200"
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)ATM withdrawal limits
+        text: (?-i)Monthly ATM limit
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -167,14 +166,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)ATM withdrawal limits
+          text: (?-i)Monthly ATM limit
 - runFlow:
-    label: 'story-contract: case differs: "ATM withdrawal limits"'
+    label: 'story-contract: case differs: "Monthly ATM limit"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: ATM withdrawal limits
+          text: Monthly ATM limit
 - extendedWaitUntil:
     visible:
       text: Limit updated successfully

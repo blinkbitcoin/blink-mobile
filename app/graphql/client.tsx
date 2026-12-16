@@ -13,6 +13,7 @@ import { RetryLink } from '@apollo/client/link/retry';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { ApolloProvider } from '@apollo/client/react';
 import { getMainDefinition } from '@apollo/client/utilities';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useAppConfig } from '@app/hooks';
 import { AccountRegistryProvider } from '@app/hooks/use-account-registry';
 import { useEffectiveLanguage } from '@app/hooks/use-effective-language';
@@ -27,7 +28,6 @@ import jsSha256 from 'js-sha256';
 import type React from 'react';
 import { type PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react';
 import { getReadableVersion } from 'react-native-device-info';
-
 import { isIos } from '../utils/helper';
 import { AnalyticsContainer } from './analytics';
 import {
@@ -326,6 +326,12 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
       persistedCache?.retire();
     };
   }, [effectiveToken, appConfig.blinkInstance, clearNetworkError, registerActiveClient]);
+
+  const devScenario = useDevScenario();
+  useEffect(() => {
+    if (!__DEV__ || !apolloClient || !devScenario) return;
+    apolloClient.client.refetchQueries({ include: 'active' }).catch(() => {});
+  }, [apolloClient, devScenario]);
 
   // Before we show the app, we have to wait for our state to be ready.
   // In the meantime, don't render anything. This will be the background

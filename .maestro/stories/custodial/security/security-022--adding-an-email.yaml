@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"settings:totp-enabled"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/security/security-022--adding-an-email
@@ -89,24 +96,24 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Email
+      text: (?-i)Tap to add email
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Email"'
+    label: 'story-contract: case differs: "Tap to add email"'
     when:
       notVisible:
-        text: (?-i)Email
+        text: (?-i)Tap to add email
     commands:
       - scrollUntilVisible:
           element:
-            text: Email
+            text: Tap to add email
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Email
+        text: (?-i)Tap to add email
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -114,14 +121,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Email
+          text: (?-i)Tap to add email
 - runFlow:
-    label: 'story-contract: case differs: "Email"'
+    label: 'story-contract: case differs: "Tap to add email"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Email
+          text: Tap to add email
 - inputText: hal@finney.org
 - waitForAnimationToEnd:
     timeout: 5000

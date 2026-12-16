@@ -194,7 +194,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)0
+        text: (?-i)Delete
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -202,14 +202,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)0
+          text: (?-i)Delete
 - runFlow:
-    label: 'story-contract: case differs: "0"'
+    label: 'story-contract: case differs: "Delete"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "0"
+          text: Delete
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

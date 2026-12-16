@@ -10,9 +10,8 @@ Feature: As a non-custodial user, I want to retry from the notice, so that I do 
 
   Scenario: Try again
     Given my active account is non-custodial
-    When I go offline
-    And I open Receive
+    And dev scenario "sc:offline" is active
+    When I open Receive
     Then I see "Wallet is offline"
-    When I go back online
-    And I tap "Try again"
+    When I tap "Try again"
     Then the receive screen opens

@@ -7,8 +7,6 @@ tags:
   - transactions
   - transactions-024
   - account:non-custodial
-onFlowComplete:
-  - setAirplaneMode: disabled
 ---
 - launchApp:
     clearState: true
@@ -28,7 +26,7 @@ onFlowComplete:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"sc:unclaimed"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"sc:unclaimed:offline"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -36,7 +34,6 @@ onFlowComplete:
     env:
       STORY: non-custodial/transactions/transactions-024--wallet-offline
       PHASE: steps
-- setAirplaneMode: enabled
 - tapOn:
     text: You have .*
 - extendedWaitUntil:
