@@ -11,6 +11,7 @@ Feature: As a migrating user, I want to retry myself, so that I do not wait for 
 
   Scenario: Self-help retry
     Given I am logged in to a custodial account
+    And the non-custodial feature flag is on
     And dev scenario "migration:support-retry" is active
     When I open Settings and tap "Move to non-custodial"
     Then I see "Let's try that again" and "Try Again"

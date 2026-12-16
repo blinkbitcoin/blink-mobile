@@ -1,4 +1,4 @@
-import { getDevScenario } from '@app/config/dev-scenario';
+import { getDevScenario, setDevScenario } from '@app/config/dev-scenario';
 import { useFeatureFlags } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -102,6 +102,7 @@ export const MigrationEntryScreen: React.FC = () => {
         return;
       }
       if (scenario === 'migration:support-retry') {
+        setDevScenario(null);
         navigation.replace('accountMigrationContactSupport', {
           reason: MigrationSupportReason.StartRefused,
         });

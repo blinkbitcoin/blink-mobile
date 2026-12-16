@@ -13,6 +13,7 @@ Feature: As a migrating user, I want to know my funds are coming, so that I keep
 
   Scenario: The funds are still on their way
     Given I am logged in to a custodial account
+    And the non-custodial feature flag is on
     And dev scenario "migration:funds-on-way" is active
     When I open Settings and tap "Move to non-custodial"
     Then the toast "Your funds are on their way to your new account. Keep the app open and we'll finish up automatically." appears

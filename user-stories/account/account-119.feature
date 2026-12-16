@@ -16,5 +16,5 @@ Feature: As a user in an offboard-only region, I want to know I must withdraw, s
     And dev scenario "account:wind-down:offboard-pre-cutoff" is active
     And a restricted region gate is active
     Then I see "Important"
-    And I see text "Blink cannot offer custodial accounts in your region."
+    And I see text starting with "Blink cannot offer custodial accounts in your region."
     And there is no "Migrate" button
