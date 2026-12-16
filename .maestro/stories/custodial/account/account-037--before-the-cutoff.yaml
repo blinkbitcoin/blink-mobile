@@ -77,6 +77,21 @@ tags:
     commands:
       - assertVisible:
           text: Send
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Migrate
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Migrate"'
+    when:
+      notVisible:
+        text: (?-i)Migrate
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Migrate
 - extendedWaitUntil:
     visible:
       text: Important

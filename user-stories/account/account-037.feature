@@ -16,6 +16,7 @@ Feature: As a Blink user, I want clear warnings before my account closes, so tha
     And dev scenario "account:wind-down:pre-cutoff" is active
     And a restricted region gate is active
     When I open Home
+    And I scroll to "Migrate"
     Then I see "Important" and "Migrate"
     When I tap "Migrate"
     Then I see "Time to upgrade"
