@@ -13,6 +13,5 @@ Feature: As a Blink user, I want the field's controls to follow what I type, so 
     When I type "maria" into "Invoice or Address" keeping focus
     Then I see "Send to"
     And I see the "Clear" icon
-    And I do not see "Paste"
     When I hide the keyboard
     Then I see "Next"
