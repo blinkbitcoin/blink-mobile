@@ -34,6 +34,7 @@ tags:
     env:
       STORY: custodial/home/home-073--gated-with-a-balance
       PHASE: steps
+- back
 - extendedWaitUntil:
     visible:
       text: Dollar
