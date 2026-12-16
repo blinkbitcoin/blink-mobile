@@ -465,7 +465,7 @@ export const HomeScreen: React.FC = () => {
     transactionEdges: transactionsEdges,
   });
 
-  const isDevUnseenTx = __DEV__ && devScenario === 'home:unseen-tx';
+  const isDevUnseenTx = __DEV__ && devScenario === 'home:unseen-tx' && isFocused;
   const effectiveUnseenAmountText = isDevUnseenTx ? '+$2.00' : unseenAmountText;
   /** Both amount badges live in the same slot under the balance: the unseen-tx
    *  one takes it while it is on screen, the pending row holds it otherwise. */
