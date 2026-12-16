@@ -19,5 +19,6 @@ Feature: As a non-custodial user, I want to delete my wallet from this phone, so
     When I expand "Danger zone"
     And I scroll to and tap "Delete account and data"
     Then the modal "Confirm account removal" opens
-    When I type "delete" and tap "Confirm"
+    When I type "delete" into "delete"
+    And I tap "Confirm"
     Then the app returns to Get Started
