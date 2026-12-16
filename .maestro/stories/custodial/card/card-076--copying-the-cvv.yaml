@@ -519,18 +519,18 @@ tags:
           text: "123"
 - extendedWaitUntil:
     visible:
-      text: Success\. CVV has been copied to clipboard
+      text: CVV has been copied to clipboard
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Success. CVV has been copied to clipboard"'
+    label: 'story-contract: case differs: "CVV has been copied to clipboard"'
     when:
       visible:
-        text: Success\. CVV has been copied to clipboard
+        text: CVV has been copied to clipboard
       notVisible:
-        text: (?-i)Success\. CVV has been copied to clipboard
+        text: (?-i)CVV has been copied to clipboard
     commands:
       - assertVisible:
-          text: Success\. CVV has been copied to clipboard
+          text: CVV has been copied to clipboard
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

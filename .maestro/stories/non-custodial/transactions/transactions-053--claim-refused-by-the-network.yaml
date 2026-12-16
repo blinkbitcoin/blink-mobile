@@ -66,18 +66,18 @@ tags:
           text: Claim now
 - extendedWaitUntil:
     visible:
-      text: "Error\\. Claim failed: timeout"
+      text: "Claim failed: timeout"
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Error. Claim failed: timeout"'
+    label: 'story-contract: case differs: "Claim failed: timeout"'
     when:
       visible:
-        text: "Error\\. Claim failed: timeout"
+        text: "Claim failed: timeout"
       notVisible:
-        text: "(?-i)Error\\. Claim failed: timeout"
+        text: "(?-i)Claim failed: timeout"
     commands:
       - assertVisible:
-          text: "Error\\. Claim failed: timeout"
+          text: "Claim failed: timeout"
 - extendedWaitUntil:
     visible:
       text: Claim 50,000 sats

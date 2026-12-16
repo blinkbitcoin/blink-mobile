@@ -252,6 +252,7 @@ tags:
           text: Phone Number
 - inputText: "66667778"
 - hideKeyboard
+- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
