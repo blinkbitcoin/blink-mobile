@@ -10,8 +10,8 @@ Feature: As a custodial user past the cutoff, I want a reason even without a mig
   disabled."
 
   Scenario: Toast
-    Given a sanctioned region is active
-    And the non-custodial feature flag is off
+    Given the non-custodial feature flag is off
+    And a sanctioned region is active
     And my account is custodial
     When I tap "Receive"
     Then a toast reads "Receiving is currently disabled."

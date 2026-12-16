@@ -10,8 +10,8 @@ Feature: As a Blink user, I want a failed conversion to be retried, so that my d
   visit to Home. A sanctioned session shows the restriction surfaces instead.
 
   Scenario: Failed quote
-    Given a restricted region gate is active
-    And Blink is down
+    Given Blink is down
+    And a restricted region gate is active
     And my Dollar Balance holds $5
     When I press "Transfer"
     Then I see "Dollar Balance is not available in your region"

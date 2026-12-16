@@ -19,4 +19,4 @@ Feature: As a merchant, I want to know my shop was sent to BTC Map, so that I ne
     And I tap "Continue"
     And I tap "Cafés"
     And I tap "Submit request"
-    Then I see "Place sent to BTC Map — thanks for adding it. New places can take a while to appear on the map."
+    Then a toast reads "Place sent to BTC Map — thanks for adding it. New places can take a while to appear on the map."

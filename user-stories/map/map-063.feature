@@ -22,4 +22,4 @@ Feature: As a merchant, I want to retry after a bad connection, so that my place
     Then I see "The place could not be sent. Check your connection and try again."
     When I go back online
     And I tap "Submit request"
-    Then I see "Place sent to BTC Map — thanks for adding it. New places can take a while to appear on the map."
+    Then a toast reads "Place sent to BTC Map — thanks for adding it. New places can take a while to appear on the map."
