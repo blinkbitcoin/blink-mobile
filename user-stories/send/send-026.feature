@@ -10,13 +10,11 @@ Feature: As a Blink user, I want the app to fetch the invoice behind a Lightning
   comment when allowed), with a spinner on the button.
 
   Scenario: Fetched
-    Given the user "alice" exists
+    Given I have contacts "maria"
     And my Bitcoin Balance holds 100000 sats
     And I am on "Send"
-    When I type "alice@10.0.2.2:3000" into "Invoice or Address"
+    When I type "maria@10.0.2.2:3000" into "Invoice or Address"
     And I tap "Next"
-    And I tap text "alice@10.0.2.2:3000 is the right address."
-    And I tap "I'm 100% sure"
     And I tap text "5"
     And I tap "Next"
     Then I see "Slide to send"

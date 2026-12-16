@@ -19,14 +19,9 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","bitcoinSats":"100000"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","contacts":"maria","bitcoinSats":"100000"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
-- runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
-    env:
-      FIXTURE: user
-      FIXTURE_PARAMS: '{"username":"alice"}'
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
@@ -127,7 +122,7 @@ tags:
     commands:
       - tapOn:
           text: Invoice or Address
-- inputText: alice@10.0.2.2:3000
+- inputText: maria@10.0.2.2:3000
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
@@ -151,50 +146,6 @@ tags:
     commands:
       - tapOn:
           text: Next
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)alice@10\.0\.2\.2:3000 is the right address\.
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)alice@10\.0\.2\.2:3000 is the right address\.
-- runFlow:
-    label: 'story-contract: case differs: "alice@10.0.2.2:3000 is the right address."'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: alice@10\.0\.2\.2:3000 is the right address\.
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)I'm 100% sure
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)I'm 100% sure
-- runFlow:
-    label: "story-contract: case differs: \"I'm 100% sure\""
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: I'm 100% sure
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
