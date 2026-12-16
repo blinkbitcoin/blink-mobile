@@ -15,6 +15,7 @@ Feature: As a Blink user, I want my note to reach the payee, so that they know w
     And I am on "Send"
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"
+    And I tap text "1"
     And I type "Lunch" into "Add note"
     And I tap "Next"
     Then I see text "Lunch"
