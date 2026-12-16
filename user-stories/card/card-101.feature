@@ -16,4 +16,5 @@ Feature: As a cardholder, I want the destructive action tucked away, so that I d
     Then I see "Close card account"
     And I see "Permanently close your Blink Card"
     When I tap "Danger zone"
-    Then I do not see "Close card account"
+    Then I see "Danger zone"
+    And I do not see "Close card account"
