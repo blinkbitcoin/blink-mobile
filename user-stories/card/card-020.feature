@@ -14,7 +14,7 @@ Feature: As a cardholder, I want a physical card, so that I can pay in shops.
   Scenario: Ordering
     Given a Blink Card backend is available
     When I open "Order physical card"
-    And I tap "Continue"
+    And I scroll to and tap "Continue"
     Then I see "Confirm your order"
     And I see "Order summary"
     And I see "Card design"

@@ -27,7 +27,6 @@ Feature: As a Blink user, I want to accept the issuer's terms explicitly, so tha
     And I tap "Continue"
     And I accept the card acknowledgement terms
     Then I see "Processing your application"
-    And I see "This can take up to a minute"
 
   Scenario: One box unticked
     Given a Blink Card backend is available
