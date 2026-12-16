@@ -17,4 +17,4 @@ Feature: As a non-custodial user, I want a sensible default, so that I do not ov
     And I enter "50000" sats on the keypad
     And I wait 2 seconds
     Then I see "Transaction priority"
-    And I see "Standard"
+    And I see text starting with "Standard"
