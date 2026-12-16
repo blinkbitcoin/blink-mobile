@@ -23,6 +23,7 @@ Feature: As a cardholder abroad, I want my country's address form, so that the c
     When I open "Order physical card"
     And I scroll to "Country"
     And I tap text "United States"
+    And I scroll to text "Germany"
     And I scroll to text "Ireland"
     And I tap text "Ireland"
     And I scroll to "Eircode"
