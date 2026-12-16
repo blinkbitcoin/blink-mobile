@@ -9,7 +9,8 @@ Feature: As a Blink user, I want a title even for unnamed places, so that the sh
   A place with no name in its record is titled **Unnamed place**.
 
   Scenario: Place without a name
-    Given live BTCMap submission is available
+    Given dev scenario "map:unnamed-place" is active
     And I am on "Map"
-    When I tap text "Unnamed place"
+    When I tap "Search"
+    And I tap text "Unnamed place"
     Then I see "Unnamed place"

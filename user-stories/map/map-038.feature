@@ -16,4 +16,5 @@ Feature: As a Blink user, I want to know who maintains the map, so that I know w
     And I tap text "Café Lolita"
     And I expand the place sheet
     And I swipe up
+    And I swipe up
     Then I see text starting with "Places from BTC Map"

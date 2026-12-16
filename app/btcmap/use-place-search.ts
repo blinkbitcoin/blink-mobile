@@ -88,13 +88,17 @@ export const useBtcMapPlaceSearch = ({
           setState({ places: [], isLoading: false, hasError: attempt === 0 });
           return;
         }
-        if (scenario === 'map:place-requires-app') {
+        if (
+          scenario === 'map:place-requires-app' ||
+          scenario === 'map:unnamed-place' ||
+          scenario === 'map:closing-soon'
+        ) {
           loadedAreaRef.current = areaKey;
           setState({
             places: [
               {
-                id: 999011,
-                name: 'Café Lolita',
+                id: scenario === 'map:unnamed-place' ? 999012 : 999011,
+                name: scenario === 'map:unnamed-place' ? '' : 'Café Lolita',
                 address: 'El Zonte',
                 latitude,
                 longitude,

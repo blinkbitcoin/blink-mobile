@@ -51,7 +51,8 @@ export const useBtcMapPlaceDetails = (id?: number) => {
     if (!id) return;
 
     const load = async () => {
-      if (__DEV__ && getDevScenario() === 'map:place-requires-app' && id === 999011) {
+      const devScenario = __DEV__ ? getDevScenario() : null;
+      if (devScenario === 'map:place-requires-app' && id === 999011) {
         setState({
           id,
           attempt,
@@ -60,6 +61,40 @@ export const useBtcMapPlaceDetails = (id?: number) => {
             name: 'Café Lolita',
             address: 'El Zonte',
             requiredAppUrl: 'https://example.app/pay',
+          },
+          isLoading: false,
+          hasError: false,
+        });
+        return;
+      }
+      if (devScenario === 'map:unnamed-place' && id === 999012) {
+        setState({
+          id,
+          attempt,
+          details: {
+            id,
+            name: '',
+            address: 'El Zonte',
+          },
+          isLoading: false,
+          hasError: false,
+        });
+        return;
+      }
+      if (devScenario === 'map:closing-soon' && id === 999011) {
+        const now = new Date();
+        const pad = (n: number) => String(n).padStart(2, '0');
+        const open = new Date(now.getTime() - 60 * 60 * 1000);
+        const close = new Date(now.getTime() + 60 * 1000);
+        const hours = `Mo-Su ${pad(open.getHours())}:${pad(open.getMinutes())}-${pad(close.getHours())}:${pad(close.getMinutes())}`;
+        setState({
+          id,
+          attempt,
+          details: {
+            id,
+            name: 'Café Lolita',
+            address: 'El Zonte',
+            openingHours: hours,
           },
           isLoading: false,
           hasError: false,
