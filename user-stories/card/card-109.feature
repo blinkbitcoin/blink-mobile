@@ -16,7 +16,6 @@ Feature: As a cardholder, I want a failed closing to point to support, so that I
     And I expand "Danger zone"
     And I scroll to and tap "Close card account"
     And I type "close" into "close"
-    And I hide the keyboard
     And I tap "Confirm"
     And I tap "OK"
     Then a toast reads "Failed to close card account. Please contact support."

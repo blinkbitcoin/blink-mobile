@@ -15,6 +15,5 @@ Feature: As a non-custodial user, I want an outage told apart, so that I do not 
     When I open Settings and tap "Create Lightning address"
     And I tap text "SatoshiNakamoto"
     And I type "satoshi"
-    And I hide the keyboard
     And I tap the "Set Lightning address" button
     Then I see "Couldn't reach the address server. Try again in a moment."

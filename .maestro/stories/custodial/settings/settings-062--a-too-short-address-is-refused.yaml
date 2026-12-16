@@ -148,7 +148,6 @@ tags:
           text: SatoshiNakamoto
 - inputText: ab
 - hideKeyboard
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
