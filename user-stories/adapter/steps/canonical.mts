@@ -143,7 +143,11 @@ export default [
     ...[...digits].map((d) => tap(text(d))),
   ]),
   When('I pull to refresh', () => [swipe('down')]),
-  When('I slide to transfer', () => [swipe('right', textMatches('Transfer .+ to .+'))]),
+  When('I slide to transfer', () => [
+    expectVisible(textMatches('Transfer .+ to .+')),
+    wait(1500),
+    swipe('right', textMatches('Transfer .+ to .+')),
+  ]),
   When('I choose Enhanced Mode', () => [tap(textMatches('Enhanced\\s+Mode'))]),
   When('I choose Incognito Mode', () => [tap(textMatches('Incognito\\s+Mode'))]),
   When('I select country {string}', (country) => [

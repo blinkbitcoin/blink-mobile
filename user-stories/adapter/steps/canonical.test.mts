@@ -84,7 +84,15 @@ describe('canonical step matchers', () => {
         null,
       ],
       ['When I pull to refresh', [swipe('down')], null],
-      ['When I slide to transfer', [swipe('right', textMatches('Transfer .+ to .+'))], null],
+      [
+        'When I slide to transfer',
+        [
+          expectVisible(textMatches('Transfer .+ to .+')),
+          wait(1500),
+          swipe('right', textMatches('Transfer .+ to .+')),
+        ],
+        null,
+      ],
       ['When I choose Enhanced Mode', [tap(textMatches('Enhanced\\s+Mode'))], null],
       ['When I choose Incognito Mode', [tap(textMatches('Incognito\\s+Mode'))], null],
       [

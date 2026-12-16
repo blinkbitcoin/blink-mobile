@@ -144,6 +144,12 @@ tags:
     commands:
       - tapOn:
           text: Review transfer
+- extendedWaitUntil:
+    visible:
+      text: Transfer .+ to .+
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 1500
 - swipe:
     from:
       text: Transfer .+ to .+
