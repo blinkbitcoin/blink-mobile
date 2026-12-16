@@ -11,6 +11,7 @@ Feature: As a cardholder, I want my card in my total, so that the total is every
 
   Scenario: With a card
     Given a Blink Card backend is available
+    And dev scenario "card:home-row" is active
     And my account is custodial
     And I am on Home
     When Home loads

@@ -12,4 +12,5 @@ Feature: As a Blink user, I want to send the request through any app, so that th
     Given I am logged in
     And I am on "Receive"
     When I tap "Share"
+    And I press back
     Then I see "Lightning invoice"

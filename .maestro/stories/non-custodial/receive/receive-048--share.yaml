@@ -122,6 +122,7 @@ tags:
     commands:
       - tapOn:
           text: Share
+- back
 - extendedWaitUntil:
     visible:
       text: Lightning invoice
