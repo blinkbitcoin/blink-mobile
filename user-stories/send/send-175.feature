@@ -17,6 +17,7 @@ Feature: As a Blink user, I want the receipt kept for a quick switch, so that I 
     And I tap text "1"
     And I tap "Next"
     And I slide to send
-    And I tap "Receipt"
+    Then I see "Sent"
+    When I tap "Receipt"
     And I background and return to the app
     Then the receipt opens

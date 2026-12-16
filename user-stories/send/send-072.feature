@@ -10,6 +10,6 @@ Feature: As a Blink user, I want a mistyped address caught, so that I correct it
 
   Scenario: Bad Lightning address
     Given I am on "Send"
-    When I type "lnbcrt1p00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" into "Invoice or Address"
+    When I type "lnbcrt1p00000000000000000000000000000000000000000000000000" into "Invoice or Address"
     And I tap "Next"
     Then I see "We can't parse this Lightning address. Please try again."

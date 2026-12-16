@@ -94,7 +94,7 @@ export const fetchLnurlPayJson = async ({
         }
         if (scenario === 'send:lnurl:wrong-amount') {
           return {
-            pr: 'lnbcrt1m1p0examplewrongamountinvoice000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+            pr: 'lnbcrt5m1p4jys5spp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5waex7mn8ypsk6mm4de6qxqxfvcqcqcqpf9edgl7v9en0ckak2zkn6ra22ww0kdkle2snd7qte52s9kdsm0m9py604945fhy0vy4nxsm8h36vn527kks2nnm9xa7684rq3yevxrrqpm960vy',
             routes: [],
           };
         }
@@ -108,6 +108,9 @@ export const fetchLnurlPayJson = async ({
         metadata: JSON.stringify([['text/plain', 'Pay alice']]),
         commentAllowed: scenario === 'send:lnurl:no-comment' ? 0 : 255,
       };
+    }
+    if (url.includes('unreachable.invalid')) {
+      throw new Error('Network Error');
     }
     const localResult = await resolveLocalLnurlp(
       url,

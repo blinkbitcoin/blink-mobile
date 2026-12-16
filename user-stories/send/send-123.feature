@@ -11,6 +11,6 @@ Feature: As a Blink user, I want no note that would be lost, so that I do not wr
   Scenario: Not allowed
     Given dev scenario "send:lnurl:no-comment" is active
     And I am on "Send"
-    When I tap "Paste"
+    When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"
     Then "Add note" is disabled
