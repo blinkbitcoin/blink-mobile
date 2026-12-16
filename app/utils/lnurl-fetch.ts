@@ -24,8 +24,10 @@ const lnurlServiceFailure = (reason: string): LnurlServiceFailure =>
  * arrives already vetted: lnurl-pay checks it is a URL and refuses onion hosts
  * before calling a fetcher, and the app vets the lnurl this was derived from.
  */
-const LOCAL_LNURLP_RE = /^https?:\/\/10\.0\.2\.2:3000\/\.well-known\/lnurlp\/([^/?#]+)$/i;
-const LOCAL_LNURLP_CB_RE = /^https?:\/\/10\.0\.2\.2:3000\/lnurlp\/callback\/([^/?#]+)$/i;
+const LOCAL_LNURLP_RE =
+  /^https?:\/\/(?:10\.0\.2\.2|localhost):3000\/\.well-known\/lnurlp\/([^/?#]+)$/i;
+const LOCAL_LNURLP_CB_RE =
+  /^https?:\/\/(?:10\.0\.2\.2|localhost):3000\/lnurlp\/callback\/([^/?#]+)$/i;
 const LOCAL_GRAPHQL_URL = 'http://10.0.2.2:8082/graphql';
 
 const resolveLocalLnurlp = async (
