@@ -57,7 +57,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Bitcoin address for refund
+        text: (?-i)bcrt1q\.\.\.
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -65,14 +65,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Bitcoin address for refund
+          text: (?-i)bcrt1q\.\.\.
 - runFlow:
-    label: 'story-contract: case differs: "Bitcoin address for refund"'
+    label: 'story-contract: case differs: "bcrt1q..."'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Bitcoin address for refund
+          text: bcrt1q\.\.\.
 - inputText: bc1qtestaddress
 - waitForAnimationToEnd:
     timeout: 5000
