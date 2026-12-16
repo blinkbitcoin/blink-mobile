@@ -588,7 +588,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   const FRACTIONAL_FIXTURE_INVOICE =
     'lnbcrt10005n1p4jy3shpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqyzqdqsveexzcm5d9hkuctvxqxfvcqcqcqpfmmygmt43akpdfpjedhcr3q3g9hf2et9ze9k7k3pzqpurunwtn5c3wnps6vvgscsqex3d6x2yns5mgj54u84t36klhchpdch8l4x7gagpr0hrvd';
   const OVER_BALANCE_FIXTURE_INVOICE =
-    'lnbcrt5m1p4jys5spp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5waex7mn8ypsk6mm4de6qxqxfvcqcqcqpf9edgl7v9en0ckak2zkn6ra22ww0kdkle2snd7qte52s9kdsm0m9py604945fhy0vy4nxsm8h36vn527kks2nnm9xa7684rq3yevxrrqpm960vy';
+    'lnbcrt5m1p4j9n9jpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdpqfamx2u3qvfskcctwvdjjqenf0p682un9xqxfvcqcqcqpf8djlfmlxd5dmqsr25ph6hlygjtjf05jqeapjnfslq0r95zdhkl0kzjr4haaf48dd9vxcuf367ekwss6eepzs75sxy9dujp7jzersqyqpjzgtck';
 
   const readClipboardWithDevScenario = async (): Promise<string> => {
     if (__DEV__) {
