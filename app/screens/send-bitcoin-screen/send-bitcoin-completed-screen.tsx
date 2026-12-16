@@ -164,9 +164,6 @@ const PaymentDetailsSection: React.FC<{
   satFeeAmount?: string
   currencyFeeAmount?: string
   usernameTitle: string
-  /** The sender's own username, when they have one; the "Blink user" fallback is not
-   *  worth copying. */
-  username?: string
   destination?: string
   createdAt?: number
   paymentType?: PaymentDetailType
@@ -178,7 +175,6 @@ const PaymentDetailsSection: React.FC<{
   satFeeAmount,
   currencyFeeAmount,
   usernameTitle,
-  username,
   destination,
   createdAt,
   paymentType,
@@ -204,8 +200,7 @@ const PaymentDetailsSection: React.FC<{
   const feeSubValue =
     currencyFeeAmount && satFeeAmount !== currencyFeeAmount ? satFeeAmount : undefined
 
-  /** Tapping Sender or Recipient copies it in full, with no hint on the row. */
-  const copySender = username ? () => copyToClipboard({ content: username }) : undefined
+  /** Tapping Recipient copies it in full, with no hint on the row. */
   const copyRecipient = destination
     ? () =>
         copyToClipboard({
@@ -245,7 +240,6 @@ const PaymentDetailsSection: React.FC<{
         title={LL.SendBitcoinScreen.sender()}
         text={usernameTitle}
         titleStyle={styles.rowTitle}
-        onPress={copySender}
         key="sender"
         visible={Boolean(usernameTitle)}
       />
@@ -399,7 +393,6 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
             satFeeAmount={satFeeAmount}
             currencyFeeAmount={currencyFeeAmount}
             usernameTitle={usernameTitle}
-            username={data?.me?.username ?? undefined}
             destination={destination}
             createdAt={createdAt}
             paymentType={paymentType}

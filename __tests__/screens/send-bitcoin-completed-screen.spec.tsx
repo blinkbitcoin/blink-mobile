@@ -1223,10 +1223,10 @@ describe("SendBitcoinCompletedScreen copy on tap", () => {
 
   let LL: ReturnType<typeof i18nObject>
 
-  const renderCopyReceipt = (graphqlMocks = mocks) => {
+  const renderCopyReceipt = () => {
     render(
       <ContextForScreen>
-        <MockedProvider mocks={graphqlMocks} cache={createCache()}>
+        <MockedProvider mocks={mocks} cache={createCache()}>
           <IsAuthedContextProvider value={true}>
             <SendBitcoinCompletedScreen route={copyRoute} />
           </IsAuthedContextProvider>
@@ -1254,19 +1254,10 @@ describe("SendBitcoinCompletedScreen copy on tap", () => {
     expect(Clipboard.setString).toHaveBeenCalledWith(invoice)
   })
 
-  it("copies the sender's username from the Sender row", async () => {
+  it("leaves the Sender row untappable, even with a username", async () => {
     renderCopyReceipt()
 
     await screen.findByText("test1")
-    fireEvent.press(screen.getByTestId(`${LL.SendBitcoinScreen.sender()} row`))
-
-    expect(Clipboard.setString).toHaveBeenCalledWith("test1")
-  })
-
-  it("does not make a fallback sender name tappable", () => {
-    renderCopyReceipt([])
-
-    expect(screen.getByText(LL.common.blinkUser())).toBeTruthy()
     expect(screen.getByTestId(`${LL.SendBitcoinScreen.recipient()} row`)).toBeTruthy()
     expect(screen.queryByTestId(`${LL.SendBitcoinScreen.sender()} row`)).toBeNull()
   })
