@@ -231,12 +231,16 @@ appId: ${APP_ID}
                 id: 'Version Build Text'
                 repeat: 3
                 delay: 200
+            - extendedWaitUntil:
+                visible: 'Dev scenario|Apply dev scenario|Update Environment'
+                timeout: 15000
             - scrollUntilVisible:
                 element: 'Seed contacts'
                 speed: 40
                 timeout: 60000
             - tapOn: 'Seed contacts input'
             - inputText: ${output.account.contacts}
+            - pressKey: Enter
             - tapOn: 'Seed contacts'
             - extendedWaitUntil:
                 visible: 'Contacts seeded'
@@ -266,6 +270,9 @@ appId: ${APP_ID}
                 id: 'Version Build Text'
                 repeat: 3
                 delay: 200
+            - extendedWaitUntil:
+                visible: 'Dev scenario|Apply dev scenario|Update Environment'
+                timeout: 15000
             - scrollUntilVisible:
                 element: 'Set non-custodial username'
                 speed: 40
@@ -273,6 +280,7 @@ appId: ${APP_ID}
             - tapOn:
                 id: 'Input non-custodial username'
             - inputText: ${output.account.username}
+            - pressKey: Enter
             - tapOn: 'Set non-custodial username'
             - back
             - runFlow:
@@ -299,6 +307,9 @@ appId: ${APP_ID}
                 id: 'Version Build Text'
                 repeat: 3
                 delay: 200
+            - extendedWaitUntil:
+                visible: 'Dev scenario|Apply dev scenario|Update Environment'
+                timeout: 15000
             - scrollUntilVisible:
                 element: 'Apply dev scenario'
                 speed: 40
