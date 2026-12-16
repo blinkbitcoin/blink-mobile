@@ -122,8 +122,28 @@ tags:
     commands:
       - tapOn:
           text: 0 SAT
-- inputText: "1"
-- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)1
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)1
+- runFlow:
+    label: 'story-contract: case differs: "1"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "1"
 - extendedWaitUntil:
     visible:
       text: \$0\.00

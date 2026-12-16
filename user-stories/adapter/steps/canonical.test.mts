@@ -82,10 +82,14 @@ describe('canonical step matchers', () => {
       ['When I type "000000" into "6 Digit Code"', [type('000000', dynamicText('000000'))], null],
       [
         'When I type "1000" into "Bitcoin"',
-        [type('1000', dynamicText('0 SAT')), hideKeyboard()],
+        [tap(dynamicText('0 SAT')), tap(text('1')), tap(text('0')), tap(text('0')), tap(text('0'))],
         null,
       ],
-      ['When I type "2" into "Dollar"', [type('2', dynamicText('$0')), hideKeyboard()], null],
+      [
+        'When I type "2.5" into "Dollar"',
+        [tap(dynamicText('$0')), tap(text('2')), tap(dynamicText('.')), tap(text('5'))],
+        null,
+      ],
       [
         'When I type "66667777" into "Phone Number"',
         [
