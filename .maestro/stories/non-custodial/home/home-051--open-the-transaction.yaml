@@ -19,78 +19,21 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial","usdCents":"200"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"home:unseen-tx"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/home/home-051--open-the-transaction
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
-- extendedWaitUntil:
-    visible:
-      text: Send
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Send"'
-    when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
-    commands:
-      - assertVisible:
-          text: Send
-- extendedWaitUntil:
-    visible:
-      text: Send
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Send"'
-    when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
-    commands:
-      - assertVisible:
-          text: Send
-- extendedWaitUntil:
-    visible:
-      text: Receive
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Receive"'
-    when:
-      visible:
-        text: Receive
-      notVisible:
-        text: (?-i)Receive
-    commands:
-      - assertVisible:
-          text: Receive
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

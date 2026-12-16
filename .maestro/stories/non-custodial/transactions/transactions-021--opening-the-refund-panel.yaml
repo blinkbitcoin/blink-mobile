@@ -34,6 +34,11 @@ tags:
     env:
       STORY: non-custodial/transactions/transactions-021--opening-the-refund-panel
       PHASE: steps
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: You have .*
 - tapOn:
     text: You have .*
 - waitForAnimationToEnd:

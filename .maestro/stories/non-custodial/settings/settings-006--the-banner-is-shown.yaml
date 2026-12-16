@@ -34,28 +34,7 @@ tags:
     env:
       STORY: non-custodial/settings/settings-006--the-banner-is-shown
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
+- back
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -78,20 +57,6 @@ tags:
     commands:
       - tapOn:
           text: Settings
-- extendedWaitUntil:
-    visible:
-      text: Account
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Account"'
-    when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
-    commands:
-      - assertVisible:
-          text: Account
 - extendedWaitUntil:
     visible:
       text: Restricted region detected

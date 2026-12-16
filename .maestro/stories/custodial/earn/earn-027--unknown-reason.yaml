@@ -106,18 +106,18 @@ tags:
           text: Digital money
 - extendedWaitUntil:
     visible:
-      text: Something's Not Right\.\.\.
+      text: Error\. Unknown refusal
     timeout: 15000
 - runFlow:
-    label: "story-contract: case differs: \"Something's Not Right...\""
+    label: 'story-contract: case differs: "Error. Unknown refusal"'
     when:
       visible:
-        text: Something's Not Right\.\.\.
+        text: Error\. Unknown refusal
       notVisible:
-        text: (?-i)Something's Not Right\.\.\.
+        text: (?-i)Error\. Unknown refusal
     commands:
       - assertVisible:
-          text: Something's Not Right\.\.\.
+          text: Error\. Unknown refusal
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

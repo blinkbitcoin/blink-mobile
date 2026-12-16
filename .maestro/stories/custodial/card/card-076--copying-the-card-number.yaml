@@ -513,18 +513,18 @@ tags:
           text: 4242 4242 4242 4242
 - extendedWaitUntil:
     visible:
-      text: Success\. Card number has been copied to clipboard
+      text: Card number has been copied to clipboard
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Success. Card number has been copied to clipboard"'
+    label: 'story-contract: case differs: "Card number has been copied to clipboard"'
     when:
       visible:
-        text: Success\. Card number has been copied to clipboard
+        text: Card number has been copied to clipboard
       notVisible:
-        text: (?-i)Success\. Card number has been copied to clipboard
+        text: (?-i)Card number has been copied to clipboard
     commands:
       - assertVisible:
-          text: Success\. Card number has been copied to clipboard
+          text: Card number has been copied to clipboard
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -78,20 +78,57 @@ tags:
     commands:
       - tapOn:
           text: Card
-- extendedWaitUntil:
-    visible:
-      text: Blink Card
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
     when:
       visible:
-        text: Blink Card
+        text: (?-i)Set limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Set limits
+- runFlow:
+    label: 'story-contract: case differs: "Set limits"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Set limits
+- extendedWaitUntil:
+    visible:
+      text: Card limits
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Card limits"'
+    when:
+      visible:
+        text: Card limits
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)Card limits
     commands:
       - assertVisible:
-          text: Blink Card
+          text: Card limits
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)ATM withdrawals
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "ATM withdrawals"'
+    when:
+      notVisible:
+        text: (?-i)ATM withdrawals
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ATM withdrawals
 - waitForAnimationToEnd:
     timeout: 5000
 - runFlow:
@@ -116,18 +153,18 @@ tags:
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: Blink Card
+      text: ATM withdrawals
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
+    label: 'story-contract: case differs: "ATM withdrawals"'
     when:
       visible:
-        text: Blink Card
+        text: ATM withdrawals
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)ATM withdrawals
     commands:
       - assertVisible:
-          text: Blink Card
+          text: ATM withdrawals
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

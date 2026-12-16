@@ -116,11 +116,26 @@ tags:
           text: Card limits
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Daily ATM limits
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Daily ATM limits"'
+    when:
+      notVisible:
+        text: (?-i)Daily ATM limits
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Daily ATM limits
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)0
+        text: (?-i)Daily ATM limits
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -128,30 +143,57 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)0
+          text: (?-i)Daily ATM limits
 - runFlow:
-    label: 'story-contract: case differs: "0"'
+    label: 'story-contract: case differs: "Daily ATM limits"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "0"
-- inputText: Monthly spending limits
+          text: Daily ATM limits
+- inputText: "0"
 - hideKeyboard
-- extendedWaitUntil:
-    visible:
-      text: Limit must be greater than zero
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Monthly ATM limit
+    optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Limit must be greater than zero"'
+    label: 'story-contract: case differs: "Monthly ATM limit"'
+    when:
+      notVisible:
+        text: (?-i)Monthly ATM limit
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Monthly ATM limit
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
     when:
       visible:
-        text: Limit must be greater than zero
-      notVisible:
-        text: (?-i)Limit must be greater than zero
+        text: (?-i)Monthly ATM limit
     commands:
-      - assertVisible:
-          text: Limit must be greater than zero
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Monthly ATM limit
+- runFlow:
+    label: 'story-contract: case differs: "Monthly ATM limit"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Monthly ATM limit
+- extendedWaitUntil:
+    visible:
+      text: (.*\. )?Limit must be greater than zero
+    timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

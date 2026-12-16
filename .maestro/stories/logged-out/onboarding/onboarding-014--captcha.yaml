@@ -155,7 +155,7 @@ tags:
     text: \+.*
 - waitForAnimationToEnd:
     timeout: 500
-- inputText: salv
+- inputText: el salvador
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

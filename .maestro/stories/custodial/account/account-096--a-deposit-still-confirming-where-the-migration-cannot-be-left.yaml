@@ -33,14 +33,14 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"sanctioned-region","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:migration-pending-deposit"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:migration-pending-deposit"}'
+      FIXTURE_PARAMS: '{"name":"sanctioned-region","on":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -70,28 +70,6 @@ tags:
     commands:
       - tapOn:
           text: Migrate now
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)I understand
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)I understand
-- runFlow:
-    label: 'story-contract: case differs: "I understand"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: I understand
 - extendedWaitUntil:
     visible:
       text: There is a pending deposit to your account

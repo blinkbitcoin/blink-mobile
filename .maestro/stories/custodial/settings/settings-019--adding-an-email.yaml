@@ -124,18 +124,18 @@ tags:
           text: Tap to add email
 - extendedWaitUntil:
     visible:
-      text: Add email
+      text: Add email login
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Add email"'
+    label: 'story-contract: case differs: "Add email login"'
     when:
       visible:
-        text: Add email
+        text: Add email login
       notVisible:
-        text: (?-i)Add email
+        text: (?-i)Add email login
     commands:
       - assertVisible:
-          text: Add email
+          text: Add email login
 - extendedWaitUntil:
     visible:
       text: Send code

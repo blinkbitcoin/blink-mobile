@@ -41,13 +41,10 @@ tags:
     env:
       STORY: custodial/security/security-018--the-blocking-screen
       PHASE: steps
-- launchApp:
-    clearState: false
-    stopApp: true
 - extendedWaitUntil:
     visible:
       text: Please add additional protection to keep using Blink
-    timeout: 180000
+    timeout: 15000
 - runFlow:
     label: 'story-contract: case differs: "Please add additional protection to keep using Blink"'
     when:

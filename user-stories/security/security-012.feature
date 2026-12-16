@@ -11,11 +11,11 @@ Feature: As a Blink user, I want the challenge to be as strict as the lock, so t
 
   Scenario: Wrong PIN on a challenge
     Given my active account is non-custodial
+    And dev scenario "account:backed-up" is active
     And I am on "Security and Privacy" with "PIN code" on
     When I press back
-    And I scroll up to "Your funds are at risk"
-    And I tap "Your funds are at risk"
-    And I tap "Manual backup"
+    And I scroll to "Backup phrase"
+    And I tap "Backup phrase"
     And I tap "I understand nobody can recover my wallet if I lose this phrase"
     And I tap "I understand if somebody gets this phrase, they can steal all my funds."
     And I tap "Nobody is asking me for this information via message or a call"

@@ -122,6 +122,28 @@ tags:
     commands:
       - tapOn:
           text: Manual backup
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Word 1
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Word 1
+- runFlow:
+    label: 'story-contract: case differs: "Word 1"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Word 1
 - inputText: xyz
 - extendedWaitUntil:
     visible:

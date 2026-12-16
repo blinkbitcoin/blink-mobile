@@ -17,6 +17,7 @@ Feature: As a cardholder, I want to know my PIN was not set, so that I do not go
     And I tap "Card"
     And I tap "Card settings"
     And I tap "Change PIN"
+    And I wait 2 seconds
     And I enter "1234" on the keypad
     And I enter "2580" on the keypad
     And I enter "2580" on the keypad

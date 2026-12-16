@@ -98,7 +98,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Personal details
+        text: (?-i)Card settings
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -106,14 +106,68 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Personal details
+          text: (?-i)Card settings
 - runFlow:
-    label: 'story-contract: case differs: "Personal details"'
+    label: 'story-contract: case differs: "Card settings"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Personal details
+          text: Card settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Personal Details
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Personal Details
+- runFlow:
+    label: 'story-contract: case differs: "Personal Details"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Personal Details
+- extendedWaitUntil:
+    visible:
+      text: Unexpected error occurred
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Unexpected error occurred"'
+    when:
+      visible:
+        text: Unexpected error occurred
+      notVisible:
+        text: (?-i)Unexpected error occurred
+    commands:
+      - assertVisible:
+          text: Unexpected error occurred
+- extendedWaitUntil:
+    visible:
+      text: Try Again
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Try Again"'
+    when:
+      visible:
+        text: Try Again
+      notVisible:
+        text: (?-i)Try Again
+    commands:
+      - assertVisible:
+          text: Try Again
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible:
+    text: Date of birth
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -150,34 +204,6 @@ tags:
     commands:
       - assertVisible:
           text: Unexpected error occurred
-- extendedWaitUntil:
-    visible:
-      text: Try Again
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Try Again"'
-    when:
-      visible:
-        text: Try Again
-      notVisible:
-        text: (?-i)Try Again
-    commands:
-      - assertVisible:
-          text: Try Again
-- extendedWaitUntil:
-    visible:
-      text: Date of birth
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Date of birth"'
-    when:
-      visible:
-        text: Date of birth
-      notVisible:
-        text: (?-i)Date of birth
-    commands:
-      - assertVisible:
-          text: Date of birth
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

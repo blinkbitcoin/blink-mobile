@@ -34,6 +34,11 @@ tags:
     env:
       STORY: non-custodial/transactions/transactions-019--fees-too-high
       PHASE: steps
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: You have .*
 - tapOn:
     text: You have .*
 - extendedWaitUntil:

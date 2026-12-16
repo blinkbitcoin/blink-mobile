@@ -26,14 +26,14 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"region-gate","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"non-custodial","on":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"non-custodial","on":"true"}'
+      FIXTURE_PARAMS: '{"name":"region-gate","on":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
@@ -41,28 +41,7 @@ tags:
     env:
       STORY: custodial/convert/convert-043--restricted-region
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
+- back
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -85,20 +64,6 @@ tags:
     commands:
       - tapOn:
           text: Settings
-- extendedWaitUntil:
-    visible:
-      text: Account
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Account"'
-    when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
-    commands:
-      - assertVisible:
-          text: Account
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -136,6 +101,28 @@ tags:
     commands:
       - tapOn:
           text: Move to non-custodial
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Transfer
+- runFlow:
+    label: 'story-contract: case differs: "Transfer"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Transfer
 - extendedWaitUntil:
     visible:
       text: Transfer funds

@@ -164,6 +164,8 @@ tags:
     commands:
       - assertVisible:
           text: Withdraw
+- swipe:
+    direction: UP
 - extendedWaitUntil:
     visible:
       text: Send to.*

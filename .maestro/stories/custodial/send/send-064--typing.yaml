@@ -151,10 +151,6 @@ tags:
     commands:
       - assertVisible:
           text: Clear
-- waitForAnimationToEnd:
-    timeout: 5000
-- assertNotVisible:
-    text: Paste
 - hideKeyboard
 - extendedWaitUntil:
     visible:

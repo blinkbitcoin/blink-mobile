@@ -36,7 +36,6 @@ onFlowComplete:
     env:
       STORY: non-custodial/map/map-040--failed
       PHASE: steps
-- setAirplaneMode: enabled
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -118,6 +117,7 @@ onFlowComplete:
       - tapOn:
           text: Search
 - inputText: lolita
+- setAirplaneMode: enabled
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

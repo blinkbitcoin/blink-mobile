@@ -27,7 +27,7 @@ tags:
     env:
       STORY: custodial/send/send-016--payment-link
       PHASE: steps
-- openLink: https://pay.blink.sv/maria
+- openLink: blink://maria
 - extendedWaitUntil:
     visible:
       text: Send to

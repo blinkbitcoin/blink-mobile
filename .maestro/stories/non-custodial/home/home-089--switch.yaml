@@ -109,18 +109,18 @@ tags:
           text: Switch to Enhanced
 - extendedWaitUntil:
     visible:
-      text: Switched to Enhanced
+      text: Success\. Switched to Enhanced Non-custodial Mode
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Switched to Enhanced"'
+    label: 'story-contract: case differs: "Success. Switched to Enhanced Non-custodial Mode"'
     when:
       visible:
-        text: Switched to Enhanced
+        text: Success\. Switched to Enhanced Non-custodial Mode
       notVisible:
-        text: (?-i)Switched to Enhanced
+        text: (?-i)Success\. Switched to Enhanced Non-custodial Mode
     commands:
       - assertVisible:
-          text: Switched to Enhanced
+          text: Success\. Switched to Enhanced Non-custodial Mode
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

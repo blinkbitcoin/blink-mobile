@@ -98,7 +98,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Personal details
+        text: (?-i)Card settings
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -106,14 +106,36 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Personal details
+          text: (?-i)Card settings
 - runFlow:
-    label: 'story-contract: case differs: "Personal details"'
+    label: 'story-contract: case differs: "Card settings"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Personal details
+          text: Card settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Personal Details
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Personal Details
+- runFlow:
+    label: 'story-contract: case differs: "Personal Details"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Personal Details
 - extendedWaitUntil:
     visible:
       text: KYC verification pending

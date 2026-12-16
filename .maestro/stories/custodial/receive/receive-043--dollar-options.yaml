@@ -124,26 +124,11 @@ tags:
           text: Bitcoin
 - waitForAnimationToEnd:
     timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Expiration Time
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Expiration Time
-- runFlow:
-    label: 'story-contract: case differs: "Expiration Time"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Expiration Time
+- scrollUntilVisible:
+    element:
+      text: Expiration Time.*
+- tapOn:
+    text: Expiration Time.*
 - extendedWaitUntil:
     visible:
       text: 5 minutes

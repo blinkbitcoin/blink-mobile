@@ -19,21 +19,25 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","level":"1","bitcoinSats":"5000000"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","level":"1"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"security:totp-last-close"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: custodial/security/security-058--the-last-close
       PHASE: steps
-- launchApp:
-    clearState: false
-    stopApp: true
 - extendedWaitUntil:
     visible:
       text: .*This is the last time you can dismiss this\.
-    timeout: 180000
+    timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

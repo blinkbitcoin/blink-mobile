@@ -137,7 +137,6 @@ tags:
       - tapOn:
           text: Minimum amount \(SAT\)
 - inputText: "5000"
-- hideKeyboard
 - extendedWaitUntil:
     visible:
       text: "5000"

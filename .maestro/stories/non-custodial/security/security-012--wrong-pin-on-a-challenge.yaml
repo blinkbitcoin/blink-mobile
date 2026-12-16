@@ -23,6 +23,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"account:backed-up"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/security/security-012--wrong-pin-on-a-challenge
@@ -353,28 +360,24 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Your funds are at risk
-    direction: UP
-    speed: 90
+      text: (?-i)Backup phrase
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Your funds are at risk"'
+    label: 'story-contract: case differs: "Backup phrase"'
     when:
       notVisible:
-        text: (?-i)Your funds are at risk
+        text: (?-i)Backup phrase
     commands:
       - scrollUntilVisible:
           element:
-            text: Your funds are at risk
-          direction: UP
-          speed: 90
+            text: Backup phrase
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Your funds are at risk
+        text: (?-i)Backup phrase
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -382,36 +385,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Your funds are at risk
+          text: (?-i)Backup phrase
 - runFlow:
-    label: 'story-contract: case differs: "Your funds are at risk"'
+    label: 'story-contract: case differs: "Backup phrase"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Your funds are at risk
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Manual backup
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Manual backup
-- runFlow:
-    label: 'story-contract: case differs: "Manual backup"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Manual backup
+          text: Backup phrase
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

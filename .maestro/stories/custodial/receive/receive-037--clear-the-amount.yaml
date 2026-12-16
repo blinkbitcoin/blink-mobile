@@ -194,7 +194,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Delete
+        text: (?-i)Key ⌫
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -202,14 +202,80 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Delete
+          text: (?-i)Key ⌫
 - runFlow:
-    label: 'story-contract: case differs: "Delete"'
+    label: 'story-contract: case differs: "Key ⌫"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Delete
+          text: Key ⌫
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Key ⌫
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Key ⌫
+- runFlow:
+    label: 'story-contract: case differs: "Key ⌫"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Key ⌫
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Key ⌫
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Key ⌫
+- runFlow:
+    label: 'story-contract: case differs: "Key ⌫"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Key ⌫
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Key ⌫
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Key ⌫
+- runFlow:
+    label: 'story-contract: case differs: "Key ⌫"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Key ⌫
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

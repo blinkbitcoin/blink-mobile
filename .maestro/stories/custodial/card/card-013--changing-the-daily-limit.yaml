@@ -137,6 +137,7 @@ tags:
       - tapOn:
           text: Monthly spending limits
 - inputText: "2500"
+- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:

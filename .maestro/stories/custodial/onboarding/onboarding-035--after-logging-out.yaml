@@ -91,6 +91,43 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
+      text: (?-i)Danger zone
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Danger zone"'
+    when:
+      notVisible:
+        text: (?-i)Danger zone
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Danger zone
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Danger zone
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Danger zone
+- runFlow:
+    label: 'story-contract: case differs: "Danger zone"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Danger zone
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
       text: (?-i)Log out
     optional: true
 - runFlow:

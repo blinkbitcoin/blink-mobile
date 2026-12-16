@@ -37,39 +37,39 @@ tags:
 - openLink: blink://card/onboarding/approved
 - extendedWaitUntil:
     visible:
-      text: Your Blink Card is ready!
+      text: Congratulations!
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Your Blink Card is ready!"'
+    label: 'story-contract: case differs: "Congratulations!"'
     when:
       visible:
-        text: Your Blink Card is ready!
+        text: Congratulations!
       notVisible:
-        text: (?-i)Your Blink Card is ready!
+        text: (?-i)Congratulations!
     commands:
       - assertVisible:
-          text: Your Blink Card is ready!
+          text: Congratulations!
 - extendedWaitUntil:
     visible:
-      text: You can now activate your card and start using it
+      text: Your Blink Card has been activated\.
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "You can now activate your card and start using it"'
+    label: 'story-contract: case differs: "Your Blink Card has been activated."'
     when:
       visible:
-        text: You can now activate your card and start using it
+        text: Your Blink Card has been activated\.
       notVisible:
-        text: (?-i)You can now activate your card and start using it
+        text: (?-i)Your Blink Card has been activated\.
     commands:
       - assertVisible:
-          text: You can now activate your card and start using it
+          text: Your Blink Card has been activated\.
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Close
+        text: (?-i)Order physical card
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -77,14 +77,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Close
+          text: (?-i)Order physical card
 - runFlow:
-    label: 'story-contract: case differs: "Close"'
+    label: 'story-contract: case differs: "Order physical card"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Close
+          text: Order physical card
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

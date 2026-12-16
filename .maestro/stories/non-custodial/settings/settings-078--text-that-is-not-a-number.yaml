@@ -137,7 +137,6 @@ tags:
       - tapOn:
           text: Minimum amount \(SAT\)
 - inputText: abc
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

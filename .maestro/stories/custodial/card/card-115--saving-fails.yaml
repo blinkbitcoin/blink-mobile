@@ -424,6 +424,8 @@ tags:
       - tapOn:
           text: Change PIN
 - waitForAnimationToEnd:
+    timeout: 2000
+- waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:

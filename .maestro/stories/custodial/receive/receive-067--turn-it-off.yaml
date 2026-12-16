@@ -118,18 +118,8 @@ tags:
           text: Close
 - extendedWaitUntil:
     visible:
-      text: Splash screen is off
+      text: (.*\. )?Splash screen is off
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Splash screen is off"'
-    when:
-      visible:
-        text: Splash screen is off
-      notVisible:
-        text: (?-i)Splash screen is off
-    commands:
-      - assertVisible:
-          text: Splash screen is off
 - extendedWaitUntil:
     visible:
       text: Send

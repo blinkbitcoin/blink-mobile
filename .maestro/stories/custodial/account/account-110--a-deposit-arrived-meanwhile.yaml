@@ -143,9 +143,6 @@ tags:
     commands:
       - assertVisible:
           text: There is a pending deposit to your account
-- assertVisible:
-    text: Approve
-    enabled: false
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

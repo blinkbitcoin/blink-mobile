@@ -116,6 +116,21 @@ tags:
           text: Card settings
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Danger zone
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Danger zone"'
+    when:
+      notVisible:
+        text: (?-i)Danger zone
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Danger zone
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
@@ -166,8 +181,40 @@ tags:
           text: Permanently close your Blink Card
 - waitForAnimationToEnd:
     timeout: 5000
-- assertNotVisible:
-    text: Danger zone
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Danger zone
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Danger zone
+- runFlow:
+    label: 'story-contract: case differs: "Danger zone"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Danger zone
+- extendedWaitUntil:
+    visible:
+      text: Danger zone
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Danger zone"'
+    when:
+      visible:
+        text: Danger zone
+      notVisible:
+        text: (?-i)Danger zone
+    commands:
+      - assertVisible:
+          text: Danger zone
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

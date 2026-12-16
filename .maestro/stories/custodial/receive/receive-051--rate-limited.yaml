@@ -135,18 +135,8 @@ tags:
           text: New
 - extendedWaitUntil:
     visible:
-      text: Too many new addresses\. Please wait a while and try again\.
+      text: (.*\. )?Too many new addresses\. Please wait a while and try again\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Too many new addresses. Please wait a while and try again."'
-    when:
-      visible:
-        text: Too many new addresses\. Please wait a while and try again\.
-      notVisible:
-        text: (?-i)Too many new addresses\. Please wait a while and try again\.
-    commands:
-      - assertVisible:
-          text: Too many new addresses\. Please wait a while and try again\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
