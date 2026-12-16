@@ -11,8 +11,8 @@ Feature: As a Blink user, I want the receipt without a tap, so that the details 
 
   Scenario: Receipt opens by itself
     Given my Bitcoin Balance holds 100000 sats
-    And dev scenario "send:outcome:success" is active
     And I have contacts "maria"
+    And dev scenario "send:outcome:success" is active
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

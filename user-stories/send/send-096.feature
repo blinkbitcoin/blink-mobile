@@ -9,8 +9,8 @@ Feature: As a Blink user, I want the right wallets before I type, so that I do n
   A spinner covers the screen while the wallet list waits for the region to resolve.
 
   Scenario: Region pending
-    Given dev scenario "send:region-pending" is active
-    And I have contacts "maria"
+    Given I have contacts "maria"
+    And dev scenario "send:region-pending" is active
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
