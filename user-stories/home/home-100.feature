@@ -9,8 +9,7 @@ Feature: As a custodial user past the cutoff, I want the card to say receiving i
   Once receiving has stopped, the card reads "Receiving has stopped." with the final date.
 
   Scenario: After the cutoff
-    Given a restricted region gate is active
-    And my account is custodial
-    And I am on Home
-    When Home loads
+    Given my account is custodial
+    And dev scenario "account:wind-down:receive-disabled" is active
+    And the non-custodial feature flag is off
     Then I see text "Receiving has stopped."

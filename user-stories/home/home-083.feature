@@ -12,7 +12,5 @@ Feature: As a trial user, I want the real reason, so that I do not think my regi
 
   Scenario: A trial account
     Given a trial Level 0 device account
-    And a restricted region gate is active
-    And I am logged in to a custodial account at Level 0
-    When Home opens
+    And dev scenario "account:wind-down:trial:receive-disabled" is active
     Then I see text "You can no longer receive funds to this trial account."
