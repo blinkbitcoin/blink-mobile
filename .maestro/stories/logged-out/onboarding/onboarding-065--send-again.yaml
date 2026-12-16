@@ -207,29 +207,6 @@ tags:
           text: El Salvador \(\+503\)
 - waitForAnimationToEnd:
     timeout: 500
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Phone Number
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Phone Number
-- runFlow:
-    label: 'story-contract: case differs: "Phone Number"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Phone Number
-- inputText: "66667777"
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000

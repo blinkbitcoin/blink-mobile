@@ -97,7 +97,6 @@ describe('canonical step matchers', () => {
           type('salv', dynamicText('Enter country name')),
           tap(dynamicText('El Salvador (+503)')),
           wait(500),
-          type('66667777', text('Phone Number')),
           hideKeyboard(),
         ],
         null,

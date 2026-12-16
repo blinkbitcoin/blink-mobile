@@ -130,14 +130,14 @@ export default [
       [...digits].map((ch) => tap(ch === '.' ? dynamicText('.') : text(ch)));
     if (field === 'Bitcoin') return [tap(dynamicText('0 SAT')), ...tapNumpad(value)];
     if (field === 'Dollar') return [tap(dynamicText('$0')), ...tapNumpad(value)];
-    // El Salvador 8-digit fixture numbers fail validation under US (+1) / EU country defaults.
+    // On Local, PhoneLoginInput already prefills "66667777"; only select El Salvador (+503) so
+    // the 8-digit fixture number validates under US (+1) / EU defaults without doubling it.
     if (field === 'Phone Number' && value === '66667777') {
       return [
         tap(textStartsWith('+')),
         type('salv', dynamicText('Enter country name')),
         tap(dynamicText('El Salvador (+503)')),
         wait(500),
-        type(value, text(field)),
         hideKeyboard(),
       ];
     }
