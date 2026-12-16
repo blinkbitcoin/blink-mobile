@@ -14,7 +14,7 @@ Feature: As a Blink operator, I want accounts with money in them to add an authe
 
   Scenario: Over the first threshold
     Given I am logged in to a custodial account at Level 1
-    And my Bitcoin Balance holds 60000 sats
+    And dev scenario "security:totp-nudge" is active
     When I open Home
     Then I see "Set two-factor authentication" and "Set"
     When I tap "Set"

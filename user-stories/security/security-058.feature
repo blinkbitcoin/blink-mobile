@@ -10,6 +10,6 @@ Feature: As a Blink user, I want to know this is my last chance, so that I am no
 
   Scenario: The last close
     Given I am logged in to a custodial account at Level 1
-    And my Bitcoin Balance holds 5000000 sats
-    When I open the app
+    And dev scenario "security:totp-last-close" is active
+    When I open Home
     Then I see "This is the last time you can dismiss this."

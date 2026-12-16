@@ -15,7 +15,7 @@ Feature: As a Blink operator, I want an account that keeps declining to choose a
     Given I am logged in to a custodial account at Level 1
     And the non-custodial feature flag is on
     And dev scenario "settings:totp-mandatory" is active
-    When I open the app
+    When I open Home
     Then I see "Please add additional protection to keep using Blink"
     And I see "Set authenticator" and "Move to non-custodial"
     When I press back
