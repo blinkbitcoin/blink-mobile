@@ -208,6 +208,7 @@ tags:
     timeout: 2000
     optional: true
 - back
+- back
 - extendedWaitUntil:
     visible:
       text: Next
