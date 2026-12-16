@@ -16,6 +16,7 @@ Feature: As a Blink user, I want to pick rather than type, so that the applicati
     Given a Blink Card backend is available
     When I open the deep link "blink://card/onboarding/subscribe"
     And I tap "Accept"
+    And I see "Final step"
     And I tap "Select salary"
     Then I see text "Less than $25,000"
     And I see text "$250,000 or more"
@@ -27,6 +28,7 @@ Feature: As a Blink user, I want to pick rather than type, so that the applicati
     Given a Blink Card backend is available
     When I open the deep link "blink://card/onboarding/subscribe"
     And I tap "Accept"
+    And I see "Final step"
     And I tap "Select purpose"
     Then I see text "Personal spending"
     And I see text "Business card"

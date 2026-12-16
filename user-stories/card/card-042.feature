@@ -13,6 +13,7 @@ Feature: As a Blink user, I want to read each document from where I accept it, s
     Given a Blink Card backend is available
     When I open the deep link "blink://card/onboarding/subscribe"
     And I tap "Accept"
+    And I see "Final step"
     And I tap "Select"
     And I tap text "Software Developers, Applications"
     And I tap "Select salary"

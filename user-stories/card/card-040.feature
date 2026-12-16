@@ -13,4 +13,6 @@ Feature: As a Blink user, I want to see that an answer is missing, so that I do 
     When I open the deep link "blink://card/onboarding/subscribe"
     And I tap "Accept"
     Then I see "Final step"
-    And "Select" is disabled
+    When I tap "Select"
+    And I tap text "Software Developers, Applications"
+    Then "Select" is disabled
