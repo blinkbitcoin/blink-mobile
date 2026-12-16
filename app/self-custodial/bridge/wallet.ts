@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { getSimulatedOutage, OutageMode } from '@app/config/simulated-outage';
 import { reportError } from '@app/utils/error-logging';
 import {
@@ -240,14 +241,39 @@ export const listAllPayments = async (
 
 export const getUserSettings = (sdk: BreezSdkInterface) => sdk.getUserSettings();
 
-export const getLightningAddress = (sdk: BreezSdkInterface) => sdk.getLightningAddress();
+let devRegisteredLnAddress: {
+  lightningAddress: string;
+  username: string;
+  description: string;
+  lnurl: string;
+} | null = null;
+
+export const getLightningAddress = (sdk: BreezSdkInterface) => {
+  if (__DEV__ && getDevScenario() === 'account:backed-up' && devRegisteredLnAddress) {
+    return Promise.resolve(devRegisteredLnAddress);
+  }
+  return sdk.getLightningAddress();
+};
 
 export const checkLightningAddressAvailable = (sdk: BreezSdkInterface, username: string) => {
   if (__DEV__ && getSimulatedOutage().lnurlServer !== OutageMode.Off) {
     return Promise.reject(new SdkError.NetworkError('LNURL server unreachable'));
   }
+  if (__DEV__ && getDevScenario() === 'account:backed-up') {
+    return Promise.resolve(true);
+  }
   return sdk.checkLightningAddressAvailable({ username });
 };
 
-export const registerLightningAddress = (sdk: BreezSdkInterface, username: string) =>
-  sdk.registerLightningAddress(RegisterLightningAddressRequest.create({ username }));
+export const registerLightningAddress = (sdk: BreezSdkInterface, username: string) => {
+  if (__DEV__ && getDevScenario() === 'account:backed-up') {
+    devRegisteredLnAddress = {
+      lightningAddress: `${username}@blink.sv`,
+      username,
+      description: '',
+      lnurl: '',
+    };
+    return Promise.resolve(devRegisteredLnAddress);
+  }
+  return sdk.registerLightningAddress(RegisterLightningAddressRequest.create({ username }));
+};
