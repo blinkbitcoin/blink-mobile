@@ -15,5 +15,5 @@ Feature: As a non-custodial user, I want to wait for the first transfer, so that
     And I am on "Transfer funds"
     When I type "1000" into "Bitcoin"
     And I tap "Review transfer"
-    And I slide to send
+    And I slide to transfer
     Then I see "Your earlier transfer is still being confirmed. Try again in a few minutes."

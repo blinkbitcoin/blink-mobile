@@ -15,5 +15,5 @@ Feature: As a non-custodial user, I want a differing earlier transfer shown, so 
     And I am on "Transfer funds"
     When I type "3" into "Dollar"
     And I tap "Review transfer"
-    And I slide to send
+    And I slide to transfer
     Then I see "Your earlier transfer already went through, for a different amount. Check it in your transaction history before transferring again."

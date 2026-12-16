@@ -15,7 +15,7 @@ Feature: As a user switching to Anon Mode, I want to finish the switch, so that 
     And I am on "Settings"
     When I open "Transfer funds"
     And I tap "Review transfer"
-    And I slide to send
+    And I slide to transfer
     And I wait 3 seconds
     Then I see "Select non-custodial mode"
     And I see "For maximum privacy. Less features."

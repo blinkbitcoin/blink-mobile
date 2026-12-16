@@ -16,5 +16,5 @@ Feature: As a non-custodial user, I want a retried transfer to never convert twi
     And I am on "Transfer funds"
     When I type "1000" into "Bitcoin"
     And I tap "Review transfer"
-    And I slide to send
+    And I slide to transfer
     Then I see "This payment may already have gone through. Check your transaction history before sending it again."

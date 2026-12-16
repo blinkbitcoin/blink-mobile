@@ -14,6 +14,6 @@ Feature: As a non-custodial user, I want the slider to retry the quote, so that 
     And I am on "Transfer funds"
     When I type "2" into "Dollar"
     And I tap "Review transfer"
-    And I slide to send
+    And I slide to transfer
     Then I see "Confirm transfer"
     And I see "Transfer fee"
