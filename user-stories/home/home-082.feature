@@ -13,5 +13,6 @@ Feature: As a Blink user, I want a failed conversion to be retried, so that my d
     Given my Dollar Balance holds $5
     And Blink is down
     And a restricted region gate is active
-    When I press "Transfer"
+    When I wait 2 seconds
+    And I press "Transfer"
     Then I see "Dollar Balance is not available in your region"

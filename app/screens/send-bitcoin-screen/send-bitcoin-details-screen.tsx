@@ -410,12 +410,14 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
         <View
           style={styles.walletListPendingContainer}
           accessible
+          importantForAccessibility="yes"
           accessibilityLabel={LL.common.loading()}
         >
           <ActivityIndicator
             size="large"
             color={colors.accent}
             {...testProps('send-wallet-list-pending')}
+            importantForAccessibility="no-hide-descendants"
             accessibilityLabel={LL.common.loading()}
           />
         </View>

@@ -462,6 +462,13 @@ export const useSendPayment = (
               if (scenario === 'send:outcome:already-paid') {
                 return { status: PaymentSendResult.AlreadyPaid };
               }
+              if (scenario === 'send:outcome:fail') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SelfCustodialErrorCode.NetworkError,
+                };
+              }
               if (scenario === 'send:outcome:insufficient-funds') {
                 setSendLocked(false);
                 return {
