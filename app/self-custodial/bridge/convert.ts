@@ -895,6 +895,12 @@ export const createGetConversionQuote =
         lastConvertQuoteScenario = scenario;
         convertErrorOnceUsed = false;
       }
+      if (scenario === 'convert:success') {
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          execute: async () => ({ status: PaymentResultStatus.Success }),
+        };
+      }
       if (scenario === 'convert:quote-pending') return new Promise(() => {});
       if (scenario === 'convert:quote-error') throw new Error('Conversion quote failed');
       if (scenario === 'convert:quote-error-once') {

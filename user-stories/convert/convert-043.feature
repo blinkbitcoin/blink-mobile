@@ -12,9 +12,7 @@ Feature: As a user in a restricted region, I want to empty my dollars, so that I
     Given my Dollar Balance holds $5
     And the non-custodial feature flag is on
     And a restricted region gate is active
-    When I press back
-    And I tap the "Settings" icon
-    And I scroll to and tap "Move to non-custodial"
+    When I open Settings and tap "Move to non-custodial"
     And I tap "Transfer"
     Then I see "Transfer funds"
     And the top row shows "Dollar" and the bottom row shows "Bitcoin"
