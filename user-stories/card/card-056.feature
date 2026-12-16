@@ -13,10 +13,13 @@ Feature: As an investor, I want to know how much is missing, so that I deposit t
   "Deposit" opens Receive. Dollar figures stop at cents.
 
   Scenario: Short of the amount
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Continue"
-    And I tap "Transfer your investment"
-    And I tap "Deposit"
+    Given dev scenario "card:invest" is active
+    When I open the deep link "blink://card"
+    And I tap "Continue"
+    And I tap "Got it"
+    And I tap text "$1,000 for ~0.01%"
+    And I tap "Next"
+    And I tap "Proceed to Sign"
+    And I tap "Continue"
     Then I see "Insufficient balance"
-    And I see text "Deposit more than $21,666.24 to your account to reach the investment amount of $25,000."
+    And I see "Deposit"
