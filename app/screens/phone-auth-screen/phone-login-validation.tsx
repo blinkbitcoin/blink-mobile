@@ -215,6 +215,12 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
         return;
       }
 
+      if (__DEV__ && getDevScenario() === 'onboarding:phone-ip-not-allowed') {
+        setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate);
+        setError({ type: ValidatePhoneCodeErrors.IpNotAllowed });
+        return;
+      }
+
       try {
         let errors: readonly { code?: string | null | undefined; message: string }[] | undefined;
 
