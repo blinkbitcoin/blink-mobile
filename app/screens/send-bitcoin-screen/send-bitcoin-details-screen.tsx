@@ -548,8 +548,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     if (
       paymentDetail.paymentType === 'lnurl' &&
       (!paymentDetail.sendPaymentMutation ||
-        (__DEV__ && getDevScenario() === 'send:lnurl:fetch-fail')) &&
-      !(__DEV__ && getDevScenario() === 'send:lnurl:comment')
+        (__DEV__ && getDevScenario() === 'send:lnurl:fetch-fail'))
     ) {
       // A new request clears the last one's error, so a retry that fails opens the sheet again.
       setLnurlError(undefined);
