@@ -2,7 +2,7 @@ import type { FixtureParams } from '../../../tools/story-contract/src/dsl/index.
 import type { Backend } from './backend.mts';
 import { COUNTRY_CODE, login, payload, setUsername } from './blink-api.mts';
 import catalog from './catalog.mts';
-import { claimUsername, payContacts, usernamesOf } from './people.mts';
+import { claimUsername, payContacts, usernamesOf, userWallet } from './people.mts';
 
 /*
  * `account`: the account a flow starts in, made fresh on the local backend for every flow, so
@@ -235,6 +235,12 @@ const nonCustodial = async (deps: AccountDeps, params: FixtureParams): Promise<A
     throw new Error(`account: a non-custodial wallet cannot be given ${other.join(', ')} yet`);
   const { mode = 'enhanced', extraCustodial, contacts, username } = params;
   if (!MODES.has(mode)) throw new Error(`account: no mode "${mode}" (enhanced or incognito)`);
+  if (contacts) {
+    for (const entry of usernamesOf(contacts)) {
+      const [name] = entry.split(':');
+      await userWallet(deps, name);
+    }
+  }
   const devScenario = nonCustodialScenario(params);
   const base: AccountResult = {
     kind: 'non-custodial',

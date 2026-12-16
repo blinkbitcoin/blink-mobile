@@ -291,7 +291,23 @@ describe('account fixture', () => {
       kind: 'non-custodial',
       mode: 'incognito',
     });
-    assert.deepEqual(await fixture({ kind: 'non-custodial', contacts: 'maria,jose' }), {
+    const withContacts = accountFixture(
+      depsWith(
+        fakeBackend({
+          login: [LOGGED_IN, LOGGED_IN],
+          available: [{ usernameAvailable: true }, { usernameAvailable: true }],
+          username: [
+            { userUpdateUsername: { errors: [] } },
+            { userUpdateUsername: { errors: [] } },
+          ],
+          wallet: [
+            { accountDefaultWallet: { id: 'maria-btc' } },
+            { accountDefaultWallet: { id: 'jose-btc' } },
+          ],
+        }).backend,
+      ),
+    );
+    assert.deepEqual(await withContacts({ kind: 'non-custodial', contacts: 'maria,jose' }), {
       kind: 'non-custodial',
       mode: 'enhanced',
       contacts: 'maria,jose',
