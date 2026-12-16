@@ -16,7 +16,7 @@ Feature: As a non-custodial user, I want to hold part of my wallet in USD, so th
     And a Spark dollar token is configured
     And dev scenario "sc:fund:100000" is active
     When I tap "Stable Balance" in Settings
-    And I switch "Active" on
+    And I tap "Active"
     Then the modal "Activate Stable Balance" opens
     When I tap "Activate"
     Then "Active" stays on

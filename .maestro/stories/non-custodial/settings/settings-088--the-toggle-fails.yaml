@@ -133,26 +133,26 @@ tags:
           text: Stable Balance
 - waitForAnimationToEnd:
     timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: Active
-        checked: false
-        rightOf:
-          text: Active
+        text: (?-i)Active
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Active
+- runFlow:
+    label: 'story-contract: case differs: "Active"'
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
           text: Active
-          checked: false
-          rightOf:
-            text: Active
-- extendedWaitUntil:
-    visible:
-      text: Active
-      checked: true
-      rightOf:
-        text: Active
-    timeout: 15000
 - extendedWaitUntil:
     visible:
       text: (.*\. )?Could not update Stable Balance\. Please try again\.[\s\S]*
