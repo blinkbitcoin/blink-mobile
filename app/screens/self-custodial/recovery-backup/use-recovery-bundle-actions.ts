@@ -129,7 +129,11 @@ export const useRecoveryBundleActions = (): RecoveryBundleActions => {
       if (__DEV__ && getDevScenario() === 'account:bundle-export-fail') {
         throw new Error('Bundle export failed');
       }
-      const json = await loadBundleForExport();
+      const json =
+        (await loadBundleForExport()) ??
+        (__DEV__ && getDevScenario()?.startsWith('sc:fund')
+          ? JSON.stringify({ version: 1, devFixture: true }, null, 2)
+          : null);
       if (!json) return false;
       // `useInternalStorage` is honored by the Android native module
       // (ShareIntent.java) but missing from the lib's ShareOptions type.
