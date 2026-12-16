@@ -14,5 +14,5 @@ Feature: As a cardholder, I want statements by year, so that I find a month quic
     And I am on "Blink Card"
     When I tap "Statements"
     Then I see "Select year"
-    And I see text "1 statements"
+    And I see "Current statement"
     And I see "Monthly statements"

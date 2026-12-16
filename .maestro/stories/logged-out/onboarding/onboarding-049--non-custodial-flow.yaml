@@ -155,18 +155,32 @@ tags:
           text: Accept
 - extendedWaitUntil:
     visible:
-      text: Creating your wallet\.\.\.
+      text: Send
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Creating your wallet..."'
+    label: 'story-contract: case differs: "Send"'
     when:
       visible:
-        text: Creating your wallet\.\.\.
+        text: Send
       notVisible:
-        text: (?-i)Creating your wallet\.\.\.
+        text: (?-i)Send
     commands:
       - assertVisible:
-          text: Creating your wallet\.\.\.
+          text: Send
+- extendedWaitUntil:
+    visible:
+      text: Receive
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Receive"'
+    when:
+      visible:
+        text: Receive
+      notVisible:
+        text: (?-i)Receive
+    commands:
+      - assertVisible:
+          text: Receive
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

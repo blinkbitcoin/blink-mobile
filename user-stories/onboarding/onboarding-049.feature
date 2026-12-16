@@ -19,4 +19,4 @@ Feature: As a new non-custodial user, I want my wallet made once I agree, so tha
     And I choose Enhanced Mode
     And I press "Continue"
     And I press "Accept"
-    Then I see "Creating your wallet..."
+    Then Home opens
