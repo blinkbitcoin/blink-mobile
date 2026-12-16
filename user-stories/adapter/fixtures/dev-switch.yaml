@@ -49,3 +49,10 @@ appId: ${APP_ID}
             - back
             - waitForAnimationToEnd:
                 timeout: 3000
+      - runFlow:
+          when:
+            visible: 'Secure your funds'
+          commands:
+            - back
+            - waitForAnimationToEnd:
+                timeout: 3000
