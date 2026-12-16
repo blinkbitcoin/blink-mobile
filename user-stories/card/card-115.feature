@@ -10,7 +10,15 @@ Feature: As a cardholder, I want to know my PIN was not set, so that I do not go
   "Card not found. Please try again."
 
   Scenario: Saving fails
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Confirm"
+    Given dev scenario "card:pin-error" is active
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Card settings"
+    And I tap "Change PIN"
+    And I enter "1234" on the keypad
+    And I enter "2580" on the keypad
+    And I enter "2580" on the keypad
+    And I tap "Confirm"
     Then a toast reads "Failed to update PIN. Please try again."

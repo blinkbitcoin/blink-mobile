@@ -362,6 +362,11 @@ export const handleCardScenario = (
       }
       return null;
     case 'cardPinUpdate':
+      if (scenario === 'card:pin-error') {
+        return new Observable((observer) => {
+          observer.error(new TypeError('Failed to update PIN'));
+        });
+      }
       return of({
         data: {
           cardPinUpdate: true,

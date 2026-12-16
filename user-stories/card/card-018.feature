@@ -13,9 +13,15 @@ Feature: As a cardholder, I want to change my PIN, so that a PIN someone saw is 
 
   Scenario: Changing the PIN
     Given a Blink Card backend is available
-    And I am on "Card settings"
-    When I tap "Change PIN"
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Card settings"
+    And I tap "Change PIN"
+    And I enter "1234" on the keypad
+    And I enter "2580" on the keypad
+    And I enter "2580" on the keypad
     And I tap "Confirm"
-    Then I see "Confirm"
+    Then a toast reads "PIN has been changed successfully"
     And I see "Card settings"
-    And I see "PIN has been changed successfully"
