@@ -81,7 +81,6 @@ tags:
       - tapOn:
           text: Bitcoin address for refund
 - inputText: bc1qtestaddress
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:

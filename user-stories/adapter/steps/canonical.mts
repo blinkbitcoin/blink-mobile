@@ -117,8 +117,10 @@ export default [
   When('I pull to refresh', () => [swipe('down')]),
   When('I slide to transfer', () => [swipe('right', textStartsWith('Transfer '))]),
   When('I type {string} into {string}', (value, field) => {
-    // On Android, hideKeyboard presses Back, which closes full-screen Search modals (onRequestClose).
-    if (field === 'Search') return [type(value, text(field))];
+    // On Android, hideKeyboard presses Back, which closes full-screen Search modals or pops the screen.
+    if (field === 'Search' || field === 'Bitcoin address for refund') {
+      return [type(value, text(field))];
+    }
     // Phone/email validation code inputs render placeholder "000000" and auto-submit on 6 digits.
     if (field === '6 Digit Code') return [type(value, dynamicText('000000'))];
     // Conversion screen amount inputs use an in-app numpad (not a native TextInput).
