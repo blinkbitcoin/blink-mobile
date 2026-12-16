@@ -15,4 +15,4 @@ Feature: As a non-custodial user who backed up, I want my address, so that I can
     And I tap text "SatoshiNakamoto"
     And I type "satoshi"
     And I tap the "Set Lightning address" button
-    Then I see text "satoshi@blink.sv"
+    Then I see text "satoshi@10.0.2.2:3000"

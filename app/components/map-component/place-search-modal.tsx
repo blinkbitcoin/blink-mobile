@@ -130,7 +130,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
         <BlinkIcon name="map-pin" size={20} color={colors.textSecondary} />
         <View style={styles.rowText}>
           <Text style={styles.name} numberOfLines={1}>
-            {item.place.name}
+            {item.place.name || item.place.address}
           </Text>
           {Boolean(subtitle) && (
             <Text style={styles.subtitle} numberOfLines={1}>

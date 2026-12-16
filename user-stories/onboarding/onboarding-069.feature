@@ -18,7 +18,7 @@ Feature: As a trial user, I want to know my number is taken, so that I log in in
     And I tap "Upgrade to Level 1"
     And I tap "SMS"
     And I tap "Use SMS"
-    And I type "66667778" into "Phone Number"
+    And I type "2025550178" into "Phone Number"
     And I press "Send via SMS"
     And I type "000000" into "6 Digit Code" keeping focus
     Then I see "This phone account already exists. Please log out of your trial account and then log in with your phone number."

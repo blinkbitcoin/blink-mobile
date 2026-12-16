@@ -15,7 +15,6 @@ Feature: As a Blink user with 2FA, I want my code to finish the login, so that I
     And I tap "SMS"
     And I press "Use SMS"
     And I type "66667777" into "Phone Number"
-    And I hide the keyboard
     And I press "Send via SMS"
     And I type "000000" into "6 Digit Code"
     And I type "000000"
