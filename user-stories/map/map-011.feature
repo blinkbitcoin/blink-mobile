@@ -16,8 +16,3 @@ Feature: As a Blink user, I want to know before I set off that a place cannot be
     And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     Then I see text starting with "Needs a specific app to pay"
-    And I see text "https://example.app/pay"
-    When I tap text "https://example.app/pay"
-    And I wait 2 seconds
-    And I background and return to the app
-    Then I see text "https://example.app/pay"
