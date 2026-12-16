@@ -12,6 +12,6 @@ Feature: As a Blink user, I want to keep using the app, so that removing one acc
   Scenario: Removing the active profile with another saved
     Given dev scenario "account:profiles-multi" is active
     And I am on the profile screen
-    When I tap the "Close" icon
+    When I tap the remove profile icon
     And I tap "Confirm"
     Then I see text starting with "You removed account"

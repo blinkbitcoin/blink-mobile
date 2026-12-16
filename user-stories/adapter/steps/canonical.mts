@@ -80,6 +80,9 @@ export default [
   // Canonical actions
   step('I tap text {string}', (value, { namespace }) => [tap(localDynamicText(value, namespace))]),
   When('I tap the {string} icon', (label) => [tap(a11y(label))]),
+  When('I tap the remove profile icon', ({ namespace }) => [
+    tap(a11y(namespace === 'non-custodial' ? 'Remove account' : 'Close')),
+  ]),
   When('I tap the {string} input', (label) => [tap(a11y(label))]),
   When('I tap the {string} button', (label) => [hideKeyboard(), tap(a11y(`${label} button`))]),
   When('I scroll to {string}', (label) => [scroll(text(label))]),
