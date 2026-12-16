@@ -26,6 +26,13 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"non-custodial","on":"true"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
       FIXTURE_PARAMS: '{"name":"dev-scenario","on":"onboarding:region-unknown"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
@@ -56,6 +63,50 @@ tags:
     commands:
       - tapOn:
           text: Create new account
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Custodial
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Custodial
+- runFlow:
+    label: 'story-contract: case differs: "Custodial"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Custodial
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Continue
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Continue
 - extendedWaitUntil:
     visible:
       text: Region not determined

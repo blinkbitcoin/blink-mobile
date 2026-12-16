@@ -11,8 +11,11 @@ Feature: As a new user, I want an unknown region told apart from a refusal, so t
 
   Scenario: Region unknown
     Given I am not logged in
+    And the non-custodial feature flag is on
     And dev scenario "onboarding:region-unknown" is active
     When I open the Get Started screen
     And I press "Create new account"
+    And I tap "Custodial"
+    And I press "Continue"
     Then I see "Region not determined"
     And I see "We could not determine your region. Please check your connection and try again."
