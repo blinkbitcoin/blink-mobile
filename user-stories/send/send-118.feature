@@ -15,6 +15,6 @@ Feature: As a non-custodial user, I want to know the amount is too small for the
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I tap text "1"
+    And I enter "10" sats on the keypad
     And I tap "Next"
     Then I see "Too low for on-chain"

@@ -14,4 +14,6 @@ Feature: As a non-custodial user, I want to know the fee does not fit, so that I
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
+    And I tap "Next"
     Then I see "Insufficient funds"

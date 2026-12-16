@@ -14,5 +14,7 @@ Feature: As a non-custodial user, I want to retry after a dropped connection, so
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
+    And I tap "Next"
     Then a sheet reads "Network error. Please check your connection and try again."
     And I see "Try again"

@@ -18,5 +18,6 @@ Feature: As a Blink user, I want the receipt without a tap, so that the details 
     And I tap text "1"
     And I tap "Next"
     And I slide to send
-    And I wait 4 seconds
+    Then I see "Sent"
+    When I wait 5 seconds
     Then the receipt opens
