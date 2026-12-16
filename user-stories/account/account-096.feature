@@ -14,8 +14,7 @@ Feature: As a user who must migrate, I want to retry the deposit check, so that 
     And the non-custodial feature flag is on
     And a restricted region gate is active
     And dev scenario "account:migration-pending-deposit-gated" is active
-    When I open the app
-    And I press "Migrate now"
+    When I open Settings and tap "Move to non-custodial"
     Then the modal "There is a pending deposit to your account" opens
     When I tap "OK"
     Then I see "Your deposit is not confirmed yet. Try again in a few minutes." and "Contact support"
