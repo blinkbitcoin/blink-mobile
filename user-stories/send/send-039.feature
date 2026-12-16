@@ -18,6 +18,5 @@ Feature: As a Blink user, I want an old receipt out of the way, so that I do not
     And I tap "Next"
     And I slide to send
     And I tap "Receipt"
-    And I wait 31 seconds
-    And I background and return to the app
+    And I leave the app for 31 seconds and return
     Then I see "Send" and "Receive"

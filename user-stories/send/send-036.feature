@@ -21,5 +21,5 @@ Feature: As a Blink user, I want to know when a payment is sent but not yet fina
     And I tap "Next"
     And I slide to send
     Then I see "Transaction pending" and "Give it a moment, it should go through soon."
-    When I wait 3 seconds
+    When I wait 6 seconds
     Then I see "Send" and "Receive"

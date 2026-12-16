@@ -221,6 +221,11 @@ export default [
     background(),
     launch({ clearState: false, stopApp: false }),
   ]),
+  When('I leave the app for {int} seconds and return', (seconds) => [
+    background(),
+    wait(Number(seconds) * 1000),
+    launch({ clearState: false, stopApp: false }),
+  ]),
   When('I go offline', () => [setNetwork(false)]),
   When('I go back online', () => [setNetwork(true)]),
   When('I wait {int} seconds', (seconds) => [wait(Number(seconds) * 1000)]),

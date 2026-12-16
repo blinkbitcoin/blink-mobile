@@ -179,6 +179,11 @@ describe('canonical step matchers', () => {
         [background(), launch({ clearState: false, stopApp: false })],
         null,
       ],
+      [
+        'When I leave the app for 31 seconds and return',
+        [background(), wait(31000), launch({ clearState: false, stopApp: false })],
+        null,
+      ],
       ['When I go offline', [setNetwork(false)], null],
       ['When I go back online', [setNetwork(true)], null],
       ['When I wait 2 seconds', [wait(2000)], null],
