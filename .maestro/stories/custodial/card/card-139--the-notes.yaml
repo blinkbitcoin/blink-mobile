@@ -157,10 +157,23 @@ tags:
     commands:
       - tapOn:
           text: Blink Card Fee Schedule
-- swipe:
-    direction: UP
-- swipe:
-    direction: UP
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)BTC Conversion
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "BTC Conversion"'
+    when:
+      notVisible:
+        text: (?-i)BTC Conversion
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: BTC Conversion
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: BTC Conversion

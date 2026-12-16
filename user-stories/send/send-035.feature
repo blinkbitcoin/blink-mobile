@@ -11,6 +11,7 @@ Feature: As a Blink user, I want a receipt of what I just paid, so that I can co
 
   Scenario: Receipt
     Given my Bitcoin Balance holds 100000 sats
+    And dev scenario "send:outcome:success" is active
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
@@ -18,7 +19,7 @@ Feature: As a Blink user, I want a receipt of what I just paid, so that I can co
     And I tap text "1"
     And I tap "Next"
     And I slide to send
-    And I tap "Receipt"
+    And I wait 4 seconds
     Then I see "Amount", "Fee" and "Sender"
     When I scroll to "Type"
     Then I see "Recipient", "Time" and "Type"
