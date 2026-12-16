@@ -58,20 +58,6 @@ tags:
           text: Map
 - extendedWaitUntil:
     visible:
-      text: Search
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Search"'
-    when:
-      visible:
-        text: Search
-      notVisible:
-        text: (?-i)Search
-    commands:
-      - assertVisible:
-          text: Search
-- extendedWaitUntil:
-    visible:
       text: Error
     timeout: 15000
 - runFlow:

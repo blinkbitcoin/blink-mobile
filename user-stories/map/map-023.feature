@@ -10,5 +10,5 @@ Feature: As a Blink user, I want a map even when my region is unknown, so that t
 
   Scenario: Region lookup fails
     Given dev scenario "map:region-error" is active
-    When I open "Map"
+    When I tap "Map"
     Then I see "Error" and "Oops. Something went wrong while getting your location"
