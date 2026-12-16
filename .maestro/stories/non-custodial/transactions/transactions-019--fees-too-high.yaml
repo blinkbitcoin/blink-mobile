@@ -40,7 +40,7 @@ tags:
     element:
       text: "Total: .*"
 - tapOn:
-    text: "Total: .*"
+    text: You have .*
 - extendedWaitUntil:
     visible:
       text: Network fees are too high to claim \(3000 sats required\)\. Try again later or refund to an on-chain address\.

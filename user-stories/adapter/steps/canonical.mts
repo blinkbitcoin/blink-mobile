@@ -110,7 +110,7 @@ export default [
   ),
   When('I tap the unclaimed deposits banner', () => [
     scroll(textStartsWith('Total: ')),
-    tap(textStartsWith('Total: ')),
+    tap(textStartsWith('You have ')),
   ]),
   When('I enter {string} on the keypad', (digits) => [...digits].map((d) => tap(text(d)))),
   When('I enter {string} sats on the keypad', (digits) => [

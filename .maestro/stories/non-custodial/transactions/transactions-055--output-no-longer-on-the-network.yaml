@@ -40,7 +40,7 @@ tags:
     element:
       text: "Total: .*"
 - tapOn:
-    text: "Total: .*"
+    text: You have .*
 - extendedWaitUntil:
     visible:
       text: This deposit is no longer available on the network\.

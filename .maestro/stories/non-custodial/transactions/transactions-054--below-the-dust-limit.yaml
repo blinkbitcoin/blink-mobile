@@ -40,7 +40,7 @@ tags:
     element:
       text: "Total: .*"
 - tapOn:
-    text: "Total: .*"
+    text: You have .*
 - extendedWaitUntil:
     visible:
       text: This deposit is too small to claim after fees\. Wait for lower fees or refund to an on-chain address\.

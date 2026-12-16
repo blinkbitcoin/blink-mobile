@@ -66,7 +66,7 @@ describe('canonical step matchers', () => {
       ['When I swipe the QR code left', [swipe('left', a11y('QR-Code'))], null],
       [
         'When I tap the unclaimed deposits banner',
-        [scroll(textStartsWith('Total: ')), tap(textStartsWith('Total: '))],
+        [scroll(textStartsWith('Total: ')), tap(textStartsWith('You have '))],
         null,
       ],
       ['When I enter "50" on the keypad', [tap(text('5')), tap(text('0'))], null],

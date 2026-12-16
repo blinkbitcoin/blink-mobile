@@ -40,7 +40,7 @@ tags:
     element:
       text: "Total: .*"
 - tapOn:
-    text: "Total: .*"
+    text: You have .*
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

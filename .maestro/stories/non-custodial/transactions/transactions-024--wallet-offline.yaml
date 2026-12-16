@@ -43,7 +43,7 @@ onFlowComplete:
     element:
       text: "Total: .*"
 - tapOn:
-    text: "Total: .*"
+    text: You have .*
 - extendedWaitUntil:
     visible:
       text: Wallet is offline
