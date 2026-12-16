@@ -10,6 +10,7 @@ Feature: As a new user, I want to leave the refusal, so that I can go back.
 
   Scenario: Close
     Given a sanctioned region is active
+    And the non-custodial feature flag is off
     And I am not logged in
     When I open the Get Started screen
     And I press "Create new account"
