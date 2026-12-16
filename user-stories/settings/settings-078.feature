@@ -11,5 +11,6 @@ Feature: As a Blink user, I want a typo undone, so that the minimum stays valid.
   Scenario: Text that is not a number
     Given I am on "Notification settings" with "Show splash screen" on
     When I type "abc" into "Minimum amount (SAT)"
+    And I hide the keyboard
     And I tap "Notification settings"
     Then I see text "100"

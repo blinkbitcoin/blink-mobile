@@ -15,5 +15,6 @@ Feature: As a non-custodial user, I want to send my wallet logs to support, so t
     Given my active account is non-custodial
     When I open Settings and tap "Download logs"
     Then I see "Share your wallet logs"
+    And I see "Share logs"
     When I tap "Share logs"
-    Then I see "Share your wallet logs"
+    Then I do not see "Share your wallet logs"

@@ -12,7 +12,8 @@ Feature: As a Blink user in a restricted region, I want to know why mode is lock
     Given my active account is non-custodial
     And my username is "maria"
     And a sanctioned region is active
-    When I open Settings
+    When I tap "Close"
+    And I open Settings
     And I tap text "Mode: Enhanced"
     Then the "Restricted region detected" modal opens
     And I do not see "Select non-custodial mode"
