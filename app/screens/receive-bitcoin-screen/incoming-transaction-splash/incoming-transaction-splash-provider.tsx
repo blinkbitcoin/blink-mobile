@@ -271,7 +271,12 @@ export const IncomingTransactionSplashProvider: React.FC<PropsWithChildren> = ({
 
   useEffect(() => {
     if (!__DEV__ || !devScenario?.startsWith('receive:splash')) return;
-    const targetRoute = devScenario === 'receive:splash:send' ? 'sendBitcoinDestination' : 'Home';
+    const targetRoute =
+      devScenario === 'receive:splash:send'
+        ? 'sendBitcoinDestination'
+        : devScenario === 'receive:splash:receive'
+          ? 'receiveBitcoin'
+          : 'Home';
     const waitForReturn = devScenario === 'receive:splash:after-settings';
     let leftHome = !waitForReturn;
     let fired = false;
@@ -279,7 +284,9 @@ export const IncomingTransactionSplashProvider: React.FC<PropsWithChildren> = ({
       if (fired) return;
       const route = navigationRef.isReady() ? navigationRef.getCurrentRoute()?.name : undefined;
       if (!leftHome) {
-        if (route && route !== 'Home') leftHome = true;
+        if (route === 'settings' || route === 'security' || route === 'notificationSettings') {
+          leftHome = true;
+        }
         return;
       }
       if (route !== targetRoute) return;
