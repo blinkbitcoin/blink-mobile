@@ -32,6 +32,11 @@ describe('canonical step matchers', () => {
     const cases: readonly (readonly [string, unknown, string | null])[] = [
       ['Given my username is "satoshi"', [runFixture('account', { username: 'satoshi' })], null],
       [
+        'Given the username "satoshi" is available',
+        [runFixture('account', { freeUsername: 'satoshi' })],
+        null,
+      ],
+      [
         'Given my Dollar Balance holds $5',
         [runFixture('account', { kind: 'custodial', usdCents: '500' })],
         'custodial',

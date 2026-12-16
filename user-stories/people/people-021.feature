@@ -9,7 +9,7 @@ Feature: As a Blink user, I want to find a contact by the name I gave them, so t
   The search also matches a contact's alias.
 
   Scenario: Matching by alias
-    Given I have contacts "jose"
+    Given I have contacts "jose:uncle"
     And I am on "All Contacts"
     When I type "uncle" into "Search"
     Then I see text "jose@blink.sv"

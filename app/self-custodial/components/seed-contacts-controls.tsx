@@ -20,9 +20,10 @@ export const SeedContactsControls: React.FC<{
       .split(',')
       .map((item) => item.trim())
       .filter(Boolean);
-    for (const name of names) {
+    for (const item of names) {
+      const [name, alias] = item.split(':');
       const handle = name.includes('@') ? name : `${name}@blink.sv`;
-      await bridgeFindOrCreateContact(sdk, handle, name);
+      await bridgeFindOrCreateContact(sdk, handle, alias || name);
     }
     setStatus('Contacts seeded');
   };

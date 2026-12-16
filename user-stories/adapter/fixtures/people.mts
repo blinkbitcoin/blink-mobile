@@ -32,6 +32,9 @@ const DELETE = `mutation remove($input: AccountForceDeleteInput!) {
 const PAY = `mutation pay($input: IntraLedgerPaymentSendInput!) {
   intraLedgerPaymentSend(input: $input) { status errors { message } }
 }`;
+const SET_ALIAS = `mutation setAlias($input: UserContactUpdateAliasInput!) {
+  userContactUpdateAlias(input: $input) { errors { message } }
+}`;
 
 /** Frees the username for a fresh account: deletes the earlier test account holding it, if any. */
 export const claimUsername = async (backend: Backend, username: string): Promise<void> => {
@@ -79,7 +82,8 @@ export const payContacts = async (
   { token, walletId }: { readonly token: string; readonly walletId: string },
   usernames: readonly string[],
 ): Promise<void> => {
-  for (const username of usernames) {
+  for (const entry of usernames) {
+    const [username, alias] = entry.split(':');
     const recipientWalletId = await userWallet(deps, username);
     payload(
       await deps.backend.graphql(token, PAY, {
@@ -87,6 +91,14 @@ export const payContacts = async (
       }),
       'intraLedgerPaymentSend',
     );
+    if (alias) {
+      payload(
+        await deps.backend.graphql(token, SET_ALIAS, {
+          input: { username, alias },
+        }),
+        'userContactUpdateAlias',
+      );
+    }
   }
 };
 

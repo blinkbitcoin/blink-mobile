@@ -11,6 +11,7 @@ Feature: As a Blink user, I want to choose my Lightning address, so that people 
 
   Scenario: Saved
     Given I am logged in to a custodial account
+    And the username "maria" is available
     When I open Settings and tap "Create Lightning address"
     And I tap text "SatoshiNakamoto"
     And I type "maria"

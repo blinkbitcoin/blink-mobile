@@ -11,6 +11,7 @@ Feature: As a Blink user without an address, I want to create one from Settings,
 
   Scenario: Creating an address
     Given I am logged in to a custodial account
+    And the username "satoshi" is available
     When I open Settings and tap "Create Lightning address"
     And I tap text "SatoshiNakamoto"
     And I type "satoshi"

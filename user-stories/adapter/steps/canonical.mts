@@ -59,6 +59,9 @@ const learnAction = (namespace: string | null) =>
 export default [
   // Composable account & user preconditions
   Given('my username is {string}', (username) => [runFixture('account', { username })]),
+  Given('the username {string} is available', (freeUsername) => [
+    runFixture('account', { freeUsername }),
+  ]),
   Given('my Dollar Balance holds ${int}', (dollars, { namespace }) => [
     runFixture('account', {
       kind: namespace === 'non-custodial' ? 'non-custodial' : 'custodial',

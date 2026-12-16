@@ -12,6 +12,7 @@ export default {
       level: '0 | 1 | 2 (0 creates a device account; a phone login starts at 1)',
       mode: 'enhanced | incognito: a non-custodial wallet’s mode (the default: enhanced); a non-custodial wallet takes kind and mode alone',
       username: 'a username to give the account (a fresh account each run, whoever held it)',
+      freeUsername: 'a username to release on the local backend before the flow so it is available',
       bitcoinSats: 'whole sats paid into the Bitcoin wallet over lightning: a received transaction',
       usdCents: 'whole cents paid into the Dollar wallet over lightning',
       contacts: 'usernames, comma-separated, the account has paid a sat each: its contacts',
