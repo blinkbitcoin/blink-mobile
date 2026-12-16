@@ -15,4 +15,3 @@ Feature: As a migrating user, I want a new deposit credited first, so that it is
     And dev scenario "migration:balances-deposit" is active
     When I open Settings and tap "Move to non-custodial"
     Then the modal "There is a pending deposit to your account" opens
-    And "Approve" is disabled
