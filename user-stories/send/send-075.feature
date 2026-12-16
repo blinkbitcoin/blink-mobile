@@ -10,6 +10,7 @@ Feature: As a Blink user, I want my own invoice treated as a transfer, so that I
 
   Scenario: Own invoice
     Given my username is "maria"
+    And an unrestricted region is active
     And I am on "Receive"
     When I tap "Copy"
     And I press back

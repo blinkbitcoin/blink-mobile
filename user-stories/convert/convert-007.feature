@@ -11,6 +11,7 @@ Feature: As a Blink user, I want a clear confirmation that the transfer went thr
 
   Scenario: Successful transfer
     Given my Bitcoin Balance holds 10,000 sats
+    And an unrestricted region is active
     And dev scenario "convert:success" is active
     And I am on "Transfer funds"
     When I tap text "50%"

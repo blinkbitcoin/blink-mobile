@@ -10,6 +10,7 @@ Feature: As a Blink user, I want a payment to myself to become a transfer, so th
 
   Scenario: Own address
     Given my username is "maria"
+    And an unrestricted region is active
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

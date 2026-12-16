@@ -18,5 +18,6 @@ Feature: As a Blink user, I want back to leave a payment in flight alone, so tha
     And I tap text "1"
     And I tap "Next"
     And I slide to send
+    And I wait 2 seconds
     And I press back
     Then I see "Send" and "Receive"
