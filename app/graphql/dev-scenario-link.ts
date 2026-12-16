@@ -1157,7 +1157,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
               supportedCountries: [
                 {
                   __typename: 'Country',
-                  id: 'DE',
+                  id: 'US',
                   supportedAuthChannels: ['SMS'],
                 },
               ],
