@@ -168,7 +168,7 @@ describe('canonical step matchers', () => {
         [
           tap(textStartsWith('+')),
           wait(500),
-          type('el salvador'),
+          type('salv'),
           tap(dynamicText('El Salvador (+503)')),
           wait(500),
           hideKeyboard(),
