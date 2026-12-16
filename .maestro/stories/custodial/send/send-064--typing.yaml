@@ -123,6 +123,38 @@ tags:
       - tapOn:
           text: Invoice or Address
 - inputText: maria
+- extendedWaitUntil:
+    visible:
+      text: Send
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Send"'
+    when:
+      visible:
+        text: Send
+      notVisible:
+        text: (?-i)Send
+    commands:
+      - assertVisible:
+          text: Send
+- extendedWaitUntil:
+    visible:
+      text: Clear
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Clear"'
+    when:
+      visible:
+        text: Clear
+      notVisible:
+        text: (?-i)Clear
+    commands:
+      - assertVisible:
+          text: Clear
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible:
+    text: Paste
 - hideKeyboard
 - extendedWaitUntil:
     visible:
@@ -138,10 +170,6 @@ tags:
     commands:
       - assertVisible:
           text: Next
-- waitForAnimationToEnd:
-    timeout: 5000
-- assertNotVisible:
-    text: Paste
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

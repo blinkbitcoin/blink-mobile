@@ -122,10 +122,16 @@ tags:
     commands:
       - tapOn:
           text: Point of Sale
+- waitForAnimationToEnd:
+    timeout: 2000
+- pressKey: Home
+- launchApp:
+    clearState: false
+    stopApp: false
 - extendedWaitUntil:
     visible:
       text: Point of Sale
-    timeout: 15000
+    timeout: 180000
 - runFlow:
     label: 'story-contract: case differs: "Point of Sale"'
     when:

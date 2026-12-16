@@ -138,18 +138,8 @@ tags:
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: Failed to update notification settings
+      text: (.*\. )?Failed to update notification settings
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Failed to update notification settings"'
-    when:
-      visible:
-        text: Failed to update notification settings
-      notVisible:
-        text: (?-i)Failed to update notification settings
-    commands:
-      - assertVisible:
-          text: Failed to update notification settings
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

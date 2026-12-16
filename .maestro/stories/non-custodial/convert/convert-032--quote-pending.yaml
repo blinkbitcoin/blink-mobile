@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial","sparkDollar":"true"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","sparkDollar":"true","bitcoinSats":"10000"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -187,6 +187,21 @@ tags:
     commands:
       - assertVisible:
           text: Confirm transfer
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Transfer fee
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Transfer fee"'
+    when:
+      notVisible:
+        text: (?-i)Transfer fee
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Transfer fee
 - extendedWaitUntil:
     visible:
       text: Transfer fee

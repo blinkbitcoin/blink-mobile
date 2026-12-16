@@ -167,18 +167,18 @@ tags:
           text: Use SMS
 - extendedWaitUntil:
     visible:
-      text: Use SMS
+      text: Phone Number
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Use SMS"'
+    label: 'story-contract: case differs: "Phone Number"'
     when:
       visible:
-        text: Use SMS
+        text: Phone Number
       notVisible:
-        text: (?-i)Use SMS
+        text: (?-i)Phone Number
     commands:
       - assertVisible:
-          text: Use SMS
+          text: Phone Number
 - extendedWaitUntil:
     visible:
       text: Send via SMS

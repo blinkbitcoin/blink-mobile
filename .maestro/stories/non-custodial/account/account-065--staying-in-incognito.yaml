@@ -160,18 +160,18 @@ tags:
           text: Not now
 - extendedWaitUntil:
     visible:
-      text: "Mode: Incognito"
+      text: Need help\? Contact us\.
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Mode: Incognito"'
+    label: 'story-contract: case differs: "Need help? Contact us."'
     when:
       visible:
-        text: "Mode: Incognito"
+        text: Need help\? Contact us\.
       notVisible:
-        text: "(?-i)Mode: Incognito"
+        text: (?-i)Need help\? Contact us\.
     commands:
       - assertVisible:
-          text: "Mode: Incognito"
+          text: Need help\? Contact us\.
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

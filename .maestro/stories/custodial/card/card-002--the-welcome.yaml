@@ -101,18 +101,18 @@ tags:
           text: The Blink Card
 - extendedWaitUntil:
     visible:
-      text: for Bitcoiners
+      text: Bitcoiners
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "for Bitcoiners"'
+    label: 'story-contract: case differs: "Bitcoiners"'
     when:
       visible:
-        text: for Bitcoiners
+        text: Bitcoiners
       notVisible:
-        text: (?-i)for Bitcoiners
+        text: (?-i)Bitcoiners
     commands:
       - assertVisible:
-          text: for Bitcoiners
+          text: Bitcoiners
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

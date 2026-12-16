@@ -129,6 +129,21 @@ tags:
     commands:
       - tapOn:
           text: Coffee Shop
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Bitcoin rate
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Bitcoin rate"'
+    when:
+      notVisible:
+        text: (?-i)Bitcoin rate
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Bitcoin rate
 - extendedWaitUntil:
     visible:
       text: Bitcoin rate

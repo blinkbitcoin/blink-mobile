@@ -123,7 +123,6 @@ tags:
       - tapOn:
           text: Invoice or Address
 - inputText: mar
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -146,6 +145,7 @@ tags:
     commands:
       - tapOn:
           text: Clear
+- hideKeyboard
 - extendedWaitUntil:
     visible:
       text: Paste
@@ -162,32 +162,32 @@ tags:
           text: Paste
 - extendedWaitUntil:
     visible:
-      text: maria
+      text: maria@blink\.sv
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "maria"'
+    label: 'story-contract: case differs: "maria@blink.sv"'
     when:
       visible:
-        text: maria
+        text: maria@blink\.sv
       notVisible:
-        text: (?-i)maria
+        text: (?-i)maria@blink\.sv
     commands:
       - assertVisible:
-          text: maria
+          text: maria@blink\.sv
 - extendedWaitUntil:
     visible:
-      text: jackie
+      text: jackie@blink\.sv
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "jackie"'
+    label: 'story-contract: case differs: "jackie@blink.sv"'
     when:
       visible:
-        text: jackie
+        text: jackie@blink\.sv
       notVisible:
-        text: (?-i)jackie
+        text: (?-i)jackie@blink\.sv
     commands:
       - assertVisible:
-          text: jackie
+          text: jackie@blink\.sv
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

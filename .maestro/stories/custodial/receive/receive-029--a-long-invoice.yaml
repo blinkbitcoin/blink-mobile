@@ -116,18 +116,8 @@ tags:
           text: Lightning invoice
 - extendedWaitUntil:
     visible:
-      text: \.\.\.
+      text: .*\.\.\..*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "..."'
-    when:
-      visible:
-        text: \.\.\.
-      notVisible:
-        text: (?-i)\.\.\.
-    commands:
-      - assertVisible:
-          text: \.\.\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -258,18 +258,8 @@ tags:
           text: OK
 - extendedWaitUntil:
     visible:
-      text: Failed to close card account\. Please contact support\.
+      text: (.*\. )?Failed to close card account\. Please contact support\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Failed to close card account. Please contact support."'
-    when:
-      visible:
-        text: Failed to close card account\. Please contact support\.
-      notVisible:
-        text: (?-i)Failed to close card account\. Please contact support\.
-    commands:
-      - assertVisible:
-          text: Failed to close card account\. Please contact support\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

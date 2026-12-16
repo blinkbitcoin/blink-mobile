@@ -203,18 +203,19 @@ tags:
     direction: RIGHT
 - extendedWaitUntil:
     visible:
-      text: Network request failed
+      text: A small problem
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Network request failed"'
+    label: 'story-contract: case differs: "A small problem"'
     when:
       visible:
-        text: Network request failed
+        text: A small problem
       notVisible:
-        text: (?-i)Network request failed
+        text: (?-i)A small problem
     commands:
       - assertVisible:
-          text: Network request failed
+          text: A small problem
+- back
 - assertVisible:
     text: Slide to send
     enabled: true

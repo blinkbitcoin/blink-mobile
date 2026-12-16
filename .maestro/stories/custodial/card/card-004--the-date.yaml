@@ -34,13 +34,14 @@ tags:
     env:
       STORY: custodial/card/card-004--the-date
       PHASE: steps
+- openLink: blink://card/onboarding
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Home
+        text: (?-i)Let's go
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -48,21 +49,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Home
+          text: (?-i)Let's go
 - runFlow:
-    label: 'story-contract: case differs: "Home"'
+    label: "story-contract: case differs: \"Let's go\""
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Home
+          text: Let's go
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Card
+        text: (?-i)Continue
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -70,28 +71,107 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Card
+          text: (?-i)Continue
 - runFlow:
-    label: 'story-contract: case differs: "Card"'
+    label: 'story-contract: case differs: "Continue"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Card
+          text: Continue
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Continue
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      notVisible:
+        text: (?-i)Continue
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Continue
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Continue
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Continue
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Blink Card Fee Schedule
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Blink Card Fee Schedule"'
+    when:
+      notVisible:
+        text: (?-i)Blink Card Fee Schedule
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Blink Card Fee Schedule
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card Fee Schedule
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Blink Card Fee Schedule
+- runFlow:
+    label: 'story-contract: case differs: "Blink Card Fee Schedule"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Blink Card Fee Schedule
 - extendedWaitUntil:
     visible:
-      text: Blink Card
+      text: Effective.*
     timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Back
+    optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card"'
+    label: 'story-contract: case differs: "Back"'
     when:
-      visible:
-        text: Blink Card
       notVisible:
-        text: (?-i)Blink Card
+        text: (?-i)Back
     commands:
-      - assertVisible:
-          text: Blink Card
+      - scrollUntilVisible:
+          element:
+            text: Back
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -116,18 +196,18 @@ tags:
           text: Back
 - extendedWaitUntil:
     visible:
-      text: Effective
+      text: Subscribe
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Effective"'
+    label: 'story-contract: case differs: "Subscribe"'
     when:
       visible:
-        text: Effective
+        text: Subscribe
       notVisible:
-        text: (?-i)Effective
+        text: (?-i)Subscribe
     commands:
       - assertVisible:
-          text: Effective
+          text: Subscribe
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

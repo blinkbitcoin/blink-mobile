@@ -15,6 +15,7 @@ Feature: As a non-custodial user, I want a strong password enforced, so that my 
     And I tap "Google Drive"
     And I tap "Encrypt with additional password"
     And I type "short" into "(12 characters minimum)"
-    And I tap "Enter password again"
+    And I tap the "Confirm password" input
+    And I hide the keyboard
     Then I see "Minimum 12 characters"
     And "Continue" is disabled

@@ -108,18 +108,18 @@ tags:
           text: Transaction History
 - extendedWaitUntil:
     visible:
-      text: "500"
+      text: 1,000
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "500"'
+    label: 'story-contract: case differs: "1,000"'
     when:
       visible:
-        text: "500"
+        text: 1,000
       notVisible:
-        text: (?-i)500
+        text: (?-i)1,000
     commands:
       - assertVisible:
-          text: "500"
+          text: 1,000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

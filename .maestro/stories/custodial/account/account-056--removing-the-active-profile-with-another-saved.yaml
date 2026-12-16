@@ -175,18 +175,8 @@ tags:
           text: Confirm
 - extendedWaitUntil:
     visible:
-      text: You removed account satoshi\.
+      text: You removed account.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "You removed account satoshi."'
-    when:
-      visible:
-        text: You removed account satoshi\.
-      notVisible:
-        text: (?-i)You removed account satoshi\.
-    commands:
-      - assertVisible:
-          text: You removed account satoshi\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -18,4 +18,4 @@ Feature: As a cardholder, I want to cap cash withdrawals, so that a stolen card 
     And I hide the keyboard
     And I scroll to "Monthly ATM limit"
     And I tap the "Monthly ATM limit" input
-    Then I see "Limit updated successfully"
+    Then a toast reads "Limit updated successfully"

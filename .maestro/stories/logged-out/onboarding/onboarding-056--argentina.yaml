@@ -151,20 +151,35 @@ tags:
     commands:
       - tapOn:
           text: Use SMS
-- extendedWaitUntil:
-    visible:
-      text: Account set up
-    timeout: 15000
+- tapOn:
+    text: \+.*
+- waitForAnimationToEnd:
+    timeout: 500
+- inputText: argentina
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Account set up"'
     when:
       visible:
-        text: Account set up
-      notVisible:
-        text: (?-i)Account set up
+        text: (?-i)Argentina \(\+54\)
     commands:
-      - assertVisible:
-          text: Account set up
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Argentina \(\+54\)
+- runFlow:
+    label: 'story-contract: case differs: "Argentina (+54)"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Argentina \(\+54\)
+- waitForAnimationToEnd:
+    timeout: 500
 - extendedWaitUntil:
     visible:
       text: Argentinian phone numbers require adding a 9 to the beginning of the number\.

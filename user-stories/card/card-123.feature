@@ -12,4 +12,4 @@ Feature: As a cardholder, I want a refused order explained, so that I know it wa
   Scenario: No approved application
     Given a Blink Card backend is available
     And I am on "Blink Card"
-    Then I see "Failed to order your physical card. Please try again."
+    Then a toast reads "Failed to order your physical card. Please try again."

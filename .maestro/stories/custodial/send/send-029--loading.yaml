@@ -19,9 +19,16 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","bitcoinSats":"10000","contacts":"maria"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","bitcoinSats":"10000"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"send:fee-pending"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
@@ -106,7 +113,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Invoice or Address
+        text: (?-i)Paste
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -114,16 +121,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Invoice or Address
+          text: (?-i)Paste
 - runFlow:
-    label: 'story-contract: case differs: "Invoice or Address"'
+    label: 'story-contract: case differs: "Paste"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Invoice or Address
-- inputText: maria
-- hideKeyboard
+          text: Paste
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -152,6 +157,28 @@ tags:
 - runFlow:
     when:
       visible:
+        text: (?-i)\$0\.00
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)\$0\.00
+- runFlow:
+    label: 'story-contract: case differs: "$0.00"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: \$0\.00
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
         text: (?-i)1
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -168,6 +195,72 @@ tags:
     commands:
       - tapOn:
           text: "1"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)0
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)0
+- runFlow:
+    label: 'story-contract: case differs: "0"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "0"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)0
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)0
+- runFlow:
+    label: 'story-contract: case differs: "0"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "0"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)0
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)0
+- runFlow:
+    label: 'story-contract: case differs: "0"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "0"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

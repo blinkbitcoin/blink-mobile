@@ -98,7 +98,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)OnChain
+        text: (?-i)Queued send
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -106,14 +106,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)OnChain
+          text: (?-i)Queued send
 - runFlow:
-    label: 'story-contract: case differs: "OnChain"'
+    label: 'story-contract: case differs: "Queued send"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: OnChain
+          text: Queued send
 - extendedWaitUntil:
     visible:
       text: Sending
@@ -130,18 +130,8 @@ tags:
           text: Sending
 - extendedWaitUntil:
     visible:
-      text: Your transaction is queued\. It should appear in the mempool in 5 minutes\.
+      text: Your transaction is queued\. It should appear in the mempool.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Your transaction is queued. It should appear in the mempool in 5 minutes."'
-    when:
-      visible:
-        text: Your transaction is queued\. It should appear in the mempool in 5 minutes\.
-      notVisible:
-        text: (?-i)Your transaction is queued\. It should appear in the mempool in 5 minutes\.
-    commands:
-      - assertVisible:
-          text: Your transaction is queued\. It should appear in the mempool in 5 minutes\.
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

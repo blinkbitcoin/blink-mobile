@@ -124,18 +124,32 @@ tags:
           text: Tap to add email
 - extendedWaitUntil:
     visible:
-      text: Set up email login
+      text: Add email
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Set up email login"'
+    label: 'story-contract: case differs: "Add email"'
     when:
       visible:
-        text: Set up email login
+        text: Add email
       notVisible:
-        text: (?-i)Set up email login
+        text: (?-i)Add email
     commands:
       - assertVisible:
-          text: Set up email login
+          text: Add email
+- extendedWaitUntil:
+    visible:
+      text: Send code
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Send code"'
+    when:
+      visible:
+        text: Send code
+      notVisible:
+        text: (?-i)Send code
+    commands:
+      - assertVisible:
+          text: Send code
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

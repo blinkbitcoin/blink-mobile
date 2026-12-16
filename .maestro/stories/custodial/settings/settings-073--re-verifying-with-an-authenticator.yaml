@@ -105,7 +105,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Your email is unverified
+        text: (?-i)Email \(Unverified\)
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -113,14 +113,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Your email is unverified
+          text: (?-i)Email \(Unverified\)
 - runFlow:
-    label: 'story-contract: case differs: "Your email is unverified"'
+    label: 'story-contract: case differs: "Email (Unverified)"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Your email is unverified
+          text: Email \(Unverified\)
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

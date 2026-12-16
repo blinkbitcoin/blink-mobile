@@ -13,10 +13,10 @@ Feature: As a cardholder, I want to paste my details into a checkout, so that I 
     Given a Blink Card backend is available
     And I am on "Blink Card"
     When I tap "Card number"
-    Then I see text "Card number has been copied to clipboard"
+    Then I see text "Success. Card number has been copied to clipboard"
 
   Scenario: Copying the CVV
     Given a Blink Card backend is available
     And I am on "Blink Card"
     When I tap "CVV"
-    Then I see text "CVV has been copied to clipboard"
+    Then I see text "Success. CVV has been copied to clipboard"

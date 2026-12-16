@@ -85,7 +85,8 @@ tags:
     commands:
       - tapOn:
           text: Receive
-- back
+- swipe:
+    direction: DOWN
 - extendedWaitUntil:
     visible:
       text: Send

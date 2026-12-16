@@ -143,25 +143,25 @@ tags:
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: example\.app/pay
+      text: https://example\.app/pay
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "example.app/pay"'
+    label: 'story-contract: case differs: "https://example.app/pay"'
     when:
       visible:
-        text: example\.app/pay
+        text: https://example\.app/pay
       notVisible:
-        text: (?-i)example\.app/pay
+        text: (?-i)https://example\.app/pay
     commands:
       - assertVisible:
-          text: example\.app/pay
+          text: https://example\.app/pay
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)example\.app/pay
+        text: (?-i)https://example\.app/pay
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -169,28 +169,34 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)example\.app/pay
+          text: (?-i)https://example\.app/pay
 - runFlow:
-    label: 'story-contract: case differs: "example.app/pay"'
+    label: 'story-contract: case differs: "https://example.app/pay"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: example\.app/pay
+          text: https://example\.app/pay
+- waitForAnimationToEnd:
+    timeout: 2000
+- pressKey: Home
+- launchApp:
+    clearState: false
+    stopApp: false
 - extendedWaitUntil:
     visible:
-      text: example\.app/pay
-    timeout: 15000
+      text: https://example\.app/pay
+    timeout: 180000
 - runFlow:
-    label: 'story-contract: case differs: "example.app/pay"'
+    label: 'story-contract: case differs: "https://example.app/pay"'
     when:
       visible:
-        text: example\.app/pay
+        text: https://example\.app/pay
       notVisible:
-        text: (?-i)example\.app/pay
+        text: (?-i)https://example\.app/pay
     commands:
       - assertVisible:
-          text: example\.app/pay
+          text: https://example\.app/pay
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

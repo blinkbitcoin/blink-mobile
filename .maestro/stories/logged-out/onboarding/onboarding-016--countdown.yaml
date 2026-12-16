@@ -205,32 +205,22 @@ tags:
           text: Send via SMS
 - extendedWaitUntil:
     visible:
-      text: "000000"
+      text: 6 Digit Code
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "000000"'
+    label: 'story-contract: case differs: "6 Digit Code"'
     when:
       visible:
-        text: "000000"
+        text: 6 Digit Code
       notVisible:
-        text: (?-i)000000
+        text: (?-i)6 Digit Code
     commands:
       - assertVisible:
-          text: "000000"
+          text: 6 Digit Code
 - extendedWaitUntil:
     visible:
-      text: Send Again
+      text: Send Again.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Send Again"'
-    when:
-      visible:
-        text: Send Again
-      notVisible:
-        text: (?-i)Send Again
-    commands:
-      - assertVisible:
-          text: Send Again
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

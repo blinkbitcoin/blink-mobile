@@ -12,6 +12,7 @@ Feature: As a Blink user, I want the highlight to follow my amount, so that it s
     Given my Bitcoin Balance holds 10,000 sats
     And I am on "Transfer funds"
     When I tap text "50%"
+    And I clear 4 digits on the keypad
     And I enter "4000" on the keypad
     Then I see text "4,000 SAT"
     And the "Review transfer" button is enabled

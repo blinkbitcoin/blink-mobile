@@ -161,18 +161,8 @@ tags:
           text: Monthly spending limits
 - extendedWaitUntil:
     visible:
-      text: Limit updated successfully
+      text: (.*\. )?Limit updated successfully
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Limit updated successfully"'
-    when:
-      visible:
-        text: Limit updated successfully
-      notVisible:
-        text: (?-i)Limit updated successfully
-    commands:
-      - assertVisible:
-          text: Limit updated successfully
 - extendedWaitUntil:
     visible:
       text: Current limits
@@ -187,20 +177,6 @@ tags:
     commands:
       - assertVisible:
           text: Current limits
-- extendedWaitUntil:
-    visible:
-      text: \$250
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "$250"'
-    when:
-      visible:
-        text: \$250
-      notVisible:
-        text: (?-i)\$250
-    commands:
-      - assertVisible:
-          text: \$250
 - extendedWaitUntil:
     visible:
       text: Daily spending

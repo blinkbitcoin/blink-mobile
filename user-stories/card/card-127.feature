@@ -14,4 +14,4 @@ Feature: As a cardholder, I want to know my lost card is still live, so that I t
     And I am on "Blink Card"
     When I tap "Stolen card"
     And I tap "Continue"
-    Then I see "Failed to lock your card. Please try again."
+    Then a toast reads "Failed to lock your card. Please try again."

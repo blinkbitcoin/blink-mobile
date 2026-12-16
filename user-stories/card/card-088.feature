@@ -11,4 +11,4 @@ Feature: As a cardholder, I want to know a limit did not change, so that I do no
   Scenario: The save fails
     Given a Blink Card backend is available
     And I am on "Blink Card"
-    Then I see "Failed to update limit"
+    Then a toast reads "Failed to update limit"

@@ -106,6 +106,28 @@ tags:
 - runFlow:
     when:
       visible:
+        text: (?-i)We use your region to unlock valuable services available where you are\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)We use your region to unlock valuable services available where you are\.
+- runFlow:
+    label: 'story-contract: case differs: "We use your region to unlock valuable services available where you are."'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: We use your region to unlock valuable services available where you are\.
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
         text: (?-i)Continue
     commands:
       - evalScript: ${output.storyContractExactCase = true}

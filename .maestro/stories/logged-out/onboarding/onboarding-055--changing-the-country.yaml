@@ -151,20 +151,49 @@ tags:
     commands:
       - tapOn:
           text: Use SMS
-- extendedWaitUntil:
-    visible:
-      text: Account set up
-    timeout: 15000
+- tapOn:
+    text: \+.*
+- waitForAnimationToEnd:
+    timeout: 500
+- inputText: el
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Account set up"'
     when:
       visible:
-        text: Account set up
+        text: (?-i)El Salvador \(\+503\)
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)El Salvador \(\+503\)
+- runFlow:
+    label: 'story-contract: case differs: "El Salvador (+503)"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: El Salvador \(\+503\)
+- waitForAnimationToEnd:
+    timeout: 500
+- extendedWaitUntil:
+    visible:
+      text: \+503
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "+503"'
+    when:
+      visible:
+        text: \+503
       notVisible:
-        text: (?-i)Account set up
+        text: (?-i)\+503
     commands:
       - assertVisible:
-          text: Account set up
+          text: \+503
 - extendedWaitUntil:
     visible:
       text: Phone Number

@@ -30,6 +30,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"onboarding:device-account-fail"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
       STORY: logged-out/onboarding/onboarding-052--email-during-account-creation
@@ -150,9 +157,10 @@ tags:
     commands:
       - assertVisible:
           text: Select preferred login method\.
-- assertVisible:
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible:
     text: Email
-    enabled: false
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

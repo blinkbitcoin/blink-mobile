@@ -171,6 +171,21 @@ tags:
     commands:
       - assertVisible:
           text: Preferences
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Security and Privacy
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Security and Privacy"'
+    when:
+      notVisible:
+        text: (?-i)Security and Privacy
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Security and Privacy
 - extendedWaitUntil:
     visible:
       text: Security and Privacy

@@ -193,6 +193,28 @@ tags:
 - runFlow:
     when:
       visible:
+        text: (?-i)Restore wallet
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Restore wallet
+- runFlow:
+    label: 'story-contract: case differs: "Restore wallet"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Restore wallet
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
         text: (?-i)Accept
     commands:
       - evalScript: ${output.storyContractExactCase = true}

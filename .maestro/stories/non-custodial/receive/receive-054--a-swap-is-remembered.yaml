@@ -71,27 +71,27 @@ tags:
     commands:
       - tapOn:
           text: Settings
-- extendedWaitUntil:
-    visible:
-      text: Account
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Account"'
-    when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
-    commands:
-      - assertVisible:
-          text: Account
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: "Display currency: .*"
+      text: Display currency.*
 - tapOn:
-    text: "Display currency: .*"
+    text: Display currency.*
+- extendedWaitUntil:
+    visible:
+      text: Display currency
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Display currency"'
+    when:
+      visible:
+        text: Display currency
+      notVisible:
+        text: (?-i)Display currency
+    commands:
+      - assertVisible:
+          text: Display currency
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

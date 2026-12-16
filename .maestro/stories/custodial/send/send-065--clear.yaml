@@ -123,7 +123,6 @@ tags:
       - tapOn:
           text: Invoice or Address
 - inputText: mar
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -146,6 +145,7 @@ tags:
     commands:
       - tapOn:
           text: Clear
+- hideKeyboard
 - extendedWaitUntil:
     visible:
       text: Paste

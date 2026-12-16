@@ -152,6 +152,22 @@ tags:
       - tapOn:
           text: Daily ATM limits
 - inputText: "200"
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Monthly ATM limit
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Monthly ATM limit"'
+    when:
+      notVisible:
+        text: (?-i)Monthly ATM limit
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Monthly ATM limit
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -176,18 +192,8 @@ tags:
           text: Monthly ATM limit
 - extendedWaitUntil:
     visible:
-      text: Limit updated successfully
+      text: (.*\. )?Limit updated successfully
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Limit updated successfully"'
-    when:
-      visible:
-        text: Limit updated successfully
-      notVisible:
-        text: (?-i)Limit updated successfully
-    commands:
-      - assertVisible:
-          text: Limit updated successfully
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

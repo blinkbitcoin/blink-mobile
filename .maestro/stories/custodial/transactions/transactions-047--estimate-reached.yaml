@@ -98,7 +98,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)OnChain
+        text: (?-i)Late send
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -106,14 +106,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)OnChain
+          text: (?-i)Late send
 - runFlow:
-    label: 'story-contract: case differs: "OnChain"'
+    label: 'story-contract: case differs: "Late send"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: OnChain
+          text: Late send
 - extendedWaitUntil:
     visible:
       text: Your transaction is queued\. It should appear in the mempool momentarily\.

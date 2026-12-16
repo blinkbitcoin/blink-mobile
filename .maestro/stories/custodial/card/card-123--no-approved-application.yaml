@@ -94,18 +94,8 @@ tags:
           text: Blink Card
 - extendedWaitUntil:
     visible:
-      text: Failed to order your physical card\. Please try again\.
+      text: (.*\. )?Failed to order your physical card\. Please try again\.
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Failed to order your physical card. Please try again."'
-    when:
-      visible:
-        text: Failed to order your physical card\. Please try again\.
-      notVisible:
-        text: (?-i)Failed to order your physical card\. Please try again\.
-    commands:
-      - assertVisible:
-          text: Failed to order your physical card\. Please try again\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

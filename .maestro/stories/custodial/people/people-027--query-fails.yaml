@@ -131,18 +131,8 @@ tags:
           text: maria@10\.0\.2\.2:3000
 - extendedWaitUntil:
     visible:
-      text: Error loading transactions
+      text: (.*\. )?Error loading transactions
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Error loading transactions"'
-    when:
-      visible:
-        text: Error loading transactions
-      notVisible:
-        text: (?-i)Error loading transactions
-    commands:
-      - assertVisible:
-          text: Error loading transactions
 - extendedWaitUntil:
     visible:
       text: Send

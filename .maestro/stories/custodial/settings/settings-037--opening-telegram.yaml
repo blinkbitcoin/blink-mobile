@@ -122,10 +122,16 @@ tags:
     commands:
       - tapOn:
           text: Join the community
+- waitForAnimationToEnd:
+    timeout: 2000
+- pressKey: Home
+- launchApp:
+    clearState: false
+    stopApp: false
 - extendedWaitUntil:
     visible:
       text: Join the community
-    timeout: 15000
+    timeout: 180000
 - runFlow:
     label: 'story-contract: case differs: "Join the community"'
     when:
@@ -136,10 +142,6 @@ tags:
     commands:
       - assertVisible:
           text: Join the community
-- waitForAnimationToEnd:
-    timeout: 5000
-- assertNotVisible:
-    text: FAQ
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

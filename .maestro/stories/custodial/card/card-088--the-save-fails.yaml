@@ -94,18 +94,8 @@ tags:
           text: Blink Card
 - extendedWaitUntil:
     visible:
-      text: Failed to update limit
+      text: (.*\. )?Failed to update limit
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Failed to update limit"'
-    when:
-      visible:
-        text: Failed to update limit
-      notVisible:
-        text: (?-i)Failed to update limit
-    commands:
-      - assertVisible:
-          text: Failed to update limit
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

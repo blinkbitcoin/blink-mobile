@@ -13,4 +13,4 @@ Feature: As a cardholder, I want to know my PIN was not set, so that I do not go
     Given a Blink Card backend is available
     And I am on "Blink Card"
     When I tap "Confirm"
-    Then I see "Failed to update PIN. Please try again."
+    Then a toast reads "Failed to update PIN. Please try again."

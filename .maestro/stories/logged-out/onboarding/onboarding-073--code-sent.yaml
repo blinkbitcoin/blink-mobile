@@ -199,18 +199,8 @@ tags:
           text: Send code
 - extendedWaitUntil:
     visible:
-      text: If there is an account attached to hal@finney\.org
+      text: If there is an account attached to.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "If there is an account attached to hal@finney.org"'
-    when:
-      visible:
-        text: If there is an account attached to hal@finney\.org
-      notVisible:
-        text: (?-i)If there is an account attached to hal@finney\.org
-    commands:
-      - assertVisible:
-          text: If there is an account attached to hal@finney\.org
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

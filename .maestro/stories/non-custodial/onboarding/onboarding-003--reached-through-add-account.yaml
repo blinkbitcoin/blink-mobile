@@ -49,27 +49,13 @@ tags:
     commands:
       - tapOn:
           text: Home
-- extendedWaitUntil:
-    visible:
-      text: Send
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Send"'
-    when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
-    commands:
-      - assertVisible:
-          text: Send
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Get Started
+        text: (?-i)Settings
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -77,14 +63,87 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Get Started
+          text: (?-i)Settings
 - runFlow:
-    label: 'story-contract: case differs: "Get Started"'
+    label: 'story-contract: case differs: "Settings"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Get Started
+          text: Settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Switch account
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Switch account"'
+    when:
+      notVisible:
+        text: (?-i)Switch account
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Switch account
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Switch account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Switch account
+- runFlow:
+    label: 'story-contract: case differs: "Switch account"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Switch account
+- extendedWaitUntil:
+    visible:
+      text: Accounts
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Accounts"'
+    when:
+      visible:
+        text: Accounts
+      notVisible:
+        text: (?-i)Accounts
+    commands:
+      - assertVisible:
+          text: Accounts
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Add account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Add account
+- runFlow:
+    label: 'story-contract: case differs: "Add account"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Add account
 - extendedWaitUntil:
     visible:
       text: Blink logo

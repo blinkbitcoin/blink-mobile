@@ -180,6 +180,7 @@ tags:
     commands:
       - tapOn:
           text: Download
+- back
 - extendedWaitUntil:
     visible:
       text: Emergency exit

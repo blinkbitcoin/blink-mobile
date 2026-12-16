@@ -98,7 +98,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Lightning
+        text: (?-i)1,000
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -106,14 +106,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Lightning
+          text: (?-i)1,000
 - runFlow:
-    label: 'story-contract: case differs: "Lightning"'
+    label: 'story-contract: case differs: "1,000"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Lightning
+          text: 1,000
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

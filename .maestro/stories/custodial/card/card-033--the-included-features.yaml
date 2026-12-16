@@ -151,6 +151,21 @@ tags:
           text: Some features will be available within 12 months\. The card is ready today\.
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Continue
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      notVisible:
+        text: (?-i)Continue
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Continue
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
