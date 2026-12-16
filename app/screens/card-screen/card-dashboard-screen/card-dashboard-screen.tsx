@@ -121,7 +121,10 @@ const CardDashboardScreenContent: React.FC = () => {
       navigation.navigate('cardShippingAddressScreen');
     } else if (devScenario === 'card:add-to-wallet') {
       openedDevInvest.current = true;
-      navigation.navigate('cardAddToMobileWalletScreen');
+      navigation.navigate('cardAddToMobileWalletScreen', {
+        lastFour: '4242',
+        cardId: 'card-1',
+      });
     }
   }, [isFocused, devScenario, navigation]);
 
