@@ -25,8 +25,12 @@ export const parseSelfCustodialScenario = (
     return null;
   }
   if (!scenario.startsWith('sc:')) {
-    if (scenario.startsWith('convert:') && !stickyBalanceOverride) {
-      return { btcSats: 10_000, usdCents: 1_000, stableBalance: true };
+    if (scenario.startsWith('convert:')) {
+      return {
+        btcSats: stickyBalanceOverride?.btcSats || 10_000,
+        usdCents: stickyBalanceOverride?.usdCents || 1_000,
+        stableBalance: true,
+      };
     }
     return stickyBalanceOverride;
   }
