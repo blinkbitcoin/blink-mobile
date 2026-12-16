@@ -15,5 +15,6 @@ Feature: As a developer, I want a warning before losing an unseen key, so that I
     And I am on "New API key"
     When I type "Shop" into "Key name"
     And I tap "Create API key"
+    And I see "Try again"
     And I press back
     Then I see "Discard this API key?", "Cancel" and "Discard"

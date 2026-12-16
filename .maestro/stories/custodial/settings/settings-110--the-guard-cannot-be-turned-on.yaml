@@ -216,6 +216,20 @@ tags:
     commands:
       - tapOn:
           text: Create API key
+- extendedWaitUntil:
+    visible:
+      text: Try again
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Try again"'
+    when:
+      visible:
+        text: Try again
+      notVisible:
+        text: (?-i)Try again
+    commands:
+      - assertVisible:
+          text: Try again
 - back
 - extendedWaitUntil:
     visible:
