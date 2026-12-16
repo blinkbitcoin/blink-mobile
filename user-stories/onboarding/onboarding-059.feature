@@ -9,8 +9,8 @@ Feature: As a Blink user, I want a server failure named, so that I try later.
   A rejected request reads "Something went wrong requesting the phone code, please try again later."
 
   Scenario: Code request fails
-    Given Blink is down
-    And I am not logged in
+    Given I am not logged in
+    And Blink is down
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"

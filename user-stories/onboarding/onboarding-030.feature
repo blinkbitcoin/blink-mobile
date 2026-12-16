@@ -15,4 +15,4 @@ Feature: As a developer, I want a hidden way into the developer screen, so that 
     And I tap the "Blink logo" icon
     And I tap the "Blink logo" icon
     And I tap the "Blink logo" icon
-    Then I see text "Developer"
+    Then I see text "Update Environment"

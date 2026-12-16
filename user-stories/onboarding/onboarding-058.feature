@@ -9,8 +9,8 @@ Feature: As a Blink user, I want to know I asked too often, so that I wait.
   Repeated requests read "Too many requests. Please wait before requesting another text message."
 
   Scenario: Too many requests
-    Given dev scenario "onboarding:phone-too-many-requests" is active
-    And I am not logged in
+    Given I am not logged in
+    And dev scenario "onboarding:phone-too-many-requests" is active
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"
