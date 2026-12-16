@@ -80,6 +80,8 @@ describe('canonical step matchers', () => {
       ],
       ['When I pull to refresh', [swipe('down')], null],
       ['When I slide to transfer', [swipe('right', textMatches('Transfer .+ to .+'))], null],
+      ['When I choose Enhanced Mode', [tap(textMatches('Enhanced\\s+Mode'))], null],
+      ['When I choose Incognito Mode', [tap(textMatches('Incognito\\s+Mode'))], null],
       [
         'When I type "maria" into "Invoice or Address"',
         [type('maria', text('Invoice or Address')), hideKeyboard()],

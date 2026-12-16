@@ -12,10 +12,11 @@ Feature: As a Blink user, I want my wallet created for me, so that I can start w
   Scenario: The wallet is created
     Given I am not logged in
     And the non-custodial feature flag is on
+    And an unrestricted region is active
     When I tap "Create new account"
     And I tap "Non-custodial"
     And I tap "Continue"
-    And I tap "We use your region to unlock valuable services available where you are."
+    And I choose Enhanced Mode
     And I tap "Continue"
     And I tap "Accept"
     Then Home opens

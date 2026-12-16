@@ -11,11 +11,12 @@ Feature: As a new non-custodial user, I want my wallet made once I agree, so tha
   Scenario: Non-custodial flow
     Given I am not logged in
     And the non-custodial feature flag is on
+    And an unrestricted region is active
     When I open the Get Started screen
     And I press "Create new account"
     And I tap "Non-custodial"
     And I press "Continue"
-    And I tap "We use your region to unlock valuable services available where you are."
+    And I choose Enhanced Mode
     And I press "Continue"
     And I press "Accept"
     Then I see "Creating your wallet..."
