@@ -16,6 +16,7 @@ Feature: As a non-custodial user, I want to check my written copy, so that I tru
     And I tap "I understand if somebody gets this phrase, they can steal all my funds."
     And I tap "Nobody is asking me for this information via message or a call"
     And I tap "Continue"
+    And I scroll to "Test your backup"
     Then I see "Test your backup"
     When I tap "Test your backup"
     Then I see "Your backup phrase is correct"

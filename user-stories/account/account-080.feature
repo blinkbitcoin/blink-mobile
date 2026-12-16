@@ -10,6 +10,7 @@ Feature: As a non-custodial user, I want a failed download told, so that I retry
 
   Scenario: The export fails
     Given my active account is non-custodial
+    And a funded non-custodial wallet on regtest
     And dev scenario "account:bundle-export-fail" is active
     When I open Settings and tap "Emergency exit"
     And I scroll to "Download bundle"
