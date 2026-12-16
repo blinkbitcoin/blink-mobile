@@ -319,7 +319,8 @@ appId: ${APP_ID}
                   - back
             - runFlow:
                 when:
-                  visible: 'Version Build Text'
+                  visible:
+                    id: 'Version Build Text'
                 commands:
                   - back
             - extendedWaitUntil:
