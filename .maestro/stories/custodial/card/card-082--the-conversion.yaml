@@ -92,6 +92,43 @@ tags:
     commands:
       - assertVisible:
           text: Blink Card
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Coffee Shop
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Coffee Shop"'
+    when:
+      notVisible:
+        text: (?-i)Coffee Shop
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Coffee Shop
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Coffee Shop
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Coffee Shop
+- runFlow:
+    label: 'story-contract: case differs: "Coffee Shop"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Coffee Shop
 - extendedWaitUntil:
     visible:
       text: Bitcoin rate

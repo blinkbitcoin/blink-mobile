@@ -118,7 +118,9 @@ export const handleCardScenario = (
           cardCollateralBalance: {
             __typename: 'CardCollateralBalance',
             availableSats:
-              scenario === 'card:empty' || scenario === 'card:pending-tx'
+              scenario === 'card:empty' ||
+              scenario === 'card:pending-tx' ||
+              scenario === 'card:close-error'
                 ? 0
                 : scenario === 'card:home-row'
                   ? 18_250
@@ -241,6 +243,11 @@ export const handleCardScenario = (
     case 'cardUpdate':
     case 'cardUpdateLimits':
     case 'cardClose': {
+      if (scenario === 'card:close-error') {
+        return new Observable((observer) => {
+          observer.error(new TypeError('Failed to close card'));
+        });
+      }
       const requestedStatus = (op.variables as { input?: { status?: string } })?.input?.status;
       if (requestedStatus) statusOverride = requestedStatus;
       const updatedCard = { ...card, status: statusOverride ?? card.status };
@@ -265,6 +272,14 @@ export const handleCardScenario = (
           },
         },
       });
+    case 'accountDisableNotificationCategory':
+    case 'accountEnableNotificationCategory':
+      if (scenario === 'card:notif-error') {
+        return new Observable((observer) => {
+          observer.error(new TypeError('Failed to update notifications'));
+        });
+      }
+      return null;
     case 'cardPinUpdate':
       return of({
         data: {

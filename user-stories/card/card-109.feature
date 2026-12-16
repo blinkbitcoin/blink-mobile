@@ -10,6 +10,12 @@ Feature: As a cardholder, I want a failed closing to point to support, so that I
   Please contact support." appears and the card stays open.
 
   Scenario: Closing fails
-    Given a Blink Card backend is available
+    Given dev scenario "card:close-error" is active
     And I am on "Blink Card"
+    When I tap the "Card settings" icon
+    And I expand "Danger zone"
+    And I scroll to and tap "Close card account"
+    And I type "close" into "close"
+    And I tap "Confirm"
+    And I tap "OK"
     Then I see "Failed to close card account. Please contact support."

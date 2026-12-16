@@ -12,6 +12,8 @@ Feature: As a cardholder, I want to know which card and method paid, so that I s
   Scenario: A contactless payment
     Given a Blink Card backend is available
     And I am on "Blink Card"
+    When I scroll to text "Coffee Shop"
+    And I tap text "Coffee Shop"
     Then I see "Card used"
     And I see text "Blink Card •••• 4242"
     And I see "Payment method"

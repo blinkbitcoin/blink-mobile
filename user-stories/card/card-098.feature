@@ -11,7 +11,7 @@ Feature: As a cardholder, I want to choose which card notifications I get, so th
   save shows "Failed to update notification settings".
 
   Scenario: Notification switches
-    Given a Blink Card backend is available
+    Given dev scenario "card:notif-error" is active
     And I am on "Card settings"
     When I switch "Transaction alerts" off
     Then I see "Failed to update notification settings"

@@ -12,6 +12,8 @@ Feature: As a cardholder paying with bitcoin, I want to see the rate and the sat
   Scenario: The conversion
     Given a Blink Card backend is available
     And I am on "Blink Card"
+    When I scroll to text "Coffee Shop"
+    And I tap text "Coffee Shop"
     Then I see "Bitcoin rate"
     And I see "Bitcoin spent"
     And I see "Conversion fee"
