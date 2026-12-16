@@ -31,12 +31,14 @@ export const TransferInvestScreen: React.FC = () => {
   const terms = React.useMemo(() => resolveInvestmentTerms(selectedAmountUsd), [selectedAmountUsd]);
 
   const { cardInvestmentDepositBtcWalletId: rawDepositWalletId } = useRemoteConfig();
+  const devScenario = __DEV__ ? getDevScenario() : null;
   const cardInvestmentDepositBtcWalletId =
-    rawDepositWalletId ||
-    (__DEV__ &&
-    (getDevScenario() === 'card:invest:transfer' || getDevScenario() === 'card:invest:invoice-fail')
-      ? 'fixture-deposit-wallet'
-      : '');
+    devScenario === 'card:invest:no-deposit'
+      ? ''
+      : rawDepositWalletId ||
+        (devScenario === 'card:invest:transfer' || devScenario === 'card:invest:invoice-fail'
+          ? 'fixture-deposit-wallet'
+          : '');
   const { hasEnoughBalance, balanceWalletId, isLoading } = useInvestmentFunding(terms.totalUsd);
   const totalSats = useInvestmentSats(terms.totalUsd);
   const { requestInvoice, isRequesting } = useInvestmentInvoice();

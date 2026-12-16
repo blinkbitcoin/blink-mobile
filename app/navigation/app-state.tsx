@@ -1,4 +1,5 @@
 import { useApolloClient } from '@apollo/client/react';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import {
   CustodialRestrictionsDocument,
@@ -61,7 +62,9 @@ export const AppStateWrapper: React.FC = () => {
      *  be trusted, and locks rather than being let through. */
     const secondsInBackground = (Date.now() - backgroundedAt) / MILLISECONDS_PER_SECOND;
     const isWithinGracePeriod =
-      secondsInBackground >= 0 && secondsInBackground < gracePeriodSecondsRef.current;
+      !(__DEV__ && getDevScenario() === 'security:lock-state-unreadable') &&
+      secondsInBackground >= 0 &&
+      secondsInBackground < gracePeriodSecondsRef.current;
     if (isWithinGracePeriod) return;
 
     /** Fails closed: a store that cannot answer whether a lock is set must not
