@@ -13,6 +13,6 @@ Feature: As a non-custodial user, I want to know what backs my dollars, so that 
     Given my active account is non-custodial
     And a Spark dollar token is configured
     And I am on Home
-    When I tap "Dollar"
+    When I tap the "More information" icon
     Then a modal titled "About your Dollar Balance" opens
     And I see "Learn more"
