@@ -22,6 +22,6 @@ Feature: As a user browsing without a wallet, I want to dismiss the prompt, so t
     And a logged-out tab session is open
     And I am on Home
     When I press "Receive"
-    And I press back
+    And I pull the list down
     Then I see "Send" and "Receive"
     And I do not see "Log in or create an account to access your wallet"

@@ -17,7 +17,7 @@ Feature: As a Blink user whose transfers are gated, I want the button to tell me
     When I tap "Transfer"
     Then a modal titled "This feature requires Enhanced Mode" opens
 
-  @any
+  @custodial
   Scenario: Restricted dollar balance
     Given a restricted region gate is active
     And I am on Home
