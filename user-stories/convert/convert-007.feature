@@ -17,5 +17,4 @@ Feature: As a Blink user, I want a clear confirmation that the transfer went thr
     When I tap text "50%"
     And I tap "Review transfer"
     And I slide to transfer
-    And I wait 2 seconds
     Then I see "Transfer successful"

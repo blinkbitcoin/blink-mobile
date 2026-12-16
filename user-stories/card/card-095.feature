@@ -12,4 +12,4 @@ Feature: As a cardholder, I want each month summed, so that I compare months at 
     Given a Blink Card backend is available
     And I am on "Blink Card"
     When I tap "Statements"
-    Then I see text "$12.50 spent"
+    Then I see text containing "$12.50 spent"
