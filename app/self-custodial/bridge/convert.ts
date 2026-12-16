@@ -895,7 +895,7 @@ export const createGetConversionQuote =
         lastConvertQuoteScenario = scenario;
         convertErrorOnceUsed = false;
       }
-      if (scenario === 'convert:success') {
+      if (scenario === 'convert:success' || scenario?.startsWith('sc:fund')) {
         return {
           feeAmount: toUsdMoneyAmount(5),
           execute: async () => ({ status: PaymentResultStatus.Success }),
