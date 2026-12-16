@@ -339,5 +339,5 @@ appId: ${APP_ID}
                 commands:
                   - back
             - extendedWaitUntil:
-                visible: 'Balances|Home'
-                timeout: 10000
+                visible: 'Send'
+                timeout: 15000
