@@ -194,7 +194,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Key ⌫
+        text: (?-i)Delete
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -202,21 +202,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Key ⌫
+          text: (?-i)Delete
 - runFlow:
-    label: 'story-contract: case differs: "Key ⌫"'
+    label: 'story-contract: case differs: "Delete"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Key ⌫
+          text: Delete
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Key ⌫
+        text: (?-i)Delete
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -224,21 +224,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Key ⌫
+          text: (?-i)Delete
 - runFlow:
-    label: 'story-contract: case differs: "Key ⌫"'
+    label: 'story-contract: case differs: "Delete"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Key ⌫
+          text: Delete
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Key ⌫
+        text: (?-i)Delete
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -246,21 +246,21 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Key ⌫
+          text: (?-i)Delete
 - runFlow:
-    label: 'story-contract: case differs: "Key ⌫"'
+    label: 'story-contract: case differs: "Delete"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Key ⌫
+          text: Delete
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Key ⌫
+        text: (?-i)Delete
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -268,14 +268,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Key ⌫
+          text: (?-i)Delete
 - runFlow:
-    label: 'story-contract: case differs: "Key ⌫"'
+    label: 'story-contract: case differs: "Delete"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Key ⌫
+          text: Delete
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

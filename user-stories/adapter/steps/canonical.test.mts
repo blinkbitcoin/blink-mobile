@@ -77,11 +77,7 @@ describe('canonical step matchers', () => {
       ],
       ['When I tap the phone Lightning address', [tap(textStartsWith('+'))], null],
       ['When I enter "50" on the keypad', [tap(text('5')), tap(text('0'))], null],
-      [
-        'When I clear 2 digits on the keypad',
-        [tap(dynamicText('Key ⌫')), tap(dynamicText('Key ⌫'))],
-        null,
-      ],
+      ['When I clear 2 digits on the keypad', [tap(a11y('Delete')), tap(a11y('Delete'))], null],
       [
         'When I enter "50" sats on the keypad',
         [tap(dynamicText('$0.00')), tap(text('5')), tap(text('0'))],
