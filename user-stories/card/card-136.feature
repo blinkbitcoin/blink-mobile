@@ -11,9 +11,9 @@ Feature: As a cardholder, I want the card's own fees, so that I know a replaceme
 
   Scenario: Card fees
     Given a Blink Card backend is available
-    And I am on "Card settings"
-    When I scroll to "Fee schedule"
-    And I tap "Fee schedule"
+    When I open the deep link "blink://card/onboarding/subscribe"
+    And I scroll to "Blink Card Fee Schedule"
+    And I tap "Blink Card Fee Schedule"
     Then I see "Card Replacement"
     And I see "Annual fee"
     And I see "The Blink Card has no annual fee"

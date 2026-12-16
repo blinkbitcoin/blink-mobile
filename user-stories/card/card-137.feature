@@ -12,8 +12,8 @@ Feature: As a cardholder, I want each payment's fee, so that I know what spendin
 
   Scenario: Transaction fees
     Given a Blink Card backend is available
-    And I am on "Card settings"
-    When I scroll to "Fee schedule"
-    And I tap "Fee schedule"
+    When I open the deep link "blink://card/onboarding/subscribe"
+    And I scroll to "Blink Card Fee Schedule"
+    And I tap "Blink Card Fee Schedule"
     Then I see "USD transaction fee"
     And I see "Foreign transaction fee"
