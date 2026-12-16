@@ -20,6 +20,7 @@ export type CustomModalProps = {
   title?: string;
   body: ReactNode;
   primaryButtonTitle: string;
+  primaryButtonAccessibilityLabel?: string;
   primaryButtonTextAbove?: string;
   nonScrollingContent?: ReactNode;
   primaryButtonOnPress: () => void;
@@ -53,6 +54,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
   titleMaxWidth,
   titleTextAlignment,
   primaryButtonTitle,
+  primaryButtonAccessibilityLabel,
   nonScrollingContent,
   primaryButtonOnPress,
   primaryButtonTextAbove,
@@ -150,6 +152,9 @@ const CustomModal: React.FC<CustomModalProps> = ({
               onPress={primaryButtonOnPress}
               loading={primaryButtonLoading}
               disabled={primaryButtonDisabled}
+              {...(primaryButtonAccessibilityLabel
+                ? { accessibilityLabel: primaryButtonAccessibilityLabel }
+                : {})}
             />
           </View>
           {secondaryButtonTitle && secondaryButtonOnPress && (

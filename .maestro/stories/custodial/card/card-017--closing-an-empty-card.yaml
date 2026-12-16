@@ -210,6 +210,8 @@ tags:
     commands:
       - tapOn:
           text: close
+- inputText: close
+- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -232,6 +234,20 @@ tags:
     commands:
       - tapOn:
           text: Confirm
+- extendedWaitUntil:
+    visible:
+      text: Final Confirmation
+    timeout: 15000
+- runFlow:
+    label: 'story-contract: case differs: "Final Confirmation"'
+    when:
+      visible:
+        text: Final Confirmation
+      notVisible:
+        text: (?-i)Final Confirmation
+    commands:
+      - assertVisible:
+          text: Final Confirmation
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -254,42 +270,6 @@ tags:
     commands:
       - tapOn:
           text: OK
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Back to Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Back to Home
-- runFlow:
-    label: 'story-contract: case differs: "Back to Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Back to Home
-- extendedWaitUntil:
-    visible:
-      text: Final Confirmation
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Final Confirmation"'
-    when:
-      visible:
-        text: Final Confirmation
-      notVisible:
-        text: (?-i)Final Confirmation
-    commands:
-      - assertVisible:
-          text: Final Confirmation
 - extendedWaitUntil:
     visible:
       text: Card Account Closed
@@ -318,6 +298,28 @@ tags:
     commands:
       - assertVisible:
           text: Your Blink Card has been permanently closed\.
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Back to Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Back to Home
+- runFlow:
+    label: 'story-contract: case differs: "Back to Home"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Back to Home
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -151,7 +151,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Set Lightning address
+        text: (?-i)Set Lightning address button
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -159,14 +159,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Set Lightning address
+          text: (?-i)Set Lightning address button
 - runFlow:
-    label: 'story-contract: case differs: "Set Lightning address"'
+    label: 'story-contract: case differs: "Set Lightning address button"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Set Lightning address
+          text: Set Lightning address button
 - extendedWaitUntil:
     visible:
       text: maria@10\.0\.2\.2:3000
