@@ -495,7 +495,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)CVV
+        text: (?-i)123
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -503,14 +503,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)CVV
+          text: (?-i)123
 - runFlow:
-    label: 'story-contract: case differs: "CVV"'
+    label: 'story-contract: case differs: "123"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: CVV
+          text: "123"
 - extendedWaitUntil:
     visible:
       text: Success\. CVV has been copied to clipboard

@@ -495,7 +495,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Card number
+        text: (?-i)4242 4242 4242 4242
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -503,14 +503,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Card number
+          text: (?-i)4242 4242 4242 4242
 - runFlow:
-    label: 'story-contract: case differs: "Card number"'
+    label: 'story-contract: case differs: "4242 4242 4242 4242"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Card number
+          text: 4242 4242 4242 4242
 - extendedWaitUntil:
     visible:
       text: Success\. Card number has been copied to clipboard

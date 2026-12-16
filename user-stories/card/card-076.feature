@@ -17,7 +17,7 @@ Feature: As a cardholder, I want to paste my details into a checkout, so that I 
     And I tap "Card"
     And I tap "Details"
     And I enter "1234" on the keypad
-    And I tap "Card number"
+    And I tap text "4242 4242 4242 4242"
     Then I see text "Success. Card number has been copied to clipboard"
 
   Scenario: Copying the CVV
@@ -28,5 +28,5 @@ Feature: As a cardholder, I want to paste my details into a checkout, so that I 
     And I tap "Card"
     And I tap "Details"
     And I enter "1234" on the keypad
-    And I tap "CVV"
+    And I tap text "123"
     Then I see text "Success. CVV has been copied to clipboard"
