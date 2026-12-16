@@ -13,6 +13,7 @@ Feature: As a Blink user without a username, I want to be told how to get a payc
   Scenario: No username
     Given I am logged in to a custodial account
     When I open Receive
+    And I swipe the QR code left
     Then I see "Set your username to accept via Paycode QR (LNURL) and Lightning Address"
     And I see "Set Username"
     And I do not see "Copy"
