@@ -14,4 +14,4 @@ Feature: As a non-custodial user, I want to switch from the prompt, so that I us
     And I am on Home
     When I tap "Dollar"
     And I press "Switch to Enhanced"
-    Then I see text "Success. Switched to Enhanced Non-custodial Mode"
+    Then a toast reads "Switched to Enhanced Non-custodial Mode"

@@ -10,8 +10,8 @@ Feature: As a non-custodial user, I want a warning, not a block, so that my own 
   "Close" and "Learn more", and keeps using the local wallet.
 
   Scenario: Non-custodial notice
-    Given a sanctioned region is active
-    And my active account is non-custodial
+    Given my active account is non-custodial
+    And a sanctioned region is active
     Then the modal "Restricted region detected" opens
     When I press "Close"
     Then I see "Send" and "Receive"
