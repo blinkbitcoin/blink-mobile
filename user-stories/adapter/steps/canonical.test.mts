@@ -350,6 +350,7 @@ describe('canonical step matchers', () => {
       ['When I tap the remove profile icon', [], 'custodial'],
       ['When I tap the remove profile icon', [], 'non-custodial'],
       ['Then I see a truncated invoice', [], 'custodial'],
+      ['Then I see text containing "Satoshi Nakamoto"', [], 'custodial'],
       ['Then I see the lesson marked completed', [], 'custodial'],
     ];
     for (const [line, expected, namespace] of cases) {

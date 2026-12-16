@@ -12,7 +12,7 @@ Feature: As a new user in a restricted region, I want the alternative named, so 
   Scenario: First custodial signup refused
     Given I am not logged in
     And the non-custodial feature flag is on
-    And a restricted region gate is active
+    And dev scenario "onboarding:first-custodial-refused" is active
     When I open the Get Started screen
     And I press "Create new account"
     And I tap "Custodial"

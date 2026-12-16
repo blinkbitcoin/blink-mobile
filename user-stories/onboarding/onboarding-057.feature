@@ -11,7 +11,7 @@ Feature: As a Blink user in an unsupported country, I want to be told, so that I
 
   Scenario: Unsupported country
     Given I am not logged in
-    And a restricted region gate is active
+    And dev scenario "onboarding:unsupported-country" is active
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"

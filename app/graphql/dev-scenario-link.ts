@@ -1093,6 +1093,17 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       : null,
   'onboarding:kyc-start-fail': (op) =>
     op.operationName === 'kycFlowStart' ? networkError() : null,
+  'onboarding:unsupported-country': (op) =>
+    op.operationName === 'supportedCountries'
+      ? of({
+          data: {
+            globals: {
+              __typename: 'Globals',
+              supportedCountries: [],
+            },
+          },
+        })
+      : null,
   'account:close-error': (op) => (op.operationName === 'accountDelete' ? networkError() : null),
   'migration:address-error': (op) => (op.operationName === 'addressScreen' ? networkError() : null),
   'send:phone-recipient': (op) =>

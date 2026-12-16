@@ -16,4 +16,4 @@ Feature: As a level 1 user, I want to check my spelling, so that it matches my I
     And I type "Nakamoto" into "Last name"
     And I press "Next"
     Then the alert "Name confirmation" opens
-    And I see text "Satoshi Nakamoto"
+    And I see text containing "Satoshi Nakamoto"

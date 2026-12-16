@@ -242,6 +242,9 @@ export default [
     ),
   ]),
   Then('I see text starting with {string}', (prefix) => [expectVisible(textStartsWith(prefix))]),
+  Then('I see text containing {string}', (value) => [
+    expectVisible(textMatches(`[\\s\\S]*${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*`)),
+  ]),
   Then('the slider shows payment progress', () => [
     expectVisible(
       textMatches(
