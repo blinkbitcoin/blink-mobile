@@ -287,18 +287,18 @@ tags:
           text: Next
 - extendedWaitUntil:
     visible:
-      text: Insufficient funds
+      text: Not enough funds to cover the amount and network fees\. Try a smaller amount\.
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Insufficient funds"'
+    label: 'story-contract: case differs: "Not enough funds to cover the amount and network fees. Try a smaller amount."'
     when:
       visible:
-        text: Insufficient funds
+        text: Not enough funds to cover the amount and network fees\. Try a smaller amount\.
       notVisible:
-        text: (?-i)Insufficient funds
+        text: (?-i)Not enough funds to cover the amount and network fees\. Try a smaller amount\.
     commands:
       - assertVisible:
-          text: Insufficient funds
+          text: Not enough funds to cover the amount and network fees\. Try a smaller amount\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

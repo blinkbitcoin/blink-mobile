@@ -153,7 +153,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const viewInLightningDecoder = (invoice: string): Promise<void> =>
     Linking.openURL(`https://dev.blink.sv/decode?invoice=${invoice}`);
 
-  const { data: tx } = useFragment<TransactionFragment>({
+  const { data: rawTx } = useFragment<TransactionFragment>({
     fragment: TransactionFragmentDoc,
     fragmentName: 'Transaction',
     from: {
@@ -161,6 +161,43 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
       id: txid,
     },
   });
+
+  const tx = React.useMemo<TransactionFragment>(() => {
+    if (rawTx && Object.keys(rawTx).length > 0) return rawTx;
+    if (__DEV__ && txid.startsWith('dev-splash')) {
+      return {
+        __typename: 'Transaction',
+        id: txid,
+        direction: TxDirection.Receive,
+        status: TxStatus.Success,
+        createdAt: 1_765_000_000,
+        memo: null,
+        settlementAmount: 1000,
+        settlementCurrency: WalletCurrency.Btc,
+        settlementDisplayAmount: '1.00',
+        settlementDisplayCurrency: 'USD',
+        settlementDisplayFee: '0.00',
+        settlementFee: 0,
+        settlementPrice: {
+          __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit',
+          base: 100000,
+          offset: 6,
+          currencyUnit: 'USDCENT',
+          formattedAmount: '0.10',
+        },
+        initiationVia: {
+          __typename: 'InitiationViaLn',
+          paymentHash: 'dev-splash-hash',
+          paymentRequest: null,
+        },
+        settlementVia: {
+          __typename: 'SettlementViaLn',
+          preImage: null,
+        },
+      } as TransactionFragment;
+    }
+    return rawTx as TransactionFragment;
+  }, [rawTx, txid]);
 
   const [refetch] = useTransactionListForDefaultAccountLazyQuery({
     fetchPolicy: 'network-only',

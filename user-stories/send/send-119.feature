@@ -17,4 +17,4 @@ Feature: As a non-custodial user, I want to know the fee does not fit, so that I
     And I tap "Next"
     And I enter "1000" sats on the keypad
     And I tap "Next"
-    Then I see "Insufficient funds"
+    Then I see "Not enough funds to cover the amount and network fees. Try a smaller amount."

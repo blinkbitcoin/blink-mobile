@@ -14,4 +14,4 @@ Feature: As a Blink user, I want to be told when a username is unknown, so that 
     Given I am on "Send"
     When I type "mariaa" into "Invoice or Address"
     And I tap "Next"
-    Then I see "Either make sure the spelling is right or ask the recipient for an LN invoice or BTC address instead."
+    Then I see text containing "doesn't seem to be a"

@@ -28,7 +28,7 @@ export const usePaidDismiss = (state: PaymentRequestStateType | undefined) => {
   );
   useEffect(() => {
     if (!__DEV__) return;
-    if (devScenario === 'receive:paid' || devScenario === 'receive:converting:settle') {
+    if (devScenario === 'receive:converting:settle') {
       const id = setTimeout(() => setDevState(PaymentRequestState.Paid), 300);
       return () => clearTimeout(id);
     }
