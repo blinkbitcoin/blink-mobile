@@ -17,5 +17,7 @@ Feature: As a non-custodial user, I want to send after checking, so that a payme
     And I enter "50000" sats on the keypad
     And I tap "Next"
     And I slide to send
+    Then I see "A small problem"
+    When I press back
     And I tap "I checked my history, send anyway"
     Then I see "Sent"

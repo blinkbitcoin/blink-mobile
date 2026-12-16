@@ -39,16 +39,16 @@ const useStyles = makeStyles(({ colors }) => ({
   // the point is the ring's width above the box's bottom edge, not on it.
   crosshair: {
     position: 'absolute',
-    top: '50%',
+    top: 0,
+    bottom: '50%',
     left: 0,
     right: 0,
-    marginTop: -OUTLINED_PIN_TIP_Y,
+    marginBottom: -(OUTLINED_PIN_HEIGHT - OUTLINED_PIN_TIP_Y),
+    justifyContent: 'flex-end',
     alignItems: 'center',
   },
   hint: {
-    position: 'absolute',
-    alignSelf: 'center',
-    bottom: OUTLINED_PIN_HEIGHT + 8,
+    marginBottom: 8,
     maxWidth: '80%',
     backgroundColor: colors.backgroundDefault,
     borderRadius: 16,

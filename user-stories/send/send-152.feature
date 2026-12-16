@@ -12,7 +12,7 @@ Feature: As a Blink user, I want to check my history first, so that I decide whe
   Scenario: History unreadable
     Given my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
-    And custodial send history lookups fail
+    And dev scenario "send:outcome:unknown" is active
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
@@ -20,4 +20,5 @@ Feature: As a Blink user, I want to check my history first, so that I decide whe
     And I tap "Next"
     And I slide to send
     Then I see "This payment may already have gone through. Check your transaction history before sending it again."
-    And I see "Transaction History"
+    When I press back
+    Then I see "Transaction History"

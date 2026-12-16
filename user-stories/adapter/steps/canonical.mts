@@ -50,7 +50,10 @@ const localDynamicText = (value: string, namespace: string | null) => {
   if (namespace === 'non-custodial' && value.includes('@10.0.2.2:3000')) {
     const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return dynamicTextMatches(
-      escaped.replaceAll('@10\\.0\\.2\\.2:3000', '@(blink\\.sv|10\\.0\\.2\\.2:3000)'),
+      escaped.replaceAll(
+        '@10\\.0\\.2\\.2:3000',
+        '@(blink\\.sv|pay\\.staging\\.blink\\.sv|staging\\.blink\\.sv|10\\.0\\.2\\.2:3000)',
+      ),
     );
   }
   return dynamicText(value);

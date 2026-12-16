@@ -1165,6 +1165,11 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
                   id: 'SV',
                   supportedAuthChannels: ['SMS'],
                 },
+                {
+                  __typename: 'Country',
+                  id: 'DE',
+                  supportedAuthChannels: [],
+                },
               ],
             },
           },
@@ -1242,6 +1247,18 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
     }
     return null;
   },
+  'send:lnurl:comment': (op) =>
+    op.operationName === 'lnInvoiceFeeProbe'
+      ? of({
+          data: {
+            lnInvoiceFeeProbe: {
+              __typename: 'SatAmountPayload',
+              amount: 0,
+              errors: [],
+            },
+          },
+        })
+      : null,
 };
 
 export const isDevScenarioAvailable = (instanceId: string): boolean =>

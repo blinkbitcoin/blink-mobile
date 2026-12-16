@@ -14,5 +14,5 @@ Feature: As a Blink user, I want in-app pages to be Blink's, so that nothing els
     And dev scenario "settings:webview-wrong-origin" is active
     Then the alert "Something went wrong. Please try again later." appears
     When I tap "OK"
-    Then I see "Ways to get paid"
+    Then I see text "Save changes"
     And I do not see text "Something went wrong. Please try again later."

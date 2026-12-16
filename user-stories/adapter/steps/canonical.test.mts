@@ -261,7 +261,13 @@ describe('canonical step matchers', () => {
       ],
       [
         'Then I see text "maria@10.0.2.2:3000"',
-        [expectVisible(dynamicTextMatches('maria@(blink\\.sv|10\\.0\\.2\\.2:3000)'))],
+        [
+          expectVisible(
+            dynamicTextMatches(
+              'maria@(blink\\.sv|pay\\.staging\\.blink\\.sv|staging\\.blink\\.sv|10\\.0\\.2\\.2:3000)',
+            ),
+          ),
+        ],
         'non-custodial',
       ],
       [

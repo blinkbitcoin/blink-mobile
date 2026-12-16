@@ -16,5 +16,6 @@ Feature: As a non-custodial user, I want an empty wallet removed, so that the li
     And I am on the profile screen
     When I tap the "Remove account" icon
     Then the modal "Confirm account removal" opens
-    When I type "delete" and tap "Confirm"
+    When I type "delete" into "delete"
+    And I tap "Confirm"
     Then a toast reads "You removed account"

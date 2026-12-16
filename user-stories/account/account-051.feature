@@ -17,6 +17,8 @@ Feature: As a Blink user, I want a failed close explained, so that I contact sup
     And I scroll to and tap "Close account"
     And I type "delete" into "delete"
     And I tap "Confirm"
+    Then I see text "Error"
+    When I wait 2 seconds
     And I tap "OK"
     And I press back
     Then I see "Settings"
