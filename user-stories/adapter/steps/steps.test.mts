@@ -139,6 +139,7 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   ['Then "Balance" reads "Send"', SEEN(SEND)],
   ['Then the "Send" row reads "Receive"', [...SEEN(SEND), ...SEEN(RECEIVE)]],
   ['Then "Send" is disabled', [expectDisabled(text(SEND))]],
+  ['Then "Bitcoin" is disabled', [expectDisabled(dynamicText('Toggle wallet'))]],
   ['Then the "Send" button is disabled', [expectDisabled(text(SEND))]],
   ['Then the button reads "Send" and is disabled', [expectDisabled(text(SEND))]],
   ['Then "Send" is enabled', [expectEnabled(text(SEND))]],

@@ -148,7 +148,7 @@ tags:
       - assertVisible:
           text: Bitcoin onchain
 - assertVisible:
-    text: Bitcoin
+    text: Toggle wallet
     enabled: false
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

@@ -82,7 +82,9 @@ export default [
   Then('Settings still reads {string}', reads),
   Then('{string} reads {string}', (_element, value) => reads(value)),
   Then('the {string} row reads {string}', (row, value) => visible(row, value)),
-  Then('{string} is disabled', (label) => [expectDisabled(text(label))]),
+  Then('{string} is disabled', (label) => [
+    expectDisabled(label === 'Bitcoin' ? dynamicText('Toggle wallet') : text(label)),
+  ]),
   Then('the {string} button is disabled', (label) => [expectDisabled(text(label))]),
   Then('the button reads {string} and is disabled', (label) => [expectDisabled(text(label))]),
   Then('{string} is enabled', (label) => [expectEnabled(text(label))]),
