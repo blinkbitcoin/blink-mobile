@@ -11,6 +11,7 @@ Feature: As a Blink user, I want the field's controls to follow what I type, so 
   Scenario: Typing
     Given I am on "Send"
     When I type "maria" into "Invoice or Address" keeping focus
-    Then I do not see "Paste"
+    Then I see the "Clear" icon
+    And I do not see "Paste"
     When I hide the keyboard
     Then I see "Next"
