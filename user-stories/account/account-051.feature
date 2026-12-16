@@ -18,4 +18,5 @@ Feature: As a Blink user, I want a failed close explained, so that I contact sup
     And I type "delete" into "delete"
     And I tap "Confirm"
     And I tap "OK"
+    And I press back
     Then I see "Account"

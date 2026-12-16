@@ -236,6 +236,7 @@ tags:
     commands:
       - tapOn:
           text: OK
+- back
 - extendedWaitUntil:
     visible:
       text: Account
