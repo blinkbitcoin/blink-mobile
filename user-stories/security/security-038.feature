@@ -23,6 +23,7 @@ Feature: As a non-custodial user, I want my wallet locked after the logout, so t
     And I wait 35 seconds
     And I tap "9" and "9"
     And I tap "9" and "9"
-    Then I see "Too many failed attempts. Logging out."
-    And I see "Too many failed attempts."
-    And I see text starting with "Try again in"
+    Then I see "Too many failed attempts."
+    When I tap "9" and "9"
+    And I tap "9" and "9"
+    Then I see text starting with "Try again in"

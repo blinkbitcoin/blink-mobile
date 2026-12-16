@@ -22,5 +22,4 @@ Feature: As a Blink user, I want my account closed off after three tries, so tha
     And I wait 35 seconds
     And I tap "9" and "9"
     And I tap "9" and "9"
-    Then I see "Too many failed attempts. Logging out."
-    And the app returns to Get Started
+    Then the app returns to Get Started
