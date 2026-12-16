@@ -11,6 +11,7 @@ Feature: As a trial user, I want the one date that matters, so that I act in tim
 
   Scenario: A trial account before the cutoff
     Given I am logged in to a custodial account at Level 0
+    And dev scenario "account:wind-down:trial-pre-cutoff" is active
     And a restricted region gate is active
     When I open Home
     Then I see "Important"

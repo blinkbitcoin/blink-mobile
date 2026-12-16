@@ -1055,6 +1055,28 @@ const createDevScenarioLink = (): ApolloLink =>
         });
       }
     }
+    if (key.startsWith('account:wind-down:') && operation.operationName === 'windDown') {
+      const now = Math.floor(Date.now() / 1000);
+      const isTrial = key.includes('trial');
+      const status = key.includes('gated-closed')
+        ? 'GATED_CLOSED'
+        : key.includes('receive-disabled')
+          ? 'RECEIVE_DISABLED'
+          : 'PRE_CUTOFF';
+      return of({
+        data: {
+          windDown: {
+            __typename: 'AccountWindDown',
+            status,
+            reason: isTrial ? 'LEVEL_ZERO' : 'REGION',
+            receiveDisabledAt: now + 86_400 * 7,
+            finalDeadline: now + 86_400 * 30,
+            gateArmsAt: now + 86_400 * 30,
+            timezone: 'UTC',
+          },
+        },
+      });
+    }
     const cardHandled = handleCardScenario(key, operation);
     if (cardHandled) return cardHandled;
     const handler = SCENARIOS[key];

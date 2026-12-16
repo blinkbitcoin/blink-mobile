@@ -13,6 +13,7 @@ Feature: As a user in an offboard-only region, I want to know I must withdraw, s
   Scenario: Offboard-only region
     Given I am logged in to a custodial account
     And my Bitcoin Balance holds 1000 sats
+    And dev scenario "account:wind-down:offboard-pre-cutoff" is active
     And a restricted region gate is active
     When I open Home
     Then I see "Important"
