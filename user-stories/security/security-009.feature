@@ -11,5 +11,5 @@ Feature: As a Blink user, I want a storage fault to lock rather than open, so th
 
   Scenario: The lock state cannot be read
     Given dev scenario "security:lock-state-unreadable" is active
-    When I open the app
-    Then I see "Enter your PIN code"
+    When I leave the app for 5 seconds and return
+    Then I see "Unlock"
