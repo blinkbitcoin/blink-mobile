@@ -159,18 +159,18 @@ tags:
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: Your wallet is holding BTC only\.
+      text: Your wallet is holding USD via USDB\.
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Your wallet is holding BTC only."'
+    label: 'story-contract: case differs: "Your wallet is holding USD via USDB."'
     when:
       visible:
-        text: Your wallet is holding BTC only\.
+        text: Your wallet is holding USD via USDB\.
       notVisible:
-        text: (?-i)Your wallet is holding BTC only\.
+        text: (?-i)Your wallet is holding USD via USDB\.
     commands:
       - assertVisible:
-          text: Your wallet is holding BTC only\.
+          text: Your wallet is holding USD via USDB\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
