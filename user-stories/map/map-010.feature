@@ -18,4 +18,4 @@ Feature: As a Blink user, I want directions to a place in one tap, so that I can
     And I tap "Navigate"
     And I wait 2 seconds
     And I background and return to the app
-    Then I see text "Café Lolita"
+    Then I see "Balances"

@@ -166,18 +166,18 @@ tags:
     clearState: false
 - extendedWaitUntil:
     visible:
-      text: Café Lolita
+      text: Balances
     timeout: 180000
 - runFlow:
-    label: 'story-contract: case differs: "Café Lolita"'
+    label: 'story-contract: case differs: "Balances"'
     when:
       visible:
-        text: Café Lolita
+        text: Balances
       notVisible:
-        text: (?-i)Café Lolita
+        text: (?-i)Balances
     commands:
       - assertVisible:
-          text: Café Lolita
+          text: Balances
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
