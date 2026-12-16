@@ -90,9 +90,50 @@ export const resolveDestination = async (
     canPayIntraledger: false,
   };
   const parsed = await parseDestination(selfCustodialParams);
-  const destination = await resolveUsername(parsed, lnAddressHostname, (rawInput) =>
+  const resolved = await resolveUsername(parsed, lnAddressHostname, (rawInput) =>
     parseDestination({ ...selfCustodialParams, rawInput }),
   );
+  const destination = mapInternalLnurlError(resolved, lnAddressHostname, params.lnurlDomains);
   const checked = await rejectOwnOnchainAddress(destination, accountId);
   return wrapDestination(checked, sdk);
+};
+
+const mapInternalLnurlError = (
+  result: ParseDestinationResult,
+  lnAddressHostname: string,
+  lnurlDomains: readonly string[],
+): ParseDestinationResult => {
+  if (result.valid) return result;
+  const dest = result.invalidPaymentDestination;
+  if (!dest || dest.paymentType !== PaymentType.Lnurl || !('lnurl' in dest)) return result;
+  const atIdx = dest.lnurl.indexOf('@');
+  if (atIdx <= 0) return result;
+  const handle = dest.lnurl.slice(0, atIdx);
+  const host = dest.lnurl.slice(atIdx + 1).toLowerCase();
+  const isInternal =
+    host === lnAddressHostname.toLowerCase() || lnurlDomains.some((d) => d.toLowerCase() === host);
+  if (!isInternal) return result;
+  if (result.invalidReason === InvalidDestinationReason.LnurlUnsupported) {
+    return {
+      valid: false,
+      invalidReason: InvalidDestinationReason.UsernameDoesNotExist,
+      invalidPaymentDestination: {
+        valid: true,
+        paymentType: PaymentType.Intraledger,
+        handle,
+      },
+    };
+  }
+  if (result.invalidReason === InvalidDestinationReason.LnurlServiceError) {
+    return {
+      valid: false,
+      invalidReason: InvalidDestinationReason.DestinationUnverifiable,
+      invalidPaymentDestination: {
+        valid: true,
+        paymentType: PaymentType.Intraledger,
+        handle,
+      },
+    };
+  }
+  return result;
 };
