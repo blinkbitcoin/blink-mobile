@@ -236,7 +236,7 @@ tags:
 - inputText: "000000"
 - extendedWaitUntil:
     visible:
-      text: We are unable to support customers.*
+      text: This IP is from an unsupported country.*
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

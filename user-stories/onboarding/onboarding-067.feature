@@ -18,4 +18,4 @@ Feature: As a Blink user on a VPN, I want the reason, so that I turn it off.
     And I hide the keyboard
     And I press "Send via SMS"
     And I type "000000" into "6 Digit Code"
-    Then I see text starting with "We are unable to support customers"
+    Then I see text starting with "This IP is from an unsupported country"
