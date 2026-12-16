@@ -12,6 +12,9 @@ Feature: As a cardholder, I want to know what each choice does, so that I pick t
   and "You can unfreeze if you find your card later".
 
   Scenario: What happens next
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
+    Given dev scenario "card:physical" is active
+    And I am on "Card settings"
+    When I scroll to "Replace card"
+    And I tap "Replace card"
+    And I scroll to "What happens next?"
     Then I see "What happens next?"

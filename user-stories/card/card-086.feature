@@ -11,6 +11,5 @@ Feature: As a cardholder, I want an unset limit named, so that I know nothing ca
 
   Scenario: No monthly limit
     Given dev scenario "card:no-limits" is active
-    And I am on "Card settings"
-    When I tap "Card limits"
+    And I am on "Card limits"
     Then I see "No limit"
