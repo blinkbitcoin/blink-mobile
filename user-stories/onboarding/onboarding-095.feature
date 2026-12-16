@@ -15,7 +15,7 @@ Feature: As a new user, I want my new address shown, so that I can share it.
     And I press "Not now"
     And I tap "Set up Custom Address"
     And I type "satoshi" into "SatoshiNakamoto"
-    And I tap "Set Lightning address"
+    And I tap the "Set Lightning address" button
     Then I see "Lightning address set"
-    And I see text "satoshi@blink.sv"
+    And I see text "satoshi@10.0.2.2:3000"
     And I see "All set!"
