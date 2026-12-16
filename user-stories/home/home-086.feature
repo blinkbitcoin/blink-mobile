@@ -14,7 +14,5 @@ Feature: As a Blink user, I want one prompt at a time, so that modals never stac
     Given a trial Level 0 device account
     And the non-custodial feature flag is on
     And dev scenario "account:wind-down:receive-disabled:trial" is active
-    And I am on Home
-    When Home opens
-    And I press "Not now"
+    When I press "Not now"
     Then a modal titled "Migrate now to a non-custodial account" opens
