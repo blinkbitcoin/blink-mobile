@@ -15,4 +15,6 @@ Feature: As an iPhone user, I want directions without installing an app, so that
     And I type "lolita" into "Search"
     And I tap text "Café Lolita"
     And I tap "Navigate"
+    And I wait 2 seconds
+    And I background and return to the app
     Then I see text "Café Lolita"

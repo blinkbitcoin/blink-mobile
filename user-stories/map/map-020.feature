@@ -11,8 +11,8 @@ Feature: As a merchant, I want to know my shop was sent to BTC Map, so that I ne
   on the map." and slides the panel away.
 
   Scenario: Accepted
-    Given live BTCMap submission is available
-    And I am logged in to a custodial account at Level 2
+    Given I am logged in to a custodial account at Level 2
+    And live BTCMap submission is available
     And I am on "Map"
     When I tap "Add to map"
     And I type "Café Lolita" into "What the place is called"

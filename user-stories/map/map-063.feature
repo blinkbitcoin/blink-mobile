@@ -10,8 +10,8 @@ Feature: As a merchant, I want to retry after a bad connection, so that my place
   retry resends the same attempt.
 
   Scenario: No connection
-    Given live BTCMap submission is available
-    And I am logged in to a custodial account at Level 2
+    Given I am logged in to a custodial account at Level 2
+    And live BTCMap submission is available
     And I am on "Map"
     When I tap "Add to map"
     And I type "Café Lolita" into "What the place is called"
