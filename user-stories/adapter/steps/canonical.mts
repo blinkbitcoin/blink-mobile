@@ -178,7 +178,7 @@ export default [
       return [
         tap(textStartsWith('+')),
         wait(500),
-        type('salv'),
+        type('el salvador'),
         tap(dynamicText('El Salvador (+503)')),
         wait(500),
         hideKeyboard(),
