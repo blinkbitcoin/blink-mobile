@@ -474,7 +474,7 @@ export const useSendPayment = (
                 return {
                   status: PaymentSendResult.Failure,
                   errorsMessage: SelfCustodialErrorCode.OutcomeUnknown,
-                  extraInfo: { checkHistory: true },
+                  extraInfo: { checkHistory: true, sendAnyway: () => {} },
                 };
               }
               if (scenario === 'send:outcome:earlier-found') {
@@ -574,7 +574,7 @@ export const useSendPayment = (
                   return {
                     status: PaymentSendResult.Failure,
                     errorsMessage: SelfCustodialErrorCode.OutcomeUnknown,
-                    extraInfo: { checkHistory: true },
+                    extraInfo: { checkHistory: true, sendAnyway: () => {} },
                   };
                 }
                 return { status: PaymentSendResult.Success };

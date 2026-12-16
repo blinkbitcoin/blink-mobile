@@ -26,7 +26,7 @@ Feature: As a Blink user, I want to accept the issuer's terms explicitly, so tha
     And I tap text "Less than $1,000"
     And I tap "Continue"
     And I accept the card acknowledgement terms
-    Then I see "Congratulations!"
+    Then I see "Your Blink Card is ready!"
 
   Scenario: One box unticked
     Given a Blink Card backend is available
