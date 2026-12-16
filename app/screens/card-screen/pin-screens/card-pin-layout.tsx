@@ -124,6 +124,7 @@ export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
         <View style={styles.buttonWrapper}>
           <BlinkPrimaryButton
             title={confirmButtonLabel}
+            accessibilityLabel={`${confirmButtonLabel} button`}
             onPress={onConfirm}
             loading={loading}
             disabled={loading}

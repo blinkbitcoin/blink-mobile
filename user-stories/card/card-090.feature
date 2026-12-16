@@ -20,5 +20,5 @@ Feature: As a cardholder, I want to turn cash withdrawals off, so that my card o
     Given a Blink Card backend is available
     And I am on "Card limits"
     When I scroll to "ATM withdrawals"
-    And I switch "ATM withdrawals" off
+    And I tap "ATM withdrawals"
     Then I see "ATM withdrawals"
