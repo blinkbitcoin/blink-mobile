@@ -44,6 +44,11 @@ import { receiptDestination } from "./receipt-destination"
  *  without the files' own padding. */
 const LOGO_ARTWORK_VIEW_BOX = "112.4 93.73 769 233.44"
 
+/** The shared image's margin above the logo and below the card, equal so the image is
+ *  framed evenly however tall the card grows. On screen it is also Figma's 30 between
+ *  the card and Share. */
+const SHARE_IMAGE_MARGIN = 30
+
 type StatusProcessed = "SUCCESS" | "QUEUED"
 
 interface Props {
@@ -418,7 +423,7 @@ const useStyles = makeStyles(({ colors }) => ({
   viewShot: {
     backgroundColor: colors.backgroundDefault,
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingBottom: SHARE_IMAGE_MARGIN,
   },
   completedText: {
     textAlign: "center",
@@ -427,7 +432,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   logoWrap: {
     alignItems: "center",
-    paddingTop: 30,
+    paddingTop: SHARE_IMAGE_MARGIN,
     paddingBottom: 40,
   },
   container: {
@@ -440,7 +445,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   actions: {
     gap: 10,
-    marginTop: 10,
     marginHorizontal: 20,
     marginBottom: 20,
   },

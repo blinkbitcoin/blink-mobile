@@ -23,6 +23,7 @@ import { fonts } from "@app/rne-theme/fonts"
 import { surfaceColor } from "../helpers/surface-color"
 import { ContextForScreen, ContextForScreenWithTheme } from "./helper"
 import { AppStateStatus, Linking, StyleSheet, View, ViewStyle } from "react-native"
+import { ReactTestInstance } from "react-test-renderer"
 import { light, dark } from "@app/rne-theme/colors"
 import Clipboard from "@react-native-clipboard/clipboard"
 
@@ -1368,5 +1369,25 @@ describe("SendBitcoinCompletedScreen close button", () => {
         height: 34,
       })
     })
+  })
+})
+
+describe("SendBitcoinCompletedScreen shared image frame", () => {
+  it("frames the shared image with the same margin above the logo and below the card", async () => {
+    render(
+      <ContextForScreen>
+        <SuccessAction route={timedRoute} />
+      </ContextForScreen>,
+    )
+    act(() => {
+      jest.advanceTimersByTime(2300)
+    })
+
+    const viewShot = await waitFor(() => screen.findByTestId("view-shot"))
+    const logoWrap = viewShot.children[0] as ReactTestInstance
+    const above = StyleSheet.flatten(logoWrap.props.style).paddingTop
+    const below = StyleSheet.flatten(viewShot.props.style).paddingBottom
+    expect(above).toBeGreaterThan(0)
+    expect(below).toBe(above)
   })
 })
