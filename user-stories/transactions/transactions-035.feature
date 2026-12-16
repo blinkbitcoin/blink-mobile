@@ -11,6 +11,6 @@ Feature: As a non-custodial user who restored a wallet, I want old payments not 
 
   Scenario: A restored non-custodial wallet
     Given my active account is non-custodial
-    And a funded non-custodial wallet on regtest
+    And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
     Then I see "Transaction History"

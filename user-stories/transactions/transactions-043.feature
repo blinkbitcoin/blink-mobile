@@ -10,8 +10,8 @@ Feature: As a non-custodial user, I want no Blink id that does not exist, so tha
 
   Scenario: No internal id on a non-custodial account
     Given my active account is non-custodial
-    And a funded non-custodial wallet on regtest
+    And dev scenario "transactions:fixture-list" is active
     When I open the transaction history
-    And I tap "Today"
+    And I tap text "1,000"
     Then I see "Type"
     And I do not see text "Blink Internal Id"
