@@ -445,7 +445,7 @@ describe("Blink's step library", () => {
         runFixture('user', { username: 'maria' }),
         type('maria'),
         hideKeyboard(),
-        tap(text('Set Lightning address')),
+        tap(a11y('Set Lightning address button')),
       ],
     );
     const sendActions = await steps.actions('Given I type "123" in the phone field');

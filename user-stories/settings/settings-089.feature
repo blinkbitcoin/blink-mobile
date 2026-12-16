@@ -10,5 +10,6 @@ Feature: As a non-custodial user in Incognito, I want to know why it is off, so 
 
   Scenario: Incognito greys the row
     Given my active account is non-custodial in Incognito Mode
+    And a Spark dollar token is configured
     When I tap "Stable Balance" in Settings
     Then the modal "This feature requires Enhanced Mode" opens

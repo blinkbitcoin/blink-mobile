@@ -33,7 +33,7 @@ export default [
     runFixture('user', { username: 'maria' }),
     type('maria'),
     hideKeyboard(),
-    tap(text(label)),
+    tap(label === 'Set Lightning address' ? a11y('Set Lightning address button') : text(label)),
   ]),
   Given('I type {string} in the phone field', (value, { navigateTo }) => {
     const send = navigateTo('Send');
