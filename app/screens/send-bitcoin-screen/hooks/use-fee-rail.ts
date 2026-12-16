@@ -113,7 +113,7 @@ export const useCustodialFeeRail = ({ paymentDetail, isActive }: FeeRailParams):
 
   if (__DEV__ && devScenario === 'send:own-address') {
     return {
-      tiers: [],
+      tiers,
       errorMessage: LL.SendBitcoinScreen.onchainSelfPayment(),
       isSelfPayment: true,
       isAmountTooLow: false,
