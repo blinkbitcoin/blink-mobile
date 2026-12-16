@@ -77,6 +77,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
         setUsernameButtonTitle: () => 'Set username',
         pleaseWaitForConversion: () => 'Please wait for conversion',
         invoiceHasBeenPaid: () => 'Invoice has been paid',
+        generatingInvoice: () => 'Generating Invoice',
       },
     },
   }),

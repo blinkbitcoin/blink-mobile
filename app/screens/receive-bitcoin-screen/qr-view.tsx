@@ -200,7 +200,11 @@ const QRViewBase: React.FC<Props> = ({
                 {err}
               </Text>
             ) : (
-              <ActivityIndicator size="large" color={colors.accent} />
+              <ActivityIndicator
+                size="large"
+                color={colors.accent}
+                accessibilityLabel={LL.ReceiveScreen.generatingInvoice()}
+              />
             )}
           </View>
         </View>
