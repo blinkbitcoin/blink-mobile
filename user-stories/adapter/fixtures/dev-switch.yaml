@@ -45,7 +45,7 @@ appId: ${APP_ID}
           timeout: 3000
       - runFlow:
           when:
-            visible: 'Settings'
+            visible: 'Settings|Need help\? Contact us\.|Join the community'
             notVisible: 'Home'
           commands:
             - back
