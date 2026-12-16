@@ -126,7 +126,7 @@ export default [
     ...[...digits].map((d) => tap(text(d))),
   ]),
   When('I pull to refresh', () => [swipe('down')]),
-  When('I slide to transfer', () => [swipe('right', textStartsWith('Transfer '))]),
+  When('I slide to transfer', () => [swipe('right', textMatches('Transfer .+ to .+'))]),
   When('I select country {string}', (country) => [
     tap(textStartsWith('+')),
     wait(500),

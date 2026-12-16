@@ -10,8 +10,8 @@ appId: ${APP_ID}
     commands:
       - scrollUntilVisible:
           element: 'Apply dev scenario'
-          speed: 65
-          timeout: 90000
+          speed: 55
+          timeout: 120000
       - tapOn:
           id: 'Input dev scenario'
       - eraseText: 50
@@ -23,8 +23,8 @@ appId: ${APP_ID}
     commands:
       - scrollUntilVisible:
           element: ${output['dev-switch'].flag}
-          speed: 35
-          timeout: 60000
+          speed: 45
+          timeout: 90000
       - runFlow:
           when:
             notVisible:

@@ -17,6 +17,7 @@ import {
   swipe,
   tap,
   text,
+  textMatches,
   textStartsWith,
   type,
   wait,
@@ -78,7 +79,7 @@ describe('canonical step matchers', () => {
         null,
       ],
       ['When I pull to refresh', [swipe('down')], null],
-      ['When I slide to transfer', [swipe('right', textStartsWith('Transfer '))], null],
+      ['When I slide to transfer', [swipe('right', textMatches('Transfer .+ to .+'))], null],
       [
         'When I type "maria" into "Invoice or Address"',
         [type('maria', text('Invoice or Address')), hideKeyboard()],

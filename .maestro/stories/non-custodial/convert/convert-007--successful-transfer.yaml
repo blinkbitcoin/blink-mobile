@@ -146,7 +146,7 @@ tags:
           text: Review transfer
 - swipe:
     from:
-      text: Transfer .*
+      text: Transfer .+ to .+
     direction: RIGHT
 - extendedWaitUntil:
     visible:

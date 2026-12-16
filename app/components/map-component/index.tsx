@@ -127,8 +127,12 @@ export default function MapComponent({
   // level-two custodial account behind it. `__DEV__` is inlined to false in
   // release bundles, so this cannot open the button in a shipped app. The
   // backend still refuses a submission the account is not entitled to make.
+  const isStrictGateScenario =
+    __DEV__ &&
+    (getDevScenario() === 'map:places-disabled' || getDevScenario() === 'map:enforce-add-gate');
   const canAddPlace =
-    __DEV__ || (isAuthed && !isSelfCustodialAccount && isAtLeastLevelTwo && btcMapPlacesEnabled);
+    (__DEV__ && !isStrictGateScenario) ||
+    (isAuthed && !isSelfCustodialAccount && isAtLeastLevelTwo && btcMapPlacesEnabled);
 
   const mapViewRef = React.useRef<MapView>(null);
   const openSettingsModalRef = React.useRef<OpenSettingsElement>(null);

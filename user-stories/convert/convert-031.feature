@@ -10,7 +10,8 @@ Feature: As a Blink user, I want the note to match my direction, so that I know 
   Bitcoin".
 
   Scenario: Reviewing a dollar to bitcoin transfer
-    Given my Dollar Balance holds $5
+    Given my Bitcoin Balance holds 10,000 sats
+    And my Dollar Balance holds $5
     And I am on "Transfer funds"
     When I tap the "Swap accounts" icon
     And I tap text "50%"
