@@ -18,5 +18,6 @@ Feature: As a user who set a backup password, I want to enter it, so that my bac
     And I tap "Continue"
     And I tap "Google Drive"
     Then I see "Enter your encryption password"
-    When I type "wrongpassword" and tap "Restore wallet"
+    When I type "wrongpassword" into "Password"
+    And I tap "Restore wallet"
     Then I see "Incorrect password. Please try again."
