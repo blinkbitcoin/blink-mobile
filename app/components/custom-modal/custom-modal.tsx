@@ -147,18 +147,15 @@ const CustomModal: React.FC<CustomModalProps> = ({
                 {primaryButtonTextAbove}
               </Text>
             )}
-            <View
+            <BlinkPrimaryButton
+              title={primaryButtonTitle}
+              onPress={primaryButtonOnPress}
+              loading={primaryButtonLoading}
+              disabled={primaryButtonDisabled}
               {...(primaryButtonAccessibilityLabel
                 ? { accessibilityLabel: primaryButtonAccessibilityLabel }
                 : {})}
-            >
-              <BlinkPrimaryButton
-                title={primaryButtonTitle}
-                onPress={primaryButtonOnPress}
-                loading={primaryButtonLoading}
-                disabled={primaryButtonDisabled}
-              />
-            </View>
+            />
           </View>
           {secondaryButtonTitle && secondaryButtonOnPress && (
             <BlinkSecondaryButton
