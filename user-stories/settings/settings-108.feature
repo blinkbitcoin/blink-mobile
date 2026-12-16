@@ -16,5 +16,5 @@ Feature: As a developer, I want no accidental exit, so that I do not lose the se
     Then I see "API key created"
     When I press back
     Then I see "API key created"
-    When I tap "Done"
+    When I scroll to and tap "Done"
     Then I see text "Shop"

@@ -14,5 +14,5 @@ Feature: As a developer, I want to leave once I saved it, so that I carry on.
     When I type "Shop" into "Key name"
     And I tap "Create API key"
     Then I see "API key created"
-    When I tap "Done"
+    When I scroll to and tap "Done"
     Then I see text "Shop"
