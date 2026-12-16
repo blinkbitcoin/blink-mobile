@@ -15,5 +15,7 @@ Feature: As a Blink user, I want a repriced send-all shown, so that I check it.
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
+    And I tap "Next"
     And I slide to send
     Then a toast reads "The price moved, so the amounts were updated. Check them before you send."

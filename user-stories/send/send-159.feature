@@ -15,5 +15,7 @@ Feature: As a non-custodial user with Stable Balance, I want my dollars restored
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
+    And I tap "Next"
     And I slide to send
     Then a sheet reads "Nothing was sent. Your dollars are being converted back, less a few cents."

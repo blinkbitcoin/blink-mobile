@@ -16,6 +16,8 @@ Feature: As a custodial user, I want a send-all that cannot settle stopped, so t
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
+    And I tap "Next"
     And I slide to send
     And I slide to send
     And I slide to send

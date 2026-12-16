@@ -15,6 +15,8 @@ Feature: As a Blink user, I want to know when a batched payment will appear, so 
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
+    And I tap "Next"
     And I slide to send
     And I tap "Receipt"
     Then I see text "Your transaction is queued. It should appear in the mempool"

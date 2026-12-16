@@ -16,6 +16,8 @@ Feature: As a non-custodial user, I want to put my dollars back, so that a faile
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
+    And I tap "Next"
     And I slide to send
     Then a sheet reads "Payment didn't go through"
     And I see "Nothing was sent. Your dollars are now bitcoin in your Bitcoin wallet."

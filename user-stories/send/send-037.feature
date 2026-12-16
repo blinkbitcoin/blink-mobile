@@ -15,6 +15,8 @@ Feature: As a Blink user, I want the merchant's message after paying, so that I 
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
+    And I tap "Next"
     And I slide to send
     And I tap "Receipt"
     Then I see "Note"
