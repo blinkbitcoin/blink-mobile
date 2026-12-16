@@ -19,7 +19,9 @@ const FIXTURE_CARD = {
     city: 'El Zonte',
     region: 'La Libertad',
     postalCode: '1501',
+    country: 'El Salvador',
     countryCode: 'SV',
+    phoneNumber: '+50370001234',
   },
   spendingLimits: [
     {
