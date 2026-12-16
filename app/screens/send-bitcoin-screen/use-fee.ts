@@ -189,7 +189,11 @@ const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null, quoteRoun
           amount: { amount: 500, currency: WalletCurrency.Btc },
         });
       }
-      if (__DEV__ && getDevScenario() === 'send:fee-insufficient') {
+      if (
+        __DEV__ &&
+        (getDevScenario() === 'send:fee-insufficient' ||
+          getDevScenario() === 'send:clipboard:over-balance')
+      ) {
         return setCurrentFee({
           status: 'error',
           amount: undefined,
