@@ -12,8 +12,8 @@ Feature: As a cardholder, I want the destructive action tucked away, so that I d
   Scenario: Unfolding
     Given a Blink Card backend is available
     And I am on "Card settings"
-    When I tap "Danger zone"
+    When I scroll to and tap "Danger zone"
     Then I see "Close card account"
     And I see "Permanently close your Blink Card"
-    And I do not see "Danger zone"
-    And I do not see "Close card account"
+    When I tap "Danger zone"
+    Then I do not see "Close card account"

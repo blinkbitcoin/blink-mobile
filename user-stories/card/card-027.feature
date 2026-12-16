@@ -12,6 +12,8 @@ Feature: As a cardholder, I want to see the birth date and address the issuer ho
 
   Scenario: The issuer answers
     Given a Blink Card backend is available
-    When I open "Personal details"
+    And I am on "Blink Card"
+    When I tap "Card settings"
+    And I tap "Personal Details"
     Then I see "Date of birth"
     And I see "Registered address"

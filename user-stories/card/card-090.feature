@@ -12,11 +12,13 @@ Feature: As a cardholder, I want to turn cash withdrawals off, so that my card o
 
   Scenario: Switching withdrawals off
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    Then I see "Blink Card"
+    And I am on "Card limits"
+    When I scroll to "ATM withdrawals"
+    Then I see "ATM withdrawals"
 
   Scenario: The switch fails
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I switch "ATM withdrawals" off
-    Then I see "Blink Card"
+    And I am on "Card limits"
+    When I scroll to "ATM withdrawals"
+    And I switch "ATM withdrawals" off
+    Then I see "ATM withdrawals"

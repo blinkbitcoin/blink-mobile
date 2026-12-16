@@ -12,7 +12,13 @@ Feature: As a cardholder, I want the card's facts in one block, so that I answer
 
   Scenario: An active virtual card
     Given a Blink Card backend is available
-    And I am on "Blink Card"
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Details"
+    And I enter "1234" on the keypad
+    And I scroll to "Network"
     Then I see "Card type"
     And I see "Virtual Visa debit"
     And I see "Status"
@@ -21,7 +27,13 @@ Feature: As a cardholder, I want the card's facts in one block, so that I answer
     And I see "Visa"
 
   Scenario: A frozen card
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
+    Given dev scenario "card:frozen" is active
+    And I am on "Security and Privacy" with "PIN code" on
+    When I press back
+    And I press back
+    And I tap "Card"
+    And I tap "Details"
+    And I enter "1234" on the keypad
+    And I scroll to "Status"
     Then I see "Status"
     And I see "Frozen"
