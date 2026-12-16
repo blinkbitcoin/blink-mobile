@@ -485,6 +485,7 @@ export const HomeScreen: React.FC = () => {
     showUnseenBadge,
     unseenKey: isDevUnseenTx ? 'dev-unseen-tx' : latestUnseenTxId,
     hasPendingAmount,
+    holdMs: isDevUnseenTx ? 60_000 : undefined,
   });
 
   const [modalVisible, setModalVisible] = React.useState(false);

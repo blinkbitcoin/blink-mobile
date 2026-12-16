@@ -12,10 +12,12 @@ Feature: As a cardholder, I want to set my physical card's PIN before it arrives
 
   Scenario: Creating the PIN
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Create PIN"
-    And I tap "Your physical card is on the way!"
-    And I tap text "2580"
+    When I open "Order physical card"
+    And I tap "Continue"
+    And I tap "Place order"
+    And I tap "Create PIN"
+    And I enter "2580" on the keypad
+    And I enter "2580" on the keypad
     And I tap "Confirm"
-    Then I see "PIN has been created successfully"
+    Then a toast reads "PIN has been created successfully"
     And I see "Card settings"

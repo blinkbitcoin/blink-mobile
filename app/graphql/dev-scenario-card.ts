@@ -407,6 +407,13 @@ export const handleCardScenario = (
           cardPinUpdate: true,
         },
       });
+    case 'cardSecretsEncrypted':
+      if (scenario === 'card:secrets-error') {
+        return new Observable((observer) => {
+          observer.error(new TypeError('Unexpected error occurred'));
+        });
+      }
+      return null;
     default:
       return null;
   }

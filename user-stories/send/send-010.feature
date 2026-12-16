@@ -14,4 +14,4 @@ Feature: As a Blink user, I want to be told when a username is unknown, so that 
     Given I am on "Send"
     When I type "mariaa" into "Invoice or Address"
     And I tap "Next"
-    Then I see text "mariaa@10.0.2.2:3000 doesn't seem to be a Blink address that exists."
+    Then I see text "mariaa@10.0.2.2:3000 doesn't seem to be a Local address that exists."
