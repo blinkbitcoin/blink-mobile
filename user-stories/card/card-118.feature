@@ -22,10 +22,7 @@ Feature: As a cardholder abroad, I want my country's address form, so that the c
     Given dev scenario "card:no-address" is active
     When I open "Order physical card"
     And I scroll to "Country"
-    And I tap "Country"
-    And I swipe up
-    And I swipe up
-    And I swipe up
+    And I tap text "United States"
     And I scroll to text "Ireland"
     And I tap text "Ireland"
     And I scroll to "Eircode"
