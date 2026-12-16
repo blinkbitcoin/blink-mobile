@@ -10,7 +10,8 @@ Feature: As a Blink user, I want to verify inside the app, so that I do not lose
   opens the issuer's **Verification** web view inside the app.
 
   Scenario: Starting the check
-    Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Continue"
+    Given dev scenario "card:kyc-none" is active
+    When I open the deep link "blink://card/onboarding/subscribe"
+    And I tap "Accept"
+    And I tap "Continue"
     Then I see "Verification"
