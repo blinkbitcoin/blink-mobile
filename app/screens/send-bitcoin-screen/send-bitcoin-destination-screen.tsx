@@ -587,6 +587,8 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     'lnbcrt10u1p04uyqqpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypsdqvv4u8q6tjv4jqxqzpucqpf2z5lhuevq3d5lfjslgnfzr4377m5qxp0s66ltk7j96n65nxz4xkspvsjse4ywgnxlfr6ex0ymze2r23yht0g08z5l0sjmml2ukqcmxsqjl0lae';
   const FRACTIONAL_FIXTURE_INVOICE =
     'lnbcrt10005n1p4jy3shpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqyzqdqsveexzcm5d9hkuctvxqxfvcqcqcqpfmmygmt43akpdfpjedhcr3q3g9hf2et9ze9k7k3pzqpurunwtn5c3wnps6vvgscsqex3d6x2yns5mgj54u84t36klhchpdch8l4x7gagpr0hrvd';
+  const OVER_BALANCE_FIXTURE_INVOICE =
+    'lnbcrt5m1p4jys5spp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5waex7mn8ypsk6mm4de6qxqxfvcqcqcqpf9edgl7v9en0ckak2zkn6ra22ww0kdkle2snd7qte52s9kdsm0m9py604945fhy0vy4nxsm8h36vn527kks2nnm9xa7684rq3yevxrrqpm960vy';
 
   const readClipboardWithDevScenario = async (): Promise<string> => {
     if (__DEV__) {
@@ -597,6 +599,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
         return 'bitcoin:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080?amount=-5';
       if (scenario === 'send:clipboard:expired') return EXPIRED_FIXTURE_INVOICE;
       if (scenario === 'send:clipboard:fractional') return FRACTIONAL_FIXTURE_INVOICE;
+      if (scenario === 'send:clipboard:over-balance') return OVER_BALANCE_FIXTURE_INVOICE;
       if (scenario === 'send:lnurl:no-comment') return 'alice@example.com';
       if (
         scenario?.startsWith('send:fee-') ||
