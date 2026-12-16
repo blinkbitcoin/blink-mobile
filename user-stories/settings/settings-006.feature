@@ -13,6 +13,7 @@ Feature: As a Blink user, I want to know why parts of Settings are off, so that 
   Scenario: The banner is shown
     Given my active account is non-custodial
     And a sanctioned region is active
-    When I tap the "Settings" icon
+    When I tap "Close"
+    And I tap the "Settings" icon
     Then I see "Restricted region detected"
     And "Non-custodial account" is below "Restricted region detected"
