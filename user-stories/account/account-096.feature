@@ -15,7 +15,6 @@ Feature: As a user who must migrate, I want to retry the deposit check, so that 
     And a sanctioned region is active
     And dev scenario "account:migration-pending-deposit" is active
     When I press "Migrate now"
-    And I tap "I understand"
     Then the modal "There is a pending deposit to your account" opens
     When I tap "OK"
     Then I see "Your deposit is not confirmed yet. Try again in a few minutes." and "Contact support"
