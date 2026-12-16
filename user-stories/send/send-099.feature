@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to type in sats when I think in sats, so that I
 
   Scenario: Swap currency
     Given I have contacts "maria"
-    And my Bitcoin Balance holds 10000 sats
+    And my Bitcoin Balance holds 100000 sats
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to retry from review, so that a passing failure
 
   Scenario: Retry
     Given custodial sends fail before sending
-    And my Bitcoin Balance holds 10000 sats
+    And my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"

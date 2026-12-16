@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to write what a payment is for, so that my hist
 
   Scenario: Note
     Given I have contacts "maria"
-    And my Bitcoin Balance holds 10000 sats
+    And my Bitcoin Balance holds 100000 sats
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

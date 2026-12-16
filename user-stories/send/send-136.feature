@@ -10,7 +10,7 @@ Feature: As a Blink user, I want back to leave a payment in flight alone, so tha
 
   Scenario: Back while sending
     Given dev scenario "send:payment-pending" is active
-    And my Bitcoin Balance holds 10000 sats
+    And my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
