@@ -89,16 +89,28 @@ export const scrollCommands = (
   const dir = direction === 'up' ? { direction: 'UP', speed: 90 } : {};
   const exact = context.exact(until);
   if (exact === null) {
-    return [SETTLE, { scrollUntilVisible: { element: context.select(until), ...dir } }];
+    return [
+      SETTLE,
+      { scrollUntilVisible: { element: context.select(until), ...dir, centerElement: true } },
+    ];
   }
   return [
     SETTLE,
-    { scrollUntilVisible: { element: exact.select, ...dir, optional: true } },
+    {
+      scrollUntilVisible: {
+        element: exact.select,
+        ...dir,
+        centerElement: true,
+        optional: true,
+      },
+    },
     {
       runFlow: {
         label: caseLabel(exact.text),
         when: { notVisible: exact.select },
-        commands: [{ scrollUntilVisible: { element: context.select(until), ...dir } }],
+        commands: [
+          { scrollUntilVisible: { element: context.select(until), ...dir, centerElement: true } },
+        ],
       },
     },
   ];
