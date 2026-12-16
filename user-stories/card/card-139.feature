@@ -15,6 +15,7 @@ Feature: As a cardholder, I want to know how conversion is priced and how change
     When I open the deep link "blink://card/onboarding"
     And I tap "Let's go"
     And I tap "Continue"
+    And I scroll to and tap "Continue"
     And I scroll to and tap "Blink Card Fee Schedule"
     And I scroll to "Cardholder Agreement"
     Then I see "BTC Conversion"

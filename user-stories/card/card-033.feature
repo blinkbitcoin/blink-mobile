@@ -21,5 +21,5 @@ Feature: As a Blink user, I want to know which benefits exist today, so that I d
     And I see "On/Off ramping"
     And I see text "in 12 months"
     And I see text "Some features will be available within 12 months. The card is ready today."
-    When I tap "Continue"
+    When I scroll to and tap "Continue"
     Then I see "Subscribe"
