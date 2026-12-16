@@ -128,7 +128,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)hal@blink\.sv
+        text: (?-i)Remove account
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -136,14 +136,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)hal@blink\.sv
+          text: (?-i)Remove account
 - runFlow:
-    label: 'story-contract: case differs: "hal@blink.sv"'
+    label: 'story-contract: case differs: "Remove account"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: hal@blink\.sv
+          text: Remove account
 - extendedWaitUntil:
     visible:
       text: Warning
@@ -182,18 +182,18 @@ tags:
           text: Go back
 - extendedWaitUntil:
     visible:
-      text: hal@blink\.sv
+      text: Non-custodial
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "hal@blink.sv"'
+    label: 'story-contract: case differs: "Non-custodial"'
     when:
       visible:
-        text: hal@blink\.sv
+        text: Non-custodial
       notVisible:
-        text: (?-i)hal@blink\.sv
+        text: (?-i)Non-custodial
     commands:
       - assertVisible:
-          text: hal@blink\.sv
+          text: Non-custodial
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

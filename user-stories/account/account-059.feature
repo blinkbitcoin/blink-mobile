@@ -12,5 +12,5 @@ Feature: As a non-custodial user, I want no removal without a check, so that fun
     Given my active account is non-custodial
     And dev scenario "account:probe-balance-fail" is active
     And I am on the profile screen
-    When I tap text "hal@10.0.2.2:3000"
+    When I tap the "Remove account" icon
     Then the toast "Couldn't verify the wallet's balance. Please try again." appears

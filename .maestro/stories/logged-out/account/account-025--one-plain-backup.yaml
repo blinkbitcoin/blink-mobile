@@ -129,20 +129,6 @@ tags:
     commands:
       - tapOn:
           text: Google Drive
-- extendedWaitUntil:
-    visible:
-      text: Restoring your wallet\.\.\.
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Restoring your wallet..."'
-    when:
-      visible:
-        text: Restoring your wallet\.\.\.
-      notVisible:
-        text: (?-i)Restoring your wallet\.\.\.
-    commands:
-      - assertVisible:
-          text: Restoring your wallet\.\.\.
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

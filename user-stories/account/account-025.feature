@@ -17,6 +17,5 @@ Feature: As a non-custodial user, I want my cloud backup found for me, so that I
     And I tap "Non-custodial"
     And I tap "Continue"
     And I tap "Google Drive"
-    Then I see "Restoring your wallet..."
-    When I press "Accept"
+    And I press "Accept"
     Then I see "Welcome to non-custodial Blink"

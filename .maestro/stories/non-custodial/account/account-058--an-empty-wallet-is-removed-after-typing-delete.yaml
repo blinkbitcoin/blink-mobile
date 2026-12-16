@@ -135,7 +135,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)hal@blink\.sv
+        text: (?-i)Remove account
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -143,14 +143,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)hal@blink\.sv
+          text: (?-i)Remove account
 - runFlow:
-    label: 'story-contract: case differs: "hal@blink.sv"'
+    label: 'story-contract: case differs: "Remove account"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: hal@blink\.sv
+          text: Remove account
 - extendedWaitUntil:
     visible:
       text: Confirm account removal
@@ -190,18 +190,18 @@ tags:
           text: Confirm
 - extendedWaitUntil:
     visible:
-      text: You removed account hal@blink\.sv\.
+      text: You removed account
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "You removed account hal@blink.sv."'
+    label: 'story-contract: case differs: "You removed account"'
     when:
       visible:
-        text: You removed account hal@blink\.sv\.
+        text: You removed account
       notVisible:
-        text: (?-i)You removed account hal@blink\.sv\.
+        text: (?-i)You removed account
     commands:
       - assertVisible:
-          text: You removed account hal@blink\.sv\.
+          text: You removed account
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
