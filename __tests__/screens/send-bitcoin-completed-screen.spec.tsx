@@ -1357,7 +1357,7 @@ describe("SendBitcoinCompletedScreen close button", () => {
   ] as const
 
   modes.forEach(({ mode, surfaceInteractive }) => {
-    it(`sits on a surfaceInteractive circle in ${mode} mode`, () => {
+    it(`sits on the shared surfaceInteractive close circle in ${mode} mode`, () => {
       render(
         <ContextForScreenWithTheme mode={mode}>
           <MockedScreen route={timedRoute} />
@@ -1373,8 +1373,8 @@ describe("SendBitcoinCompletedScreen close button", () => {
         .map((node) => StyleSheet.flatten(node.props.style))
       expect(filled[0]).toMatchObject({
         backgroundColor: surfaceInteractive,
-        width: 32,
-        height: 32,
+        width: 34,
+        height: 34,
       })
     })
   })

@@ -32,7 +32,7 @@ import {
   formatTimeToMempool,
   timeToMempool,
 } from "../transaction-detail-screen/format-time"
-import { GaloyIconButton } from "@app/components/atomic/galoy-icon-button"
+import { CloseHeader } from "@app/components/close-header"
 import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { useRemoteConfig } from "@app/config/feature-flags-context"
 import { PaymentType } from "@blinkbitcoin/blink-client"
@@ -286,27 +286,6 @@ const PaymentDetailsSection: React.FC<{
   )
 }
 
-const HeaderSection: React.FC<{
-  onClose: () => void
-}> = ({ onClose }) => {
-  const styles = useStyles()
-  const {
-    theme: { colors },
-  } = useTheme()
-
-  return (
-    <View style={styles.headerContainer}>
-      <GaloyIconButton
-        name="close"
-        size={32}
-        iconSize={20}
-        backgroundColor={colors.surfaceInteractive}
-        onPress={onClose}
-      />
-    </View>
-  )
-}
-
 const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
   const [showSuccessIcon, setShowSuccessIcon] = useState(!route.params.hasShownSuccess)
   const viewRef = useRef<ViewShotRef>(null)
@@ -401,7 +380,7 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
 
   return (
     <Screen headerShown={false}>
-      <HeaderSection onClose={handleNavigateHome} />
+      <CloseHeader testID="close" onClose={handleNavigateHome} />
 
       {/* The shared image is the logo and the card only, captured in place: nothing on
           screen hides or moves for it, and a receipt taller than the screen is shared
@@ -440,13 +419,6 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  headerContainer: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    alignItems: "center",
-    height: 60,
-    paddingHorizontal: 14,
-  },
   viewShot: {
     backgroundColor: colors.backgroundDefault,
     paddingHorizontal: 20,
@@ -457,9 +429,11 @@ const useStyles = makeStyles(({ colors }) => ({
     marginTop: 20,
     marginHorizontal: 28,
   },
+  /** Figma's logo sits 30 under a 60-high header; the shared close row is 44, so 46
+   *  keeps the logo where Figma has it. */
   logoWrap: {
     alignItems: "center",
-    paddingTop: 30,
+    paddingTop: 46,
     paddingBottom: 40,
   },
   container: {
