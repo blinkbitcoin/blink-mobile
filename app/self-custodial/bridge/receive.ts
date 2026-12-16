@@ -1,5 +1,6 @@
 /* eslint-disable camelcase */
 
+import { getDevScenario } from '@app/config/dev-scenario';
 import type {
   PaymentError,
   ReceiveLightningAdapter,
@@ -44,6 +45,9 @@ export const bolt11ReceiveMethod = ({
 
 export const createReceiveLightning = (sdk: BreezSdkInterface): ReceiveLightningAdapter => {
   return async ({ amount, memo, expirySecs }) => {
+    const scenario = __DEV__ ? getDevScenario() : null;
+    if (scenario === 'receive:invoice-error') return receiveError('Failed to generate invoice');
+    if (scenario === 'receive:invoice-pending') return new Promise(() => {});
     try {
       const response = await sdk.receivePayment(
         ReceivePaymentRequest.create({
@@ -74,6 +78,15 @@ export const createReceiveOnchain = (
   options?: { signal?: AbortSignal },
 ): ReceiveOnchainAdapter => {
   return async (params) => {
+    const scenario = __DEV__ ? getDevScenario() : null;
+    if (scenario === 'receive:address-load-error') return receiveError('Address load failed');
+    if (scenario === 'receive:address-pending') return new Promise(() => {});
+    if (scenario === 'receive:address-error' && params?.newAddress) {
+      return receiveError('Address generation failed');
+    }
+    if (scenario === 'receive:address-rate-limit' && params?.newAddress) {
+      return { errors: [{ message: 'Too many requests', code: 'TOO_MANY_REQUESTS' }] };
+    }
     try {
       const response = await sdk.receivePayment(
         ReceivePaymentRequest.create({

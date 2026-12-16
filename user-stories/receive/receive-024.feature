@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a failed address load to say so, so that I can 
 
   Scenario: Load fails
     Given I am logged in
-    And dev scenario "receive:address-error" is active
+    And dev scenario "receive:address-load-error" is active
     And I am on "Receive"
     When I swipe the QR code left
     Then I see "Couldn't load your Bitcoin address. Tap New to try again."
