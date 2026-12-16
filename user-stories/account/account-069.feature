@@ -15,4 +15,5 @@ Feature: As a non-custodial user, I want a typo caught, so that I can decrypt la
     And I tap "Encrypt with additional password"
     And I type "longenoughpass1" into "(12 characters minimum)"
     And I type "differentpass12" into "Enter password again"
+    And I scroll to "Passwords do not match"
     Then I see "Passwords do not match"
