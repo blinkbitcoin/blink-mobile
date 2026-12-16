@@ -16,5 +16,6 @@ Feature: As a non-custodial user, I want a dismissal to last until something cha
     When Home loads
     And I swipe up
     And I press "Close"
+    And I press "Close"
     Then I see "Send" and "Receive"
     And I do not see "Update your cloud backup"

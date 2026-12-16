@@ -9,7 +9,7 @@ Feature: As a non-custodial user, I want to snooze the banner, so that I back up
   Dismissing the banner hides it for 24 hours; the Settings warning remains.
 
   Scenario: Dismiss
-    Given a funded non-custodial wallet on regtest
+    Given my Bitcoin Balance holds 1000 sats
     And I am on Home
     When Home loads
     And I press "Close"

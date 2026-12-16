@@ -21,6 +21,7 @@ const DRAWN = {
   qrCodeA11y: 'QR-Code',
   setLightningAddressButtonA11y: 'Set Lightning address button',
   confirmButtonA11y: 'Confirm button',
+  restoreWalletButtonA11y: 'Restore wallet button',
   unclaimedDepositBannerA11y: 'unclaimed-deposit-banner',
   copiedDescription: 'Description has been copied to clipboard',
   depositFeePrefix: 'Deposit fee:',

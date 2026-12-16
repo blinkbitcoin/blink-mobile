@@ -175,6 +175,7 @@ const RestorePhraseContent: React.FC<RestorePhraseContentProps> = ({ step, resto
           <SuggestionBar suggestions={suggestions} onSelect={selectSuggestion} />
           <BlinkPrimaryButton
             title={buttonTitle}
+            accessibilityLabel={`${buttonTitle} button`}
             disabled={buttonDisabled}
             onPress={isStep1 ? handleContinue : handleRestore}
             {...testProps('restore-button')}
