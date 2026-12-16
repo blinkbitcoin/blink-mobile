@@ -9,12 +9,12 @@ Feature: As a non-custodial user, I want to send after checking, so that a payme
   When the history is what can tell, "I checked my history, send anyway" sends it.
 
   Scenario: Send anyway
-    Given my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 100000 sats
     And dev scenario "send:outcome:unknown-then-sent" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I enter "1000" sats on the keypad
+    And I enter "50000" sats on the keypad
     And I tap "Next"
     And I slide to send
     And I tap "I checked my history, send anyway"
