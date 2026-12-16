@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want to see a deposit that is still confirmi
   Scenario: Deposit still confirming
     Given my active account is non-custodial
     And dev scenario "sc:unclaimed:immature" is active
-    When I tap the unclaimed deposits banner
+    When I tap the pending deposit pill
     Then I see "Waiting for confirmations..."
     And I do not see "Claim now"
     And I do not see "Refund"
