@@ -145,6 +145,50 @@ const getDevScenarioDeposits = (): PendingDeposit[] | null => {
         errorReason: null,
       },
     ];
+  } else if (scenario === 'sc:unclaimed:claiming') {
+    base = [
+      {
+        id: `${txA}:0`,
+        txid: txA,
+        vout: 0,
+        amount: toBtcMoneyAmount(50_000),
+        status: DepositStatus.Claiming,
+        errorReason: null,
+      },
+    ];
+  } else if (scenario === 'sc:unclaimed:dust') {
+    base = [
+      {
+        id: `${txA}:0`,
+        txid: txA,
+        vout: 0,
+        amount: toBtcMoneyAmount(500),
+        status: DepositStatus.Error,
+        errorReason: DepositErrorReason.BelowDust,
+      },
+    ];
+  } else if (scenario === 'sc:unclaimed:missing-utxo') {
+    base = [
+      {
+        id: `${txA}:0`,
+        txid: txA,
+        vout: 0,
+        amount: toBtcMoneyAmount(50_000),
+        status: DepositStatus.Error,
+        errorReason: DepositErrorReason.MissingUtxo,
+      },
+    ];
+  } else if (scenario === 'sc:unclaimed:generic-error') {
+    base = [
+      {
+        id: `${txA}:0`,
+        txid: txA,
+        vout: 0,
+        amount: toBtcMoneyAmount(50_000),
+        status: DepositStatus.Error,
+        errorReason: DepositErrorReason.Generic,
+      },
+    ];
   } else if (scenario === 'sc:unclaimed:refunded') {
     base = [
       {

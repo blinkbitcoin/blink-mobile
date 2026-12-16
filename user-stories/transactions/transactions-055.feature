@@ -10,6 +10,6 @@ Feature: As a non-custodial user, I want a vanished deposit marked, so that I st
 
   Scenario: Output no longer on the network
     Given my active account is non-custodial
-    And a funded non-custodial wallet on regtest
+    And dev scenario "sc:unclaimed:missing-utxo" is active
     When I tap the unclaimed deposits banner
     Then I see "This deposit is no longer available on the network."

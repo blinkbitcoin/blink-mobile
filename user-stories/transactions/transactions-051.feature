@@ -10,6 +10,6 @@ Feature: As a non-custodial user, I want an empty screen explained, so that I am
 
   Scenario: Nothing to claim
     Given my active account is non-custodial
-    And a funded non-custodial wallet on regtest
+    And dev scenario "sc:unclaimed:generic-error" is active
     When I tap the unclaimed deposits banner
     Then I see "Unable to claim this deposit"

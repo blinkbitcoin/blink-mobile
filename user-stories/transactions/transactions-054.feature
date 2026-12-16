@@ -11,6 +11,6 @@ Feature: As a non-custodial user, I want a tiny deposit explained, so that I wai
 
   Scenario: Below the dust limit
     Given my active account is non-custodial
-    And a funded non-custodial wallet on regtest
+    And dev scenario "sc:unclaimed:dust" is active
     When I tap the unclaimed deposits banner
     Then I see "This deposit is too small to claim after fees. Wait for lower fees or refund to an on-chain address."

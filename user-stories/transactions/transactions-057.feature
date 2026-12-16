@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want the refund confirmed, so that I know th
 
   Scenario: Submitting the refund
     Given my active account is non-custodial
-    And a funded non-custodial wallet on regtest
+    And dev scenario "sc:unclaimed" is active
     When I tap the unclaimed deposits banner
     And I tap "Refund"
     And I type "bc1qtestaddress" into "Bitcoin address for refund"

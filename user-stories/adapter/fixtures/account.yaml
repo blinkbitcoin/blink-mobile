@@ -317,10 +317,11 @@ appId: ${APP_ID}
                   visible: 'Apply dev scenario'
                 commands:
                   - back
-            - extendedWaitUntil:
-                visible: 'Settings'
-                timeout: 10000
-            - back
+            - runFlow:
+                when:
+                  visible: 'Version Build Text'
+                commands:
+                  - back
             - extendedWaitUntil:
                 visible: 'Balances|Home|Secure your funds'
                 timeout: 10000

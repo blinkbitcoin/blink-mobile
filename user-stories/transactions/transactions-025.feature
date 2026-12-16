@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want to see a deposit that is on its way, so
 
   Scenario: Claimed early
     Given my active account is non-custodial
-    And a funded non-custodial wallet on regtest
+    And dev scenario "sc:unclaimed:claiming" is active
     When I tap the unclaimed deposits banner
     Then I see "Claiming..."
     And I do not see "Claim now"
