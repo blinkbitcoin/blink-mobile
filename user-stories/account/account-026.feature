@@ -13,6 +13,7 @@ Feature: As a non-custodial user, I want to type my phrase, so that I can restor
   Scenario: Typing the phrase
     Given I am not logged in
     And non-custodial accounts are enabled
+    And an unrestricted region is active
     And dev scenario "account:restore:valid" is active
     When I tap "Log in / Restore"
     And I tap "Non-custodial"
