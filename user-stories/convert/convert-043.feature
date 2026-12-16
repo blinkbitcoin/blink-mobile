@@ -9,10 +9,12 @@ Feature: As a user in a restricted region, I want to empty my dollars, so that I
   The region restriction is waived for the drain conversion.
 
   Scenario: Restricted region
-    Given a restricted region gate is active
+    Given my Dollar Balance holds $5
+    And a restricted region gate is active
     And the non-custodial feature flag is on
-    And my Dollar Balance holds $5
     And I am on "Settings"
     When I scroll to and tap "Move to non-custodial"
+    And I tap "I understand"
+    And I tap "Transfer"
     Then I see "Transfer funds"
     And the top row shows "Dollar" and the bottom row shows "Bitcoin"

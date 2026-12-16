@@ -13,6 +13,8 @@ Feature: As a migrating user, I want the amount fixed, so that nothing is left b
     And the non-custodial feature flag is on
     And I am on "Settings"
     When I scroll to and tap "Move to non-custodial"
+    And I tap "I understand"
+    And I tap "Transfer"
     Then I see "Transfer funds"
     And I see text "100%"
     And the "Review transfer" button is enabled
