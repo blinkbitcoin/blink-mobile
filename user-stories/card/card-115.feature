@@ -19,9 +19,9 @@ Feature: As a cardholder, I want to know my PIN was not set, so that I do not go
     And I tap "Change PIN"
     And I wait 2 seconds
     And I enter "1234" on the keypad
-    And I wait 1 second
+    And I wait 2 seconds
     And I enter "2580" on the keypad
-    And I wait 1 second
+    And I wait 2 seconds
     And I enter "2580" on the keypad
     And I tap the "Confirm" action button
     Then a toast reads "Failed to update PIN. Please try again."
