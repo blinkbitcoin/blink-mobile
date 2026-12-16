@@ -11,6 +11,7 @@ Feature: As a Blink user, I want to send the receipt to the recipient, so that t
 
   Scenario: Share
     Given my Bitcoin Balance holds 100000 sats
+    And dev scenario "send:outcome:success" is active
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
