@@ -47,6 +47,7 @@ appId: ${APP_ID}
           commands:
             - scrollUntilVisible:
                 element: 'Apply dev scenario'
+                direction: UP
                 speed: 55
                 timeout: 60000
                 centerElement: true
