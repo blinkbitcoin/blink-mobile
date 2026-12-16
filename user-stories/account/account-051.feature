@@ -19,4 +19,4 @@ Feature: As a Blink user, I want a failed close explained, so that I contact sup
     And I tap "Confirm"
     And I tap "OK"
     And I press back
-    Then I see "Account"
+    Then I see "Settings"
