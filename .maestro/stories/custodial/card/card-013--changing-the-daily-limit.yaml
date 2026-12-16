@@ -138,6 +138,28 @@ tags:
           text: Daily spending
 - inputText: "250"
 - hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Current limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Current limits
+- runFlow:
+    label: 'story-contract: case differs: "Current limits"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Current limits
 - extendedWaitUntil:
     visible:
       text: Limit updated successfully

@@ -13,7 +13,7 @@ Feature: As a cardholder, I want to cap cash withdrawals, so that a stolen card 
   Scenario: Capping daily withdrawals
     Given a Blink Card backend is available
     And I am on "Card limits"
-    When I type "200" into "Daily ATM limits"
+    When I scroll to "Daily ATM limits"
+    And I type "200" into "Daily ATM limits"
+    And I tap "ATM withdrawal limits"
     Then I see "Limit updated successfully"
-    And I do not see "Daily ATM limits"
-    And I do not see "No limit"

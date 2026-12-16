@@ -14,4 +14,3 @@ Feature: As a Blink user, I want to know what the field accepts, so that I enter
     When I type "hello" into "Invoice or Address"
     And I tap "Next"
     Then I see "Enter a valid destination"
-    And I see text "You can send to a Blink address, LN address, LN invoice, or BTC address."

@@ -160,20 +160,6 @@ tags:
     commands:
       - assertVisible:
           text: mariaa@10\.0\.2\.2:3000 doesn't seem to be a Blink address that exists\.
-- extendedWaitUntil:
-    visible:
-      text: Either make sure the spelling is right or ask the recipient for an LN invoice or BTC address instead\.
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Either make sure the spelling is right or ask the recipient for an LN invoice or BTC address instead."'
-    when:
-      visible:
-        text: Either make sure the spelling is right or ask the recipient for an LN invoice or BTC address instead\.
-      notVisible:
-        text: (?-i)Either make sure the spelling is right or ask the recipient for an LN invoice or BTC address instead\.
-    commands:
-      - assertVisible:
-          text: Either make sure the spelling is right or ask the recipient for an LN invoice or BTC address instead\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

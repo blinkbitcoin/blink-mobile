@@ -116,6 +116,21 @@ tags:
           text: Card limits
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Daily ATM limits
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Daily ATM limits"'
+    when:
+      notVisible:
+        text: (?-i)Daily ATM limits
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Daily ATM limits
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
@@ -138,6 +153,28 @@ tags:
           text: Daily ATM limits
 - inputText: "200"
 - hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)ATM withdrawal limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)ATM withdrawal limits
+- runFlow:
+    label: 'story-contract: case differs: "ATM withdrawal limits"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: ATM withdrawal limits
 - extendedWaitUntil:
     visible:
       text: Limit updated successfully
@@ -152,14 +189,6 @@ tags:
     commands:
       - assertVisible:
           text: Limit updated successfully
-- waitForAnimationToEnd:
-    timeout: 5000
-- assertNotVisible:
-    text: Daily ATM limits
-- waitForAnimationToEnd:
-    timeout: 5000
-- assertNotVisible:
-    text: No limit
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

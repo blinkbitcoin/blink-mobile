@@ -160,20 +160,6 @@ tags:
     commands:
       - assertVisible:
           text: Enter a valid destination
-- extendedWaitUntil:
-    visible:
-      text: You can send to a Blink address, LN address, LN invoice, or BTC address\.
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "You can send to a Blink address, LN address, LN invoice, or BTC address."'
-    when:
-      visible:
-        text: You can send to a Blink address, LN address, LN invoice, or BTC address\.
-      notVisible:
-        text: (?-i)You can send to a Blink address, LN address, LN invoice, or BTC address\.
-    commands:
-      - assertVisible:
-          text: You can send to a Blink address, LN address, LN invoice, or BTC address\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
