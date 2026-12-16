@@ -39,9 +39,8 @@ import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import { PaymentDetailType } from "./payment-details/index.types"
 import { receiptDestination } from "./receipt-destination"
-import { ReceiptTornEdge } from "./receipt-torn-edge"
 
-/** The logo's artwork inside both logo files, so it draws at Figma's 150 x 45.5
+/** The logo's artwork inside both logo files, so it draws at Figma's 176 x 53.4
  *  without the files' own padding. */
 const LOGO_ARTWORK_VIEW_BOX = "112.4 93.73 769 233.44"
 
@@ -193,77 +192,74 @@ const PaymentDetailsSection: React.FC<{
   const amountSubtitle = currencyAmount ? satAmount : undefined
 
   return (
-    <View>
-      <View style={styles.receiptCard}>
-        {amountTitle ? (
-          <>
-            <View style={styles.amountHeader} {...testProps("Receipt Amount")}>
-              <Text type="h1" bold style={styles.amountText}>
-                {amountTitle}
+    <View style={styles.receiptCard}>
+      {amountTitle ? (
+        <>
+          <View style={styles.amountHeader} {...testProps("Receipt Amount")}>
+            <Text type="h1" bold style={styles.amountText}>
+              {amountTitle}
+            </Text>
+            {amountSubtitle ? (
+              <Text type="p3" style={styles.amountText}>
+                {amountSubtitle}
               </Text>
-              {amountSubtitle ? (
-                <Text type="p3" style={styles.amountText}>
-                  {amountSubtitle}
-                </Text>
-              ) : null}
-            </View>
-            <View style={styles.divider} />
-          </>
-        ) : null}
+            ) : null}
+          </View>
+          <View style={styles.divider} />
+        </>
+      ) : null}
 
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.sender()}
-          text={usernameTitle}
-          titleStyle={styles.rowTitle}
-          key="sender"
-          visible={Boolean(usernameTitle)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.recipient()}
-          text={
-            destination && paymentType
-              ? receiptDestination(paymentType, destination)
-              : destination
-          }
-          titleStyle={styles.rowTitle}
-          key="recipient"
-          visible={Boolean(destination)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.feeLabel()}
-          text={currencyFeeAmount}
-          subValue={satFeeAmount}
-          inlineSubValue
-          titleStyle={styles.rowTitle}
-          key="fee"
-          visible={Boolean(currencyFeeAmount)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.time()}
-          text={formattedTime}
-          titleStyle={styles.rowTitle}
-          key="time"
-          visible={Boolean(createdAt)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.type()}
-          text={formatPaymentType({
-            blinkToBlinkLabel: LL.common.blinkToBlink(),
-            paymentType,
-          })}
-          titleStyle={styles.rowTitle}
-          key="type"
-          visible={Boolean(paymentType)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.noteLabel()}
-          text={noteMessage}
-          titleStyle={styles.rowTitle}
-          key="note"
-          visible={Boolean(noteMessage)}
-        />
-      </View>
-      <ReceiptTornEdge />
+      <SuccessActionComponent
+        title={LL.SendBitcoinScreen.feeLabel()}
+        text={currencyFeeAmount}
+        subValue={satFeeAmount}
+        inlineSubValue
+        titleStyle={styles.rowTitle}
+        key="fee"
+        visible={Boolean(currencyFeeAmount)}
+      />
+      <SuccessActionComponent
+        title={LL.SendBitcoinScreen.sender()}
+        text={usernameTitle}
+        titleStyle={styles.rowTitle}
+        key="sender"
+        visible={Boolean(usernameTitle)}
+      />
+      <SuccessActionComponent
+        title={LL.SendBitcoinScreen.recipient()}
+        text={
+          destination && paymentType
+            ? receiptDestination(paymentType, destination)
+            : destination
+        }
+        titleStyle={styles.rowTitle}
+        key="recipient"
+        visible={Boolean(destination)}
+      />
+      <SuccessActionComponent
+        title={LL.SendBitcoinScreen.time()}
+        text={formattedTime}
+        titleStyle={styles.rowTitle}
+        key="time"
+        visible={Boolean(createdAt)}
+      />
+      <SuccessActionComponent
+        title={LL.SendBitcoinScreen.type()}
+        text={formatPaymentType({
+          blinkToBlinkLabel: LL.common.blinkToBlink(),
+          paymentType,
+        })}
+        titleStyle={styles.rowTitle}
+        key="type"
+        visible={Boolean(paymentType)}
+      />
+      <SuccessActionComponent
+        title={LL.SendBitcoinScreen.noteLabel()}
+        text={noteMessage}
+        titleStyle={styles.rowTitle}
+        key="note"
+        visible={Boolean(noteMessage)}
+      />
     </View>
   )
 }
@@ -385,7 +381,7 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
       <ViewShot ref={viewRef} style={styles.viewShot}>
         <View style={styles.screenContainer}>
           <View style={styles.logoWrap}>
-            <Logo width={150} height={45.5} viewBox={LOGO_ARTWORK_VIEW_BOX} />
+            <Logo width={176} height={53.4} viewBox={LOGO_ARTWORK_VIEW_BOX} />
           </View>
 
           <View style={styles.container}>
@@ -445,9 +441,12 @@ const useStyles = makeStyles(({ colors }) => ({
     marginTop: 20,
     marginHorizontal: 28,
   },
+  /** Figma puts the logo 30 under a 60-high header; this header is 73 high (16 + the
+   *  51 close button + 6), so 17 lands the logo at the same 90. */
   logoWrap: {
     alignItems: "center",
-    paddingBottom: 30,
+    paddingTop: 17,
+    paddingBottom: 40,
   },
   container: {
     flex: 1,
@@ -467,6 +466,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   amountHeader: {
     gap: 5,
+    paddingBottom: 5,
   },
   amountText: {
     color: colors.textOnBackground,
@@ -474,7 +474,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   divider: {
     height: 1,
-    marginVertical: -0.5,
+    marginTop: -0.5,
+    marginBottom: 9.5,
     backgroundColor: colors.neutral,
   },
   rowTitle: {

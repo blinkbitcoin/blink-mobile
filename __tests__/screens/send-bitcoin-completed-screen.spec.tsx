@@ -285,13 +285,13 @@ describe("SendBitcoinCompletedScreen actions", () => {
     expect(screen.queryByText("(0 SAT)")).toBeNull()
   })
 
-  it("lists Sender, Recipient, Fee, Time and Type in that order", () => {
+  it("lists Fee, Sender, Recipient, Time and Type in that order", () => {
     renderReceipt()
 
     const labels = [
+      LL.SendBitcoinScreen.feeLabel(),
       LL.SendBitcoinScreen.sender(),
       LL.SendBitcoinScreen.recipient(),
-      LL.SendBitcoinScreen.feeLabel(),
       LL.SendBitcoinScreen.time(),
       LL.SendBitcoinScreen.type(),
     ]
