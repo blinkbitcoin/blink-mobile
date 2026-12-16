@@ -9,8 +9,8 @@ Feature: As a Blink user on a VPN, I want the reason, so that I turn it off.
   A connection from an unsupported country shows the message about unsupported countries and VPNs.
 
   Scenario: IP not allowed
-    Given a restricted region gate is active
-    And I am not logged in
+    Given I am not logged in
+    And a restricted region gate is active
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"
