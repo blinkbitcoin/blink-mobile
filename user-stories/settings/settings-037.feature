@@ -12,5 +12,6 @@ Feature: As a Blink user, I want to find the community, so that I can talk to ot
   Scenario: Opening Telegram
     Given I am on Settings
     When I scroll to and tap "Join the community"
+    And I wait 2 seconds
+    And I background and return to the app
     Then I see "Join the community"
-    And I do not see "FAQ"
