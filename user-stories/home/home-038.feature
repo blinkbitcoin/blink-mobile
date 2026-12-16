@@ -26,4 +26,4 @@ Feature: As a non-custodial user, I want to know when my cloud backup stopped up
     When Home loads
     And I swipe up
     And I press "Back up again"
-    Then I see "Back up your wallet"
+    Then I see "Let's back up your wallet"

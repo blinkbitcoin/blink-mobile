@@ -21,4 +21,4 @@ Feature: As a non-custodial user, I want to be reminded to back up once real mon
     And I am on Home
     When Home loads
     And I press "Secure wallet"
-    Then I see "Back up your wallet"
+    Then I see "Choose your backup method"

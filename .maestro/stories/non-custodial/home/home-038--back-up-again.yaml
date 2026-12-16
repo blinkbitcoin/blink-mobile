@@ -124,18 +124,18 @@ tags:
           text: Back up again
 - extendedWaitUntil:
     visible:
-      text: Back up your wallet
+      text: Let's back up your wallet
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Back up your wallet"'
+    label: "story-contract: case differs: \"Let's back up your wallet\""
     when:
       visible:
-        text: Back up your wallet
+        text: Let's back up your wallet
       notVisible:
-        text: (?-i)Back up your wallet
+        text: (?-i)Let's back up your wallet
     commands:
       - assertVisible:
-          text: Back up your wallet
+          text: Let's back up your wallet
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
