@@ -25,10 +25,10 @@ tags:
 - runScript:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
-      FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","level":"0"}'
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"non-custodial","on":"true"}'
 - runFlow:
-    file: ../../../../user-stories/adapter/fixtures/account.yaml
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
@@ -100,20 +100,6 @@ tags:
     commands:
       - tapOn:
           text: Continue
-- extendedWaitUntil:
-    visible:
-      text: Terms and Conditions
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Terms and Conditions"'
-    when:
-      visible:
-        text: Terms and Conditions
-      notVisible:
-        text: (?-i)Terms and Conditions
-    commands:
-      - assertVisible:
-          text: Terms and Conditions
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

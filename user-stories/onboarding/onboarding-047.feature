@@ -10,8 +10,10 @@ Feature: As a new user, I want to start at once, so that I try Blink without a p
   lands on Home.
 
   Scenario: Trial account
-    Given a trial Level 0 device account
-    And I am not logged in
-    When I open "Terms and Conditions"
-    And I press "Accept"
+    Given I am not logged in
+    And the non-custodial feature flag is on
+    When I tap "Create new account"
+    And I tap "Custodial"
+    And I tap "Continue"
+    And I tap "Accept"
     Then Home opens
