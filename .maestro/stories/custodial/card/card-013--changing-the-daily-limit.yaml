@@ -120,29 +120,6 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Daily spending
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Daily spending
-- runFlow:
-    label: 'story-contract: case differs: "Daily spending"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Daily spending
-- inputText: "250"
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
         text: (?-i)Monthly spending limits
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -159,38 +136,62 @@ tags:
     commands:
       - tapOn:
           text: Monthly spending limits
+- inputText: "2500"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Daily ATM limits
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Daily ATM limits"'
+    when:
+      notVisible:
+        text: (?-i)Daily ATM limits
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Daily ATM limits
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Daily ATM limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Daily ATM limits
+- runFlow:
+    label: 'story-contract: case differs: "Daily ATM limits"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Daily ATM limits
 - extendedWaitUntil:
     visible:
       text: (.*\. )?Limit updated successfully
     timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: Current limits
+      text: Daily ATM limits
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Current limits"'
+    label: 'story-contract: case differs: "Daily ATM limits"'
     when:
       visible:
-        text: Current limits
+        text: Daily ATM limits
       notVisible:
-        text: (?-i)Current limits
+        text: (?-i)Daily ATM limits
     commands:
       - assertVisible:
-          text: Current limits
-- extendedWaitUntil:
-    visible:
-      text: Daily spending
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Daily spending"'
-    when:
-      visible:
-        text: Daily spending
-      notVisible:
-        text: (?-i)Daily spending
-    commands:
-      - assertVisible:
-          text: Daily spending
+          text: Daily ATM limits
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

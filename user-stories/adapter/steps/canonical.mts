@@ -156,7 +156,11 @@ export default [
     // Phone/email validation code inputs carry accessibilityLabel "6 Digit Code" and auto-submit on 6 digits.
     if (field === '6 Digit Code') return [type(value, text(field))];
     // Card limit fields save on blur when another input is tapped, so skip hideKeyboard().
-    if (field === 'Daily spending' || field === 'Daily ATM limits') {
+    if (
+      field === 'Daily spending' ||
+      field === 'Monthly spending limits' ||
+      field === 'Daily ATM limits'
+    ) {
       return [type(value, a11y(field))];
     }
     // Conversion screen amount inputs use an in-app numpad (not a native TextInput).
