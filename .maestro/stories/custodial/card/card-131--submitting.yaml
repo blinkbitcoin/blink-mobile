@@ -199,6 +199,23 @@ tags:
           text: Continue
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Continue
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Continue"'
+    when:
+      notVisible:
+        text: (?-i)Continue
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Continue
+          centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
@@ -303,6 +320,23 @@ tags:
     commands:
       - assertVisible:
           text: Your new card will have the same PIN number
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Submit request
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Submit request"'
+    when:
+      notVisible:
+        text: (?-i)Submit request
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Submit request
+          centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
