@@ -15,7 +15,7 @@ Feature: As a Blink user, I want no send with an unknown fee, so that I never pa
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I enter "1000" sats on the keypad
+    And I enter "50000" sats on the keypad
     And I tap "Next"
     Then I see "Fee"
     And the slider reads "Unable to calculate fee"

@@ -17,6 +17,6 @@ Feature: As a Blink user, I want the fee taken from the whole, so that a send-al
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
-    And I enter "1000" sats on the keypad
+    And I enter "50000" sats on the keypad
     And I tap "Next"
     Then I see "Slide to send"

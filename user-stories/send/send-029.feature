@@ -15,7 +15,7 @@ Feature: As a Blink user, I want to know the fee before I send, so that I can de
     And I am on "Send"
     When I type "bcrt1qhnx2y7xgdypncx07dxzhuv5ud43607maevkc3d" into "Invoice or Address"
     And I tap "Next"
-    And I enter "1000" sats on the keypad
+    And I enter "50000" sats on the keypad
     And I tap "Next"
     Then I see "Fee"
     And the slider reads "Calculating fee…"

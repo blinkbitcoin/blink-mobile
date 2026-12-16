@@ -181,7 +181,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)1
+        text: (?-i)5
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -189,14 +189,36 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)1
+          text: (?-i)5
 - runFlow:
-    label: 'story-contract: case differs: "1"'
+    label: 'story-contract: case differs: "5"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: "1"
+          text: "5"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)0
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)0
+- runFlow:
+    label: 'story-contract: case differs: "0"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "0"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
