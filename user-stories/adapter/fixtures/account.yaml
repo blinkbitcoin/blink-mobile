@@ -318,5 +318,13 @@ appId: ${APP_ID}
                 timeout: 10000
             - back
             - extendedWaitUntil:
+                visible: 'Balances|Home|Secure your funds'
+                timeout: 10000
+            - runFlow:
+                when:
+                  visible: 'Secure your funds'
+                commands:
+                  - back
+            - extendedWaitUntil:
                 visible: 'Balances|Home'
                 timeout: 10000
