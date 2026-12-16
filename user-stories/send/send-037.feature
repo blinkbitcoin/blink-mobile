@@ -10,8 +10,8 @@ Feature: As a Blink user, I want the merchant's message after paying, so that I 
   note on the receipt.
 
   Scenario: Message
-    Given dev scenario "send:outcome:success-note" is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:outcome:success-note" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

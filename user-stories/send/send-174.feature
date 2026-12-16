@@ -9,8 +9,8 @@ Feature: As a Blink user, I want a secret code readable, so that I get what I pa
   An encrypted success action is decrypted with the payment preimage.
 
   Scenario: Encrypted
-    Given dev scenario "send:outcome:success-note" is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:outcome:success-note" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

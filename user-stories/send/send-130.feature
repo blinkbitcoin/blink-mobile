@@ -9,8 +9,8 @@ Feature: As a Blink user, I want the same guard on Lightning, so that a costly r
   A Lightning fee is judged on review, once it is quoted.
 
   Scenario: Lightning
-    Given dev scenario "send:onchain-fee:5000" is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:onchain-fee:5000" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

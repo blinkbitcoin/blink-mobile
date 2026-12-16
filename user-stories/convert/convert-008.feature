@@ -10,8 +10,8 @@ Feature: As a Blink user, I want to see why a transfer failed, so that I can try
   available again.
 
   Scenario: Server refuses the transfer
-    Given dev scenario "convert:refused" is active
-    And my Bitcoin Balance holds 10,000 sats
+    Given my Bitcoin Balance holds 10,000 sats
+    And dev scenario "convert:refused" is active
     And I am on "Transfer funds"
     When I type "1000" into "Bitcoin"
     And I tap "Review transfer"

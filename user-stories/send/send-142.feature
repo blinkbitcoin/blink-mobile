@@ -9,8 +9,8 @@ Feature: As a Blink user, I want a way out of a fixed invoice I cannot cover, so
   For an invoice with its own amount the sheet offers "Try again", which starts the send over.
 
   Scenario: Fixed invoice
-    Given dev scenario "send:clipboard:over-balance" is active
-    And my Bitcoin Balance holds 1000 sats
+    Given my Bitcoin Balance holds 1000 sats
+    And dev scenario "send:clipboard:over-balance" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

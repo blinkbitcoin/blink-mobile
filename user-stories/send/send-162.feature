@@ -11,8 +11,8 @@ Feature: As a custodial user, I want a send-all that cannot settle stopped, so t
 
   Scenario: Balance keeps changing
     Given I am logged in to a custodial account
-    And dev scenario "send:outcome:requote-balance" is active
     And my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:outcome:requote-balance" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

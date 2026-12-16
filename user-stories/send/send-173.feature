@@ -10,8 +10,8 @@ Feature: As a Blink user, I want to know when a batched payment will appear, so 
   should appear in the mempool …" and the estimated time.
 
   Scenario: Queued
-    Given dev scenario "send:outcome:queued" is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:outcome:queued" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

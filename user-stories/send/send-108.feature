@@ -12,8 +12,8 @@ Feature: As a Blink user, I want the fee taken from the whole, so that a send-al
   amount bounces once to show it changed.
 
   Scenario: Fee taken out
-    Given dev scenario "send:onchain-fee:500" is active
-    And my Bitcoin Balance holds 100000 sats
+    Given my Bitcoin Balance holds 100000 sats
+    And dev scenario "send:onchain-fee:500" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

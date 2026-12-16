@@ -9,8 +9,8 @@ Feature: As a Blink user, I want a failure shown even when unexplained, so that 
   A transfer answered without a payment status reads **Error**.
 
   Scenario: No status comes back
-    Given dev scenario "convert:no-status" is active
-    And my Bitcoin Balance holds 10,000 sats
+    Given my Bitcoin Balance holds 10,000 sats
+    And dev scenario "convert:no-status" is active
     And I am on "Transfer funds"
     When I type "1000" into "Bitcoin"
     And I tap "Review transfer"

@@ -10,8 +10,8 @@ Feature: As a Blink user, I want a readable receipt, so that a long invoice does
   middle.
 
   Scenario: Long invoice
-    Given dev scenario "send:outcome:success" is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:outcome:success" is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

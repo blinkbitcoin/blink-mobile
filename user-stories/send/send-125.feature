@@ -9,8 +9,8 @@ Feature: As a Blink user, I want no echo of the payee's text, so that only what 
   The prefilled description is never sent as my comment.
 
   Scenario: Description left as it is
-    Given dev scenario "send:lnurl:comment" is active
-    And my Bitcoin Balance holds 10000 sats
+    Given my Bitcoin Balance holds 10000 sats
+    And dev scenario "send:lnurl:comment" is active
     And I am on "Send"
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"
