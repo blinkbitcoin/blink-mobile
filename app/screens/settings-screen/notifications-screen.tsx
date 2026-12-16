@@ -22,7 +22,7 @@ import {
 import { logIncomingTransactionSplashOptedOut } from '@app/utils/analytics';
 import { ListItem, makeStyles, Text } from '@rn-vui/themed';
 import * as React from 'react';
-import { TextInput } from 'react-native';
+import { Keyboard, TextInput, type TextInputInstance } from 'react-native';
 import { SettingsGroup } from './group';
 
 gql`
@@ -338,6 +338,13 @@ export const SplashMinimumRow: React.FC = () => {
     setDraft(String(minSats));
   };
 
+  const inputRef = React.useRef<TextInputInstance>(null);
+
+  React.useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidHide', () => inputRef.current?.blur());
+    return () => sub.remove();
+  }, []);
+
   if (!enabled) return null;
 
   return (
@@ -348,6 +355,7 @@ export const SplashMinimumRow: React.FC = () => {
         </ListItem.Title>
       </ListItem.Content>
       <TextInput
+        ref={inputRef}
         style={styles.minimumInput}
         value={draft}
         onChangeText={setDraft}
