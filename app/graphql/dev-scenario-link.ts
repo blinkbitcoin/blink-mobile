@@ -441,6 +441,26 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       }),
     );
   },
+  'settings:no-phone': (op, forward) => {
+    if (op.operationName !== 'SettingsScreen') return null;
+    return forward(op).pipe(
+      map((result) => {
+        const data = result.data as { me?: Record<string, unknown> } | undefined;
+        if (!data?.me) return result;
+        return {
+          ...result,
+          data: {
+            ...data,
+            me: {
+              ...data.me,
+              phone: null,
+              email: { __typename: 'Email', address: 'hal@finney.org', verified: true },
+            },
+          },
+        };
+      }),
+    );
+  },
   'settings:verified-email-phone': (op, forward) => {
     if (op.operationName === 'userEmailDelete') {
       return of({
