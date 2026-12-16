@@ -154,10 +154,6 @@ tags:
       - tapOn:
           text: Manual backup
 - extendedWaitUntil:
-    visible: __story_contract_sleep__
-    timeout: 4000
-    optional: true
-- extendedWaitUntil:
     visible:
       text: Welcome to non-custodial Blink
     timeout: 15000
