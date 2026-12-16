@@ -18,7 +18,7 @@ import { useSparkNetwork } from './use-spark-network';
  * (deduped while that account stays active) and re-warns if the account is
  * deselected and reselected.
  */
-export const useSelfCustodialNetworkMismatchToast = (): void => {
+export const useSelfCustodialNetworkMismatchToast = (isFocused = true): void => {
   const { LL } = useI18nContext();
   const { activeAccount } = useAccountRegistry();
   const network = useSparkNetwork();
@@ -30,6 +30,9 @@ export const useSelfCustodialNetworkMismatchToast = (): void => {
   useEffect(() => {
     if (!accountId) {
       notifiedKeyRef.current = null;
+      return undefined;
+    }
+    if (__DEV__ && devScenario === 'home:network-mismatch' && !isFocused) {
       return undefined;
     }
 
@@ -61,5 +64,5 @@ export const useSelfCustodialNetworkMismatchToast = (): void => {
     return () => {
       cancelled = true;
     };
-  }, [accountId, network, devScenario, LL]);
+  }, [accountId, network, devScenario, isFocused, LL]);
 };

@@ -229,7 +229,6 @@ export const HomeScreen: React.FC = () => {
   const isAuthed = useIsAuthed();
   const activeWallet = useActiveWallet();
   const { isSelfCustodial } = activeWallet;
-  useSelfCustodialNetworkMismatchToast();
   const {
     refreshWallets: refreshSelfCustodialWallets,
     isStableBalanceActive,
@@ -264,6 +263,7 @@ export const HomeScreen: React.FC = () => {
   } = useAppConfig();
 
   const isFocused = useIsFocused();
+  useSelfCustodialNetworkMismatchToast(isFocused);
 
   const {
     data: dataAuthed,
