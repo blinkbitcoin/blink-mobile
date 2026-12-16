@@ -11,5 +11,5 @@ Feature: As a Blink user, I want the length rule stated, so that I fix the name.
   Scenario: A too-short address is refused
     Given the "Set Lightning address" modal is open
     When I type "ab" into "SatoshiNakamoto"
-    And I tap "Set Lightning address"
+    And I tap the "Set Lightning address" button
     Then I see "Address must be at least 3 characters long"
