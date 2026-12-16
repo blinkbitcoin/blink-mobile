@@ -11,7 +11,8 @@ Feature: As a Blink user, I want to land back in Settings, so that I carry on wh
   Scenario: Email confirmed from Settings
     Given I am logged in to a custodial account at Level 1
     And dev scenario "onboarding:email-verify-ok" is active
-    When I open Settings and tap "Tap to add email"
+    And I am on "Account"
+    When I tap "Tap to add email"
     And I type "hal@finney.org" into "hal@finney.org"
     And I press "Send code"
     And I type "000000" into "6 Digit Code"

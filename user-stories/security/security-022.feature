@@ -13,7 +13,8 @@ Feature: As a Blink user, I want a new login method to need my authenticator, so
   Scenario: Adding an email
     Given I am logged in to a custodial account at Level 1
     And dev scenario "settings:totp-enabled" is active
-    When I open Settings and tap "Tap to add email"
+    And I am on "Account"
+    When I tap "Tap to add email"
     And I type "hal@finney.org" into "hal@finney.org"
     And I tap "Send code"
     Then I see "Add email"

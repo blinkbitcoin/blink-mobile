@@ -71,6 +71,8 @@ tags:
     commands:
       - tapOn:
           text: Settings
+- tapOn:
+    text: Your account.*
 - extendedWaitUntil:
     visible:
       text: Account
@@ -85,21 +87,6 @@ tags:
     commands:
       - assertVisible:
           text: Account
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Tap to add phone number
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Tap to add phone number"'
-    when:
-      notVisible:
-        text: (?-i)Tap to add phone number
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Tap to add phone number
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

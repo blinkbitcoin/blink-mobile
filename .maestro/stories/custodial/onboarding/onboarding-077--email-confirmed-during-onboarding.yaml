@@ -78,6 +78,8 @@ tags:
     commands:
       - tapOn:
           text: Settings
+- tapOn:
+    text: Your account.*
 - extendedWaitUntil:
     visible:
       text: Account
@@ -92,21 +94,6 @@ tags:
     commands:
       - assertVisible:
           text: Account
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Tap to add email
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Tap to add email"'
-    when:
-      notVisible:
-        text: (?-i)Tap to add email
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Tap to add email
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

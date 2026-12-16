@@ -11,7 +11,8 @@ Feature: As a Blink user with 2FA, I want a wrong code refused, so that nothing 
   Scenario: A wrong code
     Given I am logged in to a custodial account at Level 1
     And dev scenario "security:login-method-code-invalid" is active
-    When I open Settings and tap "Tap to add email"
+    And I am on "Account"
+    When I tap "Tap to add email"
     And I type "wrong@example.com" into "hal@finney.org"
     And I tap "Send code"
     And I type "000000" into "6 Digit Code"
