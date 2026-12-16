@@ -7,7 +7,7 @@ const FIXTURE_CARD = {
   lastFour: '4242',
   cardType: 'VIRTUAL',
   status: 'ACTIVE',
-  createdAt: Math.floor(Date.now() / 1000) - 86_400 * 14,
+  createdAt: Math.floor(Date.UTC(new Date().getUTCFullYear(), 0, 1) / 1000),
   dailyLimitCents: 100_000,
   monthlyLimitCents: 500_000,
   shippingAddress: {
