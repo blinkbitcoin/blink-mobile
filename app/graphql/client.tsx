@@ -330,7 +330,13 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
   const devScenario = useDevScenario();
   useEffect(() => {
     if (!__DEV__ || !apolloClient || !devScenario) return;
-    apolloClient.client.refetchQueries({ include: 'active' }).catch(() => {});
+    try {
+      apolloClient.client
+        .refetchQueries({ include: ['SettingsScreen', 'HomeAuthed'] })
+        .catch(() => {});
+    } catch {
+      // Ignore refetch errors on client-only queries in dev.
+    }
   }, [apolloClient, devScenario]);
 
   // Before we show the app, we have to wait for our state to be ready.
