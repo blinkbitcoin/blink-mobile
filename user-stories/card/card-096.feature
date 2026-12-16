@@ -11,5 +11,6 @@ Feature: As a cardholder, I want to know when statements appear, so that I do no
   "Support" opens the mail app.
 
   Scenario: About statements
-    Given I am on "Statements"
+    Given a Blink Card backend is available
+    And I am on "Statements"
     Then "About statements" reads "Monthly statements are generated on the last day of each month"
