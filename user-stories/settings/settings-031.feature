@@ -13,4 +13,6 @@ Feature: As a merchant, I want my transactions as a file, so that I can do my bo
   Scenario: Exporting
     Given I am logged in to a custodial account with transactions
     When I open Settings and tap "Export all transactions"
+    And I wait 2 seconds
+    And I press back
     Then I see "Export all transactions"
