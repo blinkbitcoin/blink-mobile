@@ -3,7 +3,7 @@
 #
 # receive-043: A Dollar invoice lasts five minutes
 @id:receive-043 @area:receive @group:the-request @no-shot:none
-@any
+@custodial
 Feature: As a Blink user receiving dollars, I want a short-lived invoice, so that the dollar amount is not paid at an old rate.
 
   A **Dollar Balance** invoice offers only 5 minutes, as its price is fixed for that time.
