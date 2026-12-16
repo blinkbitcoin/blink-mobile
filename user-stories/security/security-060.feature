@@ -13,6 +13,5 @@ Feature: As a Blink user who refuses 2FA, I want the alternative, so that I can 
     Given I am logged in to a custodial account at Level 1
     And the non-custodial feature flag is on
     And dev scenario "security:totp-session-modal" is active
-    When I open Home
-    And I press "I don't want to"
+    When I press "I don't want to"
     Then "If you don't want to set two-factor authentication" opens

@@ -11,6 +11,5 @@ Feature: As a Blink user, I want to act from the modal, so that I protect my fun
   Scenario: Setting it now
     Given I am logged in to a custodial account at Level 1
     And dev scenario "security:totp-session-modal" is active
-    When I open Home
-    And I tap "Set now"
+    When I tap "Set now"
     Then "Protect your funds with an authenticator" opens

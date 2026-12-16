@@ -13,6 +13,5 @@ Feature: As a Blink user without the alternative, I want no dead end, so that I 
     Given I am logged in to a custodial account at Level 1
     And the non-custodial feature flag is off
     And dev scenario "security:totp-session-modal" is active
-    When I open Home
     Then I see "Set two-factor authentication"
     And I do not see "I don't want to"
