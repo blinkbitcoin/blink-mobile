@@ -289,28 +289,6 @@ tags:
     from:
       text: Slide to send
     direction: RIGHT
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Receipt
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Receipt
-- runFlow:
-    label: 'story-contract: case differs: "Receipt"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Receipt
 - extendedWaitUntil:
     visible:
       text: Your transaction is queued\..*

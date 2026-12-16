@@ -19,7 +19,7 @@ Feature: As a Blink user, I want to send the receipt to the recipient, so that t
     And I tap text "1"
     And I tap "Next"
     And I slide to send
-    And I tap "Receipt"
+    And I wait 4 seconds
     And I tap "Share"
     And I press back
     Then I see "Share"

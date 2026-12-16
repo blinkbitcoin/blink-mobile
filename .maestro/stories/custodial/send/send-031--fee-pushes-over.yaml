@@ -321,6 +321,7 @@ tags:
     commands:
       - assertVisible:
           text: Total exceeds your balance of 50,000 SAT
+- back
 - assertVisible:
     text: Slide to send
     enabled: false

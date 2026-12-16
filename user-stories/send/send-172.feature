@@ -10,6 +10,7 @@ Feature: As a Blink user, I want to leave the receipt, so that I am back where I
 
   Scenario: Close
     Given my Bitcoin Balance holds 100000 sats
+    And dev scenario "send:outcome:success" is active
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
@@ -17,6 +18,6 @@ Feature: As a Blink user, I want to leave the receipt, so that I am back where I
     And I tap text "1"
     And I tap "Next"
     And I slide to send
-    And I tap "Receipt"
+    And I wait 4 seconds
     And I tap "Close"
     Then I see "Send" and "Receive"

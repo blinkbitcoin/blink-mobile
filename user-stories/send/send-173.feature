@@ -18,5 +18,4 @@ Feature: As a Blink user, I want to know when a batched payment will appear, so 
     And I enter "1000" sats on the keypad
     And I tap "Next"
     And I slide to send
-    And I tap "Receipt"
     Then I see text starting with "Your transaction is queued."
