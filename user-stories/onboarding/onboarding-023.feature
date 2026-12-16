@@ -16,5 +16,5 @@ Feature: As a Blink user, I want to protect my account with an authenticator app
     When I open Settings and tap "2FA: Disabled"
     Then I see "Copy this setup key into your authenticator app."
     And I see "Next" and "Learn how"
-    When I tap text "setup-key-copy"
+    When I tap "Copy secret"
     Then the toast "Secret copied to clipboard!" appears

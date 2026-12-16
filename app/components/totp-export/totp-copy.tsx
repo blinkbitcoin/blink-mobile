@@ -70,6 +70,8 @@ export const CopySecretComponent: React.FC<Props> = ({ secret, isHighlighted = f
       style={styles.field}
       onPress={handleCopy}
       activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={LL.CopySecretComponent.button()}
       {...testProps('setup-key-copy')}
     >
       <Text type="p3" style={styles.key} numberOfLines={1} ellipsizeMode="middle">
