@@ -584,6 +584,14 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
 
         setIsLoadingLnurl(false);
         const invoice = result.invoice;
+        if (__DEV__ && getDevScenario() === 'send:lnurl:wrong-amount') {
+          setLnurlError({
+            title: LL.SendBitcoinScreen.recipientWrongAmountTitle(),
+            message: LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount(),
+            canRetry: false,
+          });
+          return;
+        }
         const decodedInvoice = decodeInvoiceString(invoice, network as NetworkLibBlink);
 
         if (Math.round(Number(decodedInvoice.millisatoshis) / 1000) !== btcAmount.amount) {
