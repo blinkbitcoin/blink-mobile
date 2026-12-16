@@ -11,6 +11,7 @@ Feature: As a Blink user, I want turning 2FA off to need the second factor, so t
 
   Scenario: Turning it off with the code
     Given I am logged in to a custodial account at Level 1
+    And dev scenario "settings:totp-enabled" is active
     When I open Settings and tap "2FA: Enabled"
     And I tap "Continue"
     Then I see "Enter the 6-digit code from your authenticator app to turn off two-factor authentication."

@@ -11,6 +11,7 @@ Feature: As a Blink user, I want no unavailable option, so that I am not misled.
   Scenario: Non-custodial switched off
     Given I am logged in to a custodial account at Level 1
     And the non-custodial feature flag is off
+    And dev scenario "settings:totp-required" is active
     When I open Settings and tap "Set two-factor authentication"
     Then I see "Set authenticator"
     And I do not see "Move to non-custodial"

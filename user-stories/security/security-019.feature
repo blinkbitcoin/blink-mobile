@@ -13,6 +13,7 @@ Feature: As a Blink user, I want to know my options before I commit, so that I p
 
   Scenario: Setting an authenticator
     Given I am logged in to a custodial account at Level 1
+    And dev scenario "settings:totp-required" is active
     When I open Settings and tap "Set two-factor authentication"
     Then I see "Set two-factor authentication now"
     When I tap "Set authenticator"

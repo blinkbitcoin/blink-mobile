@@ -12,6 +12,7 @@ Feature: As a Blink user, I want turning 2FA off to need the second factor, so t
 
   Scenario: Keeping it
     Given I am logged in to a custodial account at Level 1
+    And dev scenario "settings:totp-enabled" is active
     When I open Settings and tap "2FA: Enabled"
     Then the modal "We don't recommend disabling 2FA" opens
     When I tap "Keep me protected"
