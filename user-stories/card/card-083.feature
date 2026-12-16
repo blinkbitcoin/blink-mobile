@@ -11,7 +11,8 @@ Feature: As a cardholder, I want missing data marked, so that I do not mistake i
   Scenario: Details the card service did not send
     Given dev scenario "card:tx-missing-fields" is active
     And I am on "Blink Card"
-    When I tap text "Coffee Shop"
+    When I scroll to text "Coffee Shop"
+    And I tap text "Coffee Shop"
     And I scroll to "Category"
     Then I see "Category"
     And I see "Location"

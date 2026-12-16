@@ -14,7 +14,8 @@ Feature: As a cardholder, I want to know why a payment was refused, so that I ca
   Scenario: Refused for the balance
     Given dev scenario "card:tx-declined" is active
     And I am on "Blink Card"
-    When I tap text "Coffee Shop"
+    When I scroll to text "Coffee Shop"
+    And I tap text "Coffee Shop"
     And I scroll to "Decline reason"
     Then I see "Declined"
     And I see "Decline reason"
@@ -23,7 +24,8 @@ Feature: As a cardholder, I want to know why a payment was refused, so that I ca
   Scenario: No reason given
     Given dev scenario "card:tx-declined-unknown" is active
     And I am on "Blink Card"
-    When I tap text "Coffee Shop"
+    When I scroll to text "Coffee Shop"
+    And I tap text "Coffee Shop"
     And I scroll to "Decline reason"
     Then I see "Decline reason"
     And I see "Declined by the card network"

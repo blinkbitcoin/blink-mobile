@@ -12,7 +12,8 @@ Feature: As a cardholder, I want help from the purchase itself, so that I report
   Scenario: Reaching support
     Given a Blink Card backend is available
     And I am on "Blink Card"
-    When I tap text "Coffee Shop"
+    When I scroll to text "Coffee Shop"
+    And I tap text "Coffee Shop"
     And I scroll to "Transaction help"
     Then I see "Transaction help"
     And I see text starting with "If you don't recognize this transaction"
