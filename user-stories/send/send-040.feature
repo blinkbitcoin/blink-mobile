@@ -3,7 +3,7 @@
 #
 # send-040: Paying a Lightning address saves it as a contact
 @id:send-040 @area:send @group:result @shot:send-040
-@any
+@custodial
 Feature: As a Blink user, I want a paid address remembered, so that the next payment is one tap from the contact list.
 
   A successful payment to a **Lightning address** adds it to my contacts, so the next payment to it

@@ -3,7 +3,7 @@
 #
 # send-078: Back on the new-recipient modal returns to the field
 @id:send-078 @area:send @group:destination @no-shot:none
-@any
+@custodial
 Feature: As a Blink user, I want to back out of a new recipient, so that I can check the name.
 
   Back closes the modal and leaves the address in the field.
