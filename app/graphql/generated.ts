@@ -534,10 +534,27 @@ export type Card = {
   readonly __typename: 'Card';
   readonly cardType: CardType;
   readonly createdAt: Scalars['DateTime']['output'];
+  /**
+   * The card's general daily spending limit, the `SPENDING` `DAILY` one in
+   * `spendingControls`.
+   * @deprecated Use spendingControls.
+   */
   readonly dailyLimitCents?: Maybe<Scalars['Int']['output']>;
   readonly id: Scalars['ID']['output'];
   readonly lastFour: Scalars['String']['output'];
+  /**
+   * The card's general monthly spending limit, the `SPENDING` `MONTHLY`
+   * one in `spendingControls`.
+   * @deprecated Use spendingControls.
+   */
   readonly monthlyLimitCents?: Maybe<Scalars['Int']['output']>;
+  /**
+   * The card's replacement request that isn't completed, refunded or
+   * canceled yet; null when there's none. A lost or stolen card its
+   * replacement canceled still has it until the new card is ordered, so
+   * the app can find the request, pay for it or cancel it.
+   */
+  readonly openReplacement?: Maybe<CardReplacement>;
   /** When a PIN change through `cardPinUpdate` last succeeded; null if never. */
   readonly pinSetAt?: Maybe<Scalars['DateTime']['output']>;
   readonly shippingAddress?: Maybe<ShippingAddress>;
@@ -748,10 +765,14 @@ export type CardCreateInput = {
   readonly applicationId: Scalars['ID']['input'];
   readonly billingAddress?: InputMaybe<AddressInput>;
   readonly cardType: CardType;
-  readonly dailyLimitCents?: InputMaybe<Scalars['Int']['input']>;
   /** Max 26 characters */
   readonly displayName?: InputMaybe<Scalars['String']['input']>;
-  readonly monthlyLimitCents?: InputMaybe<Scalars['Int']['input']>;
+  /**
+   * Where a physical card ships, by courier: required for one, and a virtual
+   * card ignores it. Without a phone, the phone Rain has for the cardholder
+   * is used. The account's first physical card ships free; another one comes
+   * as a replacement.
+   */
   readonly shippingAddress?: InputMaybe<ShippingAddressInput>;
   readonly status?: InputMaybe<CardStatus>;
 };
@@ -857,10 +878,18 @@ export type CardProvisioningData = {
 
 export type CardReplaceInput = {
   readonly cardId: Scalars['ID']['input'];
-  readonly deliveryOption: CardDeliveryOption;
+  /**
+   * How the new card is shipped. Required for a physical card; a virtual
+   * card's replacement ignores it.
+   */
+  readonly deliveryOption?: InputMaybe<CardDeliveryOption>;
   readonly reason: CardReplacementReason;
-  /** Where the new card is shipped: the KYC address or another one. */
-  readonly shippingAddress: ShippingAddressInput;
+  /**
+   * Where the new card is shipped: the KYC address or another one.
+   * Required for a physical card. A virtual card's replacement ships
+   * nothing, so it ignores it.
+   */
+  readonly shippingAddress?: InputMaybe<ShippingAddressInput>;
 };
 
 /** A member's request to replace a card. */
@@ -868,12 +897,30 @@ export type CardReplacement = {
   readonly __typename: 'CardReplacement';
   /** The card being replaced. */
   readonly cardId: Scalars['ID']['output'];
-  readonly deliveryOption: CardDeliveryOption;
+  /** How the new card is shipped; null for a virtual card. */
+  readonly deliveryOption?: Maybe<CardDeliveryOption>;
   readonly id: Scalars['ID']['output'];
+  /**
+   * The card ordered to replace it, once there is one. A damaged card's
+   * replacement is completed when this card is activated; if it's
+   * replaced in turn before that, this becomes the newer card.
+   */
+  readonly newCardId?: Maybe<Scalars['ID']['output']>;
   readonly reason: CardReplacementReason;
   readonly requestedAt: Scalars['DateTime']['output'];
-  readonly shippingAddress: ShippingAddress;
+  /** Where the new card is shipped; null for a virtual card. */
+  readonly shippingAddress?: Maybe<ShippingAddress>;
   readonly status: CardReplacementStatus;
+};
+
+export type CardReplacementCancelInput = {
+  /** The replacement request to cancel, which isn't paid yet. */
+  readonly replacementId: Scalars['ID']['input'];
+};
+
+export type CardReplacementDispatchInput = {
+  /** The replacement request to pay for and send on its way. */
+  readonly replacementId: Scalars['ID']['input'];
 };
 
 /** Why the member replaces their card. */
@@ -887,8 +934,27 @@ export type CardReplacementReason = typeof CardReplacementReason[keyof typeof Ca
 /** Where a replacement request stands. */
 export const CardReplacementStatus = {
   /**
-   * Kept with what the member chose. Nothing is sent to Rain until the
-   * replacement's payment and Rain's rule per reason are defined.
+   * The member canceled it before paying, to ask again with other
+   * choices.
+   */
+  Canceled: 'CANCELED',
+  /** The new card is ordered and the old one canceled. */
+  Completed: 'COMPLETED',
+  /**
+   * The new card of a damaged one is ordered; the old card keeps working
+   * until the new one is activated, and is then canceled.
+   */
+  NewCardOrdered: 'NEW_CARD_ORDERED',
+  /**
+   * Paid, or being paid, with the new card on its way to being ordered.
+   * Dispatching it again picks up where it stopped.
+   */
+  Processing: 'PROCESSING',
+  /** Rain refused the new card, and the fee went back to the Card Balance. */
+  Refunded: 'REFUNDED',
+  /**
+   * Kept with what the member chose, not paid yet. A refused payment
+   * leaves it here.
    */
   Requested: 'REQUESTED'
 } as const;
@@ -1030,8 +1096,6 @@ export type CardType = typeof CardType[keyof typeof CardType];
 export type CardUpdateInput = {
   readonly billingAddress?: InputMaybe<AddressInput>;
   readonly cardId: Scalars['ID']['input'];
-  readonly dailyLimitCents?: InputMaybe<Scalars['Int']['input']>;
-  readonly monthlyLimitCents?: InputMaybe<Scalars['Int']['input']>;
   readonly status?: InputMaybe<CardStatus>;
   readonly virtualCardArt?: InputMaybe<Scalars['String']['input']>;
 };
@@ -1899,10 +1963,31 @@ export type Mutation = {
   readonly cardCreate: Card;
   readonly cardPinUpdate: Scalars['Boolean']['output'];
   /**
-   * Asks to replace the member's card: the reason, where to ship the new
-   * one and how. The request is kept; blink-card doesn't call Rain yet.
+   * Asks to replace the member's card: the reason and, for a physical card,
+   * where to ship the new one and how. The request is kept, and no card is
+   * ordered at Rain yet. For a physical card whose address comes without a
+   * phone, blink-card asks Rain for the cardholder's phone. A lost or stolen
+   * card its replacement canceled can be asked for again, as lost or
+   * stolen, once Rain refused the new card and the fee was refunded.
    */
   readonly cardReplace: CardReplacement;
+  /**
+   * Cancels a replacement request the member hasn't paid yet, so they can
+   * ask again with another reason, address or delivery. One being paid is
+   * refused with `REPLACEMENT_IN_PROGRESS`, and one paid or closed with
+   * `OPERATION_NOT_PERMITTED`; canceling one already canceled returns it
+   * as it is.
+   */
+  readonly cardReplacementCancel: CardReplacement;
+  /**
+   * Pays the replacement fee from the member's Card Balance and sends the
+   * replacement to Rain: a lost or stolen card is canceled and the new
+   * physical card ordered; a damaged card keeps working until its
+   * replacement is activated, and is then canceled, with nothing more
+   * dispatched by the app. Dispatching again carries on where an
+   * earlier dispatch stopped, and never charges or orders twice.
+   */
+  readonly cardReplacementDispatch: CardReplacement;
   readonly cardSpendingLimitRemove: CardSpendingLimitRemovePayload;
   readonly cardSpendingLimitSet: CardSpendingLimitSetPayload;
   readonly cardSpendingToggleSet: CardSpendingToggleSetPayload;
@@ -2174,6 +2259,16 @@ export type MutationCardPinUpdateArgs = {
 
 export type MutationCardReplaceArgs = {
   input: CardReplaceInput;
+};
+
+
+export type MutationCardReplacementCancelArgs = {
+  input: CardReplacementCancelInput;
+};
+
+
+export type MutationCardReplacementDispatchArgs = {
+  input: CardReplacementDispatchInput;
 };
 
 
@@ -3036,7 +3131,11 @@ export type ShippingAddress = {
   readonly lastName?: Maybe<Scalars['String']['output']>;
   readonly line1: Scalars['String']['output'];
   readonly line2?: Maybe<Scalars['String']['output']>;
-  readonly phoneNumber: Scalars['String']['output'];
+  /**
+   * The recipient's phone, which Rain ships with. When it's left out, the
+   * phone Rain has for the cardholder is used.
+   */
+  readonly phoneNumber?: Maybe<Scalars['String']['output']>;
   readonly postalCode: Scalars['String']['output'];
   readonly region: Scalars['String']['output'];
 };
@@ -3049,11 +3148,19 @@ export type ShippingAddressInput = {
   readonly lastName?: InputMaybe<Scalars['String']['input']>;
   readonly line1: Scalars['String']['input'];
   readonly line2?: InputMaybe<Scalars['String']['input']>;
-  readonly phoneNumber: Scalars['String']['input'];
+  /**
+   * The recipient's phone, which Rain ships with. When it's left out, the
+   * phone Rain has for the cardholder is used.
+   */
+  readonly phoneNumber?: InputMaybe<Scalars['String']['input']>;
   readonly postalCode: Scalars['String']['input'];
   readonly region: Scalars['String']['input'];
 };
 
+/**
+ * What a spending limit or toggle applies to. Limits take SPENDING or ATM;
+ * toggles take ATM, ONLINE or CONTACTLESS.
+ */
 export const SpendingCategory = {
   Atm: 'ATM',
   Contactless: 'CONTACTLESS',
@@ -4151,7 +4258,7 @@ export type CardHolderKycQuery = { readonly __typename: 'Query', readonly cardHo
 export type PersonalDetailsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type PersonalDetailsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly email?: { readonly __typename: 'Email', readonly address?: string | null } | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly firstName?: string | null, readonly lastName?: string | null, readonly onboardingStatus?: OnboardingStatus | null, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly shippingAddress?: { readonly __typename: 'ShippingAddress', readonly firstName?: string | null, readonly lastName?: string | null, readonly line1: string, readonly line2?: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly country?: string | null, readonly countryCode: string, readonly phoneNumber: string } | null }> } } | null };
+export type PersonalDetailsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly email?: { readonly __typename: 'Email', readonly address?: string | null } | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly firstName?: string | null, readonly lastName?: string | null, readonly onboardingStatus?: OnboardingStatus | null, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly shippingAddress?: { readonly __typename: 'ShippingAddress', readonly firstName?: string | null, readonly lastName?: string | null, readonly line1: string, readonly line2?: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly country?: string | null, readonly countryCode: string, readonly phoneNumber?: string | null } | null }> } } | null };
 
 export type CardCloseMutationVariables = Exact<{
   input: CardUpdateInput;
@@ -12274,6 +12381,8 @@ export type ResolversTypes = {
   CardProvisioningData: ResolverTypeWrapper<CardProvisioningData>;
   CardReplaceInput: CardReplaceInput;
   CardReplacement: ResolverTypeWrapper<CardReplacement>;
+  CardReplacementCancelInput: CardReplacementCancelInput;
+  CardReplacementDispatchInput: CardReplacementDispatchInput;
   CardReplacementReason: CardReplacementReason;
   CardReplacementStatus: CardReplacementStatus;
   CardSecretsEncrypted: ResolverTypeWrapper<CardSecretsEncrypted>;
@@ -12605,6 +12714,8 @@ export type ResolversParentTypes = {
   CardProvisioningData: CardProvisioningData;
   CardReplaceInput: CardReplaceInput;
   CardReplacement: CardReplacement;
+  CardReplacementCancelInput: CardReplacementCancelInput;
+  CardReplacementDispatchInput: CardReplacementDispatchInput;
   CardSecretsEncrypted: CardSecretsEncrypted;
   CardSpendingControls: CardSpendingControls;
   CardSpendingLimitRemoveInput: CardSpendingLimitRemoveInput;
@@ -13071,6 +13182,7 @@ export type CardResolvers<ContextType = any, ParentType extends ResolversParentT
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   lastFour?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   monthlyLimitCents?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  openReplacement?: Resolver<Maybe<ResolversTypes['CardReplacement']>, ParentType, ContextType>;
   pinSetAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   shippingAddress?: Resolver<Maybe<ResolversTypes['ShippingAddress']>, ParentType, ContextType>;
   spendingControls?: Resolver<ResolversTypes['CardSpendingControls'], ParentType, ContextType>;
@@ -13163,11 +13275,12 @@ export type CardProvisioningDataResolvers<ContextType = any, ParentType extends 
 
 export type CardReplacementResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardReplacement'] = ResolversParentTypes['CardReplacement']> = {
   cardId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  deliveryOption?: Resolver<ResolversTypes['CardDeliveryOption'], ParentType, ContextType>;
+  deliveryOption?: Resolver<Maybe<ResolversTypes['CardDeliveryOption']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  newCardId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   reason?: Resolver<ResolversTypes['CardReplacementReason'], ParentType, ContextType>;
   requestedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  shippingAddress?: Resolver<ResolversTypes['ShippingAddress'], ParentType, ContextType>;
+  shippingAddress?: Resolver<Maybe<ResolversTypes['ShippingAddress']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['CardReplacementStatus'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
@@ -13720,6 +13833,8 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   cardCreate?: Resolver<ResolversTypes['Card'], ParentType, ContextType, RequireFields<MutationCardCreateArgs, 'input'>>;
   cardPinUpdate?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCardPinUpdateArgs, 'input'>>;
   cardReplace?: Resolver<ResolversTypes['CardReplacement'], ParentType, ContextType, RequireFields<MutationCardReplaceArgs, 'input'>>;
+  cardReplacementCancel?: Resolver<ResolversTypes['CardReplacement'], ParentType, ContextType, RequireFields<MutationCardReplacementCancelArgs, 'input'>>;
+  cardReplacementDispatch?: Resolver<ResolversTypes['CardReplacement'], ParentType, ContextType, RequireFields<MutationCardReplacementDispatchArgs, 'input'>>;
   cardSpendingLimitRemove?: Resolver<ResolversTypes['CardSpendingLimitRemovePayload'], ParentType, ContextType, RequireFields<MutationCardSpendingLimitRemoveArgs, 'input'>>;
   cardSpendingLimitSet?: Resolver<ResolversTypes['CardSpendingLimitSetPayload'], ParentType, ContextType, RequireFields<MutationCardSpendingLimitSetArgs, 'input'>>;
   cardSpendingToggleSet?: Resolver<ResolversTypes['CardSpendingToggleSetPayload'], ParentType, ContextType, RequireFields<MutationCardSpendingToggleSetArgs, 'input'>>;
@@ -14102,7 +14217,7 @@ export type ShippingAddressResolvers<ContextType = any, ParentType extends Resol
   lastName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   line1?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   line2?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  phoneNumber?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  phoneNumber?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   postalCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   region?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
