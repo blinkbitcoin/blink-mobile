@@ -12,6 +12,7 @@ Feature: As a new user, I want to start at once, so that I try Blink without a p
   Scenario: Trial account
     Given I am not logged in
     And the non-custodial feature flag is on
+    And an unrestricted region is active
     When I tap "Create new account"
     And I tap "Custodial"
     And I tap "Continue"
