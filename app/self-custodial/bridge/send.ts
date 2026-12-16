@@ -38,7 +38,11 @@ export const extractOnchainFees = (
 ): OnchainFeeTiers | null => {
   if (__DEV__) {
     const scenario = getDevScenario();
-    if (scenario?.startsWith('send:onchain-fee:') || scenario?.startsWith('send:outcome:')) {
+    if (
+      scenario?.startsWith('send:onchain-fee:') ||
+      scenario?.startsWith('send:outcome:') ||
+      scenario?.startsWith('send:payment-')
+    ) {
       const fee = scenario.startsWith('send:onchain-fee:')
         ? Number(scenario.slice('send:onchain-fee:'.length)) || 500
         : 10;
@@ -128,7 +132,11 @@ export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions)
     if (scenario === 'send:fee-other-error') {
       return Promise.reject(new Error('Fee estimation failed'));
     }
-    if (scenario?.startsWith('send:onchain-fee:') || scenario?.startsWith('send:outcome:')) {
+    if (
+      scenario?.startsWith('send:onchain-fee:') ||
+      scenario?.startsWith('send:outcome:') ||
+      scenario?.startsWith('send:payment-')
+    ) {
       const fee = BigInt(
         scenario.startsWith('send:onchain-fee:')
           ? Number(scenario.slice('send:onchain-fee:'.length)) || 500

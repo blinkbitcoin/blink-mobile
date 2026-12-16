@@ -16,6 +16,8 @@ Feature: As a Blink user, I want to know when a payment is sent but not yet fina
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
+    And I tap "Next"
     And I slide to send
     Then I see "Transaction pending" and "Give it a moment, it should go through soon."
     When I wait 3 seconds

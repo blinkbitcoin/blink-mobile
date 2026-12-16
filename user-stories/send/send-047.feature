@@ -16,5 +16,7 @@ Feature: As a Blink user, I want to see that my payment is on its way, so that a
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"
+    And I enter "1000" sats on the keypad
+    And I tap "Next"
     And I slide to send
     Then the slider reads "Reviewing"

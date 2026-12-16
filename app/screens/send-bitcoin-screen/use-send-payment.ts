@@ -553,8 +553,14 @@ export const useSendPayment = (
               if (scenario === 'send:outcome:success') {
                 return { status: PaymentSendResult.Success };
               }
-              if (scenario === 'send:outcome:queued') {
+              if (
+                scenario === 'send:outcome:queued' ||
+                scenario === 'send:payment-status-pending'
+              ) {
                 return { status: PaymentSendResult.Pending };
+              }
+              if (scenario === 'send:payment-pending') {
+                return new Promise(() => {});
               }
               if (scenario === 'send:outcome:unknown-then-sent') {
                 if (!devUnknownAttemptedRef.current) {

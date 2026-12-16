@@ -1032,7 +1032,11 @@ const createDevScenarioLink = (): ApolloLink =>
     const key = getDevScenario();
     if (key !== 'tx:onchain-broadcast') onchainBroadcastFetches = 0;
     if (!key) return forward(operation);
-    if (key.startsWith('send:onchain-fee:') || key.startsWith('send:outcome:')) {
+    if (
+      key.startsWith('send:onchain-fee:') ||
+      key.startsWith('send:outcome:') ||
+      key.startsWith('send:payment-')
+    ) {
       const amount = key.startsWith('send:onchain-fee:')
         ? Number(key.slice('send:onchain-fee:'.length)) || 500
         : 10;

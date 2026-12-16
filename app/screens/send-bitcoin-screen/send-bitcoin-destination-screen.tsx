@@ -599,6 +599,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
         scenario?.startsWith('send:fee-') ||
         scenario?.startsWith('send:onchain-fee:') ||
         scenario?.startsWith('send:outcome:') ||
+        scenario?.startsWith('send:payment-') ||
         scenario === 'send:own-address'
       )
         return 'bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080';
