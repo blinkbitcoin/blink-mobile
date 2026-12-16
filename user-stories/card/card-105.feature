@@ -14,6 +14,7 @@ Feature: As a cardholder, I want to retry a failed read, so that I see my detail
     And I am on "Blink Card"
     When I tap "Card settings"
     And I tap "Personal Details"
+    And I scroll to "Try Again"
     Then I see "Unexpected error occurred"
     And I see "Try Again"
     And I do not see "Date of birth"

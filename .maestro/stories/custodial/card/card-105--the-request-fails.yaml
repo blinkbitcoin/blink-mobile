@@ -136,6 +136,21 @@ tags:
     commands:
       - tapOn:
           text: Personal Details
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Try Again
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Try Again"'
+    when:
+      notVisible:
+        text: (?-i)Try Again
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Try Again
 - extendedWaitUntil:
     visible:
       text: Unexpected error occurred
