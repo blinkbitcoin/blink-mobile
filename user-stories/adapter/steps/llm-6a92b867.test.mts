@@ -38,6 +38,13 @@ const CASES: readonly (readonly [string, unknown, string | null])[] = [
     'When the user taps the arrow icon on the "Transaction Hash" row',
     [
       {
+        kind: 'scroll',
+        until: {
+          kind: 'a11yLabel',
+          value: 'Open Transaction Hash in browser',
+        },
+      },
+      {
         kind: 'tap',
         target: {
           kind: 'a11yLabel',
@@ -50,6 +57,13 @@ const CASES: readonly (readonly [string, unknown, string | null])[] = [
   [
     'When the user taps the arrow icon on the "Payment Request" row',
     [
+      {
+        kind: 'scroll',
+        until: {
+          kind: 'a11yLabel',
+          value: 'Open Payment Request in browser',
+        },
+      },
       {
         kind: 'tap',
         target: {

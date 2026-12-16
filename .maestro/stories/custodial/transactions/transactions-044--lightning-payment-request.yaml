@@ -131,6 +131,21 @@ tags:
             text: Payment Request
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Open Payment Request in browser
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Open Payment Request in browser"'
+    when:
+      notVisible:
+        text: (?-i)Open Payment Request in browser
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Open Payment Request in browser
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:

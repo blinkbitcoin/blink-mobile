@@ -116,6 +116,21 @@ tags:
           text: OnChain
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Open Transaction Hash in browser
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Open Transaction Hash in browser"'
+    when:
+      notVisible:
+        text: (?-i)Open Transaction Hash in browser
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Open Transaction Hash in browser
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
