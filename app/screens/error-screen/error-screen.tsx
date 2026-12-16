@@ -1,17 +1,14 @@
 import React, { useEffect } from "react"
 import { Alert, View } from "react-native"
-import { getReadableVersion } from "react-native-device-info"
 
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import ContactModal, {
   SupportChannels,
 } from "@app/components/contact-modal/contact-modal"
 import { Screen } from "@app/components/screen"
-import { useAppConfig } from "@app/hooks"
 import useLogout from "@app/hooks/use-logout"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { useAuthenticationContext } from "@app/navigation/navigation-container-wrapper"
-import { isIos } from "@app/utils/helper"
 import { recordAppError } from "@app/utils/error-reporting"
 import { makeStyles, Text } from "@rn-vui/themed"
 
@@ -28,8 +25,6 @@ export const ErrorScreen = ({
   const { logout } = useLogout()
   const { setAppLocked, setAppUnlocked } = useAuthenticationContext()
   const { LL } = useI18nContext()
-  const { appConfig } = useAppConfig()
-  const { name: bankName } = appConfig.galoyInstance
   const styles = useStyles()
 
   useEffect(() => recordAppError(error, { alwaysRecord: true }), [error])
@@ -61,16 +56,6 @@ export const ErrorScreen = ({
     setIsContactModalVisible(!isContactModalVisible)
   }
 
-  const contactMessageBody = LL.support.defaultSupportMessage({
-    os: isIos ? "iOS" : "Android",
-    version: getReadableVersion(),
-    bankName,
-  })
-
-  const contactMessageSubject = LL.support.defaultEmailSubject({
-    bankName,
-  })
-
   return (
     <Screen preset="scroll" style={styles.screenStyle}>
       <View style={styles.imageContainer}>
@@ -100,8 +85,6 @@ export const ErrorScreen = ({
       <ContactModal
         isVisible={isContactModalVisible}
         toggleModal={toggleIsContactModalVisible}
-        messageBody={contactMessageBody}
-        messageSubject={contactMessageSubject}
         supportChannels={[
           SupportChannels.Faq,
           SupportChannels.StatusPage,

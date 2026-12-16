@@ -1,4 +1,3 @@
-import { useCallback } from "react"
 import { getReadableVersion } from "react-native-device-info"
 
 import { useContactSupport } from "@app/hooks/use-contact-support"
@@ -9,16 +8,13 @@ import { isIos } from "@app/utils/helper"
 
 import { MigrationDiagnostic, useMigrationDiagnostics } from "./use-migration-diagnostics"
 
-const EMAIL_DIVIDER = "-".repeat(40)
-
 /**
- * Builds the migration support payload once for the error screen, the clipboard and the
- * email, so the three can never drift. `cardDetails` is what the screen shows: the failure
+ * Builds the migration support payload once for the error screen and the clipboard, so the
+ * two can never drift. `cardDetails` is what the screen shows: the failure
  * reason first, then the account identity. `supportDetailsText` is the full block (the card
- * details plus platform, app version and country) that the copy control and the email body
- * share. The reason value stays an untranslated code, greppable whatever the user's locale;
- * only its label is localized. The email frames the block so the write-here prompt lands
- * last, where mail clients drop the cursor at the end of a mailto body.
+ * details plus platform, app version and country) that the copy control puts on the
+ * clipboard. The reason value stays an untranslated code, greppable whatever the user's
+ * locale; only its label is localized. The support email itself opens blank.
  */
 export const useMigrationSupportEmail = (
   reason: MigrationSupportReason,
@@ -26,7 +22,7 @@ export const useMigrationSupportEmail = (
 ) => {
   const { LL } = useI18nContext()
   const LLSupport = LL.AccountMigration.contactSupport
-  const { composeSupport } = useContactSupport()
+  const { openSupport } = useContactSupport()
   const { countryCode } = useDeviceLocation()
   const diagnostics = useMigrationDiagnostics(custodialAccountId)
   const platform = isIos ? "iOS" : "Android"
@@ -51,19 +47,9 @@ export const useMigrationSupportEmail = (
     .map(({ label, value }) => `${label}: ${value}`)
     .join("\n")
 
-  const sendSupportEmail = useCallback(() => {
-    const body = [
-      LLSupport.emailAccountInfo(),
-      EMAIL_DIVIDER,
-      supportDetailsText,
-      EMAIL_DIVIDER,
-      "",
-      LLSupport.emailDescribeProblem(),
-      "",
-    ].join("\n")
-
-    composeSupport({ subject: LLSupport.emailSubject(), body })
-  }, [LLSupport, supportDetailsText, composeSupport])
+  /** Opens a blank email to support: the app never pre-fills the mail. The details reach
+   *  support through the card's copy control instead. */
+  const sendSupportEmail = openSupport
 
   return { cardDetails, supportDetailsText, sendSupportEmail }
 }

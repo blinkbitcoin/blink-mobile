@@ -1,15 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
-import { getReadableVersion } from "react-native-device-info"
 
 import ContactModal, {
   SupportChannels,
 } from "@app/components/contact-modal/contact-modal"
 import { ErrorMsgBottomSheet } from "@app/components/error-msg-bottom-sheet"
 import { RichText } from "@app/components/rich-text"
-import { useAppConfig } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { isIos } from "@app/utils/helper"
 import { useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles } from "@rn-vui/themed"
@@ -80,8 +77,6 @@ export const AmountEntryErrorSheet: React.FC<Props> = ({
   const styles = useStyles()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const { startOver } = useReviewExits()
-  const { appConfig } = useAppConfig()
-  const bankName = appConfig.galoyInstance.name
   const [isContactOpen, setIsContactOpen] = useState(false)
   // Asked for from the limit's link, and opened only once this sheet's window has gone:
   // React Native can't present one modal while another is still leaving.
@@ -241,12 +236,6 @@ export const AmountEntryErrorSheet: React.FC<Props> = ({
       <ContactModal
         isVisible={isContactOpen}
         toggleModal={() => setIsContactOpen((open) => !open)}
-        messageBody={LL.support.defaultSupportMessage({
-          os: isIos ? "iOS" : "Android",
-          version: getReadableVersion(),
-          bankName,
-        })}
-        messageSubject={LL.support.defaultEmailSubject({ bankName })}
         supportChannels={[
           SupportChannels.Faq,
           SupportChannels.StatusPage,

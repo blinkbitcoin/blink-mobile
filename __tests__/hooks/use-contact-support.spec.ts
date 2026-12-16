@@ -22,6 +22,15 @@ describe("useContactSupport", () => {
     jest.spyOn(Linking, "openURL").mockResolvedValue(true)
   })
 
+  it("exposes no way to pre-fill a support email", () => {
+    const { result } = renderHook(() => useContactSupport())
+
+    expect(Object.keys(result.current).sort()).toEqual([
+      "openSupport",
+      "supportEmailAddress",
+    ])
+  })
+
   it("exposes the configured support email address", () => {
     const { result } = renderHook(() => useContactSupport())
 
@@ -37,19 +46,6 @@ describe("useContactSupport", () => {
     expect(mockCopyToClipboard).not.toHaveBeenCalled()
   })
 
-  it("opens a pre-filled mailto link with the encoded subject and body", async () => {
-    const { result } = renderHook(() => useContactSupport())
-
-    await result.current.composeSupport({
-      subject: "Case 42",
-      body: "Account ID: abc\nOk",
-    })
-
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      `mailto:${SUPPORT_EMAIL}?subject=Case%2042&body=Account%20ID%3A%20abc%0AOk`,
-    )
-  })
-
   it("copies the support address when opening the mailto link rejects (no mail app)", async () => {
     jest.spyOn(Linking, "openURL").mockRejectedValue(new Error("no activity found"))
     const { result } = renderHook(() => useContactSupport())
@@ -57,15 +53,6 @@ describe("useContactSupport", () => {
     await result.current.openSupport()
 
     expect(Linking.openURL).toHaveBeenCalledWith(`mailto:${SUPPORT_EMAIL}`)
-    expect(mockCopyToClipboard).toHaveBeenCalledWith({ content: SUPPORT_EMAIL })
-  })
-
-  it("copies the support address when a pre-filled mailto rejects too", async () => {
-    jest.spyOn(Linking, "openURL").mockRejectedValue(new Error("no activity found"))
-    const { result } = renderHook(() => useContactSupport())
-
-    await result.current.composeSupport({ subject: "s", body: "b" })
-
     expect(mockCopyToClipboard).toHaveBeenCalledWith({ content: SUPPORT_EMAIL })
   })
 })

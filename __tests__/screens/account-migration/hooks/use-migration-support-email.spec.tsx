@@ -14,7 +14,6 @@ const LL = i18nObject("en")
 const LLSupport = LL.AccountMigration.contactSupport
 const SUPPORT_EMAIL = "support@blink.sv"
 const APP_VERSION = "1.2.3-test"
-const DIVIDER = "-".repeat(40)
 
 let mockDetails = {
   accountId: "18A4242",
@@ -62,11 +61,6 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   <TypesafeI18n locale="en">{children}</TypesafeI18n>
 )
 
-const expectedMailto = (body: string) =>
-  `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
-    LLSupport.emailSubject(),
-  )}&body=${encodeURIComponent(body)}`
-
 describe("useMigrationSupportEmail", () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -83,73 +77,25 @@ describe("useMigrationSupportEmail", () => {
     jest.spyOn(Linking, "openURL").mockImplementation(() => Promise.resolve())
   })
 
-  it("opens the structured support email with the full diagnostics", async () => {
+  /** The app never pre-fills a support email: the mail opens blank, whatever the reason,
+   *  and the diagnostics reach support only through the copy control. */
+  it("opens a blank support email with no subject or body", async () => {
     const { result } = renderHook(
       () => useMigrationSupportEmail(MigrationSupportReason.TransferFailed),
-      {
-        wrapper,
-      },
+      { wrapper },
     )
 
     await act(async () => {
       result.current.sendSupportEmail()
     })
 
-    const expectedBody = [
-      LLSupport.emailAccountInfo(),
-      DIVIDER,
-      `${LLSupport.reasonLabel()}: transfer-failed`,
-      `${LLSupport.accountIdLabel()}: 18A4242`,
-      `${LLSupport.pubKeyLabel()}: 02abc123pubkey`,
-      `${LLSupport.usernameLabel()}: satoshin21`,
-      `${LLSupport.emailLabel()}: email@email.com`,
-      `${LLSupport.phoneLabel()}: +1 374 9383 993`,
-      `${LLSupport.platformLabel()}: iOS`,
-      `${LLSupport.appVersionLabel()}: ${APP_VERSION}`,
-      `${LLSupport.countryLabel()}: SV`,
-      DIVIDER,
-      "",
-      LLSupport.emailDescribeProblem(),
-      "",
-    ].join("\n")
-    expect(Linking.openURL).toHaveBeenCalledWith(expectedMailto(expectedBody))
-  })
-
-  it("skips the empty diagnostics and the country when they are unavailable", async () => {
-    mockDetails = { ...mockDetails, username: "", email: "" }
-    mockCountryCode = undefined
-    const { result } = renderHook(
-      () => useMigrationSupportEmail(MigrationSupportReason.TransferFailed),
-      {
-        wrapper,
-      },
-    )
-
-    await act(async () => {
-      result.current.sendSupportEmail()
-    })
-
-    const expectedBody = [
-      LLSupport.emailAccountInfo(),
-      DIVIDER,
-      `${LLSupport.reasonLabel()}: transfer-failed`,
-      `${LLSupport.accountIdLabel()}: 18A4242`,
-      `${LLSupport.pubKeyLabel()}: 02abc123pubkey`,
-      `${LLSupport.phoneLabel()}: +1 374 9383 993`,
-      `${LLSupport.platformLabel()}: iOS`,
-      `${LLSupport.appVersionLabel()}: ${APP_VERSION}`,
-      DIVIDER,
-      "",
-      LLSupport.emailDescribeProblem(),
-      "",
-    ].join("\n")
-    expect(Linking.openURL).toHaveBeenCalledWith(expectedMailto(expectedBody))
+    expect(Linking.openURL).toHaveBeenCalledTimes(1)
+    expect(Linking.openURL).toHaveBeenCalledWith(`mailto:${SUPPORT_EMAIL}`)
   })
 
   /** The gate handover's reason is what tells support this is the locked-without-state
-   *  cohort (#4070) — only the code string in the ticket identifies it, so it has to land
-   *  verbatim in both the on-screen details and the email body. */
-  it("carries the gate handover's locked-without-checkpoint reason verbatim", async () => {
+   *  cohort (#4070); it has to land verbatim in the on-screen details and the copied block. */
+  it("carries the gate handover's locked-without-checkpoint reason verbatim", () => {
     const { result } = renderHook(
       () => useMigrationSupportEmail(MigrationSupportReason.LockedWithoutCheckpoint),
       { wrapper },
@@ -163,19 +109,9 @@ describe("useMigrationSupportEmail", () => {
     expect(result.current.supportDetailsText).toContain(
       `${LLSupport.reasonLabel()}: locked-without-checkpoint`,
     )
-
-    await act(async () => {
-      result.current.sendSupportEmail()
-    })
-
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      expect.stringContaining(
-        encodeURIComponent(`${LLSupport.reasonLabel()}: locked-without-checkpoint`),
-      ),
-    )
   })
 
-  /** The reason no longer travels with the account diagnostics, so it has to survive a
+  /** The reason does not travel with the account diagnostics, so it has to survive a
    *  device that can supply none of them. */
   it("carries the reason even when every account detail is missing", () => {
     mockDetails = { accountId: "", pubKey: "", username: "", email: "", phone: "" }
@@ -184,37 +120,45 @@ describe("useMigrationSupportEmail", () => {
       { wrapper },
     )
 
-    result.current.sendSupportEmail()
-
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      expect.stringContaining(
-        encodeURIComponent(`${LLSupport.reasonLabel()}: start-refused`),
-      ),
+    expect(result.current.supportDetailsText).toContain(
+      `${LLSupport.reasonLabel()}: start-refused`,
     )
   })
 
-  it("labels the platform as Android on non-iOS devices", async () => {
+  it("skips the empty diagnostics and the country when they are unavailable", () => {
+    mockDetails = { ...mockDetails, username: "", email: "" }
+    mockCountryCode = undefined
+    const { result } = renderHook(
+      () => useMigrationSupportEmail(MigrationSupportReason.TransferFailed),
+      { wrapper },
+    )
+
+    expect(result.current.supportDetailsText).toBe(
+      [
+        `${LLSupport.reasonLabel()}: transfer-failed`,
+        `${LLSupport.accountIdLabel()}: 18A4242`,
+        `${LLSupport.pubKeyLabel()}: 02abc123pubkey`,
+        `${LLSupport.phoneLabel()}: +1 374 9383 993`,
+        `${LLSupport.platformLabel()}: iOS`,
+        `${LLSupport.appVersionLabel()}: ${APP_VERSION}`,
+      ].join("\n"),
+    )
+  })
+
+  it("labels the platform as Android on non-iOS devices", () => {
     mockIsIos = false
     const { result } = renderHook(
       () => useMigrationSupportEmail(MigrationSupportReason.TransferFailed),
-      {
-        wrapper,
-      },
+      { wrapper },
     )
 
-    await act(async () => {
-      result.current.sendSupportEmail()
-    })
-
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      expect.stringContaining(
-        encodeURIComponent(`${LLSupport.platformLabel()}: Android`),
-      ),
+    expect(result.current.supportDetailsText).toContain(
+      `${LLSupport.platformLabel()}: Android`,
     )
   })
 
   /** The card shows what failed then who the user is, and stops there: the environment
-   *  metadata is only for the email and the clipboard. */
+   *  metadata is only for the clipboard. */
   it("exposes the card details with the reason first and no environment metadata", () => {
     const { result } = renderHook(
       () => useMigrationSupportEmail(MigrationSupportReason.TransferFailed),
@@ -231,8 +175,8 @@ describe("useMigrationSupportEmail", () => {
     ])
   })
 
-  /** The copyable block is the full support payload the email sends, so the two never drift. */
-  it("exposes the copyable block matching the email with the environment appended", () => {
+  /** The copyable block is the card details with the environment appended. */
+  it("exposes the copyable block with the environment appended", () => {
     const { result } = renderHook(
       () => useMigrationSupportEmail(MigrationSupportReason.TransferFailed),
       { wrapper },
