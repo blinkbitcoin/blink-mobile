@@ -11,9 +11,9 @@ Feature: As a Blink user, I want to silence Blink, so that I get no pushes.
   Scenario: Every category off
     Given I am logged in to a custodial account
     And I am on "Notification settings"
-    When I tap "Payments"
+    When I tap "Transaction alerts"
     And I tap "Circles"
-    And I tap "Price"
-    And I tap "Marketing"
+    And I tap "Price changes"
+    And I tap "Features and updates"
     And I press back
     Then back on Settings the row reads "Notifications: None"
