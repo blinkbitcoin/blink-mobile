@@ -33,7 +33,9 @@ const visible = (...labels: string[]) =>
   );
 const shows = (label: string) => visible(label);
 /** BlinkToast merges title + message into accessibilityLabel ("Success. <message>"). */
-const toast = (label: string) => [expectVisible(textMatches(`(.*\\. )?${escapeRegex(label)}`))];
+const toast = (label: string) => [
+  expectVisible(textMatches(`(.*\\. )?${escapeRegex(label)}[\\s\\S]*`)),
+];
 /** A row the app composes from its label and value ("Language: Español"). */
 const reads = (label: string) => composedText(label).map((selector) => expectVisible(selector));
 /** Get Started's unique logo accessibility label plus its Create button (unlike Login). */

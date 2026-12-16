@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a failed close explained, so that I contact sup
 
   Scenario: Closing fails
     Given I am logged in to a custodial account
-    And Blink is down
+    And dev scenario "account:close-error" is active
     And I am on the account screen
     When I expand "Danger zone"
     And I scroll to and tap "Close account"

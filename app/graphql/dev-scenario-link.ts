@@ -148,6 +148,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
           __typename: 'PaymentSendPayload',
           status: 'PENDING',
           errors: [],
+          transaction: null,
         },
       },
     });
@@ -1092,6 +1093,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       : null,
   'onboarding:kyc-start-fail': (op) =>
     op.operationName === 'kycFlowStart' ? networkError() : null,
+  'account:close-error': (op) => (op.operationName === 'accountDelete' ? networkError() : null),
   'migration:address-error': (op) => (op.operationName === 'addressScreen' ? networkError() : null),
   'send:phone-recipient': (op) =>
     op.operationName === 'accountDefaultWallet'

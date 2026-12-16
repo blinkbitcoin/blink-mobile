@@ -10,9 +10,10 @@ Feature: As a tester, I want no real SMS, so that tests do not cost or wait.
 
   Scenario: Staging
     Given I am not logged in
+    And dev scenario "onboarding:hold-code" is active
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"
     And I type "66667777" into "Phone Number"
     And I press "Send via SMS"
-    Then I see "Code Confirmation"
+    Then I see "6 Digit Code"

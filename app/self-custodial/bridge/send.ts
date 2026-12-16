@@ -265,7 +265,9 @@ export type PrepareLnurlOptions = {
 export const prepareLnurl = (sdk: BreezSdkInterface, options: PrepareLnurlOptions) => {
   if (
     __DEV__ &&
-    (getDevScenario()?.startsWith('sc:fund') || getDevScenario()?.startsWith('sc:both'))
+    (getDevScenario()?.startsWith('sc:fund') ||
+      getDevScenario()?.startsWith('sc:both') ||
+      getDevScenario() === 'send:payment-status-pending')
   ) {
     return Promise.resolve({
       amountSats: options.amount,
@@ -313,13 +315,16 @@ export const executeLnurl = (
 ): Promise<LnurlPayResponse> => {
   if (
     __DEV__ &&
-    (getDevScenario()?.startsWith('sc:fund') || getDevScenario()?.startsWith('sc:both'))
+    (getDevScenario()?.startsWith('sc:fund') ||
+      getDevScenario()?.startsWith('sc:both') ||
+      getDevScenario() === 'send:payment-status-pending')
   ) {
+    const isPending = getDevScenario() === 'send:payment-status-pending';
     return Promise.resolve({
       payment: {
         id: `sc-dev-lnurl-${Date.now()}`,
         paymentType: 0,
-        status: 0,
+        status: isPending ? 1 : 0,
         amount: prepareResponse.amountSats ?? BigInt(1000),
         fees: prepareResponse.feeSats ?? BigInt(1),
         timestamp: BigInt(Math.floor(Date.now() / 1000)),
