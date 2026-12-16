@@ -246,15 +246,75 @@ export const handleCardScenario = (
       if (scenario === 'card:close-error') {
         return of({ data: { cardUpdate: null } });
       }
-      const requestedStatus = (op.variables as { input?: { status?: string } })?.input?.status;
-      if (requestedStatus) statusOverride = requestedStatus;
-      const updatedCard = { ...card, status: statusOverride ?? card.status };
+      const input = (
+        op.variables as {
+          input?: { status?: string; dailyLimitCents?: number; monthlyLimitCents?: number };
+        }
+      )?.input;
+      if (input?.status) statusOverride = input.status;
+      const updatedCard = {
+        ...card,
+        status: statusOverride ?? card.status,
+        ...(input?.dailyLimitCents !== undefined ? { dailyLimitCents: input.dailyLimitCents } : {}),
+        ...(input?.monthlyLimitCents !== undefined
+          ? { monthlyLimitCents: input.monthlyLimitCents }
+          : {}),
+      };
       return of({
         data: {
           cardUpdate: {
             __typename: 'CardPayload',
             card: updatedCard,
             errors: [],
+          },
+        },
+      });
+    }
+    case 'cardSpendingLimitSet': {
+      const input = (
+        op.variables as { input?: { category?: string; period?: string; limitCents?: number } }
+      )?.input;
+      return of({
+        data: {
+          cardSpendingLimitSet: {
+            __typename: 'CardSpendingLimitSetPayload',
+            limit: {
+              __typename: 'CardSpendingLimit',
+              category: input?.category ?? 'ATM',
+              period: input?.period ?? 'DAILY',
+              limitCents: input?.limitCents ?? 20_000,
+            },
+          },
+        },
+      });
+    }
+    case 'cardSpendingLimitRemove': {
+      const input = (op.variables as { input?: { category?: string; period?: string } })?.input;
+      return of({
+        data: {
+          cardSpendingLimitRemove: {
+            __typename: 'CardSpendingLimitRemovePayload',
+            removedLimit: {
+              __typename: 'CardSpendingLimit',
+              category: input?.category ?? 'ATM',
+              period: input?.period ?? 'DAILY',
+              limitCents: 20_000,
+            },
+          },
+        },
+      });
+    }
+    case 'cardSpendingToggleSet': {
+      const input = (op.variables as { input?: { category?: string; enabled?: boolean } })?.input;
+      return of({
+        data: {
+          cardSpendingToggleSet: {
+            __typename: 'CardSpendingToggleSetPayload',
+            toggle: {
+              __typename: 'CardSpendingToggle',
+              category: input?.category ?? 'ATM',
+              enabled: input?.enabled ?? true,
+            },
           },
         },
       });
