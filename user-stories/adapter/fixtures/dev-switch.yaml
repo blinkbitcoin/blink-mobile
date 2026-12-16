@@ -33,7 +33,6 @@ appId: ${APP_ID}
             id: 'Version Build Text'
           speed: 85
           timeout: 60000
-          centerElement: true
       - tapOn:
           id: 'Version Build Text'
           repeat: 3

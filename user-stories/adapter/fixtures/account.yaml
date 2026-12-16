@@ -27,7 +27,6 @@ appId: ${APP_ID}
           element: '^Local$'
           speed: 50
           timeout: 60000
-          centerElement: true
       - tapOn: '^Local$'
       - scrollUntilVisible:
           element:
@@ -100,7 +99,6 @@ appId: ${APP_ID}
           element: '^Local$'
           speed: 50
           timeout: 60000
-          centerElement: true
       - tapOn: '^Local$'
       - scrollUntilVisible:
           element: 'Save changes'
@@ -161,7 +159,6 @@ appId: ${APP_ID}
                 element: '^Local$'
                 speed: 50
                 timeout: 60000
-                centerElement: true
             - tapOn: '^Local$'
             - scrollUntilVisible:
                 element:
@@ -184,7 +181,6 @@ appId: ${APP_ID}
             - tapOn: 'Settings'
             - scrollUntilVisible:
                 element: 'Switch account'
-                centerElement: true
             - tapOn: 'Switch account'
             - tapOn: 'Add account'
       - tapOn: 'Create new account'
@@ -226,7 +222,6 @@ appId: ${APP_ID}
                   id: 'Version Build Text'
                 speed: 85
                 timeout: 60000
-                centerElement: true
             - tapOn:
                 id: 'Version Build Text'
                 repeat: 3
@@ -265,7 +260,6 @@ appId: ${APP_ID}
                   id: 'Version Build Text'
                 speed: 85
                 timeout: 60000
-                centerElement: true
             - tapOn:
                 id: 'Version Build Text'
                 repeat: 3
@@ -302,7 +296,6 @@ appId: ${APP_ID}
                   id: 'Version Build Text'
                 speed: 85
                 timeout: 60000
-                centerElement: true
             - tapOn:
                 id: 'Version Build Text'
                 repeat: 3
