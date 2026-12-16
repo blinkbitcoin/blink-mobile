@@ -553,10 +553,15 @@ export const useSendPayment = (
               if (scenario === 'send:outcome:success') {
                 return { status: PaymentSendResult.Success };
               }
-              if (
-                scenario === 'send:outcome:queued' ||
-                scenario === 'send:payment-status-pending'
-              ) {
+              if (scenario === 'send:outcome:queued') {
+                return {
+                  status: PaymentSendResult.Pending,
+                  extraInfo: {
+                    arrivalAtMempoolEstimate: Math.floor(Date.now() / 1000) + 600,
+                  },
+                };
+              }
+              if (scenario === 'send:payment-status-pending') {
                 return { status: PaymentSendResult.Pending };
               }
               if (scenario === 'send:payment-pending') {
