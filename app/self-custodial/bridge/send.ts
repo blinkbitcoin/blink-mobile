@@ -259,8 +259,20 @@ export type PrepareLnurlOptions = {
   feePolicy?: FeePolicy;
 };
 
-export const prepareLnurl = (sdk: BreezSdkInterface, options: PrepareLnurlOptions) =>
-  sdk.prepareLnurlPay(
+export const prepareLnurl = (sdk: BreezSdkInterface, options: PrepareLnurlOptions) => {
+  if (
+    __DEV__ &&
+    (getDevScenario()?.startsWith('sc:fund') || getDevScenario()?.startsWith('sc:both'))
+  ) {
+    return Promise.resolve({
+      amountSats: options.amount,
+      feeSats: BigInt(1),
+      comment: options.comment,
+      payRequest: options.payRequest,
+      feePolicy: options.feePolicy ?? FeePolicy.FeesExcluded,
+    } as unknown as PrepareLnurlPayResponse);
+  }
+  return sdk.prepareLnurlPay(
     PrepareLnurlPayRequest.create({
       amount: options.amount,
       payRequest: options.payRequest,
@@ -270,6 +282,7 @@ export const prepareLnurl = (sdk: BreezSdkInterface, options: PrepareLnurlOption
       feePolicy: options.feePolicy,
     }),
   );
+};
 
 export const extractLnurlFee = (prepared: PrepareLnurlPayResponse): number =>
   toNumber(prepared.feeSats);
@@ -294,10 +307,26 @@ export const executeLnurl = (
   sdk: BreezSdkInterface,
   prepareResponse: PrepareLnurlPayResponse,
   idempotencyKey?: string,
-): Promise<LnurlPayResponse> =>
-  sdk.lnurlPay(
+): Promise<LnurlPayResponse> => {
+  if (
+    __DEV__ &&
+    (getDevScenario()?.startsWith('sc:fund') || getDevScenario()?.startsWith('sc:both'))
+  ) {
+    return Promise.resolve({
+      payment: {
+        id: `sc-dev-lnurl-${Date.now()}`,
+        paymentType: 0,
+        status: 0,
+        amount: prepareResponse.amountSats ?? BigInt(1000),
+        fees: prepareResponse.feeSats ?? BigInt(1),
+        timestamp: BigInt(Math.floor(Date.now() / 1000)),
+      },
+    } as unknown as LnurlPayResponse);
+  }
+  return sdk.lnurlPay(
     LnurlPayRequest.create({
       prepareResponse,
       idempotencyKey: hasTokenLeg(prepareResponse) ? undefined : idempotencyKey,
     }),
   );
+};
