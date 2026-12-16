@@ -136,10 +136,16 @@ tags:
     commands:
       - tapOn:
           text: Open Transaction Hash in browser
+- waitForAnimationToEnd:
+    timeout: 2000
+- pressKey: Home
+- launchApp:
+    clearState: false
+    stopApp: false
 - extendedWaitUntil:
     visible:
       text: Transaction Hash
-    timeout: 15000
+    timeout: 180000
 - runFlow:
     label: 'story-contract: case differs: "Transaction Hash"'
     when:

@@ -15,4 +15,6 @@ Feature: As a Blink user, I want to open a transaction in a public explorer, so 
     When I open the transaction history
     And I tap text "OnChain"
     And the user taps the arrow icon on the "Transaction Hash" row
+    And I wait 2 seconds
+    And I background and return to the app
     Then I see text "Transaction Hash"

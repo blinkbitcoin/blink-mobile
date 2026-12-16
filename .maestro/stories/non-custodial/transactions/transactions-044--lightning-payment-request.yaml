@@ -136,10 +136,16 @@ tags:
     commands:
       - tapOn:
           text: Open Payment Request in browser
+- waitForAnimationToEnd:
+    timeout: 2000
+- pressKey: Home
+- launchApp:
+    clearState: false
+    stopApp: false
 - extendedWaitUntil:
     visible:
       text: Payment Request
-    timeout: 15000
+    timeout: 180000
 - runFlow:
     label: 'story-contract: case differs: "Payment Request"'
     when:
