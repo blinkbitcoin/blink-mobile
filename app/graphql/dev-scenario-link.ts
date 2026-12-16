@@ -116,15 +116,48 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
         })
       : null,
   'receive:address-error': (op) =>
-    op.operationName === 'onChainAddressCreate' ? networkError() : null,
+    op.operationName === 'onChainAddressCreate'
+      ? of({
+          data: {
+            onChainAddressCreate: {
+              __typename: 'OnChainAddressPayload',
+              address: null,
+              errors: [
+                {
+                  __typename: 'GraphQLApplicationError',
+                  code: 'ADDRESS_CREATE_FAILED',
+                  message: 'Failed to generate address',
+                },
+              ],
+            },
+          },
+        })
+      : null,
   'receive:address-load-error': (op) =>
     op.operationName === 'onChainAddressCreate' || op.operationName === 'onChainAddressCurrent'
       ? networkError()
       : null,
   'receive:address-pending': (op) =>
     op.operationName === 'onChainAddressCreate' ? pendingForever() : null,
-  'receive:invoice-error': (op) =>
-    INVOICE_OPS.has(op.operationName ?? '') ? networkError() : null,
+  'receive:invoice-error': (op) => {
+    const field = op.operationName ?? '';
+    if (!INVOICE_OPS.has(field)) return null;
+    return of({
+      data: {
+        [field]: {
+          __typename: 'LnNoAmountInvoicePayload',
+          invoice: null,
+          errors: [
+            {
+              __typename: 'GraphQLApplicationError',
+              code: 'INVOICE_CREATE_FAILED',
+              message: 'Failed to generate invoice',
+            },
+          ],
+        },
+      },
+    });
+  },
   'receive:invoice-pending': (op) =>
     INVOICE_OPS.has(op.operationName ?? '') ? pendingForever() : null,
   'send:fee-error': (op) => (SEND_FEE_OPS.has(op.operationName ?? '') ? networkError() : null),
@@ -270,7 +303,11 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
         },
       });
     }
-    if (op.operationName === 'apiKeyRevoke') return networkError();
+    if (op.operationName === 'apiKeyRevoke') {
+      return of({
+        errors: [{ message: 'Failed to revoke API key' }],
+      });
+    }
     return null;
   },
   'settings:notifications': (op) => {
@@ -1102,7 +1139,23 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
           },
         })
       : null,
-  'account:close-error': (op) => (op.operationName === 'accountDelete' ? networkError() : null),
+  'account:close-error': (op) =>
+    op.operationName === 'accountDelete'
+      ? of({
+          data: {
+            accountDelete: {
+              __typename: 'AccountDeletePayload',
+              success: false,
+              errors: [
+                {
+                  __typename: 'GraphQLApplicationError',
+                  message: 'Account close failed',
+                },
+              ],
+            },
+          },
+        })
+      : null,
   'migration:address-error': (op) => (op.operationName === 'addressScreen' ? networkError() : null),
   'send:phone-recipient': (op) =>
     op.operationName === 'accountDefaultWallet'
