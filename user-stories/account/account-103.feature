@@ -11,6 +11,7 @@ Feature: As a migrating user, I want to retry or go on, so that a failed check d
 
   Scenario: The address cannot be checked
     Given I am logged in to a custodial account
+    And the non-custodial feature flag is on
     And dev scenario "migration:address-error" is active
     When I open Settings and tap "Move to non-custodial"
     Then I see text "There was an error."

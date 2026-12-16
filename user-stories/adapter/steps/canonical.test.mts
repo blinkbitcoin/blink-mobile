@@ -193,6 +193,17 @@ describe('canonical step matchers', () => {
         [expectVisible(dynamicText('satoshi@blink.sv'))],
         null,
       ],
+      [
+        'Then the slider shows payment progress',
+        [
+          expectVisible(
+            textMatches(
+              'Reviewing|Signing|Finding route|Broadcasting|Checking delivery|Almost there|Any time now|Hang tight|Still on its way',
+            ),
+          ),
+        ],
+        null,
+      ],
       ['Then I see text starting with "Economy"', [expectVisible(textStartsWith('Economy'))], null],
       ['Then I see the "Switch to Bitcoin" icon', [expectVisible(a11y('Switch to Bitcoin'))], null],
       [

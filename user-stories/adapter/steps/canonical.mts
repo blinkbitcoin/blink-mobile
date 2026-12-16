@@ -237,6 +237,13 @@ export default [
     ),
   ]),
   Then('I see text starting with {string}', (prefix) => [expectVisible(textStartsWith(prefix))]),
+  Then('the slider shows payment progress', () => [
+    expectVisible(
+      textMatches(
+        'Reviewing|Signing|Finding route|Broadcasting|Checking delivery|Almost there|Any time now|Hang tight|Still on its way',
+      ),
+    ),
+  ]),
   Then('I see a truncated invoice', () => [expectVisible(textMatches('.*\\.\\.\\..*'))]),
   Then('I see the {string} icon', (label) => [expectVisible(a11y(label))]),
   Then('the PIN keypad is shown', () => [

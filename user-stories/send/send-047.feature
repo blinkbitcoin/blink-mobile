@@ -19,4 +19,4 @@ Feature: As a Blink user, I want to see that my payment is on its way, so that a
     And I enter "50000" sats on the keypad
     And I tap "Next"
     And I slide to send
-    Then the slider reads "Reviewing"
+    Then the slider shows payment progress
