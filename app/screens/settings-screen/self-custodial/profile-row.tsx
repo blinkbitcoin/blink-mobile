@@ -118,7 +118,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
      * Regtest accounts are deletable regardless of funds, so the balance is
      * irrelevant: skip the probe (an SDK connect) and confirm directly.
      */
-    if (isRegtestNetwork(network)) {
+    if (isRegtestNetwork(network) && !(__DEV__ && getDevScenario()?.startsWith('sc:fund'))) {
       setConfirmVisible(true);
       return;
     }

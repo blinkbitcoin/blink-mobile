@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want my dollars moved first, so that they ar
 
   Scenario: A Dollar Balance blocks Incognito
     Given my active account is non-custodial
-    And a Spark dollar token is configured
+    And my Dollar Balance holds $5
     And a funded non-custodial wallet on regtest
     When I open Settings and tap "Mode: Enhanced"
     And I tap "For maximum privacy. Less features."
