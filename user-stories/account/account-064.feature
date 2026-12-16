@@ -12,6 +12,6 @@ Feature: As a non-custodial user, I want a failed switch told, so that I know my
     Given my active account is non-custodial
     When I open Settings and tap "Mode: Enhanced"
     And I go offline
-    And I tap "For maximum privacy. Less features."
+    And I choose Incognito Mode
     And I tap "Continue"
     Then I see text "Connection issue."

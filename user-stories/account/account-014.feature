@@ -15,7 +15,7 @@ Feature: As a non-custodial user, I want to choose how much Blink knows, so that
   Scenario: Switching to Incognito
     Given my active account is non-custodial
     When I open Settings and tap "Mode: Enhanced"
-    And I tap text "Incognito Mode"
+    And I choose Incognito Mode
     And I tap "Continue"
     Then I see text starting with "Switched to Incognito"
     When I wait 3 seconds

@@ -11,5 +11,5 @@ Feature: As a non-custodial user, I want the check done first, so that I am not 
   Scenario: Continue waits for the balance
     Given my active account is non-custodial
     When I open Settings and tap "Mode: Enhanced"
-    And I tap "For maximum privacy. Less features."
+    And I choose Incognito Mode
     Then I see "Continue"

@@ -96,28 +96,8 @@ tags:
     timeout: 15000
 - tapOn:
     text: "Mode: .*"
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Incognito Mode
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Incognito Mode
-- runFlow:
-    label: 'story-contract: case differs: "Incognito Mode"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Incognito Mode
+- tapOn:
+    text: Incognito\s+Mode
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

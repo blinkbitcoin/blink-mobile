@@ -96,28 +96,8 @@ tags:
     timeout: 15000
 - tapOn:
     text: "Mode: .*"
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)For maximum privacy\. Less features\.
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)For maximum privacy\. Less features\.
-- runFlow:
-    label: 'story-contract: case differs: "For maximum privacy. Less features."'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: For maximum privacy\. Less features\.
+- tapOn:
+    text: Incognito\s+Mode
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
