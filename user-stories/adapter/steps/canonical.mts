@@ -135,7 +135,8 @@ export default [
     if (field === 'Phone Number' && value === '66667777') {
       return [
         tap(textStartsWith('+')),
-        type('salv', dynamicText('Enter country name')),
+        wait(500),
+        type('salv'),
         tap(dynamicText('El Salvador (+503)')),
         wait(500),
         hideKeyboard(),

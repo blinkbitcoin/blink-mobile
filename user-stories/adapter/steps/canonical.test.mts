@@ -94,7 +94,8 @@ describe('canonical step matchers', () => {
         'When I type "66667777" into "Phone Number"',
         [
           tap(textStartsWith('+')),
-          type('salv', dynamicText('Enter country name')),
+          wait(500),
+          type('salv'),
           tap(dynamicText('El Salvador (+503)')),
           wait(500),
           hideKeyboard(),
