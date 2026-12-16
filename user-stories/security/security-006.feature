@@ -13,7 +13,6 @@ Feature: As a Blink user, I want one score for my security, so that I know what 
   Scenario: A custodial Level 1 account with nothing set
     Given I am logged in to a custodial account at Level 1
     When I open "Security and Privacy"
-    Then I see text "Security score 0/4"
-    And I see "low"
+    Then I see text "Security score 0/4 - low"
     And I see "Two-factor authentication (2FA)", "Verified email" and "Biometrics/PIN"
     And I see "Hide balance" and "Set"

@@ -124,32 +124,18 @@ tags:
           text: Security and Privacy
 - extendedWaitUntil:
     visible:
-      text: Security score 0/4
+      text: Security score 0/4 - low
     timeout: 15000
 - runFlow:
-    label: 'story-contract: case differs: "Security score 0/4"'
+    label: 'story-contract: case differs: "Security score 0/4 - low"'
     when:
       visible:
-        text: Security score 0/4
+        text: Security score 0/4 - low
       notVisible:
-        text: (?-i)Security score 0/4
+        text: (?-i)Security score 0/4 - low
     commands:
       - assertVisible:
-          text: Security score 0/4
-- extendedWaitUntil:
-    visible:
-      text: low
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "low"'
-    when:
-      visible:
-        text: low
-      notVisible:
-        text: (?-i)low
-    commands:
-      - assertVisible:
-          text: low
+          text: Security score 0/4 - low
 - extendedWaitUntil:
     visible:
       text: Two-factor authentication \(2FA\)
