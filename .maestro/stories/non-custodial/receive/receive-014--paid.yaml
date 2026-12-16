@@ -57,10 +57,6 @@ tags:
       - tapOn:
           text: Receive
 - extendedWaitUntil:
-    visible: __story_contract_sleep__
-    timeout: 1000
-    optional: true
-- extendedWaitUntil:
     visible:
       text: Invoice has been paid
     timeout: 15000
