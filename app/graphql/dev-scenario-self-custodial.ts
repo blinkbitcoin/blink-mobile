@@ -70,6 +70,48 @@ export const parseSelfCustodialScenario = (
   return stickyBalanceOverride;
 };
 
+export const getSyntheticSelfCustodialTransactions = (
+  scenario: string | null,
+): NormalizedTransaction[] => {
+  if (!__DEV__) return [];
+  const override = parseSelfCustodialScenario(scenario);
+  if (!override?.btcSats || override.btcSats <= 0) return [];
+  const nowSec = Math.floor(Date.now() / 1000);
+  return [
+    {
+      id: 'sc-fixture-tx-ln',
+      amount: { amount: override.btcSats, currency: WalletCurrency.Btc },
+      direction: TransactionDirection.Receive,
+      status: TransactionStatus.Completed,
+      timestamp: nowSec - 120,
+      paymentType: PaymentType.Lightning,
+      memo: 'Invoice',
+      sourceAccountType: AccountType.SelfCustodial,
+    },
+    {
+      id: 'sc-fixture-tx-spark',
+      amount: { amount: 500, currency: WalletCurrency.Btc },
+      direction: TransactionDirection.Receive,
+      status: TransactionStatus.Completed,
+      timestamp: nowSec - 240,
+      paymentType: PaymentType.Spark,
+      memo: 'Spark',
+      sourceAccountType: AccountType.SelfCustodial,
+    },
+    {
+      id: 'sc-fixture-tx-note',
+      amount: { amount: 250, currency: WalletCurrency.Btc },
+      direction: TransactionDirection.Receive,
+      status: TransactionStatus.Completed,
+      timestamp: nowSec - 360,
+      paymentType: PaymentType.Lightning,
+      memo: 'Thanks for lunch',
+      lnAddress: 'maria@blink.sv',
+      sourceAccountType: AccountType.SelfCustodial,
+    },
+  ];
+};
+
 export const applySelfCustodialScenarioWallets = (
   wallets: WalletState[],
   override: SelfCustodialScenarioOverride | null,
