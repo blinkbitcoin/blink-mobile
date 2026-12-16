@@ -14,7 +14,6 @@ Feature: As a Blink user, I want to inspect an invoice, so that I can check what
     When I open the transaction history
     And I tap text "1,000"
     And I scroll to "Payment Request"
-    And I swipe up
     And the user taps the arrow icon on the "Payment Request" row
     And I wait 2 seconds
     And I background and return to the app

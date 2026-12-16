@@ -15,6 +15,5 @@ Feature: As a Blink user, I want to copy a transaction's identifiers, so that I 
     When I open the transaction history
     And I tap text "1,000"
     And I scroll to "Preimage / Proof of Payment"
-    And I swipe up
     And the user taps the copy icon on the "Preimage / Proof of Payment" row
-    Then I see text "Preimage / Proof of Payment has been copied to clipboard"
+    Then a toast reads "Preimage / Proof of Payment has been copied to clipboard"
