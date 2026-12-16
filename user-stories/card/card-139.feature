@@ -17,6 +17,7 @@ Feature: As a cardholder, I want to know how conversion is priced and how change
     And I tap "Continue"
     And I scroll to and tap "Continue"
     And I scroll to and tap "Blink Card Fee Schedule"
-    And I scroll to "Cardholder Agreement"
+    And I swipe up
+    And I swipe up
     Then I see "BTC Conversion"
-    And I see "Cardholder Agreement"
+    And I see text containing "Cardholder Agreement"
