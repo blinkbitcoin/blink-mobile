@@ -14,6 +14,6 @@ Feature: As a non-custodial user, I want my dollars moved first, so that they ar
     And a Spark dollar token is configured
     And a funded non-custodial wallet on regtest
     When I open Settings and tap "Mode: Enhanced"
-    And I tap text "Incognito"
+    And I tap "For maximum privacy. Less features."
     And I tap "Continue"
     Then the modal "Transfer your Dollar Balance first" opens

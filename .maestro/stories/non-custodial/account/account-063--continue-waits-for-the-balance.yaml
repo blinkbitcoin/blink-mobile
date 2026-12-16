@@ -102,7 +102,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Incognito
+        text: (?-i)For maximum privacy\. Less features\.
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -110,14 +110,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Incognito
+          text: (?-i)For maximum privacy\. Less features\.
 - runFlow:
-    label: 'story-contract: case differs: "Incognito"'
+    label: 'story-contract: case differs: "For maximum privacy. Less features."'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Incognito
+          text: For maximum privacy\. Less features\.
 - extendedWaitUntil:
     visible:
       text: Continue

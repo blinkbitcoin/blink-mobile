@@ -108,7 +108,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Account ID
+        text: (?-i)Copy
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -116,14 +116,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Account ID
+          text: (?-i)Copy
 - runFlow:
-    label: 'story-contract: case differs: "Account ID"'
+    label: 'story-contract: case differs: "Copy"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Account ID
+          text: Copy
 - extendedWaitUntil:
     visible:
       text: (.*\. )?Copied your account ID to clipboard

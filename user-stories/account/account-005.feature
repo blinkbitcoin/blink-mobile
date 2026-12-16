@@ -12,5 +12,6 @@ Feature: As a Blink user, I want my account ID, so that I can give it to support
   Scenario: Copying the id
     Given I am logged in to a custodial account
     And I am on the account screen
-    When I scroll to and tap "Account ID"
+    When I scroll to "Account ID"
+    And I tap the "Copy" icon
     Then the toast "Copied your account ID to clipboard" appears
