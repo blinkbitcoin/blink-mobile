@@ -12,7 +12,6 @@ Feature: As a Blink user who logged out, I want a clean start, so that the next 
   Scenario: After logging out
     Given I am logged in to a custodial account at Level 1
     And I am on "Account"
-    When I scroll to and tap "Danger zone"
-    And I scroll to and tap "Log out"
+    When I scroll to and tap "Log out"
     And I tap "OK"
     Then the app returns to Get Started

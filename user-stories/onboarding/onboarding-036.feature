@@ -3,7 +3,7 @@
 #
 # onboarding-036: A logout keeps the lock over a stored wallet
 @id:onboarding-036 @area:onboarding @group:get-started @no-shot:none
-@custodial
+@non-custodial
 Feature: As a non-custodial user, I want my wallet still locked after logging out of custodial, so that it stays protected.
 
   A logout lands on the app lock while a non-custodial wallet is still stored on the device and a lock
