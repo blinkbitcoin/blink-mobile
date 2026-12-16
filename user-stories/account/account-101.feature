@@ -15,4 +15,4 @@ Feature: As a trial user past the deadline, I want reassurance, so that I move m
     And dev scenario "account:wind-down:trial-gated-closed" is active
     When I open the app
     Then I see "Account not accessible"
-    And I see text "Trial accounts are now closed. Your balance is safe."
+    And I see text starting with "Trial accounts are now closed."

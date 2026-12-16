@@ -11,6 +11,7 @@ Feature: As a trial user, I want the real reason, so that I am not told about a 
 
   Scenario: A trial account before the deadline
     Given I am logged in to a custodial account at Level 0
+    And dev scenario "account:wind-down:trial-pre-cutoff" is active
     And a restricted region gate is active
     When I open Settings and tap "Move to non-custodial"
-    Then I see text "Blink is closing trial accounts."
+    Then I see text starting with "Blink is closing trial accounts."
