@@ -13,7 +13,6 @@ Feature: As a cardholder, I want to set my physical card's PIN before it arrives
   Scenario: Creating the PIN
     Given a Blink Card backend is available
     When I open "Order physical card"
-    And I tap "Use KYC address as shipping address"
     And I scroll to and tap "Continue"
     And I scroll to and tap "Place order"
     And I tap "Create PIN"

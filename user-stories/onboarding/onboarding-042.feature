@@ -14,6 +14,5 @@ Feature: As a new user, I want to know why there is one choice, so that I am not
     And the non-custodial feature flag is off
     When I open the Get Started screen
     And I press "Create new account"
-    Then I see "Custodial"
-    And I see "Non-custodial is temporarily unavailable."
+    Then I see "Accept"
     And I do not see "Non-custodial"

@@ -14,7 +14,6 @@ Feature: As a cardholder, I want a physical card, so that I can pay in shops.
   Scenario: Ordering
     Given a Blink Card backend is available
     When I open "Order physical card"
-    And I tap "Use KYC address as shipping address"
     And I scroll to and tap "Continue"
     Then I see "Confirm your order"
     And I see "Order summary"

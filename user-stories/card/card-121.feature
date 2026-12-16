@@ -12,7 +12,6 @@ Feature: As a cardholder, I want delivery time and cost before I order, so that 
   Scenario: The delivery
     Given a Blink Card backend is available
     When I open "Order physical card"
-    And I tap "Use KYC address as shipping address"
     And I scroll to and tap "Continue"
     Then I see "Courier delivery"
     And I see text "3-7 business days"

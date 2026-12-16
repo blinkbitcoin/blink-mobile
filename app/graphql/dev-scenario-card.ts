@@ -16,12 +16,12 @@ const FIXTURE_CARD = {
     lastName: 'Nakamoto',
     line1: '100 Bitcoin Way',
     line2: null,
-    city: 'El Zonte',
-    region: 'La Libertad',
-    postalCode: '1501',
-    country: 'El Salvador',
-    countryCode: 'SV',
-    phoneNumber: '+50370001234',
+    city: 'New York',
+    region: 'NY',
+    postalCode: '10001',
+    country: 'United States',
+    countryCode: 'US',
+    phoneNumber: '+12125551234',
   },
   spendingLimits: [
     {
