@@ -12,6 +12,7 @@ Feature: As a Blink user, I want to know why parts of Settings are off, so that 
 
   Scenario: The banner is shown
     Given my active account is non-custodial
+    And my username is "maria"
     And a sanctioned region is active
     When I tap "Close"
     And I tap the "Settings" icon
