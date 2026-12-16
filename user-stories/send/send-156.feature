@@ -20,4 +20,6 @@ Feature: As a non-custodial user, I want a differing earlier payment shown, so t
     And I tap "Next"
     And I slide to send
     Then I see "Your earlier payment to this destination already went through, for a different amount. Check it before sending again."
-    And I see "View transaction"
+    And I see "Home"
+    When I press back
+    Then I see "View transaction"
