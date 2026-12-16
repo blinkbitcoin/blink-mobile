@@ -465,11 +465,15 @@ export const HomeScreen: React.FC = () => {
     transactionEdges: transactionsEdges,
   });
 
+  const isDevUnseenTx = __DEV__ && devScenario === 'home:unseen-tx';
+  const effectiveUnseenAmountText = isDevUnseenTx ? '+$2.00' : unseenAmountText;
   /** Both amount badges live in the same slot under the balance: the unseen-tx
    *  one takes it while it is on screen, the pending row holds it otherwise. */
-  const showUnseenBadge = isOutgoing
-    ? showOutgoingBadge
-    : showIncomingBadge && Boolean(unseenAmountText);
+  const showUnseenBadge = isDevUnseenTx
+    ? true
+    : isOutgoing
+      ? showOutgoingBadge
+      : showIncomingBadge && Boolean(unseenAmountText);
 
   /** Hidden amounts hide this one too: the slot sits directly under the balance the
    *  placeholder replaced, so showing the deposit here would spell out the very figure
@@ -479,7 +483,7 @@ export const HomeScreen: React.FC = () => {
 
   const badgeSlotContent = useBadgeSlotContent({
     showUnseenBadge,
-    unseenKey: latestUnseenTxId,
+    unseenKey: isDevUnseenTx ? 'dev-unseen-tx' : latestUnseenTxId,
     hasPendingAmount,
   });
 
@@ -1004,8 +1008,8 @@ export const HomeScreen: React.FC = () => {
       <View style={styles.badgeSlot}>
         {badgeSlotContent === 'unseen' ? (
           <UnseenTxAmountBadge
-            key={latestUnseenTxId}
-            amountText={unseenAmountText ?? ''}
+            key={isDevUnseenTx ? 'dev-unseen-tx' : latestUnseenTxId}
+            amountText={effectiveUnseenAmountText ?? ''}
             visible={showUnseenBadge}
             onPress={handleUnseenBadgePress}
             isOutgoing={isOutgoing}
