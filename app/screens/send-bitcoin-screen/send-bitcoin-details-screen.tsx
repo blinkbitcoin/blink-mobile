@@ -536,7 +536,20 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
 
     let paymentDetailForConfirmation: PaymentDetail<WalletCurrency> = paymentDetail;
 
-    if (paymentDetail.paymentType === 'lnurl' && !paymentDetail.sendPaymentMutation) {
+    if (__DEV__ && getDevScenario() === 'send:lnurl:wrong-amount') {
+      setLnurlError({
+        title: LL.SendBitcoinScreen.recipientWrongAmountTitle(),
+        message: LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount(),
+        canRetry: false,
+      });
+      return;
+    }
+
+    if (
+      paymentDetail.paymentType === 'lnurl' &&
+      !paymentDetail.sendPaymentMutation &&
+      !(__DEV__ && getDevScenario() === 'send:lnurl:comment')
+    ) {
       // A new request clears the last one's error, so a retry that fails opens the sheet again.
       setLnurlError(undefined);
       try {
