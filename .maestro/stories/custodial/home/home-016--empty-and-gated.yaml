@@ -25,6 +25,13 @@ tags:
 - runScript:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
+      FIXTURE: account
+      FIXTURE_PARAMS: '{"kind":"non-custodial","sparkDollar":"true"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/account.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
       FIXTURE: dev-switch
       FIXTURE_PARAMS: '{"name":"region-gate","on":"true"}'
 - runFlow:

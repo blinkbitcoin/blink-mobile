@@ -10,6 +10,7 @@ Feature: As a Blink user in a gated region, I want the Dollar row to say why it 
   nothing.
 
   Scenario: Empty and gated
-    Given a restricted region gate is active
+    Given a Spark dollar token is configured
+    And a restricted region gate is active
     Then I see "Dollar"
     And I see "not available in your region"
