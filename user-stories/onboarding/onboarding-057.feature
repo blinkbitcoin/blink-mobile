@@ -17,5 +17,6 @@ Feature: As a Blink user in an unsupported country, I want to be told, so that I
     And I press "Use SMS"
     And I tap text "+503"
     And I wait 2 seconds
-    And I tap text "Afghanistan (+93)"
+    And I type "germ"
+    And I tap text "Germany (+49)"
     Then I see "We are unable to support customers in your country."
