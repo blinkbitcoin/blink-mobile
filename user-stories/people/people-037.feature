@@ -12,6 +12,7 @@ Feature: As a Blink user, I want an outage told apart from my account, so that I
   Scenario: Blink's servers are not answering
     Given I am logged in to a custodial account
     And Blink is down
-    When I open "My Circles"
+    When I open "People"
+    And I scroll to and tap "View My Circles"
     Then I see "Blink is unreachable"
     And I see text "Circles needs Blink's servers, which aren't responding right now. Your wallet and funds are unaffected."

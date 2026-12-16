@@ -17,4 +17,4 @@ Feature: As a Blink user, I want even an unexplained refusal shown, so that I kn
     And I start the first lesson
     And I open the quiz question
     And I tap "Digital money"
-    Then I see "Something's Not Right..."
+    Then I see text "Unknown refusal"

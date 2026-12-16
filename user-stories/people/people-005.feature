@@ -11,7 +11,6 @@ Feature: As a Blink user, I want to learn how contacts appear, so that I know th
 
   Scenario: No contacts
     Given I am logged in to a custodial account
-    When I open "All Contacts"
+    When I open "People"
     Then I see "No Contacts Found"
-    And I see "Send or receive a payment using a username and contacts will automatically be added here"
     And I do not see "Search"

@@ -20,7 +20,7 @@ Feature: As a Blink user, I want to be told once, so that every lesson is not in
     And I tap "Continue (No Rewards)"
     And I tap "Keep digging!"
     And I tap "I just earned a “Sat\". What is that?"
-    And I tap "Continue"
+    And I open the quiz question
     And I tap "The smallest unit of Bitcoin"
     Then I see "Keep digging!"
     And I do not see "Reward wallet empty"
