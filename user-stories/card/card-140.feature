@@ -12,8 +12,9 @@ Feature: As a cardholder, I want the fine print one tap away, so that the schedu
 
   Scenario: Collapsing the details
     Given a Blink Card backend is available
-    And I am on "Blink Card"
-    When I tap "Additional fee details"
-    Then I see "Blink Card"
+    And I am on "Card settings"
+    When I scroll to and tap "Fee schedule"
+    And I scroll to and tap "Additional fee details"
+    Then I see "Additional fee details"
     And I do not see "Foreign currency"
     And I do not see "No hidden fees"

@@ -11,6 +11,7 @@ Feature: As a cardholder, I want an outage named as an outage, so that I do not 
 
   Scenario: Blink's servers are not answering
     Given a Blink Card backend is available
+    And Blink is down
     When I open "Blink Card"
     Then I see "Blink is unreachable"
     And I see text "Card needs Blink's servers, which aren't responding right now. Your wallet and funds are unaffected."

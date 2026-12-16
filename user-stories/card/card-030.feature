@@ -10,6 +10,7 @@ Feature: As a signed-out user, I want to be told the card needs a sign-in, so th
   instead of a card.
 
   Scenario: Signed out
-    Given a Blink Card backend is available
-    When I open "Blink Card"
+    Given my active account is non-custodial
+    And a second custodial profile is saved
+    When I open the deep link "blink://card"
     Then I see "Sign in required"
