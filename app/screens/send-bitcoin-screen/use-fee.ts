@@ -1,4 +1,5 @@
 import { gql } from '@apollo/client';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   type GraphQlApplicationError,
   useLnInvoiceFeeProbeMutation,
@@ -15,7 +16,6 @@ import {
 import type { SelfCustodialFeeResult } from '@app/self-custodial/payment-details/send-helpers';
 import type { WalletAmount } from '@app/types/amounts';
 import type { ConvertAmountAdjustment } from '@app/types/payment';
-import { getDevScenario } from '@app/utils/dev-scenario';
 import { reportError } from '@app/utils/error-logging';
 import { useCallback, useEffect, useState } from 'react';
 
