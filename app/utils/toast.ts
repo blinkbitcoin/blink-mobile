@@ -21,6 +21,7 @@ export const toastShow = ({
   onHide,
   type = 'error',
   autoHide,
+  visibilityTime = 4000,
   privateValues = [],
 }: {
   message: ((translations: TranslationFunctions) => string) | string;
@@ -28,6 +29,7 @@ export const toastShow = ({
   onHide?: () => void;
   type?: ToastType;
   autoHide?: boolean;
+  visibilityTime?: number;
   /** Values from the user's own data that the message spells out, such as an account's
    *  address or username: the toast shows them, the analytics event gets a placeholder. */
   privateValues?: readonly string[];
@@ -59,7 +61,7 @@ export const toastShow = ({
     text2: translatedMessage,
     position: 'top',
     onHide,
-    visibilityTime: 4000,
+    visibilityTime,
     autoHide,
   });
 };

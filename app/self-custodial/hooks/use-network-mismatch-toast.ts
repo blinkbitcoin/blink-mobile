@@ -56,6 +56,7 @@ export const useSelfCustodialNetworkMismatchToast = (isFocused = true): void => 
         type: 'error',
         message: LL.SelfCustodialNetworkMismatch.toast({ network: walletNetwork }),
         LL,
+        ...(__DEV__ && devScenario === 'home:network-mismatch' ? { visibilityTime: 10_000 } : {}),
       });
     };
 
