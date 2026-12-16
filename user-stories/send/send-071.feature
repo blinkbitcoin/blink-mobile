@@ -12,4 +12,5 @@ Feature: As a Blink user, I want a malformed amount refused, so that I do not pa
     Given dev scenario "send:clipboard:invalid-amount" is active
     And I am on "Send"
     When I tap "Paste"
+    And I tap "Next"
     Then I see "This contains an invalid amount. Please regenerate with a valid amount."
