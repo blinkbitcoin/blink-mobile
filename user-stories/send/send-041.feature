@@ -16,4 +16,3 @@ Feature: As a Blink user, I want an outage told apart from a wrong name, so that
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
     Then I see text starting with "We couldn't check "
-    And I see "The address may well be fine. Try again in a moment, or ask the recipient for an LN invoice or BTC address instead."

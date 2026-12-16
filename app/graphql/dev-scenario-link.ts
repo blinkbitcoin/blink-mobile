@@ -534,7 +534,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       : null,
   'map:submit-fail-once': (op) => {
     if (op.operationName !== 'btcMapPlaceSubmit') return null;
-    if (btcMapSubmitFails === 0) {
+    if (btcMapSubmitFails < 5) {
       btcMapSubmitFails += 1;
       return networkError();
     }
