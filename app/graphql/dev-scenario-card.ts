@@ -267,6 +267,16 @@ export const handleCardScenario = (
           },
         },
       });
+    case 'kycFlowStart':
+      return of({
+        data: {
+          kycFlowStart: {
+            __typename: 'KycFlowStartPayload',
+            workflowRunId: 'fixture-kyc-run-1',
+            tokenWeb: 'fixture-token-web',
+          },
+        },
+      });
     case 'cardKycStatus':
       if (scenario === 'card:kyc-error') {
         return new Observable((observer) => {
