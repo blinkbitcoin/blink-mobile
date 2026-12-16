@@ -11,7 +11,5 @@ Feature: As a Blink user in a gated region, I want the Dollar row to say why it 
 
   Scenario: Empty and gated
     Given a restricted region gate is active
-    And I am on Home
-    When Home loads
     Then I see "Dollar"
     And I see "not available in your region"

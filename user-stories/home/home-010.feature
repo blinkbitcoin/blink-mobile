@@ -11,8 +11,6 @@ Feature: As a Blink user whose transfers are gated, I want the button kept in pl
 
   Scenario: Region pending
     Given a restricted region gate is active
-    And I am on Home
-    When Home loads
-    And I tap "Transfer"
+    When I tap "Transfer"
     Then I see "Send" and "Receive"
     And I do not see "Transfer funds"

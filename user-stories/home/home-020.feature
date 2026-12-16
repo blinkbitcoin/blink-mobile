@@ -13,7 +13,6 @@ Feature: As a Blink user whose region stopped allowing dollars, I want a one-tap
   Scenario: Custodial
     Given a restricted region gate is active
     And my Dollar Balance holds $5
-    When Home is focused
     Then I see "Dollar Balance is not available in your region"
     And I see text "$5.00"
     When I press "Transfer"

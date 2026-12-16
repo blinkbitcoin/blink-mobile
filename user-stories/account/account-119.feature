@@ -15,7 +15,6 @@ Feature: As a user in an offboard-only region, I want to know I must withdraw, s
     And my Bitcoin Balance holds 1000 sats
     And dev scenario "account:wind-down:offboard-pre-cutoff" is active
     And a restricted region gate is active
-    When I open Home
     Then I see "Important"
     And I see text "Blink cannot offer custodial accounts in your region."
     And there is no "Migrate" button

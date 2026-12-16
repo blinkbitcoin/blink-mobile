@@ -13,6 +13,5 @@ Feature: As a custodial user past the cutoff, I want a reason even without a mig
     Given a sanctioned region is active
     And the non-custodial feature flag is off
     And my account is custodial
-    And I am on Home
     When I tap "Receive"
     Then a toast reads "Receiving is currently disabled."
