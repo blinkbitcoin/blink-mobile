@@ -11,5 +11,5 @@ Feature: As a Blink user, I want a refusal said plainly, so that I am not left w
 
   Scenario: Declined while waiting
     Given a Blink Card backend is available
-    And I am on "Blink Card"
+    When I open the deep link "blink://card/onboarding/declined"
     Then I see "We couldn't approve your card application"

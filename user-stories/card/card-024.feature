@@ -12,5 +12,5 @@ Feature: As a Blink user, I want the app to wait for the issuer's answer with me
 
   Scenario: Approved while waiting
     Given a Blink Card backend is available
-    And I am on "Blink Card"
+    When I open the deep link "blink://card/onboarding/approved"
     Then I see "Your Blink Card is ready!"
