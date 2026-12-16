@@ -284,7 +284,7 @@ export const IncomingTransactionSplashProvider: React.FC<PropsWithChildren> = ({
       if (fired) return;
       const route = navigationRef.isReady() ? navigationRef.getCurrentRoute()?.name : undefined;
       if (!leftHome) {
-        if (route === 'settings' || route === 'security' || route === 'notificationSettings') {
+        if (route === 'security' || route === 'notificationSettings') {
           leftHome = true;
         }
         return;

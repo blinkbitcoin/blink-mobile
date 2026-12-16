@@ -16,8 +16,7 @@ Feature: As a Blink user who changed display currency, I want a sensible focus, 
     And I press back
     And I tap "Transfer"
     And I press back
-    And I tap "Settings"
-    And I scroll to and tap "Display currency"
+    And I open Settings and tap "Display currency"
     And I type "USD" into "Search"
     And I tap text "USD - US Dollar - 🇺🇸"
     And I press back
