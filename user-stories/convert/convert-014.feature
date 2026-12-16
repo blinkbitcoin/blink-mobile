@@ -14,7 +14,6 @@ Feature: As a user with a dollar balance, I want the migration to empty my dolla
     And the non-custodial feature flag is on
     And I am on "Settings"
     When I scroll to and tap "Move to non-custodial"
-    And I tap "I understand"
     And I tap "Transfer"
     Then the top row shows "Dollar" and the bottom row shows "Bitcoin"
     And I see text "100%"
