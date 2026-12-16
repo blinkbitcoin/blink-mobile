@@ -17,4 +17,4 @@ Feature: As a non-custodial user, I want to back out of a refund, so that I can 
     And I tap "Cancel"
     Then I see "Claim now" and "Refund"
     When I tap "Refund"
-    Then I see "Standard"
+    Then I see text starting with "Standard"

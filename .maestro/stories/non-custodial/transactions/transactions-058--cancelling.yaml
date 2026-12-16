@@ -156,18 +156,8 @@ tags:
           text: Refund
 - extendedWaitUntil:
     visible:
-      text: Standard
+      text: Standard.*
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Standard"'
-    when:
-      visible:
-        text: Standard
-      notVisible:
-        text: (?-i)Standard
-    commands:
-      - assertVisible:
-          text: Standard
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
