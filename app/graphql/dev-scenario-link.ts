@@ -283,8 +283,8 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
     );
   },
   'settings:csv-error': (op) =>
-    op.operationName === 'walletCsvTransactions'
-      ? of({ errors: [{ message: 'CSV export failed' }] })
+    op.operationName === 'ExportCsvSetting'
+      ? throwError(() => new Error('CSV export failed'))
       : null,
   'settings:api-revoke-error': (op) => {
     if (op.operationName === 'apiKeys') {
