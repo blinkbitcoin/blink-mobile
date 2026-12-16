@@ -14,6 +14,6 @@ Feature: As a Blink user, I want no echo of the payee's text, so that only what 
     And I am on "Send"
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"
-    And I tap text "1"
+    And I enter "1" sats on the keypad
     And I tap "Next"
     Then I see "Slide to send"
