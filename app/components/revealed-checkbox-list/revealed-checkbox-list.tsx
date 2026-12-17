@@ -7,6 +7,9 @@ import { radius } from "@app/rne-theme/radius"
 import { CheckboxRow } from "@app/components/checkbox-row"
 
 const REVEAL_DURATION_MS = 300
+/** The checkbox-row spec: 14 between box and label, 14/18 label. */
+const ROW_GAP = 14
+const LABEL_LINE_HEIGHT = 18
 
 type Props = {
   labels: readonly string[]
@@ -57,6 +60,8 @@ export const RevealedCheckboxList: React.FC<Props> = ({
               isChecked={checks[index]}
               onPress={() => toggle(index)}
               testID={`${testIdPrefix}-${index}`}
+              gap={ROW_GAP}
+              labelLineHeight={LABEL_LINE_HEIGHT}
             />
           </RevealingCard>
         ) : null,
@@ -90,6 +95,9 @@ const useStyles = makeStyles(({ colors }) => ({
   card: {
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
+    // 10 padding around a 36 content height: 56 for one line, still 56 for two 18 lines.
+    minHeight: 56,
+    justifyContent: "center",
     paddingVertical: 10,
     paddingHorizontal: 14,
   },

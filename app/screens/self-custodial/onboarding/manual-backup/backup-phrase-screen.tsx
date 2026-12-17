@@ -1,12 +1,18 @@
-import React, { useEffect } from "react"
+import React, { useEffect, useLayoutEffect } from "react"
 import { ScrollView, View } from "react-native"
 
 import { makeStyles, Text } from "@rn-vui/themed"
-import { useRoute, RouteProp } from "@react-navigation/native"
+import { useNavigation, useRoute, RouteProp } from "@react-navigation/native"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
 import { radius } from "@app/rne-theme/radius"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { IconTextButton } from "@app/components/icon-text-button"
+import { GaloyTertiaryButton } from "@app/components/atomic/galoy-tertiary-button"
+import {
+  HEADER_ICON_TOUCH_SIZE,
+  headerRightNoGlass,
+  noHeaderRight,
+} from "@app/components/header-no-glass"
 import { WarningCard } from "@app/components/warning-card"
 import { Screen } from "@app/components/screen"
 import { ScreenSecurityGate } from "@app/components/screen-security-gate"
@@ -33,13 +39,14 @@ type BackupPhraseContentProps = {
 }
 
 /** The gate mounts this only once the screenshot guard is actually on — the words
- *  and the Copy button must not exist while registration is pending. */
+ *  and the header Copy action must not exist while registration is pending. */
 const BackupPhraseContent: React.FC<BackupPhraseContentProps> = ({
   step,
   getCountdownDeadline,
 }) => {
   const { LL } = useI18nContext()
   const styles = useStyles()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
 
   const {
     firstCard,
@@ -50,6 +57,28 @@ const BackupPhraseContent: React.FC<BackupPhraseContentProps> = ({
     buttonTitle,
     isButtonDisabled,
   } = useBackupPhrase(step, getCountdownDeadline)
+
+  const copyLabel = LL.BackupScreen.ManualBackup.Phrase.copy()
+
+  useLayoutEffect(() => {
+    navigation.setOptions(
+      headerRightNoGlass(() => (
+        <GaloyTertiaryButton
+          clear
+          title={copyLabel}
+          onPress={handleCopy}
+          containerStyle={styles.headerButton}
+          {...testProps("backup-phrase-copy")}
+          accessibilityLabel={copyLabel}
+        />
+      )),
+    )
+    /** Header options outlive the component that set them — the route keeps the
+     *  last value and unmounting the setter does not revert it. Without this the
+     *  gate would hide the phrase while leaving Copy live in the header, one tap
+     *  away from the clipboard, exactly while the guard is off. */
+    return () => navigation.setOptions(noHeaderRight)
+  }, [navigation, copyLabel, handleCopy, styles])
 
   const renderWord = (word: string, index: number) => (
     <View key={index} style={styles.wordRow}>
@@ -79,13 +108,6 @@ const BackupPhraseContent: React.FC<BackupPhraseContentProps> = ({
         </View>
 
         <SparkCompatibleInfo />
-
-        <IconTextButton
-          icon="copy-paste"
-          label={LL.BackupScreen.ManualBackup.Phrase.copy()}
-          onPress={handleCopy}
-          testID="backup-phrase-copy"
-        />
       </ScrollView>
 
       <View style={styles.buttonsContainer}>
@@ -137,6 +159,15 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingTop: 10,
     paddingBottom: 20,
     gap: 20,
+  },
+  // The header touch box. `hitSlop` can't reach past the native header item, so the
+  // box itself grows, its text kept against the right edge where it was.
+  headerButton: {
+    marginRight: 16,
+    minWidth: HEADER_ICON_TOUCH_SIZE,
+    minHeight: HEADER_ICON_TOUCH_SIZE,
+    alignItems: "flex-end",
+    justifyContent: "center",
   },
   seedWords: {
     gap: 20,

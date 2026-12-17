@@ -1,7 +1,9 @@
 import React from "react"
+import { StyleSheet } from "react-native"
 import { render, fireEvent, waitFor } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { i18nObject } from "@app/i18n/i18n-util"
+import { HEADER_ICON_TOUCH_SIZE } from "@app/components/header-no-glass"
 
 import { BackupPhraseScreen } from "@app/screens/self-custodial/onboarding/manual-backup/backup-phrase-screen"
 import { ContextForScreen, ContextForScreenWithTheme } from "../../../helper"
@@ -40,6 +42,13 @@ const deferred = <T,>() => {
     reject = rej
   })
   return { promise, resolve, reject }
+}
+
+const renderHeaderRight = () => {
+  const calls = mockSetOptions.mock.calls
+  const lastOptions = calls[calls.length - 1]?.[0]
+  if (!lastOptions?.headerRight) throw new Error("headerRight was not set")
+  return render(<ContextForScreen>{lastOptions.headerRight()}</ContextForScreen>)
 }
 
 const mockCopyToClipboard = jest.fn()
@@ -100,7 +109,7 @@ describe("BackupPhraseScreen", () => {
     mockLeaseReady = Promise.resolve()
   })
 
-  /** The screen shows the mnemonic and a Copy button; until the screen
+  /** The screen shows the mnemonic and a header Copy action; until the screen
    *  guard is actually on, none of that may exist — a pending or failed
    *  registration must not paint the seed words. */
   describe("screen security gate", () => {
@@ -108,7 +117,7 @@ describe("BackupPhraseScreen", () => {
       const registration = deferred<void>()
       mockLeaseReady = registration.promise
 
-      const { queryByText, queryByTestId, findByText } = render(
+      const { queryByText, findByText } = render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
@@ -116,7 +125,7 @@ describe("BackupPhraseScreen", () => {
       await flushEffects()
 
       expect(queryByText("youth")).toBeNull()
-      expect(queryByTestId("backup-phrase-copy")).toBeNull()
+      expect(mockSetOptions).not.toHaveBeenCalled()
 
       registration.resolve(undefined)
       expect(await findByText("youth")).toBeTruthy()
@@ -385,16 +394,16 @@ describe("BackupPhraseScreen", () => {
   })
 
   describe("shared", () => {
-    it("renders Copy in the body, not in the header", async () => {
-      const { getByTestId } = render(
+    it("renders copy button in the header", async () => {
+      render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
       )
       await flushEffects()
 
-      expect(getByTestId("backup-phrase-copy")).toBeTruthy()
-      expect(mockSetOptions).not.toHaveBeenCalled()
+      const { getByText } = renderHeaderRight()
+      expect(getByText(LL.BackupScreen.ManualBackup.Phrase.copy())).toBeTruthy()
     })
 
     it("calls copyToClipboard when copy button is pressed", async () => {
@@ -406,7 +415,8 @@ describe("BackupPhraseScreen", () => {
       await flushEffects()
 
       await waitFor(() => expect(getByText("youth")).toBeTruthy())
-      fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.copy()))
+      const { getByText: getHeaderText } = renderHeaderRight()
+      fireEvent.press(getHeaderText(LL.BackupScreen.ManualBackup.Phrase.copy()))
       expect(mockCopyToClipboard).toHaveBeenCalledWith(
         expect.objectContaining({
           content: expect.stringContaining("youth"),
@@ -416,17 +426,28 @@ describe("BackupPhraseScreen", () => {
     })
 
     it("announces the Copy button by its visible label, not the test id", async () => {
-      const { getByTestId } = render(
+      render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
       )
       await flushEffects()
 
-      // `testProps` sets accessibilityLabel to the test id; the label must win.
-      expect(getByTestId("backup-phrase-copy").props.accessibilityLabel).toBe(
+      const { getByTestId } = renderHeaderRight()
+      const button = getByTestId("backup-phrase-copy")
+      // `testProps` sets accessibilityLabel to the test id; the explicit
+      // accessibilityLabel after the spread must win.
+      expect(button.props.accessibilityLabel).toBe(
         LL.BackupScreen.ManualBackup.Phrase.copy(),
       )
+      // `hitSlop` never reaches past the native header item, so the box itself is 48dp.
+      expect(button.props.hitSlop).toBeUndefined()
+      expect(StyleSheet.flatten(button.props.style)).toMatchObject({
+        minWidth: HEADER_ICON_TOUCH_SIZE,
+        minHeight: HEADER_ICON_TOUCH_SIZE,
+        alignItems: "flex-end",
+        justifyContent: "center",
+      })
     })
 
     it("renders spark compatible link", async () => {
@@ -467,5 +488,24 @@ describe("BackupPhraseScreen", () => {
 
       expect(getByText(LL.BackupScreen.ManualBackup.Phrase.doNotShare())).toBeTruthy()
     })
+  })
+
+  /** setOptions has no owner: the route keeps the last value, so a header action
+   *  installed by gated content outlives the unmount that was supposed to hide it. */
+  it("clears the Copy action from the header when the content unmounts", async () => {
+    const { unmount } = render(
+      <ContextForScreen>
+        <BackupPhraseScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+    expect(mockSetOptions).toHaveBeenCalled()
+
+    unmount()
+
+    const calls = mockSetOptions.mock.calls
+    expect(calls[calls.length - 1]?.[0]).toEqual(
+      expect.objectContaining({ headerRight: undefined }),
+    )
   })
 })

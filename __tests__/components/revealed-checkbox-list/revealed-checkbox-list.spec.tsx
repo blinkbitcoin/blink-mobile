@@ -1,4 +1,5 @@
 import React from "react"
+import { StyleSheet } from "react-native"
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { ThemeProvider } from "@rn-vui/themed"
 
@@ -18,6 +19,17 @@ const renderList = (onAllCheckedChange: (allChecked: boolean) => void = jest.fn(
   )
 
 describe("RevealedCheckboxList", () => {
+  it("draws each row at the 56 spec height with an 18 label line", () => {
+    renderList()
+
+    let card = screen.getByRole("checkbox").parent
+    while (card && !StyleSheet.flatten(card.props.style)?.minHeight) card = card.parent
+    expect(StyleSheet.flatten(card?.props.style)).toMatchObject({ minHeight: 56 })
+    expect(StyleSheet.flatten(screen.getByText("First").props.style)).toMatchObject({
+      lineHeight: 18,
+    })
+  })
+
   it("reveals only the first checkbox until each preceding one is checked", () => {
     renderList()
 
