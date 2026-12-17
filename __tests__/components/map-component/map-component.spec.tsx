@@ -9,6 +9,7 @@ import { BtcMapPlace, useBtcMapPlaceNames, useBtcMapPlaces } from "@app/btcmap"
 import MapComponent from "@app/components/map-component"
 import MapStyles from "@app/components/map-component/map-styles.json"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { BAR_HEIGHT } from "@app/navigation/bottom-tab-bar-style"
 import { getUserRegion } from "@app/screens/map-screen/functions"
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"
 
@@ -235,8 +236,13 @@ jest.mock("@app/btcmap/use-place-submission", () => ({
 // colours, which cannot be flipped from a test; this can, which is how a
 // switch to dark while the map screen stays mounted is played out here.
 let mockTabBarStyle: unknown = { backgroundColor: "light" }
+const mockUseBottomTabBarStyle = jest.fn(
+  (_options?: { overContent?: boolean }) => mockTabBarStyle,
+)
 jest.mock("@app/navigation/bottom-tab-bar-style", () => ({
-  useBottomTabBarStyle: () => mockTabBarStyle,
+  BAR_HEIGHT: jest.requireActual("@app/navigation/bottom-tab-bar-style").BAR_HEIGHT,
+  useBottomTabBarStyle: (options?: { overContent?: boolean }) =>
+    mockUseBottomTabBarStyle(options),
 }))
 
 const mockedPlaces = useBtcMapPlaces as jest.MockedFunction<typeof useBtcMapPlaces>
@@ -286,14 +292,19 @@ const renderMap = (props: Partial<React.ComponentProps<typeof MapComponent>> = {
 
 const Tab = createBottomTabNavigator()
 
-/** The map as the app mounts it: a tab whose bar is sized the way root-navigator.tsx sizes it. */
+/** The map as the app mounts it: a tab whose bar is sized and laid over it the way
+ *  root-navigator.tsx does. */
 const renderMapInTabs = () =>
   render(
     <ContextForScreen>
       <Tab.Navigator
         screenOptions={{
           headerShown: false,
-          tabBarStyle: { height: 60 + mockBottomInset, paddingBottom: mockBottomInset },
+          tabBarStyle: {
+            height: BAR_HEIGHT + mockBottomInset,
+            paddingBottom: mockBottomInset,
+            position: "absolute",
+          },
         }}
       >
         <Tab.Screen name="Map">
@@ -446,19 +457,43 @@ describe("MapComponent", () => {
     })
   })
 
-  it("keeps the bottom controls 20 above the tab bar, which already took the system bar", async () => {
+  it("keeps the bottom controls and the attribution 20 above the tab bar the map runs under", async () => {
     // Rendered in a real tab navigator, so the offset comes from the bar it
-    // actually sits on rather than from what the test assumes about it.
+    // actually sits on rather than from what the test assumes about it. The
+    // bar is 73 + 34 here, and it already took the system bar.
     mockBottomInset = 34
     const { getByTestId } = renderMapInTabs()
 
     await waitFor(() => expect(getByTestId("location-button-anchor")).toBeTruthy())
     expect(
       StyleSheet.flatten(getByTestId("location-button-anchor").props.style),
-    ).toMatchObject({ bottom: 20 })
+    ).toMatchObject({ bottom: 127 })
     expect(StyleSheet.flatten(getByTestId("open-add-place").props.style)).toMatchObject({
-      bottom: 20,
+      bottom: 127,
     })
+    expect(capturedMapProps?.mapPadding).toEqual({
+      top: 0,
+      right: 0,
+      bottom: 107,
+      left: 0,
+    })
+  })
+
+  it("gives the map back the bar's space while a place is being added", async () => {
+    // The bar is hidden and the form sits below the map, so nothing covers the
+    // map's bottom edge any more.
+    mockBottomInset = 34
+    const { getByTestId } = renderMapInTabs()
+
+    await waitFor(() => expect(getByTestId("open-add-place")).toBeTruthy())
+    fireEvent.press(getByTestId("open-add-place"))
+
+    await waitFor(() =>
+      expect(
+        StyleSheet.flatten(getByTestId("location-button-anchor").props.style),
+      ).toMatchObject({ bottom: 20 }),
+    )
+    expect(capturedMapProps?.mapPadding).toEqual({ top: 0, right: 0, bottom: 0, left: 0 })
   })
 
   it("keeps the bottom controls 20 past the system bar where no tab bar is under the map", async () => {
@@ -474,6 +509,12 @@ describe("MapComponent", () => {
     ).toMatchObject({ bottom: 54 })
     expect(StyleSheet.flatten(getByTestId("open-add-place").props.style)).toMatchObject({
       bottom: 54,
+    })
+    expect(capturedMapProps?.mapPadding).toEqual({
+      top: 0,
+      right: 0,
+      bottom: 34,
+      left: 0,
     })
   })
 
@@ -1469,6 +1510,14 @@ describe("MapComponent add-place tab bar", () => {
     fireEvent.press(getByTestId("open-add-place"))
 
     await waitFor(() => expect(tabBarStyles()).toContainEqual({ display: "none" }))
+  })
+
+  it("restores the bar laid over the map, as the navigator gives it to this tab", async () => {
+    renderMap()
+
+    await waitFor(() => expect(tabBarStyles()).toHaveLength(1))
+    expect(mockUseBottomTabBarStyle).toHaveBeenCalledWith({ overContent: true })
+    expect(mockUseBottomTabBarStyle).not.toHaveBeenCalledWith(undefined)
   })
 
   it("puts the bar back with the navigator's own style, not with nothing", async () => {

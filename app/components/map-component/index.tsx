@@ -103,7 +103,7 @@ export default function MapComponent({
   const insets = useSafeAreaInsets()
   const navigation =
     useNavigation<BottomTabNavigationProp<PrimaryStackParamList, "Map">>()
-  const tabBarStyle = useBottomTabBarStyle()
+  const tabBarStyle = useBottomTabBarStyle({ overContent: true })
   const styles = useStyles({ topInset: insets.top })
   const client = useApolloClient()
   const { LL } = useI18nContext()
@@ -150,13 +150,21 @@ export default function MapComponent({
   // Where the place being added was fixed by the panel's Continue, or null
   // while the pin is still being aimed. See `PinnedPlaceMarker`.
   const [pinnedLocation, setPinnedLocation] = React.useState<LatLng | null>(null)
-  // The map's bottom edge is the screen's only when nothing is drawn below it.
-  // The tab bar and the add-place form each already pay for the system bar, so
-  // adding it again would lift the controls past 20. Read from the context
-  // rather than useBottomTabBarHeight, which throws outside a tab navigator.
+  // The map runs to the bottom of the screen, under the tab bar, so whatever is
+  // drawn on it is lifted by the bar's height. The add-place form sits below
+  // the map instead, with the bar hidden, and already pays for the system bar
+  // itself; with neither, the controls clear the system bar. Read from the
+  // context rather than useBottomTabBarHeight, which throws outside a tab
+  // navigator.
   const tabBarHeight = React.useContext(BottomTabBarHeightContext) ?? 0
-  const bottomControlOffset =
-    MAP_CONTROL_INSET + (tabBarHeight > 0 || isAddingPlace ? 0 : insets.bottom)
+  const mapBottomInset = isAddingPlace ? 0 : tabBarHeight || insets.bottom
+  const bottomControlOffset = MAP_CONTROL_INSET + mapBottomInset
+  // Keeps the basemap's attribution above the bar, and centres the camera on
+  // the part of the map that shows.
+  const mapPadding = React.useMemo(
+    () => ({ top: 0, right: 0, bottom: mapBottomInset, left: 0 }),
+    [mapBottomInset],
+  )
   // Read by the submit handler after its awaits, when the attempt may have been
   // closed, and by the cluster handler, which has to stay a stable callback.
   // Synced in an effect rather than during render: writing a ref in the render
@@ -219,8 +227,8 @@ export default function MapComponent({
   })
 
   // The collision pass works in screen space, so it needs the size of the view
-  // the region is drawn into — the map's own, not the window's, since the tab
-  // bar below it is not map.
+  // the region is drawn into — the map's own, not the window's. The tab bar is
+  // drawn over the map's bottom edge, so that strip is still map.
   const [viewport, setViewport] = React.useState<Viewport | null>(null)
   const handleLayout = React.useCallback(({ nativeEvent }: LayoutChangeEvent) => {
     const { width, height } = nativeEvent.layout
@@ -390,13 +398,14 @@ export default function MapComponent({
   // the form is filled in — so the bar is taken away rather than drawn over.
   //
   // Set on the way back too, rather than restored from a cleanup, and to the
-  // navigator's own style rather than to nothing: `setOptions` merges over
-  // `screenOptions` instead of falling back to them, and it outlives the effect
-  // that set it. A cleanup would leave this screen holding whichever style was
-  // current the moment the panel closed — switch to dark afterwards and every
-  // other tab's bar repaints from the navigator while the map's stays light.
-  // Owning the option on every run instead means the theme is followed for
-  // free, and nothing is written to a screen that has already been torn down.
+  // style the navigator gives this tab rather than to nothing: `setOptions`
+  // merges over `screenOptions` instead of falling back to them, and it
+  // outlives the effect that set it. A cleanup would leave this screen holding
+  // whichever style was current the moment the panel closed — switch to dark
+  // afterwards and every other tab's bar repaints from the navigator while the
+  // map's stays light. Owning the option on every run instead means the theme
+  // is followed for free, and nothing is written to a screen that has already
+  // been torn down.
   React.useEffect(() => {
     navigation.setOptions({ tabBarStyle: isAddingPlace ? HIDDEN_TAB_BAR : tabBarStyle })
   }, [isAddingPlace, navigation, tabBarStyle])
@@ -541,6 +550,7 @@ export default function MapComponent({
           ref={mapViewRef}
           style={styles.map}
           onLayout={handleLayout}
+          mapPadding={mapPadding}
           showsUserLocation={permissionsStatus === RESULTS.GRANTED}
           showsMyLocationButton={false}
           initialRegion={userLocation}
@@ -699,10 +709,10 @@ const useStyles = makeStyles(({ colors }, { topInset }: { topInset: number }) =>
 
   // Everything drawn on the map is positioned inside this rather than over the
   // whole screen, so that "the bottom of the map" means the top of the form
-  // while one is open and the top of the tab bar when none is. The pin's
-  // centre — which is the coordinate being submitted — comes out right for the
-  // same reason: it is the centre of the map view, whatever height that view
-  // currently has.
+  // while one is open and the screen's bottom edge, under the tab bar, when
+  // none is. The pin's centre — which is the coordinate being submitted —
+  // comes out right for the same reason: it is the centre of the map view,
+  // whatever height that view currently has.
   mapArea: { flex: 1 },
 
   statusPill: {
