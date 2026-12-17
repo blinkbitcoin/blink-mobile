@@ -138,7 +138,7 @@ type Props = {
   route: RouteProp<RootStackParamList, "transactionDetail">
 }
 
-const CUSTOM_LABEL_MAX_LENGTH = 140
+const NOTE_TO_SELF_MAX_LENGTH = 140
 const LIGHTNING_DECODER_URL = "https://dev.blink.sv/decode?invoice="
 const EMPTY_VALUE = "-"
 
@@ -151,8 +151,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
   const viewRef = React.useRef<ViewShotRef>(null)
   const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef)
-  // Not saved yet: the label lives only while the screen is open
-  const [customLabel, setCustomLabel] = React.useState("")
+  // Not saved yet: the note to self lives only while the screen is open
+  const [noteToSelf, setNoteToSelf] = React.useState("")
   const [advancedOpen, setAdvancedOpen] = React.useState(false)
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
@@ -653,8 +653,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             </View>
 
             <NoteInput
-              value={customLabel}
-              onChangeText={setCustomLabel}
+              value={noteToSelf}
+              onChangeText={setNoteToSelf}
               editable
               big={false}
               fontSize={14}
@@ -664,8 +664,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               limitBorder
               placeholder={LL.TransactionDetailScreen.addNoteToSelf()}
               placeholderTextColor={colors.textMuted}
-              maxLength={CUSTOM_LABEL_MAX_LENGTH}
-              style={styles.labelField}
+              maxLength={NOTE_TO_SELF_MAX_LENGTH}
+              style={styles.noteToSelfField}
             />
           </View>
 
@@ -914,7 +914,7 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: "center",
   },
 
-  labelField: {
+  noteToSelfField: {
     borderRadius: 8,
     paddingLeft: 14,
     paddingRight: 10,

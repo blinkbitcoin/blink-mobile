@@ -98,19 +98,19 @@ describe("NoteInput focus", () => {
 })
 
 describe("NoteInput with its own placeholder", () => {
-  /** A field that is not a note (the transaction's custom label) must not read as one. */
+  /** A field that is not a note (the transaction's note to self) must not read as one. */
   it("shows and reads the placeholder instead of Add note", () => {
     render(
       <TypesafeI18n locale="en">
         <ThemeProvider theme={theme}>
-          <NoteInput editable value="" placeholder="Custom label" maxLength={140} />
+          <NoteInput editable value="" placeholder="Add note to self" maxLength={140} />
         </ThemeProvider>
       </TypesafeI18n>,
     )
     const input = screen.getByTestId("add-note")
 
-    expect(input.props.placeholder).toBe("Custom label")
-    expect(input.props.accessibilityLabel).toBe("Custom label")
+    expect(input.props.placeholder).toBe("Add note to self")
+    expect(input.props.accessibilityLabel).toBe("Add note to self")
     expect(input.props.maxLength).toBe(140)
   })
 
