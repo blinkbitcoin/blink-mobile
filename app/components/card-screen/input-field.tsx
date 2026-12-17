@@ -326,8 +326,9 @@ const useStyles = makeStyles(({ colors }, props: StyleProps) => {
     helperSpacing: {
       marginTop: 3,
     },
+    // Figma's field-to-error-line gap; the line carries its own 3 above the text.
     errorBoxSpacing: {
-      marginTop: spacing.sm,
+      marginTop: spacing.xs,
     },
     helperTextContainer: {
       minHeight: 13,
