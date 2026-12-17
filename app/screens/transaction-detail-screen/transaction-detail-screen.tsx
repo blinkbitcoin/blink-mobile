@@ -26,15 +26,15 @@ import {
 import { useHideAmount } from "@app/graphql/hide-amount-context"
 import { useAppConfig, useClipboard, useTransactionSeenState } from "@app/hooks"
 import { useScreenshot } from "@app/hooks/use-screenshot"
-import { useTransactionLabel } from "@app/hooks/use-transaction-label"
+import { useTransactionNoteToSelf } from "@app/hooks/use-transaction-note-to-self"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { useSelfCustodialTransactionFragments } from "@app/self-custodial/hooks/use-self-custodial-transaction-fragments"
 import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
-import { TransactionLabelNoticeModal } from "@app/self-custodial/components/transaction-label-notice-modal"
+import { TransactionNoteToSelfNoticeModal } from "@app/self-custodial/components/transaction-note-to-self-notice-modal"
 import { toWalletAmount } from "@app/types/amounts"
 import { NO_TRANSACTIONS, PaymentType } from "@app/types/transaction"
-import { TRANSACTION_LABEL_MAX_LENGTH } from "@app/types/transaction-label"
+import { TRANSACTION_NOTE_TO_SELF_MAX_LENGTH } from "@app/types/transaction-note-to-self"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
@@ -168,13 +168,13 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const { txid } = route.params
   // Saved on this device for self-custodial; custodial keeps it only while the screen is open
   const {
-    label: customLabel,
-    setLabel: setCustomLabel,
-    save: saveLabel,
-    onFocus: onLabelFocus,
-    isNoticeVisible: isLabelNoticeVisible,
-    dismissNotice: dismissLabelNotice,
-  } = useTransactionLabel(txid)
+    noteToSelf,
+    setNoteToSelf,
+    save: saveNoteToSelf,
+    onFocus: onNoteToSelfFocus,
+    isNoticeVisible: isNoteToSelfNoticeVisible,
+    dismissNotice: dismissNoteToSelfNotice,
+  } = useTransactionNoteToSelf(txid)
 
   const { data: homeData } = useHomeAuthedQuery({ fetchPolicy: "cache-only" })
 
@@ -667,14 +667,14 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             </View>
 
             <NoteInput
-              value={customLabel}
+              value={noteToSelf}
               onChangeText={(text) => {
-                setCustomLabel(text)
+                setNoteToSelf(text)
                 // The clear icon empties the field without a blur
-                if (!text) saveLabel()
+                if (!text) saveNoteToSelf()
               }}
-              onBlur={saveLabel}
-              onFocus={onLabelFocus}
+              onBlur={saveNoteToSelf}
+              onFocus={onNoteToSelfFocus}
               editable
               big={false}
               fontSize={14}
@@ -684,7 +684,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               limitBorder
               placeholder={LL.TransactionDetailScreen.addNoteToSelf()}
               placeholderTextColor={colors.textMuted}
-              maxLength={TRANSACTION_LABEL_MAX_LENGTH}
+              maxLength={TRANSACTION_NOTE_TO_SELF_MAX_LENGTH}
               style={styles.noteToSelfField}
             />
           </View>
@@ -820,9 +820,9 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             screen and only while the capture runs. */}
         {isTakingScreenshot && <TransactionReceipt ref={viewRef} {...receipt} />}
 
-        <TransactionLabelNoticeModal
-          isVisible={isLabelNoticeVisible}
-          onDismiss={dismissLabelNotice}
+        <TransactionNoteToSelfNoticeModal
+          isVisible={isNoteToSelfNoticeVisible}
+          onDismiss={dismissNoteToSelfNotice}
         />
 
         {/* Centred on the close button. */}

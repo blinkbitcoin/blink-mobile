@@ -134,13 +134,13 @@ export const mockDisplayCurrency = () => ({
 })
 
 /** The note-to-self field's hook as plain screen state: the screen specs don't test
- *  where a label is kept (use-transaction-label.spec.ts does). */
-export const mockTransactionLabel = () => ({
-  useTransactionLabel: () => {
-    const [label, setLabel] = React.useState("")
+ *  where a note to self is kept (use-transaction-note-to-self.spec.ts does). */
+export const mockTransactionNoteToSelf = () => ({
+  useTransactionNoteToSelf: () => {
+    const [noteToSelf, setNoteToSelf] = React.useState("")
     return {
-      label,
-      setLabel,
+      noteToSelf,
+      setNoteToSelf,
       save: () => {},
       onFocus: () => {},
       isNoticeVisible: false,

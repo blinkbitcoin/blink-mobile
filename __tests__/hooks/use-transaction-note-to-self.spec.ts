@@ -2,7 +2,7 @@ import { Keyboard } from "react-native"
 
 import { act, renderHook, waitFor } from "@testing-library/react-native"
 
-import { useTransactionLabel } from "@app/hooks/use-transaction-label"
+import { useTransactionNoteToSelf } from "@app/hooks/use-transaction-note-to-self"
 import { AccountType } from "@app/types/wallet"
 
 let mockActiveAccount: { id: string; type: AccountType } | undefined
@@ -13,8 +13,8 @@ jest.mock("@app/hooks/use-account-registry", () => ({
 const mockLoad = jest.fn()
 const mockSave = jest.fn()
 const mockCached = jest.fn()
-jest.mock("@app/self-custodial/adapters/transaction-label", () => ({
-  createSelfCustodialTransactionLabelStore: () => ({
+jest.mock("@app/self-custodial/adapters/transaction-note-to-self", () => ({
+  createSelfCustodialTransactionNoteToSelfStore: () => ({
     load: (...args: unknown[]) => mockLoad(...args),
     save: (...args: unknown[]) => mockSave(...args),
     cached: (...args: unknown[]) => mockCached(...args),
@@ -23,12 +23,13 @@ jest.mock("@app/self-custodial/adapters/transaction-label", () => ({
 
 let mockNoticeSeen = false
 const mockMarkNoticeSeen = jest.fn()
-jest.mock("@app/self-custodial/storage/transaction-label-notice", () => ({
-  hasSeenTransactionLabelNotice: async () => mockNoticeSeen,
-  markTransactionLabelNoticeSeen: (...args: unknown[]) => mockMarkNoticeSeen(...args),
+jest.mock("@app/self-custodial/storage/transaction-note-to-self-notice", () => ({
+  hasSeenTransactionNoteToSelfNotice: async () => mockNoticeSeen,
+  markTransactionNoteToSelfNoticeSeen: (...args: unknown[]) =>
+    mockMarkNoticeSeen(...args),
 }))
 
-describe("useTransactionLabel", () => {
+describe("useTransactionNoteToSelf", () => {
   beforeEach(() => {
     mockNoticeSeen = false
     mockMarkNoticeSeen.mockReset().mockResolvedValue(true)
@@ -38,43 +39,43 @@ describe("useTransactionLabel", () => {
     mockCached.mockReset().mockReturnValue(undefined)
   })
 
-  it("shows a label already in memory on the first frame, without reading", async () => {
+  it("shows a note to self already in memory on the first frame, without reading", async () => {
     mockCached.mockReturnValue("Rent")
-    const { result } = renderHook(() => useTransactionLabel("tx-1"))
+    const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
 
-    expect(result.current.label).toBe("Rent")
+    expect(result.current.noteToSelf).toBe("Rent")
     await act(async () => {})
     expect(mockLoad).not.toHaveBeenCalled()
 
-    act(() => result.current.setLabel("Rent March"))
+    act(() => result.current.setNoteToSelf("Rent March"))
     act(() => result.current.save())
     expect(mockSave).toHaveBeenCalledWith("tx-1", "Rent March")
   })
 
-  it("shows the label stored for the payment", async () => {
+  it("shows the note to self stored for the payment", async () => {
     mockLoad.mockResolvedValue("Rent")
-    const { result } = renderHook(() => useTransactionLabel("tx-1"))
+    const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
 
-    await waitFor(() => expect(result.current.label).toBe("Rent"))
+    await waitFor(() => expect(result.current.noteToSelf).toBe("Rent"))
     expect(mockLoad).toHaveBeenCalledWith("tx-1")
   })
 
-  it("saves the cleaned label, and shows it cleaned", async () => {
-    const { result } = renderHook(() => useTransactionLabel("tx-1"))
+  it("saves the cleaned note to self, and shows it cleaned", async () => {
+    const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
     await waitFor(() => expect(mockLoad).toHaveBeenCalled())
     await act(async () => {})
 
-    act(() => result.current.setLabel("  Rent\nMarch "))
+    act(() => result.current.setNoteToSelf("  Rent\nMarch "))
     act(() => result.current.save())
 
     expect(mockSave).toHaveBeenCalledWith("tx-1", "Rent March")
-    expect(result.current.label).toBe("Rent March")
+    expect(result.current.noteToSelf).toBe("Rent March")
   })
 
   it("skips a save when nothing changed", async () => {
     mockLoad.mockResolvedValue("Rent")
-    const { result } = renderHook(() => useTransactionLabel("tx-1"))
-    await waitFor(() => expect(result.current.label).toBe("Rent"))
+    const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
+    await waitFor(() => expect(result.current.noteToSelf).toBe("Rent"))
 
     act(() => result.current.save())
 
@@ -83,33 +84,33 @@ describe("useTransactionLabel", () => {
 
   it("saves nothing while the store can't be read", async () => {
     mockLoad.mockResolvedValue(undefined)
-    const { result } = renderHook(() => useTransactionLabel("tx-1"))
+    const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
     await act(async () => {})
 
-    act(() => result.current.setLabel("Rent"))
+    act(() => result.current.setNoteToSelf("Rent"))
     act(() => result.current.save())
 
     expect(mockSave).not.toHaveBeenCalled()
   })
 
   it("keeps what was typed when the screen closes without a blur", async () => {
-    const { result, unmount } = renderHook(() => useTransactionLabel("tx-1"))
+    const { result, unmount } = renderHook(() => useTransactionNoteToSelf("tx-1"))
     await act(async () => {})
 
-    act(() => result.current.setLabel("Rent"))
+    act(() => result.current.setNoteToSelf("Rent"))
     unmount()
 
     expect(mockSave).toHaveBeenCalledWith("tx-1", "Rent")
   })
 
-  it("keeps a custodial label only on screen", async () => {
+  it("keeps a custodial note to self only on screen", async () => {
     mockActiveAccount = { id: "account-1", type: AccountType.Custodial }
-    const { result } = renderHook(() => useTransactionLabel("tx-1"))
+    const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
 
-    act(() => result.current.setLabel("Rent"))
+    act(() => result.current.setNoteToSelf("Rent"))
     act(() => result.current.save())
 
-    expect(result.current.label).toBe("Rent")
+    expect(result.current.noteToSelf).toBe("Rent")
     expect(mockLoad).not.toHaveBeenCalled()
     expect(mockSave).not.toHaveBeenCalled()
   })
@@ -119,7 +120,7 @@ describe("useTransactionLabel", () => {
     beforeEach(() => dismissKeyboard.mockClear())
 
     it("opens on the first focus and marks itself seen", async () => {
-      const { result } = renderHook(() => useTransactionLabel("tx-1"))
+      const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
       await act(async () => {})
 
       act(() => result.current.onFocus())
@@ -137,7 +138,7 @@ describe("useTransactionLabel", () => {
 
     it("never opens again once seen on this install", async () => {
       mockNoticeSeen = true
-      const { result } = renderHook(() => useTransactionLabel("tx-1"))
+      const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
       await act(async () => {})
 
       act(() => result.current.onFocus())
@@ -151,13 +152,13 @@ describe("useTransactionLabel", () => {
         mockNoticeSeen = true
         return true
       })
-      const first = renderHook(() => useTransactionLabel("tx-1"))
+      const first = renderHook(() => useTransactionNoteToSelf("tx-1"))
       await act(async () => {})
       act(() => first.result.current.onFocus())
       first.unmount()
 
       mockActiveAccount = { id: "account-2", type: AccountType.SelfCustodial }
-      const { result } = renderHook(() => useTransactionLabel("tx-2"))
+      const { result } = renderHook(() => useTransactionNoteToSelf("tx-2"))
       await act(async () => {})
       act(() => result.current.onFocus())
 
@@ -166,7 +167,7 @@ describe("useTransactionLabel", () => {
     })
 
     it("waits for the flag before deciding", () => {
-      const { result } = renderHook(() => useTransactionLabel("tx-1"))
+      const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
 
       act(() => result.current.onFocus())
 
@@ -175,7 +176,7 @@ describe("useTransactionLabel", () => {
 
     it("never opens on a custodial account", async () => {
       mockActiveAccount = { id: "account-1", type: AccountType.Custodial }
-      const { result } = renderHook(() => useTransactionLabel("tx-1"))
+      const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
       await act(async () => {})
 
       act(() => result.current.onFocus())

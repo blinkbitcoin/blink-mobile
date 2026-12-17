@@ -1,7 +1,7 @@
 import {
-  hasSeenTransactionLabelNotice,
-  markTransactionLabelNoticeSeen,
-} from "@app/self-custodial/storage/transaction-label-notice"
+  hasSeenTransactionNoteToSelfNotice,
+  markTransactionNoteToSelfNoticeSeen,
+} from "@app/self-custodial/storage/transaction-note-to-self-notice"
 
 const files = new Map<string, string>()
 let readFails = false
@@ -18,23 +18,23 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
   },
 }))
 
-describe("transaction label notice flag", () => {
+describe("transaction note to self notice flag", () => {
   beforeEach(() => {
     files.clear()
     readFails = false
   })
 
   it("is unseen on a fresh install, and seen once marked", async () => {
-    expect(await hasSeenTransactionLabelNotice()).toBe(false)
+    expect(await hasSeenTransactionNoteToSelfNotice()).toBe(false)
 
-    await markTransactionLabelNoticeSeen()
+    await markTransactionNoteToSelfNoticeSeen()
 
-    expect(await hasSeenTransactionLabelNotice()).toBe(true)
+    expect(await hasSeenTransactionNoteToSelfNotice()).toBe(true)
   })
 
   it("answers seen when storage can't be read, so it never nags", async () => {
     readFails = true
 
-    expect(await hasSeenTransactionLabelNotice()).toBe(true)
+    expect(await hasSeenTransactionNoteToSelfNotice()).toBe(true)
   })
 })
