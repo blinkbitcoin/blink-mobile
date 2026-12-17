@@ -27,6 +27,7 @@ const CAUSE_CODES: ReadonlySet<string> = new Set([
 const OUTCOME_CODES: ReadonlySet<string> = new Set([
   SelfCustodialErrorCode.OutcomeUnknown,
   SelfCustodialErrorCode.EarlierPaymentFound,
+  SelfCustodialErrorCode.EarlierPaymentPending,
 ])
 
 /**
@@ -42,8 +43,11 @@ const useRefusalCopy = () => {
           return LL.SelfCustodialError.earlierPaymentFound()
         case SendAttemptRefusal.MayStillLand:
           return LL.SendBitcoinConfirmationScreen.paymentMayStillLand()
+        case SendAttemptRefusal.PaymentFoundThere:
         case SendAttemptRefusal.HistoryUnreadable:
           return LL.SelfCustodialError.outcomeUnknown()
+        case SendAttemptRefusal.EarlierPaymentPending:
+          return LL.SelfCustodialError.earlierPaymentPending()
         case SendAttemptRefusal.NotStarted:
           return LL.SendBitcoinConfirmationScreen.somethingWentWrong()
         default:

@@ -74,6 +74,18 @@ export type UnresolvedSend = {
 }
 
 /**
+ * A send the SDK answered as pending: its payment, what the sender asked it for, and when
+ * the answer came. Another send to the destination for the same amount waits until the
+ * wallet shows this one settled or failed: a second payment while the first is still on
+ * its way is one the sender most likely did not mean, and it can't be taken back.
+ */
+export type PendingSend = {
+  paymentId: string
+  requestedAs?: RequestedAs
+  recordedAtMs: number
+}
+
+/**
  * Conversions that threw after dispatch, or were in flight when the app closed, without
  * what they delivered turning up in the wallet's history: when the first and the latest
  * were made, where the wallet's received payments stood as the first went out (the time
@@ -113,6 +125,7 @@ export type FoundUserTransfer = {
 export type LostAttempts = {
   lostSend?: LostSend
   unresolvedSend?: UnresolvedSend
+  pendingSends?: ReadonlyArray<PendingSend>
   lostConversion?: LostConversion
   foundUserTransfers?: ReadonlyArray<FoundUserTransfer>
 }
@@ -490,6 +503,23 @@ const sameSendsIn = (byDestination: Map<string, LostAttempts>) => {
   return held
 }
 
+/**
+ * What each send still queued or in flight was asked for, by destination, by wallet: a
+ * send to the destination for the same amount under another key is refused, not queued
+ * behind it to go out as a second payment.
+ */
+type SendUnderWay = { requestedAs?: RequestedAs }
+const sendsUnderWay = new WeakMap<
+  Map<string, LostAttempts>,
+  Map<string, Set<SendUnderWay>>
+>()
+
+const sendsUnderWayIn = (byDestination: Map<string, LostAttempts>) => {
+  const held = sendsUnderWay.get(byDestination) ?? new Map<string, Set<SendUnderWay>>()
+  sendsUnderWay.set(byDestination, held)
+  return held
+}
+
 /** One destination's lost attempts, in the wallet that was connected when it was taken. */
 export type LostAttemptsHandle = {
   read: () => LostAttempts
@@ -521,7 +551,16 @@ export type LostAttemptsHandle = {
    * behind it: a send with a token leg carries no key the SDK could refuse a duplicate
    * by, so the repeat would go out as a second payment once the first succeeded.
    */
-  oneAtATime: <T>(send: () => Promise<T>, sameSendKey?: string) => Promise<T>
+  oneAtATime: <T>(
+    send: () => Promise<T>,
+    sameSendKey?: string,
+    requestedAs?: RequestedAs,
+  ) => Promise<T>
+  /** Whether the send under `sameSendKey` is still queued or in flight: a repeat of it
+   *  joins it rather than being refused. */
+  isUnderWay: (sameSendKey: string | undefined) => boolean
+  /** What every send to the destination still queued or in flight was asked for. */
+  requestsUnderWay: () => ReadonlyArray<RequestedAs | undefined>
 }
 
 export const lostAttemptsFor = (destination: string): LostAttemptsHandle => {
@@ -560,22 +599,41 @@ export const lostAttemptsFor = (destination: string): LostAttemptsHandle => {
     },
     writeAhead: (attempt) =>
       persistenceOf.get(byDestination)?.writeAhead(key, attempt) ?? NOTHING_WRITTEN_AHEAD,
-    oneAtATime: (send, sameSendKey) => {
-      if (sameSendKey === undefined) return queueBehindEarlierSends(send)
-
+    oneAtATime: (send, sameSendKey, requestedAs) => {
       const pending = sameSendsIn(byDestination)
       const sendKey = `${key}\n${sameSendKey}`
-      const joined = pending.get(sendKey)
-      if (joined) return joined as ReturnType<typeof send>
+      if (sameSendKey !== undefined) {
+        const joined = pending.get(sendKey)
+        if (joined) return joined as ReturnType<typeof send>
+      }
+
+      const underWay = sendsUnderWayIn(byDestination)
+      const toDestination = underWay.get(key) ?? new Set<SendUnderWay>()
+      underWay.set(key, toDestination)
+      const thisSend: SendUnderWay = { requestedAs }
+      toDestination.add(thisSend)
 
       const result = queueBehindEarlierSends(send)
-      pending.set(sendKey, result)
+      if (sameSendKey !== undefined) pending.set(sendKey, result)
       const forget = () => {
-        if (pending.get(sendKey) === result) pending.delete(sendKey)
+        if (sameSendKey !== undefined && pending.get(sendKey) === result) {
+          pending.delete(sendKey)
+        }
+        toDestination.delete(thisSend)
+        if (toDestination.size === 0 && underWay.get(key) === toDestination) {
+          underWay.delete(key)
+        }
       }
       result.then(forget, forget)
       return result
     },
+    isUnderWay: (sameSendKey) =>
+      sameSendKey !== undefined &&
+      sameSendsIn(byDestination).has(`${key}\n${sameSendKey}`),
+    requestsUnderWay: () =>
+      [...(sendsUnderWayIn(byDestination).get(key) ?? [])].map(
+        ({ requestedAs }) => requestedAs,
+      ),
   }
 }
 
@@ -608,6 +666,31 @@ export const takeSendAnyway = (unresolved: UnresolvedSend | undefined): boolean 
  * holds included.
  */
 export type SettledAttempts = { lostSend?: LostSend; unresolvedSend?: UnresolvedSend }
+
+/** The destination's attempts with a send the SDK answered as pending remembered. */
+export const withPendingSend = (
+  current: LostAttempts,
+  pending: PendingSend,
+): LostAttempts => ({
+  ...current,
+  pendingSends: [
+    ...(current.pendingSends ?? []).filter(
+      ({ paymentId }) => paymentId !== pending.paymentId,
+    ),
+    pending,
+  ],
+})
+
+/** The destination's attempts once the wallet shows a pending send settled or failed. */
+export const withoutPendingSend = (
+  current: LostAttempts,
+  paymentId: string,
+): LostAttempts => {
+  const pendingSends = (current.pendingSends ?? []).filter(
+    (pending) => pending.paymentId !== paymentId,
+  )
+  return { ...current, pendingSends: pendingSends.length ? pendingSends : undefined }
+}
 
 export const withoutSettled = (
   current: LostAttempts,

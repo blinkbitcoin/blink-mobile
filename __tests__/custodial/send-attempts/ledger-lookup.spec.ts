@@ -383,3 +383,147 @@ describe("lookUpSendAttempt, a Blink user among the wallet's sends", () => {
     })
   })
 })
+
+/** #4504 review: an address or a Blink user takes other payments too. A later one for
+ *  another amount that landed first must not read as the pending send having landed. */
+describe("lookUpSendAttempt, a send kept as pending", () => {
+  const PENDING_TO_ADDRESS = attemptFinding(
+    { kind: "address", address: "bc1qaddress" },
+    { answeredPendingAtMs: 1_800_000_000_000 },
+  )
+  const laterSettled = tx({ id: "tx-later", status: TxStatus.Success })
+  const ownPending = tx({ id: "tx-own", status: TxStatus.Pending })
+
+  it("stays pending while another send to the address has landed", async () => {
+    const query = jest.fn().mockResolvedValue(addressAnswer([laterSettled, ownPending]))
+
+    const lookup = await lookUpSendAttempt(clientAnswering(query), PENDING_TO_ADDRESS)
+
+    expect(lookup).toEqual({
+      status: "found",
+      payment: expect.objectContaining({ transactionId: "tx-own", status: "PENDING" }),
+    })
+  })
+
+  it("reads its own transaction once its id is known", async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValue(
+        addressAnswer([tx({ id: "tx-other", status: TxStatus.Pending }), ownPending]),
+      )
+
+    const lookup = await lookUpSendAttempt(clientAnswering(query), {
+      ...PENDING_TO_ADDRESS,
+      pendingTransactionId: "tx-own",
+    })
+
+    expect(lookup).toEqual({
+      status: "found",
+      payment: expect.objectContaining({ transactionId: "tx-own", status: "PENDING" }),
+    })
+  })
+
+  it("is settled once its own transaction has, whatever else is on its way", async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValue(
+        addressAnswer([
+          tx({ id: "tx-other", status: TxStatus.Pending }),
+          tx({ id: "tx-own", status: TxStatus.Success }),
+        ]),
+      )
+
+    const lookup = await lookUpSendAttempt(clientAnswering(query), {
+      ...PENDING_TO_ADDRESS,
+      pendingTransactionId: "tx-own",
+    })
+
+    expect(lookup).toEqual({
+      status: "found",
+      payment: expect.objectContaining({ transactionId: "tx-own", status: "SUCCESS" }),
+    })
+  })
+
+  it("can't read a send kept with its own transaction while that one is missing, though another landed", async () => {
+    const query = jest.fn().mockResolvedValue(addressAnswer([laterSettled]))
+
+    const lookup = await lookUpSendAttempt(clientAnswering(query), {
+      ...PENDING_TO_ADDRESS,
+      pendingTransactionId: "tx-own",
+    })
+
+    expect(lookup).toEqual({ status: "unreadable" })
+  })
+
+  it("is given back once its own transaction failed, though another landed", async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValue(
+        addressAnswer([laterSettled, tx({ id: "tx-own", status: TxStatus.Failure })]),
+      )
+
+    const lookup = await lookUpSendAttempt(clientAnswering(query), {
+      ...PENDING_TO_ADDRESS,
+      pendingTransactionId: "tx-own",
+    })
+
+    expect(lookup).toEqual({ status: "notFound" })
+  })
+
+  it("stays pending while another send to the same Blink user has landed", async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValue(
+        walletAnswer([
+          toAlice({ id: "tx-later", status: TxStatus.Success }),
+          toAlice({ id: "tx-own", status: TxStatus.Pending }),
+        ]),
+      )
+
+    const lookup = await lookUpSendAttempt(clientAnswering(query), {
+      ...TO_ALICE,
+      answeredPendingAtMs: 1_800_000_000_000,
+    })
+
+    expect(lookup).toEqual({
+      status: "found",
+      payment: expect.objectContaining({ transactionId: "tx-own", status: "PENDING" }),
+    })
+  })
+})
+
+/** #4504 review, round 3: a lost send to an address or a Blink user may be any send
+ *  there since, so one still on its way stands for it over one that landed. */
+describe("lookUpSendAttempt, a lost send to an address or a Blink user", () => {
+  it("takes a send to the address still on its way over one that landed", async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValue(
+        addressAnswer([
+          tx({ id: "tx-later", status: TxStatus.Success }),
+          tx({ id: "tx-own", status: TxStatus.Pending }),
+        ]),
+      )
+
+    expect(await lookUpSendAttempt(clientAnswering(query), TO_ADDRESS)).toEqual({
+      status: "found",
+      payment: expect.objectContaining({ transactionId: "tx-own", status: "PENDING" }),
+    })
+  })
+
+  it("takes a send to the Blink user still on its way over one that landed", async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValue(
+        walletAnswer([
+          toAlice({ id: "tx-later", status: TxStatus.Success }),
+          toAlice({ id: "tx-own", status: TxStatus.Pending }),
+        ]),
+      )
+
+    expect(await lookUpSendAttempt(clientAnswering(query), TO_ALICE)).toEqual({
+      status: "found",
+      payment: expect.objectContaining({ transactionId: "tx-own", status: "PENDING" }),
+    })
+  })
+})

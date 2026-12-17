@@ -14436,6 +14436,10 @@ type RootTranslation = {
 		 */
 		earlierPaymentFound: string
 		/**
+		 * Y​o​u​r​ ​e​a​r​l​i​e​r​ ​p​a​y​m​e​n​t​ ​o​f​ ​t​h​i​s​ ​a​m​o​u​n​t​ ​t​o​ ​t​h​i​s​ ​d​e​s​t​i​n​a​t​i​o​n​ ​i​s​ ​s​t​i​l​l​ ​o​n​ ​i​t​s​ ​w​a​y​.​ ​Y​o​u​ ​c​a​n​ ​s​e​n​d​ ​a​n​o​t​h​e​r​ ​o​n​c​e​ ​i​t​ ​h​a​s​ ​g​o​n​e​ ​t​h​r​o​u​g​h​.
+		 */
+		earlierPaymentPending: string
+		/**
 		 * Y​o​u​r​ ​e​a​r​l​i​e​r​ ​t​r​a​n​s​f​e​r​ ​a​l​r​e​a​d​y​ ​w​e​n​t​ ​t​h​r​o​u​g​h​,​ ​f​o​r​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​a​m​o​u​n​t​.​ ​C​h​e​c​k​ ​i​t​ ​i​n​ ​y​o​u​r​ ​t​r​a​n​s​a​c​t​i​o​n​ ​h​i​s​t​o​r​y​ ​b​e​f​o​r​e​ ​t​r​a​n​s​f​e​r​r​i​n​g​ ​a​g​a​i​n​.
 		 */
 		earlierConversionFound: string
@@ -28987,6 +28991,10 @@ export type TranslationFunctions = {
 		 * Your earlier payment to this destination already went through, for a different amount. Check it before sending again.
 		 */
 		earlierPaymentFound: () => LocalizedString
+		/**
+		 * Your earlier payment of this amount to this destination is still on its way. You can send another once it has gone through.
+		 */
+		earlierPaymentPending: () => LocalizedString
 		/**
 		 * Your earlier transfer already went through, for a different amount. Check it in your transaction history before transferring again.
 		 */

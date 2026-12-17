@@ -63,7 +63,9 @@ import {
   grantSendAnyway,
   lostAttemptsFor,
   takeSendAnyway,
+  withoutPendingSend,
   withoutSettled,
+  withPendingSend,
   type LostAttempts,
   type LostAttemptsHandle,
   type LostSend,
@@ -90,6 +92,7 @@ import {
   findPaymentUnderKey,
   htlcDetailsOf,
   isPaymentOfLostSend,
+  lookUpPendingSend,
   readWalletClockSec,
   sparkInvoiceOf,
   type LostSendLookup,
@@ -697,6 +700,22 @@ const isAnotherSendThan = (
   return !isSameAmount
 }
 
+/**
+ * An earlier send to the destination for the same amount is still queued, in flight or
+ * pending: nothing is sent, and the sender is shown that payment once it has one. Only
+ * once it has settled or failed is another one taken for what the sender meant.
+ */
+const earlierPaymentPendingOutcome = (paymentId?: string): SendOutcome => ({
+  status: PaymentSendResult.Failure,
+  errors: [
+    {
+      __typename: "GraphQLApplicationError",
+      message: SelfCustodialErrorCode.EarlierPaymentPending,
+    },
+  ],
+  extraInfo: paymentId ? { earlierPaymentId: paymentId } : undefined,
+})
+
 /** What the lost attempt that made a payment found in the wallet was asked for. */
 const requestOf = (lost: LostSend, payment: Payment): RequestedAs | undefined => {
   const identityKey = identityKeyOfPayment(payment)
@@ -870,9 +889,19 @@ export const runSelfCustodialSend = <
    *  queued or in flight under it rather than going out again: one with a token leg has
    *  no key the SDK could refuse it by. */
   const invocationKey = params.idempotencyKeyRef.current
+  /** Another send for the same amount, queued or in flight under another key: a second
+   *  tap after the screen was left and the destination entered again, not a retry. It
+   *  would go out as a second payment once the first is done, so it is refused. */
+  const isSameSendUnderWay =
+    !attempts.isUnderWay(invocationKey) &&
+    attempts
+      .requestsUnderWay()
+      .some((underWay) => !isAnotherSendThan(underWay, params.requestedAs))
+  if (isSameSendUnderWay) return Promise.resolve(earlierPaymentPendingOutcome())
   return attempts.oneAtATime(
     () => sendAfterEarlierAttempts(attempts, params, invocationKey),
     invocationKey,
+    params.requestedAs,
   )
 }
 
@@ -903,6 +932,19 @@ const sendAfterEarlierAttempts = async <
   await attempts.retryStorage()
   if (!attempts.isStoredRead()) {
     return failure(new Error("Lost attempts of an earlier launch not read back yet"))
+  }
+
+  /** A send for the same amount the SDK answered as pending goes first: until the wallet
+   *  shows it settled or failed, nothing more goes out to the destination for that
+   *  amount. One the wallet can't be asked about holds it back as well. */
+  const samePendingSends = (attempts.read().pendingSends ?? []).filter(
+    (pending) => !isAnotherSendThan(pending.requestedAs, requestedAs),
+  )
+  for (const pending of samePendingSends) {
+    const look = await lookUpPendingSend({ sdk, paymentId: pending.paymentId })
+    if (look.status === "unreadable") return failure(look.error)
+    if (look.status === "pending") return earlierPaymentPendingOutcome(pending.paymentId)
+    attempts.update((current) => withoutPendingSend(current, pending.paymentId))
   }
 
   const { lostSend: earlier } = attempts.read()
@@ -949,11 +991,31 @@ const sendAfterEarlierAttempts = async <
     reportOutcomeOf(payment)
     const isAnotherSend = isAnotherSendThan(foundRequest, requestedAs)
     if (isAnotherSend) {
+      /** Still pending, it is remembered for what it was asked for before its attempt is
+       *  settled: a send of that amount again waits for it like any other. */
+      rememberIfPending(payment, foundRequest)
       settleAsEarlierSend()
       return asEarlierSend(payment)
     }
     settleAsThisSend()
+    rememberIfPending(payment)
     return reportedAsSent(payment)
+  }
+
+  /** A send that is still pending is remembered, by what it was asked for (this send's
+   *  request unless told otherwise), so another one for that amount waits for it to
+   *  settle. */
+  const rememberIfPending = (
+    payment: Payment | undefined,
+    askedFor: RequestedAs | undefined = requestedAs,
+  ) => {
+    if (payment?.status !== PaymentStatus.Pending) return
+    const pending = {
+      paymentId: payment.id,
+      requestedAs: askedFor,
+      recordedAtMs: Date.now(),
+    }
+    attempts.update((current) => withPendingSend(current, pending))
   }
 
   /** Lets the sender, once they have checked their history, send to the destination again
@@ -1123,6 +1185,7 @@ const sendAfterEarlierAttempts = async <
   const keepBooks = (payment: Payment | undefined) => {
     try {
       settle(lookedFor, retriedUnder)
+      rememberIfPending(payment)
       forgetAttemptTelemetry(attempt)
       measureSettlement(payment, attempt.settlement, attempt.startedIn)
     } catch (err) {

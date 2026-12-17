@@ -4362,6 +4362,7 @@
     "outcomeUnknown": "Malipo haya huenda tayari yamefanyika. Angalia historia ya miamala yako kabla ya kuyatuma tena.",
     "earlierConversionPending": "Ubadilishaji wako wa awali bado unathibitishwa. Jaribu tena baada ya dakika chache.",
     "earlierPaymentFound": "Malipo yako ya awali kwenda kwenye anwani hii tayari yamefanyika, kwa kiasi tofauti. Yaangalie kabla ya kutuma tena.",
+    "earlierPaymentPending": "Malipo yako ya awali ya kiasi hiki kwenda kwenye anwani hii bado yanaendelea. Unaweza kutuma mengine baada ya kukamilika.",
     "earlierConversionFound": "Ubadilishaji wako wa awali tayari umefanyika, kwa kiasi tofauti. Uangalie katika historia ya miamala yako kabla ya kubadilisha tena.",
     "convertedMeanwhile": "Ubadilishaji wa kiasi kinachokaribiana na hiki umefanyika sasa hivi. Angalia salio lako kabla ya kuthibitisha huu tena."
   },

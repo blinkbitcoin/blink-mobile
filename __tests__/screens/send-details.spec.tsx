@@ -35,6 +35,7 @@ import {
   createIntraledgerPaymentDetails,
   createNoAmountOnchainPaymentDetails,
 } from "@app/screens/send-bitcoin-screen/payment-details"
+import { withRequestedAmount } from "@app/screens/send-bitcoin-screen/payment-destination/unified"
 import { ZeroBtcMoneyAmount } from "@app/types/amounts"
 import { fetchLnurlPayJson } from "@app/utils/lnurl-fetch"
 import { PaymentType } from "@blinkbitcoin/blink-client"
@@ -808,6 +809,35 @@ describe("SendBitcoinDetailsScreen — LNURL invoice errors", () => {
     const sheet = within(screen.getByTestId(ERROR_SHEET_TEST_ID))
     expect(sheet.getByText(LL.SendBitcoinScreen.problemSheetTitle())).toBeTruthy()
     expect(sheet.getByText(LL.SendBitcoinConfirmationScreen.changeAmount())).toBeTruthy()
+  })
+})
+
+describe("SendBitcoinDetailsScreen — BIP-21 amount (#4504)", () => {
+  it("opens at the amount the URI asked for, still editable", async () => {
+    loadLocale("en")
+    const LL = i18nObject("en")
+    const paymentDestination = withRequestedAmount(
+      intraledgerPaymentDestination,
+      50000,
+    ) as PaymentDestination
+    render(
+      <ContextForScreen>
+        <SendBitcoinDetailsScreen
+          route={{ ...intraledgerRoute, params: { paymentDestination } }}
+        />
+      </ContextForScreen>,
+    )
+    await screen.findByTestId(LL.common.next())
+    await flushAsync()
+    await flushAsync()
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled,
+      ).toBe(false)
+    })
+    expect(screen.queryByText(LL.SendBitcoinScreen.addAmount())).toBeNull()
+    expect(screen.getByTestId("Key 1")).toBeTruthy()
   })
 })
 

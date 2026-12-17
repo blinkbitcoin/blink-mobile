@@ -12,7 +12,7 @@ import {
   BaseCreatePaymentDetailsParams,
   IdempotencyKeyRef,
 } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
-import { MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
+import { BtcMoneyAmount, MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
 import { FeeTierOption } from "@app/types/fee-tiers"
 
 import { ScRail } from "../measurement"
@@ -32,6 +32,8 @@ type CreateOnchainParams<T extends WalletCurrency> = {
   idempotencyKeyRef?: IdempotencyKeyRef
   /** Slid to 100%: the whole balance, with the fee taken out of it. */
   sendMax?: boolean
+  /** The amount a BIP-21 URI asked for, which the payer can't change. */
+  destinationSpecifiedAmount?: BtcMoneyAmount
 } & BaseCreatePaymentDetailsParams<T>
 
 export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrency>(
@@ -40,14 +42,15 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
   const {
     sdk,
     address,
-    unitOfAccountAmount,
     feeTier = FeeTierOption.Medium,
     convertMoneyAmount,
     sendingWalletDescriptor,
     destinationSpecifiedMemo,
     senderSpecifiedMemo,
-    sendMax,
+    destinationSpecifiedAmount,
   } = params
+  const sendMax = destinationSpecifiedAmount ? false : params.sendMax
+  const unitOfAccountAmount = destinationSpecifiedAmount ?? params.unitOfAccountAmount
 
   /**
    * Same holder for every rebuild, as the LNURL detail keeps it: the send hook mints the
@@ -90,6 +93,8 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
             sendingWallet: sendingWalletDescriptor.currency,
           },
           idempotencyKeyRef,
+          /** Kept for a BIP-21 amount too: an address, unlike an invoice, can be paid any
+           *  amount, so a lost send to it is told apart from the next by this alone. */
           requestedAs: requestedAsOf(unitOfAccountAmount, settlementAmount),
         }),
       }
@@ -102,6 +107,10 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
       unitOfAccountAmount: newAmount,
       sendMax: newSendMax,
     })
+
+  const amountSetting = destinationSpecifiedAmount
+    ? { canSetAmount: false, destinationSpecifiedAmount }
+    : { canSetAmount: true, setAmount }
 
   const setMemo: PaymentDetailSetMemo<T> = destinationSpecifiedMemo
     ? { canSetMemo: false }
@@ -138,9 +147,10 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
     sendingWalletDescriptor,
     setSendingWalletDescriptor,
     idempotencyKeyRef,
-    canSetAmount: true,
-    setAmount,
-    canSendMax: sendingWalletDescriptor.currency === WalletCurrency.Btc,
+    ...amountSetting,
+    canSendMax:
+      !destinationSpecifiedAmount &&
+      sendingWalletDescriptor.currency === WalletCurrency.Btc,
     isSendingMax,
     isFeeIncluded: isSendingMax,
     ...setMemo,

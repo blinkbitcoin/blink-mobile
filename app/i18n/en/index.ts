@@ -4584,6 +4584,8 @@ const en: BaseTranslation = {
       "Your earlier transfer is still being confirmed. Try again in a few minutes.",
     earlierPaymentFound:
       "Your earlier payment to this destination already went through, for a different amount. Check it before sending again.",
+    earlierPaymentPending:
+      "Your earlier payment of this amount to this destination is still on its way. You can send another once it has gone through.",
     earlierConversionFound:
       "Your earlier transfer already went through, for a different amount. Check it in your transaction history before transferring again.",
     convertedMeanwhile:

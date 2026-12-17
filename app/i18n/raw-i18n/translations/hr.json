@@ -4362,6 +4362,7 @@
     "outcomeUnknown": "Ovo plaćanje je možda već izvršeno. Provjerite povijest transakcija prije ponovnog slanja.",
     "earlierConversionPending": "Vaša prethodna konverzija još se potvrđuje. Pokušajte ponovno za nekoliko minuta.",
     "earlierPaymentFound": "Vaše prethodno plaćanje na ovo odredište već je izvršeno, na drugi iznos. Provjerite ga prije ponovnog slanja.",
+    "earlierPaymentPending": "Vaše prethodno plaćanje ovog iznosa na ovo odredište još je u tijeku. Novo možete poslati kad se izvrši.",
     "earlierConversionFound": "Vaša prethodna konverzija već je izvršena, na drugi iznos. Provjerite je u povijesti transakcija prije ponovne konverzije.",
     "convertedMeanwhile": "Upravo je izvršena konverzija približno ovog iznosa. Provjerite stanje prije nego što ponovno potvrdite ovu."
   },

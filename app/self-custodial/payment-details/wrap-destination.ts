@@ -111,8 +111,12 @@ const buildOnchainDetail = <T extends WalletCurrency>({
     sdk,
     address: destination.address,
     unitOfAccountAmount: toBtcMoneyAmount(0),
+    destinationSpecifiedAmount: destination.amount
+      ? toBtcMoneyAmount(destination.amount)
+      : undefined,
     feeTier: options.feeTier,
     ...params,
+    destinationSpecifiedMemo: destination.memo,
   })
 
 export const wrapDestination = (

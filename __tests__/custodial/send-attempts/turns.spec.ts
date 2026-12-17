@@ -95,3 +95,50 @@ describe("createDestinationTurns", () => {
     first.resolve("first")
   })
 })
+
+describe("createDestinationTurns, what the sends under way were asked for", () => {
+  const request = { entered: "SAT:1000", settlement: "BTC:1000" }
+
+  it("names each send queued or running, until it is done", async () => {
+    const turns = createDestinationTurns()
+    const first = deferred<string>()
+
+    const running = turns(
+      "account\nto:bc1q",
+      { key: "key-1", request },
+      () => first.promise,
+    )
+    const queued = turns(
+      "account\nto:bc1q",
+      { key: "key-2", request: { entered: "SAT:2000", settlement: "BTC:2000" } },
+      async () => "second",
+    )
+
+    expect(turns.isRunning("account\nto:bc1q", "key-1")).toBe(true)
+    expect(turns.isRunning("account\nto:bc1q", "key-3")).toBe(false)
+    expect(turns.requestsUnderWay("account\nto:bc1q")).toEqual([
+      request,
+      { entered: "SAT:2000", settlement: "BTC:2000" },
+    ])
+    expect(turns.requestsUnderWay("account\nto:other")).toEqual([])
+
+    first.resolve("first")
+    await running
+    await queued
+    await settle()
+
+    expect(turns.requestsUnderWay("account\nto:bc1q")).toEqual([])
+    expect(turns.isRunning("account\nto:bc1q", "key-1")).toBe(false)
+  })
+
+  it("names a send once, however often a repeat of it joins", async () => {
+    const turns = createDestinationTurns()
+    const first = deferred<string>()
+
+    turns("account\nto:bc1q", { key: "key-1", request }, () => first.promise)
+    turns("account\nto:bc1q", { key: "key-1", request }, () => first.promise)
+
+    expect(turns.requestsUnderWay("account\nto:bc1q")).toEqual([request])
+    first.resolve("done")
+  })
+})

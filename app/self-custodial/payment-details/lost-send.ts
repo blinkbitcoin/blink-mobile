@@ -387,6 +387,54 @@ const lookUnderKey = async (
   return { status: "not-found", failed: isFailed ? [payment] : [] }
 }
 
+/** Where a send the SDK answered as pending stands now. */
+export type PendingSendLookup =
+  | { readonly status: "pending" | "settled" }
+  | { readonly status: "unreadable"; readonly error: unknown }
+
+const lookUpPendingSendOnce = async (
+  sdk: BreezSdkInterface,
+  paymentId: string,
+): Promise<PendingSendLookup> => {
+  let syncFailure: { error: unknown } | undefined
+  try {
+    await syncSelfCustodialWallet(sdk)
+  } catch (err) {
+    reportError("Self-custodial pending send lookup", err)
+    syncFailure = { error: err }
+  }
+
+  const payment = await getPaymentById(sdk, paymentId)
+  if (payment !== undefined && isPendingPayment(payment)) return { status: "pending" }
+  if (syncFailure) return { status: "unreadable", error: syncFailure.error }
+  return { status: "settled" }
+}
+
+/**
+ * Whether a send the SDK answered as pending has settled or failed since, by its payment
+ * id, once the wallet has caught up with the server. A wallet that could not catch up can
+ * show it still pending, never settled. One the wallet no longer holds (restored from its
+ * seed meanwhile) has nothing left to wait for.
+ */
+export const lookUpPendingSend = async ({
+  sdk,
+  paymentId,
+}: {
+  sdk: BreezSdkInterface
+  paymentId: string
+}): Promise<PendingSendLookup> => {
+  try {
+    return await withTimeout(
+      lookUpPendingSendOnce(sdk, paymentId),
+      LOST_SEND_ATTEMPT_TIMEOUT_MS,
+      "Self-custodial pending send lookup",
+    )
+  } catch (err) {
+    reportError("Self-custodial pending send lookup", err)
+    return { status: "unreadable", error: err }
+  }
+}
+
 /**
  * The wallet's own clock for an attempt just lost: when the newest send it holds was
  * made, by the server's clock. 0, so the look reaches back to the start of the history,

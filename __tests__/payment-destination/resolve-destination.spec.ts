@@ -225,6 +225,35 @@ describe("resolveDestination", () => {
       expect(result).toBe(wrapped)
     })
 
+    it("starts the rebuilt SDK detail at a BIP-21 amount (#4504)", async () => {
+      const setAmount = jest.fn().mockReturnValue({ startedAt: "requested" })
+      const resolved = {
+        valid: true,
+        destinationDirection: "Send",
+        validDestination: { paymentType: "Lnurl", lnurlParams: { min: 1, max: 100000 } },
+        requestedAmount: 50000,
+      }
+      mockParseSparkAddress.mockResolvedValue(null)
+      mockParseDestination.mockResolvedValue(resolved)
+      mockResolveUsername.mockResolvedValue(resolved)
+      mockWrapDestination.mockReturnValue({
+        ...resolved,
+        createPaymentDetail: () => ({ canSetAmount: true, setAmount }),
+      })
+
+      const result = await resolveDestination(
+        baseParams,
+        { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
+        lnAddressHostname,
+      )
+      if (!result.valid || !("createPaymentDetail" in result)) {
+        throw new Error("expected a send destination")
+      }
+
+      expect(result.createPaymentDetail({} as never)).toEqual({ startedAt: "requested" })
+      expect(setAmount).toHaveBeenCalledWith(expect.objectContaining({ amount: 50000 }))
+    })
+
     it("injects a re-parse callback that re-parses the Lightning Address against the same params", async () => {
       const parsed = { valid: true, validDestination: { paymentType: "Intraledger" } }
 

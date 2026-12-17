@@ -225,6 +225,27 @@ describe("sendAttemptStoreFor", () => {
     expect(store.get("to:new")).toEqual(NEW)
   })
 
+  it("keeps a pending send beside the attempt held for its destination, and stores it", async () => {
+    const storage = storageWith()
+    const store = sendAttemptStoreFor(nextAccount(), storage)
+    await store.isRead()
+    await store.writeAhead("to:kept", NEW)
+    const pending = { ...KEPT, answeredPendingAtMs: 1_800_000_000_000 }
+
+    await store.holdPending("to:kept", pending)
+
+    expect(store.get("to:kept")).toEqual(NEW)
+    expect(store.pendingTo("to:kept")).toEqual([pending])
+    expect(store.pendingTo("to:other")).toEqual([])
+    expect(Object.values(savedLast(storage))).toEqual([NEW, pending])
+
+    await store.settlePending("to:kept", "kept-key")
+
+    expect(store.pendingTo("to:kept")).toEqual([])
+    expect(store.get("to:kept")).toEqual(NEW)
+    expect(Object.values(savedLast(storage))).toEqual([NEW])
+  })
+
   it("takes an attempt back once settled, and stores the rest", async () => {
     const storage = storageWith()
     const store = sendAttemptStoreFor(nextAccount(), storage)

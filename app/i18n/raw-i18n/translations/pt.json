@@ -4362,6 +4362,7 @@
         "outcomeUnknown": "Este pagamento pode já ter sido realizado. Verifique o seu histórico de transações antes de enviá-lo novamente.",
         "earlierConversionPending": "A sua conversão anterior ainda está sendo confirmada. Tente novamente em alguns minutos.",
         "earlierPaymentFound": "O seu pagamento anterior para este destino já foi realizado, com um valor diferente. Verifique-o antes de enviar novamente.",
+        "earlierPaymentPending": "O seu pagamento anterior deste valor para este destino ainda está em andamento. Você poderá enviar outro quando ele for realizado.",
         "earlierConversionFound": "A sua conversão anterior já foi realizada, com um valor diferente. Verifique-a no seu histórico de transações antes de converter novamente.",
         "convertedMeanwhile": "Acabou de ser realizada uma conversão de um valor semelhante a este. Verifique o seu saldo antes de confirmar esta novamente."
     },
