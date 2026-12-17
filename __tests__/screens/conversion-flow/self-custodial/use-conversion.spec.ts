@@ -145,6 +145,16 @@ describe("useSelfCustodialConversion", () => {
     })
   })
 
+  it("exposes what the quote delivers, and nothing before there is one", async () => {
+    mockGetQuote.mockResolvedValue({ ...makeQuote(), toAmount: toUsdMoneyAmount(484) })
+
+    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams))
+
+    expect(result.current.toAmount).toBeUndefined()
+    await waitFor(() => expect(result.current.canExecute).toBe(true))
+    expect(result.current.toAmount).toEqual(toUsdMoneyAmount(484))
+  })
+
   it("falls into Error when getQuote resolves to null", async () => {
     mockGetQuote.mockResolvedValue(null)
 

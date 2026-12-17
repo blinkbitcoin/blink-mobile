@@ -14,7 +14,7 @@ import {
   type Payment,
 } from "@breeztech/breez-sdk-spark-react-native"
 
-import { toUsdMoneyAmount } from "@app/types/amounts"
+import { toBtcMoneyAmount, toUsdMoneyAmount } from "@app/types/amounts"
 import { reportError } from "@app/utils/error-logging"
 import { logBreadcrumb } from "@app/utils/error-reporting"
 import {
@@ -1003,8 +1003,16 @@ const toConvertQuote = (
   const estimate = prepared.conversionEstimate
   if (!estimate) return null
   const feeCents = tokenBaseUnitsToCents(toNumber(estimate.fee), tokenDecimals)
+  /** From 0.32 the provider rounds a dollar output down to the cent, so what the quote
+   *  delivers can be a cent under the amount entered: the confirm shows the quote's. */
+  const amountOut = toNumber(estimate.amountOut)
+  const toAmount =
+    params.direction === ConvertDirection.BtcToUsd
+      ? toUsdMoneyAmount(tokenBaseUnitsToCents(amountOut, tokenDecimals))
+      : toBtcMoneyAmount(amountOut)
   return {
     feeAmount: toUsdMoneyAmount(feeCents),
+    toAmount,
     amountAdjustment: mapAmountAdjustment(estimate.amountAdjustment),
     execute: (options) =>
       executePrepared(sdk, { prepared, estimate, startedIn, params, ...options }),

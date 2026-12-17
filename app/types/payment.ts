@@ -1,6 +1,6 @@
 import { WalletCurrency } from "@app/graphql/generated"
 
-import { MoneyAmount, UsdMoneyAmount } from "./amounts"
+import { BtcMoneyAmount, MoneyAmount, UsdMoneyAmount } from "./amounts"
 
 export type PaymentError = {
   message: string
@@ -302,6 +302,8 @@ export type ConvertExecuteOptions = {
 
 export type ConvertQuote = {
   feeAmount: UsdMoneyAmount
+  /** What the quote delivers: dollars for a conversion from bitcoin, sats for one to it. */
+  toAmount: BtcMoneyAmount | UsdMoneyAmount
   amountAdjustment?: ConvertAmountAdjustment
   execute: (options?: ConvertExecuteOptions) => Promise<PaymentAdapterResult>
 }

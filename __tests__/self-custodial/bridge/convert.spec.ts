@@ -1129,6 +1129,35 @@ describe("createGetConversionQuote — a conversion whose response is lost", () 
     })
   })
 
+  describe("what the quote delivers", () => {
+    it("is the dollars its estimate delivers, for a conversion from bitcoin", async () => {
+      const quote = await quoteFor(throwingSdk())
+
+      expect(quote!.toAmount).toEqual(toUsdMoneyAmount(137))
+    })
+
+    it("is the sats its estimate delivers, for a conversion to bitcoin", async () => {
+      const sdk = throwingSdk()
+      sdk.prepareSendPayment.mockResolvedValue({
+        paymentMethod: {},
+        conversionEstimate: {
+          fee: BigInt(0),
+          amountIn: BigInt(860_000),
+          amountOut: BigInt(1891),
+          amountAdjustment: undefined,
+        },
+      })
+
+      const quote = await createGetConversionQuote(sdk as never)({
+        fromAmount: toUsdMoneyAmount(86),
+        toAmount: toBtcMoneyAmount(1889),
+        direction: ConvertDirection.UsdToBtc,
+      })
+
+      expect(quote!.toAmount).toEqual(toBtcMoneyAmount(1891))
+    })
+  })
+
   it("refuses a later conversion while the wallet's history cannot be read", async () => {
     mockFindLostConversion
       .mockResolvedValueOnce({ status: "not-found", failed: [] })
