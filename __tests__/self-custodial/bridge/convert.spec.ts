@@ -555,7 +555,8 @@ describe("createGetConversionQuote — error handling", () => {
     expect(quote).toBeDefined()
   })
 
-  it("keeps the corrected quote when the one a cent less cannot be had", async () => {
+  /** No quote is offered that spends more than the input: the confirm asks for a new one. */
+  it("offers no quote when the one a cent less cannot be had", async () => {
     mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: null })
     const sdk = convertAllSdk(
       quoteEstimate(2500, 900_000),
@@ -564,13 +565,11 @@ describe("createGetConversionQuote — error handling", () => {
     )
     sdk.prepareSendPayment.mockRejectedValueOnce(new Error("provider unavailable"))
 
-    const quote = await convertAll(sdk)
-
+    await expect(convertAll(sdk)).rejects.toThrow("No conversion quote fits")
     expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(4)
-    expect(quote).toBeDefined()
   })
 
-  it("asks for nothing less than a cent", async () => {
+  it("offers no quote when a cent less would ask for nothing", async () => {
     mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: null })
     const sdk = convertAllSdk(
       quoteEstimate(5000, 10_000),
@@ -578,10 +577,32 @@ describe("createGetConversionQuote — error handling", () => {
       quoteEstimate(5001, 9_803),
     )
 
-    const quote = await convertAll(sdk)
-
+    await expect(convertAll(sdk)).rejects.toThrow("No conversion quote fits")
     expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(3)
-    expect(quote).toBeDefined()
+  })
+
+  /** A transfer of part of the balance: the send would take the extra sats, so the quote
+   *  itself is held to the amount entered. */
+  it("never offers a partial transfer a quote that spends more than its input", async () => {
+    mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: null })
+    const sdk = convertAllSdk(
+      quoteEstimate(2500, 900_000),
+      quoteEstimate(5100, 1_800_000),
+      quoteEstimate(5001, 1_764_705),
+      quoteEstimate(5002, 1_754_705),
+    )
+    sdk.getInfo.mockResolvedValue({
+      balanceSats: BigInt(50_000),
+      tokenBalances: {
+        "usdb-token-id": {
+          balance: BigInt(0),
+          tokenMetadata: { identifier: "usdb-token-id", decimals: 6 },
+        },
+      },
+    })
+
+    await expect(convertAll(sdk)).rejects.toThrow("No conversion quote fits")
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(4)
   })
 
   it("asks for one sat less when a conversion to bitcoin still needs more than the balance", async () => {
@@ -846,9 +867,13 @@ describe("createGetConversionQuote — a conversion whose response is lost", () 
     syncWallet: jest.fn().mockResolvedValue({}),
   })
 
+  /** What the user entered: enough to cover every quote these tests make, of whatever
+   *  amount, since no quote is offered that pays in more than was entered. */
+  const ENTERED = 10_000
+
   const quoteFor = (sdk: ReturnType<typeof throwingSdk>) =>
     createGetConversionQuote(sdk as never)({
-      fromAmount: toBtcMoneyAmount(PAID_IN),
+      fromAmount: toBtcMoneyAmount(ENTERED),
       toAmount: toUsdMoneyAmount(137),
       direction: ConvertDirection.BtcToUsd,
     })
@@ -2497,7 +2522,9 @@ describe("auto-convert retrying a conversion whose response was lost", () => {
       .mockResolvedValueOnce(deliveredDollars(4000, 1_100_000))
       .mockResolvedValue({ status: "unreadable", error: new Error("offline") })
     const sdk = walletLosingTheFirstConversion()
-    sdk.prepareSendPayment.mockResolvedValue({
+    /** The user's own transfer is quoted for its amount; the receive's after it, for the
+     *  receive's. */
+    const usersQuote = {
       paymentMethod: {},
       conversionEstimate: {
         fee: BigInt(0),
@@ -2505,7 +2532,10 @@ describe("auto-convert retrying a conversion whose response was lost", () => {
         amountOut: BigInt(2_466_000),
         amountAdjustment: undefined,
       },
-    })
+    }
+    sdk.prepareSendPayment
+      .mockResolvedValueOnce(usersQuote)
+      .mockResolvedValueOnce(usersQuote)
     await (await createGetConversionQuote(sdk as never)({
       fromAmount: toBtcMoneyAmount(9000),
       toAmount: toUsdMoneyAmount(247),
@@ -3448,7 +3478,10 @@ describe("a conversion in flight when the app closes", () => {
         amountAdjustment: undefined,
       },
     })
-    await (await createGetConversionQuote(sdk as never)(params))!.execute()
+    await (await createGetConversionQuote(sdk as never)({
+      ...params,
+      fromAmount: toBtcMoneyAmount(7300),
+    }))!.execute()
     await nextTurn()
 
     expect(thrownSaves().length).toBeGreaterThan(0)

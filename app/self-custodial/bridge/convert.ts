@@ -228,6 +228,9 @@ const projectInputMinIntoDestination = (
   return Math.ceil(minFromAmount * uiRate * safetyMultiplier)
 }
 
+/** What a conversion is refused with when no quote fits the amount entered. */
+const NO_QUOTE_WITHIN_INPUT_MESSAGE = "No conversion quote fits the amount entered"
+
 /**
  * Exact-input algorithm: discovery -> final -> optional correction.
  * Breez only accepts a destination amount and rejects `FeesIncluded`
@@ -317,19 +320,19 @@ const prepareConversion = async (
       ? BigInt(centsToTokenBaseUnits(1, tokenDecimals))
       : 1n
   const steppedDownTarget = correctedTarget - outputStep
-  if (steppedDownTarget <= 0n) return { prepared: corrected, tokenDecimals }
-
-  /** The corrected quote stands when this one cannot be had: the send then refuses it as
-   *  before, rather than the quote failing outright. */
-  try {
-    const steppedDown = await prepareConversionWithDestination(sdk, {
-      direction: params.direction,
-      destinationAmount: steppedDownTarget,
-    })
-    return { prepared: steppedDown, tokenDecimals }
-  } catch {
-    return { prepared: corrected, tokenDecimals }
-  }
+  /** No quote spends more than the input: one that cannot step down, or still asks for
+   *  more once it has, is not offered, and the confirm asks for a new one. */
+  if (steppedDownTarget <= 0n) throw new Error(NO_QUOTE_WITHIN_INPUT_MESSAGE)
+  const steppedDown = await prepareConversionWithDestination(sdk, {
+    direction: params.direction,
+    destinationAmount: steppedDownTarget,
+  }).catch(() => undefined)
+  const steppedDownAmountIn = BigInt(
+    toNumber(steppedDown?.conversionEstimate?.amountIn ?? 0n),
+  )
+  const isWithinInput = steppedDown !== undefined && steppedDownAmountIn <= inputAmount
+  if (!isWithinInput) throw new Error(NO_QUOTE_WITHIN_INPUT_MESSAGE)
+  return { prepared: steppedDown, tokenDecimals }
 }
 
 /**
