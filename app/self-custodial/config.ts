@@ -138,7 +138,7 @@ export const sdkLogExportDir = (): string =>
   `${CachesDirectoryPath}/breez-sdk-log-exports`
 
 /** Printed in the export header. Pinned by a test against the installed package. */
-export const BREEZ_SDK_VERSION = "0.27.1"
+export const BREEZ_SDK_VERSION = "0.32.0"
 
 // Validates BREEZ_API_KEY at SDK init (from `lifecycle.createSdkConfig`). A
 // missing key means the build is misconfigured (e.g. release minification

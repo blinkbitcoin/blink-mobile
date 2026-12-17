@@ -1,4 +1,5 @@
 /* eslint-disable camelcase */
+import { it } from "@jest/globals"
 import {
   classifySdkError,
   getSdkErrorReason,
@@ -30,6 +31,7 @@ jest.mock("@breeztech/breez-sdk-spark-react-native", () => {
     CrossChainDisabled: "CrossChainDisabled",
     DepositTooSmall: "DepositTooSmall",
     TokenAllowance: "TokenAllowance",
+    ConversionAmountOutOfRange: "ConversionAmountOutOfRange",
     Generic: "Generic",
   }
   return {
@@ -130,6 +132,21 @@ describe("classifySdkError", () => {
       SelfCustodialErrorCode.NetworkError,
     )
   })
+
+  it.each([
+    [true, SelfCustodialErrorCode.BelowMinimum],
+    [false, SelfCustodialErrorCode.Generic],
+  ])(
+    "maps a conversion amount out of range with tooSmall %s to %s",
+    (tooSmall, expected) => {
+      const err = {
+        tag: "ConversionAmountOutOfRange",
+        inner: { reason: "out of range", tooSmall, boundAmount: undefined, docsUrl: "" },
+      }
+
+      expect(classifySdkError(err)).toBe(expected)
+    },
+  )
 
   it("maps invalid-input shaped tags to InvalidInput", () => {
     for (const tag of ["InvalidInput", "InvalidUuid", "LnurlError", "MissingUtxo"]) {

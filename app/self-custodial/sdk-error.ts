@@ -88,6 +88,11 @@ const TAG_TO_CODE: Record<SdkErrorTags, SelfCustodialErrorCode> = {
   [SdkErrorTags.TokenAllowance]: SelfCustodialErrorCode.Generic,
   /** A deposit whose claim fee would leave it at or under the dust limit (0.27). */
   [SdkErrorTags.DepositTooSmall]: SelfCustodialErrorCode.BelowMinimum,
+  /** A conversion amount outside the provider's limits (0.32). Up to 0.31 the provider
+   *  refused it as a Generic error with its own text, which read as below the minimum
+   *  only when it said "minimum": `classifySdkError` reads a too-small one so, and the
+   *  rest stays Generic. */
+  [SdkErrorTags.ConversionAmountOutOfRange]: SelfCustodialErrorCode.Generic,
   /** Raised when the CPFP funding of a unilateral exit cannot cover its on-chain fees.
    *  InsufficientFunds would read as an empty wallet, which is a different problem from
    *  a fee reserve the user never chose. */
@@ -120,6 +125,9 @@ export const classifySdkError = (err: unknown): SelfCustodialErrorCode => {
   if (err instanceof BalanceMovedError) return SelfCustodialErrorCode.BalanceMoved
   if (err instanceof QuoteMovedError) return SelfCustodialErrorCode.QuoteMoved
   if (!SdkError.instanceOf(err)) return SelfCustodialErrorCode.Generic
+  const isConversionTooSmall =
+    err.tag === SdkErrorTags.ConversionAmountOutOfRange && err.inner.tooSmall
+  if (isConversionTooSmall) return SelfCustodialErrorCode.BelowMinimum
   if (INNER_REFINEMENT_TAGS.has(err.tag)) {
     const inner = readStringInner(err)?.toLowerCase()
     if (inner) {
