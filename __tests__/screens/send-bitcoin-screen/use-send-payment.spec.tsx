@@ -485,6 +485,14 @@ describe("useSendPayment through the send guard", () => {
       },
     ],
     [
+      "a payment found at the destination that nothing ties to the earlier attempt",
+      { kind: "foundPaymentThere" },
+      {
+        errorsMessage: SendAttemptRefusal.PaymentFoundThere,
+        extraInfo: { checkHistory: true },
+      },
+    ],
+    [
       "an attempt too recent to rule out",
       { kind: "mayStillLand" },
       { errorsMessage: SendAttemptRefusal.MayStillLand },

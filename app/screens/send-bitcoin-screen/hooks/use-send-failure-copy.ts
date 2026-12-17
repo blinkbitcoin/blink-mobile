@@ -43,6 +43,7 @@ const useRefusalCopy = () => {
           return LL.SelfCustodialError.earlierPaymentFound()
         case SendAttemptRefusal.MayStillLand:
           return LL.SendBitcoinConfirmationScreen.paymentMayStillLand()
+        case SendAttemptRefusal.PaymentFoundThere:
         case SendAttemptRefusal.HistoryUnreadable:
           return LL.SelfCustodialError.outcomeUnknown()
         case SendAttemptRefusal.EarlierPaymentPending:

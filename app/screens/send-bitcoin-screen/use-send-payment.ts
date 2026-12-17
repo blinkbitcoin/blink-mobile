@@ -314,6 +314,8 @@ const outcomeOf = (guarded: GuardedSend<SendResult>): SendPaymentOutcome => {
       return refused(SendAttemptRefusal.EarlierPaymentFound, {
         earlierPaymentId: guarded.payment.transactionId,
       })
+    case "foundPaymentThere":
+      return refused(SendAttemptRefusal.PaymentFoundThere, { checkHistory: true })
     case "mayStillLand":
       return refused(SendAttemptRefusal.MayStillLand)
     case "historyUnreadable":

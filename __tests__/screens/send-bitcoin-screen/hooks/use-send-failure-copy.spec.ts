@@ -74,6 +74,11 @@ describe("useSendFailureCopy", () => {
       () => LL.SelfCustodialError.outcomeUnknown(),
     ],
     [
+      "the earlier attempt may have gone through, so the history should be checked",
+      SendAttemptRefusal.PaymentFoundThere,
+      () => LL.SelfCustodialError.outcomeUnknown(),
+    ],
+    [
       "something went wrong when the send could not be made safe",
       SendAttemptRefusal.NotStarted,
       () => LL.SendBitcoinConfirmationScreen.somethingWentWrong(),
