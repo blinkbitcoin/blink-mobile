@@ -55,6 +55,9 @@ export type SendAnswer = (typeof SendAnswer)[keyof typeof SendAnswer]
  *   went out
  * - `foundEarlierPayment`: an earlier attempt to the destination, for another request,
  *   already paid; nothing went out, and the next send is the sender's own choice
+ * - `foundPaymentThere`: an earlier attempt to an address or a Blink user may have paid,
+ *   and the history shows a payment there since, but nothing ties it to the attempt;
+ *   nothing went out, and the sender checks their history before the next send
  * - `mayStillLand`: an earlier attempt was made too recently to tell it never went out
  * - `historyUnreadable`: an earlier attempt could not be looked for
  * - `earlierPaymentPending`: an earlier send to the destination for the same request is
@@ -67,6 +70,7 @@ export type GuardedSend<R> =
   | { kind: "sent"; result: R }
   | { kind: "foundThisSend"; payment: FoundPayment }
   | { kind: "foundEarlierPayment"; payment: FoundPayment }
+  | { kind: "foundPaymentThere" }
   | { kind: "mayStillLand" }
   | { kind: "historyUnreadable" }
   | { kind: "earlierPaymentPending"; payment?: FoundPayment }

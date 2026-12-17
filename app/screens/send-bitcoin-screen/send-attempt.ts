@@ -10,6 +10,9 @@ export type SendAttemptDraft = Omit<SendAttempt, "idempotencyKey">
 export const SendAttemptRefusal = {
   /** An earlier send to the destination, for another amount, already went out. */
   EarlierPaymentFound: "send-attempt-earlier-payment-found",
+  /** A payment to the destination was found since an earlier send there, but nothing
+   *  ties it to that send: it may have gone through. */
+  PaymentFoundThere: "send-attempt-payment-found-there",
   /** An earlier send to the destination was made too recently to rule it out. */
   MayStillLand: "send-attempt-may-still-land",
   /** An earlier send to the destination could not be looked for. */
