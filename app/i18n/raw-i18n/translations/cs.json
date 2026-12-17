@@ -2152,7 +2152,7 @@
     "placeWebsiteHint": "example.com",
     "placeWebsiteInvalid": "Zadejte webovou adresu, například example.com",
     "placeNotes": "Další poznámky (nepovinné)",
-    "placeNotesHint": "Přijímá platby přes Lightning peněženkou Blink",
+    "placeNotesHint": "Přijímá platby Lightning přes peněženku Blink",
     "placeCategory": "Kategorie",
     "placeCategoryHint": "Vyberte kategorii",
     "placeLocation": "Poloha",

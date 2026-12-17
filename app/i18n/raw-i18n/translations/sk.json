@@ -2152,7 +2152,7 @@
     "placeWebsiteHint": "example.com",
     "placeWebsiteInvalid": "Zadajte webovú adresu, napríklad example.com",
     "placeNotes": "Ďalšie poznámky (nepovinné)",
-    "placeNotesHint": "Prijíma platby cez Lightning peňaženkou Blink",
+    "placeNotesHint": "Prijíma platby Lightning cez peňaženku Blink",
     "placeCategory": "Kategória",
     "placeCategoryHint": "Vyberte kategóriu",
     "placeLocation": "Poloha",
