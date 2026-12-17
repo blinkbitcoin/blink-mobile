@@ -33,6 +33,8 @@ import {
 } from '../../../tools/story-contract/src/dsl/index.mts';
 
 const absent = (label: string) => [expectNotVisible(text(label))];
+const textContaining = (value: string) =>
+  dynamicTextMatches(`[\\s\\S]*${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*`);
 /** Custodial stories run on the Local backend (`10.0.2.2:3000`); non-custodial stories use `blink.sv`. */
 const localDynamicText = (value: string, namespace: string | null) => {
   if (namespace === 'custodial') {
@@ -95,6 +97,7 @@ export default [
 
   // Canonical actions
   step('I tap text {string}', (value, { namespace }) => [tap(localDynamicText(value, namespace))]),
+  step('I tap text containing {string}', (value) => [tap(textContaining(value))]),
   When('I tap the {string} icon', (label) => [tap(a11y(label))]),
   When('I tap the remove profile icon', ({ namespace }) => [
     tap(a11y(namespace === 'non-custodial' ? 'Remove account' : 'Close')),
@@ -254,9 +257,7 @@ export default [
     ),
   ]),
   Then('I see text starting with {string}', (prefix) => [expectVisible(textStartsWith(prefix))]),
-  Then('I see text containing {string}', (value) => [
-    expectVisible(textMatches(`[\\s\\S]*${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*`)),
-  ]),
+  Then('I see text containing {string}', (value) => [expectVisible(textContaining(value))]),
   Then('the slider shows payment progress', () => [
     expectVisible(
       textMatches(

@@ -50,6 +50,11 @@ describe('canonical step matchers', () => {
       ],
       ['Given the user "maria" exists', [runFixture('user', { username: 'maria' })], null],
       ['When I tap text "maria"', [tap(dynamicText('maria'))], null],
+      [
+        'When I tap text containing "EUR - Euro"',
+        [tap(dynamicTextMatches('[\\s\\S]*EUR - Euro[\\s\\S]*'))],
+        null,
+      ],
       ['When I tap the "Home" icon', [tap(a11y('Home'))], null],
       [
         'When I tap the "Set Lightning address" button',
