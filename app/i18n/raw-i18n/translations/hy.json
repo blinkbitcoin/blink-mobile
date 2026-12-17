@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Որոշ դրամապանակներ հնարավոր չեղավ հեռացնել։ Խնդրում ենք կրկին փորձել։"
   },
   "PeopleScreen": {
-    "title": "Կոնտակտներ",
+    "title": "Contacts",
     "copy": "Պատճենել",
     "noContactsTitle": "Կոնտակտներ չեն գտնվել",
     "noContactsYet": "Ուղարկեք կամ ստացեք վճարում օգտանունով, և կոնտակտները ավտոմատ կերպով կավելացվեն այստեղ:",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} ընթացքի մեջ",
     "receive": "Ստանալ",
     "send": "Ուղարկել",
-    "title": "Դրամապանակ",
+    "title": "Wallet",
     "scan": "Սկանավորել",
     "updateAvailable": "Թարմացումը հասանելի է։\nՍեղմել թարմացման համար",
     "useLightning": "Մենք օգտագործում ենք Lightning ցանցը։",
