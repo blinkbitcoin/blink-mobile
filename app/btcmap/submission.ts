@@ -1,5 +1,6 @@
 import { PlaceCategory, SubmittablePlaceCategory } from "./categories"
 import { LatLng } from "./geo"
+import { webUrl } from "./urls"
 
 /**
  * A place someone is adding to BTC Map, as they are filling it in. Every field
@@ -10,6 +11,9 @@ export type PlaceSubmissionDraft = {
   name: string
   category: PlaceCategory | null
   location: LatLng | null
+  address?: string
+  website?: string
+  notes?: string
 }
 
 /** A draft with everything a submission needs, ready to be sent. */
@@ -18,11 +22,45 @@ export type PlaceSubmission = {
   category: SubmittablePlaceCategory
   latitude: number
   longitude: number
+  /** Each optional detail is left out, not sent as "", when it was left blank. */
+  address?: string
+  website?: string
+  notes?: string
 }
 
 // Long enough for a name with its branch in it, short enough that the field is
 // not a way to write a paragraph onto someone else's map.
 export const PLACE_NAME_MAX_LENGTH = 120
+
+// The backend refuses anything longer rather than cutting it, so the form stops
+// at the same lengths instead of offering text the API will turn down.
+export const PLACE_ADDRESS_MAX_LENGTH = 200
+export const PLACE_WEBSITE_MAX_LENGTH = 200
+export const PLACE_NOTES_MAX_LENGTH = 500
+
+// http(s), a host, and no whitespace anywhere: the same test the backend puts
+// a website through, so the form never passes one the API would refuse.
+const SUBMITTABLE_WEB_URL = /^https?:\/\/[^\s/?#]+\S*$/i
+
+/**
+ * The website as it would be sent, or undefined when what was typed is not a
+ * web link. A bare host ("example.com") is upgraded to https by `webUrl`; any
+ * other scheme is not a website, and a reviewer pastes this straight into the
+ * place's OpenStreetMap tags.
+ */
+export const placeWebsite = (value: string): string | undefined => {
+  const trimmed = value.trim()
+  if (trimmed.length > PLACE_WEBSITE_MAX_LENGTH) return undefined
+  const url = webUrl(trimmed)
+  return url && SUBMITTABLE_WEB_URL.test(url) ? url : undefined
+}
+
+/** A blank website is fine — the field is optional. Only a wrong one is not. */
+export const isPlaceWebsiteValid = (value: string): boolean =>
+  !value.trim() || placeWebsite(value) !== undefined
+
+const optionalText = (value: string | undefined, maxLength: number) =>
+  value?.trim().slice(0, maxLength) || undefined
 
 const isLatitude = (value: number) => Number.isFinite(value) && Math.abs(value) <= 90
 const isLongitude = (value: number) => Number.isFinite(value) && Math.abs(value) <= 180
@@ -54,11 +92,23 @@ export const buildPlaceSubmission = (
   const { latitude, longitude } = draft.location
   if (!isLatitude(latitude) || !isLongitude(longitude)) return null
 
+  // Optional, but not ignorable: a website that is not one is something the
+  // user means to send, so it holds the submission back until it is fixed or
+  // cleared rather than being dropped on the way out.
+  const website = draft.website?.trim() ? placeWebsite(draft.website) : undefined
+  if (draft.website?.trim() && !website) return null
+
+  const address = optionalText(draft.address, PLACE_ADDRESS_MAX_LENGTH)
+  const notes = optionalText(draft.notes, PLACE_NOTES_MAX_LENGTH)
+
   return {
     name,
     category: draft.category,
     latitude,
     longitude,
+    ...(address ? { address } : {}),
+    ...(website ? { website } : {}),
+    ...(notes ? { notes } : {}),
   }
 }
 

@@ -35,6 +35,52 @@ beforeEach(() => {
 })
 
 describe("useSubmitBtcMapPlace", () => {
+  it("sends the optional details with the place", async () => {
+    mockMutate.mockResolvedValue({
+      data: { btcMapPlaceSubmit: { errors: [], place: { id: "1" } } },
+    })
+    const { submitPlace } = renderSubmit()
+
+    await act(async () => {
+      await submitPlace(
+        {
+          ...submission,
+          address: "Calle Arce 1",
+          website: "https://hopehouse.example",
+          notes: "Upstairs",
+        },
+        submissionId,
+      )
+    })
+
+    expect(mockMutate.mock.calls[0][0].variables.input).toEqual({
+      submissionId,
+      name: "Hope House",
+      category: "cafes",
+      latitude: 13.496743,
+      longitude: -89.439462,
+      address: "Calle Arce 1",
+      website: "https://hopehouse.example",
+      notes: "Upstairs",
+    })
+  })
+
+  it("leaves a detail off the request when it was left blank", async () => {
+    mockMutate.mockResolvedValue({
+      data: { btcMapPlaceSubmit: { errors: [], place: { id: "1" } } },
+    })
+    const { submitPlace } = renderSubmit()
+
+    await act(async () => {
+      await submitPlace({ ...submission, notes: "Upstairs" }, submissionId)
+    })
+
+    const { input } = mockMutate.mock.calls[0][0].variables
+    expect(input.notes).toEqual("Upstairs")
+    expect(input).not.toHaveProperty("address")
+    expect(input).not.toHaveProperty("website")
+  })
+
   it("sends the place under the attempt's submission id", async () => {
     mockMutate.mockResolvedValue({
       data: {

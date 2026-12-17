@@ -472,12 +472,18 @@ export type BtcMapPlacePayload = {
 };
 
 export type BtcMapPlaceSubmitInput = {
+  /** Optional street address or directions to the place, up to 200 characters. Omitted when blank. */
+  readonly address?: InputMaybe<Scalars['String']['input']>;
   readonly category: Scalars['String']['input'];
   readonly latitude: Scalars['Float']['input'];
   readonly longitude: Scalars['Float']['input'];
   readonly name: Scalars['String']['input'];
+  /** Optional notes for BTC Map's reviewers, up to 500 characters. Line breaks may not be kept. Omitted when blank. */
+  readonly notes?: InputMaybe<Scalars['String']['input']>;
   /** Client-generated UUID identifying this submission. Reuse the same value when retrying after a failed or ambiguous request so the retry does not create a duplicate place. Resubmitting with the same submissionId and different place fields updates the original submission instead. */
   readonly submissionId: Scalars['ID']['input'];
+  /** Optional website of the place, up to 200 characters. A value without a scheme is sent as https; any scheme other than http or https is rejected. Omitted when blank. */
+  readonly website?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type BuildInformation = {

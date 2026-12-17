@@ -6685,6 +6685,22 @@ type RootTranslation = {
 		 */
 		placeNameHint: string
 		/**
+		 * A​d​d​r​e​s​s​ ​o​r​ ​d​i​r​e​c​t​i​o​n​s
+		 */
+		placeAddress: string
+		/**
+		 * W​e​b​s​i​t​e​ ​(​o​p​t​i​o​n​a​l​)
+		 */
+		placeWebsite: string
+		/**
+		 * E​n​t​e​r​ ​a​ ​w​e​b​ ​a​d​d​r​e​s​s​,​ ​l​i​k​e​ ​e​x​a​m​p​l​e​.​c​o​m
+		 */
+		placeWebsiteInvalid: string
+		/**
+		 * E​x​t​r​a​ ​n​o​t​e​s​ ​(​o​p​t​i​o​n​a​l​)
+		 */
+		placeNotes: string
+		/**
 		 * C​a​t​e​g​o​r​y
 		 */
 		placeCategory: string
@@ -21425,6 +21441,22 @@ export type TranslationFunctions = {
 		 * What the place is called
 		 */
 		placeNameHint: () => LocalizedString
+		/**
+		 * Address or directions
+		 */
+		placeAddress: () => LocalizedString
+		/**
+		 * Website (optional)
+		 */
+		placeWebsite: () => LocalizedString
+		/**
+		 * Enter a web address, like example.com
+		 */
+		placeWebsiteInvalid: () => LocalizedString
+		/**
+		 * Extra notes (optional)
+		 */
+		placeNotes: () => LocalizedString
 		/**
 		 * Category
 		 */

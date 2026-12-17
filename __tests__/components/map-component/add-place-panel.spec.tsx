@@ -64,12 +64,13 @@ describe("AddPlacePanel", () => {
     await waitFor(() => expect(getByText("13.496743, -89.439462")).toBeTruthy())
   })
 
-  it("ends both rows of the first step in a pencil, so they read as editable", async () => {
+  it("ends every row of the first step in a pencil, so they read as editable", async () => {
     const { getAllByTestId, getByTestId } = renderSheet()
 
     await waitFor(() => expect(getByTestId("place-name-input")).toBeTruthy())
 
-    expect(getAllByTestId("icon-pencil")).toHaveLength(2)
+    // The location, the name, and the three optional details.
+    expect(getAllByTestId("icon-pencil")).toHaveLength(5)
   })
 
   it("follows the map, since the map is on screen and being panned", async () => {
@@ -540,6 +541,156 @@ describe("AddPlacePanel", () => {
     continueToCategories({ getByTestId })
 
     expect(getByTestId("submit-place").props.accessibilityLabel).toBe("Submit request")
+  })
+
+  describe("optional details", () => {
+    it("asks for an address, a website and notes under the name", async () => {
+      const { getByTestId, getByText } = renderSheet()
+
+      await waitFor(() => expect(getByTestId("place-name-input")).toBeTruthy())
+
+      expect(getByText("Address or directions")).toBeTruthy()
+      expect(getByText("Website (optional)")).toBeTruthy()
+      expect(getByText("Extra notes (optional)")).toBeTruthy()
+      expect(getByTestId("place-address-input")).toBeTruthy()
+      expect(getByTestId("place-website-input")).toBeTruthy()
+      expect(getByTestId("place-notes-input")).toBeTruthy()
+    })
+
+    it("does not need any of them to move on or to submit", async () => {
+      const { getByTestId } = renderSheet()
+
+      await waitFor(() => expect(getByTestId("place-name-input")).toBeTruthy())
+      fillInForm({ getByTestId })
+
+      expect(getByTestId("submit-place").props.accessibilityState).toMatchObject({
+        disabled: false,
+      })
+    })
+
+    it("sends what was filled in with the place", async () => {
+      const { getByTestId } = renderSheet()
+
+      await waitFor(() => expect(getByTestId("place-name-input")).toBeTruthy())
+      fireEvent.changeText(getByTestId("place-address-input"), " Calle Arce 1 ")
+      fireEvent.changeText(getByTestId("place-website-input"), "hopehouse.example")
+      fireEvent.changeText(getByTestId("place-notes-input"), "Upstairs\nAsk at the bar")
+      fillInForm({ getByTestId })
+      fireEvent.press(getByTestId("submit-place"))
+
+      await waitFor(() =>
+        expect(onSubmit).toHaveBeenCalledWith({
+          name: "Hope House",
+          category: "cafes",
+          latitude: LOCATION.latitude,
+          longitude: LOCATION.longitude,
+          address: "Calle Arce 1",
+          website: "https://hopehouse.example",
+          notes: "Upstairs\nAsk at the bar",
+        }),
+      )
+    })
+
+    it("caps each field where the backend does", async () => {
+      const { getByTestId } = renderSheet()
+
+      await waitFor(() => expect(getByTestId("place-name-input")).toBeTruthy())
+
+      expect(getByTestId("place-address-input").props.maxLength).toBe(200)
+      expect(getByTestId("place-website-input").props.maxLength).toBe(200)
+      expect(getByTestId("place-notes-input").props.maxLength).toBe(500)
+    })
+
+    it("holds the form on a website that is not a web link until it is fixed or cleared", async () => {
+      const { getByTestId, queryByTestId } = renderSheet()
+
+      await waitFor(() => expect(getByTestId("place-name-input")).toBeTruthy())
+      fireEvent.changeText(getByTestId("place-name-input"), "Hope House")
+      const websiteInput = getByTestId("place-website-input")
+      fireEvent(websiteInput, "focus")
+      fireEvent.changeText(websiteInput, "bitcoin:bc1qexample")
+
+      // Held back at once, but not called a mistake while it is still being
+      // typed: "https:/" on its way to a link is not wrong yet.
+      expect(getByTestId("continue-place").props.accessibilityState).toMatchObject({
+        disabled: true,
+      })
+      expect(queryByTestId("place-website-error")).toBeNull()
+
+      fireEvent(websiteInput, "blur")
+      expect(getByTestId("place-website-error")).toBeTruthy()
+
+      // Cleared, the field is simply optional again.
+      fireEvent.changeText(websiteInput, "")
+      expect(queryByTestId("place-website-error")).toBeNull()
+      expect(getByTestId("continue-place").props.accessibilityState).toMatchObject({
+        disabled: false,
+      })
+
+      // And a bare host is a website, not a mistake.
+      fireEvent.changeText(websiteInput, "hopehouse.example")
+      expect(queryByTestId("place-website-error")).toBeNull()
+      expect(getByTestId("continue-place").props.accessibilityState).toMatchObject({
+        disabled: false,
+      })
+    })
+
+    it("locks the details while a send is out", async () => {
+      // What a send carries is fixed when it leaves: a correction typed in the
+      // meantime could not reach the request, so the way back to the fields
+      // stays shut until the answer is in.
+      let resolveSend: (() => void) | undefined
+      onSubmit.mockImplementation(
+        () =>
+          new Promise<string | null>((resolve) => {
+            resolveSend = () => resolve("Could not send.")
+          }),
+      )
+      const { getByTestId, queryByTestId } = renderSheet()
+
+      await waitFor(() => expect(getByTestId("place-name-input")).toBeTruthy())
+      fillInForm({ getByTestId })
+      fireEvent.press(getByTestId("submit-place"))
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+
+      expect(getByTestId("back-to-place-details").props.accessibilityState).toMatchObject(
+        { disabled: true },
+      )
+      fireEvent.press(getByTestId("back-to-place-details"))
+      expect(queryByTestId("place-address-input")).toBeNull()
+
+      resolveSend?.()
+      await waitFor(() => expect(getByTestId("place-submission-error")).toBeTruthy())
+
+      // Answered, the details are the user's to correct again.
+      fireEvent.press(getByTestId("back-to-place-details"))
+      expect(getByTestId("place-address-input").props.editable).toBe(true)
+      expect(getByTestId("place-website-input").props.editable).toBe(true)
+      expect(getByTestId("place-notes-input").props.editable).toBe(true)
+    })
+
+    it("takes the last failure off when a detail is edited", async () => {
+      onSubmit.mockResolvedValue("Could not send.")
+      const { getByTestId, queryByTestId } = renderSheet()
+
+      await waitFor(() => expect(getByTestId("place-name-input")).toBeTruthy())
+      fillInForm({ getByTestId })
+
+      // Each round ends back on the categories, with the category still chosen.
+      for (const field of [
+        "place-address-input",
+        "place-website-input",
+        "place-notes-input",
+      ]) {
+        fireEvent.press(getByTestId("submit-place"))
+        await waitFor(() => expect(getByTestId("place-submission-error")).toBeTruthy())
+
+        fireEvent.press(getByTestId("back-to-place-details"))
+        fireEvent.changeText(getByTestId(field), "example.com")
+        fireEvent.press(getByTestId("continue-place"))
+        expect(queryByTestId("place-submission-error")).toBeNull()
+      }
+    })
   })
 
   describe("for screen readers", () => {

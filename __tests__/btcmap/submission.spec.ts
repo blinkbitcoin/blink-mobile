@@ -1,8 +1,13 @@
 import {
+  PLACE_ADDRESS_MAX_LENGTH,
   PLACE_NAME_MAX_LENGTH,
+  PLACE_NOTES_MAX_LENGTH,
+  PLACE_WEBSITE_MAX_LENGTH,
   PlaceSubmissionDraft,
   buildPlaceSubmission,
   formatCoordinates,
+  isPlaceWebsiteValid,
+  placeWebsite,
 } from "@app/btcmap/submission"
 
 const LOCATION = { latitude: 13.496743, longitude: -89.439462 }
@@ -76,6 +81,93 @@ describe("buildPlaceSubmission", () => {
     const submission = buildPlaceSubmission(draft({ name: "a".repeat(500) }))
 
     expect(submission?.name).toHaveLength(PLACE_NAME_MAX_LENGTH)
+  })
+})
+
+describe("buildPlaceSubmission optional details", () => {
+  it("carries the details through, trimmed, with the website as a link", () => {
+    expect(
+      buildPlaceSubmission(
+        draft({
+          address: "  Calle Arce 1  ",
+          website: " hopehouse.example ",
+          notes: " Upstairs\nAsk at the bar ",
+        }),
+      ),
+    ).toEqual({
+      name: "Hope House",
+      category: "cafes",
+      latitude: LOCATION.latitude,
+      longitude: LOCATION.longitude,
+      address: "Calle Arce 1",
+      website: "https://hopehouse.example",
+      notes: "Upstairs\nAsk at the bar",
+    })
+  })
+
+  it("leaves blank details out rather than sending empty strings", () => {
+    const submission = buildPlaceSubmission(
+      draft({ address: "   ", website: "", notes: "\n" }),
+    )
+
+    expect(submission).not.toBeNull()
+    expect(submission).not.toHaveProperty("address")
+    expect(submission).not.toHaveProperty("website")
+    expect(submission).not.toHaveProperty("notes")
+  })
+
+  it("caps the address and the notes", () => {
+    const submission = buildPlaceSubmission(
+      draft({ address: "a".repeat(900), notes: "n".repeat(900) }),
+    )
+
+    expect(submission?.address).toHaveLength(PLACE_ADDRESS_MAX_LENGTH)
+    expect(submission?.notes).toHaveLength(PLACE_NOTES_MAX_LENGTH)
+  })
+
+  it("does not become a submission while the website is not a web link", () => {
+    for (const website of [
+      "javascript:alert(1)", // eslint-disable-line no-script-url -- the point of the test
+      "bitcoin:bc1qexample",
+      "example .com",
+    ]) {
+      expect(buildPlaceSubmission(draft({ website }))).toBeNull()
+    }
+  })
+
+  it("keeps the name and category rules as they were", () => {
+    expect(buildPlaceSubmission(draft({ name: " ", notes: "Upstairs" }))).toBeNull()
+    expect(buildPlaceSubmission(draft({ category: null, address: "Calle" }))).toBeNull()
+  })
+})
+
+describe("placeWebsite", () => {
+  it("upgrades a bare host and keeps a web link", () => {
+    expect(placeWebsite("example.com")).toEqual("https://example.com")
+    expect(placeWebsite("http://example.com/menu")).toEqual("http://example.com/menu")
+  })
+
+  it("refuses what the backend refuses", () => {
+    // The same rules as the API, so the form never sends a website it would
+    // turn down — that refusal would read as "already on the map".
+    for (const website of [
+      "javascript:alert(1)", // eslint-disable-line no-script-url -- the point of the test
+      "mailto:owner@example.com",
+      "ftp://example.com",
+      "http:example.com",
+      "https://",
+      "//example.com",
+      "example .com",
+      `${"w".repeat(PLACE_WEBSITE_MAX_LENGTH)}.com`,
+    ]) {
+      expect(placeWebsite(website)).toBeUndefined()
+    }
+  })
+
+  it("treats a blank website as valid, since the field is optional", () => {
+    expect(isPlaceWebsiteValid("")).toBe(true)
+    expect(isPlaceWebsiteValid("  ")).toBe(true)
+    expect(isPlaceWebsiteValid("bitcoin:bc1q")).toBe(false)
   })
 })
 

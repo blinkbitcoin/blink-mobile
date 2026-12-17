@@ -12,12 +12,16 @@ import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 
 import {
   LatLng,
+  PLACE_ADDRESS_MAX_LENGTH,
   PLACE_NAME_MAX_LENGTH,
+  PLACE_NOTES_MAX_LENGTH,
+  PLACE_WEBSITE_MAX_LENGTH,
   PlaceCategory,
   PlaceSubmission,
   SUBMITTABLE_PLACE_CATEGORIES,
   buildPlaceSubmission,
   formatCoordinates,
+  isPlaceWebsiteValid,
 } from "@app/btcmap"
 import { radius } from "@app/rne-theme/radius"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
@@ -137,6 +141,15 @@ export const AddPlacePanel: React.FC<Props> = ({
   // that shows the pin is back on screen and following the map again.
   const [pinnedLocation, setPinnedLocation] = React.useState<LatLng | null>(null)
   const [name, setName] = React.useState("")
+  // Optional details for BTC Map's reviewer. They go with the place but never
+  // decide whether it can be sent — except a website that is not one, which
+  // holds the form until it is fixed or cleared.
+  const [address, setAddress] = React.useState("")
+  const [website, setWebsite] = React.useState("")
+  const [notes, setNotes] = React.useState("")
+  // A half-typed "https:/" is not a mistake yet, so the website's error waits
+  // for the field to be left. Continue is held back the whole time regardless.
+  const [isWebsiteFocused, setWebsiteFocused] = React.useState(false)
   const [category, setCategory] = React.useState<PlaceCategory | null>(null)
   // Sending is a round trip. The guard keeps a second tap from firing a
   // concurrent mutation, and the spinner is what tells the first tap landed.
@@ -153,6 +166,18 @@ export const AddPlacePanel: React.FC<Props> = ({
     setName(text)
     setError(null)
   }
+  const editAddress = (text: string) => {
+    setAddress(text)
+    setError(null)
+  }
+  const editWebsite = (text: string) => {
+    setWebsite(text)
+    setError(null)
+  }
+  const editNotes = (text: string) => {
+    setNotes(text)
+    setError(null)
+  }
   // Tapping the chip that is already on takes it back off, so a category
   // chosen by accident does not have to be replaced to be undone — there is no
   // empty row to pick in a set of chips the way there is in a list.
@@ -165,16 +190,27 @@ export const AddPlacePanel: React.FC<Props> = ({
     name,
     category,
     location: pinnedLocation ?? location,
+    address,
+    website,
+    notes,
   })
   const isSubmitDisabled = !submission || isSubmitting
-  // The name is the only thing the first step asks for that it can be missing:
-  // the pin always points somewhere, so there is always a location.
-  const canContinue = name.trim().length > 0
+  const isWebsiteValid = isPlaceWebsiteValid(website)
+  const showWebsiteError = !isWebsiteValid && !isWebsiteFocused
+  // The name is the only thing the first step requires: the pin always points
+  // somewhere, so there is always a location. A wrong website is held here too,
+  // on the step that shows it — on the next one Submit would just sit disabled
+  // with nothing on screen saying why.
+  const canContinue = name.trim().length > 0 && isWebsiteValid
 
   // Back to the details rather than out of the form. Nothing is cleared on the
   // way — a name being corrected is the reason to come back here, and losing
   // the category to fix a typo would be its own annoyance.
   const goBack = () => {
+    // While a send is out, what it carries is fixed: a correction typed now
+    // could not reach the request, and the answer would be read against a
+    // form that no longer matches it.
+    if (isSubmitting) return
     setStep("details")
     setPinnedLocation(null)
     onPin?.(null)
@@ -219,7 +255,9 @@ export const AddPlacePanel: React.FC<Props> = ({
             <Pressable
               testID="back-to-place-details"
               onPress={goBack}
+              disabled={isSubmitting}
               accessibilityRole="button"
+              accessibilityState={{ disabled: isSubmitting }}
               accessibilityLabel={LL.common.back()}
               hitSlop={HEADER_ICON_HIT_SLOP.back}
             >
@@ -317,6 +355,81 @@ export const AddPlacePanel: React.FC<Props> = ({
                 autoCorrect={false}
                 returnKeyType="done"
                 accessibilityLabel={LL.MapScreen.placeName()}
+              />
+              <GaloyIcon name="pencil" size={16} color={colors.accent} />
+            </View>
+          </View>
+
+          <View style={styles.field}>
+            <Text style={styles.label}>{LL.MapScreen.placeAddress()}</Text>
+            <View style={styles.inputRow}>
+              <TextInput
+                maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                testID="place-address-input"
+                style={styles.input}
+                value={address}
+                onChangeText={editAddress}
+                editable={!isSubmitting}
+                maxLength={PLACE_ADDRESS_MAX_LENGTH}
+                autoCorrect={false}
+                returnKeyType="done"
+                accessibilityLabel={LL.MapScreen.placeAddress()}
+              />
+              <GaloyIcon name="pencil" size={16} color={colors.accent} />
+            </View>
+          </View>
+
+          <View style={styles.field}>
+            <Text style={styles.label}>{LL.MapScreen.placeWebsite()}</Text>
+            <View style={styles.inputRow}>
+              <TextInput
+                maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                testID="place-website-input"
+                style={styles.input}
+                value={website}
+                onChangeText={editWebsite}
+                onFocus={() => setWebsiteFocused(true)}
+                onBlur={() => setWebsiteFocused(false)}
+                editable={!isSubmitting}
+                maxLength={PLACE_WEBSITE_MAX_LENGTH}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="url"
+                textContentType="URL"
+                returnKeyType="done"
+                accessibilityLabel={LL.MapScreen.placeWebsite()}
+                accessibilityHint={
+                  showWebsiteError ? LL.MapScreen.placeWebsiteInvalid() : undefined
+                }
+              />
+              <GaloyIcon name="pencil" size={16} color={colors.accent} />
+            </View>
+            {showWebsiteError ? (
+              <View style={styles.error} accessibilityLiveRegion="polite">
+                <GaloyIcon name="warning-circle" size={14} color={colors.error} />
+                <Text testID="place-website-error" style={styles.errorText}>
+                  {LL.MapScreen.placeWebsiteInvalid()}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+
+          <View style={styles.field}>
+            <Text style={styles.label}>{LL.MapScreen.placeNotes()}</Text>
+            <View style={styles.inputRow}>
+              {/* Wraps as it is typed, but BTC Map folds the notes onto one
+                  line for its reviewer, so nothing here promises the line
+                  breaks survive. */}
+              <TextInput
+                maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                testID="place-notes-input"
+                style={[styles.input, styles.notesInput]}
+                value={notes}
+                onChangeText={editNotes}
+                editable={!isSubmitting}
+                maxLength={PLACE_NOTES_MAX_LENGTH}
+                multiline
+                accessibilityLabel={LL.MapScreen.placeNotes()}
               />
               <GaloyIcon name="pencil" size={16} color={colors.accent} />
             </View>
@@ -432,6 +545,13 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     color: colors.textOnBackground,
     // Android gives inputs their own vertical padding on top of the row's.
     paddingVertical: 0,
+  },
+  // Grows with what is typed up to about five lines, then scrolls inside
+  // itself rather than pushing the button off the sheet.
+  notesInput: {
+    paddingVertical: 18,
+    maxHeight: 132,
+    textAlignVertical: "top",
   },
   locationRow: {
     flexDirection: "row",
