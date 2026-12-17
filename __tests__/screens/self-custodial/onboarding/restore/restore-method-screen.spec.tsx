@@ -132,9 +132,7 @@ describe("RestoreMethodScreen", () => {
     fireEvent.press(
       getByTestId(`secondary-${LL.BackupScreen.BackupMethod.manualBackup()}`),
     )
-    expect(mockNavigate).toHaveBeenCalledWith("selfCustodialRestorePhrase", {
-      step: 1,
-    })
+    expect(mockNavigate).toHaveBeenCalledWith("selfCustodialRestoreAlert")
   })
 
   it("hides the password manager button on iOS", async () => {

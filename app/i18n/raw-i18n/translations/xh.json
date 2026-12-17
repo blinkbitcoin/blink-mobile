@@ -3919,13 +3919,15 @@
     },
     "ManualBackup": {
       "Alerts": {
-        "title": "Gcina ibinzana lakho lokugcina liyimfihlo!",
-        "check1": "Ndiyaqonda ukuba akukho mntu unokubuyisela isikhwama sam ukuba ndilahlekelwe yile bhinqa",
-        "check2": "Ndiyaqonda ukuba ukuba umntu ufumana le bhinqa, anokuba imali yam yonke.",
-        "check3": "Akukho mntu undicela olu lwazi ngomlayezo okanye umnxeba"
+        "loseMoneyTitle": "Musa ukuphulukana nemali yakho",
+        "nextScreenSubtitle": "Kwisikrini elandelayo, uza kubona ibinzana lakho lokugcina",
+        "losingCheck": "Ukuba uyalilahla, uphulukana nemali yakho",
+        "sharingCheck": "Ukuba uyabelana ngalo, umntu angayiba imali yakho",
+        "showingCheck": "Ukuba ulibonisa umntu okanye ikhamera, umntu angayiba imali yakho"
       },
       "Phrase": {
         "headerTitle": "Ibinzana lokugcina",
+        "yourPhraseTitle": "Ibinzana lakho lokugcina",
         "authDescription": "Qinisekisa ukuze ubone ibinzana lakho lokugcina",
         "sparkCompatible": "Eli binzana lokugcina lisebenza kuyo nayiphi na {sparkCompatibleLink}",
         "sparkCompatibleLink": "isikhwama esihambisanayo ne-Spark",
@@ -3935,7 +3937,7 @@
         "copy": "Kopa",
         "continueButton": "Qhubeka",
         "testBackup": "Vavanya ugcino lwakho",
-        "doNotShareWarning": "Musa ukuyibonisa nakubani na, kuquka nenkxaso"
+        "doNotShare": "Musa ukwabelana ngalo nomntu"
       },
       "Confirm": {
         "headerTitle": "Qinisekisa ibinzana lokugcina",
@@ -4175,8 +4177,9 @@
     "wrongPassword": "Iphasiwedi engalunganga. Nceda uzame kwakhona.",
     "pickBackupTitle": "Khetha isipaji",
     "pickBackupDescription": "Khetha ugcino lokubuyisela",
-    "recognizePhraseTitle": "Ngaba uyayazi le binzana yokhuselo?",
-    "recognizePhraseBody": "Ungaze ufake amagama akuthunyelwe ngomnye umntu."
+    "alertTitle": "Musa ukuphulukana nemali yakho",
+    "alertBody": "Ungaze ubuyisele isikhwama ngebinzana lokugcina owaliphiwe ngomnye umntu",
+    "alertConfirm": "Ndiyaqonda"
   },
   "EmergencyRecovery": {
     "outageTitle": "Umqhubi akafikeleleki",

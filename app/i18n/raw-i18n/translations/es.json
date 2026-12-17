@@ -3173,7 +3173,7 @@
         "deleteAccountWarning": "Atención: ¡El cierre de la cuenta es permanente!\nAsegúrate de que las billeteras no tengan fondos antes de cerrarla.\nUna cuenta cerrada no se puede restaurar.\nEs posible que conservemos ciertos registros según lo exija la ley.",
         "downloadLogs": "Descargar logs",
         "exportLogsTitle": "Compartir los logs de tu billetera",
-        "exportLogsBody": "Este archivo ayuda a nuestro equipo de soporte a revisar problemas con tus billeteras. Incluye el historial de pagos (montos, facturas y direcciones) y los identificadores de cada billetera no custodial en este dispositivo, no solo de esta, pero nunca tus frases de recuperación ni tus claves. Compártelo solo con nuestro equipo de soporte.",
+        "exportLogsBody": "Este archivo ayuda a nuestro equipo de soporte a revisar problemas con tus billeteras. Incluye el historial de pagos (montos, facturas y direcciones) y los identificadores de cada billetera no custodial en este dispositivo, no solo de esta, pero nunca tus frases de respaldo ni tus claves. Compártelo solo con nuestro equipo de soporte.",
         "exportLogsConfirm": "Compartir logs",
         "noLogsYet": "Todavía no hay logs para compartir. Abre tu billetera e inténtalo de nuevo.",
         "exportLogsError": "No se pudieron exportar tus logs. Inténtalo de nuevo."
@@ -3919,14 +3919,16 @@
         },
         "ManualBackup": {
             "Alerts": {
-                "title": "¡Mantén tu frase de respaldo en secreto!",
-                "check1": "Entiendo que nadie puede recuperar mi billetera si pierdo esta frase",
-                "check2": "Entiendo que si alguien obtiene esta frase, puede robar todos mis fondos.",
-                "check3": "Nadie me está pidiendo esta información por mensaje o llamada"
+                "loseMoneyTitle": "No pierdas tu dinero",
+                "nextScreenSubtitle": "En la siguiente pantalla verás tu frase de respaldo",
+                "losingCheck": "Si la pierdes, pierdes tu dinero",
+                "sharingCheck": "Si la compartes, alguien podría robar tu dinero",
+                "showingCheck": "Si se la muestras a una persona o a una cámara, alguien podría robar tu dinero"
             },
             "Phrase": {
-                "headerTitle": "Frase de recuperación",
-                "authDescription": "Autentifícate para ver tu frase de recuperación",
+                "headerTitle": "Frase de respaldo",
+                "yourPhraseTitle": "Tu frase de respaldo",
+                "authDescription": "Autentifícate para ver tu frase de respaldo",
                 "sparkCompatible": "Esta frase de respaldo funciona en cualquier {sparkCompatibleLink}",
                 "sparkCompatibleLink": "billetera compatible con Spark",
                 "copiedToast": "Frase de respaldo copiada al portapapeles",
@@ -3935,7 +3937,7 @@
                 "copy": "Copiar",
                 "continueButton": "Continuar",
                 "testBackup": "Prueba tu respaldo",
-                "doNotShareWarning": "No se lo muestre a nadie, ni siquiera al soporte"
+                "doNotShare": "No la compartas con nadie"
             },
             "Confirm": {
                 "headerTitle": "Confirmar frase de respaldo",
@@ -3957,7 +3959,7 @@
             "sensitiveTitle": "Sensible",
             "learnMore": "Más información sobre la salida unilateral",
             "sensitiveConfirm": "Descargar",
-            "sensitiveBody": "Este archivo muestra tu saldo y tu historial de pagos, así que mantenlo privado. Para usarlo en una emergencia, también necesitas tu frase de recuperación."
+            "sensitiveBody": "Este archivo muestra tu saldo y tu historial de pagos, así que mantenlo privado. Para usarlo en una emergencia, también necesitas tu frase de respaldo."
         },
         "CloudBackup": {
             "title": "Respaldemos tu billetera",
@@ -4175,8 +4177,9 @@
         "wrongPassword": "Contraseña incorrecta. Por favor intenta de nuevo.",
         "pickBackupTitle": "Elige una cartera",
         "pickBackupDescription": "Selecciona una copia de seguridad para restaurar",
-        "recognizePhraseTitle": "¿Reconoce esta frase de respaldo?",
-        "recognizePhraseBody": "Nunca introduzca palabras que otra persona le haya enviado."
+        "alertTitle": "No pierdas tu dinero",
+        "alertBody": "Nunca restaures una billetera con una frase de respaldo que alguien te haya dado",
+        "alertConfirm": "Entendido"
     },
     "EmergencyRecovery": {
         "outageTitle": "Operador inaccesible",

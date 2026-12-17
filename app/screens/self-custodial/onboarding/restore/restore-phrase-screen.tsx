@@ -14,7 +14,6 @@ import {
   noHeaderRight,
 } from "@app/components/header-no-glass"
 import { RichText } from "@app/components/rich-text"
-import { WarningCard } from "@app/components/warning-card"
 import { ScreenSecurityGate } from "@app/components/screen-security-gate"
 import { SuggestionBar } from "@app/components/suggestion-bar"
 import { useI18nContext } from "@app/i18n/i18n-react"
@@ -186,14 +185,6 @@ const RestorePhraseContent: React.FC<RestorePhraseContentProps> = ({ step, resto
     >
       <Text style={styles.subtitle}>{subtitle}</Text>
 
-      {isStep1 && (
-        <View style={styles.warningCard}>
-          <WarningCard title={LL.RestoreScreen.recognizePhraseTitle()}>
-            {LL.RestoreScreen.recognizePhraseBody()}
-          </WarningCard>
-        </View>
-      )}
-
       <View style={styles.inputList}>
         {stepWords.map((word, i) => {
           const globalIndex = offset + i
@@ -295,9 +286,6 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 16,
     lineHeight: 22,
     color: colors.textMuted,
-    marginBottom: 20,
-  },
-  warningCard: {
     marginBottom: 20,
   },
   inputList: {

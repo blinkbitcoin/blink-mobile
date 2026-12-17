@@ -3919,13 +3919,15 @@
         },
         "ManualBackup": {
             "Alerts": {
-                "title": "バックアップフレーズを秘密にしてください！",
-                "check1": "このフレーズを紛失した場合、誰もウォレットを復元できないことを理解しています",
-                "check2": "誰かがこのフレーズを入手した場合、すべての資金を盗むことができることを理解しています。",
-                "check3": "メッセージや電話でこの情報を求めている人はいません"
+                "loseMoneyTitle": "お金を失わないために",
+                "nextScreenSubtitle": "次の画面にリカバリーフレーズが表示されます",
+                "losingCheck": "なくすと、お金を失います",
+                "sharingCheck": "共有すると、お金を盗まれるおそれがあります",
+                "showingCheck": "人やカメラに見せると、お金を盗まれるおそれがあります"
             },
             "Phrase": {
                 "headerTitle": "リカバリーフレーズ",
+                "yourPhraseTitle": "あなたのリカバリーフレーズ",
                 "authDescription": "認証してリカバリーフレーズを表示",
                 "sparkCompatible": "このバックアップフレーズは{sparkCompatibleLink}で使用できます",
                 "sparkCompatibleLink": "Spark対応ウォレット",
@@ -3935,7 +3937,7 @@
                 "copy": "コピー",
                 "continueButton": "続行",
                 "testBackup": "バックアップをテスト",
-                "doNotShareWarning": "サポートを含め、誰にも見せないでください"
+                "doNotShare": "誰にも共有しないでください"
             },
             "Confirm": {
                 "headerTitle": "バックアップフレーズの確認",
@@ -4175,8 +4177,9 @@
         "wrongPassword": "パスワードが正しくありません。再試行してください.",
         "pickBackupTitle": "ウォレットを選択",
         "pickBackupDescription": "復元するバックアップを選択",
-        "recognizePhraseTitle": "このバックアップフレーズに見覚えがありますか？",
-        "recognizePhraseBody": "他人から送られた単語は絶対に入力しないでください。"
+        "alertTitle": "お金を失わないために",
+        "alertBody": "他人から渡されたリカバリーフレーズで絶対に復元しないでください",
+        "alertConfirm": "了解しました"
     },
     "EmergencyRecovery": {
         "outageTitle": "オペレーターに接続できません",

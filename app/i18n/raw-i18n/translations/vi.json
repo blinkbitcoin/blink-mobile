@@ -3919,13 +3919,15 @@
     },
     "ManualBackup": {
       "Alerts": {
-        "title": "Giữ bí mật cụm từ sao lưu của bạn!",
-        "check1": "Tôi hiểu rằng không ai có thể khôi phục ví của tôi nếu tôi mất cụm từ này",
-        "check2": "Tôi hiểu rằng nếu ai đó có được cụm từ này, họ có thể đánh cắp tất cả tiền của tôi.",
-        "check3": "Không ai yêu cầu tôi cung cấp thông tin này qua tin nhắn hoặc cuộc gọi"
+        "loseMoneyTitle": "Đừng để mất tiền",
+        "nextScreenSubtitle": "Ở màn hình tiếp theo, bạn sẽ thấy cụm từ sao lưu của mình",
+        "losingCheck": "Làm mất nó nghĩa là mất tiền của bạn",
+        "sharingCheck": "Chia sẻ nó nghĩa là ai đó có thể đánh cắp tiền của bạn",
+        "showingCheck": "Cho người khác hoặc camera xem nó nghĩa là ai đó có thể đánh cắp tiền của bạn"
       },
       "Phrase": {
         "headerTitle": "Cụm từ sao lưu",
+        "yourPhraseTitle": "Cụm từ sao lưu của bạn",
         "authDescription": "Xác thực để xem cụm từ sao lưu của bạn",
         "sparkCompatible": "Cụm từ sao lưu này hoạt động trong bất kỳ {sparkCompatibleLink} nào",
         "sparkCompatibleLink": "ví tương thích Spark",
@@ -3935,7 +3937,7 @@
         "copy": "Sao chép",
         "continueButton": "Tiếp tục",
         "testBackup": "Kiểm tra bản sao lưu của bạn",
-        "doNotShareWarning": "Không cho bất kỳ ai xem điều này, kể cả bộ phận hỗ trợ"
+        "doNotShare": "Không chia sẻ với bất kỳ ai"
       },
       "Confirm": {
         "headerTitle": "Xác nhận cụm từ sao lưu",
@@ -4175,8 +4177,9 @@
     "wrongPassword": "Mật khẩu không đúng. Vui lòng thử lại.",
     "pickBackupTitle": "Chọn một ví",
     "pickBackupDescription": "Chọn bản sao lưu để khôi phục",
-    "recognizePhraseTitle": "Bạn có nhận ra cụm từ sao lưu này không?",
-    "recognizePhraseBody": "Không bao giờ nhập các từ mà người khác gửi cho bạn."
+    "alertTitle": "Đừng để mất tiền",
+    "alertBody": "Không bao giờ khôi phục ví từ cụm từ sao lưu do người khác đưa cho bạn",
+    "alertConfirm": "Đã hiểu"
   },
   "EmergencyRecovery": {
     "outageTitle": "Không kết nối được nhà vận hành",

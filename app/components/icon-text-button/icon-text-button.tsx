@@ -7,6 +7,7 @@ import { GaloyIcon, IconNamesType } from "../atomic/galoy-icon"
 
 import { radius } from "@app/rne-theme/radius"
 import { fonts } from "@app/rne-theme/fonts"
+import { testProps } from "@app/utils/testProps"
 
 type IconTextButtonProps = {
   icon: IconNamesType
@@ -14,6 +15,7 @@ type IconTextButtonProps = {
   onPress: () => void
   iconColor?: string
   textColor?: string
+  testID?: string
 }
 
 export const IconTextButton: React.FC<IconTextButtonProps> = ({
@@ -22,6 +24,7 @@ export const IconTextButton: React.FC<IconTextButtonProps> = ({
   onPress,
   iconColor,
   textColor,
+  testID,
 }) => {
   const {
     theme: { colors },
@@ -33,6 +36,7 @@ export const IconTextButton: React.FC<IconTextButtonProps> = ({
 
   return (
     <TouchableOpacity
+      {...(testID ? testProps(testID) : {})}
       style={styles.container}
       onPress={onPress}
       accessibilityRole="button"

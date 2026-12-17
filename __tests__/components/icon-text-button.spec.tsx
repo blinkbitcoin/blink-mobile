@@ -179,4 +179,14 @@ describe("IconTextButton", () => {
       expect(getByTestId("galoy-icon-report-flag")).toBeTruthy()
     })
   })
+
+  describe("testID", () => {
+    it("sets the test id and keeps the label as the accessibility label", () => {
+      const { getByTestId } = render(
+        <IconTextButton {...defaultProps} testID="map-button" />,
+      )
+
+      expect(getByTestId("map-button").props.accessibilityLabel).toBe("View on map")
+    })
+  })
 })

@@ -3919,13 +3919,15 @@
     },
     "ManualBackup": {
       "Alerts": {
-        "title": "Hou jou rugsteunfrase geheim!",
-        "check1": "Ek verstaan niemand kan my beursie herstel as ek hierdie frase verloor nie",
-        "check2": "Ek verstaan as iemand hierdie frase kry, kan hulle al my fondse steel.",
-        "check3": "Niemand vra my vir hierdie inligting via boodskap of oproep nie"
+        "loseMoneyTitle": "Moenie jou geld verloor nie",
+        "nextScreenSubtitle": "Op die volgende skerm sal jy jou rugsteunfrase sien",
+        "losingCheck": "As jy dit verloor, verloor jy jou geld",
+        "sharingCheck": "As jy dit deel, kan iemand jou geld steel",
+        "showingCheck": "As jy dit vir 'n persoon of kamera wys, kan iemand jou geld steel"
       },
       "Phrase": {
         "headerTitle": "Rugsteunfrase",
+        "yourPhraseTitle": "Jou rugsteunfrase",
         "authDescription": "Bevestig om jou rugsteunfrase te sien",
         "sparkCompatible": "Hierdie rugsteunfrase werk in enige {sparkCompatibleLink}",
         "sparkCompatibleLink": "Spark-versoenbare beursie",
@@ -3935,7 +3937,7 @@
         "copy": "Kopieer",
         "continueButton": "Gaan voort",
         "testBackup": "Toets jou rugsteun",
-        "doNotShareWarning": "Moenie dit vir enigiemand wys nie, ook nie ondersteuning nie"
+        "doNotShare": "Moet dit met niemand deel nie"
       },
       "Confirm": {
         "headerTitle": "Bevestig rugsteunfrase",
@@ -4175,8 +4177,9 @@
     "wrongPassword": "Verkeerde wagwoord. Probeer asseblief weer.",
     "pickBackupTitle": "Kies 'n beursie",
     "pickBackupDescription": "Kies 'n rugsteun om te herstel",
-    "recognizePhraseTitle": "Herken jy hierdie rugsteunfrase?",
-    "recognizePhraseBody": "Moet nooit woorde invoer wat iemand anders aan jou gestuur het nie."
+    "alertTitle": "Moenie jou geld verloor nie",
+    "alertBody": "Moet nooit 'n beursie herstel met 'n rugsteunfrase wat iemand vir jou gegee het nie",
+    "alertConfirm": "Ek verstaan"
   },
   "EmergencyRecovery": {
     "outageTitle": "Operateur onbereikbaar",

@@ -3919,13 +3919,15 @@
     },
     "ManualBackup": {
       "Alerts": {
-        "title": "Hold din backup-sætning hemmelig!",
-        "check1": "Jeg forstår, at ingen kan gendanne min tegnebog, hvis jeg mister denne sætning",
-        "check2": "Jeg forstår, at hvis nogen får denne sætning, kan de stjæle alle mine midler.",
-        "check3": "Ingen beder mig om disse oplysninger via besked eller opkald"
+        "loseMoneyTitle": "Mist ikke dine penge",
+        "nextScreenSubtitle": "På næste skærm ser du din gendannelsesfrase",
+        "losingCheck": "Mister du den, mister du dine penge",
+        "sharingCheck": "Deler du den, kan nogen stjæle dine penge",
+        "showingCheck": "Viser du den til en person eller et kamera, kan nogen stjæle dine penge"
       },
       "Phrase": {
         "headerTitle": "Gendannelsesfrase",
+        "yourPhraseTitle": "Din gendannelsesfrase",
         "authDescription": "Autentificer for at se din gendannelsesfrase",
         "sparkCompatible": "Denne backup-sætning fungerer i enhver {sparkCompatibleLink}",
         "sparkCompatibleLink": "Spark-kompatibel tegnebog",
@@ -3935,7 +3937,7 @@
         "copy": "Kopiér",
         "continueButton": "Fortsæt",
         "testBackup": "Test din backup",
-        "doNotShareWarning": "Vis ikke dette til nogen, heller ikke support"
+        "doNotShare": "Del den ikke med nogen"
       },
       "Confirm": {
         "headerTitle": "Bekræft backup-sætning",
@@ -4175,8 +4177,9 @@
     "wrongPassword": "Forkert adgangskode. Prøv venligst igen.",
     "pickBackupTitle": "Vælg en tegnebog",
     "pickBackupDescription": "Vælg en sikkerhedskopi at gendanne",
-    "recognizePhraseTitle": "Genkender du denne backup-sætning?",
-    "recognizePhraseBody": "Indtast aldrig ord, som en anden har sendt dig."
+    "alertTitle": "Mist ikke dine penge",
+    "alertBody": "Gendan aldrig en tegnebog med en gendannelsesfrase, som en anden har givet dig",
+    "alertConfirm": "Forstået"
   },
   "EmergencyRecovery": {
     "outageTitle": "Operatør kan ikke nås",

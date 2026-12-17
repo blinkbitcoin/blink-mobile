@@ -87,7 +87,7 @@ const BackupPhraseContent: React.FC = () => {
   return (
     <Screen preset="fixed">
       <ScrollView contentContainerStyle={styles.content}>
-        <WarningCard title={LL.BackupScreen.ManualBackup.Phrase.doNotShareWarning()} />
+        <WarningCard title={LL.BackupScreen.ManualBackup.Phrase.doNotShare()} />
 
         <MnemonicWordsGrid words={words} />
 

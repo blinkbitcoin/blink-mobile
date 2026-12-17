@@ -3919,13 +3919,15 @@
     },
     "ManualBackup": {
       "Alerts": {
-        "title": "Houd je back-upzin geheim!",
-        "check1": "Ik begrijp dat niemand mijn portemonnee kan herstellen als ik deze zin verlies",
-        "check2": "Ik begrijp dat als iemand deze zin krijgt, ze al mijn geld kunnen stelen.",
-        "check3": "Niemand vraagt mij om deze informatie via bericht of telefoontje"
+        "loseMoneyTitle": "Raak je geld niet kwijt",
+        "nextScreenSubtitle": "Op het volgende scherm zie je je herstelzin",
+        "losingCheck": "Ben je hem kwijt, dan ben je je geld kwijt",
+        "sharingCheck": "Deel je hem, dan kan iemand je geld stelen",
+        "showingCheck": "Laat je hem aan een persoon of camera zien, dan kan iemand je geld stelen"
       },
       "Phrase": {
         "headerTitle": "Herstelzin",
+        "yourPhraseTitle": "Je herstelzin",
         "authDescription": "Authenticeer om je herstelzin te bekijken",
         "sparkCompatible": "Deze back-upzin werkt in elke {sparkCompatibleLink}",
         "sparkCompatibleLink": "Spark-compatibele portemonnee",
@@ -3935,7 +3937,7 @@
         "copy": "Kopiëren",
         "continueButton": "Doorgaan",
         "testBackup": "Test je back-up",
-        "doNotShareWarning": "Laat dit aan niemand zien, ook niet aan support"
+        "doNotShare": "Deel hem met niemand"
       },
       "Confirm": {
         "headerTitle": "Bevestig back-upzin",
@@ -4175,8 +4177,9 @@
     "wrongPassword": "Onjuist wachtwoord. Probeer opnieuw.",
     "pickBackupTitle": "Kies een wallet",
     "pickBackupDescription": "Kies een back-up om te herstellen",
-    "recognizePhraseTitle": "Herken je deze back-upzin?",
-    "recognizePhraseBody": "Voer nooit woorden in die iemand anders je heeft gestuurd."
+    "alertTitle": "Raak je geld niet kwijt",
+    "alertBody": "Herstel nooit een portemonnee met een herstelzin die je van iemand hebt gekregen",
+    "alertConfirm": "Begrepen"
   },
   "EmergencyRecovery": {
     "outageTitle": "Operator onbereikbaar",

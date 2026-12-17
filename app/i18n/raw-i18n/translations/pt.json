@@ -3919,13 +3919,15 @@
         },
         "ManualBackup": {
             "Alerts": {
-                "title": "Mantenha sua frase de backup em segredo!",
-                "check1": "Entendo que ninguém pode recuperar minha carteira se eu perder esta frase",
-                "check2": "Entendo que se alguém obtiver esta frase, pode roubar todos os meus fundos.",
-                "check3": "Ninguém está me pedindo estas informações por mensagem ou ligação"
+                "loseMoneyTitle": "Não perca seu dinheiro",
+                "nextScreenSubtitle": "Na próxima tela, você verá sua frase de recuperação",
+                "losingCheck": "Se perdê-la, você perde seu dinheiro",
+                "sharingCheck": "Se compartilhá-la, alguém pode roubar seu dinheiro",
+                "showingCheck": "Se mostrá-la a uma pessoa ou a uma câmera, alguém pode roubar seu dinheiro"
             },
             "Phrase": {
                 "headerTitle": "Frase de recuperação",
+                "yourPhraseTitle": "Sua frase de recuperação",
                 "authDescription": "Autenticar para ver sua frase de recuperação",
                 "sparkCompatible": "Esta frase de backup funciona em qualquer {sparkCompatibleLink}",
                 "sparkCompatibleLink": "carteira compatível com Spark",
@@ -3935,7 +3937,7 @@
                 "copy": "Copiar",
                 "continueButton": "Continuar",
                 "testBackup": "Teste seu backup",
-                "doNotShareWarning": "Não mostre isto a ninguém, incluindo o suporte"
+                "doNotShare": "Não compartilhe com ninguém"
             },
             "Confirm": {
                 "headerTitle": "Confirmar frase de backup",
@@ -4175,8 +4177,9 @@
         "wrongPassword": "Senha incorreta. Tente novamente.",
         "pickBackupTitle": "Escolha uma carteira",
         "pickBackupDescription": "Selecione um backup para restaurar",
-        "recognizePhraseTitle": "Você reconhece esta frase de backup?",
-        "recognizePhraseBody": "Nunca insira palavras que outra pessoa lhe enviou."
+        "alertTitle": "Não perca seu dinheiro",
+        "alertBody": "Nunca restaure uma carteira com uma frase de recuperação que alguém lhe deu",
+        "alertConfirm": "Entendi"
     },
     "EmergencyRecovery": {
         "outageTitle": "Operador inacessível",
