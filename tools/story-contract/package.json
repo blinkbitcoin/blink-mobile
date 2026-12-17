@@ -8,6 +8,11 @@
   "bin": {
     "story-contract": "./src/cli/main.mts"
   },
+  "exports": {
+    "./dsl": "./src/dsl/index.mts",
+    "./testing": "./src/testing/index.mts",
+    "./cli": "./src/cli/main.mts"
+  },
   "engines": {
     "node": ">=26"
   },

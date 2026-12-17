@@ -95,11 +95,3 @@ further Firebase iOS updates, security fixes included. Plan the switch as real w
 - [ ] Get the debug app running on iOS 27 simulators again: GT3Captcha has no arm64
       simulator slice, so the Podfile excludes arm64 and the app builds x86_64 only, which
       iOS 27 simulators cannot run. Ties in with the Geetest v4 discussion.
-
-### E2E user stories: replace raw `dev scenario "..."` keys with plain-English preconditions
-
-- [x] Replace all `Given dev scenario "<key>" is active` lines in `user-stories/**/*.feature`
-      with human-readable domain preconditions in `user-stories/adapter/steps/preconditions.mts`
-      (keeping the internal `dev-scenario` keys hidden inside the step matchers), and document
-      this rule in `.agents/skills/blink-story-contract/SKILL.md` once the E2E green sweep is
-      complete.

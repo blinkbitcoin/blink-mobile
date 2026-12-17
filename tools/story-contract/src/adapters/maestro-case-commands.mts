@@ -83,7 +83,7 @@ export const caseCheck = (target: Selector, context: CaseContext): readonly Comm
           runFlow: {
             label: caseLabel(exact.text),
             when: { true: `\${!${FOUND}}` },
-            commands: [{ evalScript: '${true}' }],
+            commands: [{ evalScript: `\${true}` }],
           },
         },
       ];
