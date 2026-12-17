@@ -56,5 +56,7 @@ const useStyles = makeStyles(({ colors }) => ({
     // The card radius: the bar reads as the top of a sheet.
     borderTopLeftRadius: radius.default,
     borderTopRightRadius: radius.default,
+    // No shadow: the navigator gives the bar an Android elevation of its own.
+    elevation: 0,
   },
 }))

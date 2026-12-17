@@ -57,4 +57,13 @@ describe("navigation text faces in root-navigator", () => {
   it("tints unselected tab icons textMuted", () => {
     expect(source).toContain("tabBarInactiveTintColor: colors.textMuted")
   })
+
+  // The navigator's light background is grey and would show in the bar's rounded corners.
+  it("draws the tab navigator's scene in backgroundDefault", () => {
+    const primary = /name="Primary"[\s\S]*?\n {6}\/>/.exec(source)?.[0]
+
+    expect(primary).toContain(
+      "contentStyle: { backgroundColor: colors.backgroundDefault }",
+    )
+  })
 })

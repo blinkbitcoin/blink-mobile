@@ -522,6 +522,9 @@ export const RootStack = () => {
         options={{
           headerShown: false,
           title: LL.PrimaryScreen.title(),
+          // Shows in the tab bar's rounded top corners. The navigator's own light
+          // background is grey, while the tab screens and the bar are backgroundDefault.
+          contentStyle: { backgroundColor: colors.backgroundDefault },
         }}
       />
       <RootNavigator.Screen

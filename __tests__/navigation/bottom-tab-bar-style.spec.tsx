@@ -66,4 +66,8 @@ describe("useBottomTabBarStyle", () => {
       expect(style.borderBottomRightRadius).toBeUndefined()
     },
   )
+
+  it("draws no shadow, overriding the navigator's Android elevation", () => {
+    expect(renderBarStyle("dark").elevation).toBe(0)
+  })
 })
