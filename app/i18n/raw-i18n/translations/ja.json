@@ -2413,7 +2413,7 @@
         "destinationOptions": "{bankName: string}アドレス、ライトニング・アドレス、ライトニング・インボイス、またはビットコイン・アドレスへ送金することができます。",
         "expiredInvoice": "このインボイスは有効期限切れです。新しいインボイスを発行してください。",
         "wrongNetwork": "このインボイスは別のネットワーク用です。新しいインボイスを発行してください。",
-        "invalidAmount": "無効な金額が含まれています。有効な金額で再発行してください。",
+        "invalidAmount": "無効な金額が含まれています。",
         "usernameDoesNotExist": "{lnAddress: string}は、{bankName: string}アドレスとして存在しないようです。",
         "usernameDoesNotExistAdvice": "スペルが正しいことを確認するか、代わりにライトニング・インボイスまたはビットコイン・アドレスを受金者にお尋ねください。",
         "destinationUnverifiable": "現在 {lnAddress} を確認できませんでした。{bankName} のサーバーが応答していません。",

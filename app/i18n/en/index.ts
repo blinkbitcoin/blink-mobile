@@ -2458,8 +2458,7 @@ const en: BaseTranslation = {
     expiredInvoice: "This invoice has expired. Please generate a new invoice.",
     wrongNetwork:
       "This invoice is for a different network. Please generate a new invoice.",
-    invalidAmount:
-      "This contains an invalid amount. Please regenerate with a valid amount.",
+    invalidAmount: "This contains an invalid amount.",
     usernameDoesNotExist:
       "{lnAddress: string} doesn't seem to be a {bankName: string} address that exists.",
     usernameDoesNotExistAdvice:

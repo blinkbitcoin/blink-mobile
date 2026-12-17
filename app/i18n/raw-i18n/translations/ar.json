@@ -2413,7 +2413,7 @@
     "destinationOptions": "يمكنك أن ترسل إلى عنوان في {bankName: string}، أو إلى عنوان برق، أو فاتورة برق، أو عنوان بيتكوين.",
     "expiredInvoice": "لقد انتهت صلاحية الفاتورة. ولّد واحدة جديدة رجاءً.",
     "wrongNetwork": "هذه الفاتورة لشبكة أخرى. ولّد فاتورة جديدة من فضلك.",
-    "invalidAmount": "في هذه الفاتورة مقدار غير صالح. ولّدها مرة أخرى بعنوان صالح من فضلك.",
+    "invalidAmount": "يحتوي هذا على مبلغ غير صالح.",
     "usernameDoesNotExist": "لا يبدو أن عنوان البرق هذا ({lnAddress: string}) عنوان صالح وموجود في {bankName: string}.",
     "usernameDoesNotExistAdvice": "تحقق من الكتابة الصحيحة أو اطلب من المتلقّي فاتورة برق أو عنوان بيتكوين بدلًا من ذلك.",
     "destinationUnverifiable": "تعذّر التحقق من {lnAddress} الآن — خوادم {bankName} لا تستجيب.",

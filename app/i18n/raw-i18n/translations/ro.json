@@ -2413,7 +2413,7 @@
     "destinationOptions": "Puteți trimite la o adresă {bankName: string}, o adresă LN, o factură LN sau o adresă BTC.",
     "expiredInvoice": "Această factură a expirat. Vă rugăm să generați o nouă factură.",
     "wrongNetwork": "Această factură este pentru o altă rețea. Vă rugăm să generați o nouă factură.",
-    "invalidAmount": "Aceasta conține o sumă nevalidă. Vă rugăm să vă regenerați cu o sumă validă.",
+    "invalidAmount": "Aceasta conține o sumă nevalidă.",
     "usernameDoesNotExist": "{lnAddress: string} nu pare a fi o adresă {bankName: string} care există.",
     "usernameDoesNotExistAdvice": "Asigurați-vă că ortografia este corectă sau cereți destinatarului o factură LN sau o adresă BTC.",
     "destinationUnverifiable": "Nu am putut verifica {lnAddress} acum — serverele {bankName} nu răspund.",

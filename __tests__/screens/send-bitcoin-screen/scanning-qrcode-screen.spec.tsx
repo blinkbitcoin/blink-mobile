@@ -228,6 +228,78 @@ describe("ScanningQRCodeScreen", () => {
     expect(mockResolveDestination).toHaveBeenCalledTimes(2)
   })
 
+  describe("names what is wrong with a scanned code, as the destination field does (#4504)", () => {
+    ;[
+      {
+        reason: InvalidDestinationReason.InvalidAmount,
+        message: () => i18nObject("en").SendBitcoinDestinationScreen.invalidAmount(),
+      },
+      {
+        reason: InvalidDestinationReason.WrongNetwork,
+        message: () => i18nObject("en").SendBitcoinDestinationScreen.wrongNetwork(),
+      },
+      {
+        reason: InvalidDestinationReason.UnknownOnchain,
+        message: () => i18nObject("en").SendBitcoinDestinationScreen.unknownOnchain(),
+      },
+      {
+        reason: InvalidDestinationReason.UnknownLightning,
+        message: () => i18nObject("en").SendBitcoinDestinationScreen.unknownLightning(),
+      },
+      {
+        reason: InvalidDestinationReason.LnurlError,
+        message: () => i18nObject("en").SendBitcoinDestinationScreen.lnAddressError(),
+      },
+    ].forEach(({ reason, message }) =>
+      it(`shows ${reason} in the destination field's words, then scans the next code`, async () => {
+        const LL = i18nObject("en")
+        mockResolveDestination.mockResolvedValue({
+          valid: false,
+          invalidReason: reason,
+          invalidPaymentDestination: {},
+        })
+
+        await renderScreen()
+        await fireScan("first-code")
+
+        await waitFor(() =>
+          expect(alertSpy).toHaveBeenCalledWith(
+            LL.ScanningQRCodeScreen.invalidTitle(),
+            message(),
+            expect.anything(),
+          ),
+        )
+        expect(mockReplace).not.toHaveBeenCalled()
+
+        const [, , buttons] = alertSpy.mock.calls[0]
+        await act(async () => {
+          buttons?.[0].onPress?.()
+        })
+        await fireScan("second-code")
+
+        expect(mockResolveDestination).toHaveBeenCalledTimes(2)
+      }),
+    )
+
+    it("names a payee that couldn't be checked rather than calling the code invalid", async () => {
+      const LL = i18nObject("en")
+      mockResolveDestination.mockResolvedValue({
+        valid: false,
+        invalidReason: InvalidDestinationReason.DestinationUnverifiable,
+        invalidPaymentDestination: { handle: "alice" },
+      })
+
+      await renderScreen()
+      await fireScan("alice")
+
+      await waitFor(() => expect(alertSpy).toHaveBeenCalled())
+      const [title, message] = alertSpy.mock.calls[0]
+      expect(title).toBe(LL.ScanningQRCodeScreen.invalidTitle())
+      expect(message).toContain("alice@")
+      expect(message).not.toBe(LL.ScanningQRCodeScreen.invalidContent({ found: "alice" }))
+    })
+  })
+
   it("forwards adapter lnurlDomains=[] to resolveDestination in self-custodial mode (avoids intraledger lookup)", async () => {
     mockScanContext.mockReturnValue(selfCustodialScanContext)
     mockSelfCustodialWallet.mockReturnValue({ sdk: { id: "self-custodial-sdk" } })

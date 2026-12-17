@@ -2413,7 +2413,7 @@
     "destinationOptions": "Anda dapat mengirim ke alamat {bankName: string}, alamat LN, faktur LN, atau alamat BTC.",
     "expiredInvoice": "Faktur ini telah kedaluwarsa. Silakan buat faktur baru.",
     "wrongNetwork": "Faktur ini untuk jaringan yang berbeda. Silakan buat faktur baru.",
-    "invalidAmount": "Ini mengandung jumlah yang tidak valid. Silakan buat ulang dengan jumlah yang valid.",
+    "invalidAmount": "Ini mengandung jumlah yang tidak valid.",
     "usernameDoesNotExist": "{lnAddress: string} tampaknya bukan alamat {bankName: string} yang ada.",
     "usernameDoesNotExistAdvice": "Pastikan ejaan benar atau minta penerima memberikan faktur LN atau alamat BTC.",
     "destinationUnverifiable": "Kami tidak dapat memeriksa {lnAddress} sekarang — server {bankName} tidak merespons.",

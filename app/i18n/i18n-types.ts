@@ -7720,7 +7720,7 @@ type RootTranslation = {
 		 */
 		wrongNetwork: string
 		/**
-		 * T​h​i​s​ ​c​o​n​t​a​i​n​s​ ​a​n​ ​i​n​v​a​l​i​d​ ​a​m​o​u​n​t​.​ ​P​l​e​a​s​e​ ​r​e​g​e​n​e​r​a​t​e​ ​w​i​t​h​ ​a​ ​v​a​l​i​d​ ​a​m​o​u​n​t​.
+		 * T​h​i​s​ ​c​o​n​t​a​i​n​s​ ​a​n​ ​i​n​v​a​l​i​d​ ​a​m​o​u​n​t​.
 		 */
 		invalidAmount: string
 		/**
@@ -22423,7 +22423,7 @@ export type TranslationFunctions = {
 		 */
 		wrongNetwork: () => LocalizedString
 		/**
-		 * This contains an invalid amount. Please regenerate with a valid amount.
+		 * This contains an invalid amount.
 		 */
 		invalidAmount: () => LocalizedString
 		/**

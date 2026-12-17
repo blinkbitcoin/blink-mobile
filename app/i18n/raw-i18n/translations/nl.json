@@ -2413,7 +2413,7 @@
     "destinationOptions": "U kunt verzenden naar een {bankName: string} adres, LN adres, LN factuur of BTC-adres.",
     "expiredInvoice": "Deze factuur is verlopen. Maak een nieuwe factuur aan.",
     "wrongNetwork": "Deze factuur is voor een ander netwerk. Maak een nieuwe factuur aan.",
-    "invalidAmount": "Hierin staat een ongeldig bedrag. Gelieve opnieuw te genereren met een geldig bedrag.",
+    "invalidAmount": "Hierin staat een ongeldig bedrag.",
     "usernameDoesNotExist": "{lnAddress: string} lijkt geen bestaand {bankName: string}-adres te zijn.",
     "usernameDoesNotExistAdvice": "Zorg ervoor dat de spelling juist is of vraag de ontvanger in plaats daarvan om een LN-factuur of BTC-adres.",
     "destinationUnverifiable": "We konden {lnAddress} nu niet controleren — de servers van {bankName} reageren niet.",

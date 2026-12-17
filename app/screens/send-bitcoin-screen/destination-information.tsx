@@ -8,12 +8,111 @@ import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { IntraledgerPaymentDestination } from "@blinkbitcoin/blink-client"
 import { Text, makeStyles, useTheme } from "@rn-vui/themed"
 
-import { InvalidDestinationReason } from "./payment-destination/index.types"
+import {
+  InvalidDestination,
+  InvalidDestinationReason,
+} from "./payment-destination/index.types"
 import { DestinationState, SendBitcoinDestinationState } from "./send-bitcoin-reducer"
 
 const createToLnAddress = (lnDomain: string) => {
   return (handle: string) => {
     return `${handle}@${lnDomain}`
+  }
+}
+
+/**
+ * The words for why a destination can't be paid, shared by the destination field and the
+ * scanner so the two never tell the same code apart differently. Undefined for a reason
+ * with nothing more specific to say than that the destination isn't valid.
+ */
+export const invalidDestinationInformation = (
+  invalidDestination: InvalidDestination,
+  translate: TranslationFunctions,
+  bankDetails: { bankName: string; lnDomain: string },
+): { error: string; adviceTooltip?: { text: string } } | undefined => {
+  const { bankName, lnDomain } = bankDetails
+  const toLnAddress = createToLnAddress(lnDomain)
+
+  switch (invalidDestination.invalidReason) {
+    case InvalidDestinationReason.InvoiceExpired:
+      return {
+        error: translate.SendBitcoinDestinationScreen.expiredInvoice(),
+      }
+    case InvalidDestinationReason.WrongNetwork:
+      return {
+        error: translate.SendBitcoinDestinationScreen.wrongNetwork(),
+      }
+    case InvalidDestinationReason.InvalidAmount:
+      return {
+        error: translate.SendBitcoinDestinationScreen.invalidAmount(),
+      }
+    case InvalidDestinationReason.UsernameDoesNotExist:
+      return {
+        error: translate.SendBitcoinDestinationScreen.usernameDoesNotExist({
+          lnAddress: toLnAddress(
+            (
+              invalidDestination.invalidPaymentDestination as IntraledgerPaymentDestination
+            ).handle,
+          ),
+          bankName,
+        }),
+        adviceTooltip: {
+          text: translate.SendBitcoinDestinationScreen.usernameDoesNotExistAdvice(),
+        },
+      }
+    case InvalidDestinationReason.DestinationUnverifiable:
+      return {
+        error: translate.SendBitcoinDestinationScreen.destinationUnverifiable({
+          lnAddress: toLnAddress(
+            (
+              invalidDestination.invalidPaymentDestination as IntraledgerPaymentDestination
+            ).handle,
+          ),
+          bankName,
+        }),
+        adviceTooltip: {
+          text: translate.SendBitcoinDestinationScreen.destinationUnverifiableAdvice(),
+        },
+      }
+    case InvalidDestinationReason.SelfPayment:
+      return {
+        error: translate.SendBitcoinDestinationScreen.selfPaymentError({
+          lnAddress: toLnAddress(
+            (
+              invalidDestination.invalidPaymentDestination as IntraledgerPaymentDestination
+            ).handle,
+          ),
+          bankName,
+        }),
+        adviceTooltip: {
+          text: translate.SendBitcoinDestinationScreen.selfPaymentAdvice(),
+        },
+      }
+    case InvalidDestinationReason.OwnOnchainAddress:
+      return {
+        error: translate.SendBitcoinDestinationScreen.ownOnchainAddress(),
+      }
+    case InvalidDestinationReason.LnurlServiceError:
+      return {
+        error: translate.SendBitcoinDestinationScreen.lnurlServiceError(),
+      }
+    case InvalidDestinationReason.LnurlError || InvalidDestinationReason.LnurlUnsupported:
+      return {
+        error: translate.SendBitcoinDestinationScreen.lnAddressError(),
+        adviceTooltip: {
+          text: translate.SendBitcoinDestinationScreen.lnAddressAdvice(),
+        },
+      }
+    case InvalidDestinationReason.UnknownLightning:
+      return {
+        error: translate.SendBitcoinDestinationScreen.unknownLightning(),
+      }
+    case InvalidDestinationReason.UnknownOnchain:
+      return {
+        error: translate.SendBitcoinDestinationScreen.unknownOnchain(),
+      }
+    default:
+      return undefined
   }
 }
 
@@ -48,96 +147,16 @@ const destinationStateToInformation = (
   }
 
   if (sendBitcoinReducerState.destinationState === DestinationState.Invalid) {
-    switch (sendBitcoinReducerState?.invalidDestination?.invalidReason) {
-      case InvalidDestinationReason.InvoiceExpired:
-        return {
-          error: translate.SendBitcoinDestinationScreen.expiredInvoice(),
-        }
-      case InvalidDestinationReason.WrongNetwork:
-        return {
-          error: translate.SendBitcoinDestinationScreen.wrongNetwork(),
-        }
-      case InvalidDestinationReason.InvalidAmount:
-        return {
-          error: translate.SendBitcoinDestinationScreen.invalidAmount(),
-        }
-      case InvalidDestinationReason.UsernameDoesNotExist:
-        return {
-          error: translate.SendBitcoinDestinationScreen.usernameDoesNotExist({
-            lnAddress: toLnAddress(
-              (
-                sendBitcoinReducerState?.invalidDestination
-                  .invalidPaymentDestination as IntraledgerPaymentDestination
-              ).handle,
-            ),
-            bankName,
-          }),
-          adviceTooltip: {
-            text: translate.SendBitcoinDestinationScreen.usernameDoesNotExistAdvice(),
-          },
-        }
-      case InvalidDestinationReason.DestinationUnverifiable:
-        return {
-          error: translate.SendBitcoinDestinationScreen.destinationUnverifiable({
-            lnAddress: toLnAddress(
-              (
-                sendBitcoinReducerState?.invalidDestination
-                  .invalidPaymentDestination as IntraledgerPaymentDestination
-              ).handle,
-            ),
-            bankName,
-          }),
-          adviceTooltip: {
-            text: translate.SendBitcoinDestinationScreen.destinationUnverifiableAdvice(),
-          },
-        }
-      case InvalidDestinationReason.SelfPayment:
-        return {
-          error: translate.SendBitcoinDestinationScreen.selfPaymentError({
-            lnAddress: toLnAddress(
-              (
-                sendBitcoinReducerState.invalidDestination
-                  .invalidPaymentDestination as IntraledgerPaymentDestination
-              ).handle,
-            ),
-            bankName,
-          }),
-          adviceTooltip: {
-            text: translate.SendBitcoinDestinationScreen.selfPaymentAdvice(),
-          },
-        }
-      case InvalidDestinationReason.OwnOnchainAddress:
-        return {
-          error: translate.SendBitcoinDestinationScreen.ownOnchainAddress(),
-        }
-      case InvalidDestinationReason.LnurlServiceError:
-        return {
-          error: translate.SendBitcoinDestinationScreen.lnurlServiceError(),
-        }
-      case InvalidDestinationReason.LnurlError ||
-        InvalidDestinationReason.LnurlUnsupported:
-        return {
-          error: translate.SendBitcoinDestinationScreen.lnAddressError(),
-          adviceTooltip: {
-            text: translate.SendBitcoinDestinationScreen.lnAddressAdvice(),
-          },
-        }
-      case InvalidDestinationReason.UnknownLightning:
-        return {
-          error: translate.SendBitcoinDestinationScreen.unknownLightning(),
-        }
-      case InvalidDestinationReason.UnknownOnchain:
-        return {
-          error: translate.SendBitcoinDestinationScreen.unknownOnchain(),
-        }
-      default:
-        return {
-          error: translate.SendBitcoinDestinationScreen.enterValidDestination(),
-          adviceTooltip: {
-            text: translate.SendBitcoinDestinationScreen.destinationOptions({ bankName }),
-          },
-        }
-    }
+    const { invalidDestination } = sendBitcoinReducerState
+    return (
+      (invalidDestination &&
+        invalidDestinationInformation(invalidDestination, translate, bankDetails)) ?? {
+        error: translate.SendBitcoinDestinationScreen.enterValidDestination(),
+        adviceTooltip: {
+          text: translate.SendBitcoinDestinationScreen.destinationOptions({ bankName }),
+        },
+      }
+    )
   }
 
   if (

@@ -39,9 +39,9 @@ import { Text, makeStyles, useTheme } from "@rn-vui/themed"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { Screen } from "../../components/screen"
 import { RootStackParamList } from "../../navigation/stack-param-lists"
+import { invalidDestinationInformation } from "./destination-information"
 import {
   DestinationDirection,
-  InvalidDestinationReason,
   isMerchantChoiceDestination,
 } from "./payment-destination/index.types"
 import { testProps } from "@app/utils/testProps"
@@ -120,7 +120,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
   const sparkNetwork = useSparkNetwork()
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      galoyInstance: { lnAddressHostname, name: bankName },
     },
   } = useAppConfig()
 
@@ -247,18 +247,6 @@ export const ScanningQRCodeScreen: React.FC = () => {
               ],
             )
             break
-          case InvalidDestinationReason.OwnOnchainAddress:
-            Alert.alert(
-              LL.ScanningQRCodeScreen.invalidTitle(),
-              LL.SendBitcoinDestinationScreen.ownOnchainAddress(),
-              [
-                {
-                  text: LL.common.ok(),
-                  onPress: () => setPending(false),
-                },
-              ],
-            )
-            break
           case "UnknownDestination":
             if (isValidHttpUrl(data.toString())) {
               Alert.alert(
@@ -294,11 +282,16 @@ export const ScanningQRCodeScreen: React.FC = () => {
             }
             break
           default:
+            // In the words the destination field uses for the same code when pasted.
             Alert.alert(
               LL.ScanningQRCodeScreen.invalidTitle(),
-              LL.ScanningQRCodeScreen.invalidContent({
-                found: data.toString(),
-              }),
+              invalidDestinationInformation(destination, LL, {
+                bankName,
+                lnDomain: lnAddressHostname,
+              })?.error ??
+                LL.ScanningQRCodeScreen.invalidContent({
+                  found: data.toString(),
+                }),
               [
                 {
                   text: LL.common.ok(),
@@ -324,10 +317,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
       }
     }
   }, [
-    LL.ScanningQRCodeScreen,
-    LL.SendBitcoinDestinationScreen,
-    LL.common,
-    LL.errors,
+    LL,
     navigation,
     pending,
     bitcoinNetwork,
@@ -339,6 +329,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
     connectedAccountId,
     sparkNetwork,
     lnAddressHostname,
+    bankName,
   ])
 
   const handleCodeScanned = React.useCallback(

@@ -2413,7 +2413,7 @@
         "destinationOptions": "Você pode enviar para um endereço {bankName: string}, endereço LN, fatura LN ou endereço BTC. ",
         "expiredInvoice": "Esta fatura expirou. Por favor gere uma nova fatura.",
         "wrongNetwork": "Esta fatura é para uma rede diferente. Por favor gere uma nova fatura.",
-        "invalidAmount": " Contém um valor inválido. Por favor ajuste com um valor válido.",
+        "invalidAmount": "Contém um valor inválido.",
         "usernameDoesNotExist": "{lnAddress: string} não parece ser um {bankName: string} endereço que existe.",
         "usernameDoesNotExistAdvice": "Certifique-se de que a ortografia está correta ou peça ao destinatário uma fatura LN ou um endereço BTC.",
         "destinationUnverifiable": "Não conseguimos verificar {lnAddress} neste momento — os servidores da {bankName} não estão a responder.",
