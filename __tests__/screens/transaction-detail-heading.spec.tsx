@@ -41,8 +41,8 @@ jest.mock("@app/graphql/generated", () => {
 jest.mock("@app/hooks", () =>
   jest.requireActual("../helpers/transaction-detail-mocks").mockAppHooks(),
 )
-jest.mock("@app/hooks/use-transaction-label", () =>
-  jest.requireActual("../helpers/transaction-detail-mocks").mockTransactionLabel(),
+jest.mock("@app/hooks/use-transaction-note-to-self", () =>
+  jest.requireActual("../helpers/transaction-detail-mocks").mockTransactionNoteToSelf(),
 )
 jest.mock("@app/hooks/use-display-currency", () =>
   jest.requireActual("../helpers/transaction-detail-mocks").mockDisplayCurrency(),

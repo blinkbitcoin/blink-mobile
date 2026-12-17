@@ -1,29 +1,31 @@
 import { it } from "@jest/globals"
 
-import { sanitizeTransactionLabel } from "@app/utils/transaction-label"
+import { sanitizeTransactionNoteToSelf } from "@app/utils/transaction-note-to-self"
 
-describe("sanitizeTransactionLabel", () => {
+describe("sanitizeTransactionNoteToSelf", () => {
   it("trims the ends", () => {
-    expect(sanitizeTransactionLabel("  Rent  ")).toBe("Rent")
+    expect(sanitizeTransactionNoteToSelf("  Rent  ")).toBe("Rent")
   })
 
-  it("keeps a pasted label on one line", () => {
-    expect(sanitizeTransactionLabel("Rent\nfor\r\nMarch\tflat")).toBe(
+  it("keeps a pasted note to self on one line", () => {
+    expect(sanitizeTransactionNoteToSelf("Rent\nfor\r\nMarch\tflat")).toBe(
       "Rent for March flat",
     )
   })
 
   it("drops invisible and direction-changing characters", () => {
-    expect(sanitizeTransactionLabel("Re\u200bnt \u202eexe.txt")).toBe("Rent exe.txt")
+    expect(sanitizeTransactionNoteToSelf("Re\u200bnt \u202eexe.txt")).toBe("Rent exe.txt")
   })
 
   it("normalises accents to one form", () => {
-    expect(sanitizeTransactionLabel("Cafe\u0301")).toBe("Caf\u00e9")
+    expect(sanitizeTransactionNoteToSelf("Cafe\u0301")).toBe("Caf\u00e9")
   })
 
   it("keeps at most 140 characters, counting a character outside the BMP as one", () => {
     const character = String.fromCodePoint(0x20000)
-    expect(Array.from(sanitizeTransactionLabel(character.repeat(150)))).toHaveLength(140)
+    expect(Array.from(sanitizeTransactionNoteToSelf(character.repeat(150)))).toHaveLength(
+      140,
+    )
   })
 
   // Built from code points so formatting can't turn them into invisible characters.
@@ -44,24 +46,26 @@ describe("sanitizeTransactionLabel", () => {
     ],
     ["a keycap", `1${vs16}${emoji(0x20e3)}`],
   ])("strips %s, leaving one space", (_, symbol) => {
-    expect(sanitizeTransactionLabel(`Rent ${symbol} March ${symbol}`)).toBe("Rent March")
+    expect(sanitizeTransactionNoteToSelf(`Rent ${symbol} March ${symbol}`)).toBe(
+      "Rent March",
+    )
   })
 
   it("keeps symbols that are text by default", () => {
-    expect(sanitizeTransactionLabel("Rent © ™ #1")).toBe("Rent © ™ #1")
+    expect(sanitizeTransactionNoteToSelf("Rent © ™ #1")).toBe("Rent © ™ #1")
   })
 
   it("leaves nothing of a note that is only emoji", () => {
-    expect(sanitizeTransactionLabel(emoji(0x1f355, 0x1f355))).toBe("")
+    expect(sanitizeTransactionNoteToSelf(emoji(0x1f355, 0x1f355))).toBe("")
   })
 
   it("counts the length after stripping emoji", () => {
-    expect(sanitizeTransactionLabel(`${"a".repeat(140)}${emoji(0x1f355)}`)).toBe(
+    expect(sanitizeTransactionNoteToSelf(`${"a".repeat(140)}${emoji(0x1f355)}`)).toBe(
       "a".repeat(140),
     )
   })
 
   it("stores what the user wrote, unescaped", () => {
-    expect(sanitizeTransactionLabel("=SUM(A1)")).toBe("=SUM(A1)")
+    expect(sanitizeTransactionNoteToSelf("=SUM(A1)")).toBe("=SUM(A1)")
   })
 })

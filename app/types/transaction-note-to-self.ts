@@ -1,0 +1,21 @@
+/**
+ * The private note a user adds to a payment ("Add note to self"). Never sent with the
+ * payment and never shown to the other side: only the account that wrote it reads it.
+ */
+
+/** The longest note to self the field accepts and a store keeps. */
+export const TRANSACTION_NOTE_TO_SELF_MAX_LENGTH = 140
+
+/**
+ * Where an account's notes to self live. Self-custodial keeps them encrypted on this device
+ * (`app/self-custodial/adapters/transaction-note-to-self.ts`); custodial has no store until the
+ * backend saves them, so its note to self lasts only while the screen is open.
+ */
+export type TransactionNoteToSelfStore = {
+  /** The note to self, "" when there is none, or undefined when the store can't be read now. */
+  load: (txId: string) => Promise<string | undefined>
+  /** The note to self without waiting, when the store already holds it in memory; else undefined. */
+  cached: (txId: string) => string | undefined
+  /** Whether the note to self was stored. An empty one removes it. */
+  save: (txId: string, noteToSelf: string) => Promise<boolean>
+}

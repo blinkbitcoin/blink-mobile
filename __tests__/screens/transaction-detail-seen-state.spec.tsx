@@ -93,8 +93,8 @@ jest.mock("@app/hooks", () => ({
     .useTransactionSeenState,
 }))
 
-jest.mock("@app/hooks/use-transaction-label", () =>
-  jest.requireActual("../helpers/transaction-detail-mocks").mockTransactionLabel(),
+jest.mock("@app/hooks/use-transaction-note-to-self", () =>
+  jest.requireActual("../helpers/transaction-detail-mocks").mockTransactionNoteToSelf(),
 )
 jest.mock("@app/hooks/use-display-currency", () => ({
   useDisplayCurrency: () => ({

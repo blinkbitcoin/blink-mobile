@@ -6,16 +6,15 @@ import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import CustomModal from "@app/components/custom-modal/custom-modal"
 import { useI18nContext } from "@app/i18n/i18n-react"
 
-type TransactionLabelNoticeModalProps = {
+type TransactionNoteToSelfNoticeModalProps = {
   isVisible: boolean
   onDismiss: () => void
 }
 
 /** Tells a self-custodial user, once, that a note to self stays on this phone. */
-export const TransactionLabelNoticeModal: React.FC<TransactionLabelNoticeModalProps> = ({
-  isVisible,
-  onDismiss,
-}) => {
+export const TransactionNoteToSelfNoticeModal: React.FC<
+  TransactionNoteToSelfNoticeModalProps
+> = ({ isVisible, onDismiss }) => {
   const { LL } = useI18nContext()
   const styles = useStyles()
   const {
@@ -27,9 +26,11 @@ export const TransactionLabelNoticeModal: React.FC<TransactionLabelNoticeModalPr
       isVisible={isVisible}
       toggleModal={onDismiss}
       image={<GaloyIcon name="info" size={52} color={colors.accent} />}
-      title={LL.TransactionDetailScreen.labelNoticeTitle()}
+      title={LL.TransactionDetailScreen.noteToSelfNoticeTitle()}
       body={
-        <Text style={styles.body}>{LL.TransactionDetailScreen.labelNoticeBody()}</Text>
+        <Text style={styles.body}>
+          {LL.TransactionDetailScreen.noteToSelfNoticeBody()}
+        </Text>
       }
       primaryButtonTitle={LL.common.okay()}
       primaryButtonOnPress={onDismiss}
