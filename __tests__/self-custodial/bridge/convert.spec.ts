@@ -1318,6 +1318,39 @@ describe("createGetConversionQuote — a conversion whose response is lost", () 
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1)
   })
 
+  /** The SDK labels a delivery before it marks what was sent settled (`settle_delivered`):
+   *  seen in between, the next conversion is refused rather than risk a second one, and
+   *  the look after it, once the sent leg has settled, settles the lost conversion. */
+  it("settles the lost conversion on the next look once its sent leg settles behind the delivery", async () => {
+    mockFindLostConversion.mockResolvedValueOnce({ status: "not-found", failed: [] })
+    const sdk = throwingSdk()
+    await (await quoteFor(sdk))!.execute()
+    realTimePasses(PAST_THE_WINDOW_MS)
+
+    mockFindPendingOwnConversion.mockResolvedValueOnce({
+      status: "found",
+      payment: { id: "snd-conversion" },
+      failed: [],
+    })
+    const whilePending = await (await quoteFor(sdk))!.execute()
+
+    mockFindLostConversion.mockResolvedValueOnce(foundDelivery())
+    await (await quoteFor(sdk))!.execute()
+
+    mockFindLostConversion.mockClear()
+    mockFindPendingOwnConversion.mockClear()
+    sdk.sendPayment.mockResolvedValue({
+      payment: { id: "rcv-next", status: PaymentStatus.Completed },
+    })
+    const next = await (await quoteFor(sdk))!.execute()
+
+    expect(whilePending.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionPending)
+    expect(next).toEqual({ status: "success", deliveredPaymentId: "rcv-next" })
+    expect(mockFindLostConversion).not.toHaveBeenCalled()
+    expect(mockFindPendingOwnConversion).not.toHaveBeenCalled()
+    expect(sdk.sendPayment).toHaveBeenCalledTimes(2)
+  })
+
   /** The SDK labels a delivery before it marks what was sent settled, so asked first, a
    *  conversion that settles between the two looks is still found as delivered. */
   it("asks after a pending conversion before it looks for the delivery, past the window", async () => {
