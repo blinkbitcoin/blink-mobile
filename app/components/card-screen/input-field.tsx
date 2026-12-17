@@ -147,7 +147,7 @@ export const InputField: React.FC<InputFieldProps> = ({
     <BlinkIcon accessible={false} name={rightIcon} size={20} color={colors.accent} />
   ) : null;
 
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   if (isEditable) {
     const displayValue = formatDisplay && !isFocused ? formatDisplay(internalValue) : internalValue;

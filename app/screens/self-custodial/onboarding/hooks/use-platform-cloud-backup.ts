@@ -5,9 +5,11 @@ import { Platform } from 'react-native';
 import { useGoogleDriveBackup } from './use-google-drive-backup';
 import { useICloudBackup } from './use-icloud-backup';
 
+/* istanbul ignore next -- __DEV__ E2E scenario hook */
 const DEV_MNEMONIC =
   'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
 
+/* istanbul ignore next -- __DEV__ E2E scenario helper */
 const devPlainPayload = (walletIdentifier: string, lightningAddress: string) =>
   JSON.stringify({
     version: 1,
@@ -18,6 +20,7 @@ const devPlainPayload = (walletIdentifier: string, lightningAddress: string) =>
     mnemonic: DEV_MNEMONIC,
   });
 
+/* istanbul ignore next -- __DEV__ E2E scenario helper */
 const devEncryptedPayload = () =>
   JSON.stringify({
     version: 1,
@@ -32,6 +35,7 @@ const devEncryptedPayload = () =>
     salt: 'AAAAAAAAAAAAAAAAAAAAAA==',
   });
 
+/* istanbul ignore next -- __DEV__ E2E scenario helper */
 const createDevCloudBackupHook = (
   scenario: string,
   fallback: CloudBackupHook,
@@ -97,6 +101,7 @@ export const usePlatformCloudBackup = (): CloudBackupHook => {
   const devScenario = useDevScenario();
   const realHook = Platform.OS === 'ios' ? iCloudBackup : driveBackup;
 
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   if (__DEV__ && devScenario?.startsWith('account:cloud:')) {
     return createDevCloudBackupHook(devScenario, realHook);
   }

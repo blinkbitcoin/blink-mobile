@@ -303,10 +303,13 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
     [wallets, scOverride],
   );
   const effectiveStatus = scOverride?.status ?? status;
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   const effectiveStableBalanceActive = scOverride?.stableBalance ? true : isStableBalanceActive;
   const activeAccountTransactions = useMemo(() => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (devScenario === 'transactions:fixture-list') return buildFixtureNormalizedTransactions();
     if (!isSdkOnActiveAccount) return NO_TRANSACTIONS;
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (__DEV__ && devScenario && allTransactions.length === 0) {
       const synthetic = getSyntheticSelfCustodialTransactions?.(devScenario) ?? [];
       if (synthetic.length > 0) return synthetic;

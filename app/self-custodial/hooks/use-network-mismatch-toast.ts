@@ -32,6 +32,7 @@ export const useSelfCustodialNetworkMismatchToast = (isFocused = true): void => 
       notifiedKeyRef.current = null;
       return undefined;
     }
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (__DEV__ && devScenario === 'home:network-mismatch' && !isFocused) {
       return undefined;
     }
@@ -41,10 +42,11 @@ export const useSelfCustodialNetworkMismatchToast = (isFocused = true): void => 
     const notifyOnMismatch = async () => {
       const storedNetwork = await KeyStoreWrapper.getMnemonicNetworkForAccount(accountId);
       if (cancelled) return;
-      const walletNetwork =
-        __DEV__ && devScenario === 'home:network-mismatch'
-          ? 'mainnet'
-          : mismatchedNetworkLabel(storedNetwork, network);
+      let walletNetwork = mismatchedNetworkLabel(storedNetwork, network);
+      /* istanbul ignore next -- __DEV__ E2E scenario hook */
+      if (__DEV__ && devScenario === 'home:network-mismatch') {
+        walletNetwork = 'mainnet';
+      }
       if (!walletNetwork) {
         notifiedKeyRef.current = null;
         return;
@@ -52,11 +54,14 @@ export const useSelfCustodialNetworkMismatchToast = (isFocused = true): void => 
       const notifiedKey = `${accountId}:${walletNetwork}`;
       if (notifiedKeyRef.current === notifiedKey) return;
       notifiedKeyRef.current = notifiedKey;
+      /* istanbul ignore next -- __DEV__ E2E scenario hook */
+      const devToastOptions =
+        __DEV__ && devScenario === 'home:network-mismatch' ? { visibilityTime: 10_000 } : {};
       toastShow({
         type: 'error',
         message: LL.SelfCustodialNetworkMismatch.toast({ network: walletNetwork }),
         LL,
-        ...(__DEV__ && devScenario === 'home:network-mismatch' ? { visibilityTime: 10_000 } : {}),
+        ...devToastOptions,
       });
     };
 

@@ -1,3 +1,4 @@
+/* istanbul ignore file -- __DEV__ E2E scenario fixtures */
 import { WalletCurrency } from '@app/graphql/generated';
 import {
   type NormalizedTransaction,
@@ -227,7 +228,7 @@ export const buildFixtureNormalizedTransactions = (): readonly NormalizedTransac
   return [
     {
       id: 'fixture-sc-pending-1',
-      amount: { amount: 2000, currency: WalletCurrency.Btc },
+      amount: { amount: 2000, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
       direction: TransactionDirection.Receive,
       status: TransactionStatus.Pending,
       timestamp: now - 60,
@@ -237,7 +238,7 @@ export const buildFixtureNormalizedTransactions = (): readonly NormalizedTransac
     },
     {
       id: 'fixture-sc-receive-2000',
-      amount: { amount: 2000, currency: WalletCurrency.Btc },
+      amount: { amount: 2000, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
       direction: TransactionDirection.Receive,
       status: TransactionStatus.Completed,
       timestamp: now - 120,
@@ -247,18 +248,18 @@ export const buildFixtureNormalizedTransactions = (): readonly NormalizedTransac
     },
     {
       id: 'fixture-sc-send-ln-1000',
-      amount: { amount: 1000, currency: WalletCurrency.Btc },
+      amount: { amount: 1000, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
       direction: TransactionDirection.Send,
       status: TransactionStatus.Completed,
       timestamp: now - 300,
       paymentType: PaymentType.Lightning,
       memo: '1,000',
-      fee: { amount: 5, currency: WalletCurrency.Btc },
+      fee: { amount: 5, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
       sourceAccountType: AccountType.SelfCustodial,
     },
     {
       id: 'fixture-sc-send-500',
-      amount: { amount: 500, currency: WalletCurrency.Btc },
+      amount: { amount: 500, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
       direction: TransactionDirection.Send,
       status: TransactionStatus.Completed,
       timestamp: now - 600,
@@ -268,7 +269,7 @@ export const buildFixtureNormalizedTransactions = (): readonly NormalizedTransac
     },
     {
       id: 'fixture-sc-onchain-receive',
-      amount: { amount: 5000, currency: WalletCurrency.Btc },
+      amount: { amount: 5000, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
       direction: TransactionDirection.Receive,
       status: TransactionStatus.Completed,
       timestamp: yesterday,

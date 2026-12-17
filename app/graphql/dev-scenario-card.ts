@@ -1,3 +1,4 @@
+/* istanbul ignore file -- __DEV__ E2E scenario fixtures */
 import type { ApolloLink } from '@apollo/client';
 import { type Observable, of } from 'rxjs';
 

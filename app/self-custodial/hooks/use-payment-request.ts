@@ -746,12 +746,14 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
   const devScenario = useDevScenario();
 
   useEffect(() => {
-    if (!__DEV__ || devScenario !== 'receive:paid') return;
-    if (requestState === PaymentRequestState.Paid) return;
-    const timer = setTimeout(() => {
-      setRequestState(PaymentRequestState.Paid);
-    }, 500);
-    return () => clearTimeout(timer);
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (__DEV__ && devScenario === 'receive:paid' && requestState !== PaymentRequestState.Paid) {
+      const timer = setTimeout(() => {
+        setRequestState(PaymentRequestState.Paid);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
   }, [devScenario, requestState]);
 
   useEffect(() => {

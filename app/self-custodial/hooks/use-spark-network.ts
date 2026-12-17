@@ -15,6 +15,7 @@ export const useHasSparkToken = (): boolean => {
   const network = useSparkNetwork();
   const devScenario = useDevScenario();
   const { restrictedRegion } = useFeatureFlagOverrides();
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   if (__DEV__ && (hasDevSparkTokenScenario(devScenario) || restrictedRegion === FlagOverride.Off)) {
     return true;
   }

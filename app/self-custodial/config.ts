@@ -169,8 +169,10 @@ const requireMainnetTokenIdentifier = (): string => {
  * refuses to connect with a token minted on another network, and USDB exists on mainnet
  * only, so regtest carries a token only when the build names a regtest one.
  */
+/* istanbul ignore next -- __DEV__ E2E scenario hook */
 const DEV_REGTEST_SPARK_TOKEN = 'btknrt1devfixturetoken0000000000000000000000000000000000000000000';
 
+/* istanbul ignore next -- __DEV__ E2E scenario hook */
 export const hasDevSparkTokenScenario = (scenario: string | null): boolean =>
   (scenario?.startsWith('sc:dollar') ?? false) ||
   (scenario?.startsWith('sc:both') ?? false) ||
@@ -183,6 +185,7 @@ export const hasDevSparkTokenScenario = (scenario: string | null): boolean =>
 
 export const sparkTokenIdentifierFor = (network: Network): string | null => {
   if (network === Network.Mainnet) return requireMainnetTokenIdentifier();
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   if (__DEV__ && hasDevSparkTokenScenario(getDevScenario())) {
     return DEV_REGTEST_SPARK_TOKEN;
   }

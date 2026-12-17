@@ -244,6 +244,7 @@ export const listAllPayments = async (
 export const getUserSettings = async (sdk: BreezSdkInterface) => {
   const settings = await sdk.getUserSettings();
   const devActive = getDevStableBalanceActive();
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   if (devActive !== null) {
     return {
       ...settings,
@@ -261,6 +262,7 @@ let devRegisteredLnAddress: {
 } | null = null;
 
 export const getLightningAddress = (sdk: BreezSdkInterface) => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   if (__DEV__ && getDevScenario() === 'account:backed-up' && devRegisteredLnAddress) {
     return Promise.resolve(devRegisteredLnAddress);
   }
@@ -268,9 +270,11 @@ export const getLightningAddress = (sdk: BreezSdkInterface) => {
 };
 
 export const checkLightningAddressAvailable = (sdk: BreezSdkInterface, username: string) => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   if (__DEV__ && getSimulatedOutage().lnurlServer !== OutageMode.Off) {
     return Promise.reject(new SdkError.NetworkError('LNURL server unreachable'));
   }
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   if (__DEV__ && getDevScenario() === 'account:backed-up') {
     return Promise.resolve(true);
   }
@@ -278,6 +282,7 @@ export const checkLightningAddressAvailable = (sdk: BreezSdkInterface, username:
 };
 
 export const registerLightningAddress = (sdk: BreezSdkInterface, username: string) => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   if (__DEV__ && getDevScenario() === 'account:backed-up') {
     devRegisteredLnAddress = {
       lightningAddress: `${username}@blink.sv`,

@@ -42,7 +42,7 @@ export const TotpLoginValidateScreen: React.FC<Props> = ({ route }) => {
             navigation.reset({ routes: [{ name: 'Primary' }] });
             return null;
           }
-          setErrorMessage(LL.TotpLoginValidateScreen.errorLoggingIn());
+          setErrorMessage(LL.errors.generic());
           return null;
         }
 
@@ -94,7 +94,7 @@ export const TotpLoginValidateScreen: React.FC<Props> = ({ route }) => {
         setLoading(false);
       }
     },
-    [authToken, navigation, authUrl, saveProfile, LL.TotpLoginValidateScreen],
+    [authToken, navigation, authUrl, saveProfile, LL.errors],
   );
 
   const header = LL.TotpLoginValidateScreen.content();

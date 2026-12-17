@@ -126,11 +126,13 @@ export const useRecoveryBundleActions = (): RecoveryBundleActions => {
     if (sharing) return false;
     setSharing(true);
     try {
+      /* istanbul ignore next -- __DEV__ E2E scenario hook */
       if (__DEV__ && getDevScenario() === 'account:bundle-export-fail') {
         throw new Error('Bundle export failed');
       }
       const json =
         (await loadBundleForExport()) ??
+        /* istanbul ignore next -- __DEV__ E2E scenario hook */
         (__DEV__ && getDevScenario()?.startsWith('sc:fund')
           ? JSON.stringify({ version: 1, devFixture: true }, null, 2)
           : null);

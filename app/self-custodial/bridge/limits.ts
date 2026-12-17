@@ -31,19 +31,22 @@ export const fetchConversionLimits = async (
   direction: ConvertDirection,
   tokenDecimalsHint?: number,
 ): Promise<ConversionLimits> => {
-  const scenario = __DEV__ ? getDevScenario() : null;
-  if (scenario === 'convert:limits-error') {
-    throw new Error('Conversion limits unavailable');
-  }
-  if (scenario && hasDevSparkTokenScenario?.(scenario)) {
-    if (scenario === 'convert:quote-dust') {
-      return direction === ConvertDirection.BtcToUsd
-        ? { minFromAmount: 500, minToAmount: 50 }
-        : { minFromAmount: 50, minToAmount: 500 };
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (__DEV__) {
+    const scenario = getDevScenario();
+    if (scenario === 'convert:limits-error') {
+      throw new Error('Conversion limits unavailable');
     }
-    return direction === ConvertDirection.BtcToUsd
-      ? { minFromAmount: 1000, minToAmount: 100 }
-      : { minFromAmount: 100, minToAmount: 1000 };
+    if (scenario && hasDevSparkTokenScenario?.(scenario)) {
+      if (scenario === 'convert:quote-dust') {
+        return direction === ConvertDirection.BtcToUsd
+          ? { minFromAmount: 500, minToAmount: 50 }
+          : { minFromAmount: 50, minToAmount: 500 };
+      }
+      return direction === ConvertDirection.BtcToUsd
+        ? { minFromAmount: 1000, minToAmount: 100 }
+        : { minFromAmount: 100, minToAmount: 1000 };
+    }
   }
   const isBtcToUsd = direction === ConvertDirection.BtcToUsd;
   const response = await sdk.fetchConversionLimits({

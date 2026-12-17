@@ -20,7 +20,7 @@ export const SANCTIONED_REGION_MODES: readonly SanctionedRegionMode[] = [
 
 const store = createExternalStore<SanctionedRegionMode>(SanctionedRegionMode.Off);
 
-export const getSanctionedRegionMode = (): SanctionedRegionMode =>
+const getSanctionedRegionMode = (): SanctionedRegionMode =>
   __DEV__ ? store.get() : SanctionedRegionMode.Off;
 
 export const isSanctionedRegionActive = (): boolean =>

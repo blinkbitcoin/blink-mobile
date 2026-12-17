@@ -337,7 +337,7 @@ export default class KeyStoreWrapper {
    */
   public static async readIsPinEnabled(): Promise<SecureExists> {
     if (__DEV__ && getDevScenario() === 'security:lock-state-unreadable') {
-      return { status: 'failed' };
+      return { status: 'failed', err: new Error('dev: lock state unreadable') };
     }
     return existsThrough(KeyStoreWrapper.slotFor(KeyStoreWrapper.PIN));
   }

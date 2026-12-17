@@ -7,8 +7,7 @@ import { createExternalStore, useExternalStore } from '@app/utils/external-store
  */
 const store = createExternalStore<string | null>(null);
 
-export const getNonCustodialLightningAddressOverride = (): string | null =>
-  __DEV__ ? store.get() : null;
+const getNonCustodialLightningAddressOverride = (): string | null => (__DEV__ ? store.get() : null);
 
 export const setNonCustodialLightningAddressOverride = (address: string | null): void => {
   if (!__DEV__) return;

@@ -192,18 +192,21 @@ export const BackupStateProvider: React.FC<React.PropsWithChildren> = ({ childre
   }, [persist]);
 
   const devScenario = useDevScenario();
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   const isDevBackedUp =
     __DEV__ && (devScenario === 'account:backed-up' || devScenario === 'account:manual-backup-ok');
 
   const value = useMemo(
     (): BackupStateContextValue => ({
-      backupState: isDevBackedUp
-        ? {
-            status: BackupStatus.Completed,
-            method: BackupMethod.Manual,
-            completedMethods: [BackupMethod.Manual],
-          }
-        : backupState,
+      backupState:
+        /* istanbul ignore next -- __DEV__ E2E scenario hook */
+        isDevBackedUp
+          ? {
+              status: BackupStatus.Completed,
+              method: BackupMethod.Manual,
+              completedMethods: [BackupMethod.Manual],
+            }
+          : backupState,
       setBackupCompleted,
       resetBackupState,
     }),

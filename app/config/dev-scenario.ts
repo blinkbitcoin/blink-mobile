@@ -13,7 +13,7 @@ const store = createExternalStore<string | null>(null);
 export const hydrateDevScenario = async (): Promise<void> => {
   if (!__DEV__) return;
   try {
-    const saved = await loadJson<string | null>(DEV_SCENARIO_STORAGE_KEY);
+    const saved = await loadJson(DEV_SCENARIO_STORAGE_KEY);
     if (typeof saved === 'string' && saved.length > 0 && store.get() === null) {
       store.set(saved);
     }

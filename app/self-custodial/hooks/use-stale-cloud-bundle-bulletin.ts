@@ -102,12 +102,16 @@ export const useStaleCloudBundleBulletin = (): StaleCloudBundleBulletin => {
   // oxlint-disable-next-line react/purity -- staleness is judged against the wall clock on every render, so the bulletin shows on the first render after the cloud copy falls behind rather than at a frozen timestamp
   const isStale = state !== null && isCloudBundleStale(state, Date.now(), cloudBundleStaleAfterMs);
   const isDismissedForThisBundle = state !== null && read.dismissedFor === state.bundleCreatedAt;
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   const isDevStale = __DEV__ && devScenario === 'home:stale-cloud-bundle' && accountId !== null;
-  const shouldShow = isDevStale
-    ? !devDismissed
-    : isReadForTarget && isCloudBacked && isStale && !isDismissedForThisBundle;
+  let shouldShow = isReadForTarget && isCloudBacked && isStale && !isDismissedForThisBundle;
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (isDevStale) {
+    shouldShow = !devDismissed;
+  }
 
   const dismiss = useCallback(() => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (isDevStale) {
       setDevDismissed(true);
       return;

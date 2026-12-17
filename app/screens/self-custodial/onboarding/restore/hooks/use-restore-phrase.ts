@@ -41,13 +41,15 @@ export const useRestorePhrase = ({ step, initialWords }: RestorePhraseParams) =>
    *  promise rejection; report and toast it instead, and let the user type manually. */
   const handlePasteFromClipboard = useCallback(async () => {
     try {
-      const scenario = __DEV__ ? getDevScenario() : null;
-      const text =
-        scenario === 'account:restore:valid'
+      /* istanbul ignore next -- __DEV__ E2E scenario hook */
+      const devPhrase = __DEV__
+        ? getDevScenario() === 'account:restore:valid'
           ? 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about'
-          : scenario === 'account:restore:invalid'
+          : getDevScenario() === 'account:restore:invalid'
             ? 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon'
-            : await Clipboard.getString();
+            : null
+        : null;
+      const text = devPhrase ?? (await Clipboard.getString());
       if (text) handlePaste(text);
     } catch (err) {
       reportError('Restore phrase clipboard read', err);

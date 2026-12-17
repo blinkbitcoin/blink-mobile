@@ -104,6 +104,7 @@ let lastUnclaimedScenario: string | null = null;
 const claimedScenarioIds = new Set<string>();
 const refundedScenarioIds = new Set<string>();
 
+/* istanbul ignore next -- __DEV__ E2E scenario helper */
 const syncUnclaimedScenario = (scenario: string): void => {
   if (scenario !== lastUnclaimedScenario) {
     lastUnclaimedScenario = scenario;
@@ -113,138 +114,142 @@ const syncUnclaimedScenario = (scenario: string): void => {
 };
 
 export const getDevScenarioDeposits = (): PendingDeposit[] | null => {
-  const scenario = getDevScenario();
-  if (!__DEV__ || !scenario?.startsWith('sc:unclaimed')) return null;
-  syncUnclaimedScenario(scenario);
+  /* istanbul ignore if -- __DEV__ E2E scenario helper */
+  if (__DEV__ && getDevScenario()?.startsWith('sc:unclaimed')) {
+    const scenario = getDevScenario() as string;
+    syncUnclaimedScenario(scenario);
 
-  const txA = 'a'.repeat(64);
-  const txB = 'b'.repeat(64);
-  let base: PendingDeposit[];
-  if (scenario === 'sc:unclaimed:empty') {
-    base = [];
-  } else if (scenario === 'sc:unclaimed:fee') {
-    base = [
-      {
-        id: `${txA}:0`,
-        txid: txA,
-        vout: 0,
-        amount: toBtcMoneyAmount(50_000),
-        status: DepositStatus.FeeExceeded,
-        errorReason: DepositErrorReason.FeeExceeded,
-        requiredFeeSats: 3_000,
-      },
-    ];
-  } else if (scenario === 'sc:unclaimed:immature') {
-    base = [
-      {
-        id: `${txA}:0`,
-        txid: txA,
-        vout: 0,
-        amount: toBtcMoneyAmount(50_000),
-        status: DepositStatus.Immature,
-        errorReason: null,
-      },
-    ];
-  } else if (scenario === 'sc:unclaimed:claiming') {
-    base = [
-      {
-        id: `${txA}:0`,
-        txid: txA,
-        vout: 0,
-        amount: toBtcMoneyAmount(50_000),
-        status: DepositStatus.Claiming,
-        errorReason: null,
-      },
-      {
-        id: `${txB}:0`,
-        txid: txB,
-        vout: 0,
-        amount: toBtcMoneyAmount(2_000),
-        status: DepositStatus.Claimable,
-        errorReason: null,
-      },
-    ];
-  } else if (scenario === 'sc:unclaimed:dust') {
-    base = [
-      {
-        id: `${txA}:0`,
-        txid: txA,
-        vout: 0,
-        amount: toBtcMoneyAmount(500),
-        status: DepositStatus.Error,
-        errorReason: DepositErrorReason.BelowDust,
-      },
-    ];
-  } else if (scenario === 'sc:unclaimed:missing-utxo') {
-    base = [
-      {
-        id: `${txA}:0`,
-        txid: txA,
-        vout: 0,
-        amount: toBtcMoneyAmount(50_000),
-        status: DepositStatus.Error,
-        errorReason: DepositErrorReason.MissingUtxo,
-      },
-    ];
-  } else if (scenario === 'sc:unclaimed:generic-error') {
-    base = [
-      {
-        id: `${txA}:0`,
-        txid: txA,
-        vout: 0,
-        amount: toBtcMoneyAmount(50_000),
-        status: DepositStatus.Error,
-        errorReason: DepositErrorReason.Generic,
-      },
-    ];
-  } else if (scenario === 'sc:unclaimed:refunded') {
-    base = [
-      {
-        id: `${txA}:0`,
-        txid: txA,
-        vout: 0,
-        amount: toBtcMoneyAmount(50_000),
-        status: DepositStatus.Refunded,
-        errorReason: null,
-      },
-      {
-        id: `${txB}:0`,
-        txid: txB,
-        vout: 0,
-        amount: toBtcMoneyAmount(2_000),
-        status: DepositStatus.Claimable,
-        errorReason: null,
-      },
-    ];
-  } else {
-    base = [
-      {
-        id: `${txA}:0`,
-        txid: txA,
-        vout: 0,
-        amount: toBtcMoneyAmount(50_000),
-        status: DepositStatus.Claimable,
-        errorReason: null,
-      },
-      {
-        id: `${txB}:0`,
-        txid: txB,
-        vout: 0,
-        amount: toBtcMoneyAmount(2_000),
-        status: DepositStatus.Claimable,
-        errorReason: null,
-      },
-    ];
+    const txA = 'a'.repeat(64);
+    const txB = 'b'.repeat(64);
+    let base: PendingDeposit[];
+    if (scenario === 'sc:unclaimed:empty') {
+      base = [];
+    } else if (scenario === 'sc:unclaimed:fee') {
+      base = [
+        {
+          id: `${txA}:0`,
+          txid: txA,
+          vout: 0,
+          amount: toBtcMoneyAmount(50_000),
+          status: DepositStatus.FeeExceeded,
+          errorReason: DepositErrorReason.FeeExceeded,
+          requiredFeeSats: 3_000,
+        },
+      ];
+    } else if (scenario === 'sc:unclaimed:immature') {
+      base = [
+        {
+          id: `${txA}:0`,
+          txid: txA,
+          vout: 0,
+          amount: toBtcMoneyAmount(50_000),
+          status: DepositStatus.Immature,
+          errorReason: null,
+        },
+      ];
+    } else if (scenario === 'sc:unclaimed:claiming') {
+      base = [
+        {
+          id: `${txA}:0`,
+          txid: txA,
+          vout: 0,
+          amount: toBtcMoneyAmount(50_000),
+          status: DepositStatus.Claiming,
+          errorReason: null,
+        },
+        {
+          id: `${txB}:0`,
+          txid: txB,
+          vout: 0,
+          amount: toBtcMoneyAmount(2_000),
+          status: DepositStatus.Claimable,
+          errorReason: null,
+        },
+      ];
+    } else if (scenario === 'sc:unclaimed:dust') {
+      base = [
+        {
+          id: `${txA}:0`,
+          txid: txA,
+          vout: 0,
+          amount: toBtcMoneyAmount(500),
+          status: DepositStatus.Error,
+          errorReason: DepositErrorReason.BelowDust,
+        },
+      ];
+    } else if (scenario === 'sc:unclaimed:missing-utxo') {
+      base = [
+        {
+          id: `${txA}:0`,
+          txid: txA,
+          vout: 0,
+          amount: toBtcMoneyAmount(50_000),
+          status: DepositStatus.Error,
+          errorReason: DepositErrorReason.MissingUtxo,
+        },
+      ];
+    } else if (scenario === 'sc:unclaimed:generic-error') {
+      base = [
+        {
+          id: `${txA}:0`,
+          txid: txA,
+          vout: 0,
+          amount: toBtcMoneyAmount(50_000),
+          status: DepositStatus.Error,
+          errorReason: DepositErrorReason.Generic,
+        },
+      ];
+    } else if (scenario === 'sc:unclaimed:refunded') {
+      base = [
+        {
+          id: `${txA}:0`,
+          txid: txA,
+          vout: 0,
+          amount: toBtcMoneyAmount(50_000),
+          status: DepositStatus.Refunded,
+          errorReason: null,
+        },
+        {
+          id: `${txB}:0`,
+          txid: txB,
+          vout: 0,
+          amount: toBtcMoneyAmount(2_000),
+          status: DepositStatus.Claimable,
+          errorReason: null,
+        },
+      ];
+    } else {
+      base = [
+        {
+          id: `${txA}:0`,
+          txid: txA,
+          vout: 0,
+          amount: toBtcMoneyAmount(50_000),
+          status: DepositStatus.Claimable,
+          errorReason: null,
+        },
+        {
+          id: `${txB}:0`,
+          txid: txB,
+          vout: 0,
+          amount: toBtcMoneyAmount(2_000),
+          status: DepositStatus.Claimable,
+          errorReason: null,
+        },
+      ];
+    }
+
+    return base
+      .filter((d) => !claimedScenarioIds.has(d.id))
+      .map((d) => (refundedScenarioIds.has(d.id) ? { ...d, status: DepositStatus.Refunded } : d));
   }
-
-  return base
-    .filter((d) => !claimedScenarioIds.has(d.id))
-    .map((d) => (refundedScenarioIds.has(d.id) ? { ...d, status: DepositStatus.Refunded } : d));
+  return null;
 };
 
 export const createListPendingDeposits = (sdk: BreezSdkInterface): ListPendingDepositsAdapter => {
   return async () => {
     const devDeposits = getDevScenarioDeposits();
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (devDeposits !== null) return { deposits: devDeposits };
     try {
       const deposits = await listDeposits(sdk);
@@ -277,6 +282,7 @@ export const createClaimDeposit = (sdk: BreezSdkInterface): ClaimDepositAdapter 
     const parsed = parseDepositId(depositId);
     if (!parsed) return failed(`Invalid depositId: ${depositId}`);
     const scenario = getDevScenario();
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (__DEV__ && scenario?.startsWith('sc:unclaimed')) {
       syncUnclaimedScenario(scenario);
       if (scenario === 'sc:unclaimed:claim-fail') return failed('timeout');
@@ -310,6 +316,7 @@ export const createClaimDeposit = (sdk: BreezSdkInterface): ClaimDepositAdapter 
     const parsed = parseDepositId(depositId);
     if (!parsed) return failed(`Invalid depositId: ${depositId}`);
     const scenario = getDevScenario();
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (__DEV__ && scenario?.startsWith('sc:unclaimed')) {
       syncUnclaimedScenario(scenario);
       refundedScenarioIds.add(depositId);

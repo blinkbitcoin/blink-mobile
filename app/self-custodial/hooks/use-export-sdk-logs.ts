@@ -39,6 +39,7 @@ export const useExportSdkLogs = () => {
   const [loading, setLoading] = useState(false);
 
   const exportLogs = async (): Promise<ExportLogsOutcome> => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (__DEV__) {
       const scenario = getDevScenario();
       if (scenario === 'settings:logs-empty') return ExportLogsOutcome.NoLogs;

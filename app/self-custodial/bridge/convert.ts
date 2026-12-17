@@ -884,11 +884,12 @@ const toConvertQuote = (
 };
 
 let convertErrorOnceUsed = false;
-let lastConvertQuoteScenario: string | undefined;
+let lastConvertQuoteScenario: string | null | undefined;
 
 export const createGetConversionQuote =
   (sdk: BreezSdkInterface): GetConversionQuoteAdapter =>
   async (params) => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (__DEV__) {
       const scenario = getDevScenario();
       if (scenario !== lastConvertQuoteScenario) {

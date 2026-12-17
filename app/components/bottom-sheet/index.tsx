@@ -267,7 +267,7 @@ export const BottomSheet: React.FC<Props> = ({
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   // Read straight off the scroll view, so the pan can tell a drag on a list
   // that is already at its top from one that is scrolling it back up.
-  const scrollOffset = useScrollViewOffset(scrollRef);
+  const scrollOffset = useScrollViewOffset(isVisible || isLeaving ? scrollRef : null);
 
   // Exactly the measured bottom edge. A caller clears the home indicator with
   // padding inside its header instead, so the strip above it belongs to the
@@ -382,8 +382,10 @@ export const BottomSheet: React.FC<Props> = ({
         // to reach a gesture handler from one.
         .withTestId(PAN_TEST_ID)
         // Small movements belong to whatever is underneath — a tap on a link
-        // should not have to be perfectly still.
-        .activeOffsetY([-12, 12])
+        // should not have to be perfectly still. Once the sheet is already at
+        // full height, an upward drag can only scroll the inner list; activating
+        // Pan on negative Y on Android steals the touch from Animated.ScrollView.
+        .activeOffsetY(restsOnHeader && !isExpanded ? [-12, 12] : 12)
         // So a downward drag at the top of the list can collapse the sheet
         // instead of the scroll view swallowing it. The cast is a types-only
         // gap: gesture-handler declares a ref to a component *type* here, and
@@ -448,8 +450,10 @@ export const BottomSheet: React.FC<Props> = ({
     [
       dragStart,
       expandable,
+      isExpanded,
       offset,
       restOffset,
+      restsOnHeader,
       scrollOffset,
       scrollRef,
       scrolledTravel,

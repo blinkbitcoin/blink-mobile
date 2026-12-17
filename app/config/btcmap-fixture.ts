@@ -19,7 +19,7 @@ export const BTCMAP_FIXTURE_MODES: readonly BtcMapFixtureMode[] = [
 
 const store = createExternalStore<BtcMapFixtureMode>(BtcMapFixtureMode.Off);
 
-export const getBtcMapFixtureMode = (): BtcMapFixtureMode =>
+const getBtcMapFixtureMode = (): BtcMapFixtureMode =>
   __DEV__ ? store.get() : BtcMapFixtureMode.Off;
 
 export const isBtcMapFixtureActive = (): boolean => getBtcMapFixtureMode() === BtcMapFixtureMode.On;

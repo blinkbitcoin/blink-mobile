@@ -59,16 +59,18 @@ export const RestoreMethodScreen: React.FC = () => {
   const triggeredOutageRef = useRef(false);
 
   useEffect(() => {
-    if (triggeredOutageRef.current || !__DEV__) return;
-    const scenario = getDevScenario();
-    if (scenario === 'account:restore-outage') {
-      triggeredOutageRef.current = true;
-      navigation.navigate('selfCustodialOperatorUnreachable');
-    } else if (scenario === 'account:restore-fail') {
-      triggeredOutageRef.current = true;
-      requestRestore(
-        'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
-      ).catch(() => {});
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (!triggeredOutageRef.current && __DEV__) {
+      const scenario = getDevScenario();
+      if (scenario === 'account:restore-outage') {
+        triggeredOutageRef.current = true;
+        navigation.navigate('selfCustodialOperatorUnreachable');
+      } else if (scenario === 'account:restore-fail') {
+        triggeredOutageRef.current = true;
+        requestRestore(
+          'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
+        ).catch(() => {});
+      }
     }
   }, [navigation, requestRestore]);
 

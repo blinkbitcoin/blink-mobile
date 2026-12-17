@@ -32,6 +32,7 @@ export const PaymentOfflineNotice: React.FC = () => {
    * connected wallet, and refreshing is the right answer.
    */
   const handleRetry = () => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (__DEV__ && getDevScenario() === 'sc:offline') {
       setDevScenario(null);
     }

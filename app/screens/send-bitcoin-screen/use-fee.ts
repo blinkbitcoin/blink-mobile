@@ -186,7 +186,7 @@ const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null, quoteRoun
       if (__DEV__ && getDevScenario() === 'send:fee-max') {
         return setCurrentFee({
           status: 'error',
-          amount: { amount: 500, currency: WalletCurrency.Btc },
+          amount: { amount: 500, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
         });
       }
       if (

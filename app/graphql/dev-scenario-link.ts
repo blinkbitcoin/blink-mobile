@@ -1,6 +1,7 @@
+/* istanbul ignore file -- __DEV__ E2E scenario fixtures */
 import { ApolloLink } from '@apollo/client';
-import { getDevScenario } from '@app/config/dev-scenario';
-import { map, Observable, of } from 'rxjs';
+import { getDevScenario, setDevScenario } from '@app/config/dev-scenario';
+import { map, NEVER, Observable, of, throwError } from 'rxjs';
 import { handleCardScenario } from './dev-scenario-card';
 import { buildFixtureTransactionList } from './dev-scenario-transactions';
 
@@ -949,7 +950,9 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
             }
           | undefined;
         const wallets = data?.me?.defaultAccount?.wallets;
-        if (!Array.isArray(wallets) || wallets.length < 2) return result;
+        if (!data?.me?.defaultAccount || !Array.isArray(wallets) || wallets.length < 2) {
+          return result;
+        }
         return {
           ...result,
           data: {

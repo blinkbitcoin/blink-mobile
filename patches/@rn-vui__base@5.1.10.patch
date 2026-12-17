@@ -1,3 +1,38 @@
+diff --git a/dist/helpers/BackgroundImage.js b/dist/helpers/BackgroundImage.js
+index d155b12666c51631728f73914d542be418b16fd3..487032bbbe7244f16a649d17f3d1e5d130ac7144 100644
+--- a/dist/helpers/BackgroundImage.js
++++ b/dist/helpers/BackgroundImage.js
+@@ -1,3 +1,28 @@
+-import { Image, ImageBackground } from 'react-native';
+-const BackgroundImage = ImageBackground || Image;
++import React from 'react';
++import { Image, StyleSheet, View } from 'react-native';
++
++const BackgroundImage = React.forwardRef(function BackgroundImage(
++  { children, style, imageStyle, imageRef, ...props },
++  ref,
++) {
++  const flatStyle = StyleSheet.flatten(style);
++  return React.createElement(
++    View,
++    { accessibilityIgnoresInvertColors: true, style, ref },
++    React.createElement(Image, {
++      ...props,
++      ref: imageRef,
++      style: [
++        StyleSheet.absoluteFill,
++        {
++          width: flatStyle?.width,
++          height: flatStyle?.height,
++        },
++        imageStyle,
++      ],
++    }),
++    children,
++  );
++});
++
+ export default BackgroundImage;
 diff --git a/dist/helpers/makeStyles.d.ts b/dist/helpers/makeStyles.d.ts
 index 0a6d9b5c9291d8e5b18f9f86394b5c6472e386c0..dafab6104f4c6612e0a67cb1981e1d77eda269cb 100644
 --- a/dist/helpers/makeStyles.d.ts

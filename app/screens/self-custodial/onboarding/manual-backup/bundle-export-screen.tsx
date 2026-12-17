@@ -48,6 +48,7 @@ export const BundleExportScreen: React.FC = () => {
   );
 
   /** A wallet that has never held funds has no bundle to hand over yet. */
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   const devScenario = __DEV__ ? getDevScenario() : null;
   const hasDevBundle =
     Boolean(devScenario?.startsWith('sc:fund')) || devScenario === 'account:bundle-export-fail';

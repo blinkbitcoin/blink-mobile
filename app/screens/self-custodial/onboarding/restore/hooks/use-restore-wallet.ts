@@ -113,6 +113,7 @@ export const useRestoreWallet = () => {
         }
 
         try {
+          /* istanbul ignore next -- __DEV__ E2E scenario hook */
           if (__DEV__ && getDevScenario() === 'account:restore-fail') {
             throw new Error('Simulated restore failure');
           }

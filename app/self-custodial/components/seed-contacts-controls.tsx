@@ -1,3 +1,4 @@
+/* istanbul ignore file -- __DEV__ E2E developer screen helper */
 import { BlinkInput } from '@app/components/atomic/blink-input';
 import { findOrCreateContact as bridgeFindOrCreateContact } from '@app/self-custodial/bridge/contacts';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';

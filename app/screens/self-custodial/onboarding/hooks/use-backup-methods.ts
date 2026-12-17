@@ -58,6 +58,7 @@ export const useBackupMethods = () => {
   /** The phrase is read from the keychain here, on the credential tap, rather than eagerly
    *  on mount: cloud and manual leave this screen and load it themselves. */
   const handleCredentialBackup = useCallback(async () => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (__DEV__ && getDevScenario() === 'account:password-manager-save') {
       toastShow({
         message: LL.BackupScreen.BackupMethod.passwordManagerBackupSaved(),
@@ -102,10 +103,11 @@ export const useBackupMethods = () => {
   }, [navigation]);
 
   const handleManualBackup = useCallback(() => {
-    const devScenario = __DEV__ ? getDevScenario() : null;
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (
-      devScenario === 'account:manual-backup-ok' ||
-      devScenario === 'account:manual-backup-first'
+      __DEV__ &&
+      (getDevScenario() === 'account:manual-backup-ok' ||
+        getDevScenario() === 'account:manual-backup-first')
     ) {
       navigation.navigate('selfCustodialBackupPhraseConfirm', {
         challenges: [

@@ -412,7 +412,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             size="large"
             color={colors.accent}
             {...testProps('send-wallet-list-pending')}
-            accessibilityLabel={LL.common.loading()}
+            accessibilityLabel={LL.Accessibility.loading()}
           />
         </View>
       </Screen>

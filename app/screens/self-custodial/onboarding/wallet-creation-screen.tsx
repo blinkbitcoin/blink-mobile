@@ -23,6 +23,7 @@ export const WalletCreationScreen: React.FC = () => {
 
   useEffect(() => {
     if (autoTriggeredRef.current) return;
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (__DEV__ && devScenario === 'account:wallet-create-fail') return;
     autoTriggeredRef.current = true;
     create(mode);

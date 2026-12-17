@@ -48,6 +48,7 @@ export const usePendingDeposits = (): {
       // is still resolving when the adapter has just vanished.
       fetchGenerationRef.current += 1;
 
+      /* istanbul ignore next -- __DEV__ E2E scenario hook */
       if (__DEV__ && devScenario?.startsWith('sc:unclaimed')) {
         const devDeposits = getDevScenarioDeposits();
         if (devDeposits !== null) {
@@ -125,6 +126,7 @@ export const usePendingDeposits = (): {
   }, [fetchDeposits, wallets]);
 
   useEffect(() => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
     if (__DEV__ && devScenario?.startsWith('sc:unclaimed')) {
       fetchDeposits();
     }

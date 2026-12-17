@@ -65,7 +65,7 @@ const buildDevSplashCandidates = (scenario: string): SplashCandidate[] | null =>
     settlementDisplayAmount: (opts?.displayAmount ?? 5).toFixed(2),
     settlementDisplayCurrency: 'USD',
     settlementPrice: {
-      __typename: 'PriceOfOneSettlementMinorUnitInDisplay',
+      __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit',
       base: 100000,
       offset: 6,
       currencyUnit: 'USDCENT',
@@ -78,7 +78,7 @@ const buildDevSplashCandidates = (scenario: string): SplashCandidate[] | null =>
     },
     settlementVia: {
       __typename: 'SettlementViaLn',
-      paymentSecret: null,
+      preImage: null,
     },
   });
 
@@ -284,7 +284,7 @@ export const IncomingTransactionSplashProvider: React.FC<PropsWithChildren> = ({
       if (fired) return;
       const route = navigationRef.isReady() ? navigationRef.getCurrentRoute()?.name : undefined;
       if (!leftHome) {
-        if (route === 'security' || route === 'notificationSettings') {
+        if (route === 'security' || route === 'notificationSettingsScreen') {
           leftHome = true;
         }
         return;

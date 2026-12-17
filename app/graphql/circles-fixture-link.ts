@@ -26,7 +26,7 @@ const QUIET_WELCOME_PROFILE = {
   thisMonthRank: 12,
 } as const;
 
-export const isCirclesFixtureAvailable = (instanceId: string): boolean =>
+const isCirclesFixtureAvailable = (instanceId: string): boolean =>
   __DEV__ && (instanceId === 'Staging' || instanceId === 'Local');
 
 const createCirclesFixtureLink = (): ApolloLink =>

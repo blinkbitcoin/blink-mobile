@@ -77,11 +77,16 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
   }, [focusRequest, clearFocusRequest]);
 
   useEffect(() => {
-    const devScenario = __DEV__ ? getDevScenario() : null;
-    if (devScenario !== 'account:manual-backup-ok' && devScenario !== 'account:manual-backup-first')
-      return;
-    const timer = setTimeout(onComplete, 3500);
-    return () => clearTimeout(timer);
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (
+      __DEV__ &&
+      (getDevScenario() === 'account:manual-backup-ok' ||
+        getDevScenario() === 'account:manual-backup-first')
+    ) {
+      const timer = setTimeout(onComplete, 3500);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
   }, [onComplete]);
 
   return (

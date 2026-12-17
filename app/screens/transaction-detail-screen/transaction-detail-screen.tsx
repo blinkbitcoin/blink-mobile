@@ -165,7 +165,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   });
 
   const tx = React.useMemo<TransactionFragment>(() => {
-    if (rawTx?.direction) return rawTx;
+    if (rawTx?.direction) return rawTx as TransactionFragment;
     if (__DEV__ && txid.startsWith('dev-splash')) {
       return {
         __typename: 'Transaction',
@@ -190,7 +190,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         initiationVia: {
           __typename: 'InitiationViaLn',
           paymentHash: 'dev-splash-hash',
-          paymentRequest: null,
+          paymentRequest: '',
         },
         settlementVia: {
           __typename: 'SettlementViaLn',

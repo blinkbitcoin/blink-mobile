@@ -1,3 +1,4 @@
+/* istanbul ignore file -- __DEV__ E2E scenario fixtures */
 import { WalletCurrency } from '@app/graphql/generated';
 import {
   type NormalizedTransaction,
@@ -99,7 +100,7 @@ export const getSyntheticSelfCustodialTransactions = (
   return [
     {
       id: 'sc-fixture-tx-ln',
-      amount: { amount: override.btcSats, currency: WalletCurrency.Btc },
+      amount: { amount: override.btcSats, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
       direction: TransactionDirection.Receive,
       status: TransactionStatus.Completed,
       timestamp: nowSec - 120,
@@ -109,7 +110,7 @@ export const getSyntheticSelfCustodialTransactions = (
     },
     {
       id: 'sc-fixture-tx-spark',
-      amount: { amount: 500, currency: WalletCurrency.Btc },
+      amount: { amount: 500, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
       direction: TransactionDirection.Receive,
       status: TransactionStatus.Completed,
       timestamp: nowSec - 240,
@@ -119,7 +120,7 @@ export const getSyntheticSelfCustodialTransactions = (
     },
     {
       id: 'sc-fixture-tx-note',
-      amount: { amount: 250, currency: WalletCurrency.Btc },
+      amount: { amount: 250, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
       direction: TransactionDirection.Receive,
       status: TransactionStatus.Completed,
       timestamp: nowSec - 360,
@@ -146,7 +147,11 @@ export const applySelfCustodialScenarioWallets = (
         ? [
             {
               id: 'sc-fixture-tx-ln',
-              amount: { amount: override.btcSats, currency: WalletCurrency.Btc },
+              amount: {
+                amount: override.btcSats,
+                currency: WalletCurrency.Btc,
+                currencyCode: 'BTC',
+              },
               direction: TransactionDirection.Receive,
               status: TransactionStatus.Completed,
               timestamp: nowSec - 120,
@@ -156,7 +161,7 @@ export const applySelfCustodialScenarioWallets = (
             },
             {
               id: 'sc-fixture-tx-spark',
-              amount: { amount: 500, currency: WalletCurrency.Btc },
+              amount: { amount: 500, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
               direction: TransactionDirection.Receive,
               status: TransactionStatus.Completed,
               timestamp: nowSec - 240,
@@ -166,7 +171,7 @@ export const applySelfCustodialScenarioWallets = (
             },
             {
               id: 'sc-fixture-tx-note',
-              amount: { amount: 250, currency: WalletCurrency.Btc },
+              amount: { amount: 250, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
               direction: TransactionDirection.Receive,
               status: TransactionStatus.Completed,
               timestamp: nowSec - 360,
@@ -180,7 +185,7 @@ export const applySelfCustodialScenarioWallets = (
     const btcWallet: WalletState = {
       id: next[btcIdx]?.id ?? toWalletId('sc-btc-fixture'),
       walletCurrency: WalletCurrency.Btc,
-      balance: { amount: override.btcSats, currency: WalletCurrency.Btc },
+      balance: { amount: override.btcSats, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
       transactions: syntheticTxs,
     };
     if (btcIdx >= 0) next[btcIdx] = btcWallet;
@@ -191,7 +196,7 @@ export const applySelfCustodialScenarioWallets = (
     const usdWallet: WalletState = {
       id: next[usdIdx]?.id ?? toWalletId('sc-usd-fixture'),
       walletCurrency: WalletCurrency.Usd,
-      balance: { amount: override.usdCents, currency: WalletCurrency.Usd },
+      balance: { amount: override.usdCents, currency: WalletCurrency.Usd, currencyCode: 'USD' },
       transactions: next[usdIdx]?.transactions ?? [],
     };
     if (usdIdx >= 0) next[usdIdx] = usdWallet;

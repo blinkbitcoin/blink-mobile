@@ -37,6 +37,7 @@ export type OnchainFeeTiers = {
 export const extractOnchainFees = (
   prepared: PrepareSendPaymentResponse,
 ): OnchainFeeTiers | null => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   if (__DEV__) {
     const scenario = getDevScenario();
     if (
@@ -126,7 +127,11 @@ export type PrepareSendOptions = {
   feePolicy?: FeePolicy;
 };
 
-export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions) => {
+export const prepareSend = (
+  sdk: BreezSdkInterface,
+  options: PrepareSendOptions,
+): Promise<PrepareSendPaymentResponse> => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   if (__DEV__) {
     const scenario = getDevScenario();
     if (scenario === 'send:fee-pending') {
@@ -236,6 +241,7 @@ export const executeSend = (
   prepareResponse: Awaited<ReturnType<typeof prepareSend>>,
   { confirmationSpeed, idempotencyKey }: ExecuteSendOptions = {},
 ) => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   if (__DEV__ && getDevScenario() === 'send:payment-pending') {
     return new Promise<Awaited<ReturnType<BreezSdkInterface['sendPayment']>>>(() => {});
   }
@@ -276,6 +282,7 @@ export type PrepareLnurlOptions = {
 };
 
 export const prepareLnurl = (sdk: BreezSdkInterface, options: PrepareLnurlOptions) => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   if (
     __DEV__ &&
     (getDevScenario()?.startsWith('sc:fund') ||
@@ -328,6 +335,7 @@ export const executeLnurl = (
   prepareResponse: PrepareLnurlPayResponse,
   idempotencyKey?: string,
 ): Promise<LnurlPayResponse> => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
   if (
     __DEV__ &&
     (getDevScenario()?.startsWith('sc:fund') ||

@@ -1,3 +1,5 @@
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 // In CI, suppress noisy, non-actionable deprecation warnings emitted during
 // tests by third-party internals, so CI logs stay readable:
 // - "InteractionManager has been deprecated": @react-navigation/* internals and
