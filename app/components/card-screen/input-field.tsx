@@ -69,8 +69,9 @@ type InputFieldProps = {
    *  writing the error under it. The outline is always there, transparent until
    *  then, so showing it never moves anything. */
   showErrorBorder?: boolean
-  /** Writes an error in the app's `GaloyErrorBox` under the field, in place of the
-   *  helper line, and only while there is one. */
+  /** Writes an error under the field with the app's `GaloyErrorBox`, in place of the
+   *  helper line, and only while there is one. The unfilled variant: a bare red line
+   *  with no background, which is the app's standard for a field's own error. */
   errorBox?: boolean
   testID?: string
 } & IconProps
@@ -205,7 +206,7 @@ export const InputField: React.FC<InputFieldProps> = ({
         </View>
         {errorBox && validationError ? (
           <View style={styles.errorBoxSpacing}>
-            <GaloyErrorBox errorMessage={validationError} />
+            <GaloyErrorBox errorMessage={validationError} filled={false} />
           </View>
         ) : (
           reserveHelperLine && (

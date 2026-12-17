@@ -742,9 +742,11 @@ describe("AddPlacePanel optional details", () => {
     fireEvent.changeText(field(getByTestId, "place-website-input"), "bitcoin:bc1qexample")
 
     expect(getByText("Enter a web address, like example.com")).toBeTruthy()
-    // In the app's error box, as every other form writes a field's error.
+    // In the app's error box, unfilled: a bare red line under the field, with
+    // no background, which is the standard for a field's own error.
     const [box] = view.UNSAFE_queryAllByType(GaloyErrorBox)
     expect(box.props.errorMessage).toBe("Enter a web address, like example.com")
+    expect(box.props.filled).toBe(false)
     expect(outline(getByTestId, "place-website-input")).toBe("#FF5B5B")
     expect(getByTestId("continue-place").props.accessibilityState).toMatchObject({
       disabled: true,
