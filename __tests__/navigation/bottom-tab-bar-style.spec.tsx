@@ -13,9 +13,9 @@ jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: mockBottomInset, left: 0, right: 0 }),
 }))
 
-const renderBarStyle = (mode: "light" | "dark") =>
+const renderBarStyle = (mode: "light" | "dark", options?: { overContent?: boolean }) =>
   StyleSheet.flatten(
-    renderHook(() => useBottomTabBarStyle(), {
+    renderHook(() => useBottomTabBarStyle(options), {
       wrapper: ({ children }: { children: React.ReactNode }) => (
         <ThemeProvider
           theme={createTheme({ lightColors: light, darkColors: dark, mode })}
@@ -69,5 +69,16 @@ describe("useBottomTabBarStyle", () => {
 
   it("draws no shadow, overriding the navigator's Android elevation", () => {
     expect(renderBarStyle("dark").elevation).toBe(0)
+  })
+
+  it("stays in the layout below the screen by default", () => {
+    expect(renderBarStyle("dark").position).toBeUndefined()
+  })
+
+  it("lies over the screen with overContent, keeping the rest of its style", () => {
+    expect(renderBarStyle("dark", { overContent: true })).toEqual({
+      ...renderBarStyle("dark"),
+      position: "absolute",
+    })
   })
 })

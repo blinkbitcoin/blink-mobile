@@ -29,9 +29,15 @@ const PADDING_TOP = (BAR_HEIGHT - CONTENT_HEIGHT) / 2 - TAB_BUTTON_PADDING - BOR
  * rather than falling back to them: clearing the key restores a bar with no
  * style at all, not the default one. So both sides read the default from here.
  *
+ * `overContent` lays the bar over the screen instead of below it, so the screen runs to
+ * the bottom edge and shows in the bar's rounded top corners. The screen then has to keep
+ * its own controls clear of the bar.
+ *
  * @see `map-component`, which hides the bar while a place is being added.
  */
-export const useBottomTabBarStyle = (): StyleProp<ViewStyle> => {
+export const useBottomTabBarStyle = ({
+  overContent = false,
+}: { overContent?: boolean } = {}): StyleProp<ViewStyle> => {
   const styles = useStyles()
   const insets = useSafeAreaInsets()
 
@@ -41,8 +47,9 @@ export const useBottomTabBarStyle = (): StyleProp<ViewStyle> => {
     () => [
       styles.bar,
       { height: BAR_HEIGHT + insets.bottom, paddingBottom: insets.bottom },
+      overContent && styles.overContent,
     ],
-    [styles.bar, insets.bottom],
+    [styles.bar, styles.overContent, insets.bottom, overContent],
   )
 }
 
@@ -58,5 +65,9 @@ const useStyles = makeStyles(({ colors }) => ({
     borderTopRightRadius: radius.default,
     // No shadow: the navigator gives the bar an Android elevation of its own.
     elevation: 0,
+  },
+  // The navigator pins an absolute bar to the bottom, left and right edges itself.
+  overContent: {
+    position: "absolute",
   },
 }))

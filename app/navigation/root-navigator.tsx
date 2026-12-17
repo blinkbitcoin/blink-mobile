@@ -1376,6 +1376,8 @@ export const PrimaryNavigator = () => {
     theme: { colors },
   } = useTheme()
   const tabBarStyle = useBottomTabBarStyle()
+  // The map runs under the bar, so it shows in the bar's rounded corners.
+  const mapTabBarStyle = useBottomTabBarStyle({ overContent: true })
 
   const { LL } = useI18nContext()
 
@@ -1432,6 +1434,7 @@ export const PrimaryNavigator = () => {
           options={{
             title: LL.MapScreen.title(),
             headerShown: false,
+            tabBarStyle: mapTabBarStyle,
             tabBarAccessibilityLabel: LL.MapScreen.title(),
             tabBarButtonTestID: LL.MapScreen.title(),
             tabBarIcon: ({ color, focused }: TabBarIconArgs) => (
