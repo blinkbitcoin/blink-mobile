@@ -183,6 +183,26 @@ describe("classifySdkError", () => {
     ).toBe(SelfCustodialErrorCode.NetworkError)
   })
 
+  /** The SDK's text (orchestra.rs, 0.32.0), raised before the deposit goes out. */
+  it("reads a conversion quote refused as the price moved as a moved quote", () => {
+    expect(
+      classifySdkError(
+        sdkError("Generic", [
+          "The price moved: the quote delivers at least 860000, below the 870000 required",
+        ]),
+      ),
+    ).toBe(SelfCustodialErrorCode.QuoteMoved)
+  })
+
+  /** After its deposit went out, a failed order passes on the provider's words. */
+  it("does not read a failed conversion whose provider says the price moved as a moved quote", () => {
+    expect(
+      classifySdkError(
+        sdkError("Generic", ["Conversion failed: The price moved beyond the slippage"]),
+      ),
+    ).toBe(SelfCustodialErrorCode.Generic)
+  })
+
   it.each([
     [true, SelfCustodialErrorCode.BelowMinimum],
     [false, SelfCustodialErrorCode.Generic],

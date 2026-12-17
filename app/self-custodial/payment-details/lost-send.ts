@@ -747,10 +747,12 @@ export const findPendingOwnConversion = ({
 /**
  * The failures the SDK raises before it sends anything: the amount, the request or the
  * funds were refused on the way in. Shown at once, since the looks that follow a throw
- * are for a payment that may have been dispatched, and none was.
+ * are for a payment that may have been dispatched, and none was. From 0.32 also a
+ * conversion quote refused as the price moved, which the SDK raises before the deposit.
  */
 export const CODES_RAISED_BEFORE_DISPATCH: ReadonlySet<SelfCustodialErrorCode> = new Set([
   SelfCustodialErrorCode.InsufficientFunds,
   SelfCustodialErrorCode.BelowMinimum,
   SelfCustodialErrorCode.InvalidInput,
+  SelfCustodialErrorCode.QuoteMoved,
 ])

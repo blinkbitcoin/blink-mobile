@@ -67,6 +67,9 @@ jest.mock("@app/i18n/i18n-react", () => ({
         earlierConversionFound: () => "Your earlier transfer went through",
         convertedMeanwhile: () => "A transfer of about this amount went through",
       },
+      SendBitcoinConfirmationScreen: {
+        priceMovedBody: () => "The price moved, so nothing was sent",
+      },
     },
   }),
 }))
@@ -618,6 +621,29 @@ describe("useSelfCustodialConversion", () => {
         "A transfer of about this amount went through",
       )
       expect(mockOnSuccess).not.toHaveBeenCalled()
+      await waitFor(() => expect(mockGetQuote).toHaveBeenCalledTimes(2))
+    })
+
+    /** Nothing went out (0.32): the user slides again, on the new quote fetched for it. */
+    it("tells the user the price moved, and quotes again", async () => {
+      mockGetQuote
+        .mockResolvedValueOnce(
+          makeQuote({
+            execute: jest.fn().mockResolvedValue({
+              status: PaymentResultStatus.Failed,
+              errors: [{ message: "raw", code: ConvertErrorCode.PriceMoved }],
+            }),
+          }),
+        )
+        .mockResolvedValueOnce(makeQuote())
+
+      const { result } = renderHook(() => useSelfCustodialConversion(defaultParams))
+      await waitFor(() => expect(result.current.canExecute).toBe(true))
+      await act(async () => {
+        await result.current.execute()
+      })
+
+      expect(result.current.errorMessage).toBe("The price moved, so nothing was sent")
       await waitFor(() => expect(mockGetQuote).toHaveBeenCalledTimes(2))
     })
 

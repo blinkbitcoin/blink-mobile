@@ -206,6 +206,10 @@ export const ConvertErrorCode = {
   /** Nothing was delivered: the SDK answered that the conversion failed, which settles
    *  it, so it can be tried again. */
   ConversionFailed: "conversion_failed",
+  /** Nothing was converted: from 0.32 the SDK refuses its own quote, before anything goes
+   *  out, when the price moved under it, and it did so again when sent once more. The
+   *  user slides again on a new quote. */
+  PriceMoved: "price_moved",
   /** Nothing was converted: what it was to convert was converted while it waited for its
    *  turn in the wallet; for the user's own, by a conversion of about its amount, and they
    *  confirm it again. */

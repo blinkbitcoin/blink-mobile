@@ -1557,6 +1557,24 @@ describe("send telemetry", () => {
     )
   })
 
+  /** 0.32: the SDK refuses a conversion quote the price moved under before anything goes
+   *  out, so the send ends as refused on the way in, with nothing to look for. */
+  it("reports a send whose conversion quote the SDK refused as the price moved as failed", async () => {
+    mockSendPayment.mockRejectedValue(
+      sdkError("Generic", [
+        "The price moved: the quote delivers at least 1900, below the 1913 required",
+      ]),
+    )
+
+    const result = await sendBolt11()
+
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(mockLogEvent).toHaveBeenLastCalledWith(
+      "sc_payment_send_failed",
+      expect.objectContaining({ error_code: SelfCustodialErrorCode.QuoteMoved }),
+    )
+  })
+
   /** A throw after dispatch leaves the outcome unknown: the payment may have gone out, and
    *  is looked for. Telemetry waits for the SDK's word rather than count a send that may
    *  yet settle as failed. */

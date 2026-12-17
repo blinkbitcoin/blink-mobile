@@ -35,6 +35,7 @@ const conversionErrorMessage = (
     [ConvertErrorCode.HistoryUnavailable]: LL.errors.generic,
     [ConvertErrorCode.ConversionFailed]: LL.errors.generic,
     [ConvertErrorCode.AlreadyConverted]: LL.SelfCustodialError.convertedMeanwhile,
+    [ConvertErrorCode.PriceMoved]: LL.SendBitcoinConfirmationScreen.priceMovedBody,
   }
   const translate = error?.code === undefined ? undefined : ownWords[error.code]
   return translate?.() ?? error?.message ?? LL.errors.generic()

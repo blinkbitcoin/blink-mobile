@@ -60,7 +60,7 @@ import {
   type LostConversionLook,
   type LostSendLookup,
 } from "../payment-details/lost-send"
-import { classifySdkError } from "../sdk-error"
+import { classifySdkError, SelfCustodialErrorCode } from "../sdk-error"
 
 import { buildConversionType, fetchConversionLimits } from "./limits"
 import { fetchUsdbBalance, fetchUsdbDecimals } from "./token-balance"
@@ -640,6 +640,46 @@ const executePrepared = (
 }
 
 /**
+ * Sends a quoted conversion, and once more when the SDK refused its own quote. From 0.32
+ * the SDK prices the conversion again at the send, quotes it, and refuses the quote
+ * before the deposit when it would deliver less than asked ("The price moved",
+ * `token_conversion/orchestra.rs`), so nothing went out. The provider's fee and price
+ * move within seconds, which refused two of four transfers on mainnet, where up to 0.31
+ * one slide converted. Sent again, it is priced and quoted afresh, as a second slide
+ * would be; refused again, the user is told and slides on a new quote.
+ */
+const sendConversion = async (
+  sdk: BreezSdkInterface,
+  prepared: PrepareSendPaymentResponse,
+  onQuoteRefused: (err: unknown) => void,
+) => {
+  const send = () =>
+    withTimeout(
+      sdk.sendPayment(SendPaymentRequest.create({ prepareResponse: prepared })),
+      CONVERSION_SEND_TIMEOUT_MS,
+      "Conversion send",
+    )
+  try {
+    return await send()
+  } catch (err) {
+    const isQuoteRefused = classifySdkError(err) === SelfCustodialErrorCode.QuoteMoved
+    if (!isQuoteRefused) throw err
+    onQuoteRefused(err)
+    return send()
+  }
+}
+
+/** What a conversion refused before it went out is told with: a quote refused again as
+ *  the price moved has its own code, for the screen to say so and quote again; the rest
+ *  are told in the SDK's words. */
+const refusedBeforeDispatchCodeOf = (
+  errorCode: SelfCustodialErrorCode,
+): ConvertErrorCode | undefined =>
+  errorCode === SelfCustodialErrorCode.QuoteMoved
+    ? ConvertErrorCode.PriceMoved
+    : undefined
+
+/**
  * Past a lost conversion's window, a conversion the SDK still holds pending may deliver
  * yet: from 0.32 the SDK settles one in the background once it stops waiting for it.
  * "pending" when it holds one, "unknown" when the history could not be read to tell, and
@@ -884,10 +924,8 @@ const convertAfterEarlierConversions = async (
   }
 
   try {
-    const response = await withTimeout(
-      sdk.sendPayment(SendPaymentRequest.create({ prepareResponse: prepared })),
-      CONVERSION_SEND_TIMEOUT_MS,
-      "Conversion send",
+    const response = await sendConversion(sdk, prepared, (err) =>
+      recordConvertError(err, params, "sendConversion quote refused"),
     )
     /** Answered, it leaves nothing to look for: taken back before anything else is
      *  stored. */
@@ -928,7 +966,10 @@ const convertAfterEarlierConversions = async (
 
     if (CODES_RAISED_BEFORE_DISPATCH.has(errorCode)) {
       reportSwapFailed()
-      return failed(err instanceof Error ? err.message : `Conversion failed: ${err}`)
+      return failed(
+        err instanceof Error ? err.message : `Conversion failed: ${err}`,
+        refusedBeforeDispatchCodeOf(errorCode),
+      )
     }
 
     /** Looked for together with the lost conversion it was let through past, from the

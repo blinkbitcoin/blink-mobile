@@ -1013,6 +1013,122 @@ describe("createGetConversionQuote — a conversion whose response is lost", () 
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1)
   })
 
+  describe("a quote the SDK refused as the price moved (0.32)", () => {
+    /** The SDK's text (orchestra.rs), raised before the deposit goes out. */
+    const priceMoved = {
+      tag: "Generic",
+      inner: [
+        "The price moved: the quote delivers at least 860000, below the 870000 required",
+      ],
+    }
+    const converted = { payment: { id: "rcv-usdb", status: PaymentStatus.Completed } }
+
+    it("sends it once more, which converts it", async () => {
+      const sdk = throwingSdk()
+      sdk.sendPayment.mockRejectedValueOnce(priceMoved).mockResolvedValueOnce(converted)
+
+      const result = await (await quoteFor(sdk))!.execute()
+
+      expect(result).toEqual({ status: "success", deliveredPaymentId: "rcv-usdb" })
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(2)
+      expect(mockFindLostConversion).not.toHaveBeenCalled()
+    })
+
+    it("tells the price moved when refused again, and looks for nothing", async () => {
+      const sdk = throwingSdk()
+      sdk.sendPayment.mockRejectedValue(priceMoved)
+
+      const result = await (await quoteFor(sdk))!.execute()
+
+      expect(result.status).toBe("failed")
+      expect(result.errors?.[0].code).toBe(ConvertErrorCode.PriceMoved)
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(2)
+      expect(mockFindLostConversion).not.toHaveBeenCalled()
+    })
+
+    /** On mainnet the refusal read as a lost conversion, which held back every later one
+     *  for minutes, an auto-convert for 15. */
+    it("leaves nothing that holds back the next conversion", async () => {
+      const sdk = throwingSdk()
+      sdk.sendPayment
+        .mockRejectedValueOnce(priceMoved)
+        .mockRejectedValueOnce(priceMoved)
+        .mockResolvedValueOnce(converted)
+
+      await (await quoteFor(sdk))!.execute()
+      const next = await (await quoteFor(sdk))!.execute()
+
+      expect(next).toEqual({ status: "success", deliveredPaymentId: "rcv-usdb" })
+      expect(mockFindLostConversion).not.toHaveBeenCalled()
+      expect(mockFindPendingOwnConversion).not.toHaveBeenCalled()
+    })
+
+    it("looks for the one sent again when its answer is lost", async () => {
+      mockFindLostConversion.mockResolvedValue({ status: "not-found", failed: [] })
+      const sdk = throwingSdk()
+      sdk.sendPayment
+        .mockRejectedValueOnce(priceMoved)
+        .mockRejectedValueOnce(new Error("connection reset"))
+
+      const result = await (await quoteFor(sdk))!.execute()
+
+      expect(result.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown)
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(2)
+      expect(mockFindLostConversion).toHaveBeenCalledTimes(1)
+    })
+
+    /** Nothing of this one went out, which settles nothing of the earlier one. */
+    it("keeps looking for an earlier lost conversion it was let through past", async () => {
+      mockFindLostConversion.mockResolvedValue({ status: "not-found", failed: [] })
+      const sdk = throwingSdk()
+      await (await quoteFor(sdk))!.execute()
+      realTimePasses(PAST_THE_WINDOW_MS)
+      sdk.sendPayment.mockRejectedValue(priceMoved)
+
+      const refused = await (await quoteFor(sdk))!.execute()
+      mockFindLostConversion.mockClear()
+      await (await quoteFor(sdk))!.execute()
+
+      expect(refused.errors?.[0].code).toBe(ConvertErrorCode.PriceMoved)
+      expect(mockFindLostConversion).toHaveBeenCalledTimes(1)
+    })
+
+    it("sends no more than once more", async () => {
+      const sdk = throwingSdk()
+      sdk.sendPayment.mockRejectedValue(priceMoved)
+
+      await (await quoteFor(sdk))!.execute()
+
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(2)
+    })
+
+    /** After its deposit went out a failed order passes on the provider's words, which
+     *  may say the same: that deposit is looked for, never sent again. */
+    it("does not send again a conversion whose provider failed it saying the price moved", async () => {
+      mockFindLostConversion.mockResolvedValue({ status: "not-found", failed: [] })
+      const sdk = throwingSdk()
+      sdk.sendPayment.mockRejectedValue({
+        tag: "Generic",
+        inner: ["Conversion failed: The price moved beyond the slippage"],
+      })
+
+      const result = await (await quoteFor(sdk))!.execute()
+
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(1)
+      expect(result.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown)
+      expect(mockFindLostConversion).toHaveBeenCalledTimes(1)
+    })
+
+    it("does not send again on any other failure", async () => {
+      mockFindLostConversion.mockResolvedValue({ status: "not-found", failed: [] })
+      const sdk = throwingSdk()
+
+      await (await quoteFor(sdk))!.execute()
+
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(1)
+    })
+  })
+
   it("refuses a later conversion while the wallet's history cannot be read", async () => {
     mockFindLostConversion
       .mockResolvedValueOnce({ status: "not-found", failed: [] })
@@ -3213,6 +3329,24 @@ describe("a conversion in flight when the app closes", () => {
     await nextTurn()
 
     expect(storedFor("wallet-refused")?.has(OWN_CONVERSIONS)).toBe(false)
+  })
+
+  /** On mainnet the refusal was kept as a lost conversion across launches (0.32). */
+  it("stores nothing once its quote is refused twice as the price moved", async () => {
+    const { storage, storedFor } = storageAcrossLaunches()
+    scopeLostAttemptsTo("wallet-price-moved", storage)
+    const sdk = walletSdk()
+    sdk.sendPayment.mockRejectedValue({
+      tag: "Generic",
+      inner: [
+        "The price moved: the quote delivers at least 860000, below the 870000 required",
+      ],
+    })
+
+    await (await createGetConversionQuote(sdk as never)(params))!.execute()
+    await nextTurn()
+
+    expect(storedFor("wallet-price-moved")?.has(OWN_CONVERSIONS)).toBe(false)
   })
 
   it("is stored with the lost conversion it was let through past, from the earlier mark", async () => {

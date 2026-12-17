@@ -15,9 +15,10 @@ export const SelfCustodialErrorCode = {
   /** Not from the SDK: an earlier attempt to the destination turned out to have paid,
    *  for another amount, so nothing was sent this time and the sender is shown it. */
   EarlierPaymentFound: "sc_earlier_payment_found",
-  /** Not from the SDK: a send-all quoted again at the slide moved what arrives by the
-   *  ruled margin since review, so nothing was sent and review quotes it again
-   *  (blink-wip#2048 E4). */
+  /** A send-all quoted again at the slide moved what arrives by the ruled margin since
+   *  review, so nothing was sent and review quotes it again (blink-wip#2048 E4). From
+   *  0.32 also the SDK's own refusal of a conversion quote the price moved under, raised
+   *  before anything goes out. */
   QuoteMoved: "sc_quote_moved",
   /** Not from the SDK: a dollar send-all would spend other USDB than review showed, as
    *  the balance moved since, so nothing was sent and review quotes it again
@@ -119,6 +120,15 @@ const INNER_HINTS: Array<[string, SelfCustodialErrorCode]> = [
   ["network", SelfCustodialErrorCode.NetworkError],
 ]
 
+/**
+ * From 0.32 the SDK quotes a conversion at the send and refuses the quote, before
+ * anything goes out, when it would deliver less than asked: its own text, passed on as
+ * is (`token_conversion/orchestra.rs`). Read at the start only: a conversion that failed
+ * after its deposit passes on the provider's words after "Conversion failed: ", which
+ * may say the same of a deposit that went out.
+ */
+const PRICE_MOVED_REFUSAL = "the price moved:"
+
 const readStringInner = (err: unknown): string | undefined => {
   if (typeof err !== "object" || err === null || !("inner" in err)) return undefined
   const inner = (err as { inner: unknown }).inner
@@ -165,6 +175,8 @@ export const classifySdkError = (err: unknown): SelfCustodialErrorCode => {
   if (INNER_REFINEMENT_TAGS.has(tag)) {
     const inner = readStringInner(err)?.toLowerCase()
     if (inner) {
+      const isQuoteRefusedAsPriceMoved = inner.startsWith(PRICE_MOVED_REFUSAL)
+      if (isQuoteRefusedAsPriceMoved) return SelfCustodialErrorCode.QuoteMoved
       for (const [hint, code] of INNER_HINTS) {
         if (inner.includes(hint)) return code
       }
