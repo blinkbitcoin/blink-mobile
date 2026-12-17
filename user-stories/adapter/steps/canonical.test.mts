@@ -339,7 +339,6 @@ describe('canonical step matchers', () => {
       ],
       ['Given my Inner Circle has welcomed people', [], 'custodial'],
       ['Given my Inner Circle has welcomed people in a quiet month', [], 'custodial'],
-      ['Given dev scenario "earn:empty-reward" is active', [], 'custodial'],
       ['Given a Spark dollar token is configured', [], 'non-custodial'],
       ['Given a funded non-custodial wallet on regtest', ['credentials:breez'], 'non-custodial'],
       ['Given a standalone bundled build is running', ['backend:bundled-js'], 'non-custodial'],
