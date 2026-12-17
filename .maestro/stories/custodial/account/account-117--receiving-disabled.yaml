@@ -48,16 +48,19 @@ tags:
     visible:
       text: Migrate now to a non-custodial account
     timeout: 180000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Migrate now to a non-custodial account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Migrate now to a non-custodial account"'
     when:
-      visible:
-        text: Migrate now to a non-custodial account
-      notVisible:
-        text: (?-i)Migrate now to a non-custodial account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Migrate now to a non-custodial account
+      - evalScript: ${true}
 - back
 - waitForAnimationToEnd:
     timeout: 5000
@@ -85,16 +88,19 @@ tags:
     visible:
       text: Migrate now to a non-custodial account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Migrate now to a non-custodial account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Migrate now to a non-custodial account"'
     when:
-      visible:
-        text: Migrate now to a non-custodial account
-      notVisible:
-        text: (?-i)Migrate now to a non-custodial account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Migrate now to a non-custodial account
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

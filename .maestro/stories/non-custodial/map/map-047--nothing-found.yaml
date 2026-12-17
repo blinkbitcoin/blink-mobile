@@ -53,16 +53,19 @@ tags:
     visible:
       text: Search
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
-      visible:
-        text: Search
-      notVisible:
-        text: (?-i)Search
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Search
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -112,16 +115,19 @@ tags:
     visible:
       text: Nothing to show
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Nothing to show
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Nothing to show"'
     when:
-      visible:
-        text: Nothing to show
-      notVisible:
-        text: (?-i)Nothing to show
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Nothing to show
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

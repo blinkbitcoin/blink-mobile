@@ -10,7 +10,7 @@ Feature: As a cardholder, I want a refused order explained, so that I know it wa
   again." appears and Card settings is back.
 
   Scenario: No approved application
-    Given dev scenario "card:no-application" is active
+    Given no Blink Card application exists yet
     And I am on "Card settings"
     When I scroll to and tap "Order physical card"
     Then a toast reads "Failed to order your physical card. Please try again."

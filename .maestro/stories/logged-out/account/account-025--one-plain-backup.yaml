@@ -155,16 +155,19 @@ tags:
     visible:
       text: Balances
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Balances
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Balances"'
     when:
-      visible:
-        text: Balances
-      notVisible:
-        text: (?-i)Balances
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Balances
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -60,16 +60,19 @@ tags:
     visible:
       text: Search
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
-      visible:
-        text: Search
-      notVisible:
-        text: (?-i)Search
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Search
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -141,26 +144,21 @@ tags:
     from:
       text: Navigate
     direction: UP
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Close
-    centerElement: true
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
+    timeout: 2000
     optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Close"'
-    when:
-      notVisible:
-        text: (?-i)Close
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Close
-          centerElement: true
+- swipe:
+    from:
+      text: Pay this merchant
+    direction: UP
 - extendedWaitUntil:
     visible:
-      text: Places from BTC Map.*
+      text: "[\\s\\S]*BTC Map[\\s\\S]*"
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      text: "[\\s\\S]*OpenStreetMap[\\s\\S]*"
     timeout: 15000
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js

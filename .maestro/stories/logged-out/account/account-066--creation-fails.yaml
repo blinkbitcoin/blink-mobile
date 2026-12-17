@@ -142,16 +142,19 @@ tags:
     visible:
       text: Accept
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Accept
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Accept"'
     when:
-      visible:
-        text: Accept
-      notVisible:
-        text: (?-i)Accept
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Accept
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -178,44 +181,53 @@ tags:
     visible:
       text: Wallet creation failed
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Wallet creation failed
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Wallet creation failed"'
     when:
-      visible:
-        text: Wallet creation failed
-      notVisible:
-        text: (?-i)Wallet creation failed
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Wallet creation failed
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Something went wrong\. Please try again\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Something went wrong\. Please try again\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Something went wrong. Please try again."'
     when:
-      visible:
-        text: Something went wrong\. Please try again\.
-      notVisible:
-        text: (?-i)Something went wrong\. Please try again\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Something went wrong\. Please try again\.
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Try again
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Try again
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Try again"'
     when:
-      visible:
-        text: Try again
-      notVisible:
-        text: (?-i)Try again
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Try again
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

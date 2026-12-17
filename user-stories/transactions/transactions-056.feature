@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want no refund without a destination, so tha
 
   Scenario: No address yet
     Given my active account is non-custodial
-    And dev scenario "sc:unclaimed" is active
+    And I have an unclaimed on-chain deposit
     When I tap the unclaimed deposits banner
     And I tap "Refund"
     Then I see "Bitcoin address for refund"

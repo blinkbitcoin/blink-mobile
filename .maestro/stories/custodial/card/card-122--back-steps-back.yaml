@@ -143,16 +143,19 @@ tags:
     visible:
       text: Order physical card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Order physical card"'
     when:
-      visible:
-        text: Order physical card
-      notVisible:
-        text: (?-i)Order physical card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Order physical card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -180,16 +183,19 @@ tags:
     visible:
       text: Shipping
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Shipping
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Shipping"'
     when:
-      visible:
-        text: Shipping
-      notVisible:
-        text: (?-i)Shipping
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Shipping
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -204,16 +204,19 @@ tags:
     visible:
       text: Blink Card Fee Schedule
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card Fee Schedule
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card Fee Schedule"'
     when:
-      visible:
-        text: Blink Card Fee Schedule
-      notVisible:
-        text: (?-i)Blink Card Fee Schedule
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card Fee Schedule
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

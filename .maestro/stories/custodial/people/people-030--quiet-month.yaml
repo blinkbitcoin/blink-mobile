@@ -121,16 +121,19 @@ tags:
     visible:
       text: Inner Circle
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Inner Circle
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Inner Circle"'
     when:
-      visible:
-        text: Inner Circle
-      notVisible:
-        text: (?-i)Inner Circle
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Inner Circle
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

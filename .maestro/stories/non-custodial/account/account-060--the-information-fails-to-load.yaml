@@ -84,30 +84,36 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Could not load your account information\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Could not load your account information\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Could not load your account information."'
     when:
-      visible:
-        text: Could not load your account information\.
-      notVisible:
-        text: (?-i)Could not load your account information\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Could not load your account information\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

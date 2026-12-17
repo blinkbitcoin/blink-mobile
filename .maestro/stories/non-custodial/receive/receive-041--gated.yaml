@@ -99,30 +99,36 @@ tags:
     visible:
       text: Set amount
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set amount
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set amount"'
     when:
-      visible:
-        text: Set amount
-      notVisible:
-        text: (?-i)Set amount
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set amount
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Bitcoin
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Bitcoin
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin"'
     when:
-      visible:
-        text: Bitcoin
-      notVisible:
-        text: (?-i)Bitcoin
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Bitcoin
+      - evalScript: ${true}
 - assertVisible:
     text: Toggle wallet
     enabled: false

@@ -60,16 +60,19 @@ tags:
     visible:
       text: Search
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
-      visible:
-        text: Search
-      notVisible:
-        text: (?-i)Search
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Search
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -145,44 +148,53 @@ tags:
     visible:
       text: Instagram
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Instagram
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Instagram"'
     when:
-      visible:
-        text: Instagram
-      notVisible:
-        text: (?-i)Instagram
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Instagram
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Facebook
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Facebook
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Facebook"'
     when:
-      visible:
-        text: Facebook
-      notVisible:
-        text: (?-i)Facebook
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Facebook
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: cafelolita\.sv
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)cafelolita\.sv
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "cafelolita.sv"'
     when:
-      visible:
-        text: cafelolita\.sv
-      notVisible:
-        text: (?-i)cafelolita\.sv
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: cafelolita\.sv
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

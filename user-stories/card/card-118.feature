@@ -12,14 +12,14 @@ Feature: As a cardholder abroad, I want my country's address form, so that the c
   follow the country; changing the country picks its first region.
 
   Scenario: United States
-    Given dev scenario "card:no-address" is active
+    Given my Blink Card has no shipping address on file
     When I open "Order physical card"
     And I scroll to "ZIP code"
     Then I see "State"
     And I see "ZIP code"
 
   Scenario: Ireland
-    Given dev scenario "card:no-address" is active
+    Given my Blink Card has no shipping address on file
     When I open "Order physical card"
     And I scroll to "Country"
     And I tap text "United States"

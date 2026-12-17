@@ -9,6 +9,6 @@ Feature: As a Blink user, I want to open the payment I was told about, so that I
   Tapping the unseen-transaction badge opens that transaction's detail.
 
   Scenario: Open the transaction
-    Given dev scenario "home:unseen-tx" is active
+    Given an unseen transaction indicator is active
     When I tap text "+$2.00"
     Then I see "Transaction History"

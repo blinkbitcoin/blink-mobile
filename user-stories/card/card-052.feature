@@ -11,7 +11,7 @@ Feature: As an invited member, I want the terms in figures before I sign, so tha
   every screen of the flow. "Proceed to Sign" moves on.
 
   Scenario: The term sheet for $25,000
-    Given dev scenario "card:invest" is active
+    Given the Blink Card investment flow is available
     When I open the deep link "blink://card"
     And I tap "Continue"
     And I tap "Got it"

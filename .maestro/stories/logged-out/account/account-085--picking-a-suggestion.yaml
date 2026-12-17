@@ -127,16 +127,19 @@ tags:
     visible:
       text: abandon
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)abandon
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "abandon"'
     when:
-      visible:
-        text: abandon
-      notVisible:
-        text: (?-i)abandon
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: abandon
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

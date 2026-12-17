@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a readable receipt, so that a long invoice does
 
   Scenario: Long invoice
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:outcome:success" is active
+    And sending the payment succeeds
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

@@ -82,16 +82,19 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -135,16 +138,19 @@ tags:
     visible:
       text: Monthly statements are generated on the last day of each month
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Monthly statements are generated on the last day of each month
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Monthly statements are generated on the last day of each month"'
     when:
-      visible:
-        text: Monthly statements are generated on the last day of each month
-      notVisible:
-        text: (?-i)Monthly statements are generated on the last day of each month
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Monthly statements are generated on the last day of each month
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

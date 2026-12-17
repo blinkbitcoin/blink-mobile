@@ -92,16 +92,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -218,30 +221,36 @@ tags:
     visible:
       text: Exceeds available balance
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Exceeds available balance
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Exceeds available balance"'
     when:
-      visible:
-        text: Exceeds available balance
-      notVisible:
-        text: (?-i)Exceeds available balance
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Exceeds available balance
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Low funds
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Low funds
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Low funds"'
     when:
-      visible:
-        text: Low funds
-      notVisible:
-        text: (?-i)Low funds
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Low funds
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

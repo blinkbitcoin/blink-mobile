@@ -11,7 +11,7 @@ Feature: As a Blink user, I want the detail to update by itself, so that I see t
 
   Scenario: Broadcast
     Given I am logged in to a custodial account
-    And dev scenario "tx:onchain-broadcast" is active
+    And an on-chain transaction is broadcast
     When I open the transaction history
     And I tap text "OnChain queued send"
     When I wait 2 seconds

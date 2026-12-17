@@ -9,7 +9,7 @@ Feature: As a Blink user, I want no second pick mid-scan, so that two codes do n
   The gallery button is dimmed while a scanned code is being processed.
 
   Scenario: Processing
-    Given dev scenario "send:scan:processing" is active
+    Given the QR scanner is processing a code
     And the scanner is open
     When I wait 1 seconds
     Then "Scan a QR code from your photos" is disabled

@@ -99,16 +99,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -267,16 +270,19 @@ tags:
     visible:
       text: Unable to calculate fee
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Unable to calculate fee
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Unable to calculate fee"'
     when:
-      visible:
-        text: Unable to calculate fee
-      notVisible:
-        text: (?-i)Unable to calculate fee
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Unable to calculate fee
+      - evalScript: ${true}
 - assertVisible:
     text: Next
     enabled: true

@@ -11,7 +11,7 @@ Feature: As a Blink user, I want the price and the renewal in front of me, so th
   "I understand my subscription will automatically renew in 12 months".
 
   Scenario: A paid membership
-    Given dev scenario "card:paid-subscription" is active
+    Given the Blink Card paid subscription is active
     When I open the deep link "blink://card/onboarding/subscribe"
     Then I see "Blink Orange"
     And I see "per year"

@@ -121,16 +121,19 @@ tags:
     visible:
       text: Security and Privacy
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Security and Privacy
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
-      visible:
-        text: Security and Privacy
-      notVisible:
-        text: (?-i)Security and Privacy
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Security and Privacy
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - runFlow:
@@ -150,16 +153,19 @@ tags:
           visible:
             text: Set your PIN code
           timeout: 15000
+      - evalScript: ${output.storyContractExactCase = false}
+      - runFlow:
+          when:
+            visible:
+              text: (?-i)Set your PIN code
+          commands:
+            - evalScript: ${output.storyContractExactCase = true}
       - runFlow:
           label: 'story-contract: case differs: "Set your PIN code"'
           when:
-            visible:
-              text: Set your PIN code
-            notVisible:
-              text: (?-i)Set your PIN code
+            "true": ${!output.storyContractExactCase}
           commands:
-            - assertVisible:
-                text: Set your PIN code
+            - evalScript: ${true}
       - waitForAnimationToEnd:
           timeout: 5000
       - evalScript: ${output.storyContractExactCase = false}
@@ -252,16 +258,19 @@ tags:
           visible:
             text: Verify your PIN code
           timeout: 15000
+      - evalScript: ${output.storyContractExactCase = false}
+      - runFlow:
+          when:
+            visible:
+              text: (?-i)Verify your PIN code
+          commands:
+            - evalScript: ${output.storyContractExactCase = true}
       - runFlow:
           label: 'story-contract: case differs: "Verify your PIN code"'
           when:
-            visible:
-              text: Verify your PIN code
-            notVisible:
-              text: (?-i)Verify your PIN code
+            "true": ${!output.storyContractExactCase}
           commands:
-            - assertVisible:
-                text: Verify your PIN code
+            - evalScript: ${true}
       - waitForAnimationToEnd:
           timeout: 5000
       - evalScript: ${output.storyContractExactCase = false}
@@ -512,86 +521,104 @@ tags:
     visible:
       text: Card type
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card type
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Card type"'
     when:
-      visible:
-        text: Card type
-      notVisible:
-        text: (?-i)Card type
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Card type
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Virtual Visa debit
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Virtual Visa debit
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Virtual Visa debit"'
     when:
-      visible:
-        text: Virtual Visa debit
-      notVisible:
-        text: (?-i)Virtual Visa debit
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Virtual Visa debit
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Status
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Status
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Status"'
     when:
-      visible:
-        text: Status
-      notVisible:
-        text: (?-i)Status
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Status
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Active
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Active
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Active"'
     when:
-      visible:
-        text: Active
-      notVisible:
-        text: (?-i)Active
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Active
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Network
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Network
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Network"'
     when:
-      visible:
-        text: Network
-      notVisible:
-        text: (?-i)Network
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Network
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Visa
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Visa
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Visa"'
     when:
-      visible:
-        text: Visa
-      notVisible:
-        text: (?-i)Visa
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Visa
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

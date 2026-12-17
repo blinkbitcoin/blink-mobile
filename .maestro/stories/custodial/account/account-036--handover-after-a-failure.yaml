@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -135,89 +138,74 @@ tags:
     visible:
       text: Contact support
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Contact support
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Contact support"'
     when:
-      visible:
-        text: Contact support
-      notVisible:
-        text: (?-i)Contact support
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Contact support
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Reason
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Reason
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Reason"'
     when:
-      visible:
-        text: Reason
-      notVisible:
-        text: (?-i)Reason
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Reason
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Account ID
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account ID
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account ID"'
     when:
-      visible:
-        text: Account ID
-      notVisible:
-        text: (?-i)Account ID
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account ID
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)App version
-    centerElement: true
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "App version"'
-    when:
-      notVisible:
-        text: (?-i)App version
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: App version
-          centerElement: true
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: pubKey
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)pubKey
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "pubKey"'
     when:
-      visible:
-        text: pubKey
-      notVisible:
-        text: (?-i)pubKey
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: pubKey
-- extendedWaitUntil:
-    visible:
-      text: App version
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "App version"'
-    when:
-      visible:
-        text: App version
-      notVisible:
-        text: (?-i)App version
-    commands:
-      - assertVisible:
-          text: App version
+      - evalScript: ${true}
+- swipe:
+    from:
+      text: pubKey
+    direction: UP
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -244,16 +232,19 @@ tags:
     visible:
       text: Contact support
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Contact support
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Contact support"'
     when:
-      visible:
-        text: Contact support
-      notVisible:
-        text: (?-i)Contact support
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Contact support
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -121,16 +121,19 @@ tags:
     visible:
       text: Security and Privacy
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Security and Privacy
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
-      visible:
-        text: Security and Privacy
-      notVisible:
-        text: (?-i)Security and Privacy
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Security and Privacy
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - runFlow:
@@ -150,16 +153,19 @@ tags:
           visible:
             text: Set your PIN code
           timeout: 15000
+      - evalScript: ${output.storyContractExactCase = false}
+      - runFlow:
+          when:
+            visible:
+              text: (?-i)Set your PIN code
+          commands:
+            - evalScript: ${output.storyContractExactCase = true}
       - runFlow:
           label: 'story-contract: case differs: "Set your PIN code"'
           when:
-            visible:
-              text: Set your PIN code
-            notVisible:
-              text: (?-i)Set your PIN code
+            "true": ${!output.storyContractExactCase}
           commands:
-            - assertVisible:
-                text: Set your PIN code
+            - evalScript: ${true}
       - waitForAnimationToEnd:
           timeout: 5000
       - evalScript: ${output.storyContractExactCase = false}
@@ -252,16 +258,19 @@ tags:
           visible:
             text: Verify your PIN code
           timeout: 15000
+      - evalScript: ${output.storyContractExactCase = false}
+      - runFlow:
+          when:
+            visible:
+              text: (?-i)Verify your PIN code
+          commands:
+            - evalScript: ${output.storyContractExactCase = true}
       - runFlow:
           label: 'story-contract: case differs: "Verify your PIN code"'
           when:
-            visible:
-              text: Verify your PIN code
-            notVisible:
-              text: (?-i)Verify your PIN code
+            "true": ${!output.storyContractExactCase}
           commands:
-            - assertVisible:
-                text: Verify your PIN code
+            - evalScript: ${true}
       - waitForAnimationToEnd:
           timeout: 5000
       - evalScript: ${output.storyContractExactCase = false}
@@ -495,30 +504,36 @@ tags:
     visible:
       text: Expiry date
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Expiry date
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Expiry date"'
     when:
-      visible:
-        text: Expiry date
-      notVisible:
-        text: (?-i)Expiry date
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Expiry date
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: —
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)—
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "—"'
     when:
-      visible:
-        text: —
-      notVisible:
-        text: (?-i)—
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: —
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -96,16 +96,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -149,16 +152,19 @@ tags:
     visible:
       text: There is a pending deposit to your account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)There is a pending deposit to your account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "There is a pending deposit to your account"'
     when:
-      visible:
-        text: There is a pending deposit to your account
-      notVisible:
-        text: (?-i)There is a pending deposit to your account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: There is a pending deposit to your account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -185,30 +191,36 @@ tags:
     visible:
       text: Your deposit is not confirmed yet\. Try again in a few minutes\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your deposit is not confirmed yet\. Try again in a few minutes\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Your deposit is not confirmed yet. Try again in a few minutes."'
     when:
-      visible:
-        text: Your deposit is not confirmed yet\. Try again in a few minutes\.
-      notVisible:
-        text: (?-i)Your deposit is not confirmed yet\. Try again in a few minutes\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your deposit is not confirmed yet\. Try again in a few minutes\.
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Contact support
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Contact support
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Contact support"'
     when:
-      visible:
-        text: Contact support
-      notVisible:
-        text: (?-i)Contact support
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Contact support
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

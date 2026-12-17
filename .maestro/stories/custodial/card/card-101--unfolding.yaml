@@ -104,16 +104,19 @@ tags:
     visible:
       text: Card settings
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Card settings"'
     when:
-      visible:
-        text: Card settings
-      notVisible:
-        text: (?-i)Card settings
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Card settings
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -174,30 +177,36 @@ tags:
     visible:
       text: Close card account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Close card account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Close card account"'
     when:
-      visible:
-        text: Close card account
-      notVisible:
-        text: (?-i)Close card account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Close card account
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Permanently close your Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Permanently close your Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Permanently close your Blink Card"'
     when:
-      visible:
-        text: Permanently close your Blink Card
-      notVisible:
-        text: (?-i)Permanently close your Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Permanently close your Blink Card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -224,16 +233,19 @@ tags:
     visible:
       text: Danger zone
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Danger zone
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Danger zone"'
     when:
-      visible:
-        text: Danger zone
-      notVisible:
-        text: (?-i)Danger zone
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Danger zone
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

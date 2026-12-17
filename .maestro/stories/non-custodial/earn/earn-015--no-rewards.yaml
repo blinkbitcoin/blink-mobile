@@ -53,16 +53,19 @@ tags:
     visible:
       text: Dig your way through these lessons and learn about Bitcoin
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Dig your way through these lessons and learn about Bitcoin
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Dig your way through these lessons and learn about Bitcoin"'
     when:
-      visible:
-        text: Dig your way through these lessons and learn about Bitcoin
-      notVisible:
-        text: (?-i)Dig your way through these lessons and learn about Bitcoin
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Dig your way through these lessons and learn about Bitcoin
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

@@ -11,6 +11,6 @@ Feature: As a Blink user with a large balance, I want to know how to reset 2FA, 
 
   Scenario: A mandatory authenticator is reset by support
     Given I am logged in to a custodial account
-    And dev scenario "settings:totp-mandatory" is active
+    And two-factor authentication is mandatory on my account
     When I open Settings and tap "2FA: Enabled"
     Then I see "2FA manual reset" and "Close"

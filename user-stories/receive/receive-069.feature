@@ -10,7 +10,7 @@ Feature: As a Blink user, I want no stale splash on return, so that the app open
 
   Scenario: Backgrounded
     Given I am logged in on Home
-    And dev scenario "receive:splash" is active
+    And a payment splash confirmation is shown
     When I wait 2 seconds
     And I background and return to the app
     Then I see "Send" and "Receive"

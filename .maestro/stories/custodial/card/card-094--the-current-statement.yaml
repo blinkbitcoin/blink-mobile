@@ -104,58 +104,70 @@ tags:
     visible:
       text: Statements
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Statements
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Statements"'
     when:
-      visible:
-        text: Statements
-      notVisible:
-        text: (?-i)Statements
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Statements
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Current statement
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Current statement
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Current statement"'
     when:
-      visible:
-        text: Current statement
-      notVisible:
-        text: (?-i)Current statement
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Current statement
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Statement period
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Statement period
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Statement period"'
     when:
-      visible:
-        text: Statement period
-      notVisible:
-        text: (?-i)Statement period
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Statement period
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Total spent
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Total spent
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Total spent"'
     when:
-      visible:
-        text: Total spent
-      notVisible:
-        text: (?-i)Total spent
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Total spent
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

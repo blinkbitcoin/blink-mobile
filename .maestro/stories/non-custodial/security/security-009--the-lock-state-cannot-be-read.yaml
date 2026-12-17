@@ -46,16 +46,19 @@ tags:
     visible:
       text: Unlock
     timeout: 180000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Unlock
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Unlock"'
     when:
-      visible:
-        text: Unlock
-      notVisible:
-        text: (?-i)Unlock
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Unlock
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want a dismissal to last until something cha
 
   Scenario: Dismissed for this bundle
     Given my active account is non-custodial
-    And dev scenario "home:stale-cloud-bundle" is active
+    And a stale cloud backup bundle is detected
     And I am on Home
     When Home loads
     And I swipe up

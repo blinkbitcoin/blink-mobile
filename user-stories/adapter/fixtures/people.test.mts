@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Backend } from './backend.mts';
-import { userFixture, usernamesOf } from './people.mts';
+import { payContacts, userFixture, usernamesOf } from './people.mts';
 
 /** A backend that answers by the operation's name, and records each operation it was asked. */
 const fakeBackend = (available: boolean, deleted = true, status = 'ACTIVE') => {
@@ -13,6 +13,8 @@ const fakeBackend = (available: boolean, deleted = true, status = 'ACTIVE') => {
     wallet: { accountDefaultWallet: { id: 'maria-btc' } },
     holder: { accountDetailsByUsername: { id: 'old-maria', status } },
     remove: { accountForceDelete: { success: deleted, errors: [] } },
+    pay: { intraLedgerPaymentSend: { errors: [] } },
+    setAlias: { userContactUpdateAlias: { errors: [] } },
   };
   const name = (query: string) => /(?:mutation|query) (\w+)/.exec(query)?.[1] ?? '';
   const backend: Backend = {
@@ -28,6 +30,9 @@ const fakeBackend = (available: boolean, deleted = true, status = 'ACTIVE') => {
     releaseUsername: async (accountId) => {
       asked.push(`release ${accountId}`);
     },
+    createDeviceAccount: async () => '',
+    enableQuizRewards: async () => {},
+    completeAllQuizzes: async () => {},
   };
   return { backend, asked };
 };
@@ -87,5 +92,12 @@ describe('user fixture', () => {
   it('reads a comma-separated list of usernames', () => {
     assert.deepEqual(usernamesOf(' maria, jose ,,'), ['maria', 'jose']);
     assert.deepEqual(usernamesOf(''), []);
+  });
+
+  it('pays contacts and sets aliases when provided', async () => {
+    const { backend, asked } = fakeBackend(true);
+    await payContacts(deps(backend), { token: 't', walletId: 'w' }, ['maria:Maria']);
+    assert.ok(asked.includes('pay'));
+    assert.ok(asked.includes('setAlias'));
   });
 });

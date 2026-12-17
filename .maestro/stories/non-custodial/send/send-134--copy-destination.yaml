@@ -92,16 +92,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -192,28 +195,8 @@ tags:
     commands:
       - tapOn:
           text: Next
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)maria@blink\.sv
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)maria@blink\.sv
-- runFlow:
-    label: 'story-contract: case differs: "maria@blink.sv"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: maria@blink\.sv
+- tapOn:
+    text: maria@(blink\.sv|pay\.staging\.blink\.sv|staging\.blink\.sv|10\.0\.2\.2:3000)
 - extendedWaitUntil:
     visible:
       text: (.*\. )?Copied destination to clipboard[\s\S]*

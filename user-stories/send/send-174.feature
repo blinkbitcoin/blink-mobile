@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a secret code readable, so that I get what I pa
 
   Scenario: Encrypted
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:outcome:success-note" is active
+    And sending the payment with a note succeeds
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

@@ -114,16 +114,19 @@ tags:
     visible:
       text: Security and Privacy
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Security and Privacy
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
-      visible:
-        text: Security and Privacy
-      notVisible:
-        text: (?-i)Security and Privacy
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Security and Privacy
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -145,86 +148,104 @@ tags:
     visible:
       text: Security score 0/4 - low
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Security score 0/4 - low
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Security score 0/4 - low"'
     when:
-      visible:
-        text: Security score 0/4 - low
-      notVisible:
-        text: (?-i)Security score 0/4 - low
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Security score 0/4 - low
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Two-factor authentication \(2FA\)
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Two-factor authentication \(2FA\)
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Two-factor authentication (2FA)"'
     when:
-      visible:
-        text: Two-factor authentication \(2FA\)
-      notVisible:
-        text: (?-i)Two-factor authentication \(2FA\)
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Two-factor authentication \(2FA\)
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Verified email
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Verified email
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Verified email"'
     when:
-      visible:
-        text: Verified email
-      notVisible:
-        text: (?-i)Verified email
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Verified email
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Biometrics/PIN
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Biometrics/PIN
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Biometrics/PIN"'
     when:
-      visible:
-        text: Biometrics/PIN
-      notVisible:
-        text: (?-i)Biometrics/PIN
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Biometrics/PIN
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Hide balance
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Hide balance
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Hide balance"'
     when:
-      visible:
-        text: Hide balance
-      notVisible:
-        text: (?-i)Hide balance
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Hide balance
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Set
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set"'
     when:
-      visible:
-        text: Set
-      notVisible:
-        text: (?-i)Set
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

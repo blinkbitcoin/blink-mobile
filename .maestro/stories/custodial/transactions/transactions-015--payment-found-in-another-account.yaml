@@ -39,16 +39,19 @@ tags:
     visible:
       text: Finding the account for this payment\.\.\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Finding the account for this payment\.\.\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Finding the account for this payment..."'
     when:
-      visible:
-        text: Finding the account for this payment\.\.\.
-      notVisible:
-        text: (?-i)Finding the account for this payment\.\.\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Finding the account for this payment\.\.\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -56,16 +56,19 @@ tags:
     visible:
       text: Important
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Important
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Important"'
     when:
-      visible:
-        text: Important
-      notVisible:
-        text: (?-i)Important
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Important
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

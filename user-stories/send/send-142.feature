@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a way out of a fixed invoice I cannot cover, so
 
   Scenario: Fixed invoice
     Given my Bitcoin Balance holds 500000 sats
-    And dev scenario "send:clipboard:over-balance" is active
+    And the clipboard contains an invoice above my balance
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

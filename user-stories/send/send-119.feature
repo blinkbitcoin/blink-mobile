@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want to know the fee does not fit, so that I
   Scenario: Insufficient
     Given my active account is non-custodial
     And my Bitcoin Balance holds 100000 sats
-    And dev scenario "send:fee-insufficient" is active
+    And my balance is insufficient for the send fee
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

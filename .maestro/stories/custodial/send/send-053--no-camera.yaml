@@ -93,16 +93,19 @@ tags:
     visible:
       text: No camera found
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)No camera found
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "No camera found"'
     when:
-      visible:
-        text: No camera found
-      notVisible:
-        text: (?-i)No camera found
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: No camera found
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

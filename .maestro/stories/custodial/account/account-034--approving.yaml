@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -135,30 +138,36 @@ tags:
     visible:
       text: Current Bitcoin Balance
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Current Bitcoin Balance
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Current Bitcoin Balance"'
     when:
-      visible:
-        text: Current Bitcoin Balance
-      notVisible:
-        text: (?-i)Current Bitcoin Balance
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Current Bitcoin Balance
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: New Bitcoin Balance
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)New Bitcoin Balance
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "New Bitcoin Balance"'
     when:
-      visible:
-        text: New Bitcoin Balance
-      notVisible:
-        text: (?-i)New Bitcoin Balance
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: New Bitcoin Balance
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Network fee:.*
@@ -189,16 +198,19 @@ tags:
     visible:
       text: Transferring your funds\. It should be done in a few seconds\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transferring your funds\. It should be done in a few seconds\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transferring your funds. It should be done in a few seconds."'
     when:
-      visible:
-        text: Transferring your funds\. It should be done in a few seconds\.
-      notVisible:
-        text: (?-i)Transferring your funds\. It should be done in a few seconds\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transferring your funds\. It should be done in a few seconds\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

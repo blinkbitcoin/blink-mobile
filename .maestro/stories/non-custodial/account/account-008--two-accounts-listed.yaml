@@ -114,44 +114,53 @@ tags:
     visible:
       text: Accounts
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Accounts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Accounts"'
     when:
-      visible:
-        text: Accounts
-      notVisible:
-        text: (?-i)Accounts
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Accounts
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Accounts
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Accounts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Accounts"'
     when:
-      visible:
-        text: Accounts
-      notVisible:
-        text: (?-i)Accounts
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Accounts
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Add account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Add account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Add account"'
     when:
-      visible:
-        text: Add account
-      notVisible:
-        text: (?-i)Add account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Add account
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

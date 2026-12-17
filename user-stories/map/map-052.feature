@@ -9,7 +9,7 @@ Feature: As a Blink user, I want a failed fix reported, so that I do not wait on
   A position that cannot be obtained within five seconds shows an alert.
 
   Scenario: Position cannot be read
-    Given dev scenario "map:location-error" is active
+    Given reading device location fails
     And I am on "Map"
     When I tap the "Show my location" icon
     Then I see "Error" and "Oops. Something went wrong while getting your location"

@@ -82,16 +82,19 @@ tags:
     visible:
       text: Transaction History
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transaction History
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
-      visible:
-        text: Transaction History
-      notVisible:
-        text: (?-i)Transaction History
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transaction History
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -118,16 +121,19 @@ tags:
     visible:
       text: You sent
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)You sent
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "You sent"'
     when:
-      visible:
-        text: You sent
-      notVisible:
-        text: (?-i)You sent
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: You sent
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

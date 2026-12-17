@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want to back out of a refund, so that I can 
 
   Scenario: Cancelling
     Given my active account is non-custodial
-    And dev scenario "sc:unclaimed" is active
+    And I have an unclaimed on-chain deposit
     When I tap the unclaimed deposits banner
     And I tap "Refund"
     And I type "bc1qtestaddress" into "Bitcoin address for refund"

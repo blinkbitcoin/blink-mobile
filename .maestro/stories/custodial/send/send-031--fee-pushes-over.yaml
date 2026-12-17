@@ -99,16 +99,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -311,16 +314,19 @@ tags:
     visible:
       text: Total exceeds your balance of 50,000 SAT
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Total exceeds your balance of 50,000 SAT
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Total exceeds your balance of 50,000 SAT"'
     when:
-      visible:
-        text: Total exceeds your balance of 50,000 SAT
-      notVisible:
-        text: (?-i)Total exceeds your balance of 50,000 SAT
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Total exceeds your balance of 50,000 SAT
+      - evalScript: ${true}
 - back
 - assertVisible:
     text: Slide to send

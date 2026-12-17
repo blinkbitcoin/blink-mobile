@@ -101,30 +101,36 @@ tags:
     visible:
       text: Correct\. You just earned 1 “sat”!
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Correct\. You just earned 1 “sat”!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Correct. You just earned 1 “sat”!"'
     when:
-      visible:
-        text: Correct\. You just earned 1 “sat”!
-      notVisible:
-        text: (?-i)Correct\. You just earned 1 “sat”!
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Correct\. You just earned 1 “sat”!
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Keep digging!
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Keep digging!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Keep digging!"'
     when:
-      visible:
-        text: Keep digging!
-      notVisible:
-        text: (?-i)Keep digging!
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Keep digging!
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

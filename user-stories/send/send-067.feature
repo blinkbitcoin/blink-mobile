@@ -9,7 +9,7 @@ Feature: As a Blink user, I want a bad paste flagged at once, so that I fix it b
   A pasted destination that cannot be paid colours the field red with the reason beneath.
 
   Scenario: Invalid paste
-    Given dev scenario "send:clipboard:invalid" is active
+    Given the clipboard contains an invalid destination
     And I am on "Send"
     When I tap "Paste"
     Then I see "Enter a valid destination"

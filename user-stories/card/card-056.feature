@@ -13,7 +13,7 @@ Feature: As an investor, I want to know how much is missing, so that I deposit t
   "Deposit" opens Receive. Dollar figures stop at cents.
 
   Scenario: Short of the amount
-    Given dev scenario "card:invest" is active
+    Given the Blink Card investment flow is available
     When I open the deep link "blink://card"
     And I tap "Continue"
     And I tap "Got it"

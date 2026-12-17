@@ -11,7 +11,7 @@ Feature: As a new user, I want only channels that can create an account, so that
   Scenario: Email during account creation
     Given I am not logged in
     And an unrestricted region is active
-    And dev scenario "onboarding:device-account-fail" is active
+    And creating a trial device account fails
     When I open "Terms and Conditions"
     And I press "Accept"
     Then the login method screen opens in create-account mode

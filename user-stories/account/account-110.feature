@@ -13,6 +13,6 @@ Feature: As a migrating user, I want a new deposit credited first, so that it is
   Scenario: A deposit arrived meanwhile
     Given I am logged in to a custodial account
     And the non-custodial feature flag is on
-    And dev scenario "migration:balances-deposit" is active
+    And migration balances include a pending deposit
     When I open Settings and tap "Move to non-custodial"
     Then the modal "There is a pending deposit to your account" opens

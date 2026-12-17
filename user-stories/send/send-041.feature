@@ -11,7 +11,7 @@ Feature: As a Blink user, I want an outage told apart from a wrong name, so that
   responding." and the tooltip says the address may well be fine.
 
   Scenario: Lookup does not answer
-    Given dev scenario "send:username-outage" is active
+    Given the username lookup service is unreachable
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

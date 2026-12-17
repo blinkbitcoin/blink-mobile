@@ -115,16 +115,19 @@ tags:
     visible:
       text: Add amount
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Add amount
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Add amount"'
     when:
-      visible:
-        text: Add amount
-      notVisible:
-        text: (?-i)Add amount
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Add amount
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

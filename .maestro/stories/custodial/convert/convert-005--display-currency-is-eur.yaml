@@ -83,16 +83,19 @@ tags:
     visible:
       text: Display currency
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Display currency
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Display currency"'
     when:
-      visible:
-        text: Display currency
-      notVisible:
-        text: (?-i)Display currency
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Display currency
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -166,30 +169,36 @@ tags:
     visible:
       text: Bitcoin
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Bitcoin
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin"'
     when:
-      visible:
-        text: Bitcoin
-      notVisible:
-        text: (?-i)Bitcoin
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Bitcoin
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Dollar
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Dollar
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Dollar"'
     when:
-      visible:
-        text: Dollar
-      notVisible:
-        text: (?-i)Dollar
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Dollar
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

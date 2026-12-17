@@ -200,16 +200,19 @@ tags:
     visible:
       text: Additional fee details
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Additional fee details
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Additional fee details"'
     when:
-      visible:
-        text: Additional fee details
-      notVisible:
-        text: (?-i)Additional fee details
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Additional fee details
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

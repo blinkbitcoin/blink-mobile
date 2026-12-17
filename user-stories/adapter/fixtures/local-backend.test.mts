@@ -155,8 +155,8 @@ describe('localBackend', () => {
     assert.equal(await backend.createDeviceAccount(), 'device-session-token');
     assert.equal(sent[0]?.url, 'http://localhost:9/auth/create/device-account');
     const headers = sent[0]?.init.headers as Record<string, string>;
-    assert.match(headers.Authorization, /^Basic /);
-    assert.equal(headers.Appcheck.split('.').length, 3);
+    assert.match(headers.Authorization ?? '', /^Basic /);
+    assert.equal((headers.Appcheck ?? '').split('.').length, 3);
     await assert.rejects(backend.createDeviceAccount(), /createDeviceAccount: HTTP 401/);
     await assert.rejects(backend.createDeviceAccount(), /createDeviceAccount: HTTP 502/);
     await assert.rejects(backend.createDeviceAccount(), /createDeviceAccount: HTTP 200/);

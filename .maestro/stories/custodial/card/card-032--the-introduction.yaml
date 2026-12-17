@@ -61,30 +61,36 @@ tags:
     visible:
       text: The Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)The Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "The Blink Card"'
     when:
-      visible:
-        text: The Blink Card
-      notVisible:
-        text: (?-i)The Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: The Blink Card
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Bitcoiners
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Bitcoiners
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Bitcoiners"'
     when:
-      visible:
-        text: Bitcoiners
-      notVisible:
-        text: (?-i)Bitcoiners
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Bitcoiners
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -111,16 +117,19 @@ tags:
     visible:
       text: What’s included
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)What’s included
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "What’s included"'
     when:
-      visible:
-        text: What’s included
-      notVisible:
-        text: (?-i)What’s included
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: What’s included
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -13,7 +13,7 @@ Feature: As a user in an offboard-only region, I want to know I must withdraw, s
   Scenario: Offboard-only region
     Given I am logged in to a custodial account
     And my Bitcoin Balance holds 1000 sats
-    And dev scenario "account:wind-down:offboard-pre-cutoff" is active
+    And custodial wind-down offboarding is before the cutoff
     And a restricted region gate is active
     Then I see "Important"
     And I see text starting with "Blink cannot offer custodial accounts in your region."

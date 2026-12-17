@@ -11,7 +11,7 @@ Feature: As a cardholder, I want spending limits usable when ATM limits fail, so
   stays out of "Transaction types" until they load.
 
   Scenario: The section cannot load
-    Given dev scenario "card:controls-error" is active
+    Given updating card controls fails
     And I am on "Card limits"
     When I scroll to "Could not load your ATM limits"
     Then I see "Could not load your ATM limits"

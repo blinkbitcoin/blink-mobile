@@ -11,7 +11,7 @@ Feature: As a Blink user with 2FA, I want a new phone to need my authenticator, 
 
   Scenario: Adding a phone number
     Given I am logged in to a custodial account at Level 1
-    And dev scenario "settings:no-phone" is active
+    And my account has no phone number linked
     And I am on "Settings"
     When I scroll to "Tap to add phone number"
     And I tap "Tap to add phone number"

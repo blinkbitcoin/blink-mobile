@@ -10,7 +10,7 @@ Feature: As a level 1 user, I want a failed start told, so that I try later.
   returns to the previous screen.
 
   Scenario: Verification cannot start
-    Given dev scenario "onboarding:kyc-start-fail" is active
+    Given starting onboarding KYC fails
     And I am logged in to a custodial account at Level 1
     And I am on Full onboarding
     When I type "Satoshi" into "First name"

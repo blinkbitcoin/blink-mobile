@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want to know when a transfer cannot start be
 
   Scenario: Wallet offline on the transfer screen
     Given a Spark dollar token is configured
-    And dev scenario "sc:offline" is active
+    And the non-custodial wallet is offline
     And I am on "Home"
     When I tap "Transfer"
     Then I see "Wallet is offline"

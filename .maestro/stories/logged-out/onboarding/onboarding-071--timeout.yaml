@@ -104,16 +104,19 @@ tags:
     visible:
       text: Select preferred login method\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select preferred login method\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
-      visible:
-        text: Select preferred login method\.
-      notVisible:
-        text: (?-i)Select preferred login method\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Select preferred login method\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -162,7 +165,7 @@ tags:
     text: \+.*
 - waitForAnimationToEnd:
     timeout: 500
-- inputText: el salvador
+- inputText: salv
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -214,30 +217,36 @@ tags:
     visible:
       text: Authorization timed out\. Please try again\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Authorization timed out\. Please try again\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Authorization timed out. Please try again."'
     when:
-      visible:
-        text: Authorization timed out\. Please try again\.
-      notVisible:
-        text: (?-i)Authorization timed out\. Please try again\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Authorization timed out\. Please try again\.
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Log in with Telegram
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Log in with Telegram
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Log in with Telegram"'
     when:
-      visible:
-        text: Log in with Telegram
-      notVisible:
-        text: (?-i)Log in with Telegram
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Log in with Telegram
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

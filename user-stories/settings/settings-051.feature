@@ -10,7 +10,7 @@ Feature: As a non-custodial user who backed up, I want the warning gone, so that
 
   Scenario: The card is gone after a backup
     Given my active account is non-custodial
-    And dev scenario "account:backed-up" is active
+    And my wallet is already backed up
     When I open Settings
     Then I see "Account"
     And there is no "Your funds are at risk" card

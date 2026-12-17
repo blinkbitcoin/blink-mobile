@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to hide the amount from the detail, so that I c
 
   Scenario: Toggling hidden amounts from the header
     Given I am logged in
-    And dev scenario "transactions:fixture-list" is active
+    And sample transactions exist in my history
     When I open the transaction history
     And I tap text "1,000"
     Then I see "You sent"

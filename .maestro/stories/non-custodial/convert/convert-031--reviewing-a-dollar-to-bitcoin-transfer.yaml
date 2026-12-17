@@ -92,16 +92,19 @@ tags:
     visible:
       text: Transfer funds
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer funds
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
-      visible:
-        text: Transfer funds
-      notVisible:
-        text: (?-i)Transfer funds
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transfer funds
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -172,30 +175,36 @@ tags:
     visible:
       text: Bitcoin amount is only approximate\. It can vary by a small amount\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Bitcoin amount is only approximate\. It can vary by a small amount\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin amount is only approximate. It can vary by a small amount."'
     when:
-      visible:
-        text: Bitcoin amount is only approximate\. It can vary by a small amount\.
-      notVisible:
-        text: (?-i)Bitcoin amount is only approximate\. It can vary by a small amount\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Bitcoin amount is only approximate\. It can vary by a small amount\.
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Transfer Dollar to Bitcoin
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer Dollar to Bitcoin
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transfer Dollar to Bitcoin"'
     when:
-      visible:
-        text: Transfer Dollar to Bitcoin
-      notVisible:
-        text: (?-i)Transfer Dollar to Bitcoin
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transfer Dollar to Bitcoin
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

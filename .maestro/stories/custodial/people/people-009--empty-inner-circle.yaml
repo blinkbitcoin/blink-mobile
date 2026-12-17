@@ -114,44 +114,53 @@ tags:
     visible:
       text: My Circles
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)My Circles
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "My Circles"'
     when:
-      visible:
-        text: My Circles
-      notVisible:
-        text: (?-i)My Circles
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: My Circles
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Your inner circle grows when you send a Blink user their first sats!
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your inner circle grows when you send a Blink user their first sats!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Your inner circle grows when you send a Blink user their first sats!"'
     when:
-      visible:
-        text: Your inner circle grows when you send a Blink user their first sats!
-      notVisible:
-        text: (?-i)Your inner circle grows when you send a Blink user their first sats!
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your inner circle grows when you send a Blink user their first sats!
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Invite a friend
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Invite a friend
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Invite a friend"'
     when:
-      visible:
-        text: Invite a friend
-      notVisible:
-        text: (?-i)Invite a friend
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Invite a friend
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

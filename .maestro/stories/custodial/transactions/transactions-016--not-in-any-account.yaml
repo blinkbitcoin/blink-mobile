@@ -39,16 +39,19 @@ tags:
     visible:
       text: This payment couldn't be found in any account on this device\. It may belong to an account that was logged out\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)This payment couldn't be found in any account on this device\. It may belong to an account that was logged out\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"This payment couldn't be found in any account on this device. It may belong to an account that was logged out.\""
     when:
-      visible:
-        text: This payment couldn't be found in any account on this device\. It may belong to an account that was logged out\.
-      notVisible:
-        text: (?-i)This payment couldn't be found in any account on this device\. It may belong to an account that was logged out\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: This payment couldn't be found in any account on this device\. It may belong to an account that was logged out\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

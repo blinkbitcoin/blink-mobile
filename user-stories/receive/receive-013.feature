@@ -11,7 +11,7 @@ Feature: As a Blink user, I want an expired invoice marked, so that no one pays 
 
   Scenario: Expired
     Given I am logged in
-    And dev scenario "receive:expired" is active
+    And the receive invoice has expired
     And I am on "Receive"
     Then I see "Invoice has expired"
     And I see "Regenerate Invoice"

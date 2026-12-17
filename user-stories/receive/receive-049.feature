@@ -11,7 +11,7 @@ Feature: As a Blink user, I want no copy of an empty request, so that I never pa
 
   Scenario: Nothing to share yet
     Given I am logged in
-    And dev scenario "receive:address-pending" is active
+    And loading the receive address stays pending
     And I am on "Receive"
     When I swipe the QR code left
     Then I see "Bitcoin onchain"

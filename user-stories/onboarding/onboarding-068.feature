@@ -9,7 +9,7 @@ Feature: As a Blink user, I want a barred number named, so that I use another.
   A number barred from onboarding reads "Accounts may not be created from this phone number."
 
   Scenario: Phone not allowed
-    Given dev scenario "onboarding:phone-not-allowed" is active
+    Given phone login is not allowed for this number
     And I am not logged in
     When I open "Login"
     And I tap "SMS"

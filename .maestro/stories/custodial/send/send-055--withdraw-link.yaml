@@ -97,16 +97,19 @@ tags:
     visible:
       text: Redeem Bitcoin
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Redeem Bitcoin
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Redeem Bitcoin"'
     when:
-      visible:
-        text: Redeem Bitcoin
-      notVisible:
-        text: (?-i)Redeem Bitcoin
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Redeem Bitcoin
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

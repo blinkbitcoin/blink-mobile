@@ -68,30 +68,36 @@ tags:
     visible:
       text: Bitcoin address for refund
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Bitcoin address for refund
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin address for refund"'
     when:
-      visible:
-        text: Bitcoin address for refund
-      notVisible:
-        text: (?-i)Bitcoin address for refund
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Bitcoin address for refund
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Network fee
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Network fee
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Network fee"'
     when:
-      visible:
-        text: Network fee
-      notVisible:
-        text: (?-i)Network fee
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Network fee
+      - evalScript: ${true}
 - swipe:
     direction: UP
 - extendedWaitUntil:

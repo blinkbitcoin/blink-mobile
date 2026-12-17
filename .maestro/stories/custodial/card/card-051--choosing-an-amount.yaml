@@ -130,16 +130,19 @@ tags:
     visible:
       text: Term Sheet
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Term Sheet
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Term Sheet"'
     when:
-      visible:
-        text: Term Sheet
-      notVisible:
-        text: (?-i)Term Sheet
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Term Sheet
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

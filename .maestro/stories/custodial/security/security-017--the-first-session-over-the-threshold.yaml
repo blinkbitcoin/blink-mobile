@@ -45,16 +45,19 @@ tags:
     visible:
       text: Set two-factor authentication
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set two-factor authentication
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set two-factor authentication"'
     when:
-      visible:
-        text: Set two-factor authentication
-      notVisible:
-        text: (?-i)Set two-factor authentication
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set two-factor authentication
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: .*You can dismiss this two more times\.
@@ -63,30 +66,36 @@ tags:
     visible:
       text: Set now
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set now
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set now"'
     when:
-      visible:
-        text: Set now
-      notVisible:
-        text: (?-i)Set now
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set now
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: I don't want to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)I don't want to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"I don't want to\""
     when:
-      visible:
-        text: I don't want to
-      notVisible:
-        text: (?-i)I don't want to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: I don't want to
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

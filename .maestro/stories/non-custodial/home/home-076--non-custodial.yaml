@@ -53,16 +53,19 @@ tags:
     visible:
       text: Send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -89,30 +92,36 @@ tags:
     visible:
       text: About your Dollar Balance
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)About your Dollar Balance
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "About your Dollar Balance"'
     when:
-      visible:
-        text: About your Dollar Balance
-      notVisible:
-        text: (?-i)About your Dollar Balance
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: About your Dollar Balance
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Learn more
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Learn more
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Learn more"'
     when:
-      visible:
-        text: Learn more
-      notVisible:
-        text: (?-i)Learn more
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Learn more
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

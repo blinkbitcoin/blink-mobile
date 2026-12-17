@@ -77,44 +77,53 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Trial Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Trial Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Trial Account"'
     when:
-      visible:
-        text: Trial Account
-      notVisible:
-        text: (?-i)Trial Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Trial Account
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Trial accounts have reduced transaction limits and no recovery method\. If you lose your phone or uninstall the app, your funds will be unrecoverable\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Trial accounts have reduced transaction limits and no recovery method\. If you lose your phone or uninstall the app, your funds will be unrecoverable\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Trial accounts have reduced transaction limits and no recovery method. If you lose your phone or uninstall the app, your funds will be unrecoverable."'
     when:
-      visible:
-        text: Trial accounts have reduced transaction limits and no recovery method\. If you lose your phone or uninstall the app, your funds will be unrecoverable\.
-      notVisible:
-        text: (?-i)Trial accounts have reduced transaction limits and no recovery method\. If you lose your phone or uninstall the app, your funds will be unrecoverable\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Trial accounts have reduced transaction limits and no recovery method\. If you lose your phone or uninstall the app, your funds will be unrecoverable\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

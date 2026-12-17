@@ -13,7 +13,7 @@ Feature: As a Blink user, I want the other option explained, so that I pick know
   Scenario: The non-custodial alternative
     Given I am logged in to a custodial account at Level 1
     And the non-custodial feature flag is on
-    And dev scenario "settings:totp-required" is active
+    And two-factor authentication is required for this action
     When I open Settings and tap "Set two-factor authentication"
     And I tap "Move to non-custodial"
     Then "If you don't want to set two-factor authentication" opens

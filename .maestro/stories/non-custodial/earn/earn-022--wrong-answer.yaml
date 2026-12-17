@@ -141,30 +141,36 @@ tags:
     visible:
       text: Incorrect, please try again\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Incorrect, please try again\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Incorrect, please try again."'
     when:
-      visible:
-        text: Incorrect, please try again\.
-      notVisible:
-        text: (?-i)Incorrect, please try again\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Incorrect, please try again\.
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Digital money
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Digital money
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Digital money"'
     when:
-      visible:
-        text: Digital money
-      notVisible:
-        text: (?-i)Digital money
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Digital money
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

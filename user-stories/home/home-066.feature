@@ -10,7 +10,7 @@ Feature: As a Blink user, I want my choice to take me where I was going, so that
 
   Scenario: Choose Dollar
     Given I am logged in to a custodial account with transactions
-    And dev scenario "home:default-balance-modal" is active
+    And the default balance choice modal is shown
     And I am on Home
     When I press "Receive"
     And I tap "Dollar Balance — powered by Stablesats"

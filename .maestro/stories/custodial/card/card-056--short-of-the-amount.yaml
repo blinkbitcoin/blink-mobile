@@ -171,30 +171,36 @@ tags:
     visible:
       text: Insufficient balance
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Insufficient balance
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Insufficient balance"'
     when:
-      visible:
-        text: Insufficient balance
-      notVisible:
-        text: (?-i)Insufficient balance
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Insufficient balance
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Deposit
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Deposit
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Deposit"'
     when:
-      visible:
-        text: Deposit
-      notVisible:
-        text: (?-i)Deposit
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Deposit
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

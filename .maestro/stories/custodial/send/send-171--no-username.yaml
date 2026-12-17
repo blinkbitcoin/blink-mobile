@@ -92,16 +92,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -192,6 +195,25 @@ tags:
     commands:
       - tapOn:
           text: Next
+- extendedWaitUntil:
+    visible:
+      text: Slide to send
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Slide to send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Slide to send"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
+- waitForAnimationToEnd:
+    timeout: 500
 - swipe:
     from:
       text: Slide to send
@@ -222,30 +244,36 @@ tags:
     visible:
       text: Sender
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Sender
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Sender"'
     when:
-      visible:
-        text: Sender
-      notVisible:
-        text: (?-i)Sender
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Sender
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Blink User
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink User
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink User"'
     when:
-      visible:
-        text: Blink User
-      notVisible:
-        text: (?-i)Blink User
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink User
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

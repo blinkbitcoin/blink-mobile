@@ -9,7 +9,7 @@ Feature: As a Blink user, I want the badge current, so that a place that just cl
   The badge is re-evaluated every minute while the sheet is open.
 
   Scenario: Closing time passes
-    Given dev scenario "map:closing-soon" is active
+    Given the selected merchant is closing soon
     And I am on "Map"
     When I tap "Search"
     And I type "lolita" into "Search"

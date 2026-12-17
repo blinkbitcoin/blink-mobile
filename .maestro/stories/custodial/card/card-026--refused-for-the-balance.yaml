@@ -82,16 +82,19 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -152,44 +155,53 @@ tags:
     visible:
       text: Declined
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Declined
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Declined"'
     when:
-      visible:
-        text: Declined
-      notVisible:
-        text: (?-i)Declined
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Declined
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Decline reason
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Decline reason
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Decline reason"'
     when:
-      visible:
-        text: Decline reason
-      notVisible:
-        text: (?-i)Decline reason
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Decline reason
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Insufficient funds
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Insufficient funds
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Insufficient funds"'
     when:
-      visible:
-        text: Insufficient funds
-      notVisible:
-        text: (?-i)Insufficient funds
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Insufficient funds
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

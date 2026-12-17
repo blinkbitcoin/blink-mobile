@@ -15,7 +15,7 @@ Feature: As a non-custodial user, I want to hold part of my wallet in USD, so th
     Given my active account is non-custodial
     And a Spark dollar token is configured
     And an unrestricted region is active
-    And dev scenario "sc:fund:100000" is active
+    And my non-custodial wallet is funded with 100000 sats
     When I tap "Stable Balance" in Settings
     And I tap "Active"
     Then the modal "Activate Stable Balance" opens

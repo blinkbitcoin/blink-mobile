@@ -10,7 +10,7 @@ Feature: As a Blink user on a VPN, I want the reason, so that I turn it off.
 
   Scenario: IP not allowed
     Given I am not logged in
-    And dev scenario "onboarding:phone-ip-not-allowed" is active
+    And phone login is blocked for this IP address
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"

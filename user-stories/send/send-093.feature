@@ -12,7 +12,7 @@ Feature: As a custodial user, I want my own address caught before I send, so tha
   Scenario: Custodial
     Given I am logged in to a custodial account
     And my Bitcoin Balance holds 100000 sats
-    And dev scenario "send:own-address" is active
+    And the destination matches my own on-chain address
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

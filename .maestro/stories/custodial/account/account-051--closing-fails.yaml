@@ -84,16 +84,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -240,21 +243,63 @@ tags:
     commands:
       - tapOn:
           text: OK
+- extendedWaitUntil:
+    visible:
+      text: Error
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Error
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Error"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)OK
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)OK
+- runFlow:
+    label: 'story-contract: case differs: "OK"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: OK
 - back
 - extendedWaitUntil:
     visible:
       text: Settings
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Settings"'
     when:
-      visible:
-        text: Settings
-      notVisible:
-        text: (?-i)Settings
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Settings
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

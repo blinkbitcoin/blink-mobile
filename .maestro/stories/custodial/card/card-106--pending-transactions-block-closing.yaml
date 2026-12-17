@@ -82,16 +82,19 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -196,30 +199,36 @@ tags:
     visible:
       text: Warning
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Warning
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Warning"'
     when:
-      visible:
-        text: Warning
-      notVisible:
-        text: (?-i)Warning
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Warning
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: You have pending transactions\. Please wait until they are settled before closing your card\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)You have pending transactions\. Please wait until they are settled before closing your card\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "You have pending transactions. Please wait until they are settled before closing your card."'
     when:
-      visible:
-        text: You have pending transactions\. Please wait until they are settled before closing your card\.
-      notVisible:
-        text: (?-i)You have pending transactions\. Please wait until they are settled before closing your card\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: You have pending transactions\. Please wait until they are settled before closing your card\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

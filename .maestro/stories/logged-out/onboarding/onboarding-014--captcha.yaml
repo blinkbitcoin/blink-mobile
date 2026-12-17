@@ -97,16 +97,19 @@ tags:
     visible:
       text: Select preferred login method\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select preferred login method\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
-      visible:
-        text: Select preferred login method\.
-      notVisible:
-        text: (?-i)Select preferred login method\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Select preferred login method\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -155,7 +158,7 @@ tags:
     text: \+.*
 - waitForAnimationToEnd:
     timeout: 500
-- inputText: el salvador
+- inputText: salv
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -207,16 +210,19 @@ tags:
     visible:
       text: Verify you are human
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Verify you are human
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Verify you are human"'
     when:
-      visible:
-        text: Verify you are human
-      notVisible:
-        text: (?-i)Verify you are human
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Verify you are human
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

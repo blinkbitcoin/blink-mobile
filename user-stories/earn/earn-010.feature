@@ -13,7 +13,7 @@ Feature: As a Blink user, I want to know why a reward was refused, so that I can
   Scenario: Reward wallet empty
     Given I am logged in to a custodial account
     And quiz rewards are enabled on the backend
-    And dev scenario "earn:empty-reward" is active
+    And the earn reward amount is empty
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
     And I start the first lesson

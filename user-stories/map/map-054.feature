@@ -10,6 +10,6 @@ Feature: As a Blink user browsing the map, I want each new place traceable to a 
 
   Scenario: Non-custodial account
     Given my active account is non-custodial
-    And dev scenario "map:enforce-add-gate" is active
+    And adding a place enforces the account gate
     When I open "Map"
     Then I do not see "Add to map"

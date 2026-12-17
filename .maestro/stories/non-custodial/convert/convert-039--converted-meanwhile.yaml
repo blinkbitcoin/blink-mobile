@@ -99,16 +99,19 @@ tags:
     visible:
       text: Transfer funds
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer funds
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
-      visible:
-        text: Transfer funds
-      notVisible:
-        text: (?-i)Transfer funds
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transfer funds
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -257,16 +260,19 @@ tags:
     visible:
       text: A transfer of about this amount just went through\. Check your balance before confirming this one again\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)A transfer of about this amount just went through\. Check your balance before confirming this one again\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "A transfer of about this amount just went through. Check your balance before confirming this one again."'
     when:
-      visible:
-        text: A transfer of about this amount just went through\. Check your balance before confirming this one again\.
-      notVisible:
-        text: (?-i)A transfer of about this amount just went through\. Check your balance before confirming this one again\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: A transfer of about this amount just went through\. Check your balance before confirming this one again\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

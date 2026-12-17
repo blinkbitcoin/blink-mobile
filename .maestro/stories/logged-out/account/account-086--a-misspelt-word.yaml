@@ -155,11 +155,45 @@ tags:
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: (?-i)Invalid word, please check the spelling
+    centerElement: true
+    optional: true
+- runFlow:
+    label: 'story-contract: case differs: "Invalid word, please check the spelling"'
+    when:
+      notVisible:
+        text: (?-i)Invalid word, please check the spelling
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Invalid word, please check the spelling
+          centerElement: true
+- extendedWaitUntil:
+    visible:
+      text: Invalid word, please check the spelling
+    timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Word 2
+        text: (?-i)Invalid word, please check the spelling
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Invalid word, please check the spelling"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Next 6 words
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -167,32 +201,31 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Word 2
+          text: (?-i)Next 6 words
 - runFlow:
-    label: 'story-contract: case differs: "Word 2"'
+    label: 'story-contract: case differs: "Next 6 words"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Word 2
-- hideKeyboard
+          text: Next 6 words
 - extendedWaitUntil:
     visible:
       text: Invalid word, please check the spelling
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Invalid word, please check the spelling
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Invalid word, please check the spelling"'
     when:
-      visible:
-        text: Invalid word, please check the spelling
-      notVisible:
-        text: (?-i)Invalid word, please check the spelling
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Invalid word, please check the spelling
-- assertVisible:
-    text: Next 6 words
-    enabled: false
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

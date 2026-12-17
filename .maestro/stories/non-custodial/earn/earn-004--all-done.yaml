@@ -81,16 +81,19 @@ tags:
     visible:
       text: That's all for now, we'll let you know when there's more to unearth
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)That's all for now, we'll let you know when there's more to unearth
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"That's all for now, we'll let you know when there's more to unearth\""
     when:
-      visible:
-        text: That's all for now, we'll let you know when there's more to unearth
-      notVisible:
-        text: (?-i)That's all for now, we'll let you know when there's more to unearth
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: That's all for now, we'll let you know when there's more to unearth
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

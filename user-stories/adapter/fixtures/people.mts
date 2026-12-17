@@ -83,7 +83,7 @@ export const payContacts = async (
   usernames: readonly string[],
 ): Promise<void> => {
   for (const entry of usernames) {
-    const [username, alias] = entry.split(':');
+    const [username, alias] = entry.split(':') as [string, string | undefined];
     const recipientWalletId = await userWallet(deps, username);
     payload(
       await deps.backend.graphql(token, PAY, {

@@ -82,16 +82,19 @@ tags:
     visible:
       text: Transaction History
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transaction History
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
-      visible:
-        text: Transaction History
-      notVisible:
-        text: (?-i)Transaction History
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transaction History
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -118,16 +121,19 @@ tags:
     visible:
       text: Type
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Type
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Type"'
     when:
-      visible:
-        text: Type
-      notVisible:
-        text: (?-i)Type
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Type
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

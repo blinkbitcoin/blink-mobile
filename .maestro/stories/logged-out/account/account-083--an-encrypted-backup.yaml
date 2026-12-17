@@ -133,16 +133,19 @@ tags:
     visible:
       text: Enter your encryption password
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Enter your encryption password
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Enter your encryption password"'
     when:
-      visible:
-        text: Enter your encryption password
-      notVisible:
-        text: (?-i)Enter your encryption password
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Enter your encryption password
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -193,16 +196,19 @@ tags:
     visible:
       text: Incorrect password\. Please try again\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Incorrect password\. Please try again\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Incorrect password. Please try again."'
     when:
-      visible:
-        text: Incorrect password\. Please try again\.
-      notVisible:
-        text: (?-i)Incorrect password\. Please try again\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Incorrect password\. Please try again\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

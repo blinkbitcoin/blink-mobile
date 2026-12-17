@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want my phrase never painted where it can be
   protection could not be turned on." with "Try Again" and "Back".
 
   Scenario: Protection unavailable
-    Given dev scenario "security:screen-capture-fail" is active
+    Given changing screen capture protection fails
     And my active account is non-custodial
     When I open Settings and tap "Your funds are at risk"
     And I tap "Manual backup"

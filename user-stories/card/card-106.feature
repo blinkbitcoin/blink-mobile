@@ -10,7 +10,7 @@ Feature: As a cardholder, I want closing to wait for pending payments, so that n
   pending transactions. Please wait until they are settled before closing your card."
 
   Scenario: Pending transactions block closing
-    Given dev scenario "card:pending-tx" is active
+    Given my Blink Card has a pending transaction
     And I am on "Blink Card"
     When I tap the "Card settings" icon
     And I expand "Danger zone"

@@ -104,16 +104,19 @@ tags:
     visible:
       text: Card limits
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Card limits"'
     when:
-      visible:
-        text: Card limits
-      notVisible:
-        text: (?-i)Card limits
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Card limits
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -168,16 +171,19 @@ tags:
     visible:
       text: Daily spending
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Daily spending
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Daily spending"'
     when:
-      visible:
-        text: Daily spending
-      notVisible:
-        text: (?-i)Daily spending
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Daily spending
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

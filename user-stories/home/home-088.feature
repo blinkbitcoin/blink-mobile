@@ -12,7 +12,7 @@ Feature: As a custodial user past the cutoff, I want no way to create a request 
   Scenario: Deep link
     Given I am logged in to a custodial account
     And the non-custodial feature flag is off
-    And dev scenario "account:wind-down:receive-disabled" is active
+    And custodial wind-down has disabled receiving
     When I open the deep link "blink://receive"
     Then I see "Send" and "Receive"
     And I do not see "Lightning invoice"

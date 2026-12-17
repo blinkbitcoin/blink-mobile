@@ -93,16 +93,19 @@ tags:
     visible:
       text: Set amount
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set amount
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set amount"'
     when:
-      visible:
-        text: Set amount
-      notVisible:
-        text: (?-i)Set amount
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set amount
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -129,16 +132,19 @@ tags:
     visible:
       text: The information fetch from the card is not a compatible lnurl-withdraw link\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)The information fetch from the card is not a compatible lnurl-withdraw link\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "The information fetch from the card is not a compatible lnurl-withdraw link."'
     when:
-      visible:
-        text: The information fetch from the card is not a compatible lnurl-withdraw link\.
-      notVisible:
-        text: (?-i)The information fetch from the card is not a compatible lnurl-withdraw link\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: The information fetch from the card is not a compatible lnurl-withdraw link\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

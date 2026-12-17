@@ -53,16 +53,19 @@ tags:
     visible:
       text: Dig your way through these lessons and earn as you learn
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Dig your way through these lessons and earn as you learn
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Dig your way through these lessons and earn as you learn"'
     when:
-      visible:
-        text: Dig your way through these lessons and earn as you learn
-      notVisible:
-        text: (?-i)Dig your way through these lessons and earn as you learn
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Dig your way through these lessons and earn as you learn
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

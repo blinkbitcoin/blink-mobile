@@ -10,7 +10,7 @@ Feature: As a Blink user, I want no nagging when on-chain is cheap, so that revi
 
   Scenario: Cheap
     Given my Bitcoin Balance holds 100000 sats
-    And dev scenario "send:onchain-fee:50" is active
+    And the on-chain network fee is 50 sats
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

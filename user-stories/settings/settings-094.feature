@@ -10,6 +10,6 @@ Feature: As a non-custodial user, I want my phrase protected, so that a borrowed
 
   Scenario: Backup phrase asks for the security checks first
     Given my active account is non-custodial
-    And dev scenario "account:backed-up" is active
+    And my wallet is already backed up
     When I open Settings and tap "Backup phrase"
     Then I see "Keep your backup phrase secret!"

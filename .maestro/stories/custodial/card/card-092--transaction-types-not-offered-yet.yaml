@@ -104,16 +104,19 @@ tags:
     visible:
       text: Card limits
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Card limits"'
     when:
-      visible:
-        text: Card limits
-      notVisible:
-        text: (?-i)Card limits
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Card limits
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -135,44 +138,53 @@ tags:
     visible:
       text: Online purchases
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Online purchases
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Online purchases"'
     when:
-      visible:
-        text: Online purchases
-      notVisible:
-        text: (?-i)Online purchases
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Online purchases
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Contactless payments
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Contactless payments
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Contactless payments"'
     when:
-      visible:
-        text: Contactless payments
-      notVisible:
-        text: (?-i)Contactless payments
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Contactless payments
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Coming soon!
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Coming soon!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Coming soon!"'
     when:
-      visible:
-        text: Coming soon!
-      notVisible:
-        text: (?-i)Coming soon!
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Coming soon!
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

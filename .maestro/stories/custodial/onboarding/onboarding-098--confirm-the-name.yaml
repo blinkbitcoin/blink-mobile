@@ -153,16 +153,19 @@ tags:
     visible:
       text: Full onboarding
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Full onboarding
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Full onboarding"'
     when:
-      visible:
-        text: Full onboarding
-      notVisible:
-        text: (?-i)Full onboarding
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Full onboarding
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -237,16 +240,19 @@ tags:
     visible:
       text: Name confirmation
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Name confirmation
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Name confirmation"'
     when:
-      visible:
-        text: Name confirmation
-      notVisible:
-        text: (?-i)Name confirmation
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Name confirmation
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: "[\\s\\S]*Satoshi Nakamoto[\\s\\S]*"

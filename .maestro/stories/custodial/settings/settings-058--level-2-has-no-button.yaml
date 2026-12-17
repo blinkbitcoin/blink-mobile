@@ -114,16 +114,19 @@ tags:
     visible:
       text: Transaction limits
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transaction limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transaction limits"'
     when:
-      visible:
-        text: Transaction limits
-      notVisible:
-        text: (?-i)Transaction limits
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transaction limits
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

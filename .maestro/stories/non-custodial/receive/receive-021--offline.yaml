@@ -60,30 +60,36 @@ tags:
     visible:
       text: Wallet is offline
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Wallet is offline
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Wallet is offline"'
     when:
-      visible:
-        text: Wallet is offline
-      notVisible:
-        text: (?-i)Wallet is offline
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Wallet is offline
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Try again
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Try again
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Try again"'
     when:
-      visible:
-        text: Try again
-      notVisible:
-        text: (?-i)Try again
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Try again
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

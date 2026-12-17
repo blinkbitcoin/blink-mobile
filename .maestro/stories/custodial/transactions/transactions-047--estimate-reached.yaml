@@ -82,16 +82,19 @@ tags:
     visible:
       text: Transaction History
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transaction History
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
-      visible:
-        text: Transaction History
-      notVisible:
-        text: (?-i)Transaction History
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transaction History
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -118,16 +121,19 @@ tags:
     visible:
       text: Your transaction is queued\. It should appear in the mempool momentarily\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your transaction is queued\. It should appear in the mempool momentarily\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Your transaction is queued. It should appear in the mempool momentarily."'
     when:
-      visible:
-        text: Your transaction is queued\. It should appear in the mempool momentarily\.
-      notVisible:
-        text: (?-i)Your transaction is queued\. It should appear in the mempool momentarily\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your transaction is queued\. It should appear in the mempool momentarily\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

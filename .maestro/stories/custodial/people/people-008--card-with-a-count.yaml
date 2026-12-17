@@ -53,44 +53,53 @@ tags:
     visible:
       text: Blink Circles
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Circles
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Circles"'
     when:
-      visible:
-        text: Blink Circles
-      notVisible:
-        text: (?-i)Blink Circles
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Circles
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: people welcomed by you
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)people welcomed by you
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "people welcomed by you"'
     when:
-      visible:
-        text: people welcomed by you
-      notVisible:
-        text: (?-i)people welcomed by you
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: people welcomed by you
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: View My Circles
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)View My Circles
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "View My Circles"'
     when:
-      visible:
-        text: View My Circles
-      notVisible:
-        text: (?-i)View My Circles
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: View My Circles
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to know the payee's cap, so that I send a small
 
   Scenario: Payee cap
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:outcome:payee-cap" is active
+    And sending the payment exceeds the payee limit
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

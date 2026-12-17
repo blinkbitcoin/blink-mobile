@@ -65,16 +65,19 @@ tags:
     visible:
       text: Final step
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Final step
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Final step"'
     when:
-      visible:
-        text: Final step
-      notVisible:
-        text: (?-i)Final step
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Final step
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

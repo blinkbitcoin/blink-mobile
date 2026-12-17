@@ -83,16 +83,19 @@ tags:
     visible:
       text: Notification settings
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Notification settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Notification settings"'
     when:
-      visible:
-        text: Notification settings
-      notVisible:
-        text: (?-i)Notification settings
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Notification settings
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

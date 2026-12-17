@@ -10,7 +10,7 @@ Feature: As a Blink user with 2FA, I want a wrong code refused, so that nothing 
 
   Scenario: A wrong code
     Given I am logged in to a custodial account at Level 1
-    And dev scenario "security:login-method-code-invalid" is active
+    And the login method verification code is invalid
     And I am on "Settings"
     When I scroll to "Tap to add email"
     And I tap "Tap to add email"

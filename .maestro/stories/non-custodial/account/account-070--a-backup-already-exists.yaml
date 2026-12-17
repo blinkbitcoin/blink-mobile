@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -179,30 +182,36 @@ tags:
     visible:
       text: Backup found
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Backup found
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Backup found"'
     when:
-      visible:
-        text: Backup found
-      notVisible:
-        text: (?-i)Backup found
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Backup found
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Overwrite
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Overwrite
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Overwrite"'
     when:
-      visible:
-        text: Overwrite
-      notVisible:
-        text: (?-i)Overwrite
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Overwrite
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

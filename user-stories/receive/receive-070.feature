@@ -11,7 +11,7 @@ Feature: As a Blink user, I want tiny payments to pass quietly, so that zaps do 
 
   Scenario: Below the minimum
     Given I am logged in on Home
-    And dev scenario "receive:splash:small" is active
+    And a small payment splash confirmation is shown
     When I wait 2 seconds
     Then I see "Send" and "Receive"
     And I do not see "You received"

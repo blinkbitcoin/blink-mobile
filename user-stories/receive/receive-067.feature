@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to turn the splash off where I see it, so that 
 
   Scenario: Turn it off
     Given I am logged in on Home
-    And dev scenario "receive:splash" is active
+    And a payment splash confirmation is shown
     When I wait 2 seconds
     And I tick "Don’t show me this again" and press "Close"
     Then a toast reads "Splash screen is off"

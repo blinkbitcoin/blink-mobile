@@ -53,16 +53,19 @@ tags:
     visible:
       text: No Contacts Found
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)No Contacts Found
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "No Contacts Found"'
     when:
-      visible:
-        text: No Contacts Found
-      notVisible:
-        text: (?-i)No Contacts Found
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: No Contacts Found
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

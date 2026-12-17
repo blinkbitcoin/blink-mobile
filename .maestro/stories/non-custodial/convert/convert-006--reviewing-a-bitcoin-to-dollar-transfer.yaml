@@ -92,16 +92,19 @@ tags:
     visible:
       text: Transfer funds
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer funds
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
-      visible:
-        text: Transfer funds
-      notVisible:
-        text: (?-i)Transfer funds
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transfer funds
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -150,58 +153,70 @@ tags:
     visible:
       text: Confirm transfer
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Confirm transfer
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Confirm transfer"'
     when:
-      visible:
-        text: Confirm transfer
-      notVisible:
-        text: (?-i)Confirm transfer
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Confirm transfer
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: 5,000 SAT
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)5,000 SAT
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "5,000 SAT"'
     when:
-      visible:
-        text: 5,000 SAT
-      notVisible:
-        text: (?-i)5,000 SAT
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: 5,000 SAT
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Dollar amount is only approximate\. It can vary by a small amount\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Dollar amount is only approximate\. It can vary by a small amount\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Dollar amount is only approximate. It can vary by a small amount."'
     when:
-      visible:
-        text: Dollar amount is only approximate\. It can vary by a small amount\.
-      notVisible:
-        text: (?-i)Dollar amount is only approximate\. It can vary by a small amount\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Dollar amount is only approximate\. It can vary by a small amount\.
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Transfer Bitcoin to Dollar
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer Bitcoin to Dollar
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transfer Bitcoin to Dollar"'
     when:
-      visible:
-        text: Transfer Bitcoin to Dollar
-      notVisible:
-        text: (?-i)Transfer Bitcoin to Dollar
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transfer Bitcoin to Dollar
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

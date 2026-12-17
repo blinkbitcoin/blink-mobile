@@ -11,6 +11,6 @@ Feature: As a merchant, I want an unmistakable signal that the payment arrived, 
 
   Scenario: Paid
     Given I am logged in
-    And dev scenario "receive:paid" is active
+    And the receive invoice is paid
     When I tap "Receive"
     Then I see "Invoice has been paid"

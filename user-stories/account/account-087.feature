@@ -12,7 +12,7 @@ Feature: As a returning user, I want to paste my phrase, so that I do not type i
   Scenario: Pasting the whole phrase
     Given I am not logged in
     And non-custodial accounts are enabled
-    And dev scenario "account:restore:valid" is active
+    And the entered recovery phrase is valid
     When I tap "Log in / Restore"
     And I tap "Non-custodial"
     And I tap "Continue"

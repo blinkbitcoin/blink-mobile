@@ -10,7 +10,7 @@ Feature: As a merchant, I want the screen to clear itself, so that the next cust
 
   Scenario: Auto close
     Given I am logged in
-    And dev scenario "receive:paid" is active
+    And the receive invoice is paid
     When I tap "Receive"
     And I wait 7 seconds
     Then I see "Send" and "Receive"

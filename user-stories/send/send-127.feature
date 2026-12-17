@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a wrong invoice refused, so that I never pay mo
 
   Scenario: Wrong amount
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:lnurl:wrong-amount" is active
+    And the LNURL pay service returns an invoice for the wrong amount
     And I am on "Send"
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"

@@ -19,7 +19,7 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","username":"maria"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -104,16 +104,19 @@ tags:
     visible:
       text: Restricted region detected
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Restricted region detected
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Restricted region detected"'
     when:
-      visible:
-        text: Restricted region detected
-      notVisible:
-        text: (?-i)Restricted region detected
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Restricted region detected
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

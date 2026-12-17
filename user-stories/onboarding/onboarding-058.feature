@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to know I asked too often, so that I wait.
 
   Scenario: Too many requests
     Given I am not logged in
-    And dev scenario "onboarding:phone-too-many-requests" is active
+    And too many phone code requests have been made
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"

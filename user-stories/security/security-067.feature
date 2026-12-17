@@ -10,7 +10,7 @@ Feature: As a Blink user, I want the reason a removal failed, so that I contact 
 
   Scenario: The server refuses for the balance
     Given I am logged in to a custodial account at Level 1
-    And dev scenario "security:totp-delete-mandatory" is active
+    And removing two-factor authentication is blocked because it is mandatory
     When I open Settings and tap "2FA: Enabled"
     And I tap "Continue"
     And I type "000000"

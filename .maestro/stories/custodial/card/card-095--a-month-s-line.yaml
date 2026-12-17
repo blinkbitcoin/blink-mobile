@@ -82,16 +82,19 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -135,16 +138,19 @@ tags:
     visible:
       text: 1 transactions, \$1,250\.00 spent
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)1 transactions, \$1,250\.00 spent
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "1 transactions, $1,250.00 spent"'
     when:
-      visible:
-        text: 1 transactions, \$1,250\.00 spent
-      notVisible:
-        text: (?-i)1 transactions, \$1,250\.00 spent
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: 1 transactions, \$1,250\.00 spent
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

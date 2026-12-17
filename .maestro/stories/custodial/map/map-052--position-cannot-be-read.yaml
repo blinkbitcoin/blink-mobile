@@ -60,16 +60,19 @@ tags:
     visible:
       text: Search
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
-      visible:
-        text: Search
-      notVisible:
-        text: (?-i)Search
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Search
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -96,30 +99,36 @@ tags:
     visible:
       text: Error
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Error
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Error"'
     when:
-      visible:
-        text: Error
-      notVisible:
-        text: (?-i)Error
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Error
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Oops\. Something went wrong while getting your location
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Oops\. Something went wrong while getting your location
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Oops. Something went wrong while getting your location"'
     when:
-      visible:
-        text: Oops\. Something went wrong while getting your location
-      notVisible:
-        text: (?-i)Oops\. Something went wrong while getting your location
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Oops\. Something went wrong while getting your location
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -12,6 +12,6 @@ Feature: As a custodial user past the cutoff, I want a reason even without a mig
   Scenario: Toast
     Given I am logged in to a custodial account
     And the non-custodial feature flag is off
-    And dev scenario "account:wind-down:receive-disabled" is active
+    And custodial wind-down has disabled receiving
     When I tap "Receive"
     Then a toast reads "Receiving is currently disabled."

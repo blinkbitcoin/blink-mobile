@@ -13,7 +13,7 @@ Feature: As a Blink user, I want to see exactly what moves and what it costs, so
 
   Scenario: Approving
     Given I am logged in to a custodial account
-    And dev scenario "migration:balances" is active
+    And migration balances are ready
     When I open Settings and tap "Move to non-custodial"
     Then I see "Current Bitcoin Balance" and "New Bitcoin Balance"
     And I see text starting with "Network fee:"

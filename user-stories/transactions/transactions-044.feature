@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to inspect an invoice, so that I can check what
 
   Scenario: Lightning payment request
     Given I am logged in
-    And dev scenario "transactions:fixture-list" is active
+    And sample transactions exist in my history
     When I open the transaction history
     And I tap text "1,000"
     And I scroll to "Payment Request"

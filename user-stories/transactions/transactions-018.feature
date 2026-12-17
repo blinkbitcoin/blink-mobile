@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want to claim a stuck deposit, so that the s
 
   Scenario: Successful claim
     Given my active account is non-custodial
-    And dev scenario "sc:unclaimed" is active
+    And I have an unclaimed on-chain deposit
     When I tap the unclaimed deposits banner
     And I tap "Claim now"
     Then a toast reads "Deposit claimed successfully"

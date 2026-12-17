@@ -9,7 +9,7 @@ Feature: As a Blink user, I want the code to submit itself, so that login is qui
   Typing the six digits from the email lands on Home logged in.
 
   Scenario: Valid code
-    Given dev scenario "onboarding:email-login-ok" is active
+    Given email login confirmation succeeds
     And I am not logged in
     When I open "Login"
     And I tap "Email"

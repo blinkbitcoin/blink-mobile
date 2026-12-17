@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a send-all that changed under me to be shown ag
 
   Scenario: Balance moved
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:outcome:requote-balance" is active
+    And the requoted payment exceeds my balance
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

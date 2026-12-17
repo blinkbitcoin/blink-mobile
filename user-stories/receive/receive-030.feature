@@ -10,7 +10,7 @@ Feature: As a Blink user, I want no request before its amount can be shown, so t
 
   Scenario: Loading
     Given I am logged in
-    And dev scenario "receive:invoice-pending" is active
+    And creating a receive invoice stays pending
     When I tap "Receive"
     Then I see "Lightning invoice"
     When I tap "Copy"

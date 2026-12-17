@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -111,16 +114,19 @@ tags:
     visible:
       text: You don't have any notifications right now
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)You don't have any notifications right now
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"You don't have any notifications right now\""
     when:
-      visible:
-        text: You don't have any notifications right now
-      notVisible:
-        text: (?-i)You don't have any notifications right now
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: You don't have any notifications right now
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

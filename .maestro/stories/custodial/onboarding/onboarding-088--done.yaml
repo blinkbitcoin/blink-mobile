@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -180,16 +183,19 @@ tags:
     visible:
       text: Your account is now protected
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your account is now protected
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Your account is now protected"'
     when:
-      visible:
-        text: Your account is now protected
-      notVisible:
-        text: (?-i)Your account is now protected
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your account is now protected
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -216,16 +222,19 @@ tags:
     visible:
       text: "2FA: Enabled"
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: "(?-i)2FA: Enabled"
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "2FA: Enabled"'
     when:
-      visible:
-        text: "2FA: Enabled"
-      notVisible:
-        text: "(?-i)2FA: Enabled"
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: "2FA: Enabled"
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -60,16 +60,19 @@ tags:
     visible:
       text: Search
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
-      visible:
-        text: Search
-      notVisible:
-        text: (?-i)Search
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Search
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -163,16 +166,19 @@ tags:
     visible:
       text: https://btcmap\.org/merchant/node:1001
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)https://btcmap\.org/merchant/node:1001
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "https://btcmap.org/merchant/node:1001"'
     when:
-      visible:
-        text: https://btcmap\.org/merchant/node:1001
-      notVisible:
-        text: (?-i)https://btcmap\.org/merchant/node:1001
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: https://btcmap\.org/merchant/node:1001
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

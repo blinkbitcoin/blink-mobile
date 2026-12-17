@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -172,44 +175,53 @@ tags:
     visible:
       text: Get an authenticator app
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Get an authenticator app
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Get an authenticator app"'
     when:
-      visible:
-        text: Get an authenticator app
-      notVisible:
-        text: (?-i)Get an authenticator app
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Get an authenticator app
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Google Authenticator
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Google Authenticator
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Google Authenticator"'
     when:
-      visible:
-        text: Google Authenticator
-      notVisible:
-        text: (?-i)Google Authenticator
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Google Authenticator
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Get
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Get
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Get"'
     when:
-      visible:
-        text: Get
-      notVisible:
-        text: (?-i)Get
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Get
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

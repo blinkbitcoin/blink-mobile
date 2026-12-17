@@ -38,44 +38,53 @@ tags:
     visible:
       text: This mobile version is no longer supported
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)This mobile version is no longer supported
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "This mobile version is no longer supported"'
     when:
-      visible:
-        text: This mobile version is no longer supported
-      notVisible:
-        text: (?-i)This mobile version is no longer supported
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: This mobile version is no longer supported
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Update is mandatory
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Update is mandatory
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Update is mandatory"'
     when:
-      visible:
-        text: Update is mandatory
-      notVisible:
-        text: (?-i)Update is mandatory
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Update is mandatory
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Tap here to update now
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Tap here to update now
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Tap here to update now"'
     when:
-      visible:
-        text: Tap here to update now
-      notVisible:
-        text: (?-i)Tap here to update now
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Tap here to update now
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

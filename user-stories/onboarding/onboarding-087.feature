@@ -9,7 +9,7 @@ Feature: As an iPhone user, I want my key in my password manager, so that I keep
   On iOS "Share to a password manager" opens the share sheet with the account and the key.
 
   Scenario: No password manager on Android
-    Given dev scenario "onboarding:totp-validate" is active
+    Given two-factor validation is active during login
     And I am logged in to a custodial account at Level 1
     When I open Settings and tap "2FA: Disabled"
     And I tap "Next"

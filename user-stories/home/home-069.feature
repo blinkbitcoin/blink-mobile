@@ -10,7 +10,7 @@ Feature: As a cardholder, I want the card's failure named apart, so that I know 
   message, unless it repeats the home query's; the total stays a skeleton.
 
   Scenario: The card balance fails
-    Given dev scenario "card:balance-error" is active
+    Given loading the card balance fails
     And my account is custodial
     And I am on Home
     When Home renders

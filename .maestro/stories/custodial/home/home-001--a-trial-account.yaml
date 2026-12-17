@@ -53,30 +53,36 @@ tags:
     visible:
       text: Send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Blink User
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink User
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink User"'
     when:
-      visible:
-        text: Blink User
-      notVisible:
-        text: (?-i)Blink User
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink User
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -9,7 +9,7 @@ Feature: As a cardholder, I want to know a limit did not change, so that I do no
   A limit save that fails shows "Failed to update limit", and the current limit stays as it was.
 
   Scenario: The save fails
-    Given dev scenario "card:limit-error" is active
+    Given updating the card spending limit fails
     And I am on "Card limits"
     When I type "2500" into "Daily spending"
     And I hide the keyboard

@@ -12,7 +12,7 @@ Feature: As a Blink user, I want everything support needs in one place, so that 
 
   Scenario: Handover after a failure
     Given I am logged in to a custodial account
-    And dev scenario "migration:support-failed" is active
+    And checking migration support fails
     When I open Settings and tap "Move to non-custodial"
     Then I see "Contact support", "Reason" and "Account ID"
     And I see "pubKey"

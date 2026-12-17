@@ -39,30 +39,36 @@ tags:
     visible:
       text: Welcome onboard
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Welcome onboard
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Welcome onboard"'
     when:
-      visible:
-        text: Welcome onboard
-      notVisible:
-        text: (?-i)Welcome onboard
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Welcome onboard
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: — To Blink Orange —
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)— To Blink Orange —
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "— To Blink Orange —"'
     when:
-      visible:
-        text: — To Blink Orange —
-      notVisible:
-        text: (?-i)— To Blink Orange —
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: — To Blink Orange —
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -89,30 +95,36 @@ tags:
     visible:
       text: The Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)The Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "The Blink Card"'
     when:
-      visible:
-        text: The Blink Card
-      notVisible:
-        text: (?-i)The Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: The Blink Card
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Bitcoiners
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Bitcoiners
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Bitcoiners"'
     when:
-      visible:
-        text: Bitcoiners
-      notVisible:
-        text: (?-i)Bitcoiners
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Bitcoiners
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

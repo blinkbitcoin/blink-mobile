@@ -160,16 +160,19 @@ tags:
     visible:
       text: Full onboarding
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Full onboarding
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Full onboarding"'
     when:
-      visible:
-        text: Full onboarding
-      notVisible:
-        text: (?-i)Full onboarding
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Full onboarding
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -266,16 +269,19 @@ tags:
     visible:
       text: OK
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)OK
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "OK"'
     when:
-      visible:
-        text: OK
-      notVisible:
-        text: (?-i)OK
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: OK
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -99,16 +99,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -203,44 +206,53 @@ tags:
     visible:
       text: Couldn't reach the recipient
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Couldn't reach the recipient
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"Couldn't reach the recipient\""
     when:
-      visible:
-        text: Couldn't reach the recipient
-      notVisible:
-        text: (?-i)Couldn't reach the recipient
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Couldn't reach the recipient
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Failed to fetch lnurl invoice
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Failed to fetch lnurl invoice
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Failed to fetch lnurl invoice"'
     when:
-      visible:
-        text: Failed to fetch lnurl invoice
-      notVisible:
-        text: (?-i)Failed to fetch lnurl invoice
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Failed to fetch lnurl invoice
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Try again
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Try again
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Try again"'
     when:
-      visible:
-        text: Try again
-      notVisible:
-        text: (?-i)Try again
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Try again
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -90,30 +90,36 @@ tags:
     visible:
       text: Display currency
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Display currency
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Display currency"'
     when:
-      visible:
-        text: Display currency
-      notVisible:
-        text: (?-i)Display currency
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Display currency
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Display currency
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Display currency
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Display currency"'
     when:
-      visible:
-        text: Display currency
-      notVisible:
-        text: (?-i)Display currency
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Display currency
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

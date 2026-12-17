@@ -11,6 +11,6 @@ Feature: As a custodial user, I want a clear stop, so that I know to come back.
   Scenario: Non-custodial disabled
     Given I am logged in to a custodial account
     And the non-custodial feature flag is on
-    And dev scenario "migration:disabled" is active
+    And account migration is disabled
     When I open the deep link "blink://account-migration"
     Then I see "Temporarily unavailable"

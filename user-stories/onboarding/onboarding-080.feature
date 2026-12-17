@@ -9,7 +9,7 @@ Feature: As a Blink user with 2FA, I want a wrong code explained, so that I try 
   A rejected code shows the server's message and clears the field.
 
   Scenario: Wrong authenticator code
-    Given dev scenario "onboarding:phone-2fa" is active
+    Given phone login requires two-factor verification
     And I am not logged in
     When I open "Login"
     And I tap "SMS"

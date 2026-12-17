@@ -83,16 +83,19 @@ tags:
     visible:
       text: Display currency
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Display currency
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Display currency"'
     when:
-      visible:
-        text: Display currency
-      notVisible:
-        text: (?-i)Display currency
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Display currency
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -116,6 +119,24 @@ tags:
       - tapOn:
           text: Search
 - inputText: EUR
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      text: EUR - Euro - 🇪🇺
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)EUR - Euro - 🇪🇺
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "EUR - Euro - 🇪🇺"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -138,7 +159,28 @@ tags:
     commands:
       - tapOn:
           text: EUR - Euro - 🇪🇺
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
+    timeout: 2000
+    optional: true
 - back
+- extendedWaitUntil:
+    visible:
+      text: "Display currency: EUR"
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: "(?-i)Display currency: EUR"
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Display currency: EUR"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
 - back
 - waitForAnimationToEnd:
     timeout: 5000
@@ -189,18 +231,18 @@ tags:
     timeout: 5000
 - scrollUntilVisible:
     element:
-      text: (?-i)Display currency
+      text: "(?-i)Display currency: EUR"
     centerElement: true
     optional: true
 - runFlow:
-    label: 'story-contract: case differs: "Display currency"'
+    label: 'story-contract: case differs: "Display currency: EUR"'
     when:
       notVisible:
-        text: (?-i)Display currency
+        text: "(?-i)Display currency: EUR"
     commands:
       - scrollUntilVisible:
           element:
-            text: Display currency
+            text: "Display currency: EUR"
           centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
@@ -208,7 +250,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Display currency
+        text: "(?-i)Display currency: EUR"
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -216,14 +258,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Display currency
+          text: "(?-i)Display currency: EUR"
 - runFlow:
-    label: 'story-contract: case differs: "Display currency"'
+    label: 'story-contract: case differs: "Display currency: EUR"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Display currency
+          text: "Display currency: EUR"
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -247,6 +289,24 @@ tags:
       - tapOn:
           text: Search
 - inputText: USD
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      text: USD - US Dollar - 🇺🇸
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)USD - US Dollar - 🇺🇸
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "USD - US Dollar - 🇺🇸"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -269,6 +329,10 @@ tags:
     commands:
       - tapOn:
           text: USD - US Dollar - 🇺🇸
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
+    timeout: 2000
+    optional: true
 - back
 - back
 - waitForAnimationToEnd:
@@ -297,30 +361,36 @@ tags:
     visible:
       text: Bitcoin
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Bitcoin
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin"'
     when:
-      visible:
-        text: Bitcoin
-      notVisible:
-        text: (?-i)Bitcoin
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Bitcoin
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Dollar
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Dollar
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Dollar"'
     when:
-      visible:
-        text: Dollar
-      notVisible:
-        text: (?-i)Dollar
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Dollar
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

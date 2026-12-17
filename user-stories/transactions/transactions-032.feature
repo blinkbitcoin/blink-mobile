@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a payment I opened marked seen, so that the hig
 
   Scenario: Opening the highlighted row
     Given I am logged in
-    And dev scenario "transactions:fixture-list" is active
+    And sample transactions exist in my history
     When I open the transaction history
     And I tap text "2,000"
     And I press back

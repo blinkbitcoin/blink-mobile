@@ -77,16 +77,19 @@ tags:
     visible:
       text: So what exactly is Bitcoin\?
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)So what exactly is Bitcoin\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "So what exactly is Bitcoin?"'
     when:
-      visible:
-        text: So what exactly is Bitcoin\?
-      notVisible:
-        text: (?-i)So what exactly is Bitcoin\?
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: So what exactly is Bitcoin\?
+      - evalScript: ${true}
 - tapOn:
     text: Earn .*
 - waitForAnimationToEnd:
@@ -143,16 +146,19 @@ tags:
     visible:
       text: I just earned a “Sat"\. What is that\?
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)I just earned a “Sat"\. What is that\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "I just earned a “Sat\". What is that?"'
     when:
-      visible:
-        text: I just earned a “Sat"\. What is that\?
-      notVisible:
-        text: (?-i)I just earned a “Sat"\. What is that\?
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: I just earned a “Sat"\. What is that\?
+      - evalScript: ${true}
 - tapOn:
     text: Earn .*
 - waitForAnimationToEnd:
@@ -209,16 +215,19 @@ tags:
     visible:
       text: Where do the bitcoins exist\?
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Where do the bitcoins exist\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Where do the bitcoins exist?"'
     when:
-      visible:
-        text: Where do the bitcoins exist\?
-      notVisible:
-        text: (?-i)Where do the bitcoins exist\?
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Where do the bitcoins exist\?
+      - evalScript: ${true}
 - tapOn:
     text: Earn .*
 - waitForAnimationToEnd:
@@ -275,16 +284,19 @@ tags:
     visible:
       text: Who controls Bitcoin\?
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Who controls Bitcoin\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Who controls Bitcoin?"'
     when:
-      visible:
-        text: Who controls Bitcoin\?
-      notVisible:
-        text: (?-i)Who controls Bitcoin\?
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Who controls Bitcoin\?
+      - evalScript: ${true}
 - tapOn:
     text: Earn .*
 - waitForAnimationToEnd:
@@ -341,16 +353,19 @@ tags:
     visible:
       text: If Bitcoin is digital money, can’t someone just copy it — and create free money\?
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)If Bitcoin is digital money, can’t someone just copy it — and create free money\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "If Bitcoin is digital money, can’t someone just copy it — and create free money?"'
     when:
-      visible:
-        text: If Bitcoin is digital money, can’t someone just copy it — and create free money\?
-      notVisible:
-        text: (?-i)If Bitcoin is digital money, can’t someone just copy it — and create free money\?
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: If Bitcoin is digital money, can’t someone just copy it — and create free money\?
+      - evalScript: ${true}
 - tapOn:
     text: Earn .*
 - waitForAnimationToEnd:
@@ -529,16 +544,19 @@ tags:
     visible:
       text: Continue
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Continue"'
     when:
-      visible:
-        text: Continue
-      notVisible:
-        text: (?-i)Continue
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Continue
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

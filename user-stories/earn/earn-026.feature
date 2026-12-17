@@ -12,7 +12,7 @@ Feature: As a Blink user in a restricted place, I want the reason named, so that
   Scenario: Restricted telco
     Given I am logged in to a custodial account
     And quiz rewards are enabled on the backend
-    And dev scenario "earn:telco-restricted" is active
+    And earning rewards is restricted for this carrier
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
     And I start the first lesson

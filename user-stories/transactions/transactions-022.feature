@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want to be stopped from refunding without a 
 
   Scenario: Rates fail to load
     Given my active account is non-custodial
-    And dev scenario "sc:unclaimed:fee-rates-fail" is active
+    And loading claim fee rates fails
     When I tap the unclaimed deposits banner
     And I tap "Refund"
     And I type "bc1qtestaddress" into "Bitcoin address for refund"

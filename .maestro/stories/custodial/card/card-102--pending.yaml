@@ -104,16 +104,19 @@ tags:
     visible:
       text: Card settings
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Card settings"'
     when:
-      visible:
-        text: Card settings
-      notVisible:
-        text: (?-i)Card settings
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Card settings
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -140,16 +143,19 @@ tags:
     visible:
       text: KYC verification pending
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)KYC verification pending
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "KYC verification pending"'
     when:
-      visible:
-        text: KYC verification pending
-      notVisible:
-        text: (?-i)KYC verification pending
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: KYC verification pending
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

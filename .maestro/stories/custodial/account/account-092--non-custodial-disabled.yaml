@@ -46,16 +46,19 @@ tags:
     visible:
       text: Temporarily unavailable
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Temporarily unavailable
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Temporarily unavailable"'
     when:
-      visible:
-        text: Temporarily unavailable
-      notVisible:
-        text: (?-i)Temporarily unavailable
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Temporarily unavailable
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

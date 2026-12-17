@@ -65,16 +65,19 @@ tags:
     visible:
       text: Final step
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Final step
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Final step"'
     when:
-      visible:
-        text: Final step
-      notVisible:
-        text: (?-i)Final step
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Final step
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -277,30 +280,36 @@ tags:
     visible:
       text: Terms and conditions
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Terms and conditions
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Terms and conditions"'
     when:
-      visible:
-        text: Terms and conditions
-      notVisible:
-        text: (?-i)Terms and conditions
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Terms and conditions
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: E-Sign Consent
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)E-Sign Consent
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "E-Sign Consent"'
     when:
-      visible:
-        text: E-Sign Consent
-      notVisible:
-        text: (?-i)E-Sign Consent
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: E-Sign Consent
+      - evalScript: ${true}
 - assertVisible:
     text: Accept
     enabled: false

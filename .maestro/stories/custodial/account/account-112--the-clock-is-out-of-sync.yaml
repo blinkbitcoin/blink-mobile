@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -135,30 +138,36 @@ tags:
     visible:
       text: Your device's date and time are out of sync\. Set them to automatic to continue\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your device's date and time are out of sync\. Set them to automatic to continue\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"Your device's date and time are out of sync. Set them to automatic to continue.\""
     when:
-      visible:
-        text: Your device's date and time are out of sync\. Set them to automatic to continue\.
-      notVisible:
-        text: (?-i)Your device's date and time are out of sync\. Set them to automatic to continue\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your device's date and time are out of sync\. Set them to automatic to continue\.
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Try again
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Try again
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Try again"'
     when:
-      visible:
-        text: Try again
-      notVisible:
-        text: (?-i)Try again
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Try again
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

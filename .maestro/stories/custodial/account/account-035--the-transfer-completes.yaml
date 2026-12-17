@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -157,58 +160,70 @@ tags:
     visible:
       text: Transferring your funds\. It should be done in a few seconds\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transferring your funds\. It should be done in a few seconds\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transferring your funds. It should be done in a few seconds."'
     when:
-      visible:
-        text: Transferring your funds\. It should be done in a few seconds\.
-      notVisible:
-        text: (?-i)Transferring your funds\. It should be done in a few seconds\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transferring your funds\. It should be done in a few seconds\.
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Welcome to non-custodial Blink
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Welcome to non-custodial Blink
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Welcome to non-custodial Blink"'
     when:
-      visible:
-        text: Welcome to non-custodial Blink
-      notVisible:
-        text: (?-i)Welcome to non-custodial Blink
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Welcome to non-custodial Blink
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Receive
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Receive
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
     when:
-      visible:
-        text: Receive
-      notVisible:
-        text: (?-i)Receive
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Receive
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -12,7 +12,7 @@ Feature: As a Blink user, I want to be stopped before a payment that cannot sett
 
   Scenario: Fee pushes over
     Given my Bitcoin Balance holds 50000 sats
-    And dev scenario "send:onchain-fee:500" is active
+    And the on-chain network fee is 500 sats
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

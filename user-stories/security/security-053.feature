@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to dismiss the card, so that Home is clear.
 
   Scenario: Closing the card
     Given I am logged in to a custodial account at Level 1
-    And dev scenario "security:totp-nudge" is active
+    And the two-factor setup nudge is shown
     When I open Home
     Then I see "Set two-factor authentication"
     When I tap the "Settings" icon

@@ -10,7 +10,7 @@ Feature: As a cardholder, I want to know my lost card is still live, so that I t
   stays on the report step.
 
   Scenario: The lock fails
-    Given dev scenario "card:lock-error" is active
+    Given locking the card fails
     And I am on "Card settings"
     When I scroll to "Replace card"
     And I tap "Replace card"

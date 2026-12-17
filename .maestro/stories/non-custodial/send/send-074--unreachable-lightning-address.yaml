@@ -92,16 +92,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -152,16 +155,19 @@ tags:
     visible:
       text: We could not process this code\. It may have expired, or the service may be temporarily unavailable\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)We could not process this code\. It may have expired, or the service may be temporarily unavailable\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "We could not process this code. It may have expired, or the service may be temporarily unavailable."'
     when:
-      visible:
-        text: We could not process this code\. It may have expired, or the service may be temporarily unavailable\.
-      notVisible:
-        text: (?-i)We could not process this code\. It may have expired, or the service may be temporarily unavailable\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: We could not process this code\. It may have expired, or the service may be temporarily unavailable\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

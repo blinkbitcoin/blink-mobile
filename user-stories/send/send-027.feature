@@ -12,7 +12,7 @@ Feature: As a Blink user, I want a warning before I pay a fee out of proportion,
 
   Scenario: On-chain
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:onchain-fee:500" is active
+    And the on-chain network fee is 500 sats
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

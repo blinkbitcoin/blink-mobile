@@ -14,5 +14,5 @@ Feature: As a trial user, I want the real reason, so that I do not think my regi
     Given a trial Level 0 device account
     And the non-custodial feature flag is on
     And a restricted region gate is active
-    And dev scenario "account:wind-down:trial-receive-disabled" is active
+    And custodial wind-down has disabled receiving for this trial account
     Then I see text starting with "You can no longer receive funds to this trial account."

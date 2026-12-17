@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want no removal without a check, so that fun
 
   Scenario: The balance check fails
     Given my active account is non-custodial
-    And dev scenario "account:probe-balance-fail" is active
+    And probing the account balance fails
     And I am on the profile screen
     When I tap the "Remove account" icon
     Then the toast "Couldn't verify the wallet's balance. Please try again." appears

@@ -12,7 +12,7 @@ Feature: As a custodial user, I want one date when there is one, so that the car
   Scenario: Cutoff on the deadline day
     Given a restricted region gate is active
     And my account is custodial
-    And dev scenario "account:wind-down:pre-cutoff" is active
+    And custodial wind-down is before the cutoff
     And I am on Home
     When Home loads
     And I scroll to "Migrate"

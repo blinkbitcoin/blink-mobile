@@ -83,16 +83,19 @@ tags:
     visible:
       text: Display currency
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Display currency
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Display currency"'
     when:
-      visible:
-        text: Display currency
-      notVisible:
-        text: (?-i)Display currency
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Display currency
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -120,16 +123,19 @@ tags:
     visible:
       text: EUR - Euro - 🇪🇺
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)EUR - Euro - 🇪🇺
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "EUR - Euro - 🇪🇺"'
     when:
-      visible:
-        text: EUR - Euro - 🇪🇺
-      notVisible:
-        text: (?-i)EUR - Euro - 🇪🇺
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: EUR - Euro - 🇪🇺
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -157,16 +163,19 @@ tags:
     visible:
       text: "Display currency: EUR"
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: "(?-i)Display currency: EUR"
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Display currency: EUR"'
     when:
-      visible:
-        text: "Display currency: EUR"
-      notVisible:
-        text: "(?-i)Display currency: EUR"
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: "Display currency: EUR"
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -82,72 +82,87 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Details
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Details
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Details"'
     when:
-      visible:
-        text: Details
-      notVisible:
-        text: (?-i)Details
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Details
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Freeze
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Freeze
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Freeze"'
     when:
-      visible:
-        text: Freeze
-      notVisible:
-        text: (?-i)Freeze
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Freeze
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Set limits
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set limits"'
     when:
-      visible:
-        text: Set limits
-      notVisible:
-        text: (?-i)Set limits
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set limits
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Statements
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Statements
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Statements"'
     when:
-      visible:
-        text: Statements
-      notVisible:
-        text: (?-i)Statements
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Statements
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

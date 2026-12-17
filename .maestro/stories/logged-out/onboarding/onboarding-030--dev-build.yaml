@@ -114,16 +114,19 @@ tags:
     visible:
       text: Update Environment
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Update Environment
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Update Environment"'
     when:
-      visible:
-        text: Update Environment
-      notVisible:
-        text: (?-i)Update Environment
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Update Environment
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

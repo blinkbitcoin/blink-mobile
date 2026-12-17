@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to back out of a secret, so that nothing is sho
 
   Scenario: Declining the PIN challenge
     Given my active account is non-custodial
-    And dev scenario "account:backed-up" is active
+    And my wallet is already backed up
     And I am on "Security and Privacy" with "PIN code" on
     When I press back
     And I scroll to "Backup phrase"

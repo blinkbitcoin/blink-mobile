@@ -10,6 +10,6 @@ Feature: As a cardholder, I want to know why my card is not shown, so that I do 
   available**.
 
   Scenario: No card
-    Given dev scenario "card:none" is active
+    Given I have no Blink Card
     When I open the deep link "blink://card"
     Then I see "No cards available"

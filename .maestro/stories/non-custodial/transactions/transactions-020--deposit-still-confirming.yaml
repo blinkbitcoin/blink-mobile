@@ -40,16 +40,19 @@ tags:
     visible:
       text: Waiting for confirmations\.\.\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Waiting for confirmations\.\.\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Waiting for confirmations..."'
     when:
-      visible:
-        text: Waiting for confirmations\.\.\.
-      notVisible:
-        text: (?-i)Waiting for confirmations\.\.\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Waiting for confirmations\.\.\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

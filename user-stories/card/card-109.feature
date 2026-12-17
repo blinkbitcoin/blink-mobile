@@ -10,7 +10,7 @@ Feature: As a cardholder, I want a failed closing to point to support, so that I
   Please contact support." appears and the card stays open.
 
   Scenario: Closing fails
-    Given dev scenario "card:close-error" is active
+    Given closing the card fails
     And I am on "Blink Card"
     When I tap the "Card settings" icon
     And I expand "Danger zone"

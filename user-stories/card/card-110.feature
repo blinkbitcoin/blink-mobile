@@ -9,7 +9,7 @@ Feature: As a cardholder, I want to type my intent, so that one stray tap never 
   In the closing modal "Confirm" stays disabled until the field holds "close".
 
   Scenario: Anything else typed
-    Given dev scenario "card:empty" is active
+    Given my Blink Card has a zero balance
     And I am on "Card settings"
     When I expand "Danger zone"
     And I scroll to and tap "Close card account"

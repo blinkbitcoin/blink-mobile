@@ -60,16 +60,19 @@ tags:
     visible:
       text: Search
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
-      visible:
-        text: Search
-      notVisible:
-        text: (?-i)Search
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Search
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -145,30 +148,36 @@ tags:
     visible:
       text: Couldn't load this place
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Couldn't load this place
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"Couldn't load this place\""
     when:
-      visible:
-        text: Couldn't load this place
-      notVisible:
-        text: (?-i)Couldn't load this place
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Couldn't load this place
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Try Again
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Try Again
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Try Again"'
     when:
-      visible:
-        text: Try Again
-      notVisible:
-        text: (?-i)Try Again
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Try Again
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -195,16 +204,19 @@ tags:
     visible:
       text: Navigate
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Navigate
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Navigate"'
     when:
-      visible:
-        text: Navigate
-      notVisible:
-        text: (?-i)Navigate
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Navigate
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

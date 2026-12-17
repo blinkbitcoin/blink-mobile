@@ -92,16 +92,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -152,30 +155,36 @@ tags:
     visible:
       text: maria@10\.0\.2\.2:3000
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)maria@10\.0\.2\.2:3000
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
     when:
-      visible:
-        text: maria@10\.0\.2\.2:3000
-      notVisible:
-        text: (?-i)maria@10\.0\.2\.2:3000
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: maria@10\.0\.2\.2:3000
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Add amount
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Add amount
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Add amount"'
     when:
-      visible:
-        text: Add amount
-      notVisible:
-        text: (?-i)Add amount
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Add amount
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

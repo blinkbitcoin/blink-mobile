@@ -11,7 +11,7 @@ Feature: As a cardholder, I want a replacement fast, so that losing a card does 
   the current card before continuing.
 
   Scenario: A lost physical card
-    Given dev scenario "card:physical" is active
+    Given I have a physical Blink Card
     And I am on "Card settings"
     When I scroll to and tap "Replace card"
     And I tap "Lost card"

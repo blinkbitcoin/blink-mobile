@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want the real cause, so that I fix it.
 
   Scenario: Non-custodial insufficient funds
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:outcome:insufficient-funds" is active
+    And sending the payment fails with insufficient funds
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

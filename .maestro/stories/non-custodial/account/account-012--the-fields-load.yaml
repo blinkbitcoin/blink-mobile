@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -97,30 +100,36 @@ tags:
     visible:
       text: Wallet identifier
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Wallet identifier
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Wallet identifier"'
     when:
-      visible:
-        text: Wallet identifier
-      notVisible:
-        text: (?-i)Wallet identifier
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Wallet identifier
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Backup status
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Backup status
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Backup status"'
     when:
-      visible:
-        text: Backup status
-      notVisible:
-        text: (?-i)Backup status
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Backup status
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

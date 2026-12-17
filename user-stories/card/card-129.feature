@@ -10,7 +10,7 @@ Feature: As a cardholder, I want to choose where the replacement goes, so that a
   home; "Continue" waits until the address is valid and the account has a phone number for the courier.
 
   Scenario: No address yet
-    Given dev scenario "card:physical" is active
+    Given I have a physical Blink Card
     And I am on "Blink Card"
     When I open "Card settings"
     And I scroll to and tap "Replace card"

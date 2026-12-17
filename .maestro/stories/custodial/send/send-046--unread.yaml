@@ -99,16 +99,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -155,46 +158,41 @@ tags:
     commands:
       - tapOn:
           text: Next
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)5
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)5
-- runFlow:
-    label: 'story-contract: case differs: "5"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: "5"
 - extendedWaitUntil:
     visible:
       text: We couldn't check your daily limit\. Try again in a moment\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)We couldn't check your daily limit\. Try again in a moment\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"We couldn't check your daily limit. Try again in a moment.\""
     when:
-      visible:
-        text: We couldn't check your daily limit\. Try again in a moment\.
-      notVisible:
-        text: (?-i)We couldn't check your daily limit\. Try again in a moment\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: We couldn't check your daily limit\. Try again in a moment\.
+      - evalScript: ${true}
 - back
-- assertVisible:
-    text: Next
-    enabled: false
+- extendedWaitUntil:
+    visible:
+      text: Something went wrong
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Something went wrong
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Something went wrong"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

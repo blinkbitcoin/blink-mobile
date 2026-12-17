@@ -41,82 +41,7 @@ tags:
     env:
       STORY: custodial/convert/convert-043--restricted-region
       PHASE: steps
-- extendedWaitUntil:
-    visible:
-      text: Dollar Balance is not available in your region
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Dollar Balance is not available in your region"'
-    when:
-      visible:
-        text: Dollar Balance is not available in your region
-      notVisible:
-        text: (?-i)Dollar Balance is not available in your region
-    commands:
-      - assertVisible:
-          text: Dollar Balance is not available in your region
-- back
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Settings
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Settings
-- runFlow:
-    label: 'story-contract: case differs: "Settings"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Settings
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Move to non-custodial
-    centerElement: true
-    optional: true
-- runFlow:
-    label: 'story-contract: case differs: "Move to non-custodial"'
-    when:
-      notVisible:
-        text: (?-i)Move to non-custodial
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: Move to non-custodial
-          centerElement: true
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Move to non-custodial
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Move to non-custodial
-- runFlow:
-    label: 'story-contract: case differs: "Move to non-custodial"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Move to non-custodial
+- openLink: blink://account-migration
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -143,30 +68,36 @@ tags:
     visible:
       text: Transfer funds
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer funds
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
-      visible:
-        text: Transfer funds
-      notVisible:
-        text: (?-i)Transfer funds
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transfer funds
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Dollar
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Dollar
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Dollar"'
     when:
-      visible:
-        text: Dollar
-      notVisible:
-        text: (?-i)Dollar
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Dollar
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Bitcoin

@@ -68,16 +68,19 @@ tags:
     visible:
       text: Cancel
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Cancel
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Cancel"'
     when:
-      visible:
-        text: Cancel
-      notVisible:
-        text: (?-i)Cancel
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Cancel
+      - evalScript: ${true}
 - assertVisible:
     text: Claim now
     enabled: false

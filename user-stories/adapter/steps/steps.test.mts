@@ -457,6 +457,10 @@ describe("Blink's step library", () => {
         tap(a11y('Set Lightning address button')),
       ],
     );
+    assert.deepEqual(
+      await steps.actions('When I type a name that already belongs to someone and tap "Next"'),
+      [runFixture('user', { username: 'maria' }), type('maria'), hideKeyboard(), tap(text('Next'))],
+    );
     const sendActions = await steps.actions('Given I type "123" in the phone field');
     assert.deepEqual(sendActions.slice(-2), [
       type('123', a11y(appString('common.phoneNumber'))),

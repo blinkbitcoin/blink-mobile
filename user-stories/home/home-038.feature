@@ -13,7 +13,7 @@ Feature: As a non-custodial user, I want to know when my cloud backup stopped up
 
   Scenario: Bulletin
     Given my active account is non-custodial
-    And dev scenario "home:stale-cloud-bundle" is active
+    And a stale cloud backup bundle is detected
     And I am on Home
     When Home loads
     And I swipe up
@@ -21,7 +21,7 @@ Feature: As a non-custodial user, I want to know when my cloud backup stopped up
 
   Scenario: Back up again
     Given my active account is non-custodial
-    And dev scenario "home:stale-cloud-bundle" is active
+    And a stale cloud backup bundle is detected
     And I am on Home
     When Home loads
     And I swipe up

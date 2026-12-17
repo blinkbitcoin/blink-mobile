@@ -14,7 +14,7 @@ Feature: As a Blink user, I want to be told when my limit could not be checked, 
     Given I am logged in to a custodial account
     And my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
-    And dev scenario "send:limit-error" is active
+    And loading send limits fails
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

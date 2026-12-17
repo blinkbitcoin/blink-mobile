@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want to look up a Spark payment, so that I c
 
   Scenario: Spark id
     Given my active account is non-custodial
-    And dev scenario "transactions:fixture-list" is active
+    And sample transactions exist in my history
     When I open the transaction history
     And I tap text "500"
     Then I see "Spark"

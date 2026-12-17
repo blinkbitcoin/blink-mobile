@@ -82,30 +82,36 @@ tags:
     visible:
       text: Transaction History
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transaction History
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
-      visible:
-        text: Transaction History
-      notVisible:
-        text: (?-i)Transaction History
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transaction History
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Error loading transactions
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Error loading transactions
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Error loading transactions"'
     when:
-      visible:
-        text: Error loading transactions
-      notVisible:
-        text: (?-i)Error loading transactions
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Error loading transactions
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

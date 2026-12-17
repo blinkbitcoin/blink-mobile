@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want my phrase in my password manager, so th
 
   Scenario: Saving to the password manager
     Given my active account is non-custodial
-    And dev scenario "account:password-manager-save" is active
+    And saving to the password manager succeeds
     When I open Settings and tap "Your funds are at risk"
     And I tap "Password manager"
     Then the toast "Backup saved to password manager" appears

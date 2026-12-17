@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to know which rail pays, so that I understand t
 
   Scenario: On-chain
     Given my Bitcoin Balance holds 100000 sats
-    And dev scenario "send:onchain-fee:500" is active
+    And the on-chain network fee is 500 sats
     And I am on "Send"
     When I type "bcrt1qhnx2y7xgdypncx07dxzhuv5ud43607maevkc3d" into "Invoice or Address"
     And I tap "Next"

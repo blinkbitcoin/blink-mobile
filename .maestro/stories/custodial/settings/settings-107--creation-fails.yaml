@@ -160,16 +160,19 @@ tags:
     visible:
       text: New API key
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)New API key
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "New API key"'
     when:
-      visible:
-        text: New API key
-      notVisible:
-        text: (?-i)New API key
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: New API key
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -220,16 +223,19 @@ tags:
     visible:
       text: Could not create the API key\. Please try again\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Could not create the API key\. Please try again\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Could not create the API key. Please try again."'
     when:
-      visible:
-        text: Could not create the API key\. Please try again\.
-      notVisible:
-        text: (?-i)Could not create the API key\. Please try again\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Could not create the API key\. Please try again\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

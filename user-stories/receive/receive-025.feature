@@ -12,7 +12,7 @@ Feature: As a Blink user, I want an unmistakable announcement the moment money l
 
   Scenario: A Lightning payment lands
     Given I am logged in on Home
-    And dev scenario "receive:splash" is active
+    And a payment splash confirmation is shown
     When I wait 2 seconds
     Then I see "You received"
     And I see text "$5.00"

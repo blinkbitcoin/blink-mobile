@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -188,30 +191,36 @@ tags:
     visible:
       text: Select non-custodial mode
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select non-custodial mode
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Select non-custodial mode"'
     when:
-      visible:
-        text: Select non-custodial mode
-      notVisible:
-        text: (?-i)Select non-custodial mode
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Select non-custodial mode
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: For maximum privacy\. Less features\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)For maximum privacy\. Less features\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "For maximum privacy. Less features."'
     when:
-      visible:
-        text: For maximum privacy\. Less features\.
-      notVisible:
-        text: (?-i)For maximum privacy\. Less features\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: For maximum privacy\. Less features\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -82,16 +82,19 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -152,58 +155,70 @@ tags:
     visible:
       text: Merchant
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Merchant
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Merchant"'
     when:
-      visible:
-        text: Merchant
-      notVisible:
-        text: (?-i)Merchant
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Merchant
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Coffee Shop
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Coffee Shop
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Coffee Shop"'
     when:
-      visible:
-        text: Coffee Shop
-      notVisible:
-        text: (?-i)Coffee Shop
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Coffee Shop
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Location
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Location
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Location"'
     when:
-      visible:
-        text: Location
-      notVisible:
-        text: (?-i)Location
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Location
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: El Zonte, El Salvador
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)El Zonte, El Salvador
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "El Zonte, El Salvador"'
     when:
-      visible:
-        text: El Zonte, El Salvador
-      notVisible:
-        text: (?-i)El Zonte, El Salvador
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: El Zonte, El Salvador
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

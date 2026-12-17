@@ -111,16 +111,19 @@ tags:
     visible:
       text: Operator unreachable
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Operator unreachable
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Operator unreachable"'
     when:
-      visible:
-        text: Operator unreachable
-      notVisible:
-        text: (?-i)Operator unreachable
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Operator unreachable
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -147,16 +150,19 @@ tags:
     visible:
       text: Restore wallet
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Restore wallet
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Restore wallet"'
     when:
-      visible:
-        text: Restore wallet
-      notVisible:
-        text: (?-i)Restore wallet
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Restore wallet
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

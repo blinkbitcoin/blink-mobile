@@ -237,7 +237,7 @@ const nonCustodial = async (deps: AccountDeps, params: FixtureParams): Promise<A
   if (!MODES.has(mode)) throw new Error(`account: no mode "${mode}" (enhanced or incognito)`);
   if (contacts) {
     for (const entry of usernamesOf(contacts)) {
-      const [name] = entry.split(':');
+      const [name] = entry.split(':') as [string];
       await userWallet(deps, name);
     }
   }

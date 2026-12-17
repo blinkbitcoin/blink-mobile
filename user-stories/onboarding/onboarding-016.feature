@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to ask for another code when mine does not arri
 
   Scenario: Countdown
     Given I am not logged in
-    And dev scenario "onboarding:manual-code" is active
+    And manual code entry is active
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"

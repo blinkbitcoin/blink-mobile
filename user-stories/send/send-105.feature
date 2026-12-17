@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a fixed invoice left fixed, so that I pay exact
 
   Scenario: Fixed amount
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:clipboard:fixed-invoice" is active
+    And the clipboard contains a fixed-amount invoice
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

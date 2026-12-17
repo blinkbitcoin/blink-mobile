@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to know before I set off that a place cannot be
   reading **Needs a specific app to pay** with the app's link, visible without expanding the sheet.
 
   Scenario: Required app
-    Given dev scenario "map:place-requires-app" is active
+    Given opening the merchant link requires an external app
     And I am on "Map"
     When I tap "Search"
     And I type "lolita" into "Search"

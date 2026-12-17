@@ -12,7 +12,7 @@ Feature: As an invited member, I want each amount beside its share, so that I kn
   The rows grow with the phone's text size rather than clipping.
 
   Scenario: Choosing an amount
-    Given dev scenario "card:invest" is active
+    Given the Blink Card investment flow is available
     When I open the deep link "blink://card"
     And I tap "Continue"
     And I tap "Got it"

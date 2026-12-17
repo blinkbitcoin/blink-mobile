@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -129,30 +132,36 @@ tags:
     visible:
       text: Add your email
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Add your email
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Add your email"'
     when:
-      visible:
-        text: Add your email
-      notVisible:
-        text: (?-i)Add your email
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Add your email
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Send code
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send code
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send code"'
     when:
-      visible:
-        text: Send code
-      notVisible:
-        text: (?-i)Send code
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send code
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

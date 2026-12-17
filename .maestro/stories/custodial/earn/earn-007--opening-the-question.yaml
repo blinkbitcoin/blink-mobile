@@ -79,44 +79,53 @@ tags:
     visible:
       text: So what exactly is Bitcoin\?
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)So what exactly is Bitcoin\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "So what exactly is Bitcoin?"'
     when:
-      visible:
-        text: So what exactly is Bitcoin\?
-      notVisible:
-        text: (?-i)So what exactly is Bitcoin\?
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: So what exactly is Bitcoin\?
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Digital money
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Digital money
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Digital money"'
     when:
-      visible:
-        text: Digital money
-      notVisible:
-        text: (?-i)Digital money
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Digital money
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: A video game
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)A video game
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "A video game"'
     when:
-      visible:
-        text: A video game
-      notVisible:
-        text: (?-i)A video game
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: A video game
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

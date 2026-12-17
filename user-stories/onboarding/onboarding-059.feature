@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a server failure named, so that I try later.
 
   Scenario: Code request fails
     Given I am not logged in
-    And dev scenario "onboarding:phone-request-error" is active
+    And requesting a phone verification code fails
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"

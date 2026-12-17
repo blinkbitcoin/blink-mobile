@@ -53,16 +53,19 @@ tags:
     visible:
       text: Send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -89,16 +92,19 @@ tags:
     visible:
       text: Log in or create an account to access your wallet
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Log in or create an account to access your wallet
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Log in or create an account to access your wallet"'
     when:
-      visible:
-        text: Log in or create an account to access your wallet
-      notVisible:
-        text: (?-i)Log in or create an account to access your wallet
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Log in or create an account to access your wallet
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

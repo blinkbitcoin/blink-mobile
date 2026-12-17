@@ -10,7 +10,7 @@ Feature: As a migrating user, I want no half-done migration, so that my funds ar
 
   Scenario: Back is blocked
     Given I am logged in to a custodial account
-    And dev scenario "migration:balances" is active
+    And migration balances are ready
     When I open Settings and tap "Move to non-custodial"
     And I press back
     Then I see "Move your balance"

@@ -12,7 +12,7 @@ Feature: As a cardholder, I want to know what each choice does, so that I pick t
   and "You can unfreeze if you find your card later".
 
   Scenario: What happens next
-    Given dev scenario "card:physical" is active
+    Given I have a physical Blink Card
     And I am on "Card settings"
     When I scroll to "Replace card"
     And I tap "Replace card"

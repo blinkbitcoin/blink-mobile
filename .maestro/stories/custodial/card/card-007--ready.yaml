@@ -39,30 +39,36 @@ tags:
     visible:
       text: Congratulations!
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Congratulations!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Congratulations!"'
     when:
-      visible:
-        text: Congratulations!
-      notVisible:
-        text: (?-i)Congratulations!
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Congratulations!
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Your Blink Card has been activated\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your Blink Card has been activated\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Your Blink Card has been activated."'
     when:
-      visible:
-        text: Your Blink Card has been activated\.
-      notVisible:
-        text: (?-i)Your Blink Card has been activated\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your Blink Card has been activated\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

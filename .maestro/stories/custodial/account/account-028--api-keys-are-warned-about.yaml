@@ -160,16 +160,19 @@ tags:
     visible:
       text: New API key
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)New API key
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "New API key"'
     when:
-      visible:
-        text: New API key
-      notVisible:
-        text: (?-i)New API key
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: New API key
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -303,16 +306,19 @@ tags:
     visible:
       text: About your API keys
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)About your API keys
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "About your API keys"'
     when:
-      visible:
-        text: About your API keys
-      notVisible:
-        text: (?-i)About your API keys
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: About your API keys
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -339,16 +345,19 @@ tags:
     visible:
       text: Time to upgrade
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Time to upgrade
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Time to upgrade"'
     when:
-      visible:
-        text: Time to upgrade
-      notVisible:
-        text: (?-i)Time to upgrade
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Time to upgrade
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

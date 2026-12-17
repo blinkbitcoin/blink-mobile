@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a new fee shown before it is paid, so that I ag
 
   Scenario: Fee moved
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:outcome:requote-fee" is active
+    And the requoted payment has a higher fee
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

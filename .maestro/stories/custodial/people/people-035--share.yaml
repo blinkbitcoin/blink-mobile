@@ -92,16 +92,19 @@ tags:
     visible:
       text: https://get\.blink\.sv/maria
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)https://get\.blink\.sv/maria
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "https://get.blink.sv/maria"'
     when:
-      visible:
-        text: https://get\.blink\.sv/maria
-      notVisible:
-        text: (?-i)https://get\.blink\.sv/maria
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: https://get\.blink\.sv/maria
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

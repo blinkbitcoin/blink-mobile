@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a clear message when a payment cannot be shown,
 
   Scenario: Not in any account
     Given I am logged in to a custodial account
-    And dev scenario "tx:resolve:not-found" is active
+    And the transaction cannot be found
     When I open the deep link "blink://transaction/dev-unknown-tx"
     Then I see "This payment couldn't be found in any account on this device. It may belong to an account that was logged out."
     And I do not see "Try Again"

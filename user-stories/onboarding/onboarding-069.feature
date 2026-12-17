@@ -12,7 +12,7 @@ Feature: As a trial user, I want to know my number is taken, so that I log in in
 
   Scenario: Number already registered
     Given I am logged in to a custodial account at Level 0
-    And dev scenario "onboarding:phone-already-exists" is active
+    And the phone number is already registered
     And I am on the account screen
     When I scroll to and tap "Backup/upgrade account"
     And I tap "Upgrade to Level 1"

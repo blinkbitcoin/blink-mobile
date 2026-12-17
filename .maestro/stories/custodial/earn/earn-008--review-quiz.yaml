@@ -145,16 +145,19 @@ tags:
     visible:
       text: Quiz completed and 1 sat earned
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Quiz completed and 1 sat earned
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Quiz completed and 1 sat earned"'
     when:
-      visible:
-        text: Quiz completed and 1 sat earned
-      notVisible:
-        text: (?-i)Quiz completed and 1 sat earned
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Quiz completed and 1 sat earned
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -181,16 +184,19 @@ tags:
     visible:
       text: So what exactly is Bitcoin\?
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)So what exactly is Bitcoin\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "So what exactly is Bitcoin?"'
     when:
-      visible:
-        text: So what exactly is Bitcoin\?
-      notVisible:
-        text: (?-i)So what exactly is Bitcoin\?
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: So what exactly is Bitcoin\?
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

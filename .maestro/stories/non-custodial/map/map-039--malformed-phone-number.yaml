@@ -60,16 +60,19 @@ tags:
     visible:
       text: Search
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
-      visible:
-        text: Search
-      notVisible:
-        text: (?-i)Search
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Search
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -145,30 +148,36 @@ tags:
     visible:
       text: \+503 2222-3333
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)\+503 2222-3333
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "+503 2222-3333"'
     when:
-      visible:
-        text: \+503 2222-3333
-      notVisible:
-        text: (?-i)\+503 2222-3333
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: \+503 2222-3333
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: hola@cafelolita\.sv
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)hola@cafelolita\.sv
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "hola@cafelolita.sv"'
     when:
-      visible:
-        text: hola@cafelolita\.sv
-      notVisible:
-        text: (?-i)hola@cafelolita\.sv
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: hola@cafelolita\.sv
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

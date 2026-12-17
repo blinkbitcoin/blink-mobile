@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want a differing earlier payment shown, so t
 
   Scenario: Earlier payment for another amount
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:outcome:earlier-found" is active
+    And an earlier matching payment is found
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

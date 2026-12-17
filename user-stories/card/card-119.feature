@@ -12,7 +12,7 @@ Feature: As a cardholder, I want mistakes caught before the order, so that the c
   "Continue" stays disabled until the form is valid.
 
   Scenario: A bad ZIP code
-    Given dev scenario "card:no-address" is active
+    Given my Blink Card has no shipping address on file
     When I open "Order physical card"
     And I scroll to "ZIP code"
     And I type "123" into "ZIP code"

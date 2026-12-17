@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to remove an email I no longer use, so that it 
 
   Scenario: Removing the email when the phone is verified
     Given I am logged in to a custodial account at Level 1
-    And dev scenario "settings:verified-email-phone" is active
+    And my account has both a verified email and phone number
     And I am on "Settings"
     When I scroll to "Login methods"
     And I tap the "Remove email" icon

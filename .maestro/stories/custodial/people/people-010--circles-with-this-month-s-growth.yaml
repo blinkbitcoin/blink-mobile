@@ -121,58 +121,70 @@ tags:
     visible:
       text: Inner Circle
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Inner Circle
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Inner Circle"'
     when:
-      visible:
-        text: Inner Circle
-      notVisible:
-        text: (?-i)Inner Circle
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Inner Circle
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: people welcomed by you
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)people welcomed by you
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "people welcomed by you"'
     when:
-      visible:
-        text: people welcomed by you
-      notVisible:
-        text: (?-i)people welcomed by you
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: people welcomed by you
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Outer Circle
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Outer Circle
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Outer Circle"'
     when:
-      visible:
-        text: Outer Circle
-      notVisible:
-        text: (?-i)Outer Circle
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Outer Circle
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: people welcomed by your circle
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)people welcomed by your circle
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "people welcomed by your circle"'
     when:
-      visible:
-        text: people welcomed by your circle
-      notVisible:
-        text: (?-i)people welcomed by your circle
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: people welcomed by your circle
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -194,16 +206,19 @@ tags:
     visible:
       text: Share your circles
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Share your circles
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Share your circles"'
     when:
-      visible:
-        text: Share your circles
-      notVisible:
-        text: (?-i)Share your circles
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Share your circles
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

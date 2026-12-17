@@ -12,7 +12,7 @@ Feature: As a new user on a device without app check, I want a way in, so that m
   Scenario: No app-check token
     Given I am not logged in
     And an unrestricted region is active
-    And dev scenario "onboarding:device-account-fail" is active
+    And creating a trial device account fails
     When I open "Terms and Conditions"
     And I press "Accept"
     Then the login method screen opens in create-account mode

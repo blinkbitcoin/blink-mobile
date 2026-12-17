@@ -10,7 +10,7 @@ Feature: As a migrating user, I want my details sent, so that support can help a
 
   Scenario: Emailing support
     Given I am logged in to a custodial account
-    And dev scenario "migration:support-failed" is active
+    And checking migration support fails
     When I open Settings and tap "Move to non-custodial"
     Then I see "Contact support"
     And I see "Contact us"

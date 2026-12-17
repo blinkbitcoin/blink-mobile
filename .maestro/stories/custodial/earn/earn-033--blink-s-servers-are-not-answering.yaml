@@ -60,30 +60,36 @@ tags:
     visible:
       text: Blink is unreachable
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink is unreachable
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink is unreachable"'
     when:
-      visible:
-        text: Blink is unreachable
-      notVisible:
-        text: (?-i)Blink is unreachable
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink is unreachable
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Learn needs Blink's servers, which aren't responding right now\. Your wallet and funds are unaffected\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Learn needs Blink's servers, which aren't responding right now\. Your wallet and funds are unaffected\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"Learn needs Blink's servers, which aren't responding right now. Your wallet and funds are unaffected.\""
     when:
-      visible:
-        text: Learn needs Blink's servers, which aren't responding right now\. Your wallet and funds are unaffected\.
-      notVisible:
-        text: (?-i)Learn needs Blink's servers, which aren't responding right now\. Your wallet and funds are unaffected\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Learn needs Blink's servers, which aren't responding right now\. Your wallet and funds are unaffected\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -13,7 +13,7 @@ Feature: As a Blink user, I want the fee taken from the whole, so that a send-al
 
   Scenario: Fee taken out
     Given my Bitcoin Balance holds 100000 sats
-    And dev scenario "send:onchain-fee:500" is active
+    And the on-chain network fee is 500 sats
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

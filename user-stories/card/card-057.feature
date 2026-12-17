@@ -12,7 +12,7 @@ Feature: As an investor, I want to be told to consolidate, so that I do not depo
   transfer between wallets.
 
   Scenario: Split funds
-    Given dev scenario "card:invest:split" is active
+    Given the Blink Card investment deposit is split across balances
     When I open the deep link "blink://card"
     Then I see "Your funds are split"
     And I see "Convert"

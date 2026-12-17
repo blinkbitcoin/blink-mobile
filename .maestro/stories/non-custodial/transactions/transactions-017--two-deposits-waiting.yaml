@@ -46,30 +46,36 @@ tags:
     visible:
       text: Claim 50,000 sats
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Claim 50,000 sats
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Claim 50,000 sats"'
     when:
-      visible:
-        text: Claim 50,000 sats
-      notVisible:
-        text: (?-i)Claim 50,000 sats
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Claim 50,000 sats
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Claim 2,000 sats
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Claim 2,000 sats
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Claim 2,000 sats"'
     when:
-      visible:
-        text: Claim 2,000 sats
-      notVisible:
-        text: (?-i)Claim 2,000 sats
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Claim 2,000 sats
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

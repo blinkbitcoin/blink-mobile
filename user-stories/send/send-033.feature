@@ -12,7 +12,7 @@ Feature: As a Blink user, I want a plain reason when a payment fails, so that I 
 
   Scenario: Already paid
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:outcome:already-paid" is active
+    And the payment was already paid
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

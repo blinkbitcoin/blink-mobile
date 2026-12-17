@@ -99,16 +99,19 @@ tags:
     visible:
       text: Transfer funds
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer funds
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
-      visible:
-        text: Transfer funds
-      notVisible:
-        text: (?-i)Transfer funds
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transfer funds
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -257,30 +260,36 @@ tags:
     visible:
       text: Transfer refused by server
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer refused by server
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transfer refused by server"'
     when:
-      visible:
-        text: Transfer refused by server
-      notVisible:
-        text: (?-i)Transfer refused by server
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transfer refused by server
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Transfer Bitcoin to Dollar
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer Bitcoin to Dollar
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transfer Bitcoin to Dollar"'
     when:
-      visible:
-        text: Transfer Bitcoin to Dollar
-      notVisible:
-        text: (?-i)Transfer Bitcoin to Dollar
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transfer Bitcoin to Dollar
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

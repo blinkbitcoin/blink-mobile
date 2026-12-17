@@ -13,7 +13,7 @@ Feature: As a returning user, I want a bad word order explained, so that I check
   Scenario: An invalid phrase
     Given I am not logged in
     And non-custodial accounts are enabled
-    And dev scenario "account:restore:invalid" is active
+    And the entered recovery phrase is invalid
     When I tap "Log in / Restore"
     And I tap "Non-custodial"
     And I tap "Continue"

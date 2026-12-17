@@ -121,30 +121,36 @@ tags:
     visible:
       text: Transaction limits
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transaction limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transaction limits"'
     when:
-      visible:
-        text: Transaction limits
-      notVisible:
-        text: (?-i)Transaction limits
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transaction limits
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Unable to fetch limits at this time
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Unable to fetch limits at this time
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Unable to fetch limits at this time"'
     when:
-      visible:
-        text: Unable to fetch limits at this time
-      notVisible:
-        text: (?-i)Unable to fetch limits at this time
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Unable to fetch limits at this time
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

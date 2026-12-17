@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a nudge toward Lightning when on-chain is expen
 
   Scenario: Costly
     Given my Bitcoin Balance holds 20000 sats
-    And dev scenario "send:onchain-fee:500" is active
+    And the on-chain network fee is 500 sats
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to know when I have finished every lesson, so t
 
   Scenario: All done
     Given I am logged in
-    And dev scenario "earn:all-completed" is active
+    And all earn lessons are already completed
     And I am on "Learn"
     When I scroll up to "That's all for now, we'll let you know when there's more to unearth"
     Then I see "That's all for now, we'll let you know when there's more to unearth"

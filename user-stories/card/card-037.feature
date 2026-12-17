@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to verify inside the app, so that I do not lose
   opens the issuer's **Verification** web view inside the app.
 
   Scenario: Starting the check
-    Given dev scenario "card:kyc-none" is active
+    Given card KYC has not been started
     When I open the deep link "blink://card/onboarding/subscribe"
     And I accept the card subscription terms
     And I tap "Continue"

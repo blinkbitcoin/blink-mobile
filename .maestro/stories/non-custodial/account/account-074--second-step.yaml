@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -264,16 +267,19 @@ tags:
     visible:
       text: I have saved it
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)I have saved it
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "I have saved it"'
     when:
-      visible:
-        text: I have saved it
-      notVisible:
-        text: (?-i)I have saved it
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: I have saved it
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -300,16 +306,19 @@ tags:
     visible:
       text: Confirm backup phrase
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Confirm backup phrase
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Confirm backup phrase"'
     when:
-      visible:
-        text: Confirm backup phrase
-      notVisible:
-        text: (?-i)Confirm backup phrase
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Confirm backup phrase
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -160,44 +160,53 @@ tags:
     visible:
       text: Full onboarding
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Full onboarding
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Full onboarding"'
     when:
-      visible:
-        text: Full onboarding
-      notVisible:
-        text: (?-i)Full onboarding
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Full onboarding
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: "Your onboarding status is: Processing\\."
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: "(?-i)Your onboarding status is: Processing\\."
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Your onboarding status is: Processing."'
     when:
-      visible:
-        text: "Your onboarding status is: Processing\\."
-      notVisible:
-        text: "(?-i)Your onboarding status is: Processing\\."
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: "Your onboarding status is: Processing\\."
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Need help\? Contact us\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Need help\? Contact us\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Need help? Contact us."'
     when:
-      visible:
-        text: Need help\? Contact us\.
-      notVisible:
-        text: (?-i)Need help\? Contact us\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Need help\? Contact us\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

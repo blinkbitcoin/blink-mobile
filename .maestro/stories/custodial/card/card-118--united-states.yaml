@@ -143,16 +143,19 @@ tags:
     visible:
       text: Order physical card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Order physical card"'
     when:
-      visible:
-        text: Order physical card
-      notVisible:
-        text: (?-i)Order physical card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Order physical card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -174,30 +177,36 @@ tags:
     visible:
       text: State
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)State
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "State"'
     when:
-      visible:
-        text: State
-      notVisible:
-        text: (?-i)State
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: State
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: ZIP code
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)ZIP code
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "ZIP code"'
     when:
-      visible:
-        text: ZIP code
-      notVisible:
-        text: (?-i)ZIP code
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: ZIP code
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

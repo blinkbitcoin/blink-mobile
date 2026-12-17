@@ -121,44 +121,53 @@ tags:
     visible:
       text: Fee rates
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Fee rates
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Fee rates"'
     when:
-      visible:
-        text: Fee rates
-      notVisible:
-        text: (?-i)Fee rates
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Fee rates
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Unable to fetch fees at this time
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Unable to fetch fees at this time
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Unable to fetch fees at this time"'
     when:
-      visible:
-        text: Unable to fetch fees at this time
-      notVisible:
-        text: (?-i)Unable to fetch fees at this time
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Unable to fetch fees at this time
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Try Again
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Try Again
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Try Again"'
     when:
-      visible:
-        text: Try Again
-      notVisible:
-        text: (?-i)Try Again
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Try Again
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -185,16 +194,19 @@ tags:
     visible:
       text: Fee rates
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Fee rates
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Fee rates"'
     when:
-      visible:
-        text: Fee rates
-      notVisible:
-        text: (?-i)Fee rates
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Fee rates
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -11,6 +11,6 @@ Feature: As a non-custodial user, I want incoming sats converted to my stable ba
 
   Scenario: Converting
     Given my active account is non-custodial
-    And dev scenario "receive:converting" is active
+    And an incoming payment is converting to Dollar
     And I am on "Receive"
     Then I see "Please wait until the conversion is done"

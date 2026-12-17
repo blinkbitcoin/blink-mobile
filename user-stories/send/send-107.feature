@@ -11,7 +11,7 @@ Feature: As a Blink user, I want the hint gone once learned, so that the screen 
   Scenario: Hint learned
     Given my Bitcoin Balance holds 10000 sats
     And I have contacts "maria"
-    And dev scenario "send:slider-learned" is active
+    And the slide-to-send hint has already been learned
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

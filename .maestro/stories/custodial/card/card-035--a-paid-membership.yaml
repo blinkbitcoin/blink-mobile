@@ -39,72 +39,87 @@ tags:
     visible:
       text: Blink Orange
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Orange
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Orange"'
     when:
-      visible:
-        text: Blink Orange
-      notVisible:
-        text: (?-i)Blink Orange
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Orange
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: per year
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)per year
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "per year"'
     when:
-      visible:
-        text: per year
-      notVisible:
-        text: (?-i)per year
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: per year
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: First year free
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)First year free
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "First year free"'
     when:
-      visible:
-        text: First year free
-      notVisible:
-        text: (?-i)First year free
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: First year free
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Renewal date
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Renewal date
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Renewal date"'
     when:
-      visible:
-        text: Renewal date
-      notVisible:
-        text: (?-i)Renewal date
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Renewal date
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: I understand my subscription will automatically renew in 12 months
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)I understand my subscription will automatically renew in 12 months
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "I understand my subscription will automatically renew in 12 months"'
     when:
-      visible:
-        text: I understand my subscription will automatically renew in 12 months
-      notVisible:
-        text: (?-i)I understand my subscription will automatically renew in 12 months
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: I understand my subscription will automatically renew in 12 months
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

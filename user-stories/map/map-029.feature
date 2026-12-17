@@ -9,7 +9,7 @@ Feature: As a Blink user, I want a title even for unnamed places, so that the sh
   A place with no name in its record is titled **Unnamed place**.
 
   Scenario: Place without a name
-    Given dev scenario "map:unnamed-place" is active
+    Given the selected merchant has no name
     And I am on "Map"
     When I tap "Search"
     And I tap text "El Zonte"

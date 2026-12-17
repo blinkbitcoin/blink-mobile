@@ -11,7 +11,7 @@ Feature: As a developer, I want a failed revoke told, so that I know the key sti
 
   Scenario: Revoke fails
     Given I am logged in to a custodial account
-    And dev scenario "settings:api-revoke-error" is active
+    And revoking an API key fails
     When I open "API integration"
     And I tap the "Revoke" icon
     And I tap "Revoke"

@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want to know the amount is too small for the
 
   Scenario: Non-custodial too low
     Given a funded non-custodial wallet on regtest
-    And dev scenario "send:clipboard:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080" is active
+    And the clipboard contains "bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080"
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

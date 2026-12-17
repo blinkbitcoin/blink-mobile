@@ -39,30 +39,36 @@ tags:
     visible:
       text: Welcome to become part of Blink
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Welcome to become part of Blink
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Welcome to become part of Blink"'
     when:
-      visible:
-        text: Welcome to become part of Blink
-      notVisible:
-        text: (?-i)Welcome to become part of Blink
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Welcome to become part of Blink
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: This is a personal invitation\. Please do not forward or share publicly\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)This is a personal invitation\. Please do not forward or share publicly\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "This is a personal invitation. Please do not forward or share publicly."'
     when:
-      visible:
-        text: This is a personal invitation\. Please do not forward or share publicly\.
-      notVisible:
-        text: (?-i)This is a personal invitation\. Please do not forward or share publicly\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: This is a personal invitation\. Please do not forward or share publicly\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -89,16 +95,19 @@ tags:
     visible:
       text: Company valuation
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Company valuation
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Company valuation"'
     when:
-      visible:
-        text: Company valuation
-      notVisible:
-        text: (?-i)Company valuation
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Company valuation
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

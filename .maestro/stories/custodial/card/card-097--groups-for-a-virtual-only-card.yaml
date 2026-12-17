@@ -82,16 +82,19 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -135,58 +138,70 @@ tags:
     visible:
       text: Card management
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card management
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Card management"'
     when:
-      visible:
-        text: Card management
-      notVisible:
-        text: (?-i)Card management
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Card management
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Order physical card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Order physical card"'
     when:
-      visible:
-        text: Order physical card
-      notVisible:
-        text: (?-i)Order physical card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Order physical card
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Add to Google Pay
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Add to Google Pay
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Add to Google Pay"'
     when:
-      visible:
-        text: Add to Google Pay
-      notVisible:
-        text: (?-i)Add to Google Pay
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Add to Google Pay
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Replace card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Replace card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Replace card"'
     when:
-      visible:
-        text: Replace card
-      notVisible:
-        text: (?-i)Replace card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Replace card
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

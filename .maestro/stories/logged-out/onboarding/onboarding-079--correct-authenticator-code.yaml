@@ -104,16 +104,19 @@ tags:
     visible:
       text: Select preferred login method\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select preferred login method\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
-      visible:
-        text: Select preferred login method\.
-      notVisible:
-        text: (?-i)Select preferred login method\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Select preferred login method\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -162,7 +165,7 @@ tags:
     text: \+.*
 - waitForAnimationToEnd:
     timeout: 500
-- inputText: el salvador
+- inputText: salv
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -187,7 +190,6 @@ tags:
           text: El Salvador \(\+503\)
 - waitForAnimationToEnd:
     timeout: 500
-- hideKeyboard
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
@@ -239,30 +241,36 @@ tags:
     visible:
       text: Send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Receive
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Receive
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
     when:
-      visible:
-        text: Receive
-      notVisible:
-        text: (?-i)Receive
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Receive
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

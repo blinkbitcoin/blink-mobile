@@ -12,7 +12,7 @@ Feature: As a Blink user, I want the reason back after closing it, so that I can
     Given I am logged in to a custodial account
     And my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
-    And dev scenario "send:limit-error" is active
+    And loading send limits fails
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

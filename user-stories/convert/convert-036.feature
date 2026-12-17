@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a failure shown even when unexplained, so that 
 
   Scenario: No status comes back
     Given my Bitcoin Balance holds 10,000 sats
-    And dev scenario "convert:no-status" is active
+    And the conversion status is unavailable
     And I am on "Transfer funds"
     When I type "1000" into "Bitcoin"
     And I tap "Review transfer"

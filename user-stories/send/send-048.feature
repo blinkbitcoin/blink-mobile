@@ -14,7 +14,7 @@ Feature: As a Blink user, I want a send that lost its answer checked before I pa
   Scenario: Earlier payment for another amount
     Given my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
-    And dev scenario "send:outcome:earlier-found" is active
+    And an earlier matching payment is found
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

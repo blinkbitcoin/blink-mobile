@@ -11,12 +11,12 @@ Feature: As a non-custodial user, I want to know when an on-chain deposit is wai
 
   Scenario: Banner
     Given my active account is non-custodial
-    And dev scenario "sc:unclaimed" is active
+    And I have an unclaimed on-chain deposit
     Then I see text "You have 2 unclaimed deposit(s)"
     And I see text "Total: 52000 sats available to claim"
 
   Scenario: Open
     Given my active account is non-custodial
-    And dev scenario "sc:unclaimed" is active
+    And I have an unclaimed on-chain deposit
     When I tap text "You have 2 unclaimed deposit(s)"
     Then I see "Unclaimed Deposits"

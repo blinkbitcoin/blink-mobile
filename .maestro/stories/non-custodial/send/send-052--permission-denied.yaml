@@ -93,30 +93,36 @@ tags:
     visible:
       text: We need permission to use your camera
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)We need permission to use your camera
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "We need permission to use your camera"'
     when:
-      visible:
-        text: We need permission to use your camera
-      notVisible:
-        text: (?-i)We need permission to use your camera
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: We need permission to use your camera
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Open Settings
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Open Settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Open Settings"'
     when:
-      visible:
-        text: Open Settings
-      notVisible:
-        text: (?-i)Open Settings
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Open Settings
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

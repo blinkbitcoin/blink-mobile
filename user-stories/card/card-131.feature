@@ -12,7 +12,7 @@ Feature: As a cardholder, I want to review the replacement, so that I submit wha
   with "Back to dashboard" and no card art, as the new card does not exist yet.
 
   Scenario: Submitting
-    Given dev scenario "card:physical" is active
+    Given I have a physical Blink Card
     And I am on "Card settings"
     When I scroll to "Replace card"
     And I tap "Replace card"

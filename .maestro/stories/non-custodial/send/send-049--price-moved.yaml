@@ -99,16 +99,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -159,7 +162,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)\$0\.00
+        text: (?-i)Switch to Dollar
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -167,14 +170,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)\$0\.00
+          text: (?-i)Switch to Dollar
 - runFlow:
-    label: 'story-contract: case differs: "$0.00"'
+    label: 'story-contract: case differs: "Switch to Dollar"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: \$0\.00
+          text: Switch to Dollar
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -203,72 +206,6 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)0
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)0
-- runFlow:
-    label: 'story-contract: case differs: "0"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: "0"
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)0
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)0
-- runFlow:
-    label: 'story-contract: case differs: "0"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: "0"
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)0
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)0
-- runFlow:
-    label: 'story-contract: case differs: "0"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: "0"
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
         text: (?-i)Next
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -285,6 +222,25 @@ tags:
     commands:
       - tapOn:
           text: Next
+- extendedWaitUntil:
+    visible:
+      text: Slide to send
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Slide to send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Slide to send"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
+- waitForAnimationToEnd:
+    timeout: 500
 - swipe:
     from:
       text: Slide to send
@@ -293,30 +249,36 @@ tags:
     visible:
       text: The price changed
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)The price changed
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "The price changed"'
     when:
-      visible:
-        text: The price changed
-      notVisible:
-        text: (?-i)The price changed
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: The price changed
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: The price moved, so nothing was sent\. Check the new amount and slide again\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)The price moved, so nothing was sent\. Check the new amount and slide again\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "The price moved, so nothing was sent. Check the new amount and slide again."'
     when:
-      visible:
-        text: The price moved, so nothing was sent\. Check the new amount and slide again\.
-      notVisible:
-        text: (?-i)The price moved, so nothing was sent\. Check the new amount and slide again\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: The price moved, so nothing was sent\. Check the new amount and slide again\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -343,16 +305,19 @@ tags:
     visible:
       text: Slide to send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Slide to send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Slide to send"'
     when:
-      visible:
-        text: Slide to send
-      notVisible:
-        text: (?-i)Slide to send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Slide to send
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

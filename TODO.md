@@ -98,8 +98,8 @@ further Firebase iOS updates, security fixes included. Plan the switch as real w
 
 ### E2E user stories: replace raw `dev scenario "..."` keys with plain-English preconditions
 
-- [ ] Replace all `Given dev scenario "<key>" is active` lines in `user-stories/**/*.feature`
-      with human-readable domain preconditions in `user-stories/adapter/steps/canonical.mts`
+- [x] Replace all `Given dev scenario "<key>" is active` lines in `user-stories/**/*.feature`
+      with human-readable domain preconditions in `user-stories/adapter/steps/preconditions.mts`
       (keeping the internal `dev-scenario` keys hidden inside the step matchers), and document
       this rule in `.agents/skills/blink-story-contract/SKILL.md` once the E2E green sweep is
       complete.

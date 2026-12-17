@@ -11,6 +11,6 @@ Feature: As a Blink user, I want to know an on-chain payment is coming, so that 
 
   Scenario: An on-chain payment is detected
     Given I am logged in on Home
-    And dev scenario "receive:splash:onchain" is active
+    And an on-chain payment splash confirmation is shown
     When I wait 2 seconds
     Then I see "Pending OnChain"

@@ -121,38 +121,21 @@ tags:
     visible:
       text: Accounts
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Accounts"'
-    when:
-      visible:
-        text: Accounts
-      notVisible:
-        text: (?-i)Accounts
-    commands:
-      - assertVisible:
-          text: Accounts
-- waitForAnimationToEnd:
-    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)satoshi@blink\.sv
+        text: (?-i)Accounts
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)satoshi@blink\.sv
-- runFlow:
-    label: 'story-contract: case differs: "satoshi@blink.sv"'
+    label: 'story-contract: case differs: "Accounts"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
-      - tapOn:
-          text: satoshi@blink\.sv
+      - evalScript: ${true}
+- tapOn:
+    text: satoshi@(blink\.sv|pay\.staging\.blink\.sv|staging\.blink\.sv|10\.0\.2\.2:3000)
 - extendedWaitUntil:
     visible:
       text: (.*\. )?You switched to another account[\s\S]*
@@ -161,30 +144,36 @@ tags:
     visible:
       text: Send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Receive
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Receive
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
     when:
-      visible:
-        text: Receive
-      notVisible:
-        text: (?-i)Receive
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Receive
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

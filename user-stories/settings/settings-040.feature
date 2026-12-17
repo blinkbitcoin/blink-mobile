@@ -11,7 +11,7 @@ Feature: As a Blink user, I want in-app pages to be Blink's, so that nothing els
 
   Scenario: A page on the wrong origin is refused
     Given I am logged in to a custodial account
-    And dev scenario "settings:webview-wrong-origin" is active
+    And the embedded webview loads a page on an untrusted origin
     Then the alert "Something went wrong. Please try again later." appears
     When I tap "OK"
     Then I see text "Save changes"

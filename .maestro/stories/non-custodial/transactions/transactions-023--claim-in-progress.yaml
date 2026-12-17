@@ -68,16 +68,19 @@ tags:
     visible:
       text: Unclaimed Deposits
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Unclaimed Deposits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Unclaimed Deposits"'
     when:
-      visible:
-        text: Unclaimed Deposits
-      notVisible:
-        text: (?-i)Unclaimed Deposits
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Unclaimed Deposits
+      - evalScript: ${true}
 - assertVisible:
     text: Claim now
     enabled: false

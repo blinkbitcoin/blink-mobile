@@ -10,7 +10,7 @@ Feature: As a cardholder, I want to retry a failed read, so that I see my detail
   of the screen is unaffected.
 
   Scenario: The request fails
-    Given dev scenario "card:personal-details-error" is active
+    Given updating card personal details fails
     And I am on "Blink Card"
     When I tap "Card settings"
     And I tap "Personal Details"

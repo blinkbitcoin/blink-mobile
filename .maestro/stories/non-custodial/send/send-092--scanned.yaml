@@ -97,30 +97,36 @@ tags:
     visible:
       text: Invalid QR Code
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Invalid QR Code
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Invalid QR Code"'
     when:
-      visible:
-        text: Invalid QR Code
-      notVisible:
-        text: (?-i)Invalid QR Code
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Invalid QR Code
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: This is your own wallet's address\. You can't send an on-chain payment to yourself\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)This is your own wallet's address\. You can't send an on-chain payment to yourself\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"This is your own wallet's address. You can't send an on-chain payment to yourself.\""
     when:
-      visible:
-        text: This is your own wallet's address\. You can't send an on-chain payment to yourself\.
-      notVisible:
-        text: (?-i)This is your own wallet's address\. You can't send an on-chain payment to yourself\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: This is your own wallet's address\. You can't send an on-chain payment to yourself\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

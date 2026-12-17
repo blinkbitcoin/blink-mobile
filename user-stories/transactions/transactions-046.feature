@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a name even without a username, so that the row
 
   Scenario: Counterparty without a username
     Given I am logged in to a custodial account
-    And dev scenario "transactions:fixture-list" is active
+    And sample transactions exist in my history
     When I open the transaction history
     And I tap text "IntraLedger"
     Then I see "Paid to/from"

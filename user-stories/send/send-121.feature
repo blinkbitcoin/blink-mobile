@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want a way forward after a failed quote, so 
   Scenario: Other failure
     Given my active account is non-custodial
     And my Bitcoin Balance holds 100000 sats
-    And dev scenario "send:fee-other-error" is active
+    And estimating the send fee fails with an unexpected error
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

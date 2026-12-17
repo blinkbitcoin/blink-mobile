@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want to be told when only the full balance c
 
   Scenario: Quote raised to avoid dust
     Given a Spark dollar token is configured
-    And dev scenario "convert:quote-dust" is active
+    And the conversion quote is below the dust threshold
     And I am on "Transfer funds"
     When I type "0.99" into "Dollar"
     Then the error line reads "Full balance has to be transferred."

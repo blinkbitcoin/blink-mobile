@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -157,44 +160,53 @@ tags:
     visible:
       text: Download your transaction history
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Download your transaction history
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Download your transaction history"'
     when:
-      visible:
-        text: Download your transaction history
-      notVisible:
-        text: (?-i)Download your transaction history
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Download your transaction history
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Download
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Download
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Download"'
     when:
-      visible:
-        text: Download
-      notVisible:
-        text: (?-i)Download
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Download
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Skip
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Skip
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Skip"'
     when:
-      visible:
-        text: Skip
-      notVisible:
-        text: (?-i)Skip
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Skip
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

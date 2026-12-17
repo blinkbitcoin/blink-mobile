@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want to wait for the first transfer, so that
 
   Scenario: Earlier transfer still confirming
     Given a Spark dollar token is configured
-    And dev scenario "convert:earlier-pending" is active
+    And an earlier matching conversion is still pending
     And I am on "Transfer funds"
     When I type "1000" into "Bitcoin"
     And I tap "Review transfer"

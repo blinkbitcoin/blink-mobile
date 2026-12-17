@@ -114,30 +114,36 @@ tags:
     visible:
       text: Claim now
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Claim now
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Claim now"'
     when:
-      visible:
-        text: Claim now
-      notVisible:
-        text: (?-i)Claim now
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Claim now
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Refund
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Refund
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Refund"'
     when:
-      visible:
-        text: Refund
-      notVisible:
-        text: (?-i)Refund
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Refund
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

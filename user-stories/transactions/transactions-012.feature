@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to open a transaction in a public explorer, so 
 
   Scenario: Broadcast on-chain payment
     Given I am logged in
-    And dev scenario "transactions:fixture-list" is active
+    And sample transactions exist in my history
     When I open the transaction history
     And I tap text "OnChain"
     And the user taps the arrow icon on the "Transaction Hash" row

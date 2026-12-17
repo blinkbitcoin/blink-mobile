@@ -82,16 +82,19 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -242,16 +245,19 @@ tags:
     visible:
       text: Final Confirmation
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Final Confirmation
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Final Confirmation"'
     when:
-      visible:
-        text: Final Confirmation
-      notVisible:
-        text: (?-i)Final Confirmation
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Final Confirmation
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -278,30 +284,36 @@ tags:
     visible:
       text: Card Account Closed
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card Account Closed
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Card Account Closed"'
     when:
-      visible:
-        text: Card Account Closed
-      notVisible:
-        text: (?-i)Card Account Closed
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Card Account Closed
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Your Blink Card has been permanently closed\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your Blink Card has been permanently closed\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Your Blink Card has been permanently closed."'
     when:
-      visible:
-        text: Your Blink Card has been permanently closed\.
-      notVisible:
-        text: (?-i)Your Blink Card has been permanently closed\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your Blink Card has been permanently closed\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -80,6 +80,11 @@ describe('canonical step matchers', () => {
       ],
       ['When I tap the phone Lightning address', [tap(textStartsWith('+'))], null],
       ['When I enter "50" on the keypad', [tap(text('5')), tap(text('0'))], null],
+      [
+        'When I enter "0.1" on the keypad',
+        [tap(text('0')), tap(dynamicText('.')), tap(text('1'))],
+        null,
+      ],
       ['When I clear 2 digits on the keypad', [tap(a11y('Delete')), tap(a11y('Delete'))], null],
       [
         'When I enter "50" sats on the keypad',
@@ -108,6 +113,11 @@ describe('canonical step matchers', () => {
         null,
       ],
       ['When I tap the pending deposit pill', [tap(textMatches('.*pending'))], null],
+      [
+        'When I type "bcrt1qtest" into "Bitcoin address for refund"',
+        [type('bcrt1qtest', dynamicText('bcrt1q...')), hideKeyboard()],
+        null,
+      ],
       [
         'When I accept the card subscription terms',
         [

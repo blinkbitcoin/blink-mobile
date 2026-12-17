@@ -92,16 +92,19 @@ tags:
     visible:
       text: Set amount
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set amount
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set amount"'
     when:
-      visible:
-        text: Set amount
-      notVisible:
-        text: (?-i)Set amount
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set amount
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -154,30 +157,36 @@ tags:
     visible:
       text: Send
     timeout: 180000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Receive
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Receive
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
     when:
-      visible:
-        text: Receive
-      notVisible:
-        text: (?-i)Receive
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Receive
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -243,16 +252,19 @@ tags:
     visible:
       text: Set amount
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set amount
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set amount"'
     when:
-      visible:
-        text: Set amount
-      notVisible:
-        text: (?-i)Set amount
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set amount
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -279,16 +291,19 @@ tags:
     visible:
       text: BTC
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)BTC
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "BTC"'
     when:
-      visible:
-        text: BTC
-      notVisible:
-        text: (?-i)BTC
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: BTC
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: USD

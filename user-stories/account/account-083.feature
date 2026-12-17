@@ -12,7 +12,7 @@ Feature: As a user who set a backup password, I want to enter it, so that my bac
   Scenario: An encrypted backup
     Given I am not logged in
     And non-custodial accounts are enabled
-    And dev scenario "account:cloud:restore-encrypted" is active
+    And an encrypted cloud backup exists to restore
     When I tap "Log in / Restore"
     And I tap "Non-custodial"
     And I tap "Continue"

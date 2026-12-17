@@ -83,72 +83,87 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Personal account manager
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Personal account manager
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Personal account manager"'
     when:
-      visible:
-        text: Personal account manager
-      notVisible:
-        text: (?-i)Personal account manager
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Personal account manager
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: On/Off ramping
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)On/Off ramping
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "On/Off ramping"'
     when:
-      visible:
-        text: On/Off ramping
-      notVisible:
-        text: (?-i)On/Off ramping
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: On/Off ramping
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: in 12 months
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)in 12 months
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "in 12 months"'
     when:
-      visible:
-        text: in 12 months
-      notVisible:
-        text: (?-i)in 12 months
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: in 12 months
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Some features will be available within 12 months\. The card is ready today\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Some features will be available within 12 months\. The card is ready today\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Some features will be available within 12 months. The card is ready today."'
     when:
-      visible:
-        text: Some features will be available within 12 months\. The card is ready today\.
-      notVisible:
-        text: (?-i)Some features will be available within 12 months\. The card is ready today\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Some features will be available within 12 months\. The card is ready today\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -175,16 +190,19 @@ tags:
     visible:
       text: Accept
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Accept
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Accept"'
     when:
-      visible:
-        text: Accept
-      notVisible:
-        text: (?-i)Accept
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Accept
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

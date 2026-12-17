@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to keep using the app, so that removing one acc
   account, with "You removed account …".
 
   Scenario: Removing the active profile with another saved
-    Given dev scenario "account:profiles-multi" is active
+    Given multiple saved profiles exist on this device
     And I am on the profile screen
     When I tap the remove profile icon
     And I tap "Confirm"

@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -119,30 +122,36 @@ tags:
     visible:
       text: Bitcoin
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Bitcoin
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin"'
     when:
-      visible:
-        text: Bitcoin
-      notVisible:
-        text: (?-i)Bitcoin
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Bitcoin
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Dollar receive is not available as a default receive option for non-custodial accounts\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Dollar receive is not available as a default receive option for non-custodial accounts\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Dollar receive is not available as a default receive option for non-custodial accounts."'
     when:
-      visible:
-        text: Dollar receive is not available as a default receive option for non-custodial accounts\.
-      notVisible:
-        text: (?-i)Dollar receive is not available as a default receive option for non-custodial accounts\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Dollar receive is not available as a default receive option for non-custodial accounts\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

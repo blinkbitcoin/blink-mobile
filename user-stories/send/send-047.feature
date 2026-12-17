@@ -12,7 +12,7 @@ Feature: As a Blink user, I want to see that my payment is on its way, so that a
 
   Scenario: Labels
     Given my Bitcoin Balance holds 100000 sats
-    And dev scenario "send:payment-pending" is active
+    And the payment stays pending in flight
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

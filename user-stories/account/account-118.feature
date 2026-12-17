@@ -12,6 +12,6 @@ Feature: As a trial user, I want my case named, so that I understand.
     Given I am logged in to a custodial account at Level 0
     And the non-custodial feature flag is on
     And a restricted region gate is active
-    And dev scenario "account:wind-down:trial-receive-disabled" is active
+    And custodial wind-down has disabled receiving for this trial account
     Then the modal "Migrate now to a non-custodial account" opens
     And I see text starting with "You can no longer receive funds to this trial account."

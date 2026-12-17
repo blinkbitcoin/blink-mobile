@@ -99,16 +99,19 @@ tags:
     visible:
       text: Transfer funds
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer funds
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
-      visible:
-        text: Transfer funds
-      notVisible:
-        text: (?-i)Transfer funds
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transfer funds
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -223,16 +226,19 @@ tags:
     visible:
       text: Full balance has to be transferred\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Full balance has to be transferred\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Full balance has to be transferred."'
     when:
-      visible:
-        text: Full balance has to be transferred\.
-      notVisible:
-        text: (?-i)Full balance has to be transferred\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Full balance has to be transferred\.
+      - evalScript: ${true}
 - assertVisible:
     text: Review transfer
     enabled: false

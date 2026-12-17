@@ -143,30 +143,36 @@ tags:
     visible:
       text: Order physical card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Order physical card"'
     when:
-      visible:
-        text: Order physical card
-      notVisible:
-        text: (?-i)Order physical card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Order physical card
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Privacy tip
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Privacy tip
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Privacy tip"'
     when:
-      visible:
-        text: Privacy tip
-      notVisible:
-        text: (?-i)Privacy tip
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Privacy tip
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

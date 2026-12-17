@@ -60,16 +60,19 @@ tags:
     visible:
       text: Invoice has been paid
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Invoice has been paid
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Invoice has been paid"'
     when:
-      visible:
-        text: Invoice has been paid
-      notVisible:
-        text: (?-i)Invoice has been paid
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Invoice has been paid
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -104,16 +104,19 @@ tags:
     visible:
       text: Select non-custodial mode
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select non-custodial mode
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Select non-custodial mode"'
     when:
-      visible:
-        text: Select non-custodial mode
-      notVisible:
-        text: (?-i)Select non-custodial mode
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Select non-custodial mode
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

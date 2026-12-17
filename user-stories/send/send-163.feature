@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a way on when send-all is off, so that I can st
 
   Scenario: Send-all unavailable
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:outcome:send-all-disabled" is active
+    And sending the full balance is disabled
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

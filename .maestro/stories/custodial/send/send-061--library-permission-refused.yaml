@@ -115,16 +115,19 @@ tags:
     visible:
       text: We don't have permissions to access the image library\.  Please check app settings for your platform\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)We don't have permissions to access the image library\.  Please check app settings for your platform\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"We don't have permissions to access the image library.  Please check app settings for your platform.\""
     when:
-      visible:
-        text: We don't have permissions to access the image library\.  Please check app settings for your platform\.
-      notVisible:
-        text: (?-i)We don't have permissions to access the image library\.  Please check app settings for your platform\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: We don't have permissions to access the image library\.  Please check app settings for your platform\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

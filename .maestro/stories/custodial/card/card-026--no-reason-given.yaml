@@ -82,16 +82,19 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -152,30 +155,36 @@ tags:
     visible:
       text: Decline reason
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Decline reason
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Decline reason"'
     when:
-      visible:
-        text: Decline reason
-      notVisible:
-        text: (?-i)Decline reason
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Decline reason
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Declined by the card network
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Declined by the card network
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Declined by the card network"'
     when:
-      visible:
-        text: Declined by the card network
-      notVisible:
-        text: (?-i)Declined by the card network
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Declined by the card network
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

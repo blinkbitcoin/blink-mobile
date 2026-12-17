@@ -13,7 +13,7 @@ Feature: As a user who must migrate, I want to retry the deposit check, so that 
     Given I am logged in to a custodial account
     And the non-custodial feature flag is on
     And a restricted region gate is active
-    And dev scenario "account:migration-pending-deposit-gated" is active
+    And I have a pending deposit blocking migration in a gated region
     When I open Settings and tap "Move to non-custodial"
     Then the modal "There is a pending deposit to your account" opens
     When I tap "OK"

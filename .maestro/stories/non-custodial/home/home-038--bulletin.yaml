@@ -60,74 +60,89 @@ tags:
     visible:
       text: Send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Receive
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Receive
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
     when:
-      visible:
-        text: Receive
-      notVisible:
-        text: (?-i)Receive
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Receive
+      - evalScript: ${true}
 - swipe:
     direction: UP
 - extendedWaitUntil:
     visible:
       text: Update your cloud backup
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Update your cloud backup
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Update your cloud backup"'
     when:
-      visible:
-        text: Update your cloud backup
-      notVisible:
-        text: (?-i)Update your cloud backup
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Update your cloud backup
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Back up again
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Back up again
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Back up again"'
     when:
-      visible:
-        text: Back up again
-      notVisible:
-        text: (?-i)Back up again
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Back up again
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

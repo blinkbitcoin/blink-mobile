@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want to retry after a dropped connection, so
   Scenario: Non-custodial network error
     Given my active account is non-custodial
     And my Bitcoin Balance holds 100000 sats
-    And dev scenario "send:fee-network-error" is active
+    And estimating the send fee fails with a network error
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

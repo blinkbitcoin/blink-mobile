@@ -78,44 +78,53 @@ tags:
     visible:
       text: Card Replacement
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card Replacement
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Card Replacement"'
     when:
-      visible:
-        text: Card Replacement
-      notVisible:
-        text: (?-i)Card Replacement
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Card Replacement
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Annual fee
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Annual fee
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Annual fee"'
     when:
-      visible:
-        text: Annual fee
-      notVisible:
-        text: (?-i)Annual fee
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Annual fee
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: The Blink Card has no annual fee
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)The Blink Card has no annual fee
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "The Blink Card has no annual fee"'
     when:
-      visible:
-        text: The Blink Card has no annual fee
-      notVisible:
-        text: (?-i)The Blink Card has no annual fee
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: The Blink Card has no annual fee
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

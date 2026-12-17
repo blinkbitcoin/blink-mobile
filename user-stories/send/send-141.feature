@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to lower the amount without re-entering the rec
 
   Scenario: Change amount
     Given my Bitcoin Balance holds 50000 sats
-    And dev scenario "send:onchain-fee:500" is active
+    And the on-chain network fee is 500 sats
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

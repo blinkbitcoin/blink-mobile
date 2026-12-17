@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want to retry from the notice, so that I do 
 
   Scenario: Wallet back online
     Given a Spark dollar token is configured
-    And dev scenario "sc:offline" is active
+    And the non-custodial wallet is offline
     And I am on "Home"
     When I tap "Transfer"
     And I tap "Try again"

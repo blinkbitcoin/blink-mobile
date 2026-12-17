@@ -9,7 +9,7 @@ Feature: As a Blink user, I want an expired invoice named, so that I ask for a n
   An expired invoice reads "This invoice has expired. Please generate a new invoice."
 
   Scenario: Expired invoice
-    Given dev scenario "send:clipboard:expired" is active
+    Given the clipboard contains an expired invoice
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

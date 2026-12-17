@@ -75,16 +75,19 @@ tags:
     visible:
       text: Transaction History
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transaction History
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
-      visible:
-        text: Transaction History
-      notVisible:
-        text: (?-i)Transaction History
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transaction History
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -111,30 +114,36 @@ tags:
     visible:
       text: Description
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Description
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Description"'
     when:
-      visible:
-        text: Description
-      notVisible:
-        text: (?-i)Description
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Description
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Thanks for lunch
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Thanks for lunch
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Thanks for lunch"'
     when:
-      visible:
-        text: Thanks for lunch
-      notVisible:
-        text: (?-i)Thanks for lunch
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Thanks for lunch
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

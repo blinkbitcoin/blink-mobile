@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want a failed switch told, so that I know th
   Scenario: The toggle fails
     Given my active account is non-custodial
     And a Spark dollar token is configured
-    And dev scenario "settings:stable-balance-fail" is active
+    And updating Stable Balance settings fails
     When I tap "Stable Balance" in Settings
     And I tap "Active"
     Then the toast "Could not update Stable Balance. Please try again." appears

@@ -97,16 +97,19 @@ tags:
     visible:
       text: Select preferred login method\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select preferred login method\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
-      visible:
-        text: Select preferred login method\.
-      notVisible:
-        text: (?-i)Select preferred login method\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Select preferred login method\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -201,30 +204,36 @@ tags:
     visible:
       text: Invalid phone number\. Are you sure you entered the right number\?
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Invalid phone number\. Are you sure you entered the right number\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Invalid phone number. Are you sure you entered the right number?"'
     when:
-      visible:
-        text: Invalid phone number\. Are you sure you entered the right number\?
-      notVisible:
-        text: (?-i)Invalid phone number\. Are you sure you entered the right number\?
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Invalid phone number\. Are you sure you entered the right number\?
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Need help\? Contact us\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Need help\? Contact us\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Need help? Contact us."'
     when:
-      visible:
-        text: Need help\? Contact us\.
-      notVisible:
-        text: (?-i)Need help\? Contact us\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Need help\? Contact us\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

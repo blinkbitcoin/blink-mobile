@@ -111,16 +111,19 @@ tags:
     visible:
       text: Terms and Conditions
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Terms and Conditions
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Terms and Conditions"'
     when:
-      visible:
-        text: Terms and Conditions
-      notVisible:
-        text: (?-i)Terms and Conditions
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Terms and Conditions
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -147,16 +150,19 @@ tags:
     visible:
       text: Select preferred login method\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select preferred login method\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
-      visible:
-        text: Select preferred login method\.
-      notVisible:
-        text: (?-i)Select preferred login method\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Select preferred login method\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

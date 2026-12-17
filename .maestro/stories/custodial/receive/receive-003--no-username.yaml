@@ -92,20 +92,27 @@ tags:
     visible:
       text: Set amount
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set amount
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set amount"'
     when:
-      visible:
-        text: Set amount
-      notVisible:
-        text: (?-i)Set amount
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set amount
+      - evalScript: ${true}
 - swipe:
     from:
       text: QR-Code
     direction: LEFT
+- extendedWaitUntil:
+    visible: __story_contract_sleep__
+    timeout: 2000
+    optional: true
 - swipe:
     from:
       text: QR-Code
@@ -114,30 +121,36 @@ tags:
     visible:
       text: Set your username to accept via Paycode QR \(LNURL\) and Lightning Address
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set your username to accept via Paycode QR \(LNURL\) and Lightning Address
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set your username to accept via Paycode QR (LNURL) and Lightning Address"'
     when:
-      visible:
-        text: Set your username to accept via Paycode QR \(LNURL\) and Lightning Address
-      notVisible:
-        text: (?-i)Set your username to accept via Paycode QR \(LNURL\) and Lightning Address
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set your username to accept via Paycode QR \(LNURL\) and Lightning Address
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Set Username
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set Username
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set Username"'
     when:
-      visible:
-        text: Set Username
-      notVisible:
-        text: (?-i)Set Username
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set Username
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

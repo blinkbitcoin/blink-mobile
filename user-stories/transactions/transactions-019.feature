@@ -11,6 +11,6 @@ Feature: As a non-custodial user, I want to know why a deposit is stuck, so that
 
   Scenario: Fees too high
     Given my active account is non-custodial
-    And dev scenario "sc:unclaimed:fee" is active
+    And the unclaimed deposit has a high claim fee
     When I tap the unclaimed deposits banner
     Then I see text "Network fees are too high to claim (3000 sats required). Try again later or refund to an on-chain address."

@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -157,16 +160,19 @@ tags:
     visible:
       text: Deactivate Stable Balance
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Deactivate Stable Balance
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Deactivate Stable Balance"'
     when:
-      visible:
-        text: Deactivate Stable Balance
-      notVisible:
-        text: (?-i)Deactivate Stable Balance
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Deactivate Stable Balance
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -193,16 +199,19 @@ tags:
     visible:
       text: Your wallet is holding USD via USDB\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your wallet is holding USD via USDB\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Your wallet is holding USD via USDB."'
     when:
-      visible:
-        text: Your wallet is holding USD via USDB\.
-      notVisible:
-        text: (?-i)Your wallet is holding USD via USDB\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your wallet is holding USD via USDB\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

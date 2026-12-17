@@ -10,7 +10,7 @@ Feature: As a cardholder, I want to reach the wallet from the settings, so that 
   shown. The same button appears on the card's status screens.
 
   Scenario: Opening the screen
-    Given dev scenario "card:mobile-wallet" is active
+    Given mobile wallet provisioning is available for the card
     And I am on "Card settings"
     When I tap text "Add to Google Pay"
     Then I see "Add your card"

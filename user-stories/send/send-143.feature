@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a send-all that would leave nothing refused, so
 
   Scenario: Fee swallows it
     Given my Bitcoin Balance holds 1000 sats
-    And dev scenario "send:onchain-fee:2000" is active
+    And the on-chain network fee is 2000 sats
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

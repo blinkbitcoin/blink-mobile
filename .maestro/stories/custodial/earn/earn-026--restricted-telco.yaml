@@ -108,16 +108,19 @@ tags:
     visible:
       text: Telco restricted
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Telco restricted
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Telco restricted"'
     when:
-      visible:
-        text: Telco restricted
-      notVisible:
-        text: (?-i)Telco restricted
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Telco restricted
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -144,16 +147,19 @@ tags:
     visible:
       text: Learn
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Learn
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Learn"'
     when:
-      visible:
-        text: Learn
-      notVisible:
-        text: (?-i)Learn
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Learn
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

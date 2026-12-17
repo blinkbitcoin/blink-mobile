@@ -99,16 +99,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -311,30 +314,36 @@ tags:
     visible:
       text: Fee
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Fee
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Fee"'
     when:
-      visible:
-        text: Fee
-      notVisible:
-        text: (?-i)Fee
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Fee
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: \*This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)\*This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "*This is the maximum fee you will be charged for this transaction.  It may end up being less once the payment has been made."'
     when:
-      visible:
-        text: \*This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
-      notVisible:
-        text: (?-i)\*This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: \*This is the maximum fee you will be charged for this transaction\.  It may end up being less once the payment has been made\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -143,16 +143,19 @@ tags:
     visible:
       text: Order physical card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Order physical card"'
     when:
-      visible:
-        text: Order physical card
-      notVisible:
-        text: (?-i)Order physical card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Order physical card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -196,58 +199,70 @@ tags:
     visible:
       text: Confirm your order
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Confirm your order
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Confirm your order"'
     when:
-      visible:
-        text: Confirm your order
-      notVisible:
-        text: (?-i)Confirm your order
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Confirm your order
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Order summary
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Order summary
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Order summary"'
     when:
-      visible:
-        text: Order summary
-      notVisible:
-        text: (?-i)Order summary
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Order summary
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Card design
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card design
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Card design"'
     when:
-      visible:
-        text: Card design
-      notVisible:
-        text: (?-i)Card design
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Card design
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Blink Orange
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Orange
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Orange"'
     when:
-      visible:
-        text: Blink Orange
-      notVisible:
-        text: (?-i)Blink Orange
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Orange
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -291,30 +306,36 @@ tags:
     visible:
       text: Your physical card is on the way!
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your physical card is on the way!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Your physical card is on the way!"'
     when:
-      visible:
-        text: Your physical card is on the way!
-      notVisible:
-        text: (?-i)Your physical card is on the way!
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your physical card is on the way!
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Create PIN
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Create PIN
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Create PIN"'
     when:
-      visible:
-        text: Create PIN
-      notVisible:
-        text: (?-i)Create PIN
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Create PIN
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

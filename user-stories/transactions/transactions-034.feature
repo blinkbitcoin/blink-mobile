@@ -10,7 +10,7 @@ Feature: As a Blink user, I want only money that arrived highlighted, so that my
 
   Scenario: Sent payments are not highlighted
     Given I am logged in
-    And dev scenario "transactions:fixture-list" is active
+    And sample transactions exist in my history
     When I open the transaction history
     Then I see "Transaction History"
     And I see text "1,000"

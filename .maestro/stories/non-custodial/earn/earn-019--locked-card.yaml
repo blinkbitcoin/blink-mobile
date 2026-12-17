@@ -77,16 +77,19 @@ tags:
     visible:
       text: "To unlock, answer the question:"
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: "(?-i)To unlock, answer the question:"
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "To unlock, answer the question:"'
     when:
-      visible:
-        text: "To unlock, answer the question:"
-      notVisible:
-        text: "(?-i)To unlock, answer the question:"
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: "To unlock, answer the question:"
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

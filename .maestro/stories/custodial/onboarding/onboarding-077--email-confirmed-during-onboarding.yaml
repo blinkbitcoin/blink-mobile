@@ -144,30 +144,36 @@ tags:
     visible:
       text: Email verified
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Email verified
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Email verified"'
     when:
-      visible:
-        text: Email verified
-      notVisible:
-        text: (?-i)Email verified
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Email verified
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: hal@finney\.org
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)hal@finney\.org
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "hal@finney.org"'
     when:
-      visible:
-        text: hal@finney\.org
-      notVisible:
-        text: (?-i)hal@finney\.org
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: hal@finney\.org
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

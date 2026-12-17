@@ -184,18 +184,6 @@ tags:
     visible:
       text: Restore wallet
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Restore wallet"'
-    when:
-      visible:
-        text: Restore wallet
-      notVisible:
-        text: (?-i)Restore wallet
-    commands:
-      - assertVisible:
-          text: Restore wallet
-- waitForAnimationToEnd:
-    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
@@ -204,32 +192,50 @@ tags:
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Restore wallet
-- runFlow:
     label: 'story-contract: case differs: "Restore wallet"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
+      - evalScript: ${true}
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Restore wallet button
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
       - tapOn:
-          text: Restore wallet
+          text: (?-i)Restore wallet button
+- runFlow:
+    label: 'story-contract: case differs: "Restore wallet button"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Restore wallet button
 - extendedWaitUntil:
     visible:
       text: Accept
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Accept
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Accept"'
     when:
-      visible:
-        text: Accept
-      notVisible:
-        text: (?-i)Accept
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Accept
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -256,16 +262,19 @@ tags:
     visible:
       text: Welcome to non-custodial Blink
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Welcome to non-custodial Blink
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Welcome to non-custodial Blink"'
     when:
-      visible:
-        text: Welcome to non-custodial Blink
-      notVisible:
-        text: (?-i)Welcome to non-custodial Blink
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Welcome to non-custodial Blink
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

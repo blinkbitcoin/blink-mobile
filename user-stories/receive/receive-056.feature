@@ -11,6 +11,6 @@ Feature: As a Blink user, I want a failed request said plainly, so that I ask th
 
   Scenario: Error
     Given I am logged in
-    And dev scenario "receive:invoice-error" is active
+    And creating a receive invoice fails
     When I tap "Receive"
     Then I see "Failed to generate invoice. Please contact support if this problem persists."

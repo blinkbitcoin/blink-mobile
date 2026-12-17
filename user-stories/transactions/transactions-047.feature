@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a late batch told as imminent, so that I keep w
 
   Scenario: Estimate reached
     Given I am logged in
-    And dev scenario "transactions:fixture-list" is active
+    And sample transactions exist in my history
     When I open the transaction history
     And I tap text "Late send"
     Then I see text "Your transaction is queued. It should appear in the mempool momentarily."

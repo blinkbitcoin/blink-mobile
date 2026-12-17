@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to retry an unreachable recipient, so that a bl
 
   Scenario: Fetch fails
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:lnurl:fetch-fail" is active
+    And fetching the LNURL invoice fails
     And I am on "Send"
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"

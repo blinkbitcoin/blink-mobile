@@ -89,16 +89,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -188,16 +191,19 @@ tags:
     visible:
       text: Couldn't reach the address server\. Try again in a moment\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Couldn't reach the address server\. Try again in a moment\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"Couldn't reach the address server. Try again in a moment.\""
     when:
-      visible:
-        text: Couldn't reach the address server\. Try again in a moment\.
-      notVisible:
-        text: (?-i)Couldn't reach the address server\. Try again in a moment\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Couldn't reach the address server\. Try again in a moment\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

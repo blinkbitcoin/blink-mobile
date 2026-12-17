@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -245,44 +248,53 @@ tags:
     visible:
       text: This screen stays hidden because screenshot protection could not be turned on\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)This screen stays hidden because screenshot protection could not be turned on\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "This screen stays hidden because screenshot protection could not be turned on."'
     when:
-      visible:
-        text: This screen stays hidden because screenshot protection could not be turned on\.
-      notVisible:
-        text: (?-i)This screen stays hidden because screenshot protection could not be turned on\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: This screen stays hidden because screenshot protection could not be turned on\.
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Try Again
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Try Again
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Try Again"'
     when:
-      visible:
-        text: Try Again
-      notVisible:
-        text: (?-i)Try Again
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Try Again
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Back
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Back
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Back"'
     when:
-      visible:
-        text: Back
-      notVisible:
-        text: (?-i)Back
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Back
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -309,16 +321,19 @@ tags:
     visible:
       text: Keep your backup phrase secret!
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Keep your backup phrase secret!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Keep your backup phrase secret!"'
     when:
-      visible:
-        text: Keep your backup phrase secret!
-      notVisible:
-        text: (?-i)Keep your backup phrase secret!
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Keep your backup phrase secret!
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

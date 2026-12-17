@@ -53,16 +53,19 @@ tags:
     visible:
       text: Send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
@@ -100,30 +103,36 @@ tags:
     visible:
       text: Receiving Balance
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Receiving Balance
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Receiving Balance"'
     when:
-      visible:
-        text: Receiving Balance
-      notVisible:
-        text: (?-i)Receiving Balance
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Receiving Balance
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Date
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Date
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Date"'
     when:
-      visible:
-        text: Date
-      notVisible:
-        text: (?-i)Date
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Date
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -111,44 +111,53 @@ tags:
     visible:
       text: Operator unreachable
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Operator unreachable
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Operator unreachable"'
     when:
-      visible:
-        text: Operator unreachable
-      notVisible:
-        text: (?-i)Operator unreachable
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Operator unreachable
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Try again later
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Try again later
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Try again later"'
     when:
-      visible:
-        text: Try again later
-      notVisible:
-        text: (?-i)Try again later
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Try again later
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Close
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Close
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Close"'
     when:
-      visible:
-        text: Close
-      notVisible:
-        text: (?-i)Close
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Close
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

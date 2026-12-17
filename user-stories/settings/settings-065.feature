@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want an outage told apart, so that I do not 
 
   Scenario: The address server does not answer
     Given my active account is non-custodial
-    And dev scenario "account:backed-up" is active
+    And my wallet is already backed up
     And the address server is down
     When I open Settings and tap "Create Lightning address"
     And I tap text "SatoshiNakamoto"

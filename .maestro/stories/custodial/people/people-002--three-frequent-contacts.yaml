@@ -53,58 +53,70 @@ tags:
     visible:
       text: Frequent Contacts
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Frequent Contacts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Frequent Contacts"'
     when:
-      visible:
-        text: Frequent Contacts
-      notVisible:
-        text: (?-i)Frequent Contacts
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Frequent Contacts
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: maria@10\.0\.2\.2:3000
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)maria@10\.0\.2\.2:3000
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
     when:
-      visible:
-        text: maria@10\.0\.2\.2:3000
-      notVisible:
-        text: (?-i)maria@10\.0\.2\.2:3000
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: maria@10\.0\.2\.2:3000
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: jose@10\.0\.2\.2:3000
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)jose@10\.0\.2\.2:3000
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "jose@10.0.2.2:3000"'
     when:
-      visible:
-        text: jose@10\.0\.2\.2:3000
-      notVisible:
-        text: (?-i)jose@10\.0\.2\.2:3000
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: jose@10\.0\.2\.2:3000
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: ana@10\.0\.2\.2:3000
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)ana@10\.0\.2\.2:3000
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "ana@10.0.2.2:3000"'
     when:
-      visible:
-        text: ana@10\.0\.2\.2:3000
-      notVisible:
-        text: (?-i)ana@10\.0\.2\.2:3000
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: ana@10\.0\.2\.2:3000
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -126,16 +138,19 @@ tags:
     visible:
       text: View all contacts
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)View all contacts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "View all contacts"'
     when:
-      visible:
-        text: View all contacts
-      notVisible:
-        text: (?-i)View all contacts
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: View all contacts
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

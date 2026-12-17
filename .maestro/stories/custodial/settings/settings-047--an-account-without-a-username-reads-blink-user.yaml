@@ -75,44 +75,53 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Blink User
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink User
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink User"'
     when:
-      visible:
-        text: Blink User
-      notVisible:
-        text: (?-i)Blink User
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink User
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Custodial account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Custodial account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Custodial account"'
     when:
-      visible:
-        text: Custodial account
-      notVisible:
-        text: (?-i)Custodial account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Custodial account
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Custodial account

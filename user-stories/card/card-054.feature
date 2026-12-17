@@ -10,7 +10,7 @@ Feature: As an investor, I want a failed invoice explained, so that I know to tr
   support if this problem persists." and the button stays for another try.
 
   Scenario: The invoice fails
-    Given dev scenario "card:invest:invoice-fail" is active
+    Given creating the card investment invoice fails
     When I open the deep link "blink://card"
     Then I see "Transfer your investment"
     When I tap "Continue"

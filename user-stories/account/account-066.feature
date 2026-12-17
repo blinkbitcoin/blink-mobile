@@ -13,7 +13,7 @@ Feature: As a new non-custodial user, I want to retry, so that a hiccup does not
     Given I am not logged in
     And non-custodial accounts are enabled
     And an unrestricted region is active
-    And dev scenario "account:wallet-create-fail" is active
+    And creating the wallet fails
     When I tap "Create new account"
     And I tap "Non-custodial"
     And I tap "Continue"

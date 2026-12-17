@@ -92,30 +92,36 @@ tags:
     visible:
       text: Sign in required
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Sign in required
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Sign in required"'
     when:
-      visible:
-        text: Sign in required
-      notVisible:
-        text: (?-i)Sign in required
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Sign in required
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Sign in to your custodial account to use Circles\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Sign in to your custodial account to use Circles\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Sign in to your custodial account to use Circles."'
     when:
-      visible:
-        text: Sign in to your custodial account to use Circles\.
-      notVisible:
-        text: (?-i)Sign in to your custodial account to use Circles\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Sign in to your custodial account to use Circles\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

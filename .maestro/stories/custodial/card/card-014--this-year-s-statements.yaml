@@ -82,16 +82,19 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -118,44 +121,53 @@ tags:
     visible:
       text: Select year
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select year
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Select year"'
     when:
-      visible:
-        text: Select year
-      notVisible:
-        text: (?-i)Select year
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Select year
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Current statement
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Current statement
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Current statement"'
     when:
-      visible:
-        text: Current statement
-      notVisible:
-        text: (?-i)Current statement
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Current statement
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Monthly statements
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Monthly statements
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Monthly statements"'
     when:
-      visible:
-        text: Monthly statements
-      notVisible:
-        text: (?-i)Monthly statements
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Monthly statements
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

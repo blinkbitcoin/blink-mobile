@@ -60,16 +60,19 @@ tags:
     visible:
       text: Protect your funds with an authenticator
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Protect your funds with an authenticator
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Protect your funds with an authenticator"'
     when:
-      visible:
-        text: Protect your funds with an authenticator
-      notVisible:
-        text: (?-i)Protect your funds with an authenticator
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Protect your funds with an authenticator
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -185,16 +185,19 @@ tags:
     visible:
       text: You've completed
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)You've completed
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"You've completed\""
     when:
-      visible:
-        text: You've completed
-      notVisible:
-        text: (?-i)You've completed
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: You've completed
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

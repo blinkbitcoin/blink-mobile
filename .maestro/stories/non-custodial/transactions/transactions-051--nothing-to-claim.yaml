@@ -90,16 +90,19 @@ tags:
     visible:
       text: Unable to claim this deposit
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Unable to claim this deposit
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Unable to claim this deposit"'
     when:
-      visible:
-        text: Unable to claim this deposit
-      notVisible:
-        text: (?-i)Unable to claim this deposit
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Unable to claim this deposit
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

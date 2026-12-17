@@ -92,30 +92,36 @@ tags:
     visible:
       text: All Contacts
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)All Contacts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "All Contacts"'
     when:
-      visible:
-        text: All Contacts
-      notVisible:
-        text: (?-i)All Contacts
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: All Contacts
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: All Contacts
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)All Contacts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "All Contacts"'
     when:
-      visible:
-        text: All Contacts
-      notVisible:
-        text: (?-i)All Contacts
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: All Contacts
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

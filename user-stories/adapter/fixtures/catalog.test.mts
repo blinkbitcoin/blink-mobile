@@ -9,6 +9,9 @@ const noBackend = {
   admin: async () => ({}),
   payInvoice: async () => {},
   releaseUsername: async () => {},
+  createDeviceAccount: async () => '',
+  enableQuizRewards: async () => {},
+  completeAllQuizzes: async () => {},
 };
 
 describe('fixture catalog', () => {

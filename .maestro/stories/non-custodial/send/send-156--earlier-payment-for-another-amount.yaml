@@ -99,16 +99,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -285,6 +288,25 @@ tags:
     commands:
       - tapOn:
           text: Next
+- extendedWaitUntil:
+    visible:
+      text: Slide to send
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Slide to send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Slide to send"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
+- waitForAnimationToEnd:
+    timeout: 500
 - swipe:
     from:
       text: Slide to send
@@ -293,45 +315,54 @@ tags:
     visible:
       text: Your earlier payment to this destination already went through, for a different amount\. Check it before sending again\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your earlier payment to this destination already went through, for a different amount\. Check it before sending again\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Your earlier payment to this destination already went through, for a different amount. Check it before sending again."'
     when:
-      visible:
-        text: Your earlier payment to this destination already went through, for a different amount\. Check it before sending again\.
-      notVisible:
-        text: (?-i)Your earlier payment to this destination already went through, for a different amount\. Check it before sending again\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your earlier payment to this destination already went through, for a different amount\. Check it before sending again\.
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Home
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Home
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Home"'
     when:
-      visible:
-        text: Home
-      notVisible:
-        text: (?-i)Home
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Home
+      - evalScript: ${true}
 - back
 - extendedWaitUntil:
     visible:
       text: View transaction
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)View transaction
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "View transaction"'
     when:
-      visible:
-        text: View transaction
-      notVisible:
-        text: (?-i)View transaction
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: View transaction
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

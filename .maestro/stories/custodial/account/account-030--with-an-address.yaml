@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -157,44 +160,53 @@ tags:
     visible:
       text: Keep receiving as usual
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Keep receiving as usual
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Keep receiving as usual"'
     when:
-      visible:
-        text: Keep receiving as usual
-      notVisible:
-        text: (?-i)Keep receiving as usual
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Keep receiving as usual
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Your LN address
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your LN address
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Your LN address"'
     when:
-      visible:
-        text: Your LN address
-      notVisible:
-        text: (?-i)Your LN address
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your LN address
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: satoshi@10\.0\.2\.2:3000
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)satoshi@10\.0\.2\.2:3000
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "satoshi@10.0.2.2:3000"'
     when:
-      visible:
-        text: satoshi@10\.0\.2\.2:3000
-      notVisible:
-        text: (?-i)satoshi@10\.0\.2\.2:3000
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: satoshi@10\.0\.2\.2:3000
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -221,16 +233,19 @@ tags:
     visible:
       text: We got you covered
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)We got you covered
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "We got you covered"'
     when:
-      visible:
-        text: We got you covered
-      notVisible:
-        text: (?-i)We got you covered
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: We got you covered
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -257,16 +272,19 @@ tags:
     visible:
       text: What does it mean to move to non-custodial\?
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)What does it mean to move to non-custodial\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "What does it mean to move to non-custodial?"'
     when:
-      visible:
-        text: What does it mean to move to non-custodial\?
-      notVisible:
-        text: (?-i)What does it mean to move to non-custodial\?
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: What does it mean to move to non-custodial\?
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

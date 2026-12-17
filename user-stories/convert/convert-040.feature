@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a spinner rather than a blank screen, so that I
   does not land on an empty area.
 
   Scenario: Region check still pending
-    Given dev scenario "convert:region-pending" is active
+    Given the conversion region check stays pending
     And I am on "Home"
     When I tap "Transfer"
     Then I see "Transfer funds"

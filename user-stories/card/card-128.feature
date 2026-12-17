@@ -11,7 +11,7 @@ Feature: As a cardholder, I want the reliable delivery chosen for me, so that my
   in 3-7 business days comes chosen, "FREE" while remote configuration sets its price at zero.
 
   Scenario: The delivery options
-    Given dev scenario "card:physical" is active
+    Given I have a physical Blink Card
     And I am on "Card settings"
     When I scroll to and tap "Replace card"
     And I tap "Lost card"

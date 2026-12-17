@@ -13,7 +13,7 @@ Feature: As a cardholder, I want my card in my phone's wallet, so that I can tap
 
   Scenario: Adding the card
     Given a Blink Card backend is available
-    And dev scenario "card:add-to-wallet" is active
+    And adding the card to the device wallet is available
     When I tap "Card"
     Then I see "Add your card"
     And I see "Add your Blink Card to your mobile wallet for quick and secure payments"

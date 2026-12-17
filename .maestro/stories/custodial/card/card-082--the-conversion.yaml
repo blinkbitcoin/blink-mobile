@@ -82,16 +82,19 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -152,58 +155,70 @@ tags:
     visible:
       text: Bitcoin rate
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Bitcoin rate
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin rate"'
     when:
-      visible:
-        text: Bitcoin rate
-      notVisible:
-        text: (?-i)Bitcoin rate
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Bitcoin rate
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Bitcoin spent
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Bitcoin spent
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin spent"'
     when:
-      visible:
-        text: Bitcoin spent
-      notVisible:
-        text: (?-i)Bitcoin spent
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Bitcoin spent
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Conversion fee
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Conversion fee
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Conversion fee"'
     when:
-      visible:
-        text: Conversion fee
-      notVisible:
-        text: (?-i)Conversion fee
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Conversion fee
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: ---
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)---
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "---"'
     when:
-      visible:
-        text: ---
-      notVisible:
-        text: (?-i)---
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: ---
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

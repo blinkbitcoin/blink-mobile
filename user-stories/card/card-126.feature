@@ -9,7 +9,7 @@ Feature: As a cardholder, I want a damaged card to keep working, so that I can p
   "Damaged card" does not lock the current card, which stays usable until the new one arrives.
 
   Scenario: A damaged card
-    Given dev scenario "card:physical" is active
+    Given I have a physical Blink Card
     And I am on "Card settings"
     When I scroll to "Replace card"
     And I tap "Replace card"

@@ -104,16 +104,19 @@ tags:
     visible:
       text: Select preferred login method\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select preferred login method\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
-      visible:
-        text: Select preferred login method\.
-      notVisible:
-        text: (?-i)Select preferred login method\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Select preferred login method\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -162,7 +165,7 @@ tags:
     text: \+.*
 - waitForAnimationToEnd:
     timeout: 500
-- inputText: el salvador
+- inputText: salv
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -237,30 +240,36 @@ tags:
     visible:
       text: Send Again
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send Again
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send Again"'
     when:
-      visible:
-        text: Send Again
-      notVisible:
-        text: (?-i)Send Again
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send Again
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: You selected to receive the code via SMS\. You can try receiving via WhatsApp instead
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)You selected to receive the code via SMS\. You can try receiving via WhatsApp instead
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "You selected to receive the code via SMS. You can try receiving via WhatsApp instead"'
     when:
-      visible:
-        text: You selected to receive the code via SMS\. You can try receiving via WhatsApp instead
-      notVisible:
-        text: (?-i)You selected to receive the code via SMS\. You can try receiving via WhatsApp instead
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: You selected to receive the code via SMS\. You can try receiving via WhatsApp instead
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -39,16 +39,19 @@ tags:
     visible:
       text: No cards available
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)No cards available
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "No cards available"'
     when:
-      visible:
-        text: No cards available
-      notVisible:
-        text: (?-i)No cards available
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: No cards available
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

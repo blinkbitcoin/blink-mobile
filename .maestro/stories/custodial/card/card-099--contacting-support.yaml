@@ -104,16 +104,19 @@ tags:
     visible:
       text: Card settings
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Card settings"'
     when:
-      visible:
-        text: Card settings
-      notVisible:
-        text: (?-i)Card settings
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Card settings
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -135,16 +138,19 @@ tags:
     visible:
       text: Contact Support
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Contact Support
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Contact Support"'
     when:
-      visible:
-        text: Contact Support
-      notVisible:
-        text: (?-i)Contact Support
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Contact Support
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

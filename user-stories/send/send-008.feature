@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a pasted destination checked immediately, so th
 
   Scenario: Valid paste
     Given I have contacts "maria"
-    And dev scenario "send:clipboard:maria" is active
+    And the clipboard contains the username maria
     And I am on "Send"
     When I tap "Paste"
     Then I see "Next"

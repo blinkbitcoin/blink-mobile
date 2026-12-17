@@ -68,16 +68,19 @@ tags:
     visible:
       text: Bitcoin address for refund
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Bitcoin address for refund
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin address for refund"'
     when:
-      visible:
-        text: Bitcoin address for refund
-      notVisible:
-        text: (?-i)Bitcoin address for refund
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Bitcoin address for refund
+      - evalScript: ${true}
 - assertVisible:
     text: Refund now
     enabled: false

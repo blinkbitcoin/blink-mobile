@@ -92,16 +92,19 @@ tags:
     visible:
       text: All Contacts
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)All Contacts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "All Contacts"'
     when:
-      visible:
-        text: All Contacts
-      notVisible:
-        text: (?-i)All Contacts
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: All Contacts
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -150,30 +153,36 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: maria@10\.0\.2\.2:3000
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)maria@10\.0\.2\.2:3000
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "maria@10.0.2.2:3000"'
     when:
-      visible:
-        text: maria@10\.0\.2\.2:3000
-      notVisible:
-        text: (?-i)maria@10\.0\.2\.2:3000
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: maria@10\.0\.2\.2:3000
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

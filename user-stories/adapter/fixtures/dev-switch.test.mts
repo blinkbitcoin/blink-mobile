@@ -33,9 +33,18 @@ describe('dev-switch fixture', () => {
       choice: 'On',
       nearby: 'true',
     });
+    assert.deepEqual(await devSwitchFixture({ name: 'dev-scenario', on: 'card:active' }), {
+      flag: 'Apply dev scenario',
+      choice: 'Apply dev scenario',
+      scenario: 'card:active',
+    });
   });
 
   it('refuses a switch it does not know, or a state that is not true or false', async () => {
+    await assert.rejects(
+      devSwitchFixture({ name: 'dev-scenario' }),
+      /dev-scenario requires a scenario key/,
+    );
     await assert.rejects(devSwitchFixture({ name: 'x', on: 'true' }), /no switch "x"/);
     await assert.rejects(devSwitchFixture({ on: 'true' }), /no switch "undefined"/);
     await assert.rejects(devSwitchFixture({ name: 'non-custodial' }), /not "undefined"/);

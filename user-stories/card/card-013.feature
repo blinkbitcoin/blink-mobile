@@ -11,7 +11,7 @@ Feature: As a cardholder, I want to cap my spending, so that a stolen card canno
   confirms with "Limit updated successfully".
 
   Scenario: Changing the daily limit
-    Given dev scenario "card:no-limits" is active
+    Given my Blink Card has no spending limits set
     And I am on "Card limits"
     When I type "2500" into "Daily spending"
     And I hide the keyboard

@@ -99,30 +99,36 @@ tags:
     visible:
       text: Set amount
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set amount
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set amount"'
     when:
-      visible:
-        text: Set amount
-      notVisible:
-        text: (?-i)Set amount
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set amount
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Please wait until the conversion is done
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Please wait until the conversion is done
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Please wait until the conversion is done"'
     when:
-      visible:
-        text: Please wait until the conversion is done
-      notVisible:
-        text: (?-i)Please wait until the conversion is done
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Please wait until the conversion is done
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

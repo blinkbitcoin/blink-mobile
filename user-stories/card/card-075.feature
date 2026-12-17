@@ -11,7 +11,7 @@ Feature: As a cardholder, I want the secrets fetched only when I look, so that t
   Again", and "Card number" and "CVV" read "—".
 
   Scenario: The number cannot be fetched
-    Given dev scenario "card:secrets-error" is active
+    Given loading sensitive card details fails
     And I am on "Security and Privacy" with "PIN code" on
     When I press back
     And I press back

@@ -92,16 +92,19 @@ tags:
     visible:
       text: All Contacts
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)All Contacts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "All Contacts"'
     when:
-      visible:
-        text: All Contacts
-      notVisible:
-        text: (?-i)All Contacts
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: All Contacts
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -128,16 +131,19 @@ tags:
     visible:
       text: maria@blink\.sv
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)maria@blink\.sv
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "maria@blink.sv"'
     when:
-      visible:
-        text: maria@blink\.sv
-      notVisible:
-        text: (?-i)maria@blink\.sv
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: maria@blink\.sv
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

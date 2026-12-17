@@ -53,30 +53,36 @@ tags:
     visible:
       text: Custodial account required
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Custodial account required
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Custodial account required"'
     when:
-      visible:
-        text: Custodial account required
-      notVisible:
-        text: (?-i)Custodial account required
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Custodial account required
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Learn requires a Blink custodial account\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Learn requires a Blink custodial account\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Learn requires a Blink custodial account."'
     when:
-      visible:
-        text: Learn requires a Blink custodial account\.
-      notVisible:
-        text: (?-i)Learn requires a Blink custodial account\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Learn requires a Blink custodial account\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

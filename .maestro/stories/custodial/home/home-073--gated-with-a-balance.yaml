@@ -38,45 +38,70 @@ tags:
     visible:
       text: Dollar Balance is not available in your region
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Dollar Balance is not available in your region
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Dollar Balance is not available in your region"'
     when:
-      visible:
-        text: Dollar Balance is not available in your region
-      notVisible:
-        text: (?-i)Dollar Balance is not available in your region
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Dollar Balance is not available in your region
-- back
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
-      text: Dollar
+      text: You have
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Dollar"'
     when:
       visible:
-        text: Dollar
-      notVisible:
-        text: (?-i)Dollar
+        text: (?-i)You have
     commands:
-      - assertVisible:
-          text: Dollar
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "You have"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: \$5\.00
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)\$5\.00
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "$5.00"'
     when:
-      visible:
-        text: \$5\.00
-      notVisible:
-        text: (?-i)\$5\.00
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: \$5\.00
+      - evalScript: ${true}
+- extendedWaitUntil:
+    visible:
+      text: Transfer
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Transfer"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

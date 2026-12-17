@@ -97,16 +97,19 @@ tags:
     visible:
       text: So what exactly is Bitcoin\?
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)So what exactly is Bitcoin\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "So what exactly is Bitcoin?"'
     when:
-      visible:
-        text: So what exactly is Bitcoin\?
-      notVisible:
-        text: (?-i)So what exactly is Bitcoin\?
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: So what exactly is Bitcoin\?
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

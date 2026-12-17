@@ -10,7 +10,7 @@ Feature: As a Blink user without a code, I want another try and another way, so 
   with a hint that the code can be sent by the other channel instead.
 
   Scenario: Countdown ends
-    Given dev scenario "onboarding:phone-code-invalid" is active
+    Given the entered phone verification code is invalid
     And I am not logged in
     When I open "Login"
     And I tap "SMS"

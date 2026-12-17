@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want to retry from the notice, so that I do 
 
   Scenario: Try again
     Given my active account is non-custodial
-    And dev scenario "sc:offline" is active
+    And the non-custodial wallet is offline
     When I press "Receive"
     Then I see "Wallet is offline"
     When I tap "Try again"

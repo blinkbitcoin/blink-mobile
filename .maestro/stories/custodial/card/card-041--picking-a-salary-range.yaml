@@ -65,16 +65,19 @@ tags:
     visible:
       text: Final step
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Final step
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Final step"'
     when:
-      visible:
-        text: Final step
-      notVisible:
-        text: (?-i)Final step
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Final step
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -101,30 +104,36 @@ tags:
     visible:
       text: Less than \$25,000
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Less than \$25,000
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Less than $25,000"'
     when:
-      visible:
-        text: Less than \$25,000
-      notVisible:
-        text: (?-i)Less than \$25,000
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Less than \$25,000
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: \$250,000 or more
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)\$250,000 or more
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "$250,000 or more"'
     when:
-      visible:
-        text: \$250,000 or more
-      notVisible:
-        text: (?-i)\$250,000 or more
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: \$250,000 or more
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -151,30 +160,36 @@ tags:
     visible:
       text: Annual salary
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Annual salary
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Annual salary"'
     when:
-      visible:
-        text: Annual salary
-      notVisible:
-        text: (?-i)Annual salary
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Annual salary
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: \$50,000 - \$74,999
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)\$50,000 - \$74,999
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "$50,000 - $74,999"'
     when:
-      visible:
-        text: \$50,000 - \$74,999
-      notVisible:
-        text: (?-i)\$50,000 - \$74,999
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: \$50,000 - \$74,999
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

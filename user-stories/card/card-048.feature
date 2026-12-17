@@ -17,7 +17,7 @@ Feature: As a new cardholder, I want the next step offered, so that I order the 
     And I see "Order physical card"
 
   Scenario: Approved with a physical card
-    Given dev scenario "card:physical" is active
+    Given I have a physical Blink Card
     When I open the deep link "blink://card/onboarding/approved"
     Then I see "Congratulations!"
     And I see "Dashboard"

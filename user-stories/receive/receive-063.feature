@@ -10,7 +10,7 @@ Feature: As a Blink user, I want the payer's note on the announcement, so that I
 
   Scenario: A note
     Given I am logged in on Home
-    And dev scenario "receive:splash:note" is active
+    And a payment splash confirmation with a note is shown
     When I wait 2 seconds
     Then I see "Note"
     And I see text "Coffee"

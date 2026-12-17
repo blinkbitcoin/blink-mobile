@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -161,7 +164,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Set Lightning address
+        text: (?-i)Set Lightning address button
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -169,28 +172,18 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Set Lightning address
+          text: (?-i)Set Lightning address button
 - runFlow:
-    label: 'story-contract: case differs: "Set Lightning address"'
+    label: 'story-contract: case differs: "Set Lightning address button"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Set Lightning address
+          text: Set Lightning address button
 - extendedWaitUntil:
     visible:
-      text: satoshi@blink\.sv
+      text: satoshi@(blink\.sv|pay\.staging\.blink\.sv|staging\.blink\.sv|10\.0\.2\.2:3000)
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "satoshi@blink.sv"'
-    when:
-      visible:
-        text: satoshi@blink\.sv
-      notVisible:
-        text: (?-i)satoshi@blink\.sv
-    commands:
-      - assertVisible:
-          text: satoshi@blink\.sv
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

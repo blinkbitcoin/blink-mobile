@@ -75,16 +75,19 @@ tags:
     visible:
       text: Set up Custom Lightning Address
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set up Custom Lightning Address
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set up Custom Lightning Address"'
     when:
-      visible:
-        text: Set up Custom Lightning Address
-      notVisible:
-        text: (?-i)Set up Custom Lightning Address
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set up Custom Lightning Address
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

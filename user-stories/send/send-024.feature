@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to know when the fee could not be worked out, s
 
   Scenario: Custodial
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:fee-error" is active
+    And estimating the send fee fails
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

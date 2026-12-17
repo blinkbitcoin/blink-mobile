@@ -46,16 +46,19 @@ tags:
     visible:
       text: This deposit is no longer available on the network\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)This deposit is no longer available on the network\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "This deposit is no longer available on the network."'
     when:
-      visible:
-        text: This deposit is no longer available on the network\.
-      notVisible:
-        text: (?-i)This deposit is no longer available on the network\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: This deposit is no longer available on the network\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

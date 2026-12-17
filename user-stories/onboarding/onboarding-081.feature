@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to prove the app works, so that I am not locked
 
   Scenario: Validation
     Given I am logged in to a custodial account at Level 1
-    And dev scenario "onboarding:totp-validate" is active
+    And two-factor validation is active during login
     When I open Settings and tap "2FA: Disabled"
     And I tap "Next"
     And I type "000000"

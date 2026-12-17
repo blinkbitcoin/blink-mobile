@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a stalled login told, so that I retry.
   "Log in with Telegram" retries.
 
   Scenario: Timeout
-    Given dev scenario "onboarding:telegram-timeout" is active
+    Given Telegram verification times out
     And I am not logged in
     When I open "Login"
     And I tap "Telegram"

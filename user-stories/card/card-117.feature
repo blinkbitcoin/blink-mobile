@@ -12,7 +12,7 @@ Feature: As a cardholder, I want my home address never filled in for me, so that
   shows.
 
   Scenario: The starting form
-    Given dev scenario "card:no-address" is active
+    Given my Blink Card has no shipping address on file
     When I open "Order physical card"
     And I scroll to text "El Salvador"
     Then I see text "El Salvador"

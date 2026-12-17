@@ -11,7 +11,7 @@ Feature: As a custodial user, I want to postpone the prompt, so that I finish wh
   Scenario: Dismiss
     Given my account is custodial
     And the non-custodial feature flag is on
-    And dev scenario "account:wind-down:receive-disabled" is active
+    And custodial wind-down has disabled receiving
     When I press back
     Then I see "Send" and "Receive"
     And I do not see "Migrate now to a non-custodial account"

@@ -92,30 +92,36 @@ tags:
     visible:
       text: Transfer funds
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer funds
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
-      visible:
-        text: Transfer funds
-      notVisible:
-        text: (?-i)Transfer funds
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transfer funds
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Bitcoin
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Bitcoin
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Bitcoin"'
     when:
-      visible:
-        text: Bitcoin
-      notVisible:
-        text: (?-i)Bitcoin
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Bitcoin
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Dollar
@@ -126,30 +132,36 @@ tags:
     visible:
       text: 10,000 SAT
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)10,000 SAT
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "10,000 SAT"'
     when:
-      visible:
-        text: 10,000 SAT
-      notVisible:
-        text: (?-i)10,000 SAT
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: 10,000 SAT
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: \$5\.00
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)\$5\.00
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "$5.00"'
     when:
-      visible:
-        text: \$5\.00
-      notVisible:
-        text: (?-i)\$5\.00
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: \$5\.00
+      - evalScript: ${true}
 - assertVisible:
     text: Review transfer
     enabled: false

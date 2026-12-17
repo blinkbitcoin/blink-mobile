@@ -13,7 +13,7 @@ Feature: As a Blink user, I want clear warnings before my account closes, so tha
 
   Scenario: Before the cutoff
     Given I am logged in to a custodial account
-    And dev scenario "account:wind-down:pre-cutoff" is active
+    And custodial wind-down is before the cutoff
     And a restricted region gate is active
     When I open Home
     And I scroll to "Migrate"

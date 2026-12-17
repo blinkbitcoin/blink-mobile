@@ -12,7 +12,7 @@ Feature: As a merchant, I want to know my shop was sent to BTC Map, so that I ne
 
   Scenario: Accepted
     Given I am logged in to a custodial account at Level 2
-    And dev scenario "map:submit-ok" is active
+    And submitting a map place succeeds
     And I am on "Map"
     When I tap "Add to map"
     And I type "Café Lolita" into "What the place is called"

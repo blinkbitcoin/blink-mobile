@@ -82,44 +82,53 @@ tags:
     visible:
       text: Transaction History
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transaction History
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
-      visible:
-        text: Transaction History
-      notVisible:
-        text: (?-i)Transaction History
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transaction History
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: All accounts
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)All accounts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "All accounts"'
     when:
-      visible:
-        text: All accounts
-      notVisible:
-        text: (?-i)All accounts
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: All accounts
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: 2,000
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)2,000
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "2,000"'
     when:
-      visible:
-        text: 2,000
-      notVisible:
-        text: (?-i)2,000
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: 2,000
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

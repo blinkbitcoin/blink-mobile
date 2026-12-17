@@ -9,7 +9,7 @@ Feature: As a Blink user, I want a failed paste reported, so that I copy again.
   A clipboard that cannot be read shows the toast "Error getting value from clipboard".
 
   Scenario: Clipboard error
-    Given dev scenario "send:clipboard:error" is active
+    Given reading the clipboard fails
     And I am on "Send"
     When I tap "Paste"
     Then a toast reads "Error getting value from clipboard"

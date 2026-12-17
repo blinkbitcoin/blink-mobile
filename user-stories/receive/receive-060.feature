@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want no second celebration, so that one paym
   Scenario: Conversion settles
     Given my active account is non-custodial
     And a Spark dollar token is configured
-    And dev scenario "receive:paid" is active
+    And the receive invoice is paid
     And I am on "Receive"
     When I wait 7 seconds
     Then I see "Send" and "Receive"

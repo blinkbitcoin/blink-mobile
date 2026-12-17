@@ -12,7 +12,7 @@ Feature: As a Blink user, I want to log in with Telegram instead of an SMS code,
   steps for an upgrade.
 
   Scenario: Successful authorization
-    Given dev scenario "onboarding:telegram-polling" is active
+    Given Telegram verification stays polling
     And I am not logged in
     When I open "Login"
     And I tap "Telegram"

@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -181,30 +184,36 @@ tags:
     visible:
       text: Add email
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Add email
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Add email"'
     when:
-      visible:
-        text: Add email
-      notVisible:
-        text: (?-i)Add email
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Add email
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: To add your email, enter the 6-digit code from your authenticator app\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)To add your email, enter the 6-digit code from your authenticator app\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "To add your email, enter the 6-digit code from your authenticator app."'
     when:
-      visible:
-        text: To add your email, enter the 6-digit code from your authenticator app\.
-      notVisible:
-        text: (?-i)To add your email, enter the 6-digit code from your authenticator app\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: To add your email, enter the 6-digit code from your authenticator app\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

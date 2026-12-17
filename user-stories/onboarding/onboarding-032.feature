@@ -12,7 +12,7 @@ Feature: As a Blink user, I want to keep a copy of my setup key, so that losing 
 
   Scenario: Sharing the key on iOS
     Given I am logged in to a custodial account at Level 1
-    And dev scenario "onboarding:totp-validate" is active
+    And two-factor validation is active during login
     When I open Settings and tap "2FA: Disabled"
     And I tap "Next"
     And I type "000000"

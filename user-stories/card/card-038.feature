@@ -10,7 +10,7 @@ Feature: As a Blink user, I want the app to notice my finished check, so that I 
   is submitted, under review or approved, **Final step** replaces it.
 
   Scenario: Back from a submitted check
-    Given dev scenario "card:kyc-pending" is active
+    Given card KYC is pending review
     When I open the deep link "blink://card/onboarding/subscribe"
     And I accept the card subscription terms
     Then I see "Final step"

@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want to know what became of my dollars when 
 
   Scenario: Price moved
     Given a Spark dollar token is configured
-    And dev scenario "send:outcome:quote-moved" is active
+    And the exchange rate moves before the payment settles
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

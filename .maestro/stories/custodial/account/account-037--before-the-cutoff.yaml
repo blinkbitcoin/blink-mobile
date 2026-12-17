@@ -67,16 +67,19 @@ tags:
     visible:
       text: Send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -98,30 +101,36 @@ tags:
     visible:
       text: Important
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Important
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Important"'
     when:
-      visible:
-        text: Important
-      notVisible:
-        text: (?-i)Important
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Important
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Migrate
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Migrate
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Migrate"'
     when:
-      visible:
-        text: Migrate
-      notVisible:
-        text: (?-i)Migrate
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Migrate
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -148,16 +157,19 @@ tags:
     visible:
       text: Time to upgrade
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Time to upgrade
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Time to upgrade"'
     when:
-      visible:
-        text: Time to upgrade
-      notVisible:
-        text: (?-i)Time to upgrade
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Time to upgrade
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

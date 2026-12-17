@@ -92,16 +92,19 @@ tags:
     visible:
       text: Transfer funds
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transfer funds
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transfer funds"'
     when:
-      visible:
-        text: Transfer funds
-      notVisible:
-        text: (?-i)Transfer funds
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transfer funds
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -194,16 +197,19 @@ tags:
     visible:
       text: "Minimum transfer: 1,000 SAT"
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: "(?-i)Minimum transfer: 1,000 SAT"
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Minimum transfer: 1,000 SAT"'
     when:
-      visible:
-        text: "Minimum transfer: 1,000 SAT"
-      notVisible:
-        text: "(?-i)Minimum transfer: 1,000 SAT"
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: "Minimum transfer: 1,000 SAT"
+      - evalScript: ${true}
 - assertVisible:
     text: Review transfer
     enabled: false

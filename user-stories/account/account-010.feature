@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to remove a profile from this phone, so that it
   inactive profile just drops it and Home stays on the active account.
 
   Scenario: Removing an inactive profile
-    Given dev scenario "account:profiles-multi" is active
+    Given multiple saved profiles exist on this device
     And I am on the profile screen
     When I tap the remove profile icon
     And I tap "Confirm"

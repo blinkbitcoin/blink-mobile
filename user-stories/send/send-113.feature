@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to retry the limit check, so that I can go on o
   Scenario: Retry
     Given I am logged in to a custodial account
     And my Bitcoin Balance holds 100000 sats
-    And dev scenario "send:limit-error-once" is active
+    And loading send limits fails once then succeeds
     And I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"

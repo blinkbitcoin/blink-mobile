@@ -10,7 +10,7 @@ Feature: As a cardholder, I want to know my PIN was not set, so that I do not go
   "Card not found. Please try again."
 
   Scenario: Saving fails
-    Given dev scenario "card:pin-error" is active
+    Given viewing or updating the card PIN fails
     And I am on "Security and Privacy" with "PIN code" on
     When I press back
     And I press back

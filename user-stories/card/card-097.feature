@@ -20,7 +20,7 @@ Feature: As a cardholder, I want only the actions that apply, so that I do not o
     And I see "Replace card"
 
   Scenario: Groups with a physical card
-    Given dev scenario "card:physical" is active
+    Given I have a physical Blink Card
     And I am on "Blink Card"
     When I open "Card settings"
     And I scroll to "Replace card"

@@ -12,6 +12,6 @@ Feature: As a Blink user with several accounts, I want a payment notification to
 
   Scenario: Payment found in another account
     Given I am logged in to a custodial account
-    And dev scenario "tx:resolve:finding" is active
+    And resolving the transaction stays pending
     When I open the deep link "blink://transaction/dev-unknown-tx"
     Then I see "Finding the account for this payment..."

@@ -11,7 +11,7 @@ Feature: As a Blink user who refused location, I want to be shown how to allow i
   settings** and **Back**.
 
   Scenario: Permission blocked
-    Given dev scenario "map:location-blocked" is active
+    Given location permission is blocked
     And I am on "Map"
     When I tap the "Show my location" icon
     Then I see "Location permissions" and "Open settings"

@@ -111,30 +111,36 @@ tags:
     visible:
       text: Region not determined
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Region not determined
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Region not determined"'
     when:
-      visible:
-        text: Region not determined
-      notVisible:
-        text: (?-i)Region not determined
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Region not determined
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: We could not determine your region\. Please check your connection and try again\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)We could not determine your region\. Please check your connection and try again\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "We could not determine your region. Please check your connection and try again."'
     when:
-      visible:
-        text: We could not determine your region\. Please check your connection and try again\.
-      notVisible:
-        text: (?-i)We could not determine your region\. Please check your connection and try again\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: We could not determine your region\. Please check your connection and try again\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

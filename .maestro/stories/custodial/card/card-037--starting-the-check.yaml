@@ -87,16 +87,19 @@ tags:
     visible:
       text: Verification
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Verification
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Verification"'
     when:
-      visible:
-        text: Verification
-      notVisible:
-        text: (?-i)Verification
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Verification
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

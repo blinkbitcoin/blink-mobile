@@ -21,7 +21,7 @@ Feature: As a cardholder, I want the expiry in the form checkouts ask for, so th
     And I see text "03/29"
 
   Scenario: No expiry yet
-    Given dev scenario "card:no-expiry" is active
+    Given my Blink Card has no expiry date available
     And I am on "Security and Privacy" with "PIN code" on
     When I press back
     And I press back

@@ -10,7 +10,7 @@ Feature: As a Blink operator, I want unsupported builds stopped, so that no one 
   supported" with "Update is mandatory" and "Tap here to update now" covers the screen.
 
   Scenario: Update required
-    Given dev scenario "home:update-required" is active
+    Given a mandatory app update is required
     And my account is custodial
     Then I see "This mobile version is no longer supported" and "Update is mandatory"
     And I see "Tap here to update now"

@@ -155,16 +155,19 @@ tags:
     visible:
       text: Enter first 6 words of your backup phrase
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Enter first 6 words of your backup phrase
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Enter first 6 words of your backup phrase"'
     when:
-      visible:
-        text: Enter first 6 words of your backup phrase
-      notVisible:
-        text: (?-i)Enter first 6 words of your backup phrase
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Enter first 6 words of your backup phrase
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

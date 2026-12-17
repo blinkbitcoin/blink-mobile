@@ -11,5 +11,5 @@ Feature: As a non-custodial user holding a lot, I want a stronger backup reminde
 
   Scenario: Modal
     Given my active account is non-custodial
-    And dev scenario "sc:fund:50000" is active
+    And my non-custodial wallet is funded with 50000 sats
     Then a modal titled "Secure your funds" opens

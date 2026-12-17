@@ -12,7 +12,7 @@ Feature: As a Blink user, I want only live payments announced, so that old ones 
 
   Scenario: Paid while the app was in the background
     Given I am logged in on Home
-    And dev scenario "receive:splash:old" is active
+    And an older payment splash confirmation is ignored
     When I background and return to the app
     Then I see "Send" and "Receive"
     And I do not see "You received"

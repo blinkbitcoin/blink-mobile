@@ -39,16 +39,19 @@ tags:
     visible:
       text: We couldn't approve your card application
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)We couldn't approve your card application
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"We couldn't approve your card application\""
     when:
-      visible:
-        text: We couldn't approve your card application
-      notVisible:
-        text: (?-i)We couldn't approve your card application
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: We couldn't approve your card application
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

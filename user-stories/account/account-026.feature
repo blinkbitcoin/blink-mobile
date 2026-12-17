@@ -14,7 +14,7 @@ Feature: As a non-custodial user, I want to type my phrase, so that I can restor
     Given I am not logged in
     And non-custodial accounts are enabled
     And an unrestricted region is active
-    And dev scenario "account:restore:valid" is active
+    And the entered recovery phrase is valid
     When I tap "Log in / Restore"
     And I tap "Non-custodial"
     And I tap "Continue"

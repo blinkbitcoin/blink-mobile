@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -128,44 +131,53 @@ tags:
     visible:
       text: Copy this setup key into your authenticator app\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Copy this setup key into your authenticator app\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Copy this setup key into your authenticator app."'
     when:
-      visible:
-        text: Copy this setup key into your authenticator app\.
-      notVisible:
-        text: (?-i)Copy this setup key into your authenticator app\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Copy this setup key into your authenticator app\.
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Next
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Next
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Next"'
     when:
-      visible:
-        text: Next
-      notVisible:
-        text: (?-i)Next
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Next
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Learn how
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Learn how
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Learn how"'
     when:
-      visible:
-        text: Learn how
-      notVisible:
-        text: (?-i)Learn how
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Learn how
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

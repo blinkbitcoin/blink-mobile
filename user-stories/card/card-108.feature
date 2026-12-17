@@ -11,7 +11,7 @@ Feature: As a cardholder, I want closing to check my balance at the last moment,
   stops the closing there.
 
   Scenario: The balance cannot be read
-    Given dev scenario "card:balance-error" is active
+    Given loading the card balance fails
     And I am on "Blink Card"
     When I tap the "Card settings" icon
     And I expand "Danger zone"

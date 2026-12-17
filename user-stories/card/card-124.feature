@@ -13,7 +13,7 @@ Feature: As a cardholder, I want to change my shipping address, so that a move d
   switched off.
 
   Scenario: Editing the address
-    Given dev scenario "card:shipping-address" is active
+    Given my Blink Card has a shipping address on file
     When I open the deep link "blink://card"
     And I scroll to "Important"
     Then I see "Important"

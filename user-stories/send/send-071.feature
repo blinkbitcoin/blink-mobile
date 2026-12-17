@@ -9,7 +9,7 @@ Feature: As a Blink user, I want a malformed amount refused, so that I do not pa
   A destination whose amount cannot be used reads "This contains an invalid amount…".
 
   Scenario: Invalid amount
-    Given dev scenario "send:clipboard:invalid-amount" is active
+    Given the clipboard contains an invoice with an invalid amount
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

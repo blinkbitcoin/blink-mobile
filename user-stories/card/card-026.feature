@@ -12,7 +12,7 @@ Feature: As a cardholder, I want to know why a payment was refused, so that I ca
   that went through have no such row.
 
   Scenario: Refused for the balance
-    Given dev scenario "card:tx-declined" is active
+    Given my Blink Card has a declined transaction
     And I am on "Blink Card"
     When I scroll to text "Coffee Shop"
     And I tap text "Coffee Shop"
@@ -22,7 +22,7 @@ Feature: As a cardholder, I want to know why a payment was refused, so that I ca
     And I see "Insufficient funds"
 
   Scenario: No reason given
-    Given dev scenario "card:tx-declined-unknown" is active
+    Given my Blink Card has a declined transaction with an unknown reason
     And I am on "Blink Card"
     When I scroll to text "Coffee Shop"
     And I tap text "Coffee Shop"

@@ -111,16 +111,19 @@ tags:
     visible:
       text: Unsupported region
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Unsupported region
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Unsupported region"'
     when:
-      visible:
-        text: Unsupported region
-      notVisible:
-        text: (?-i)Unsupported region
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Unsupported region
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -147,16 +150,19 @@ tags:
     visible:
       text: Custodial
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Custodial
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Custodial"'
     when:
-      visible:
-        text: Custodial
-      notVisible:
-        text: (?-i)Custodial
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Custodial
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -82,16 +82,19 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -157,30 +160,36 @@ tags:
     visible:
       text: Unexpected error occurred
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Unexpected error occurred
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Unexpected error occurred"'
     when:
-      visible:
-        text: Unexpected error occurred
-      notVisible:
-        text: (?-i)Unexpected error occurred
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Unexpected error occurred
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Try Again
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Try Again
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Try Again"'
     when:
-      visible:
-        text: Try Again
-      notVisible:
-        text: (?-i)Try Again
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Try Again
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:
@@ -211,16 +220,19 @@ tags:
     visible:
       text: Unexpected error occurred
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Unexpected error occurred
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Unexpected error occurred"'
     when:
-      visible:
-        text: Unexpected error occurred
-      notVisible:
-        text: (?-i)Unexpected error occurred
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Unexpected error occurred
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

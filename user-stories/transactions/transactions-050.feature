@@ -10,6 +10,6 @@ Feature: As a non-custodial user, I want to check a deposit on the chain, so tha
 
   Scenario: Opening the transaction on mempool.space
     Given my active account is non-custodial
-    And dev scenario "sc:unclaimed" is active
+    And I have an unclaimed on-chain deposit
     When I tap the unclaimed deposits banner
     Then I see "Unclaimed Deposits"

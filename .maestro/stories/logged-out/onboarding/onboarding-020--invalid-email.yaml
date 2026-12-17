@@ -97,16 +97,19 @@ tags:
     visible:
       text: Select preferred login method\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select preferred login method\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
-      visible:
-        text: Select preferred login method\.
-      notVisible:
-        text: (?-i)Select preferred login method\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Select preferred login method\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -201,16 +204,19 @@ tags:
     visible:
       text: Invalid email address\. Are you sure you entered the right email\?
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Invalid email address\. Are you sure you entered the right email\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Invalid email address. Are you sure you entered the right email?"'
     when:
-      visible:
-        text: Invalid email address\. Are you sure you entered the right email\?
-      notVisible:
-        text: (?-i)Invalid email address\. Are you sure you entered the right email\?
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Invalid email address\. Are you sure you entered the right email\?
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

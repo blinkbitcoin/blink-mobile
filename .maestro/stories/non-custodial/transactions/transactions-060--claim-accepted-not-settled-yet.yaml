@@ -68,16 +68,19 @@ tags:
     visible:
       text: Claiming\.\.\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Claiming\.\.\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Claiming..."'
     when:
-      visible:
-        text: Claiming\.\.\.
-      notVisible:
-        text: (?-i)Claiming\.\.\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Claiming\.\.\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

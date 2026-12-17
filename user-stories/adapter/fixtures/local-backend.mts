@@ -1,4 +1,4 @@
-import { createPrivateKey, createSign, type JsonWebKey, randomUUID } from 'node:crypto';
+import { createPrivateKey, createSign, type JsonWebKeyInput, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,9 +53,9 @@ const b64url = (input: Buffer | string): string => Buffer.from(input).toString('
 /** Signs a fresh RS256 App Check debug JWT with the quickstart's dev key (same as app/utils/local-app-check.ts). */
 const signDevAppCheckToken = (): string => {
   const { keys } = JSON.parse(readFileSync(JWKS_PATH, 'utf8')) as {
-    keys: (JsonWebKey & { kid: string })[];
+    keys: (JsonWebKeyInput['key'] & { kid: string })[];
   };
-  const key = keys[0];
+  const key = keys[0] as JsonWebKeyInput['key'] & { kid: string };
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: 'RS256', kid: key.kid, typ: 'JWT' };
   const body = {

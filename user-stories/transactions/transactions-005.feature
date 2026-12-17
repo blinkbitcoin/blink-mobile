@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to refresh the history, so that I see a payment
 
   Scenario: Pull to refresh
     Given I am logged in
-    And dev scenario "transactions:fixture-list" is active
+    And sample transactions exist in my history
     And I am on "Transaction History"
     When I pull the list down
     Then I see "Today"

@@ -9,7 +9,7 @@ Feature: As a cardholder, I want no empty rows, so that missing data does not lo
   Either "Date of birth" or "Registered address" is left out when the issuer keeps none.
 
   Scenario: The issuer keeps no address
-    Given dev scenario "card:no-address" is active
+    Given my Blink Card has no shipping address on file
     And I am on "Card settings"
     When I tap "Personal Details"
     And I scroll to "Date of birth"

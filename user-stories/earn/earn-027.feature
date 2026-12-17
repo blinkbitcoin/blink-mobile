@@ -11,7 +11,7 @@ Feature: As a Blink user, I want even an unexplained refusal shown, so that I kn
   Scenario: Unknown reason
     Given I am logged in to a custodial account
     And quiz rewards are enabled on the backend
-    And dev scenario "earn:unknown-refusal" is active
+    And claiming the earn reward returns an unknown refusal
     And I am on "Learn"
     When I tap "Bitcoin: What is it?"
     And I start the first lesson

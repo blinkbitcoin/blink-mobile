@@ -121,16 +121,19 @@ tags:
     visible:
       text: Security and Privacy
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Security and Privacy
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Security and Privacy"'
     when:
-      visible:
-        text: Security and Privacy
-      notVisible:
-        text: (?-i)Security and Privacy
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Security and Privacy
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - runFlow:
@@ -163,16 +166,19 @@ tags:
     visible:
       text: Tap to show
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Tap to show
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Tap to show"'
     when:
-      visible:
-        text: Tap to show
-      notVisible:
-        text: (?-i)Tap to show
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Tap to show
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -199,16 +205,19 @@ tags:
     visible:
       text: You received
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)You received
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "You received"'
     when:
-      visible:
-        text: You received
-      notVisible:
-        text: (?-i)You received
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: You received
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to know the fee is a ceiling, so that I am not 
 
   Scenario: Maximum fee
     Given my Bitcoin Balance holds 100000 sats
-    And dev scenario "send:fee-max" is active
+    And estimating the max send fee is active
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

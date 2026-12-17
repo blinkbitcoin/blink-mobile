@@ -67,16 +67,19 @@ tags:
     visible:
       text: Accept
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Accept
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Accept"'
     when:
-      visible:
-        text: Accept
-      notVisible:
-        text: (?-i)Accept
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Accept
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

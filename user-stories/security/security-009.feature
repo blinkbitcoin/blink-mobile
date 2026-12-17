@@ -10,6 +10,6 @@ Feature: As a Blink user, I want a storage fault to lock rather than open, so th
   screen, which still has a way out.
 
   Scenario: The lock state cannot be read
-    Given dev scenario "security:lock-state-unreadable" is active
+    Given reading the lock state fails
     When I leave the app for 5 seconds and return
     Then I see "Unlock"

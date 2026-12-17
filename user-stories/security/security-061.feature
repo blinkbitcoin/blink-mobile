@@ -11,6 +11,6 @@ Feature: As a blocked user, I want to unblock by adding 2FA, so that I get my wa
   Scenario: Choosing the authenticator
     Given I am logged in to a custodial account at Level 1
     And the non-custodial feature flag is on
-    And dev scenario "settings:totp-mandatory" is active
+    And two-factor authentication is mandatory on my account
     When I tap "Set authenticator"
     Then "Protect your funds with an authenticator" opens

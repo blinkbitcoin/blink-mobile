@@ -143,16 +143,19 @@ tags:
     visible:
       text: Order physical card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Order physical card"'
     when:
-      visible:
-        text: Order physical card
-      notVisible:
-        text: (?-i)Order physical card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Order physical card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -221,16 +224,19 @@ tags:
     visible:
       text: Invalid postal code, probably a typo
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Invalid postal code, probably a typo
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Invalid postal code, probably a typo"'
     when:
-      visible:
-        text: Invalid postal code, probably a typo
-      notVisible:
-        text: (?-i)Invalid postal code, probably a typo
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Invalid postal code, probably a typo
+      - evalScript: ${true}
 - assertVisible:
     text: Continue
     enabled: false

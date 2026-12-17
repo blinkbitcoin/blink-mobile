@@ -10,7 +10,7 @@ Feature: As a Blink user, I want no echo of the payee's text, so that only what 
 
   Scenario: Description left as it is
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:lnurl:comment" is active
+    And the LNURL pay service accepts comments
     And I am on "Send"
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"

@@ -10,7 +10,7 @@ Feature: As a non-custodial user who backed up, I want my address, so that I can
 
   Scenario: Creating after a backup
     Given my active account is non-custodial
-    And dev scenario "account:backed-up" is active
+    And my wallet is already backed up
     When I open Settings and tap "Create Lightning address"
     And I tap text "SatoshiNakamoto"
     And I type "satoshi"

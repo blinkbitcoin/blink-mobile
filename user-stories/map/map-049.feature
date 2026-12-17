@@ -9,7 +9,7 @@ Feature: As a Blink user, I want to retry a failed search, so that I still find 
   On failure the list reads "Couldn't search this area" with **Try Again**.
 
   Scenario: Failed
-    Given dev scenario "map:search-error" is active
+    Given searching the map fails
     And I am on "Map"
     When I tap "Search"
     Then I see "Couldn't search this area"

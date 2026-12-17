@@ -97,16 +97,19 @@ tags:
     visible:
       text: Invalid QR Code
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Invalid QR Code
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Invalid QR Code"'
     when:
-      visible:
-        text: Invalid QR Code
-      notVisible:
-        text: (?-i)Invalid QR Code
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Invalid QR Code
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -133,16 +136,19 @@ tags:
     visible:
       text: Scan QR
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Scan QR
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Scan QR"'
     when:
-      visible:
-        text: Scan QR
-      notVisible:
-        text: (?-i)Scan QR
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Scan QR
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to fix and retry after a failure, so that I do 
   Scenario: After a failure
     Given my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
-    And dev scenario "send:outcome:fail" is active
+    And sending the payment fails
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

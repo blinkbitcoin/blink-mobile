@@ -62,16 +62,19 @@ onFlowComplete:
     visible:
       text: Search
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
-      visible:
-        text: Search
-      notVisible:
-        text: (?-i)Search
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Search
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -189,16 +192,19 @@ onFlowComplete:
     visible:
       text: The place could not be sent\. Check your connection and try again\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)The place could not be sent\. Check your connection and try again\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "The place could not be sent. Check your connection and try again."'
     when:
-      visible:
-        text: The place could not be sent\. Check your connection and try again\.
-      notVisible:
-        text: (?-i)The place could not be sent\. Check your connection and try again\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: The place could not be sent\. Check your connection and try again\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -225,16 +231,19 @@ onFlowComplete:
     visible:
       text: Submit request
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Submit request
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Submit request"'
     when:
-      visible:
-        text: Submit request
-      notVisible:
-        text: (?-i)Submit request
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Submit request
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:

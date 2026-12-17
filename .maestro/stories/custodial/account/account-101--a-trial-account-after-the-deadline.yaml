@@ -52,16 +52,19 @@ tags:
     visible:
       text: Account not accessible
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account not accessible
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account not accessible"'
     when:
-      visible:
-        text: Account not accessible
-      notVisible:
-        text: (?-i)Account not accessible
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account not accessible
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Trial accounts are now closed\..*

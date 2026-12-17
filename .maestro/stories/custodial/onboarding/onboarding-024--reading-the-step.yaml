@@ -31,30 +31,36 @@ tags:
     visible:
       text: Receive Bitcoin using your phone number
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Receive Bitcoin using your phone number
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Receive Bitcoin using your phone number"'
     when:
-      visible:
-        text: Receive Bitcoin using your phone number
-      notVisible:
-        text: (?-i)Receive Bitcoin using your phone number
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Receive Bitcoin using your phone number
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Receive on-chain payments
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Receive on-chain payments
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Receive on-chain payments"'
     when:
-      visible:
-        text: Receive on-chain payments
-      notVisible:
-        text: (?-i)Receive on-chain payments
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Receive on-chain payments
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

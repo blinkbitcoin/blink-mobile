@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to know why New stopped, so that I wait instead
 
   Scenario: Rate limited
     Given I am logged in
-    And dev scenario "receive:address-rate-limit" is active
+    And creating a receive address is rate-limited
     And I am on "Receive"
     When I swipe the QR code left
     And I tap "New"

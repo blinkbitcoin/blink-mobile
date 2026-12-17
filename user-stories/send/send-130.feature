@@ -10,7 +10,7 @@ Feature: As a Blink user, I want the same guard on Lightning, so that a costly r
 
   Scenario: Lightning
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:onchain-fee:5000" is active
+    And the on-chain network fee is 5000 sats
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

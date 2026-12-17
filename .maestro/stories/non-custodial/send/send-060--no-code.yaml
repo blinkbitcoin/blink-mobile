@@ -115,16 +115,19 @@ tags:
     visible:
       text: We could not find a QR code in the image
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)We could not find a QR code in the image
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "We could not find a QR code in the image"'
     when:
-      visible:
-        text: We could not find a QR code in the image
-      notVisible:
-        text: (?-i)We could not find a QR code in the image
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: We could not find a QR code in the image
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

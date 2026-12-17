@@ -12,7 +12,7 @@ Feature: As a returning user without a cloud copy, I want my words instead, so t
   Scenario: No backup
     Given I am not logged in
     And non-custodial accounts are enabled
-    And dev scenario "account:cloud:restore-none" is active
+    And no cloud backups exist to restore
     When I tap "Log in / Restore"
     And I tap "Non-custodial"
     And I tap "Continue"

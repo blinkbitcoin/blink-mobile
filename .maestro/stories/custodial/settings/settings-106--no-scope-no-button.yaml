@@ -153,16 +153,19 @@ tags:
     visible:
       text: New API key
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)New API key
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "New API key"'
     when:
-      visible:
-        text: New API key
-      notVisible:
-        text: (?-i)New API key
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: New API key
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

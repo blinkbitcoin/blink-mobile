@@ -10,7 +10,7 @@ Feature: As a Blink user, I want no alert on dust, so that a small tip is not in
 
   Scenario: Below 100 sats
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:onchain-fee:500" is active
+    And the on-chain network fee is 500 sats
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

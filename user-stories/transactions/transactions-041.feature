@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to copy a description, so that I can paste it i
 
   Scenario: Copying the description
     Given I am logged in
-    And dev scenario "transactions:fixture-list" is active
+    And sample transactions exist in my history
     When I open the transaction history
     And I tap text "1,000"
     And the user taps the copy icon on the "Description" row

@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to retry rather than assume the place has no de
   the header keeps the name from the snapshot.
 
   Scenario: Failed
-    Given dev scenario "map:details-error" is active
+    Given loading merchant details fails
     And I am on "Map"
     When I tap "Search"
     And I type "lolita" into "Search"

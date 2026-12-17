@@ -121,16 +121,19 @@ tags:
     visible:
       text: Accounts
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Accounts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Accounts"'
     when:
-      visible:
-        text: Accounts
-      notVisible:
-        text: (?-i)Accounts
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Accounts
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

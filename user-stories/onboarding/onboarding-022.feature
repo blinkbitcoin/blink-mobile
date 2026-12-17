@@ -11,7 +11,7 @@ Feature: As a Blink user with 2FA, I want to be asked for my authenticator code 
   This code changes every 30 seconds."
 
   Scenario: 2FA required
-    Given dev scenario "onboarding:phone-2fa" is active
+    Given phone login requires two-factor verification
     And I am not logged in
     When I open "Login"
     And I tap "SMS"

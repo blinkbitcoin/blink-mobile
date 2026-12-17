@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -240,16 +243,19 @@ tags:
     visible:
       text: Test your backup
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Test your backup
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Test your backup"'
     when:
-      visible:
-        text: Test your backup
-      notVisible:
-        text: (?-i)Test your backup
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Test your backup
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -280,16 +286,19 @@ tags:
     visible:
       text: Your backup phrase is correct
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your backup phrase is correct
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Your backup phrase is correct"'
     when:
-      visible:
-        text: Your backup phrase is correct
-      notVisible:
-        text: (?-i)Your backup phrase is correct
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your backup phrase is correct
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

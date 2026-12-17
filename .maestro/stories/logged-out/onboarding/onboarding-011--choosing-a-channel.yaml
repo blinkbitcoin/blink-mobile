@@ -97,16 +97,19 @@ tags:
     visible:
       text: Select preferred login method\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select preferred login method\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
-      visible:
-        text: Select preferred login method\.
-      notVisible:
-        text: (?-i)Select preferred login method\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Select preferred login method\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -133,16 +136,19 @@ tags:
     visible:
       text: Use SMS
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Use SMS
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Use SMS"'
     when:
-      visible:
-        text: Use SMS
-      notVisible:
-        text: (?-i)Use SMS
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Use SMS
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -170,30 +176,36 @@ tags:
     visible:
       text: Phone Number
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Phone Number
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Phone Number"'
     when:
-      visible:
-        text: Phone Number
-      notVisible:
-        text: (?-i)Phone Number
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Phone Number
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Send via SMS
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send via SMS
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send via SMS"'
     when:
-      visible:
-        text: Send via SMS
-      notVisible:
-        text: (?-i)Send via SMS
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send via SMS
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

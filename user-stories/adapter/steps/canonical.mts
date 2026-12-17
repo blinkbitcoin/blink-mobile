@@ -145,7 +145,9 @@ export default [
     scroll(textStartsWith('Expiration Time')),
     tap(textStartsWith('Expiration Time')),
   ]),
-  When('I enter {string} on the keypad', (digits) => [...digits].map((d) => tap(text(d)))),
+  When('I enter {string} on the keypad', (digits) =>
+    [...digits].map((d) => tap(d === '.' ? dynamicText(d) : text(d))),
+  ),
   When('I clear {int} digits on the keypad', (count) =>
     Array.from({ length: Number(count) }, () => tap(a11y('Delete'))),
   ),
@@ -185,7 +187,7 @@ export default [
   When('I select country {string}', (country) => [
     tap(textStartsWith('+')),
     wait(500),
-    type(country.split(' ')[0].toLowerCase()),
+    type((country.split(' ')[0] as string).toLowerCase()),
     tap(dynamicText(country)),
     wait(500),
   ]),

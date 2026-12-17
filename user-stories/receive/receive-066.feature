@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to open the payment from its announcement, so t
 
   Scenario: Details
     Given I am logged in on Home
-    And dev scenario "receive:splash" is active
+    And a payment splash confirmation is shown
     When I wait 2 seconds
     And I tap "Details"
     Then I see "Receiving Balance"

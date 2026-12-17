@@ -97,16 +97,19 @@ tags:
     visible:
       text: No payment options are available\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)No payment options are available\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "No payment options are available."'
     when:
-      visible:
-        text: No payment options are available\.
-      notVisible:
-        text: (?-i)No payment options are available\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: No payment options are available\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

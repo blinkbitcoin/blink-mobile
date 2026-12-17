@@ -11,7 +11,7 @@ Feature: As a non-custodial user with Stable Balance, I want my dollars restored
 
   Scenario: Stable Balance on
     Given a Spark dollar token is configured
-    And dev scenario "send:outcome:converted-reverting" is active
+    And the payment converted funds and is reverting
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

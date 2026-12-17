@@ -82,16 +82,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -157,16 +160,19 @@ tags:
     visible:
       text: What does it mean to move to non-custodial\?
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)What does it mean to move to non-custodial\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "What does it mean to move to non-custodial?"'
     when:
-      visible:
-        text: What does it mean to move to non-custodial\?
-      notVisible:
-        text: (?-i)What does it mean to move to non-custodial\?
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: What does it mean to move to non-custodial\?
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -303,16 +309,19 @@ tags:
     visible:
       text: Terms and Conditions
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Terms and Conditions
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Terms and Conditions"'
     when:
-      visible:
-        text: Terms and Conditions
-      notVisible:
-        text: (?-i)Terms and Conditions
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Terms and Conditions
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

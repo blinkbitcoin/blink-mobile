@@ -12,7 +12,7 @@ Feature: As a non-custodial user, I want a retry after a lost answer to never pa
 
   Scenario: Outcome unknown
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:outcome:unknown" is active
+    And the payment outcome is unknown
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

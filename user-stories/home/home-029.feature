@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want to know when the network is slow, so th
   currently degraded. Payments may take longer." above the cards; a healthy network shows none.
 
   Scenario: Degraded
-    Given dev scenario "sc:degraded" is active
+    Given the non-custodial wallet is in a degraded state
     And my active account is non-custodial
     And I am on Home
     When Home loads

@@ -121,30 +121,36 @@ tags:
     visible:
       text: API integration
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)API integration
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "API integration"'
     when:
-      visible:
-        text: API integration
-      notVisible:
-        text: (?-i)API integration
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: API integration
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Could not load your API keys\. Please try again later\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Could not load your API keys\. Please try again later\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Could not load your API keys. Please try again later."'
     when:
-      visible:
-        text: Could not load your API keys\. Please try again later\.
-      notVisible:
-        text: (?-i)Could not load your API keys\. Please try again later\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Could not load your API keys\. Please try again later\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

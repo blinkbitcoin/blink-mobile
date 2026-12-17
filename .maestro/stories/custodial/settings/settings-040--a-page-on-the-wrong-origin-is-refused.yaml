@@ -34,78 +34,23 @@ tags:
     env:
       STORY: custodial/settings/settings-040--a-page-on-the-wrong-origin-is-refused
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Settings
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Settings
-- runFlow:
-    label: 'story-contract: case differs: "Settings"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Settings
-- extendedWaitUntil:
-    visible:
-      text: Account
-    timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "Account"'
-    when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
-    commands:
-      - assertVisible:
-          text: Account
 - extendedWaitUntil:
     visible:
       text: Something went wrong\. Please try again later\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Something went wrong\. Please try again later\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Something went wrong. Please try again later."'
     when:
-      visible:
-        text: Something went wrong\. Please try again later\.
-      notVisible:
-        text: (?-i)Something went wrong\. Please try again later\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Something went wrong\. Please try again later\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -130,18 +75,25 @@ tags:
           text: OK
 - extendedWaitUntil:
     visible:
-      text: Settings
+      text: Save changes
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Settings"'
     when:
       visible:
-        text: Settings
-      notVisible:
-        text: (?-i)Settings
+        text: (?-i)Save changes
     commands:
-      - assertVisible:
-          text: Settings
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Save changes"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible:
+    text: Something went wrong\. Please try again later\.
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

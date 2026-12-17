@@ -82,44 +82,53 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Coffee Shop
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Coffee Shop
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Coffee Shop"'
     when:
-      visible:
-        text: Coffee Shop
-      notVisible:
-        text: (?-i)Coffee Shop
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Coffee Shop
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Completed
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Completed
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Completed"'
     when:
-      visible:
-        text: Completed
-      notVisible:
-        text: (?-i)Completed
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Completed
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

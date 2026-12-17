@@ -10,7 +10,7 @@ Feature: As a Blink user, I want a failed submission to leave my answers in plac
   terms stay open with the boxes as they were.
 
   Scenario: The application cannot be sent
-    Given dev scenario "card:no-application" is active
+    Given no Blink Card application exists yet
     When I open the deep link "blink://card/onboarding/subscribe"
     And I accept the card subscription terms
     And I see "Final step"

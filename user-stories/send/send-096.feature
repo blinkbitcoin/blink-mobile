@@ -10,7 +10,7 @@ Feature: As a Blink user, I want the right wallets before I type, so that I do n
 
   Scenario: Region pending
     Given I have contacts "maria"
-    And dev scenario "send:region-pending" is active
+    And the send region check stays pending
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

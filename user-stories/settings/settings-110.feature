@@ -11,7 +11,7 @@ Feature: As a developer, I want a warning before losing an unseen key, so that I
 
   Scenario: The guard cannot be turned on
     Given I am logged in to a custodial account
-    And dev scenario "security:screen-capture-fail" is active
+    And changing screen capture protection fails
     And I am on "New API key"
     When I type "Shop" into "Key name"
     And I tap "Create API key"

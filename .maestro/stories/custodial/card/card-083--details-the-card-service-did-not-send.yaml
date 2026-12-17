@@ -82,16 +82,19 @@ tags:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -152,58 +155,70 @@ tags:
     visible:
       text: Category
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Category
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Category"'
     when:
-      visible:
-        text: Category
-      notVisible:
-        text: (?-i)Category
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Category
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Location
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Location
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Location"'
     when:
-      visible:
-        text: Location
-      notVisible:
-        text: (?-i)Location
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Location
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: MCC code
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)MCC code
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "MCC code"'
     when:
-      visible:
-        text: MCC code
-      notVisible:
-        text: (?-i)MCC code
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: MCC code
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: ---
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)---
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "---"'
     when:
-      visible:
-        text: ---
-      notVisible:
-        text: (?-i)---
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: ---
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

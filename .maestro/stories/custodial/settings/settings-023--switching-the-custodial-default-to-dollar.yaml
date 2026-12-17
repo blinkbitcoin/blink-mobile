@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -123,30 +126,36 @@ tags:
     visible:
       text: Dollar \(Stablesats\)
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Dollar \(Stablesats\)
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Dollar (Stablesats)"'
     when:
-      visible:
-        text: Dollar \(Stablesats\)
-      notVisible:
-        text: (?-i)Dollar \(Stablesats\)
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Dollar \(Stablesats\)
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Your Dollar Balance is powered by Stablesats — it holds Bitcoin that is hedged to stay stable in USD terms\. You're always holding Bitcoin, but the USD value doesn't change\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your Dollar Balance is powered by Stablesats — it holds Bitcoin that is hedged to stay stable in USD terms\. You're always holding Bitcoin, but the USD value doesn't change\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"Your Dollar Balance is powered by Stablesats — it holds Bitcoin that is hedged to stay stable in USD terms. You're always holding Bitcoin, but the USD value doesn't change.\""
     when:
-      visible:
-        text: Your Dollar Balance is powered by Stablesats — it holds Bitcoin that is hedged to stay stable in USD terms\. You're always holding Bitcoin, but the USD value doesn't change\.
-      notVisible:
-        text: (?-i)Your Dollar Balance is powered by Stablesats — it holds Bitcoin that is hedged to stay stable in USD terms\. You're always holding Bitcoin, but the USD value doesn't change\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your Dollar Balance is powered by Stablesats — it holds Bitcoin that is hedged to stay stable in USD terms\. You're always holding Bitcoin, but the USD value doesn't change\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

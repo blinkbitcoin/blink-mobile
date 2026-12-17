@@ -9,6 +9,6 @@ Feature: As a Blink user, I want a map even when my region is unknown, so that t
   When the region cannot be found, an alert explains and the map opens on El Zonte.
 
   Scenario: Region lookup fails
-    Given dev scenario "map:region-error" is active
+    Given loading the map region fails
     When I tap "Map"
     Then I see "Error" and "Oops. Something went wrong while getting your location"

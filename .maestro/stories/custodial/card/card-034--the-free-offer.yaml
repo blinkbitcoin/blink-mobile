@@ -39,72 +39,87 @@ tags:
     visible:
       text: Free
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Free
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Free"'
     when:
-      visible:
-        text: Free
-      notVisible:
-        text: (?-i)Free
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Free
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: for now
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)for now
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "for now"'
     when:
-      visible:
-        text: for now
-      notVisible:
-        text: (?-i)for now
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: for now
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Blink Card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Card"'
     when:
-      visible:
-        text: Blink Card
-      notVisible:
-        text: (?-i)Blink Card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Card
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Other member benefits
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Other member benefits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Other member benefits"'
     when:
-      visible:
-        text: Other member benefits
-      notVisible:
-        text: (?-i)Other member benefits
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Other member benefits
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice"'
     when:
-      visible:
-        text: I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice
-      notVisible:
-        text: (?-i)I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

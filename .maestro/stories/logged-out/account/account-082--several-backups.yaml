@@ -133,16 +133,19 @@ tags:
     visible:
       text: Choose a wallet
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Choose a wallet
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Choose a wallet"'
     when:
-      visible:
-        text: Choose a wallet
-      notVisible:
-        text: (?-i)Choose a wallet
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Choose a wallet
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

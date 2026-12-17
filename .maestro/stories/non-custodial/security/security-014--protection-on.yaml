@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -238,30 +241,36 @@ tags:
     visible:
       text: Backup phrase
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Backup phrase
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Backup phrase"'
     when:
-      visible:
-        text: Backup phrase
-      notVisible:
-        text: (?-i)Backup phrase
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Backup phrase
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Do not show this to anyone, including support
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Do not show this to anyone, including support
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Do not show this to anyone, including support"'
     when:
-      visible:
-        text: Do not show this to anyone, including support
-      notVisible:
-        text: (?-i)Do not show this to anyone, including support
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Do not show this to anyone, including support
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

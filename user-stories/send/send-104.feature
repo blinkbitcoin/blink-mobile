@@ -10,7 +10,7 @@ Feature: As a Blink user, I want the payee's maximum shown, so that I do not sen
 
   Scenario: LNURL maximum
     Given my Bitcoin Balance holds 300000 sats
-    And dev scenario "send:lnurl:bounds" is active
+    And the LNURL pay service has custom amount bounds
     And I am on "Send"
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"

@@ -38,30 +38,36 @@ tags:
     visible:
       text: You have 2 unclaimed deposit\(s\)
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)You have 2 unclaimed deposit\(s\)
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "You have 2 unclaimed deposit(s)"'
     when:
-      visible:
-        text: You have 2 unclaimed deposit\(s\)
-      notVisible:
-        text: (?-i)You have 2 unclaimed deposit\(s\)
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: You have 2 unclaimed deposit\(s\)
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: "Total: 52000 sats available to claim"
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: "(?-i)Total: 52000 sats available to claim"
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Total: 52000 sats available to claim"'
     when:
-      visible:
-        text: "Total: 52000 sats available to claim"
-      notVisible:
-        text: "(?-i)Total: 52000 sats available to claim"
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: "Total: 52000 sats available to claim"
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

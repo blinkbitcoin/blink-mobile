@@ -13,7 +13,7 @@ Feature: As a non-custodial user, I want my phrase in my cloud, so that a new ph
 
   Scenario: Plain cloud backup
     Given my active account is non-custodial
-    And dev scenario "account:cloud:plain" is active
+    And an unencrypted cloud backup exists
     When I open Settings and tap "Your funds are at risk"
     And I tap "Google Drive"
     And I tap "Continue"

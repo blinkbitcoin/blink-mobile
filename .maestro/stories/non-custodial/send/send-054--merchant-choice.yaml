@@ -97,16 +97,19 @@ tags:
     visible:
       text: Choose payment option
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Choose payment option
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Choose payment option"'
     when:
-      visible:
-        text: Choose payment option
-      notVisible:
-        text: (?-i)Choose payment option
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Choose payment option
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

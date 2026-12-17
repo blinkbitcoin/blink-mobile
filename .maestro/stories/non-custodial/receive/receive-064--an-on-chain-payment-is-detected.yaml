@@ -53,16 +53,19 @@ tags:
     visible:
       text: Send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
@@ -78,16 +81,19 @@ tags:
     visible:
       text: Pending OnChain
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Pending OnChain
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Pending OnChain"'
     when:
-      visible:
-        text: Pending OnChain
-      notVisible:
-        text: (?-i)Pending OnChain
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Pending OnChain
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

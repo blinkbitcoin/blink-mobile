@@ -39,16 +39,19 @@ tags:
     visible:
       text: Investment payments are not open yet\. Please try again later\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Investment payments are not open yet\. Please try again later\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Investment payments are not open yet. Please try again later."'
     when:
-      visible:
-        text: Investment payments are not open yet\. Please try again later\.
-      notVisible:
-        text: (?-i)Investment payments are not open yet\. Please try again later\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Investment payments are not open yet\. Please try again later\.
+      - evalScript: ${true}
 - assertVisible:
     text: Continue
     enabled: false

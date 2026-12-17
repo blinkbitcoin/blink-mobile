@@ -11,7 +11,7 @@ Feature: As a Blink user, I want to know what the identity check needs, so that 
   address" and "A few questions about you".
 
   Scenario: The requirements
-    Given dev scenario "card:kyc-none" is active
+    Given card KYC has not been started
     When I open the deep link "blink://card/onboarding/subscribe"
     And I accept the card subscription terms
     Then I see "Verify your identity"

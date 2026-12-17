@@ -11,7 +11,7 @@ Feature: As a custodial user past the receive cutoff, I want a greyed Receive th
 
   Scenario: Reopen the prompt
     Given a restricted region gate is active
-    And dev scenario "account:wind-down:receive-disabled" is active
+    And custodial wind-down has disabled receiving
     When I press back
     And I tap "Receive"
     Then a modal titled "Migrate now to a non-custodial account" opens

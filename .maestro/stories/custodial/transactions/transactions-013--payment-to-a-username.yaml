@@ -75,16 +75,19 @@ tags:
     visible:
       text: Transaction History
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transaction History
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Transaction History"'
     when:
-      visible:
-        text: Transaction History
-      notVisible:
-        text: (?-i)Transaction History
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Transaction History
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -111,30 +114,36 @@ tags:
     visible:
       text: Paid to/from
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Paid to/from
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Paid to/from"'
     when:
-      visible:
-        text: Paid to/from
-      notVisible:
-        text: (?-i)Paid to/from
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Paid to/from
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: maria
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)maria
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "maria"'
     when:
-      visible:
-        text: maria
-      notVisible:
-        text: (?-i)maria
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: maria
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -156,30 +165,36 @@ tags:
     visible:
       text: Type
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Type
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Type"'
     when:
-      visible:
-        text: Type
-      notVisible:
-        text: (?-i)Type
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Type
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: IntraLedger
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)IntraLedger
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "IntraLedger"'
     when:
-      visible:
-        text: IntraLedger
-      notVisible:
-        text: (?-i)IntraLedger
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: IntraLedger
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

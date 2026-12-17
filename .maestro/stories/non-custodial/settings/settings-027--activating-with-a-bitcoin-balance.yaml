@@ -26,6 +26,13 @@ tags:
     file: ../../../../tools/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"region-gate","on":"false"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
+    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
       FIXTURE_PARAMS: '{"name":"dev-scenario","on":"sc:fund:100000"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
@@ -82,16 +89,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -157,16 +167,19 @@ tags:
     visible:
       text: Activate Stable Balance
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Activate Stable Balance
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Activate Stable Balance"'
     when:
-      visible:
-        text: Activate Stable Balance
-      notVisible:
-        text: (?-i)Activate Stable Balance
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Activate Stable Balance
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -193,16 +206,19 @@ tags:
     visible:
       text: Your wallet is holding USD via USDB\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Your wallet is holding USD via USDB\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Your wallet is holding USD via USDB."'
     when:
-      visible:
-        text: Your wallet is holding USD via USDB\.
-      notVisible:
-        text: (?-i)Your wallet is holding USD via USDB\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Your wallet is holding USD via USDB\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

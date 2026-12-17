@@ -143,16 +143,19 @@ tags:
     visible:
       text: Order physical card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Order physical card"'
     when:
-      visible:
-        text: Order physical card
-      notVisible:
-        text: (?-i)Order physical card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Order physical card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -443,7 +446,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Confirm
+        text: (?-i)Confirm button
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -451,14 +454,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Confirm
+          text: (?-i)Confirm button
 - runFlow:
-    label: 'story-contract: case differs: "Confirm"'
+    label: 'story-contract: case differs: "Confirm button"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Confirm
+          text: Confirm button
 - extendedWaitUntil:
     visible:
       text: (.*\. )?PIN has been created successfully[\s\S]*
@@ -467,16 +470,19 @@ tags:
     visible:
       text: Card settings
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Card settings"'
     when:
-      visible:
-        text: Card settings
-      notVisible:
-        text: (?-i)Card settings
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Card settings
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -12,7 +12,7 @@ Feature: As a Blink user, I want the code to submit itself, so that logging in t
 
   Scenario: Valid code
     Given I am not logged in
-    And dev scenario "onboarding:manual-code" is active
+    And manual code entry is active
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"

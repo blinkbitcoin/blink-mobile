@@ -10,6 +10,6 @@ Feature: As a Blink user, I want to notice a payment that arrived while I was aw
   payment, grey for an outgoing one, for five seconds.
 
   Scenario: Incoming
-    Given dev scenario "home:unseen-tx" is active
+    Given an unseen transaction indicator is active
     Then I see "Balances"
     And I see text "+$2.00"

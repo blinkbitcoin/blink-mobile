@@ -13,7 +13,7 @@ Feature: As a custodial user in an offboard-only region, I want to know I can le
 
   Scenario: Offboard-only region
     Given my Bitcoin Balance holds 1000 sats
-    And dev scenario "account:wind-down:offboard-pre-cutoff" is active
+    And custodial wind-down offboarding is before the cutoff
     Then I see text starting with "Blink cannot offer custodial accounts in your region."
     And I do not see "Migrate"
 

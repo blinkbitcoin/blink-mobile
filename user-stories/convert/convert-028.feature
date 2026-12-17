@@ -11,6 +11,7 @@ Feature: As a Blink user who changed display currency, I want a sensible focus, 
   Scenario: Switched to USD
     Given I am on "Display currency"
     When I type "EUR" into "Search"
+    And I hide the keyboard
     Then I see text "EUR - Euro - 🇪🇺"
     When I tap text "EUR - Euro - 🇪🇺"
     And I wait 2 seconds
@@ -23,6 +24,7 @@ Feature: As a Blink user who changed display currency, I want a sensible focus, 
     And I scroll to text "Display currency: EUR"
     And I tap text "Display currency: EUR"
     And I type "USD" into "Search"
+    And I hide the keyboard
     Then I see text "USD - US Dollar - 🇺🇸"
     When I tap text "USD - US Dollar - 🇺🇸"
     And I wait 2 seconds

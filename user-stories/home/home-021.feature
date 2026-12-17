@@ -11,6 +11,6 @@ Feature: As a custodial user in a region winding down, I want a clear push to mi
 
   Scenario: Prompt
     Given a restricted region gate is active
-    And dev scenario "account:wind-down:receive-disabled" is active
+    And custodial wind-down has disabled receiving
     And my account is custodial
     Then a modal titled "Migrate now to a non-custodial account" opens

@@ -53,16 +53,19 @@ tags:
     visible:
       text: Search
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Search
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Search"'
     when:
-      visible:
-        text: Search
-      notVisible:
-        text: (?-i)Search
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Search
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -89,30 +92,36 @@ tags:
     visible:
       text: Categories
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Categories
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Categories"'
     when:
-      visible:
-        text: Categories
-      notVisible:
-        text: (?-i)Categories
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Categories
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Select all
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select all
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Select all"'
     when:
-      visible:
-        text: Select all
-      notVisible:
-        text: (?-i)Select all
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Select all
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

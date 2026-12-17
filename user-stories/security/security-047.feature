@@ -11,7 +11,7 @@ Feature: As a Blink user, I want the challenge as strict as the lock, so that se
 
   Scenario: Exhausting the attempts on a challenge
     Given my active account is non-custodial
-    And dev scenario "account:backed-up" is active
+    And my wallet is already backed up
     And I am on "Security and Privacy" with "PIN code" on
     When I press back
     And I scroll to "Backup phrase"

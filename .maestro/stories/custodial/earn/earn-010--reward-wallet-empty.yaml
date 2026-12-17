@@ -108,30 +108,36 @@ tags:
     visible:
       text: Reward wallet empty
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Reward wallet empty
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Reward wallet empty"'
     when:
-      visible:
-        text: Reward wallet empty
-      notVisible:
-        text: (?-i)Reward wallet empty
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Reward wallet empty
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: We'll add funds soon\. Sorry!
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)We'll add funds soon\. Sorry!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"We'll add funds soon. Sorry!\""
     when:
-      visible:
-        text: We'll add funds soon\. Sorry!
-      notVisible:
-        text: (?-i)We'll add funds soon\. Sorry!
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: We'll add funds soon\. Sorry!
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -158,16 +164,19 @@ tags:
     visible:
       text: Keep digging!
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Keep digging!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Keep digging!"'
     when:
-      visible:
-        text: Keep digging!
-      notVisible:
-        text: (?-i)Keep digging!
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Keep digging!
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

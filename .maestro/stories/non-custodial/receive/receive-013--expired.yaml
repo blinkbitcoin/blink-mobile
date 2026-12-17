@@ -99,44 +99,53 @@ tags:
     visible:
       text: Set amount
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set amount
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set amount"'
     when:
-      visible:
-        text: Set amount
-      notVisible:
-        text: (?-i)Set amount
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set amount
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Invoice has expired
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Invoice has expired
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Invoice has expired"'
     when:
-      visible:
-        text: Invoice has expired
-      notVisible:
-        text: (?-i)Invoice has expired
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Invoice has expired
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Regenerate Invoice
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Regenerate Invoice
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Regenerate Invoice"'
     when:
-      visible:
-        text: Regenerate Invoice
-      notVisible:
-        text: (?-i)Regenerate Invoice
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Regenerate Invoice
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

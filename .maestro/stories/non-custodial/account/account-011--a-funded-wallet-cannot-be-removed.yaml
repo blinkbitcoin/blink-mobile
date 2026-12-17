@@ -114,16 +114,19 @@ tags:
     visible:
       text: Accounts
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Accounts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Accounts"'
     when:
-      visible:
-        text: Accounts
-      notVisible:
-        text: (?-i)Accounts
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Accounts
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -150,16 +153,19 @@ tags:
     visible:
       text: Warning
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Warning
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Warning"'
     when:
-      visible:
-        text: Warning
-      notVisible:
-        text: (?-i)Warning
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Warning
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -186,16 +192,19 @@ tags:
     visible:
       text: Non-custodial
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Non-custodial
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Non-custodial"'
     when:
-      visible:
-        text: Non-custodial
-      notVisible:
-        text: (?-i)Non-custodial
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Non-custodial
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

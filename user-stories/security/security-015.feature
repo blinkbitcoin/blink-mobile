@@ -14,7 +14,7 @@ Feature: As a Blink operator, I want accounts with money in them to add an authe
 
   Scenario: Over the first threshold
     Given I am logged in to a custodial account at Level 1
-    And dev scenario "security:totp-nudge" is active
+    And the two-factor setup nudge is shown
     When I open Home
     Then I see "Set two-factor authentication" and "Set"
     When I tap "Set"

@@ -11,7 +11,7 @@ Feature: As a Blink user, I want incoming payments still on their way at the top
 
   Scenario: A pending incoming payment
     Given I am logged in
-    And dev scenario "transactions:fixture-list" is active
+    And sample transactions exist in my history
     When I open the transaction history
     Then I see "Today"
     And I see text "PENDING"

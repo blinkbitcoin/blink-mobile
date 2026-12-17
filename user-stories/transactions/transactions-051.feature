@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want an empty screen explained, so that I am
 
   Scenario: Nothing to claim
     Given my active account is non-custodial
-    And dev scenario "sc:unclaimed" is active
+    And I have an unclaimed on-chain deposit
     When I tap the unclaimed deposits banner
     And I tap "Claim now"
     And I tap "Claim now"

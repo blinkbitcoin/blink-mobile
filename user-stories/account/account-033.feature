@@ -12,7 +12,7 @@ Feature: As a Blink user, I want my new wallet backed up before money moves, so 
 
   Scenario: Manual backup during migration
     Given I am logged in to a custodial account
-    And dev scenario "migration:balances" is active
+    And migration balances are ready
     When I open Settings and tap "Move to non-custodial"
     Then I see "Move your balance"
     And I do not see "Select non-custodial mode"

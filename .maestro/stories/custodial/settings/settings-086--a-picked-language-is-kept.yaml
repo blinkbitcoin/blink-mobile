@@ -83,16 +83,19 @@ tags:
     visible:
       text: Language preference
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Language preference
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Language preference"'
     when:
-      visible:
-        text: Language preference
-      notVisible:
-        text: (?-i)Language preference
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Language preference
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -161,16 +164,19 @@ tags:
     visible:
       text: "Idioma: Español"
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: "(?-i)Idioma: Español"
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Idioma: Español"'
     when:
-      visible:
-        text: "Idioma: Español"
-      notVisible:
-        text: "(?-i)Idioma: Español"
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: "Idioma: Español"
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

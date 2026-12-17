@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -128,128 +131,155 @@ tags:
     visible:
       text: Send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Lightning
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Lightning
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Lightning"'
     when:
-      visible:
-        text: Lightning
-      notVisible:
-        text: (?-i)Lightning
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Lightning
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Intraledger
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Intraledger
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Intraledger"'
     when:
-      visible:
-        text: Intraledger
-      notVisible:
-        text: (?-i)Intraledger
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Intraledger
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Lightning below 100 SAT
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Lightning below 100 SAT
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Lightning below 100 SAT"'
     when:
-      visible:
-        text: Lightning below 100 SAT
-      notVisible:
-        text: (?-i)Lightning below 100 SAT
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Lightning below 100 SAT
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Onchain Priority \(~10m\)
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Onchain Priority \(~10m\)
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Onchain Priority (~10m)"'
     when:
-      visible:
-        text: Onchain Priority \(~10m\)
-      notVisible:
-        text: (?-i)Onchain Priority \(~10m\)
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Onchain Priority \(~10m\)
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Onchain Standard \(~4h\)
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Onchain Standard \(~4h\)
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Onchain Standard (~4h)"'
     when:
-      visible:
-        text: Onchain Standard \(~4h\)
-      notVisible:
-        text: (?-i)Onchain Standard \(~4h\)
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Onchain Standard \(~4h\)
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Onchain Economy \(~24h\)
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Onchain Economy \(~24h\)
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Onchain Economy (~24h)"'
     when:
-      visible:
-        text: Onchain Economy \(~24h\)
-      notVisible:
-        text: (?-i)Onchain Economy \(~24h\)
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Onchain Economy \(~24h\)
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Intraledger
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Intraledger
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Intraledger"'
     when:
-      visible:
-        text: Intraledger
-      notVisible:
-        text: (?-i)Intraledger
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Intraledger
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: no fee
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)no fee
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "no fee"'
     when:
-      visible:
-        text: no fee
-      notVisible:
-        text: (?-i)no fee
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: no fee
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -271,30 +301,36 @@ tags:
     visible:
       text: Lightning transactions
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Lightning transactions
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Lightning transactions"'
     when:
-      visible:
-        text: Lightning transactions
-      notVisible:
-        text: (?-i)Lightning transactions
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Lightning transactions
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: no fee
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)no fee
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "no fee"'
     when:
-      visible:
-        text: no fee
-      notVisible:
-        text: (?-i)no fee
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: no fee
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

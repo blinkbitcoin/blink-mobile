@@ -67,30 +67,36 @@ tags:
     visible:
       text: Unsupported region
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Unsupported region
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Unsupported region"'
     when:
-      visible:
-        text: Unsupported region
-      notVisible:
-        text: (?-i)Unsupported region
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Unsupported region
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Unfortunately we can not serve users from your current region\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Unfortunately we can not serve users from your current region\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Unfortunately we can not serve users from your current region."'
     when:
-      visible:
-        text: Unfortunately we can not serve users from your current region\.
-      notVisible:
-        text: (?-i)Unfortunately we can not serve users from your current region\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Unfortunately we can not serve users from your current region\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

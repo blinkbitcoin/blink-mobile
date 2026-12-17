@@ -12,7 +12,7 @@ Feature: As a returning user, I want to retry, so that a hiccup does not end the
   Scenario: Restore fails
     Given I am not logged in
     And the non-custodial feature flag is on
-    And dev scenario "account:restore-fail" is active
+    And restoring the wallet fails
     When I tap "Log in / Restore"
     And I tap "Non-custodial"
     And I tap "Continue"

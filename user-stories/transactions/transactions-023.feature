@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want deposit actions to run one at a time, s
 
   Scenario: Claim in progress
     Given my active account is non-custodial
-    And dev scenario "sc:unclaimed:claim-pending" is active
+    And claiming the unclaimed deposit stays pending
     When I tap the unclaimed deposits banner
     And I tap "Claim now"
     Then I see "Unclaimed Deposits"

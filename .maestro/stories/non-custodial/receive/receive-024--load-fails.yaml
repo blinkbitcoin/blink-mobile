@@ -99,16 +99,19 @@ tags:
     visible:
       text: Set amount
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set amount
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set amount"'
     when:
-      visible:
-        text: Set amount
-      notVisible:
-        text: (?-i)Set amount
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set amount
+      - evalScript: ${true}
 - swipe:
     from:
       text: QR-Code
@@ -117,16 +120,19 @@ tags:
     visible:
       text: Couldn't load your Bitcoin address\. Tap New to try again\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Couldn't load your Bitcoin address\. Tap New to try again\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: "story-contract: case differs: \"Couldn't load your Bitcoin address. Tap New to try again.\""
     when:
-      visible:
-        text: Couldn't load your Bitcoin address\. Tap New to try again\.
-      notVisible:
-        text: (?-i)Couldn't load your Bitcoin address\. Tap New to try again\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Couldn't load your Bitcoin address\. Tap New to try again\.
+      - evalScript: ${true}
 - assertVisible:
     text: Copy
     enabled: false

@@ -9,7 +9,7 @@ Feature: As a Blink user, I want a clean start, so that nothing of mine remains.
   Removing the last account returns to Get Started.
 
   Scenario: Removing the last account
-    Given dev scenario "account:profiles-last" is active
+    Given only one saved profile remains
     And I am on the profile screen
     When I tap the remove profile icon
     And I tap "Confirm"

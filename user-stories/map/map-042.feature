@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a dead tap explained, so that I copy the detail
 
   Scenario: Unopenable link
     Given live BTCMap submission is available
-    And dev scenario "map:unopenable-link" is active
+    And the merchant link cannot be opened
     And I am on "Map"
     When I tap "Search"
     And I type "lolita" into "Search"

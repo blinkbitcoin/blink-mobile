@@ -153,16 +153,19 @@ tags:
     visible:
       text: New API key
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)New API key
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "New API key"'
     when:
-      visible:
-        text: New API key
-      notVisible:
-        text: (?-i)New API key
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: New API key
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -296,30 +299,36 @@ tags:
     visible:
       text: Create API key
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Create API key
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Create API key"'
     when:
-      visible:
-        text: Create API key
-      notVisible:
-        text: (?-i)Create API key
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Create API key
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Inactive keys \(1\)
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Inactive keys \(1\)
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Inactive keys (1)"'
     when:
-      visible:
-        text: Inactive keys \(1\)
-      notVisible:
-        text: (?-i)Inactive keys \(1\)
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Inactive keys \(1\)
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -346,30 +355,36 @@ tags:
     visible:
       text: Old
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Old
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Old"'
     when:
-      visible:
-        text: Old
-      notVisible:
-        text: (?-i)Old
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Old
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Read, Receive · Revoked
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Read, Receive · Revoked
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Read, Receive · Revoked"'
     when:
-      visible:
-        text: Read, Receive · Revoked
-      notVisible:
-        text: (?-i)Read, Receive · Revoked
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Read, Receive · Revoked
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

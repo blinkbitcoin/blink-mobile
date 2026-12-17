@@ -99,16 +99,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -203,30 +206,36 @@ tags:
     visible:
       text: Recipient sent the wrong amount
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Recipient sent the wrong amount
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Recipient sent the wrong amount"'
     when:
-      visible:
-        text: Recipient sent the wrong amount
-      notVisible:
-        text: (?-i)Recipient sent the wrong amount
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Recipient sent the wrong amount
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: The lnurl server responded with an invoice with an incorrect amount\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)The lnurl server responded with an invoice with an incorrect amount\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "The lnurl server responded with an invoice with an incorrect amount."'
     when:
-      visible:
-        text: The lnurl server responded with an invoice with an incorrect amount\.
-      notVisible:
-        text: (?-i)The lnurl server responded with an invoice with an incorrect amount\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: The lnurl server responded with an invoice with an incorrect amount\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -253,30 +262,36 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Invoice or Address
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Invoice or Address
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Invoice or Address"'
     when:
-      visible:
-        text: Invoice or Address
-      notVisible:
-        text: (?-i)Invoice or Address
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Invoice or Address
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

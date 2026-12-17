@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want a failed claim reported, so that I try 
 
   Scenario: Claim refused by the network
     Given my active account is non-custodial
-    And dev scenario "sc:unclaimed:claim-fail" is active
+    And claiming the unclaimed deposit fails
     When I tap the unclaimed deposits banner
     And I tap "Claim now"
     Then a toast reads text "Claim failed: timeout"

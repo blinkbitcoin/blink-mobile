@@ -30,18 +30,21 @@ tags:
 - openLink: blink://card
 - extendedWaitUntil:
     visible:
-      text: Sign in required
+      text: Custodial account required
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Sign in required"'
     when:
       visible:
-        text: Sign in required
-      notVisible:
-        text: (?-i)Sign in required
+        text: (?-i)Custodial account required
     commands:
-      - assertVisible:
-          text: Sign in required
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Custodial account required"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

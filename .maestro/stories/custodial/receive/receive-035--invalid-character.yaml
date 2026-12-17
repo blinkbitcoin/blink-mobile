@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -174,16 +177,19 @@ tags:
     visible:
       text: Address can only contain letters, numbers, and underscores
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Address can only contain letters, numbers, and underscores
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Address can only contain letters, numbers, and underscores"'
     when:
-      visible:
-        text: Address can only contain letters, numbers, and underscores
-      notVisible:
-        text: (?-i)Address can only contain letters, numbers, and underscores
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Address can only contain letters, numbers, and underscores
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

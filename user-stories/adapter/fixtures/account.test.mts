@@ -257,12 +257,32 @@ describe('account fixture', () => {
         devScenario: 'onboarding:email-verify-ok',
       },
     );
+    const withUser = fakeBackend({
+      available: [{ usernameAvailable: true }],
+      username: [{ userUpdateUsername: { errors: [] } }],
+    });
+    assert.deepEqual(
+      await accountFixture(depsWith(withUser.backend))({
+        kind: 'custodial',
+        level: '0',
+        username: 'trialuser',
+      }),
+      { kind: 'custodial', token: 'device-token-1' },
+    );
     assert.ok(calls.some((call) => call.api === 'device'));
   });
 
   it('enables quiz rewards on a custodial phone account when requested', async () => {
-    const { backend, calls } = fakeBackend({ login: [LOGGED_IN, LOGGED_IN] });
-    await accountFixture(depsWith(backend))({ kind: 'custodial', quizRewards: 'true' });
+    const { backend, calls } = fakeBackend({
+      login: [LOGGED_IN, LOGGED_IN],
+      available: [{ usernameAvailable: true }],
+      username: [{ userUpdateUsername: { errors: [] } }],
+    });
+    await accountFixture(depsWith(backend))({
+      kind: 'custodial',
+      quizRewards: 'true',
+      freeUsername: 'satoshi',
+    });
     assert.ok(calls.some((call) => call.api === 'quizRewards' && call.query === '+50370001234'));
     await accountFixture(depsWith(backend))({ kind: 'custodial', allQuizzes: 'true' });
     assert.ok(calls.some((call) => call.api === 'allQuizzes' && call.query === '+50370001234'));
@@ -287,10 +307,48 @@ describe('account fixture', () => {
       kind: 'non-custodial',
       mode: 'enhanced',
     });
-    assert.deepEqual(await fixture({ kind: 'non-custodial', mode: 'incognito' }), {
+    assert.deepEqual(
+      await fixture({ kind: 'non-custodial', mode: 'incognito', username: 'none' }),
+      {
+        kind: 'non-custodial',
+        mode: 'incognito',
+      },
+    );
+    assert.deepEqual(
+      await fixture({ kind: 'non-custodial', username: 'alice', bitcoinSats: '50000' }),
+      {
+        kind: 'non-custodial',
+        mode: 'enhanced',
+        username: 'alice',
+        devScenario: 'sc:fund:50000',
+      },
+    );
+    assert.deepEqual(await fixture({ kind: 'non-custodial', sparkDollar: 'true' }), {
       kind: 'non-custodial',
-      mode: 'incognito',
+      mode: 'enhanced',
+      devScenario: 'sc:dollar:0',
     });
+    assert.deepEqual(await fixture({ kind: 'non-custodial', usdCents: '500' }), {
+      kind: 'non-custodial',
+      mode: 'enhanced',
+      devScenario: 'sc:dollar:500',
+    });
+    assert.deepEqual(
+      await fixture({ kind: 'non-custodial', bitcoinSats: '10000', sparkDollar: 'true' }),
+      {
+        kind: 'non-custodial',
+        mode: 'enhanced',
+        devScenario: 'sc:both:10000:0',
+      },
+    );
+    assert.deepEqual(
+      await fixture({ kind: 'non-custodial', bitcoinSats: '10000', usdCents: '500' }),
+      {
+        kind: 'non-custodial',
+        mode: 'enhanced',
+        devScenario: 'sc:both:10000:500',
+      },
+    );
     const withContacts = accountFixture(
       depsWith(
         fakeBackend({
@@ -327,6 +385,10 @@ describe('account fixture', () => {
   it('starts a logged-out variant with no account, and refuses the rest', async () => {
     const fixture = accountFixture(depsWith(fakeBackend({}).backend));
     assert.deepEqual(await fixture({ kind: 'logged-out' }), { kind: 'logged-out' });
+    assert.deepEqual(await fixture({ kind: 'logged-out', loggedOutTabs: 'true' }), {
+      kind: 'logged-out',
+      loggedOutTabs: 'true',
+    });
     await assert.rejects(fixture({ kind: 'non-custodial', mode: 'loud' }), /no mode "loud"/);
     await assert.rejects(
       fixture({ kind: 'non-custodial', level: '1' }),

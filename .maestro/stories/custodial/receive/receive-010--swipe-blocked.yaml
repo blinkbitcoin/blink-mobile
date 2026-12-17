@@ -92,16 +92,19 @@ tags:
     visible:
       text: Set amount
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Set amount
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Set amount"'
     when:
-      visible:
-        text: Set amount
-      notVisible:
-        text: (?-i)Set amount
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Set amount
+      - evalScript: ${true}
 - swipe:
     from:
       text: QR-Code
@@ -110,16 +113,19 @@ tags:
     visible:
       text: Upgrade for more benefits
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Upgrade for more benefits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Upgrade for more benefits"'
     when:
-      visible:
-        text: Upgrade for more benefits
-      notVisible:
-        text: (?-i)Upgrade for more benefits
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Upgrade for more benefits
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

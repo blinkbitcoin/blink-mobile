@@ -53,16 +53,19 @@ tags:
     visible:
       text: Add email login
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Add email login
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Add email login"'
     when:
-      visible:
-        text: Add email login
-      notVisible:
-        text: (?-i)Add email login
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Add email login
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

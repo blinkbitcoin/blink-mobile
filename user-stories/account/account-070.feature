@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want to know a backup exists, so that I do n
 
   Scenario: A backup already exists
     Given my active account is non-custodial
-    And dev scenario "account:cloud:exists" is active
+    And a cloud backup already exists
     When I open Settings and tap "Your funds are at risk"
     And I tap "Google Drive"
     And I tap "Continue"

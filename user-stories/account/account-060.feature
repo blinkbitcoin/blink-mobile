@@ -10,6 +10,6 @@ Feature: As a non-custodial user, I want a failed load reported, so that I retry
 
   Scenario: The information fails to load
     Given my active account is non-custodial
-    And dev scenario "account:info-load-error" is active
+    And loading account info fails
     When I open the account screen
     Then I see "Could not load your account information."

@@ -11,7 +11,7 @@ Feature: As a Blink user, I want my note to reach the payee, so that they know w
 
   Scenario: Comment to a Lightning address
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:lnurl:comment" is active
+    And the LNURL pay service accepts comments
     And I am on "Send"
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"

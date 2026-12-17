@@ -38,16 +38,19 @@ tags:
     visible:
       text: Log in / Restore
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Log in / Restore
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Log in / Restore"'
     when:
-      visible:
-        text: Log in / Restore
-      notVisible:
-        text: (?-i)Log in / Restore
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Log in / Restore
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

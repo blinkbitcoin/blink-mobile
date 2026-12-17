@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want to check my written copy, so that I tru
 
   Scenario: Testing the backup
     Given my active account is non-custodial
-    And dev scenario "account:manual-backup-ok" is active
+    And manual backup verification succeeds
     When I open Settings and tap "Backup phrase"
     And I tap "I understand nobody can recover my wallet if I lose this phrase"
     And I tap "I understand if somebody gets this phrase, they can steal all my funds."

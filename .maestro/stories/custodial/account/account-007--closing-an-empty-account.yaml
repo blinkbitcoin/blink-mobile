@@ -77,16 +77,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -169,16 +172,19 @@ tags:
     visible:
       text: Close account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Close account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Close account"'
     when:
-      visible:
-        text: Close account
-      notVisible:
-        text: (?-i)Close account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Close account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -229,16 +235,19 @@ tags:
     visible:
       text: Final Confirmation Required
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Final Confirmation Required
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Final Confirmation Required"'
     when:
-      visible:
-        text: Final Confirmation Required
-      notVisible:
-        text: (?-i)Final Confirmation Required
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Final Confirmation Required
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -265,16 +274,19 @@ tags:
     visible:
       text: Bye!
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Bye!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Bye!"'
     when:
-      visible:
-        text: Bye!
-      notVisible:
-        text: (?-i)Bye!
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Bye!
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -301,30 +313,36 @@ tags:
     visible:
       text: Blink logo
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink logo
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink logo"'
     when:
-      visible:
-        text: Blink logo
-      notVisible:
-        text: (?-i)Blink logo
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink logo
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Create new account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Create new account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Create new account"'
     when:
-      visible:
-        text: Create new account
-      notVisible:
-        text: (?-i)Create new account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Create new account
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

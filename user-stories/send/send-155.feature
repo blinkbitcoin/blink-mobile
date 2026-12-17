@@ -10,7 +10,7 @@ Feature: As a non-custodial user, I want to send after checking, so that a payme
 
   Scenario: Send anyway
     Given my Bitcoin Balance holds 100000 sats
-    And dev scenario "send:outcome:unknown-then-sent" is active
+    And the payment outcome is unknown then confirms as sent
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

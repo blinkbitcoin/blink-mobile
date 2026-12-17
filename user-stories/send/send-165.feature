@@ -10,7 +10,7 @@ Feature: As a Blink user, I want dust refused plainly, so that I know nothing ca
 
   Scenario: Too small
     Given my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:outcome:too-small" is active
+    And the payment amount is too small to send
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

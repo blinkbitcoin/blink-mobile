@@ -60,30 +60,36 @@ tags:
     visible:
       text: Send
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send"'
     when:
-      visible:
-        text: Send
-      notVisible:
-        text: (?-i)Send
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Add an authenticator to protect your funds
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Add an authenticator to protect your funds
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Add an authenticator to protect your funds"'
     when:
-      visible:
-        text: Add an authenticator to protect your funds
-      notVisible:
-        text: (?-i)Add an authenticator to protect your funds
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Add an authenticator to protect your funds
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -127,16 +133,19 @@ tags:
     visible:
       text: Protect your funds with an authenticator
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Protect your funds with an authenticator
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Protect your funds with an authenticator"'
     when:
-      visible:
-        text: Protect your funds with an authenticator
-      notVisible:
-        text: (?-i)Protect your funds with an authenticator
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Protect your funds with an authenticator
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

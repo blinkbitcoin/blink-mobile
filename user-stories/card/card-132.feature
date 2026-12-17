@@ -11,7 +11,7 @@ Feature: As a cardholder, I want to know I am left with a locked card and no rep
   card. Please try again."
 
   Scenario: The replacement fails after the lock
-    Given dev scenario "card:replace-error" is active
+    Given replacing the card fails
     And I am on "Blink Card"
     When I open "Card settings"
     And I scroll to and tap "Replace card"

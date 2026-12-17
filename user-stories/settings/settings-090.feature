@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a warning first, so that I do not weaken my acc
 
   Scenario: Asking to turn 2FA off
     Given I am logged in to a custodial account
-    And dev scenario "settings:totp-enabled" is active
+    And two-factor authentication is enabled on my account
     When I open Settings and tap "2FA: Enabled"
     Then I see "We don't recommend disabling 2FA", "Keep me protected" and "Continue"
     When I tap "Keep me protected"

@@ -27,7 +27,7 @@ Feature: As a cardholder, I want the card's facts in one block, so that I answer
     And I see "Visa"
 
   Scenario: A frozen card
-    Given dev scenario "card:frozen" is active
+    Given my Blink Card is frozen
     And I am on "Security and Privacy" with "PIN code" on
     When I press back
     And I press back

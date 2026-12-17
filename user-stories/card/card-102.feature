@@ -10,13 +10,13 @@ Feature: As a cardholder, I want my verification status named, so that I know wh
   input, or an error.
 
   Scenario: Pending
-    Given dev scenario "card:kyc-pending" is active
+    Given card KYC is pending review
     And I am on "Card settings"
     When I tap "Personal Details"
     Then I see "KYC verification pending"
 
   Scenario: Declined
-    Given dev scenario "card:kyc-declined" is active
+    Given card KYC was declined
     And I am on "Card settings"
     When I tap "Personal Details"
     Then I see "KYC verification declined"

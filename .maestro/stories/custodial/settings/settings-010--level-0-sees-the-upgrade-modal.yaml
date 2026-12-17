@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -167,30 +170,36 @@ tags:
     visible:
       text: Upgrade for more benefits
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Upgrade for more benefits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Upgrade for more benefits"'
     when:
-      visible:
-        text: Upgrade for more benefits
-      notVisible:
-        text: (?-i)Upgrade for more benefits
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Upgrade for more benefits
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Upgrade to Level 1
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Upgrade to Level 1
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Upgrade to Level 1"'
     when:
-      visible:
-        text: Upgrade to Level 1
-      notVisible:
-        text: (?-i)Upgrade to Level 1
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Upgrade to Level 1
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -121,16 +121,19 @@ tags:
     visible:
       text: Accounts
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Accounts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Accounts"'
     when:
-      visible:
-        text: Accounts
-      notVisible:
-        text: (?-i)Accounts
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Accounts
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -157,17 +160,43 @@ tags:
     visible:
       text: Confirm account removal
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Confirm account removal
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Confirm account removal"'
     when:
-      visible:
-        text: Confirm account removal
-      notVisible:
-        text: (?-i)Confirm account removal
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Confirm account removal
+      - evalScript: ${true}
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)delete
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)delete
+- runFlow:
+    label: 'story-contract: case differs: "delete"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: delete
 - inputText: delete
+- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

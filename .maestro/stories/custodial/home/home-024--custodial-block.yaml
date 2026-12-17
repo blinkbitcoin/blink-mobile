@@ -38,44 +38,53 @@ tags:
     visible:
       text: Restricted region detected
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Restricted region detected
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Restricted region detected"'
     when:
-      visible:
-        text: Restricted region detected
-      notVisible:
-        text: (?-i)Restricted region detected
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Restricted region detected
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Contact support
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Contact support
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Contact support"'
     when:
-      visible:
-        text: Contact support
-      notVisible:
-        text: (?-i)Contact support
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Contact support
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Learn more
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Learn more
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Learn more"'
     when:
-      visible:
-        text: Learn more
-      notVisible:
-        text: (?-i)Learn more
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Learn more
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

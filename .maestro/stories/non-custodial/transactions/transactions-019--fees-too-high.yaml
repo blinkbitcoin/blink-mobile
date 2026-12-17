@@ -46,16 +46,19 @@ tags:
     visible:
       text: Network fees are too high to claim \(3000 sats required\)\. Try again later or refund to an on-chain address\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Network fees are too high to claim \(3000 sats required\)\. Try again later or refund to an on-chain address\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Network fees are too high to claim (3000 sats required). Try again later or refund to an on-chain address."'
     when:
-      visible:
-        text: Network fees are too high to claim \(3000 sats required\)\. Try again later or refund to an on-chain address\.
-      notVisible:
-        text: (?-i)Network fees are too high to claim \(3000 sats required\)\. Try again later or refund to an on-chain address\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Network fees are too high to claim \(3000 sats required\)\. Try again later or refund to an on-chain address\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

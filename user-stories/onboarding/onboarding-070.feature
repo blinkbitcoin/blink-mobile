@@ -9,7 +9,7 @@ Feature: As a Blink user without Telegram installed, I want the web page, so tha
   When the tg:// link cannot be opened, telegram.me opens instead.
 
   Scenario: Telegram not installed
-    Given dev scenario "onboarding:telegram-web" is active
+    Given Telegram falls back to the web link
     And I am not logged in
     When I open "Login"
     And I tap "Telegram"

@@ -12,7 +12,7 @@ Feature: As a Blink user, I want a history of my notifications, so that I can ca
 
   Scenario: Unread items are acknowledged on view
     Given I am logged in to a custodial account
-    And dev scenario "settings:notifications" is active
+    And notification preferences are loaded
     And I am on Settings
     When I tap the "Notifications" icon
     Then I see "Notifications"

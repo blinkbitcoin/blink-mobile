@@ -61,16 +61,19 @@ tags:
     visible:
       text: In this investment round the pre-money valuation of Blink is \$10 million\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)In this investment round the pre-money valuation of Blink is \$10 million\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "In this investment round the pre-money valuation of Blink is $10 million."'
     when:
-      visible:
-        text: In this investment round the pre-money valuation of Blink is \$10 million\.
-      notVisible:
-        text: (?-i)In this investment round the pre-money valuation of Blink is \$10 million\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: In this investment round the pre-money valuation of Blink is \$10 million\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -97,16 +100,19 @@ tags:
     visible:
       text: How much would you like to invest\?
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)How much would you like to invest\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "How much would you like to invest?"'
     when:
-      visible:
-        text: How much would you like to invest\?
-      notVisible:
-        text: (?-i)How much would you like to invest\?
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: How much would you like to invest\?
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

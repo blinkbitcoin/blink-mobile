@@ -10,7 +10,7 @@ Feature: As a Blink user, I want every payment announced, so that none is lost u
 
   Scenario: Two deposits
     Given I am logged in on Home
-    And dev scenario "receive:splash:two" is active
+    And two payment splash confirmations arrive back to back
     When I wait 2 seconds
     And I tap "Close"
     Then I see "You received"

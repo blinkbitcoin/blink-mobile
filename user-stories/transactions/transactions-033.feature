@@ -10,7 +10,7 @@ Feature: As a Blink user, I want highlights to go once I have looked, so that th
 
   Scenario: Seen on the next visit
     Given I am logged in
-    And dev scenario "transactions:fixture-list" is active
+    And sample transactions exist in my history
     When I open the transaction history
     And I press back
     And I tap the "Transaction History" icon

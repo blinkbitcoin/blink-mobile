@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to pay a friend by their phone number, so that 
   resolved like an address.
 
   Scenario: Valid number
-    Given dev scenario "send:phone-recipient" is active
+    Given the recipient phone number resolves to a Blink account
     And I am on "Send"
     When I select country "El Salvador (+503)"
     And I type "66667778" into "Phone Number"

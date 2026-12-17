@@ -143,30 +143,36 @@ tags:
     visible:
       text: Personal details
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Personal details
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Personal details"'
     when:
-      visible:
-        text: Personal details
-      notVisible:
-        text: (?-i)Personal details
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Personal details
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: KYC verified information
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)KYC verified information
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "KYC verified information"'
     when:
-      visible:
-        text: KYC verified information
-      notVisible:
-        text: (?-i)KYC verified information
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: KYC verified information
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

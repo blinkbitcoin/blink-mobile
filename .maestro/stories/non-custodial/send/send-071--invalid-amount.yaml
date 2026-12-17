@@ -99,16 +99,19 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -157,16 +160,19 @@ tags:
     visible:
       text: This contains an invalid amount\. Please regenerate with a valid amount\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)This contains an invalid amount\. Please regenerate with a valid amount\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "This contains an invalid amount. Please regenerate with a valid amount."'
     when:
-      visible:
-        text: This contains an invalid amount\. Please regenerate with a valid amount\.
-      notVisible:
-        text: (?-i)This contains an invalid amount\. Please regenerate with a valid amount\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: This contains an invalid amount\. Please regenerate with a valid amount\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

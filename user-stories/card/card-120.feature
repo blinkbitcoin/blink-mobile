@@ -11,7 +11,7 @@ Feature: As a cardholder, I want a P.O. box refused up front, so that the courie
   ("Apartado", "Apdo"), German ("Postfach") or Portuguese ("Caixa postal", "CP").
 
   Scenario: A P.O. box is refused
-    Given dev scenario "card:no-address" is active
+    Given my Blink Card has no shipping address on file
     When I open "Order physical card"
     And I scroll to "Address line 1"
     And I type "P.O. Box 123" into "Address line 1"
@@ -20,7 +20,7 @@ Feature: As a cardholder, I want a P.O. box refused up front, so that the courie
     Then I see "Cards cannot be delivered to P.O. boxes"
 
   Scenario: In German
-    Given dev scenario "card:no-address" is active
+    Given my Blink Card has no shipping address on file
     When I open "Order physical card"
     And I scroll to "Address line 1"
     And I type "Postfach 12" into "Address line 1"

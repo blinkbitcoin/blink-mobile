@@ -11,7 +11,7 @@ Feature: As a non-custodial user, I want to know my dollars will hide, so that I
   Scenario: Deactivating with a Dollar balance
     Given my active account is non-custodial
     And a Spark dollar token is configured
-    And dev scenario "sc:both:100000:5000" is active
+    And my non-custodial wallet holds 100000 sats and 5000 cents
     When I tap "Stable Balance" in Settings
     And I tap "Active"
     Then the modal "Deactivate Stable Balance" opens

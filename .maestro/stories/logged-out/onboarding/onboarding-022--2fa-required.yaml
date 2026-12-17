@@ -104,16 +104,19 @@ tags:
     visible:
       text: Select preferred login method\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Select preferred login method\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Select preferred login method."'
     when:
-      visible:
-        text: Select preferred login method\.
-      notVisible:
-        text: (?-i)Select preferred login method\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Select preferred login method\.
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -162,7 +165,7 @@ tags:
     text: \+.*
 - waitForAnimationToEnd:
     timeout: 500
-- inputText: el salvador
+- inputText: salv
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -237,30 +240,36 @@ tags:
     visible:
       text: Two-factor authentication
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Two-factor authentication
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Two-factor authentication"'
     when:
-      visible:
-        text: Two-factor authentication
-      notVisible:
-        text: (?-i)Two-factor authentication
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Two-factor authentication
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Enter the 6-digit code from your authenticator app to log in\. This code changes every 30 seconds\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Enter the 6-digit code from your authenticator app to log in\. This code changes every 30 seconds\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Enter the 6-digit code from your authenticator app to log in. This code changes every 30 seconds."'
     when:
-      visible:
-        text: Enter the 6-digit code from your authenticator app to log in\. This code changes every 30 seconds\.
-      notVisible:
-        text: (?-i)Enter the 6-digit code from your authenticator app to log in\. This code changes every 30 seconds\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Enter the 6-digit code from your authenticator app to log in\. This code changes every 30 seconds\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

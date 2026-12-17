@@ -13,7 +13,7 @@ Feature: As a non-custodial user, I want to know when a send will sweep my last 
   Scenario: Sweep
     Given a Spark dollar token is configured
     And my Bitcoin Balance holds 10000 sats
-    And dev scenario "send:outcome:sweep-warning" is active
+    And sending the payment shows a sweep warning
     And I am on "Send"
     When I tap "Paste"
     And I tap "Next"

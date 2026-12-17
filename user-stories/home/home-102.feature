@@ -9,7 +9,7 @@ Feature: As a Blink user, I want a read announcement gone for good, so that Home
   The close control acknowledges the bulletin too, and the card animates out and does not return.
 
   Scenario: Dismiss
-    Given dev scenario "home:bulletin" is active
+    Given a home bulletin announcement is active
     And my account is custodial
     And I am on Home
     When Home loads

@@ -10,7 +10,7 @@ Feature: As a declined user, I want a way to ask why, so that I can fix it.
   us." button.
 
   Scenario: Declined
-    Given dev scenario "onboarding:kyc-declined" is active
+    Given onboarding KYC was declined
     And I am logged in to a custodial account at Level 1
     When I open Full onboarding
     Then I see text "Your onboarding status is: Declined."

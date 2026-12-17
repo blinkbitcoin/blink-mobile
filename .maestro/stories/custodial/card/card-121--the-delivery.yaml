@@ -143,16 +143,19 @@ tags:
     visible:
       text: Order physical card
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Order physical card"'
     when:
-      visible:
-        text: Order physical card
-      notVisible:
-        text: (?-i)Order physical card
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Order physical card
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -196,44 +199,53 @@ tags:
     visible:
       text: Courier delivery
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Courier delivery
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Courier delivery"'
     when:
-      visible:
-        text: Courier delivery
-      notVisible:
-        text: (?-i)Courier delivery
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Courier delivery
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: 3-7 business days
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)3-7 business days
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "3-7 business days"'
     when:
-      visible:
-        text: 3-7 business days
-      notVisible:
-        text: (?-i)3-7 business days
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: 3-7 business days
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: FREE
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)FREE
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "FREE"'
     when:
-      visible:
-        text: FREE
-      notVisible:
-        text: (?-i)FREE
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: FREE
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

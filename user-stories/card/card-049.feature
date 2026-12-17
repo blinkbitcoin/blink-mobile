@@ -12,7 +12,7 @@ Feature: As an invited member, I want to know the invitation is personal, so tha
   or share publicly." "Continue" goes on; a close button at the top leaves the flow on every screen.
 
   Scenario: The invitation
-    Given dev scenario "card:invest" is active
+    Given the Blink Card investment flow is available
     When I open the deep link "blink://card"
     Then I see "Welcome to become part of Blink"
     And I see "This is a personal invitation. Please do not forward or share publicly."
@@ -20,7 +20,7 @@ Feature: As an invited member, I want to know the invitation is personal, so tha
     Then I see "Company valuation"
 
   Scenario: Leaving the flow
-    Given dev scenario "card:invest" is active
+    Given the Blink Card investment flow is available
     When I open the deep link "blink://card"
     Then I see "Welcome to become part of Blink"
     When I press back

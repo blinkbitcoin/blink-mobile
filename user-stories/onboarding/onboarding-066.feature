@@ -9,7 +9,7 @@ Feature: As a Blink user, I want to know I am locked for now, so that I stop gue
   Too many attempts read "Too many attempts. Please try again later."
 
   Scenario: Too many attempts
-    Given dev scenario "onboarding:phone-too-many-attempts" is active
+    Given too many phone verification attempts have been made
     And I am not logged in
     When I open "Login"
     And I tap "SMS"

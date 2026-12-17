@@ -11,7 +11,7 @@ Feature: As a cardholder, I want to choose which card notifications I get, so th
   save shows "Failed to update notification settings".
 
   Scenario: Notification switches
-    Given dev scenario "card:notif-error" is active
+    Given updating card notification settings fails
     And I am on "Card settings"
     When I switch "Transaction alerts" off
     Then a toast reads "Failed to update notification settings"

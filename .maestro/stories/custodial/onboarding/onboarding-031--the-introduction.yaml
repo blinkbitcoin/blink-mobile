@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -150,58 +153,70 @@ tags:
     visible:
       text: Protect your funds with an authenticator
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Protect your funds with an authenticator
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Protect your funds with an authenticator"'
     when:
-      visible:
-        text: Protect your funds with an authenticator
-      notVisible:
-        text: (?-i)Protect your funds with an authenticator
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Protect your funds with an authenticator
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Stops account takeovers
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Stops account takeovers
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Stops account takeovers"'
     when:
-      visible:
-        text: Stops account takeovers
-      notVisible:
-        text: (?-i)Stops account takeovers
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Stops account takeovers
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Be safe even if your number is stolen
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Be safe even if your number is stolen
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Be safe even if your number is stolen"'
     when:
-      visible:
-        text: Be safe even if your number is stolen
-      notVisible:
-        text: (?-i)Be safe even if your number is stolen
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Be safe even if your number is stolen
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Takes about 2 minutes
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Takes about 2 minutes
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Takes about 2 minutes"'
     when:
-      visible:
-        text: Takes about 2 minutes
-      notVisible:
-        text: (?-i)Takes about 2 minutes
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Takes about 2 minutes
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -228,58 +243,70 @@ tags:
     visible:
       text: Get an authenticator app
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Get an authenticator app
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Get an authenticator app"'
     when:
-      visible:
-        text: Get an authenticator app
-      notVisible:
-        text: (?-i)Get an authenticator app
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Get an authenticator app
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Google Authenticator
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Google Authenticator
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Google Authenticator"'
     when:
-      visible:
-        text: Google Authenticator
-      notVisible:
-        text: (?-i)Google Authenticator
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Google Authenticator
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Proton Authenticator
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Proton Authenticator
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Proton Authenticator"'
     when:
-      visible:
-        text: Proton Authenticator
-      notVisible:
-        text: (?-i)Proton Authenticator
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Proton Authenticator
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: 2FAS Auth
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)2FAS Auth
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "2FAS Auth"'
     when:
-      visible:
-        text: 2FAS Auth
-      notVisible:
-        text: (?-i)2FAS Auth
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: 2FAS Auth
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

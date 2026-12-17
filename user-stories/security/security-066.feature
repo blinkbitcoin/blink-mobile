@@ -11,7 +11,7 @@ Feature: As a Blink user, I want a wrong code refused, so that 2FA stays.
 
   Scenario: A wrong code
     Given I am logged in to a custodial account at Level 1
-    And dev scenario "security:totp-delete-wrong" is active
+    And the two-factor code entered to disable 2FA is wrong
     When I open Settings and tap "2FA: Enabled"
     And I tap "Continue"
     And I type "000000"

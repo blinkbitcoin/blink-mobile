@@ -12,7 +12,7 @@ Feature: As a Blink user, I want to check my history first, so that I decide whe
   Scenario: History unreadable
     Given my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
-    And dev scenario "send:outcome:unknown" is active
+    And the payment outcome is unknown
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"

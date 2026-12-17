@@ -78,30 +78,36 @@ tags:
     visible:
       text: USD transaction fee
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)USD transaction fee
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "USD transaction fee"'
     when:
-      visible:
-        text: USD transaction fee
-      notVisible:
-        text: (?-i)USD transaction fee
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: USD transaction fee
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Foreign transaction fee
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Foreign transaction fee
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Foreign transaction fee"'
     when:
-      visible:
-        text: Foreign transaction fee
-      notVisible:
-        text: (?-i)Foreign transaction fee
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Foreign transaction fee
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

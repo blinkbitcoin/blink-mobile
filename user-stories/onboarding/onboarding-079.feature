@@ -10,7 +10,7 @@ Feature: As a Blink user with 2FA, I want my code to finish the login, so that I
 
   Scenario: Correct authenticator code
     Given I am not logged in
-    And dev scenario "onboarding:phone-2fa" is active
+    And phone login requires two-factor verification
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"

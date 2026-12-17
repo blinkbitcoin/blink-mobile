@@ -123,16 +123,19 @@ tags:
     visible:
       text: 1 sat earned
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)1 sat earned
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "1 sat earned"'
     when:
-      visible:
-        text: 1 sat earned
-      notVisible:
-        text: (?-i)1 sat earned
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: 1 sat earned
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

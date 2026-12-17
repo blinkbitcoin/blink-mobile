@@ -92,58 +92,44 @@ tags:
     visible:
       text: Send to
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Send to
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Send to"'
     when:
-      visible:
-        text: Send to
-      notVisible:
-        text: (?-i)Send to
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Send to
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Or Saved
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Or Saved
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Or Saved"'
     when:
-      visible:
-        text: Or Saved
-      notVisible:
-        text: (?-i)Or Saved
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Or Saved
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
-      text: maria@blink\.sv
+      text: maria@(blink\.sv|pay\.staging\.blink\.sv|staging\.blink\.sv|10\.0\.2\.2:3000)
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "maria@blink.sv"'
-    when:
-      visible:
-        text: maria@blink\.sv
-      notVisible:
-        text: (?-i)maria@blink\.sv
-    commands:
-      - assertVisible:
-          text: maria@blink\.sv
 - extendedWaitUntil:
     visible:
-      text: jackie@blink\.sv
+      text: jackie@(blink\.sv|pay\.staging\.blink\.sv|staging\.blink\.sv|10\.0\.2\.2:3000)
     timeout: 15000
-- runFlow:
-    label: 'story-contract: case differs: "jackie@blink.sv"'
-    when:
-      visible:
-        text: jackie@blink\.sv
-      notVisible:
-        text: (?-i)jackie@blink\.sv
-    commands:
-      - assertVisible:
-          text: jackie@blink\.sv
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

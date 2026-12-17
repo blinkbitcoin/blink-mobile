@@ -10,7 +10,7 @@ Feature: As a migrating user, I want no unfinished wallet to switch to, so that 
 
   Scenario: A wallet provisioned by an unfinished migration is hidden
     Given I am logged in to a custodial account
-    And dev scenario "account:profiles-half-migrated" is active
+    And my profile list has a half-migrated account
     When I open the profile screen
     Then I see "Accounts"
     And I do not see "Non-custodial"

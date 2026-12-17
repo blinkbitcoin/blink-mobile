@@ -11,7 +11,7 @@ Feature: As a merchant, I want to retry after a bad connection, so that my place
 
   Scenario: No connection
     Given I am logged in to a custodial account at Level 2
-    And dev scenario "map:submit-fail-once" is active
+    And submitting a map place fails once then succeeds
     And I am on "Map"
     When I tap "Add to map"
     And I type "Café Lolita" into "What the place is called"

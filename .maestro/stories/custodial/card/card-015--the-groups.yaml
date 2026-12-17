@@ -104,102 +104,123 @@ tags:
     visible:
       text: Card settings
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card settings
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Card settings"'
     when:
-      visible:
-        text: Card settings
-      notVisible:
-        text: (?-i)Card settings
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Card settings
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Account Information
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account Information
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account Information"'
     when:
-      visible:
-        text: Account Information
-      notVisible:
-        text: (?-i)Account Information
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account Information
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Notifications
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Notifications
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Notifications"'
     when:
-      visible:
-        text: Notifications
-      notVisible:
-        text: (?-i)Notifications
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Notifications
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Card management
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Card management
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Card management"'
     when:
-      visible:
-        text: Card management
-      notVisible:
-        text: (?-i)Card management
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Card management
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Support
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Support
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Support"'
     when:
-      visible:
-        text: Support
-      notVisible:
-        text: (?-i)Support
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Support
+      - evalScript: ${true}
 - swipe:
     direction: UP
 - extendedWaitUntil:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Danger zone
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Danger zone
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Danger zone"'
     when:
-      visible:
-        text: Danger zone
-      notVisible:
-        text: (?-i)Danger zone
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Danger zone
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

@@ -13,7 +13,7 @@ Feature: As a non-custodial user, I want my balance even when no price can be ha
 
   Scenario: No rate anywhere
     Given my Bitcoin Balance holds 25000 sats
-    And dev scenario "home:no-rate" is active
+    And no exchange rate is available
     And I am on Home
     When Home loads
     Then I see text "25,000 SAT"

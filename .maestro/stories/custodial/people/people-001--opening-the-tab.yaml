@@ -53,44 +53,53 @@ tags:
     visible:
       text: Blink Circles
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Blink Circles
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Blink Circles"'
     when:
-      visible:
-        text: Blink Circles
-      notVisible:
-        text: (?-i)Blink Circles
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Blink Circles
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Frequent Contacts
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Frequent Contacts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Frequent Contacts"'
     when:
-      visible:
-        text: Frequent Contacts
-      notVisible:
-        text: (?-i)Frequent Contacts
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Frequent Contacts
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Invite a friend
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Invite a friend
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Invite a friend"'
     when:
-      visible:
-        text: Invite a friend
-      notVisible:
-        text: (?-i)Invite a friend
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Invite a friend
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Frequent Contacts

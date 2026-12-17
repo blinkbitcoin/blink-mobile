@@ -65,72 +65,87 @@ tags:
     visible:
       text: Verify your identity
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Verify your identity
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Verify your identity"'
     when:
-      visible:
-        text: Verify your identity
-      notVisible:
-        text: (?-i)Verify your identity
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Verify your identity
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: A government-issued ID
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)A government-issued ID
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "A government-issued ID"'
     when:
-      visible:
-        text: A government-issued ID
-      notVisible:
-        text: (?-i)A government-issued ID
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: A government-issued ID
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: A selfie / liveness check
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)A selfie / liveness check
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "A selfie / liveness check"'
     when:
-      visible:
-        text: A selfie / liveness check
-      notVisible:
-        text: (?-i)A selfie / liveness check
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: A selfie / liveness check
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Proof of address
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Proof of address
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Proof of address"'
     when:
-      visible:
-        text: Proof of address
-      notVisible:
-        text: (?-i)Proof of address
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Proof of address
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: A few questions about you
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)A few questions about you
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "A few questions about you"'
     when:
-      visible:
-        text: A few questions about you
-      notVisible:
-        text: (?-i)A few questions about you
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: A few questions about you
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

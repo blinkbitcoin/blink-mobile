@@ -93,16 +93,19 @@ tags:
     visible:
       text: Open Link
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Open Link
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Open Link"'
     when:
-      visible:
-        text: Open Link
-      notVisible:
-        text: (?-i)Open Link
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Open Link
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -129,16 +132,19 @@ tags:
     visible:
       text: Scan QR
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Scan QR
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Scan QR"'
     when:
-      visible:
-        text: Scan QR
-      notVisible:
-        text: (?-i)Scan QR
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Scan QR
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

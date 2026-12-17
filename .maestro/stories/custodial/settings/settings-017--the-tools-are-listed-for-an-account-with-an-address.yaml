@@ -75,16 +75,19 @@ tags:
     visible:
       text: Account
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Account"'
     when:
-      visible:
-        text: Account
-      notVisible:
-        text: (?-i)Account
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Account
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -106,44 +109,53 @@ tags:
     visible:
       text: Point of Sale
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Point of Sale
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Point of Sale"'
     when:
-      visible:
-        text: Point of Sale
-      notVisible:
-        text: (?-i)Point of Sale
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Point of Sale
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Printable static QR
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Printable static QR
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Printable static QR"'
     when:
-      visible:
-        text: Printable static QR
-      notVisible:
-        text: (?-i)Printable static QR
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Printable static QR
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Donate Button
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Donate Button
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Donate Button"'
     when:
-      visible:
-        text: Donate Button
-      notVisible:
-        text: (?-i)Donate Button
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Donate Button
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
@@ -165,30 +177,36 @@ tags:
     visible:
       text: BTCPay Server
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)BTCPay Server
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "BTCPay Server"'
     when:
-      visible:
-        text: BTCPay Server
-      notVisible:
-        text: (?-i)BTCPay Server
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: BTCPay Server
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: WooCommerce
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)WooCommerce
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "WooCommerce"'
     when:
-      visible:
-        text: WooCommerce
-      notVisible:
-        text: (?-i)WooCommerce
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: WooCommerce
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

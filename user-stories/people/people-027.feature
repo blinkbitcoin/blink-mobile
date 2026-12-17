@@ -10,7 +10,7 @@ Feature: As a Blink user, I want to pay a contact even when their history fails,
   button keeps its place.
 
   Scenario: Query fails
-    Given dev scenario "people:contact-tx-error" is active
+    Given loading contact transaction history fails
     And I have contacts "maria"
     And I am on "All Contacts"
     When I tap text "maria@blink.sv"

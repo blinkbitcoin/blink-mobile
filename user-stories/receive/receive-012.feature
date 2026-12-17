@@ -10,6 +10,6 @@ Feature: As a Blink user, I want to see whether my request is ready, so that I d
 
   Scenario: Generating
     Given I am logged in
-    And dev scenario "receive:invoice-pending" is active
+    And creating a receive invoice stays pending
     When I tap "Receive"
     Then I see "Generating Invoice"

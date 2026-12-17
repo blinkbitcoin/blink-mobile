@@ -143,44 +143,53 @@ tags:
     visible:
       text: Lightning address set
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Lightning address set
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Lightning address set"'
     when:
-      visible:
-        text: Lightning address set
-      notVisible:
-        text: (?-i)Lightning address set
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Lightning address set
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: satoshi@10\.0\.2\.2:3000
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)satoshi@10\.0\.2\.2:3000
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "satoshi@10.0.2.2:3000"'
     when:
-      visible:
-        text: satoshi@10\.0\.2\.2:3000
-      notVisible:
-        text: (?-i)satoshi@10\.0\.2\.2:3000
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: satoshi@10\.0\.2\.2:3000
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: All set!
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)All set!
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "All set!"'
     when:
-      visible:
-        text: All set!
-      notVisible:
-        text: (?-i)All set!
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: All set!
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:

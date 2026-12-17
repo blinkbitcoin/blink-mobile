@@ -11,7 +11,7 @@ Feature: As a user switching to Anon Mode, I want to finish the switch, so that 
 
   Scenario: Success returns to the mode selection
     Given my active account is non-custodial
-    And dev scenario "convert:success" is active
+    And the conversion succeeds
     When I open Settings and tap "Mode: Enhanced"
     And I choose Incognito Mode
     And I tap "Continue"

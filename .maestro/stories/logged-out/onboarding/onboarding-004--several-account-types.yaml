@@ -60,16 +60,19 @@ tags:
     visible:
       text: Please choose your preferred type of Blink\.
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Please choose your preferred type of Blink\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Please choose your preferred type of Blink."'
     when:
-      visible:
-        text: Please choose your preferred type of Blink\.
-      notVisible:
-        text: (?-i)Please choose your preferred type of Blink\.
+      "true": ${!output.storyContractExactCase}
     commands:
-      - assertVisible:
-          text: Please choose your preferred type of Blink\.
+      - evalScript: ${true}
 - runScript:
     file: ../../../../tools/story-contract/maestro/story-start.js
     env:
