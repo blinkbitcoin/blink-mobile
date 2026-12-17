@@ -58,21 +58,35 @@ const ipapiAdapter: IpLookupAdapter = async (timeout) => {
   return data?.country_code as CountryCode | undefined
 }
 
+// Free fallback with optional key: without an "ip" parameter it answers the caller's address.
+// Keyless allows 1,000 lookups a day; IP2LOCATION_IO_API_KEY is sent as a Bearer header
+const ip2locationIoAdapter: IpLookupAdapter = async (timeout) => {
+  const { data } = await axios.get("https://api.ip2location.io/", {
+    headers: Config.IP2LOCATION_IO_API_KEY
+      ? { Authorization: `Bearer ${Config.IP2LOCATION_IO_API_KEY}` }
+      : undefined,
+    timeout,
+  })
+  return data?.country_code as CountryCode | undefined
+}
+
 export const DEFAULT_ADAPTERS: IpLookupAdapter[] = [
   ipinfoAdapter,
   proxycheckAdapter,
   ipifyAdapter,
   ipapiAdapter,
+  ip2locationIoAdapter,
 ]
 
 if (
   !Config.GEO_IPIFY_API_KEY &&
   !Config.IPINFO_API_KEY &&
   !Config.PROXYCHECK_API_KEY &&
-  !Config.IPAPI_API_KEY
+  !Config.IPAPI_API_KEY &&
+  !Config.IP2LOCATION_IO_API_KEY
 ) {
   console.warn(
-    "[ip-country-lookup] No API key configured. Running on free tiers only (rate-limited). Set GEO_IPIFY_API_KEY, IPINFO_API_KEY, PROXYCHECK_API_KEY, or IPAPI_API_KEY in .env.local.",
+    "[ip-country-lookup] No API key configured. Running on free tiers only (rate-limited). Set GEO_IPIFY_API_KEY, IPINFO_API_KEY, PROXYCHECK_API_KEY, IPAPI_API_KEY, or IP2LOCATION_IO_API_KEY in .env.local.",
   )
 }
 

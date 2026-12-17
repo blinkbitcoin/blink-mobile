@@ -338,6 +338,70 @@ describe("DEFAULT_ADAPTERS key-gated behaviour", () => {
   })
 })
 
+describe("ip2location.io adapter", () => {
+  beforeEach(() => {
+    mockedAxios.get.mockReset()
+    mutableConfig.GEO_IPIFY_API_KEY = ""
+    mutableConfig.IPINFO_API_KEY = ""
+    mutableConfig.PROXYCHECK_API_KEY = ""
+    mutableConfig.IPAPI_API_KEY = ""
+    mutableConfig.IP2LOCATION_IO_API_KEY = ""
+  })
+
+  it("falls back to ip2location.io when every other adapter fails", async () => {
+    mockedAxios.get
+      .mockRejectedValueOnce(new Error("ipinfo down"))
+      .mockRejectedValueOnce(new Error("proxycheck down"))
+      .mockRejectedValueOnce(new Error("ipapi down"))
+      // eslint-disable-next-line camelcase
+      .mockResolvedValueOnce({ data: { ip: "1.2.3.4", country_code: "SV" } })
+
+    const result = await resolveIpCountryCode(DEFAULT_ADAPTERS)
+
+    expect(result).toBe("SV")
+    expect(mockedAxios.get).toHaveBeenLastCalledWith(
+      "https://api.ip2location.io/",
+      expect.objectContaining({ headers: undefined }),
+    )
+  })
+
+  it("sends IP2LOCATION_IO_API_KEY as a Bearer header", async () => {
+    mutableConfig.IP2LOCATION_IO_API_KEY = "test-ip2location-key"
+    mockedAxios.get
+      .mockRejectedValueOnce(new Error("ipinfo down"))
+      .mockRejectedValueOnce(new Error("proxycheck down"))
+      .mockRejectedValueOnce(new Error("ipapi down"))
+      // eslint-disable-next-line camelcase
+      .mockResolvedValueOnce({ data: { country_code: "MY" } })
+
+    const result = await resolveIpCountryCode(DEFAULT_ADAPTERS)
+
+    expect(result).toBe("MY")
+    expect(mockedAxios.get).toHaveBeenLastCalledWith(
+      "https://api.ip2location.io/",
+      expect.objectContaining({
+        headers: { Authorization: "Bearer test-ip2location-key" },
+      }),
+    )
+  })
+
+  it("returns undefined for an ip2location.io error response", async () => {
+    mockedAxios.get
+      .mockRejectedValueOnce(new Error("ipinfo down"))
+      .mockRejectedValueOnce(new Error("proxycheck down"))
+      .mockRejectedValueOnce(new Error("ipapi down"))
+      .mockResolvedValueOnce({
+        // eslint-disable-next-line camelcase
+        data: { error: { error_code: 10000, error_message: "Invalid API key." } },
+      })
+
+    const result = await resolveIpCountryCode(DEFAULT_ADAPTERS)
+
+    expect(result).toBeUndefined()
+    expect(mockedAxios.get).toHaveBeenCalledTimes(4)
+  })
+})
+
 describe("no-key warning", () => {
   let warnSpy: jest.SpyInstance
 
@@ -357,6 +421,7 @@ describe("no-key warning", () => {
         IPINFO_API_KEY: "",
         PROXYCHECK_API_KEY: "",
         IPAPI_API_KEY: "",
+        IP2LOCATION_IO_API_KEY: "",
       }))
       require("@app/utils/ip-country-lookup") // eslint-disable-line @typescript-eslint/no-var-requires
     })
