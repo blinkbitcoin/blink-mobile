@@ -171,14 +171,12 @@ const requireMainnetTokenIdentifier = (): string => {
 }
 
 /**
- * The Stable Balance token on a network, or null when it has none. From 0.27 the SDK
- * refuses to connect with a token minted on another network, and USDB exists on mainnet
- * only, so regtest carries a token only when the build names a regtest one.
+ * The Stable Balance token on a network, or null when it has none. USDB exists on mainnet
+ * only, and from 0.32 the SDK converts on mainnet only (`UnavailableTokenConverter`), so
+ * no other network carries a token, and its dollar surfaces stay closed.
  */
-export const sparkTokenIdentifierFor = (network: Network): string | null => {
-  if (network === Network.Mainnet) return requireMainnetTokenIdentifier()
-  return Config.SPARK_REGTEST_TOKEN_IDENTIFIER || null
-}
+export const sparkTokenIdentifierFor = (network: Network): string | null =>
+  network === Network.Mainnet ? requireMainnetTokenIdentifier() : null
 
 /** Never throws: a mainnet build without its token is the SDK connect's error to raise. */
 export const hasSparkTokenFor = (network: Network): boolean => {

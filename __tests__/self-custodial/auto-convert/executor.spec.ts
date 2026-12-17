@@ -43,6 +43,24 @@ jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
   ListPaymentsRequest: { create: (p: Record<string, unknown>) => p },
 }))
 
+/** A transfer within the wallet's delivery as 0.32 lists it, legs filled in: what the
+ *  receive's own conversion delivered, auto-convert's being one such transfer. */
+const ownTransferDelivery = () => ({
+  id: "delivery-own-transfer",
+  paymentType: 1,
+  timestamp: 2000n,
+  details: {
+    tag: "Token",
+    inner: {
+      conversionInfo: {
+        tag: "Amm",
+        inner: { status: "Completed", purpose: { tag: "SelfTransfer" } },
+      },
+    },
+  },
+  conversionDetails: { status: "Completed", conversions: [{ from: { amount: 5000n } }] },
+})
+
 const flushPromises = () =>
   new Promise((resolve) => {
     setImmediate(resolve)
@@ -198,6 +216,25 @@ describe("executeAutoConvert", () => {
     )
 
     expect(outcome).toEqual({ status: "already-converted" })
+    expect(mockGetConversionQuote).not.toHaveBeenCalled()
+  })
+
+  /** A conversion whose answer was lost before a restart is asked again for the same
+   *  receive, at another price. 0.27.1 filled in the legs of such a delivery once it found
+   *  the swap had run, as 0.32 does for every one: taken for the receive's conversion, it
+   *  is never converted twice. */
+  it("does not convert again a receive its own conversion delivered for, at another price", async () => {
+    mockGetConversionQuote.mockResolvedValue(successQuote())
+
+    const outcome = await executeAutoConvert(sdkWith([ownTransferDelivery()]), {
+      ...baseParams,
+      usdCentsAmount: Math.round(baseParams.usdCentsAmount * 1.02),
+    })
+
+    expect(outcome).toEqual({
+      status: "already-converted",
+      conversionPaymentId: "delivery-own-transfer",
+    })
     expect(mockGetConversionQuote).not.toHaveBeenCalled()
   })
 

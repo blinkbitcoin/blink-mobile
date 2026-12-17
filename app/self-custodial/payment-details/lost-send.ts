@@ -17,15 +17,16 @@ import {
   getPaymentById,
   listReceivedPaymentsOldestFirst,
   listReceivedPaymentsSince,
+  listSentPaymentsOldestFirst,
   listSentPaymentsSince,
   newestSentPaymentTimestamp,
   syncSelfCustodialWallet,
   type PaymentsPage,
 } from "../bridge/wallet"
-import { conversionInfoOf } from "../mappers/transaction"
+import { conversionInfoOf, isPendingOwnConversionSend } from "../mappers/transaction"
 import { SelfCustodialErrorCode } from "../sdk-error"
 
-import { type LostSend } from "./lost-attempts"
+import { type LostConversion, type LostSend } from "./lost-attempts"
 
 /**
  * How a send whose outcome the SDK lost is looked for before it is treated as never made.
@@ -58,9 +59,9 @@ const LOST_SEND_DELAY_MS = 2000
  * stays connected (see `syncSelfCustodialWallet`). A later look's sync does not join that
  * one: the coordinator drains its waiter batch before running the sync and notifies only
  * that batch, so a caller arriving afterwards is served by the next pass of the loop
- * (`sdk/sync_coordinator.rs` @0.23.1, unchanged at 0.27.1). What that leaves behind is a
- * look whose own work carries on after nothing is waiting for it, which is what
- * `isExpired` is for.
+ * (`sdk/sync_coordinator.rs` @0.23.1, and still so after its rework at 0.32.0). What
+ * that leaves behind is a look whose own work carries on after nothing is waiting for
+ * it, which is what `isExpired` is for.
  */
 const LOST_SEND_ATTEMPT_TIMEOUT_MS = 15_000
 const LOST_SEND_LOOKBACK_SECONDS = 24 * 60 * 60
@@ -268,7 +269,11 @@ export const findLostSend = ({
 type LookForPaymentParams = Pick<
   ScanHistoryParams,
   "sdk" | "since" | "matches" | "kind" | "isPastLook"
->
+> & {
+  /** Whether the first look that reads the history answers: for a payment that is there
+   *  as soon as it exists, where the other looks wait for one that may turn up late. */
+  isOneReadEnough?: boolean
+}
 
 /** The looks themselves, over the payments of one kind made since `since`. */
 const lookForPayment = async ({
@@ -277,6 +282,7 @@ const lookForPayment = async ({
   matches,
   kind,
   isPastLook,
+  isOneReadEnough = false,
 }: LookForPaymentParams): Promise<LostSendLookup> => {
   let lastLook: LostSendLookup = { status: "not-found", failed: [] }
 
@@ -321,6 +327,8 @@ const lookForPayment = async ({
       isOver = true
     }
 
+    const isAnswered = isOneReadEnough && lastLook.status !== "unreadable"
+    if (isAnswered) return lastLook
     const isLastAttempt = attempt === LOST_SEND_ATTEMPTS
     if (!isLastAttempt) await sleep(LOST_SEND_DELAY_MS)
   }
@@ -691,6 +699,48 @@ export const findLostConversion = ({
     matches: (payment) => isOfLostConversion(lost, payment),
     kind: RECEIVED_PAYMENTS,
     isPastLook: (payment) => Number(payment.timestamp) > lookUntilSec,
+  })
+}
+
+/** Sent payments looked through, oldest first, for a transfer of the user's own still
+ *  settling: such a payment is never undescribed. */
+const SENT_CONVERSION_PAYMENTS: HistoryKind = {
+  listPage: listSentPaymentsOldestFirst,
+  isUndescribed: () => false,
+}
+
+/**
+ * A transfer of the user's own still settling in the SDK, sent from where the received
+ * payments stood as a lost conversion went out up to a day past its latest attempt, as its
+ * delivery is looked for: past the window in which a lost conversion is taken to still
+ * deliver, one the SDK holds pending may deliver yet. The SDK records that payment as it
+ * sends it, so the first look that reads the history answers. One that cannot read it is
+ * tried again, as the delivery's look is: right after a connect the wallet's first sync
+ * can outlast a look, and every later conversion waits behind this one's turn. Unread by
+ * the last, it answers "unreadable", and nothing converts on it.
+ *
+ * Read from no earlier than a day before the conversion first went out: the mark bounds
+ * the received payments, and may stand weeks back, where a wallet's sends since would run
+ * the look past its page cap and refuse every conversion as unreadable.
+ */
+export const findPendingOwnConversion = ({
+  sdk,
+  lost,
+}: {
+  sdk: BreezSdkInterface
+  lost: Pick<LostConversion, "walletClockSec" | "startedAtMs" | "lastAttemptAtMs">
+}): Promise<LostSendLookup> => {
+  const lookUntilSec =
+    Math.floor(lost.lastAttemptAtMs / 1000) + LOST_CONVERSION_LOOK_AHEAD_SECONDS
+  const dayBeforeStartSec =
+    Math.floor(lost.startedAtMs / 1000) - LOST_SEND_LOOKBACK_SECONDS
+  return lookForPayment({
+    sdk,
+    since: BigInt(Math.max(lost.walletClockSec, dayBeforeStartSec)),
+    matches: isPendingOwnConversionSend,
+    kind: SENT_CONVERSION_PAYMENTS,
+    isPastLook: (payment) => Number(payment.timestamp) > lookUntilSec,
+    isOneReadEnough: true,
   })
 }
 

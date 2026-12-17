@@ -133,6 +133,56 @@ describe("classifySdkError", () => {
     )
   })
 
+  /** 0.32 raises an operator or service provider it could not reach as NetworkError,
+   *  where 0.27 raised it as SparkError with the same text (spark-sdk #1463). */
+  it.each([
+    "Operator RPC error: Transport error: connection refused",
+    "Service error: Service connection error: unavailable",
+    "Tree service error: RPC error: deadline exceeded",
+    "Token output service error: RPC error: unavailable",
+    "SSP error: Network error: lost (code: 503)",
+  ])(
+    "reads an unreachable Spark wallet NetworkError as the SparkError it was: %s",
+    (text) => {
+      const asSparkError = classifySdkError(sdkError("SparkError", [text]))
+
+      expect(classifySdkError(sdkError("NetworkError", [text]))).toBe(asSparkError)
+    },
+  )
+
+  it("reads an unreachable operator with no hint in its text as Generic, as before", () => {
+    expect(
+      classifySdkError(
+        sdkError("NetworkError", ["Operator RPC error: Connection: closed"]),
+      ),
+    ).toBe(SelfCustodialErrorCode.Generic)
+  })
+
+  it("keeps any other NetworkError a network error", () => {
+    expect(
+      classifySdkError(sdkError("NetworkError", ["error sending request for url"])),
+    ).toBe(SelfCustodialErrorCode.NetworkError)
+  })
+
+  it("reads a conversion the SDK stopped waiting for (0.32) as the timeout it was", () => {
+    expect(
+      classifySdkError(
+        sdkError("Generic", ["Conversion pending: Orchestra quote q1 has not settled"]),
+      ),
+    ).toBe(SelfCustodialErrorCode.NetworkError)
+  })
+
+  /** Up to 0.31 the timeout text named nothing else, so no other hint could match it. */
+  it("reads a pending conversion as the timeout it was, whatever words the provider adds", () => {
+    expect(
+      classifySdkError(
+        sdkError("Generic", [
+          "Conversion pending: Orchestra quote q1 has not settled: insufficient liquidity",
+        ]),
+      ),
+    ).toBe(SelfCustodialErrorCode.NetworkError)
+  })
+
   it.each([
     [true, SelfCustodialErrorCode.BelowMinimum],
     [false, SelfCustodialErrorCode.Generic],

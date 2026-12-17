@@ -9,12 +9,25 @@ const mockRecordErrorOnce = jest.fn()
 const mockSparkTokenIdentifier = jest.fn()
 
 jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
-  PaymentMethod: { Token: "Token", Lightning: "Lightning" },
+  PaymentMethod: { Token: "Token", Lightning: "Lightning", Spark: "Spark" },
+  PaymentType: { Send: 0, Receive: 1 },
   PaymentDetails: {
     Token: {
       instanceOf: (details: { tag?: string }) => details?.tag === "Token",
     },
+    Spark: {
+      instanceOf: (details: { tag?: string }) => details?.tag === "Spark",
+    },
   },
+  ConversionInfo: {
+    Amm: { instanceOf: (info: { tag?: string }) => info?.tag === "Amm" },
+  },
+  ConversionPurpose: {
+    SelfTransfer: {
+      instanceOf: (purpose: { tag?: string }) => purpose?.tag === "SelfTransfer",
+    },
+  },
+  ConversionStatus: { Pending: 0, Completed: 1 },
 }))
 
 jest.mock("@app/self-custodial/bridge", () => ({
@@ -45,6 +58,22 @@ const tokenPayment = (identifier: string) => ({
   method: "Token",
   details: { tag: "Token", inner: { metadata: { identifier } } },
 })
+
+/** What a transfer of the user's own sent, as 0.32 lists it while the conversion settles. */
+const settlingTransferSend = {
+  id: "snd-transfer",
+  paymentType: 0,
+  method: "Spark",
+  details: {
+    tag: "Spark",
+    inner: {
+      conversionInfo: {
+        tag: "Amm",
+        inner: { status: 0, purpose: { tag: "SelfTransfer" } },
+      },
+    },
+  },
+}
 
 describe("fetchAndMapPayments", () => {
   beforeEach(() => {
@@ -89,6 +118,19 @@ describe("fetchAndMapPayments", () => {
     expect(page.hasMore).toBe(false)
   })
 
+  /** Up to 0.31 the SDK filed it under its conversion as soon as the swap answered, so a
+   *  transfer showed as its delivery alone. */
+  it("leaves out what a transfer of the user's own sent while it settles, still counting it", async () => {
+    mockListPayments.mockResolvedValue({
+      payments: [lightningPayment, settlingTransferSend],
+    })
+
+    const page = await fetchAndMapPayments(sdk, 0)
+
+    expect(mockMapTransactions).toHaveBeenCalledWith([lightningPayment])
+    expect(page.rawCount).toBe(2)
+  })
+
   it("keeps every payment that is not a token payment", async () => {
     mockListPayments.mockResolvedValue({ payments: [lightningPayment] })
 
@@ -121,8 +163,8 @@ describe("fetchAndMapPayments", () => {
     )
   })
 
-  /** Staging has no dollar token unless the build names one: any token payment there has
-   *  no wallet to land in, and reading the token must not throw on the history page. */
+  /** Staging has no dollar token: any token payment there has no wallet to land in, and
+   *  reading the token must not throw on the history page. */
   it("drops every token payment on a network with no token configured", async () => {
     mockSparkTokenIdentifier.mockReturnValue(null)
     mockListPayments.mockResolvedValue({

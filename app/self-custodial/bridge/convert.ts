@@ -49,6 +49,7 @@ import {
 import {
   CODES_RAISED_BEFORE_DISPATCH,
   findLostConversion,
+  findPendingOwnConversion,
   isDeliveryOfOwnConversion,
   isAboutAmount,
   isAboutDelivered,
@@ -302,7 +303,33 @@ const prepareConversion = async (
     direction: params.direction,
     destinationAmount: correctedTarget,
   })
-  return { prepared: corrected, tokenDecimals }
+  const correctedAmountIn = BigInt(toNumber(corrected.conversionEstimate?.amountIn ?? 0n))
+  if (correctedAmountIn <= inputAmount) return { prepared: corrected, tokenDecimals }
+
+  /**
+   * From 0.32 the provider rounds a dollar output down to the cent, so a correction can
+   * still ask for one step more than the input holds, which the send then refuses as
+   * insufficient funds. Asking for one output step less lands within it, as the
+   * correction did before.
+   */
+  const outputStep =
+    params.direction === ConvertDirection.BtcToUsd
+      ? BigInt(centsToTokenBaseUnits(1, tokenDecimals))
+      : 1n
+  const steppedDownTarget = correctedTarget - outputStep
+  if (steppedDownTarget <= 0n) return { prepared: corrected, tokenDecimals }
+
+  /** The corrected quote stands when this one cannot be had: the send then refuses it as
+   *  before, rather than the quote failing outright. */
+  try {
+    const steppedDown = await prepareConversionWithDestination(sdk, {
+      direction: params.direction,
+      destinationAmount: steppedDownTarget,
+    })
+    return { prepared: steppedDown, tokenDecimals }
+  } catch {
+    return { prepared: corrected, tokenDecimals }
+  }
 }
 
 /**
@@ -310,20 +337,24 @@ const prepareConversion = async (
  * call that sends it. Conversions go out one at a time, so a call that never comes back
  * would otherwise hold every later one, auto-convert's and the user's alike, until the app
  * restarts. Only the wait is bounded: the call is left running, as cancelling SDK work
- * can wedge it. The quote's few calls answer within seconds; the send's waits for the swap
- * to complete, which the SDK itself gives up on after 30 seconds by default
- * (`completionTimeoutSecs`), and one past this bound goes down the path of a conversion
- * whose outcome was lost, looked for before anything converts again.
+ * can wedge it. The quote's few calls answer within seconds; the send's waits for the
+ * conversion to complete, which the SDK gives up on by itself: from 0.32 it waits up to
+ * `completionTimeoutSecs` (60 seconds by default) for the provider to settle the order,
+ * up to 15 seconds to read what was delivered, and up to `completionTimeoutSecs` again for
+ * the delivery, 135 seconds past the work before it. This bound outlasts that by the 45
+ * seconds it left before 0.32, when the SDK waited 30 + 15 seconds, so the SDK still
+ * answers first and one past this bound still goes down the path of a conversion whose
+ * outcome was lost, looked for before anything converts again.
  *
  * The turn ends at this bound while the send may still be running in the SDK. What keeps
  * the next conversion from going out over it is the lost conversion's delivery window
  * (`LOST_CONVERSION_DELIVERY_WINDOW_MS`), counted from here, which has to outlast what
- * is left of that call. It does by far while the SDK gives up its swap wait at 30
- * seconds: a change to this bound, to the window or to `completionTimeoutSecs` has to keep
- * it so.
+ * is left of that call, and past the window a conversion of the user's that the SDK
+ * still holds pending: a change to this bound, to the window or to
+ * `completionTimeoutSecs` has to keep it so.
  */
 const CONVERSION_QUOTE_TIMEOUT_MS = 60_000
-const CONVERSION_SEND_TIMEOUT_MS = 90_000
+const CONVERSION_SEND_TIMEOUT_MS = 180_000
 
 const OUTCOME_UNKNOWN_MESSAGE = "Conversion outcome unknown"
 const HISTORY_UNAVAILABLE_MESSAGE = "Wallet history unavailable"
@@ -608,6 +639,25 @@ const executePrepared = (
   })
 }
 
+/**
+ * Past a lost conversion's window, a conversion the SDK still holds pending may deliver
+ * yet: from 0.32 the SDK settles one in the background once it stops waiting for it.
+ * "pending" when it holds one, "unknown" when the history could not be read to tell, and
+ * "none" when it holds none or the window is still open, where the delivery's own look
+ * decides.
+ */
+const pendingOwnConversionPast = async (
+  sdk: BreezSdkInterface,
+  lost: LostConversion,
+  isWithinWindow: boolean,
+): Promise<"none" | "pending" | "unknown"> => {
+  if (isWithinWindow) return "none"
+  const pending = await findPendingOwnConversion({ sdk, lost })
+  if (pending.status === "found") return "pending"
+  if (pending.status === "unreadable") return "unknown"
+  return "none"
+}
+
 /** The conversion itself, alone among the wallet's conversions. */
 const convertAfterEarlierConversions = async (
   sdk: BreezSdkInterface,
@@ -668,6 +718,14 @@ const convertAfterEarlierConversions = async (
      *  in the middle of. Read once, so that what the look takes and what not finding
      *  means agree. */
     const isWithinWindow = canStillDeliver(earlier.lastAttemptAtMs)
+    /** Asked before the delivery is looked for: the SDK labels a delivery it has taken in
+     *  before it marks what was sent settled (`settle_delivered`), so one that settles
+     *  between the two looks is still found. A delivery the wallet has not taken in yet
+     *  as the order settles is not. */
+    const pendingPastWindow = await pendingOwnConversionPast(sdk, earlier, isWithinWindow)
+    if (pendingPastWindow === "pending") {
+      return failed(OUTCOME_UNKNOWN_MESSAGE, ConvertErrorCode.EarlierConversionPending)
+    }
     const lookup = await findLostConversion({
       sdk,
       lost: earlier,
@@ -744,6 +802,11 @@ const convertAfterEarlierConversions = async (
     /** Not found so soon after it went out, it may still deliver. */
     if (isWithinWindow) {
       return failed(OUTCOME_UNKNOWN_MESSAGE, ConvertErrorCode.EarlierConversionPending)
+    }
+    /** Not found past it, while the SDK may still hold it pending, the history unread to
+     *  tell: nothing goes out on that. A delivery found above settles it as before. */
+    if (pendingPastWindow === "unknown") {
+      return failed(OUTCOME_UNKNOWN_MESSAGE, ConvertErrorCode.OutcomeUnknown)
     }
   }
   /** What was decided before the turn came is asked again now, when no other conversion

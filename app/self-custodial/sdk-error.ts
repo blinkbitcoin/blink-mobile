@@ -107,7 +107,12 @@ const INNER_REFINEMENT_TAGS: ReadonlySet<SdkErrorTags> = new Set([
   SdkErrorTags.InsufficientFunds,
 ])
 
+/** "conversion pending": a conversion the SDK stopped waiting for (0.32). Up to 0.31 the
+ *  same wait ended in "Timeout waiting for conversion to complete", which "timeout"
+ *  read as a network error. Read first, as that text always was, whatever words the
+ *  provider's own adds. */
 const INNER_HINTS: Array<[string, SelfCustodialErrorCode]> = [
+  ["conversion pending", SelfCustodialErrorCode.NetworkError],
   ["minimum", SelfCustodialErrorCode.BelowMinimum],
   ["insufficient", SelfCustodialErrorCode.InsufficientFunds],
   ["timeout", SelfCustodialErrorCode.NetworkError],
@@ -121,6 +126,34 @@ const readStringInner = (err: unknown): string | undefined => {
   return undefined
 }
 
+/**
+ * How a Spark wallet error reads when an operator or the service provider could not be
+ * reached: the variants of the SDK's `SparkWalletError` that its
+ * `is_operator_unavailable` and `is_service_provider_unavailable` cover.
+ */
+const UNREACHABLE_SPARK_WALLET_PREFIXES = [
+  "Operator RPC error: ",
+  "Service error: ",
+  "Tree service error: ",
+  "Token output service error: ",
+  "SSP error: ",
+]
+
+/**
+ * The tag an SDK error carried up to 0.31. From 0.32 an operator or service provider
+ * that could not be reached raises `NetworkError` where it raised `SparkError` before,
+ * with the same text, so it reads by that text as the `SparkError` it was: every screen
+ * and retry then answers it as before.
+ */
+export const sdkErrorTagOf = (err: SdkError): SdkErrorTags => {
+  if (err.tag !== SdkErrorTags.NetworkError) return err.tag
+  const inner = readStringInner(err)
+  const isUnreachableSparkWallet =
+    inner !== undefined &&
+    UNREACHABLE_SPARK_WALLET_PREFIXES.some((prefix) => inner.startsWith(prefix))
+  return isUnreachableSparkWallet ? SdkErrorTags.SparkError : err.tag
+}
+
 export const classifySdkError = (err: unknown): SelfCustodialErrorCode => {
   if (err instanceof BalanceMovedError) return SelfCustodialErrorCode.BalanceMoved
   if (err instanceof QuoteMovedError) return SelfCustodialErrorCode.QuoteMoved
@@ -128,7 +161,8 @@ export const classifySdkError = (err: unknown): SelfCustodialErrorCode => {
   const isConversionTooSmall =
     err.tag === SdkErrorTags.ConversionAmountOutOfRange && err.inner.tooSmall
   if (isConversionTooSmall) return SelfCustodialErrorCode.BelowMinimum
-  if (INNER_REFINEMENT_TAGS.has(err.tag)) {
+  const tag = sdkErrorTagOf(err)
+  if (INNER_REFINEMENT_TAGS.has(tag)) {
     const inner = readStringInner(err)?.toLowerCase()
     if (inner) {
       for (const [hint, code] of INNER_HINTS) {
@@ -136,7 +170,7 @@ export const classifySdkError = (err: unknown): SelfCustodialErrorCode => {
       }
     }
   }
-  return TAG_TO_CODE[err.tag]
+  return TAG_TO_CODE[tag]
 }
 
 export const getSdkErrorReason = (err: unknown): string | undefined => {
