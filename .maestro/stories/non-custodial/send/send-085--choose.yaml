@@ -52,21 +52,32 @@ tags:
           text: Home
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Scan
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Scan"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Scan
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Scan
+            text: (?-i)Scan
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Scan"'
+          when:
+            notVisible:
+              text: (?-i)Scan
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Scan
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

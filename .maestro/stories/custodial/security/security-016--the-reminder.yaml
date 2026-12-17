@@ -92,21 +92,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Set authenticator
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Set authenticator"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Set authenticator
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Set authenticator
+            text: (?-i)Set authenticator
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Set authenticator"'
+          when:
+            notVisible:
+              text: (?-i)Set authenticator
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Set authenticator
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

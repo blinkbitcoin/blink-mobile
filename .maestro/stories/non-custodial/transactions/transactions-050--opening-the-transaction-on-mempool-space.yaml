@@ -36,10 +36,21 @@ tags:
       PHASE: steps
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: You have .*
-    centerElement: true
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: You have .*
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: You have .*
+          centerElement: true
 - tapOn:
     text: You have .*
 - extendedWaitUntil:

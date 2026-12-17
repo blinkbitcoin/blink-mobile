@@ -119,21 +119,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)ATM withdrawals
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "ATM withdrawals"'
     when:
-      notVisible:
+      visible:
         text: (?-i)ATM withdrawals
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: ATM withdrawals
+            text: (?-i)ATM withdrawals
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "ATM withdrawals"'
+          when:
+            notVisible:
+              text: (?-i)ATM withdrawals
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: ATM withdrawals
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: ATM withdrawals

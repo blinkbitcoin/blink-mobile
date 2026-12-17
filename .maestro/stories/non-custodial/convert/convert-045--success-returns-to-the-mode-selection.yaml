@@ -97,10 +97,21 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: "Mode: .*"
-    centerElement: true
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: "Mode: .*"
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Mode: .*"
+          centerElement: true
 - extendedWaitUntil:
     visible:
       text: .*Enhanced

@@ -73,21 +73,32 @@ tags:
           text: Settings
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)API integration
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "API integration"'
     when:
-      notVisible:
+      visible:
         text: (?-i)API integration
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: API integration
+            text: (?-i)API integration
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "API integration"'
+          when:
+            notVisible:
+              text: (?-i)API integration
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: API integration
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -112,21 +123,32 @@ tags:
           text: API integration
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Create API key
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Create API key"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Create API key
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Create API key
+            text: (?-i)Create API key
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Create API key"'
+          when:
+            notVisible:
+              text: (?-i)Create API key
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Create API key
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

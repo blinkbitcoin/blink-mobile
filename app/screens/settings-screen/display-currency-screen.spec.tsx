@@ -8,6 +8,7 @@ import {
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import type React from 'react';
+import { Keyboard } from 'react-native';
 
 const mockUseCurrencyList = jest.fn();
 /** The hook's answer, as the screen reads it. */
@@ -204,13 +205,15 @@ describe('DisplayCurrencyScreen', () => {
     ]);
   });
 
-  it('updates the display currency and checks it once saved', async () => {
+  it('updates the display currency, dismisses the keyboard, and checks it once saved', async () => {
+    const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
     await renderScreen();
 
     await act(async () => {
       await fireEvent.press(screen.getByText('EUR - Euro - 🇪🇺'));
     });
 
+    expect(dismissSpy).toHaveBeenCalledTimes(1);
     expect(mockSetDisplayCurrency).toHaveBeenCalledTimes(1);
     expect(mockSetDisplayCurrency).toHaveBeenCalledWith('EUR');
     expect(checkedRows()).toEqual(['EUR - Euro - 🇪🇺']);

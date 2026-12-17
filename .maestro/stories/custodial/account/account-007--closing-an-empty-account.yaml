@@ -92,21 +92,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Danger zone
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Danger zone"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Danger zone
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Danger zone
+            text: (?-i)Danger zone
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Danger zone"'
+          when:
+            notVisible:
+              text: (?-i)Danger zone
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Danger zone
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -131,21 +142,32 @@ tags:
           text: Danger zone
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Close account
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Close account"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Close account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Close account
+            text: (?-i)Close account
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Close account"'
+          when:
+            notVisible:
+              text: (?-i)Close account
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Close account
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

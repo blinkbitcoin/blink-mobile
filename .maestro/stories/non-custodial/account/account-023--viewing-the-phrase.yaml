@@ -91,21 +91,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Backup phrase
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Backup phrase"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Backup phrase
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Backup phrase
+            text: (?-i)Backup phrase
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Backup phrase"'
+          when:
+            notVisible:
+              text: (?-i)Backup phrase
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Backup phrase
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

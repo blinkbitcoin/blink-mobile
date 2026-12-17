@@ -97,21 +97,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Back up your wallet
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Back up your wallet"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Back up your wallet
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Back up your wallet
+            text: (?-i)Back up your wallet
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Back up your wallet"'
+          when:
+            notVisible:
+              text: (?-i)Back up your wallet
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Back up your wallet
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -68,25 +68,36 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)You Earned
-    direction: UP
-    speed: 90
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "You Earned"'
     when:
-      notVisible:
+      visible:
         text: (?-i)You Earned
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: You Earned
+            text: (?-i)You Earned
           direction: UP
           speed: 90
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "You Earned"'
+          when:
+            notVisible:
+              text: (?-i)You Earned
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: You Earned
+                direction: UP
+                speed: 90
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: You Earned

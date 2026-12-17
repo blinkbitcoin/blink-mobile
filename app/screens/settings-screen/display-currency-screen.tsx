@@ -9,7 +9,7 @@ import { labelledTestProps } from '@app/utils/testProps';
 import { makeStyles, SearchBar, Text } from '@rn-vui/themed';
 import * as React from 'react';
 import { useCallback } from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Keyboard, TouchableOpacity, View } from 'react-native';
 import { Screen } from '../../components/screen';
 
 gql`
@@ -101,6 +101,7 @@ export const DisplayCurrencyScreen: React.FC = () => {
 
   const handleCurrencyChange = async (currencyId: string) => {
     if (loading) return;
+    Keyboard.dismiss();
     await setDisplayCurrency(currencyId);
     setNewCurrency(currencyId);
   };

@@ -155,21 +155,32 @@ tags:
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Invalid word, please check the spelling
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Invalid word, please check the spelling"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Invalid word, please check the spelling
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Invalid word, please check the spelling
+            text: (?-i)Invalid word, please check the spelling
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Invalid word, please check the spelling"'
+          when:
+            notVisible:
+              text: (?-i)Invalid word, please check the spelling
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Invalid word, please check the spelling
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Invalid word, please check the spelling

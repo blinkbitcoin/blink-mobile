@@ -124,21 +124,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Login methods
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Login methods"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Login methods
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Login methods
+            text: (?-i)Login methods
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Login methods"'
+          when:
+            notVisible:
+              text: (?-i)Login methods
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Login methods
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Login methods
@@ -158,21 +169,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Preferences
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Preferences"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Preferences
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Preferences
+            text: (?-i)Preferences
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Preferences"'
+          when:
+            notVisible:
+              text: (?-i)Preferences
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Preferences
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Preferences
@@ -192,21 +214,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Security and Privacy
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Security and Privacy"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Security and Privacy
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Security and Privacy
+            text: (?-i)Security and Privacy
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Security and Privacy"'
+          when:
+            notVisible:
+              text: (?-i)Security and Privacy
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Security and Privacy
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Security and Privacy
@@ -226,21 +259,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Support
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Support"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Support
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Support
+            text: (?-i)Support
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Support"'
+          when:
+            notVisible:
+              text: (?-i)Support
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Support
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Advanced

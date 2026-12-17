@@ -97,21 +97,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Coffee Shop
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Coffee Shop"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Coffee Shop
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Coffee Shop
+            text: (?-i)Coffee Shop
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Coffee Shop"'
+          when:
+            notVisible:
+              text: (?-i)Coffee Shop
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Coffee Shop
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

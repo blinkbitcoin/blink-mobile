@@ -81,21 +81,32 @@ tags:
           text: Continue
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Continue
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Continue"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Continue
+            text: (?-i)Continue
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Continue"'
+          when:
+            notVisible:
+              text: (?-i)Continue
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Continue
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -120,21 +131,32 @@ tags:
           text: Continue
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Blink Card Fee Schedule
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card Fee Schedule"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Blink Card Fee Schedule
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Blink Card Fee Schedule
+            text: (?-i)Blink Card Fee Schedule
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Blink Card Fee Schedule"'
+          when:
+            notVisible:
+              text: (?-i)Blink Card Fee Schedule
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Blink Card Fee Schedule
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -163,21 +185,32 @@ tags:
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Back
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Back"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Back
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Back
+            text: (?-i)Back
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Back"'
+          when:
+            notVisible:
+              text: (?-i)Back
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Back
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

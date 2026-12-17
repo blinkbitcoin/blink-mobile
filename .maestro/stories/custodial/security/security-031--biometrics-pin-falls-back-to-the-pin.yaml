@@ -73,21 +73,32 @@ tags:
           text: Settings
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Security and privacy
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Security and privacy"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Security and privacy
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Security and privacy
+            text: (?-i)Security and privacy
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Security and privacy"'
+          when:
+            notVisible:
+              text: (?-i)Security and privacy
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Security and privacy
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -151,21 +162,32 @@ tags:
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Biometrics/PIN
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Biometrics/PIN"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Biometrics/PIN
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Biometrics/PIN
+            text: (?-i)Biometrics/PIN
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Biometrics/PIN"'
+          when:
+            notVisible:
+              text: (?-i)Biometrics/PIN
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Biometrics/PIN
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -90,10 +90,21 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: "Your account: .*"
-    centerElement: true
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: "Your account: .*"
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Your account: .*"
+          centerElement: true
 - tapOn:
     text: "Your account: .*"
 - extendedWaitUntil:

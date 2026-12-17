@@ -82,21 +82,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Migrate
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Migrate"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Migrate
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Migrate
+            text: (?-i)Migrate
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Migrate"'
+          when:
+            notVisible:
+              text: (?-i)Migrate
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Migrate
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Important

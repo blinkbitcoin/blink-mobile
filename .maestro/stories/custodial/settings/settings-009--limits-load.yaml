@@ -90,21 +90,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Transaction limits
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Transaction limits"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Transaction limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Transaction limits
+            text: (?-i)Transaction limits
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Transaction limits"'
+          when:
+            notVisible:
+              text: (?-i)Transaction limits
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Transaction limits
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

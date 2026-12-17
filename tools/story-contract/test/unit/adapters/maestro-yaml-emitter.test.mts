@@ -29,7 +29,7 @@ import {
   type,
   wait,
 } from '../../../src/dsl/index.mts';
-import { caseCheck, tapping } from '../../support/maestro-casing.mts';
+import { caseCheck, scrolling, tapping } from '../../support/maestro-casing.mts';
 
 /** Maestro's variable, spelled out once. */
 const APP_ID = ['$', '{APP_ID}'].join('');
@@ -88,23 +88,9 @@ const SNAPSHOTS: readonly [Action, string][] = [
   [expectEnabled(text('Next')), '- assertVisible:\n    text: Next\n    enabled: true\n'],
   [expectDisabled(text('Next')), '- assertVisible:\n    text: Next\n    enabled: false\n'],
   [scroll(), '- scroll\n'],
-  [
-    scroll(text('Help')),
-    [
-      '- waitForAnimationToEnd:',
-      '    timeout: 5000',
-      '- scrollUntilVisible:\n    element:\n      text: (?-i)Help\n    centerElement: true\n    optional: true',
-      `- runFlow:\n    label: 'story-contract: case differs: "Help"'`,
-      '    when:\n      notVisible:\n        text: (?-i)Help',
-      '    commands:\n      - scrollUntilVisible:\n          element:\n            text: Help\n          centerElement: true',
-      '',
-    ].join('\n'),
-  ],
+  [scroll(text('Help')), scrolling('Help')],
   // A pattern is matched as it is: no case to prefer.
-  [
-    scroll(textMatches('Pay .+')),
-    '- waitForAnimationToEnd:\n    timeout: 5000\n- scrollUntilVisible:\n    element:\n      text: Pay .+\n    centerElement: true\n',
-  ],
+  [scroll(textMatches('Pay .+')), scrolling('Pay .+', false)],
   [
     swipe('right', a11y('Slide to send')),
     '- swipe:\n    from:\n      text: Slide to send\n    direction: RIGHT\n',

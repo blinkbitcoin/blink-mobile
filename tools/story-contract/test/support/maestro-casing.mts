@@ -49,3 +49,49 @@ export const caseCheck = (shown: string) =>
     `      - evalScript: ${'$'}{true}`,
     '',
   ].join('\n');
+
+/** A scroll to text when not already visible: in the story's case first (if `exact`), else any. */
+export const scrolling = (shown: string, exact = true) => {
+  const target = exact ? `(?-i)${shown}` : shown;
+  const inner = exact
+    ? [
+        '      - scrollUntilVisible:',
+        '          element:',
+        `            text: ${target}`,
+        '          centerElement: true',
+        '          optional: true',
+        '      - runFlow:',
+        `          label: 'story-contract: case differs: "${shown}"'`,
+        '          when:',
+        '            notVisible:',
+        `              text: ${target}`,
+        '          commands:',
+        '            - scrollUntilVisible:',
+        '                element:',
+        `                  text: ${shown}`,
+        '                centerElement: true',
+      ]
+    : [
+        '      - scrollUntilVisible:',
+        '          element:',
+        `            text: ${target}`,
+        '          centerElement: true',
+      ];
+  return [
+    '- waitForAnimationToEnd:',
+    '    timeout: 5000',
+    `- evalScript: ${'$'}{output.storyContractExactCase = false}`,
+    '- runFlow:',
+    '    when:',
+    '      visible:',
+    `        text: ${target}`,
+    '    commands:',
+    `      - evalScript: ${'$'}{output.storyContractExactCase = true}`,
+    '- runFlow:',
+    '    when:',
+    `      "true": ${'$'}{!output.storyContractExactCase}`,
+    '    commands:',
+    ...inner,
+    '',
+  ].join('\n');
+};

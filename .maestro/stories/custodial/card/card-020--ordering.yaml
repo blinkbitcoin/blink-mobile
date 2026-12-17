@@ -102,21 +102,32 @@ tags:
           text: Card settings
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Order physical card
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Order physical card"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Order physical card
+            text: (?-i)Order physical card
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Order physical card"'
+          when:
+            notVisible:
+              text: (?-i)Order physical card
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Order physical card
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -158,21 +169,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Continue
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Continue"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Continue
+            text: (?-i)Continue
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Continue"'
+          when:
+            notVisible:
+              text: (?-i)Continue
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Continue
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -265,21 +287,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Place order
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Place order"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Place order
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Place order
+            text: (?-i)Place order
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Place order"'
+          when:
+            notVisible:
+              text: (?-i)Place order
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Place order
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

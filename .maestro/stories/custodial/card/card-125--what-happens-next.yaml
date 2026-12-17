@@ -119,21 +119,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Replace card
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Replace card"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Replace card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Replace card
+            text: (?-i)Replace card
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Replace card"'
+          when:
+            notVisible:
+              text: (?-i)Replace card
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Replace card
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -158,21 +169,32 @@ tags:
           text: Replace card
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)What happens next\?
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "What happens next?"'
     when:
-      notVisible:
+      visible:
         text: (?-i)What happens next\?
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: What happens next\?
+            text: (?-i)What happens next\?
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "What happens next?"'
+          when:
+            notVisible:
+              text: (?-i)What happens next\?
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: What happens next\?
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: What happens next\?

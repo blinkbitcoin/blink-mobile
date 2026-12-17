@@ -51,21 +51,32 @@ tags:
           text: People
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Invite a friend
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Invite a friend"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Invite a friend
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Invite a friend
+            text: (?-i)Invite a friend
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Invite a friend"'
+          when:
+            notVisible:
+              text: (?-i)Invite a friend
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Invite a friend
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

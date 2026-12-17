@@ -141,21 +141,32 @@ tags:
           text: Personal Details
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Try Again
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Try Again"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Try Again
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Try Again
+            text: (?-i)Try Again
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Try Again"'
+          when:
+            notVisible:
+              text: (?-i)Try Again
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Try Again
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Unexpected error occurred

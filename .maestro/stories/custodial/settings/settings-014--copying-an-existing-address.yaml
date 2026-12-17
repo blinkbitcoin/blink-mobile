@@ -90,21 +90,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Ways to get paid
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Ways to get paid"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Ways to get paid
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Ways to get paid
+            text: (?-i)Ways to get paid
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Ways to get paid"'
+          when:
+            notVisible:
+              text: (?-i)Ways to get paid
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Ways to get paid
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -149,9 +149,8 @@ When simplifying an imported or drafted `.feature` file so it compiles determini
 
 - **Local instance addresses:** Local Galoy uses `@10.0.2.2:3000` (not `@blink.sv`).
 - **`BlinkToast`:** Renders `accessibilityLabel="[text1, text2].join('. ')"` (`"Success!. <msg>"`); always use `the toast "..." appears`.
-- **`DisplayCurrencyScreen` & `SearchBar`:** Rows render `"${id} - ${name} - ${flag}"` (e.g. `"EUR - Euro - 🇪🇺"`). Always call `When I hide the keyboard` after typing into `"Search"` before `When I press back`, because Android hardware back dismisses an open keyboard instead of navigating back.
-- **Top-of-Home elements with banners:** When `"Receive"` / `"Send"` / `"Transfer"` are already visible on Home (e.g. with `"Your funds are at risk"` banners below), use `Given I am on "Home"` + `When I tap "Receive"` rather than `scrollUntilVisible` if scrolling can overshoot past the top buttons.
-- **Auto-presented forced-conversion modal:** With a non-zero Dollar balance and a restricted region gate active, `ConvertDollarToBitcoinModal` (`"Dollar Balance is not available in your region"`) presents automatically once region checks settle — do not tap `"Transfer"` while it is already open (that taps the modal's button).
+- **`DisplayCurrencyScreen`:** Rows render `"${id} - ${name} - ${flag}"` (e.g. `"EUR - Euro - 🇪🇺"`). Selecting a currency dismisses the keyboard automatically (`Keyboard.dismiss()`). On other screens with a focused `TextInput`, remember Android hardware `back` dismisses an open keyboard before navigating back.
+- **Auto-presented forced-conversion modal (intended product behavior):** With a non-zero Dollar balance and a restricted region gate active, `ConvertDollarToBitcoinModal` (`"Dollar Balance is not available in your region"`) intentionally presents automatically once region checks + Remote Config settle — do not tap `"Transfer"` while it is already open (that taps the modal's button).
 - **`HiddenBalancePlaceholder`:** Uses `accessibilityLabel="Balance hidden"` (not `"****"`).
 - **`SendWalletSummary`:** Uses `accessibilityLabel="Switch to Dollar"` / `"Switch to Bitcoin"`.
 - **`QRCarousel` on Receive:** Sits in the top third; use `When I swipe the QR code left` (bare `swipe left` misses it).

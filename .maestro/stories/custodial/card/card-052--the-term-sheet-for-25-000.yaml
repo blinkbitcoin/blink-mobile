@@ -81,21 +81,32 @@ tags:
           text: Got it
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)\$25,000 for ~0\.25%
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "$25,000 for ~0.25%"'
     when:
-      notVisible:
+      visible:
         text: (?-i)\$25,000 for ~0\.25%
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: \$25,000 for ~0\.25%
+            text: (?-i)\$25,000 for ~0\.25%
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "$25,000 for ~0.25%"'
+          when:
+            notVisible:
+              text: (?-i)\$25,000 for ~0\.25%
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: \$25,000 for ~0\.25%
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

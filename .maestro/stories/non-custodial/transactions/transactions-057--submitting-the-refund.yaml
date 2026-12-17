@@ -36,10 +36,21 @@ tags:
       PHASE: steps
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: You have .*
-    centerElement: true
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: You have .*
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: You have .*
+          centerElement: true
 - tapOn:
     text: You have .*
 - waitForAnimationToEnd:
@@ -90,21 +101,32 @@ tags:
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Refund now
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Refund now"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Refund now
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Refund now
+            text: (?-i)Refund now
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Refund now"'
+          when:
+            notVisible:
+              text: (?-i)Refund now
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Refund now
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

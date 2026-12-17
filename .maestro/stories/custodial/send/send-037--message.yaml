@@ -58,21 +58,32 @@ tags:
           text: Home
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Send
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Send"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Send
+            text: (?-i)Send
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Send"'
+          when:
+            notVisible:
+              text: (?-i)Send
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Send
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -335,21 +346,32 @@ tags:
           text: Receipt
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Note
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Note"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Note
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Note
+            text: (?-i)Note
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Note"'
+          when:
+            notVisible:
+              text: (?-i)Note
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Note
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Note

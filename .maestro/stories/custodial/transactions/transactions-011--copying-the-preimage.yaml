@@ -119,21 +119,32 @@ tags:
           text: 1,000
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Preimage / Proof of Payment
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Preimage / Proof of Payment"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Preimage / Proof of Payment
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Preimage / Proof of Payment
+            text: (?-i)Preimage / Proof of Payment
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Preimage / Proof of Payment"'
+          when:
+            notVisible:
+              text: (?-i)Preimage / Proof of Payment
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Preimage / Proof of Payment
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

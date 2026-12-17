@@ -58,21 +58,32 @@ tags:
           text: Home
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Transfer
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Transfer"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Transfer
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Transfer
+            text: (?-i)Transfer
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Transfer"'
+          when:
+            notVisible:
+              text: (?-i)Transfer
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Transfer
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

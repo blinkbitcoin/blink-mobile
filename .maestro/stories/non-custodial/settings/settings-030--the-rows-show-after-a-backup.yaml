@@ -97,21 +97,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Security and Privacy
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Security and Privacy"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Security and Privacy
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Security and Privacy
+            text: (?-i)Security and Privacy
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Security and Privacy"'
+          when:
+            notVisible:
+              text: (?-i)Security and Privacy
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Security and Privacy
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Backup phrase

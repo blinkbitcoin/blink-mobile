@@ -146,21 +146,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Type
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Type"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Type
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Type
+            text: (?-i)Type
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Type"'
+          when:
+            notVisible:
+              text: (?-i)Type
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Type
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Type

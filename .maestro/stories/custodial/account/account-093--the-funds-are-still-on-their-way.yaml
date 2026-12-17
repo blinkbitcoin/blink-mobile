@@ -104,21 +104,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Move to non-custodial
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Move to non-custodial"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Move to non-custodial
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Move to non-custodial
+            text: (?-i)Move to non-custodial
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Move to non-custodial"'
+          when:
+            notVisible:
+              text: (?-i)Move to non-custodial
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Move to non-custodial
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

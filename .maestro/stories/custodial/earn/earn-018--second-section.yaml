@@ -458,21 +458,32 @@ tags:
           text: Learn
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: "(?-i)What is Money\\? "
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "What is Money? "'
     when:
-      notVisible:
+      visible:
         text: "(?-i)What is Money\\? "
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: "What is Money\\? "
+            text: "(?-i)What is Money\\? "
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "What is Money? "'
+          when:
+            notVisible:
+              text: "(?-i)What is Money\\? "
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: "What is Money\\? "
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

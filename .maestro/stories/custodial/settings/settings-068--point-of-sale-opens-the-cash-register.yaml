@@ -90,21 +90,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Point of Sale
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Point of Sale"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Point of Sale
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Point of Sale
+            text: (?-i)Point of Sale
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Point of Sale"'
+          when:
+            notVisible:
+              text: (?-i)Point of Sale
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Point of Sale
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

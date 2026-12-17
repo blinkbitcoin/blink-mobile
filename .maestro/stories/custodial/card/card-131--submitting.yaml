@@ -119,21 +119,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Replace card
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Replace card"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Replace card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Replace card
+            text: (?-i)Replace card
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Replace card"'
+          when:
+            notVisible:
+              text: (?-i)Replace card
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Replace card
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -202,21 +213,32 @@ tags:
           text: Continue
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Continue
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Continue"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Continue
+            text: (?-i)Continue
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Continue"'
+          when:
+            notVisible:
+              text: (?-i)Continue
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Continue
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -326,21 +348,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Your new card will have the same PIN number
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Your new card will have the same PIN number"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Your new card will have the same PIN number
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Your new card will have the same PIN number
+            text: (?-i)Your new card will have the same PIN number
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Your new card will have the same PIN number"'
+          when:
+            notVisible:
+              text: (?-i)Your new card will have the same PIN number
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Your new card will have the same PIN number
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Your new card will have the same PIN number
@@ -360,21 +393,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Submit request
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Submit request"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Submit request
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Submit request
+            text: (?-i)Submit request
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Submit request"'
+          when:
+            notVisible:
+              text: (?-i)Submit request
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Submit request
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

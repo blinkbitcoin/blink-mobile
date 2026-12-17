@@ -37,21 +37,32 @@ tags:
 - openLink: blink://card/onboarding/subscribe
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Blink Card Fee Schedule
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Blink Card Fee Schedule"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Blink Card Fee Schedule
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Blink Card Fee Schedule
+            text: (?-i)Blink Card Fee Schedule
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Blink Card Fee Schedule"'
+          when:
+            notVisible:
+              text: (?-i)Blink Card Fee Schedule
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Blink Card Fee Schedule
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

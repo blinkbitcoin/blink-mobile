@@ -119,21 +119,32 @@ tags:
           text: Card settings
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Danger zone
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Danger zone"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Danger zone
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Danger zone
+            text: (?-i)Danger zone
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Danger zone"'
+          when:
+            notVisible:
+              text: (?-i)Danger zone
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Danger zone
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -158,21 +169,32 @@ tags:
           text: Danger zone
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Close card account
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Close card account"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Close card account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Close card account
+            text: (?-i)Close card account
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Close card account"'
+          when:
+            notVisible:
+              text: (?-i)Close card account
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Close card account
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

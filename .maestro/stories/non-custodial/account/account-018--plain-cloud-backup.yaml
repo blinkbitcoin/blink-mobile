@@ -97,21 +97,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Your funds are at risk
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Your funds are at risk"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Your funds are at risk
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Your funds are at risk
+            text: (?-i)Your funds are at risk
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Your funds are at risk"'
+          when:
+            notVisible:
+              text: (?-i)Your funds are at risk
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Your funds are at risk
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

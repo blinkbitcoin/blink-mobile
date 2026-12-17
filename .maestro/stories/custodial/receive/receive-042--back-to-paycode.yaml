@@ -51,21 +51,32 @@ tags:
           text: Home
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Receive
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Receive"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Receive
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Receive
+            text: (?-i)Receive
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Receive"'
+          when:
+            notVisible:
+              text: (?-i)Receive
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Receive
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

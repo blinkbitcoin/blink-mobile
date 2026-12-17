@@ -102,21 +102,32 @@ tags:
           text: Card settings
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Personal Details
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Personal Details"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Personal Details
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Personal Details
+            text: (?-i)Personal Details
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Personal Details"'
+          when:
+            notVisible:
+              text: (?-i)Personal Details
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Personal Details
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

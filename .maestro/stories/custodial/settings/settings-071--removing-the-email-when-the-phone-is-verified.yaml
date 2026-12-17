@@ -97,21 +97,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Login methods
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Login methods"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Login methods
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Login methods
+            text: (?-i)Login methods
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Login methods"'
+          when:
+            notVisible:
+              text: (?-i)Login methods
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Login methods
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

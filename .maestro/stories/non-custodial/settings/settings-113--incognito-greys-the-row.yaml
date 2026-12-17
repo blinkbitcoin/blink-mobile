@@ -90,21 +90,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Need help\? Contact us\.
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Need help? Contact us."'
     when:
-      notVisible:
+      visible:
         text: (?-i)Need help\? Contact us\.
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Need help\? Contact us\.
+            text: (?-i)Need help\? Contact us\.
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Need help? Contact us."'
+          when:
+            notVisible:
+              text: (?-i)Need help\? Contact us\.
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Need help\? Contact us\.
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

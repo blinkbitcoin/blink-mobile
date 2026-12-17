@@ -97,21 +97,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: "(?-i)2FA: Enabled"
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "2FA: Enabled"'
     when:
-      notVisible:
+      visible:
         text: "(?-i)2FA: Enabled"
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: "2FA: Enabled"
+            text: "(?-i)2FA: Enabled"
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "2FA: Enabled"'
+          when:
+            notVisible:
+              text: "(?-i)2FA: Enabled"
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: "2FA: Enabled"
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

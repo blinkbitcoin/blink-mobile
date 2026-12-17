@@ -141,21 +141,32 @@ tags:
           text: Personal Details
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Date of birth
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Date of birth"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Date of birth
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Date of birth
+            text: (?-i)Date of birth
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Date of birth"'
+          when:
+            notVisible:
+              text: (?-i)Date of birth
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Date of birth
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Date of birth
@@ -175,21 +186,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Registered address
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Registered address"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Registered address
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Registered address
+            text: (?-i)Registered address
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Registered address"'
+          when:
+            notVisible:
+              text: (?-i)Registered address
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Registered address
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Registered address

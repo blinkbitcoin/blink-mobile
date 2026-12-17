@@ -73,10 +73,21 @@ tags:
           text: Settings
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: "Notifications: .*"
-    centerElement: true
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: "Notifications: .*"
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Notifications: .*"
+          centerElement: true
 - tapOn:
     text: "Notifications: .*"
 - extendedWaitUntil:

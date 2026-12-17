@@ -90,21 +90,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Fee rates
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Fee rates"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Fee rates
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Fee rates
+            text: (?-i)Fee rates
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Fee rates"'
+          when:
+            notVisible:
+              text: (?-i)Fee rates
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Fee rates
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -282,21 +293,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Receive
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Receive"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Receive
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Receive
+            text: (?-i)Receive
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Receive"'
+          when:
+            notVisible:
+              text: (?-i)Receive
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Receive
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Lightning transactions

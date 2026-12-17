@@ -97,21 +97,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Download logs
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Download logs"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Download logs
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Download logs
+            text: (?-i)Download logs
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Download logs"'
+          when:
+            notVisible:
+              text: (?-i)Download logs
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Download logs
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

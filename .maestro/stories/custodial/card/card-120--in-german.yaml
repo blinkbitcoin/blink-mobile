@@ -102,21 +102,32 @@ tags:
           text: Card settings
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Order physical card
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Order physical card"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Order physical card
+            text: (?-i)Order physical card
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Order physical card"'
+          when:
+            notVisible:
+              text: (?-i)Order physical card
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Order physical card
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -158,21 +169,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Address line 1
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Address line 1"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Address line 1
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Address line 1
+            text: (?-i)Address line 1
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Address line 1"'
+          when:
+            notVisible:
+              text: (?-i)Address line 1
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Address line 1
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -199,21 +221,32 @@ tags:
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)City
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "City"'
     when:
-      notVisible:
+      visible:
         text: (?-i)City
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: City
+            text: (?-i)City
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "City"'
+          when:
+            notVisible:
+              text: (?-i)City
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: City
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -97,21 +97,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Backup phrase
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Backup phrase"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Backup phrase
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Backup phrase
+            text: (?-i)Backup phrase
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Backup phrase"'
+          when:
+            notVisible:
+              text: (?-i)Backup phrase
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Backup phrase
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -224,21 +235,32 @@ tags:
           text: Continue
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Test your backup
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Test your backup"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Test your backup
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Test your backup
+            text: (?-i)Test your backup
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Test your backup"'
+          when:
+            notVisible:
+              text: (?-i)Test your backup
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Test your backup
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Test your backup

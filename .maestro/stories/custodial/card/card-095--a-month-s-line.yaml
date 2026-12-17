@@ -119,21 +119,32 @@ tags:
           text: Statements
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)1 transactions, \$1,250\.00 spent
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "1 transactions, $1,250.00 spent"'
     when:
-      notVisible:
+      visible:
         text: (?-i)1 transactions, \$1,250\.00 spent
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: 1 transactions, \$1,250\.00 spent
+            text: (?-i)1 transactions, \$1,250\.00 spent
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "1 transactions, $1,250.00 spent"'
+          when:
+            notVisible:
+              text: (?-i)1 transactions, \$1,250\.00 spent
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: 1 transactions, \$1,250\.00 spent
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: 1 transactions, \$1,250\.00 spent

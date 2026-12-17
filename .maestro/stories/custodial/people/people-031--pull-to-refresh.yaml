@@ -51,21 +51,32 @@ tags:
           text: People
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)View My Circles
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "View My Circles"'
     when:
-      notVisible:
+      visible:
         text: (?-i)View My Circles
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: View My Circles
+            text: (?-i)View My Circles
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "View My Circles"'
+          when:
+            notVisible:
+              text: (?-i)View My Circles
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: View My Circles
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

@@ -58,25 +58,36 @@ tags:
           text: Learn
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)That's all for now, we'll let you know when there's more to unearth
-    direction: UP
-    speed: 90
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: "story-contract: case differs: \"That's all for now, we'll let you know when there's more to unearth\""
     when:
-      notVisible:
+      visible:
         text: (?-i)That's all for now, we'll let you know when there's more to unearth
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: That's all for now, we'll let you know when there's more to unearth
+            text: (?-i)That's all for now, we'll let you know when there's more to unearth
           direction: UP
           speed: 90
           centerElement: true
+          optional: true
+      - runFlow:
+          label: "story-contract: case differs: \"That's all for now, we'll let you know when there's more to unearth\""
+          when:
+            notVisible:
+              text: (?-i)That's all for now, we'll let you know when there's more to unearth
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: That's all for now, we'll let you know when there's more to unearth
+                direction: UP
+                speed: 90
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: That's all for now, we'll let you know when there's more to unearth

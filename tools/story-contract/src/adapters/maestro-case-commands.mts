@@ -89,7 +89,27 @@ export const caseCheck = (target: Selector, context: CaseContext): readonly Comm
       ];
 };
 
-/** Scrolls to the text in the story's case; failing that, to it in any case, warned. */
+/** Runs `commands` only when `selector` is not already visible on screen. */
+const whenNotVisible = (
+  selector: Readonly<Record<string, string>>,
+  commands: readonly Command[],
+): readonly Command[] => [
+  SETTLE,
+  { evalScript: `\${${FOUND} = false}` },
+  {
+    runFlow: {
+      when: { visible: selector },
+      commands: [{ evalScript: `\${${FOUND} = true}` }],
+    },
+  },
+  { runFlow: { when: { true: `\${!${FOUND}}` }, commands } },
+];
+
+/**
+ * Scrolls to the text in the story's case; failing that, to it in any case, warned.
+ * Checks whether the target is already visible first so `scrollUntilVisible` with
+ * `centerElement: true` never swipes past elements already at the top of a scroll view.
+ */
 export const scrollCommands = (
   until: Selector,
   context: CaseContext,
@@ -98,21 +118,13 @@ export const scrollCommands = (
   const dir = direction === 'up' ? { direction: 'UP', speed: 90 } : {};
   const exact = context.exact(until);
   if (exact === null) {
-    return [
-      SETTLE,
-      { scrollUntilVisible: { element: context.select(until), ...dir, centerElement: true } },
-    ];
+    const selector = context.select(until);
+    return whenNotVisible(selector, [
+      { scrollUntilVisible: { element: selector, ...dir, centerElement: true } },
+    ]);
   }
-  return [
-    SETTLE,
-    {
-      scrollUntilVisible: {
-        element: exact.select,
-        ...dir,
-        centerElement: true,
-        optional: true,
-      },
-    },
+  return whenNotVisible(exact.select, [
+    { scrollUntilVisible: { element: exact.select, ...dir, centerElement: true, optional: true } },
     {
       runFlow: {
         label: caseLabel(exact.text),
@@ -122,5 +134,5 @@ export const scrollCommands = (
         ],
       },
     },
-  ];
+  ]);
 };

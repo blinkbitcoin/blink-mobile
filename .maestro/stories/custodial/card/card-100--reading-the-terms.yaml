@@ -119,21 +119,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Card Terms & Conditions
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Card Terms & Conditions"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Card Terms & Conditions
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Card Terms & Conditions
+            text: (?-i)Card Terms & Conditions
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Card Terms & Conditions"'
+          when:
+            notVisible:
+              text: (?-i)Card Terms & Conditions
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Card Terms & Conditions
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Card Terms & Conditions

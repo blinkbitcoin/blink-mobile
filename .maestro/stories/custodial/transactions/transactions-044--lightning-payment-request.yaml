@@ -119,38 +119,60 @@ tags:
           text: 1,000
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Payment Request
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Payment Request"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Payment Request
     commands:
-      - scrollUntilVisible:
-          element:
-            text: Payment Request
-          centerElement: true
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Open Payment Request in browser
-    centerElement: true
-    optional: true
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Open Payment Request in browser"'
     when:
-      notVisible:
-        text: (?-i)Open Payment Request in browser
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Open Payment Request in browser
+            text: (?-i)Payment Request
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Payment Request"'
+          when:
+            notVisible:
+              text: (?-i)Payment Request
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Payment Request
+                centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Open Payment Request in browser
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: (?-i)Open Payment Request in browser
+          centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Open Payment Request in browser"'
+          when:
+            notVisible:
+              text: (?-i)Open Payment Request in browser
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Open Payment Request in browser
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

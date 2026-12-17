@@ -102,21 +102,32 @@ tags:
           text: Card settings
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Order physical card
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Order physical card"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Order physical card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Order physical card
+            text: (?-i)Order physical card
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Order physical card"'
+          when:
+            notVisible:
+              text: (?-i)Order physical card
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Order physical card
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -158,21 +169,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Country
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Country"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Country
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Country
+            text: (?-i)Country
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Country"'
+          when:
+            notVisible:
+              text: (?-i)Country
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Country
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -197,55 +219,88 @@ tags:
           text: United States
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Brazil
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Brazil"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Brazil
     commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
       - scrollUntilVisible:
           element:
-            text: Brazil
+            text: (?-i)Brazil
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Brazil"'
+          when:
+            notVisible:
+              text: (?-i)Brazil
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Brazil
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)France
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "France"'
     when:
-      notVisible:
+      visible:
         text: (?-i)France
     commands:
-      - scrollUntilVisible:
-          element:
-            text: France
-          centerElement: true
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Ireland
-    centerElement: true
-    optional: true
+      - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Ireland"'
     when:
-      notVisible:
-        text: (?-i)Ireland
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Ireland
+            text: (?-i)France
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "France"'
+          when:
+            notVisible:
+              text: (?-i)France
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: France
+                centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Ireland
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: (?-i)Ireland
+          centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Ireland"'
+          when:
+            notVisible:
+              text: (?-i)Ireland
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Ireland
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -270,21 +325,32 @@ tags:
           text: Ireland
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Eircode
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Eircode"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Eircode
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Eircode
+            text: (?-i)Eircode
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Eircode"'
+          when:
+            notVisible:
+              text: (?-i)Eircode
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Eircode
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Eircode

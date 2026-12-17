@@ -129,21 +129,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Blink Internal Id
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Blink Internal Id"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Blink Internal Id
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Blink Internal Id
+            text: (?-i)Blink Internal Id
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Blink Internal Id"'
+          when:
+            notVisible:
+              text: (?-i)Blink Internal Id
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Blink Internal Id
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Blink Internal Id

@@ -97,21 +97,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Preferences
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Preferences"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Preferences
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Preferences
+            text: (?-i)Preferences
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Preferences"'
+          when:
+            notVisible:
+              text: (?-i)Preferences
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Preferences
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Preferences

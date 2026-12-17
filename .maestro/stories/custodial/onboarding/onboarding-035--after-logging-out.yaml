@@ -92,21 +92,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Danger Zone
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Danger Zone"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Danger Zone
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Danger Zone
+            text: (?-i)Danger Zone
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Danger Zone"'
+          when:
+            notVisible:
+              text: (?-i)Danger Zone
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Danger Zone
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -131,21 +142,32 @@ tags:
           text: Danger Zone
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Log out and clear all local data
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Log out and clear all local data"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Log out and clear all local data
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Log out and clear all local data
+            text: (?-i)Log out and clear all local data
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Log out and clear all local data"'
+          when:
+            notVisible:
+              text: (?-i)Log out and clear all local data
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Log out and clear all local data
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

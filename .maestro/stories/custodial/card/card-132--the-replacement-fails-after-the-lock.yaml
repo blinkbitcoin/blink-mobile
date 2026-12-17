@@ -119,21 +119,32 @@ tags:
           text: Card settings
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Replace card
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Replace card"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Replace card
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Replace card
+            text: (?-i)Replace card
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Replace card"'
+          when:
+            notVisible:
+              text: (?-i)Replace card
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Replace card
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

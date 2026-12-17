@@ -73,21 +73,32 @@ tags:
           text: Settings
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Switch account
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Switch account"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Switch account
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Switch account
+            text: (?-i)Switch account
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Switch account"'
+          when:
+            notVisible:
+              text: (?-i)Switch account
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Switch account
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

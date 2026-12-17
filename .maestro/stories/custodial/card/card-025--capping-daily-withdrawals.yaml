@@ -119,21 +119,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Daily ATM limits
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Daily ATM limits"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Daily ATM limits
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Daily ATM limits
+            text: (?-i)Daily ATM limits
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Daily ATM limits"'
+          when:
+            notVisible:
+              text: (?-i)Daily ATM limits
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Daily ATM limits
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -160,21 +171,32 @@ tags:
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Monthly ATM limit
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Monthly ATM limit"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Monthly ATM limit
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Monthly ATM limit
+            text: (?-i)Monthly ATM limit
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Monthly ATM limit"'
+          when:
+            notVisible:
+              text: (?-i)Monthly ATM limit
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Monthly ATM limit
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

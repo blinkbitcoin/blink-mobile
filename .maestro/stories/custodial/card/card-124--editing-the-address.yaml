@@ -37,21 +37,32 @@ tags:
 - openLink: blink://card
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Important
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Important"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Important
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Important
+            text: (?-i)Important
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Important"'
+          when:
+            notVisible:
+              text: (?-i)Important
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Important
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Important

@@ -92,21 +92,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Danger zone
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Danger zone"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Danger zone
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Danger zone
+            text: (?-i)Danger zone
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Danger zone"'
+          when:
+            notVisible:
+              text: (?-i)Danger zone
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Danger zone
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
@@ -131,21 +142,32 @@ tags:
           text: Danger zone
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Delete account and data
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Delete account and data"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Delete account and data
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Delete account and data
+            text: (?-i)Delete account and data
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Delete account and data"'
+          when:
+            notVisible:
+              text: (?-i)Delete account and data
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Delete account and data
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

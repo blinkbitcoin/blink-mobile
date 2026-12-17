@@ -153,21 +153,32 @@ tags:
     direction: UP
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)hola@cafelolita\.sv
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "hola@cafelolita.sv"'
     when:
-      notVisible:
+      visible:
         text: (?-i)hola@cafelolita\.sv
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: hola@cafelolita\.sv
+            text: (?-i)hola@cafelolita\.sv
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "hola@cafelolita.sv"'
+          when:
+            notVisible:
+              text: (?-i)hola@cafelolita\.sv
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: hola@cafelolita\.sv
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

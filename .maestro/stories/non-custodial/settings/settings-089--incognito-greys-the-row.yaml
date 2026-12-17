@@ -90,21 +90,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Stable Balance
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Stable Balance"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Stable Balance
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Stable Balance
+            text: (?-i)Stable Balance
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Stable Balance"'
+          when:
+            notVisible:
+              text: (?-i)Stable Balance
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Stable Balance
+                centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

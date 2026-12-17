@@ -90,21 +90,32 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: (?-i)Advanced
-    centerElement: true
-    optional: true
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
-    label: 'story-contract: case differs: "Advanced"'
     when:
-      notVisible:
+      visible:
         text: (?-i)Advanced
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - scrollUntilVisible:
           element:
-            text: Advanced
+            text: (?-i)Advanced
           centerElement: true
+          optional: true
+      - runFlow:
+          label: 'story-contract: case differs: "Advanced"'
+          when:
+            notVisible:
+              text: (?-i)Advanced
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: Advanced
+                centerElement: true
 - extendedWaitUntil:
     visible:
       text: Download logs
