@@ -24,6 +24,11 @@ import {
   StyleSheet,
   type ViewStyle,
 } from 'react-native';
+import { configureReanimatedLogger } from 'react-native-reanimated';
+
+// The mock below seeds `scale.value` synchronously so `useAnimatedStyle` reads it on mount.
+configureReanimatedLogger({ strict: false });
+
 import { getAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import type { TestInstance as ReactTestInstance } from 'test-renderer';
 

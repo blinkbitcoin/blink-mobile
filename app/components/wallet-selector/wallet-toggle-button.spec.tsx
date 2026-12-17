@@ -8,7 +8,7 @@ jest.mock('@rn-vui/themed', () => ({
   useTheme: () => ({
     theme: {
       colors: {
-        accent: 'accent',
+        accent: '#FFAA00',
         neutral: 'neutral',
         surfacePressed: 'surfacePressed',
       },
