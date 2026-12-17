@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react"
 import { ActivityIndicator, View } from "react-native"
 
 import { gql } from "@apollo/client"
+import { radius } from "@app/rne-theme/radius"
 import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyInfo } from "@app/components/atomic/galoy-info"
 import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
@@ -19,12 +20,12 @@ import {
   logUpgradeLoginSuccess,
   logValidateAuthCodeFailure,
 } from "@app/utils/analytics"
+import { reportError } from "@app/utils/error-logging"
 import { testProps } from "@app/utils/testProps"
 import { useAppConfig, useSaveSessionProfile } from "@app/hooks"
 import analytics from "@react-native-firebase/analytics"
-import crashlytics from "@react-native-firebase/crashlytics"
 import { RouteProp, useNavigation } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { Text, makeStyles, useTheme, Input } from "@rn-vui/themed"
 
 import { Screen } from "../../components/screen"
@@ -169,7 +170,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
   route,
 }) => {
   const styles = useStyles()
-  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
 
   const [status, setStatus] = useState<ValidatePhoneCodeStatusType>(
     ValidatePhoneCodeStatus.WaitingForCode,
@@ -200,6 +201,8 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
   const isUpgradeFlow = currentLevel === AccountLevel.Zero
 
   const [code, _setCode] = useState("")
+  // The field autofocuses on mount, so start focused: no resting fill flashes first.
+  const [isFieldFocused, setIsFieldFocused] = useState(true)
   // Wait 2.5 minutes before allowing another code request
   const [secondsRemaining, setSecondsRemaining] = useState<number>(150)
   const { phone, channel, onboarding } = route.params
@@ -285,7 +288,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
         setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate)
       } catch (err) {
         if (err instanceof Error) {
-          crashlytics().recordError(err)
+          reportError("phone-login-validation", err)
           console.debug({ err })
         }
         setError({
@@ -381,14 +384,14 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
         <ActivityIndicator
           style={styles.activityIndicator}
           size="large"
-          color={colors.primary}
+          color={colors.accent}
         />
       )
       break
     case ValidatePhoneCodeStatus.WaitingForCode:
       extraInfoContent = (
         <View style={styles.timerRow}>
-          <Text type="p3" color={colors.grey3}>
+          <Text type="p3" color={colors.textDisabled}>
             {LL.PhoneLoginValidationScreen.sendAgain()} {parseTimer(secondsRemaining)}
           </Text>
         </View>
@@ -416,7 +419,12 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
         <Input
           placeholder="000000"
           containerStyle={styles.inputComponentContainerStyle}
-          inputContainerStyle={styles.inputContainerStyle}
+          inputContainerStyle={[
+            styles.inputContainerStyle,
+            isFieldFocused && styles.fieldFocused,
+          ]}
+          onFocus={() => setIsFieldFocused(true)}
+          onBlur={() => setIsFieldFocused(false)}
           inputStyle={styles.inputStyle}
           value={code}
           onChangeText={setCode}
@@ -474,12 +482,15 @@ const useStyles = makeStyles(({ colors }) => ({
   inputContainerStyle: {
     minWidth: 160,
     minHeight: 60,
-    borderWidth: 2,
-    borderBottomWidth: 2,
+    borderWidth: 0,
+    borderBottomWidth: 0,
     paddingHorizontal: 10,
-    borderColor: colors.primary5,
-    borderRadius: 8,
+    backgroundColor: colors.surfaceInteractive,
+    borderRadius: radius.default,
     marginRight: 0,
+  },
+  fieldFocused: {
+    backgroundColor: colors.surfaceFocused,
   },
   inputStyle: {
     fontSize: 24,

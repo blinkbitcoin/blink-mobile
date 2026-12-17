@@ -1,7 +1,9 @@
 import React, { useEffect } from "react"
 import { View, TouchableOpacity, StyleProp, ViewStyle } from "react-native"
 import { Text, makeStyles } from "@rn-vui/themed"
+import { radius } from "@app/rne-theme/radius"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { fonts } from "@app/rne-theme/fonts"
 
 import { IconNamesType } from "../atomic/galoy-icon"
 import { OptionIcon } from "./option-icon"
@@ -9,7 +11,6 @@ import { OptionIcon } from "./option-icon"
 export type Option = {
   label: string
   value: string
-  ionicon?: string
   icon?: IconNamesType
   active?: boolean
   recommended?: boolean
@@ -81,11 +82,7 @@ export const OptionSelector: React.FC<OptionSelectorProps> = ({
                   )}
                 </View>
 
-                <OptionIcon
-                  ionicon={option.ionicon}
-                  icon={option.icon}
-                  isSelected={isSelected}
-                />
+                <OptionIcon icon={option.icon} isSelected={isSelected} />
               </View>
             </TouchableOpacity>
           )
@@ -103,14 +100,14 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: "row",
     alignItems: "center",
     borderStyle: "solid",
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     paddingHorizontal: 16,
-    borderRadius: 12,
+    borderRadius: radius.default,
     minHeight: 56,
     borderWidth: 1.5,
   },
   fieldBackgroundSelected: {
-    backgroundColor: colors.grey4,
+    backgroundColor: colors.neutral,
   },
   contentContainer: {
     flex: 1,
@@ -120,10 +117,10 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   label: {
     fontSize: 20,
-    fontWeight: "500",
+    fontFamily: fonts.regular,
   },
   labelSelected: {
-    color: colors.primary,
+    color: colors.accent,
   },
   iconContainer: {
     marginLeft: 16,
@@ -139,12 +136,12 @@ const useStyles = makeStyles(({ colors }) => ({
   recommended: {
     fontStyle: "italic",
     fontSize: 15,
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     marginLeft: 8,
-    color: colors.grey2,
+    color: colors.textMuted,
   },
 
   recommendedSelected: {
-    color: colors.primary,
+    color: colors.accent,
   },
 }))

@@ -4,6 +4,10 @@ import { utils as lnurlUtils } from "lnurl-pay"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import { ContactType, useContactCreateMutation } from "@app/graphql/generated"
+import { useActiveWallet } from "@app/hooks/use-active-wallet"
+import { findOrCreateContact as bridgeFindOrCreateContact } from "@app/self-custodial/bridge"
+import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
+import { errorKind, logBreadcrumb } from "@app/utils/error-reporting"
 
 gql`
   mutation contactCreate($input: ContactCreateInput!) {
@@ -27,6 +31,8 @@ type SaveLnAddressContactResult = { saved: boolean; handle?: string }
 
 export const useSaveLnAddressContact = () => {
   const [contactCreate] = useContactCreateMutation()
+  const { isSelfCustodial } = useActiveWallet()
+  const { sdk } = useSelfCustodialWallet()
 
   return React.useCallback(
     async ({
@@ -42,11 +48,27 @@ export const useSaveLnAddressContact = () => {
 
       const handle = `${parsed.username}@${parsed.domain}`
 
-      await contactCreate({
-        variables: { input: { handle, type: ContactType.Lnaddress } },
-      })
-      return { saved: true, handle }
+      if (isSelfCustodial) {
+        if (!sdk) return { saved: false }
+        try {
+          await bridgeFindOrCreateContact(sdk, handle, handle)
+          return { saved: true, handle }
+        } catch (err) {
+          logBreadcrumb(`[self-custodial contacts] auto-save failed (${errorKind(err)})`)
+          return { saved: false, handle }
+        }
+      }
+
+      try {
+        await contactCreate({
+          variables: { input: { handle, type: ContactType.Lnaddress } },
+        })
+        return { saved: true, handle }
+      } catch (err) {
+        logBreadcrumb(`[contacts] auto-save failed (${errorKind(err)})`)
+        return { saved: false, handle }
+      }
     },
-    [contactCreate],
+    [contactCreate, isSelfCustodial, sdk],
   )
 }

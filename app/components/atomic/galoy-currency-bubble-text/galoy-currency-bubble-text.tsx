@@ -3,6 +3,7 @@ import { View } from "react-native"
 import { makeStyles, Text, TextProps, useTheme } from "@rn-vui/themed"
 
 import { WalletCurrency } from "@app/graphql/generated"
+import { fonts } from "@app/rne-theme/fonts"
 
 const BTC_TEXT = "BTC"
 const USD_TEXT = "USD"
@@ -38,9 +39,19 @@ export const GaloyCurrencyBubbleText = ({
       text={isBtc ? BTC_TEXT : USD_TEXT}
       textSize={textSize}
       highlighted={highlighted}
-      color={highlighted ? (isBtc ? colors.white : colors._white) : colors._white}
+      color={
+        highlighted
+          ? isBtc
+            ? colors.textOnAccent
+            : colors.staticWhite
+          : colors.staticWhite
+      }
       backgroundColor={
-        highlighted ? (isBtc ? colors.primary : colors._green) : colors.grey3
+        highlighted
+          ? isBtc
+            ? colors.accent
+            : colors.staticSuccess
+          : colors.surfaceInactive
       }
       containerSize={containerSize}
     />
@@ -97,7 +108,7 @@ const useStyles = makeStyles(
       },
       text: {
         color,
-        fontWeight: "bold",
+        fontFamily: fonts.bold,
       },
     }
   },

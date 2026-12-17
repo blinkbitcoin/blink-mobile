@@ -60,14 +60,16 @@
 
 ## Bitcoin/Lightning
 
-| Package | Purpose |
-|---------|---------|
-| bitcoinjs-lib | Bitcoin primitives |
-| js-lnurl | LNURL protocol |
-| lnurl-pay | LNURL payment |
-| @blinkbitcoin/blink-client | Blink API client |
-| bip21 | Bitcoin URI parsing |
-| bip39 | Mnemonic phrases |
+| Package | Version | Purpose |
+|---------|---------|---------|
+| @blinkbitcoin/blink-client | 1.1.0 | Blink payment destination parser and API client |
+| bitcoinjs-lib | ^6.1.5 | Bitcoin primitives |
+| bolt11 | ~1.4.1 | Lightning invoice parsing |
+| js-lnurl | 0.6.0 | LNURL protocol |
+| lnurl-pay | ^5.0.2 | LNURL payment requests |
+| @noble/hashes | ^1.8.0 | Cryptographic hash utilities used by payment parsing |
+| @scure/base | ^1.1.9 | Base encoding utilities used by payment parsing |
+| bip39 | ^3.1.0 | Mnemonic phrases |
 
 ## Native Capabilities
 
@@ -83,6 +85,7 @@
 | react-native-nfc-manager | NFC support |
 | react-native-fingerprint-scanner | Biometric auth |
 | react-native-device-info | Device information |
+| react-native-haptic-feedback | Haptics, used only through `app/utils/haptics.ts` (lint-enforced, see [Haptics](./haptics.md)) |
 
 ### Storage & Security
 | Package | Purpose |
@@ -96,6 +99,12 @@
 |---------|---------|
 | react-native-maps | Map display |
 | react-native-permissions | Permission management |
+| supercluster | Clusters the ~29k BTC Map merchant pins (pure JS, no native module) |
+
+### UI Effects
+| Package | Version | Purpose |
+|---------|---------|---------|
+| @react-native-community/blur | 4.4.1 | Native blur effects for iOS and Android |
 
 ## Firebase Services
 
@@ -128,7 +137,6 @@ af, ar, ca, cs, da, de, el, en, es, fr, hr, hu, hy, it, ja, ko, ms, nl, no, pl, 
 | detox | E2E testing |
 | @wdio/cli | WebDriverIO |
 | appium | Mobile automation |
-| @storybook/react-native | Component documentation |
 
 ## Build & Development
 
@@ -149,7 +157,7 @@ af, ar, ca, cs, da, de, el, en, es, fr, hr, hu, hy, it, ja, ko, ms, nl, no, pl, 
 ### Build Tools
 | Tool | Purpose |
 |------|---------|
-| Xcode 16.4 | iOS builds |
+| Xcode 26.5 | iOS builds |
 | Android SDK 35 | Android builds |
 | JDK 17 | Android compilation |
 | CocoaPods | iOS dependency management |
@@ -177,8 +185,6 @@ yarn tsc            # TypeScript check
 yarn dev:codegen    # Generate GraphQL types
 yarn update-translations  # Update i18n
 
-# Storybook
-yarn storybook      # Component docs
 ```
 
 ## Environment Configuration

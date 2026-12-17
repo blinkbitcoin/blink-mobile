@@ -1,89 +1,79 @@
 import React, { useMemo } from "react"
-import {
-  ActivityIndicator,
-  StyleProp,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { StyleProp, View, ViewStyle } from "react-native"
+import { makeStyles } from "@rn-vui/themed"
 
-import { testProps } from "@app/utils/testProps"
+import { haptics } from "@app/utils/haptics"
+import { Chip } from "@app/components/atomic/chip"
 
-const DEFAULT_OPTIONS = [25, 50, 75, 100] as const
+export const PERCENTAGE_OPTIONS = [25, 50, 75, 100] as const
 const DEFAULT_TEST_ID_PREFIX = "convert"
 
-export type PercentageSelectorProps = {
+/** Generic over the option type so a caller with a closed set of values, such as day counts,
+ *  gets that set back in onSelect instead of any number. */
+export type PercentageSelectorProps<T extends number = number> = {
   isLocked: boolean
   loadingPercent: number | null
-  onSelect: (percentage: number) => void
-  options?: Readonly<number[]>
+  /** The active percentage, drawn as a pressed chip so the current selection stays visible
+   *  after its amount settles (the migration lands here already on 100%). */
+  selectedPercent?: T | null
+  onSelect: (percentage: T) => void
+  options?: Readonly<T[]>
+  disabledOptions?: Readonly<number[]>
   testIdPrefix?: string
   containerStyle?: StyleProp<ViewStyle>
+  /** For chips that aren't percentages, such as day counts. */
+  formatLabel?: (option: T) => string
 }
 
-export const PercentageSelector: React.FC<PercentageSelectorProps> = ({
+export const PercentageSelector = <T extends number = number>({
   isLocked,
   loadingPercent,
+  selectedPercent,
   onSelect,
   options,
+  disabledOptions,
   testIdPrefix = DEFAULT_TEST_ID_PREFIX,
   containerStyle,
-}) => {
-  const {
-    theme: { colors },
-  } = useTheme()
+  formatLabel = (option) => `${option}%`,
+}: PercentageSelectorProps<T>) => {
   const styles = useStyles()
+  // the default list only applies when options is omitted, where T is plain number
   const opts = useMemo(
-    () => (options && options.length ? options : DEFAULT_OPTIONS),
+    () =>
+      options && options.length
+        ? options
+        : (PERCENTAGE_OPTIONS as unknown as Readonly<T[]>),
     [options],
   )
 
   return (
     <View style={[styles.row, containerStyle]}>
-      {opts.map((p) => {
-        const loading = loadingPercent === p
-        return (
-          <TouchableOpacity
-            key={p}
-            {...testProps(`${testIdPrefix}-${p}%`)}
-            style={[styles.chip, isLocked && styles.chipDisabled]}
-            disabled={isLocked}
-            onPress={() => onSelect(p)}
-            accessibilityLabel={testIdPrefix}
-          >
-            {loading ? (
-              <ActivityIndicator color={colors.primary} />
-            ) : (
-              <Text style={styles.chipText}>{p}%</Text>
-            )}
-          </TouchableOpacity>
-        )
-      })}
+      {opts.map((p) => (
+        <Chip
+          key={p}
+          label={formatLabel(p)}
+          testID={`${testIdPrefix}-${p}%`}
+          accessibilityLabel={formatLabel(p)}
+          loading={loadingPercent === p}
+          selected={selectedPercent === p}
+          disabled={isLocked || (disabledOptions?.includes(p) ?? false)}
+          onPress={() => {
+            haptics.select()
+            onSelect(p)
+          }}
+        />
+      ))}
     </View>
   )
 }
 
-const useStyles = makeStyles(({ colors }) => ({
+const useStyles = makeStyles(() => ({
   row: {
     flexDirection: "row",
-    justifyContent: "space-around",
+    flexWrap: "wrap",
+    justifyContent: "center",
     alignItems: "center",
+    gap: 10,
     width: "100%",
-  },
-  chip: {
-    backgroundColor: colors.grey5,
-    borderRadius: 100,
-    alignItems: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    minWidth: 64,
-  },
-  chipDisabled: {
-    opacity: 0.5,
-  },
-  chipText: {
-    color: colors.primary,
-    fontWeight: "bold",
   },
 }))

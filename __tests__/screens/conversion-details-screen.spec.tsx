@@ -1,31 +1,104 @@
 import React from "react"
 import {
+  StyleSheet,
   Text,
   type LayoutChangeEvent,
   type StyleProp,
   type ViewStyle,
 } from "react-native"
-import { it } from "@jest/globals"
+import { describe, it } from "@jest/globals"
 import { fireEvent, render, waitFor, act } from "@testing-library/react-native"
 import { MockedProvider, MockedResponse } from "@apollo/client/testing"
 import { NavigationContainer } from "@react-navigation/native"
-import { createStackNavigator } from "@react-navigation/stack"
+import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { ThemeProvider } from "@rn-vui/themed"
 
 import { ConversionDetailsScreen } from "@app/screens/conversion-flow/conversion-details-screen"
 import {
+  armMigrationConversion,
+  resetDrainConversionArmed,
+} from "@app/screens/conversion-flow/drain-conversion"
+import {
   WalletCurrency,
   ConversionScreenDocument,
   RealtimePriceDocument,
+  RealtimePriceUnauthedDocument,
   DisplayCurrencyDocument,
   CurrencyListDocument,
 } from "@app/graphql/generated"
 import { APPROXIMATE_PREFIX } from "@app/config"
 import { IsAuthedContextProvider } from "@app/graphql/is-authed-context"
 import TypesafeI18n from "@app/i18n/i18n-react"
+import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { light } from "@app/rne-theme/colors"
 import theme from "@app/rne-theme/theme"
+import { haptics } from "@app/utils/haptics"
 import { createCache } from "@app/graphql/cache"
 import { DisplayCurrency as DisplayCurrencyType } from "@app/types/amounts"
+import { WalletAmountRow } from "@app/components/wallet-selector"
+import { getLastTransferChoice } from "@app/store/persistent-state/last-transfer-choice"
+import { PersistentState } from "@app/store/persistent-state/state-migrations"
+import { withDeviceLocale } from "../helpers/device-locale"
+
+/**
+ * The amount being typed is grouped by the device's locale (the bare
+ * toLocaleString() in formatNumberPadNumber), so every "100,000 SAT" in this
+ * file is really an en-US expectation. State it, or the file asserts whatever
+ * locale the machine running it is set to. The device-locale suite at the
+ * bottom of the file nests its own locales on top of this one.
+ */
+withDeviceLocale("en-US")
+
+jest.mock("@app/utils/haptics", () => {
+  const actual = jest.requireActual("@app/utils/haptics")
+  return { haptics: { ...actual.haptics, select: jest.fn() } }
+})
+
+/** The dollar-balance guard now holds the screen until remote config lands, and the
+ *  context default outside a provider is never-ready, which would hide it for good. */
+jest.mock("@app/config/feature-flags-context", () => ({
+  ...jest.requireActual("@app/config/feature-flags-context"),
+  useFeatureFlags: () => ({ remoteConfigReady: true }),
+}))
+
+/** The custodial verdict is the server's, and an unanswered query gates every feature
+ *  that needs a region, so this screen needs one served to be reachable at all. */
+jest.mock("@app/custodial/providers/restrictions", () => ({
+  ...jest.requireActual("@app/custodial/providers/restrictions"),
+  useCustodialRestrictions: () => ({
+    verdict: {
+      status: jest.requireActual("@app/types/account").RestrictionVerdictStatus.Served,
+      restrictions: { dollarBalance: false, transfer: false },
+    },
+  }),
+}))
+
+const basePersistentState = {
+  schemaVersion: 12,
+  galoyInstance: { id: "Main" },
+  galoyAuthToken: "",
+}
+const mockPersistentState = jest.fn((): Record<string, unknown> => basePersistentState)
+const mockUpdateState = jest.fn()
+
+jest.mock("@app/store/persistent-state", () => ({
+  ...jest.requireActual("@app/store/persistent-state"),
+  usePersistentStateContext: () => ({
+    persistentState: mockPersistentState(),
+    updateState: mockUpdateState,
+    resetState: jest.fn(),
+  }),
+}))
+
+jest.mock("@app/hooks/use-account-registry", () => ({
+  useAccountRegistry: () => ({
+    accounts: [],
+    activeAccount: undefined,
+    selfCustodialEntries: [],
+    setActiveAccountId: jest.fn(),
+    reloadSelfCustodialAccounts: jest.fn(),
+  }),
+}))
 
 const mockNavigate = jest.fn()
 const originalConsoleError = console.error
@@ -35,8 +108,68 @@ jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
   useNavigation: () => ({
     navigate: mockNavigate,
+    addListener: jest.fn(() => jest.fn()),
   }),
 }))
+
+const mockUseActiveWallet = jest.fn()
+const mockUseNonCustodialConversionLimits = jest.fn()
+
+jest.mock("@app/hooks/use-active-wallet", () => ({
+  useActiveWallet: () => mockUseActiveWallet(),
+}))
+
+jest.mock("@app/hooks/use-device-location", () => ({
+  __esModule: true,
+  ...jest.requireActual("@app/hooks/use-device-location"),
+  default: () => ({ countryCode: "SV", loading: false }),
+}))
+
+/** Both gates default to "allowed" so the rest of this file exercises the screen itself;
+ *  the region-gate suite at the bottom is the one that varies them. */
+const mockDollarBalanceGuard = jest.fn(() => ({
+  isRestricted: false,
+  isRegionPending: false,
+}))
+const mockTransferGuard = jest.fn(() => ({ isBlocked: false, isRegionPending: false }))
+
+jest.mock("@app/hooks/use-dollar-balance-restriction-guard", () => ({
+  useDollarBalanceRestrictionGuard: () => mockDollarBalanceGuard(),
+}))
+
+jest.mock("@app/hooks/use-transfer-blocked-guard", () => ({
+  useTransferBlockedGuard: () => mockTransferGuard(),
+}))
+
+jest.mock("@app/self-custodial/hooks", () => ({
+  useNonCustodialConversionLimits: (...args: unknown[]) =>
+    mockUseNonCustodialConversionLimits(...args),
+  usePaymentRequest: jest.fn(),
+}))
+
+jest.mock("@app/self-custodial/providers/wallet", () => ({
+  useSelfCustodialWallet: () => ({
+    wallets: [],
+    status: "Unavailable",
+    accountType: "SelfCustodial",
+    retry: () => {},
+    sdk: null,
+    isStableBalanceActive: false,
+    lastReceivedPaymentId: null,
+    hasMoreTransactions: false,
+    loadingMore: false,
+    loadMore: async () => {},
+    refreshWallets: async () => {},
+  }),
+}))
+
+const mockUseSelfCustodialConversionGuard = jest.fn()
+jest.mock(
+  "@app/screens/conversion-flow/hooks/self-custodial/use-conversion-guard",
+  () => ({
+    useSelfCustodialConversionGuard: () => mockUseSelfCustodialConversionGuard(),
+  }),
+)
 
 type CurrencyPillProps = {
   currency?: WalletCurrency | "ALL"
@@ -60,7 +193,7 @@ jest.mock("@app/components/atomic/currency-pill/use-equal-pill-width", () => ({
   }),
 }))
 
-const Stack = createStackNavigator()
+const Stack = createNativeStackNavigator()
 
 const BTC_SAT_PRICE_BASE = 2200000000
 const BTC_SAT_PRICE_OFFSET = 12
@@ -81,6 +214,12 @@ const calculateExpectedSatsFromUsd = (usdCents: number): number => {
   return sats
 }
 
+/**
+ * Converted amounts are formatted by formatCurrencyHelper
+ * (@app/hooks/use-display-currency), which pins "en-US" whatever the device is
+ * set to, so this stays "en-US" even in the device-locale suite at the bottom
+ * of the file, which is the point of that suite.
+ */
 const formatNumber = (amount: number, fractionDigits: number) =>
   Intl.NumberFormat("en-US", {
     minimumFractionDigits: fractionDigits,
@@ -245,17 +384,28 @@ const createGraphQLMocks = (options: MockOptions): MockedResponse[] => {
     },
   }
 
+  const realtimePriceUnauthedMock = {
+    request: {
+      query: RealtimePriceUnauthedDocument,
+      variables: { currency: "USD" },
+    },
+    result: { data: { __typename: "Query", realtimePrice: null } },
+  }
+
   return [
     conversionScreenMock,
     realtimePriceMock,
+    realtimePriceUnauthedMock,
     displayCurrencyMock,
     currencyListMock,
     conversionScreenMock,
     realtimePriceMock,
+    realtimePriceUnauthedMock,
     displayCurrencyMock,
     currencyListMock,
     conversionScreenMock,
     realtimePriceMock,
+    realtimePriceUnauthedMock,
     displayCurrencyMock,
     currencyListMock,
   ]
@@ -270,6 +420,13 @@ const createEmptyMocks = (): MockedResponse[] => {
     {
       request: { query: RealtimePriceDocument },
       result: { data: { __typename: "Query", me: null } },
+    },
+    {
+      request: {
+        query: RealtimePriceUnauthedDocument,
+        variables: { currency: "USD" },
+      },
+      result: { data: { __typename: "Query", realtimePrice: null } },
     },
     {
       request: { query: DisplayCurrencyDocument },
@@ -290,7 +447,7 @@ const createTestWrapper = (mocks: MockedResponse[]) => {
   const TestWrapper: React.FC<TestWrapperProps> = ({ children }) => (
     <ThemeProvider theme={theme}>
       <NavigationContainer>
-        <Stack.Navigator>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
           <Stack.Screen name="Test">
             {() => (
               <MockedProvider mocks={mocks} cache={createCache()} addTypename={true}>
@@ -528,8 +685,29 @@ afterAll(() => {
   consoleErrorSpy = null
 })
 
+const defaultActiveWallet = {
+  isSelfCustodial: false,
+  isReady: false,
+  needsBackendAuth: true,
+  wallets: [],
+  status: "Unavailable",
+  accountType: "Custodial",
+}
+
+const defaultLimits = { limits: null, loading: false, error: null }
+
+loadLocale("en")
+
 beforeEach(() => {
   jest.clearAllMocks()
+  mockPersistentState.mockReturnValue(basePersistentState)
+  mockUseActiveWallet.mockReturnValue(defaultActiveWallet)
+  mockUseNonCustodialConversionLimits.mockReturnValue(defaultLimits)
+  mockUseSelfCustodialConversionGuard.mockReturnValue({
+    isQuoting: false,
+    hasQuoteError: false,
+    blockingReason: null,
+  })
 })
 
 describe("Initial render with both wallets having balance", () => {
@@ -607,6 +785,171 @@ describe("Initial render with both wallets having balance", () => {
     expect(getByTestId("convert-75%")).toBeTruthy()
     expect(getByTestId("convert-100%")).toBeTruthy()
     expect(getByTestId("convert-25%")).toBeTruthy()
+  })
+})
+
+describe("Wallet card is final from the first frame", () => {
+  /** The focused half's fill, in the rgba form an animated colour flattens to. */
+  const SHADED = `rgba(${[1, 3, 5]
+    .map((i) => parseInt(light.surfacePressed.slice(i, i + 2), 16))
+    .join(", ")}, 1)`
+  const buildMocks = () =>
+    createGraphQLMocks({
+      btcBalance: 100000,
+      usdBalance: 50000,
+    })
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  const cardState = (getByTestId: (id: string) => { props: { style?: unknown } }) => {
+    const from = getByTestId("wallet-row-from")
+    const to = getByTestId("wallet-row-to")
+    const fromStyle = StyleSheet.flatten(from.props.style as StyleProp<ViewStyle>)
+    const toStyle = StyleSheet.flatten(to.props.style as StyleProp<ViewStyle>)
+    return {
+      fromHeight: fromStyle.minHeight ?? fromStyle.height,
+      toHeight: toStyle.minHeight ?? toStyle.height,
+      twoTone: fromStyle.backgroundColor !== toStyle.backgroundColor,
+      dividerOpacity: StyleSheet.flatten(
+        getByTestId("wallet-divider").props.style as StyleProp<ViewStyle>,
+      ).opacity,
+    }
+  }
+
+  it("draws the focused half and hides the divider before the initial focus lands", async () => {
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+
+    const firstFrame = cardState(getByTestId)
+    expect(firstFrame).toEqual({
+      fromHeight: undefined,
+      toHeight: undefined,
+      twoTone: true,
+      dividerOpacity: 0,
+    })
+
+    act(() => {
+      jest.advanceTimersByTime(500)
+    })
+
+    expect(cardState(getByTestId)).toEqual(firstFrame)
+  })
+
+  it("moves the highlight straight to the display-currency input when EUR resolves after the USD fallback", async () => {
+    const Wrapper = createTestWrapper(
+      createGraphQLMocks({
+        btcBalance: 100000,
+        usdBalance: 50000,
+        displayCurrency: "EUR",
+      }),
+    )
+
+    const { getByTestId, getByPlaceholderText } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByPlaceholderText("€0")).toBeTruthy()
+    })
+
+    /** The wallet halves aren't the focused input, so neither is shaded and the divider shows. */
+    const firstFrame = cardState(getByTestId)
+    expect(firstFrame).toEqual({
+      fromHeight: undefined,
+      toHeight: undefined,
+      twoTone: false,
+      dividerOpacity: undefined,
+    })
+
+    act(() => {
+      jest.advanceTimersByTime(500)
+    })
+
+    expect(cardState(getByTestId)).toEqual(firstFrame)
+  })
+
+  it("draws the remembered field's half from the first frame", async () => {
+    mockPersistentState.mockReturnValue({
+      ...basePersistentState,
+      lastTransferChoiceByAccountId: {
+        "custodial-default": { inputCurrency: WalletCurrency.Usd },
+      },
+    })
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+
+    /** Bitcoin to Dollar, last typed in dollars: the To half is the focused one. */
+    const shadedHalf = () =>
+      ["from", "to"].find(
+        (half) =>
+          StyleSheet.flatten(
+            getByTestId(`wallet-row-${half}`).props.style as StyleProp<ViewStyle>,
+          ).backgroundColor === SHADED,
+      )
+    const firstFrame = { ...cardState(getByTestId), shaded: shadedHalf() }
+    expect(firstFrame).toEqual({
+      fromHeight: undefined,
+      toHeight: undefined,
+      twoTone: true,
+      dividerOpacity: 0,
+      shaded: "to",
+    })
+
+    act(() => {
+      jest.advanceTimersByTime(500)
+    })
+
+    expect({ ...cardState(getByTestId), shaded: shadedHalf() }).toEqual(firstFrame)
+  })
+
+  it("sizes both halves from their content, not from a measured height", async () => {
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId, getAllByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+
+    expect(getByTestId("wallet-row-from").props.onLayout).toBeUndefined()
+    expect(getByTestId("wallet-row-to").props.onLayout).toBeUndefined()
+    /** The Dollar half has no secondary amount, so it keeps the invisible placeholder line
+     *  that gives it the Bitcoin half's three lines. */
+    expect(
+      getAllByTestId("wallet-amount-row-secondary-placeholder", {
+        includeHiddenElements: true,
+      }),
+    ).toHaveLength(1)
   })
 })
 
@@ -1104,6 +1447,177 @@ describe("Percentage selector functionality", () => {
       },
       { timeout: 3000 },
     )
+  })
+
+  const pressChipAndSettle = async (
+    getByTestId: ReturnType<typeof render>["getByTestId"],
+    percent: number,
+  ) => {
+    await act(async () => {
+      fireEvent.press(getByTestId(`convert-${percent}%`))
+    })
+    act(() => {
+      jest.advanceTimersByTime(1500)
+    })
+    await waitFor(() => {
+      expect(getByTestId(`convert-${percent}%`).props.accessibilityState?.selected).toBe(
+        true,
+      )
+    })
+  }
+
+  it("draws the pressed chip and leaves the others unpressed", async () => {
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("convert-50%")).toBeTruthy()
+    })
+
+    await pressChipAndSettle(getByTestId, 50)
+
+    expect(getByTestId("convert-100%").props.accessibilityState?.selected).toBe(false)
+  })
+
+  it("clears the pressed chip when a wallet toggle recalculates the amount", async () => {
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("convert-100%")).toBeTruthy()
+    })
+
+    await pressChipAndSettle(getByTestId, 100)
+
+    await act(async () => {
+      fireEvent.press(getByTestId("wallet-toggle-button"))
+    })
+
+    await waitFor(() => {
+      expect(getByTestId("convert-100%").props.accessibilityState?.selected).toBe(false)
+    })
+  })
+
+  it("clears the pressed chip when the amount is typed by hand", async () => {
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("convert-100%")).toBeTruthy()
+    })
+
+    await pressChipAndSettle(getByTestId, 100)
+
+    await act(async () => {
+      pressKeys(getByTestId, ["5"])
+    })
+
+    await waitFor(() => {
+      expect(getByTestId("convert-100%").props.accessibilityState?.selected).toBe(false)
+    })
+  })
+})
+
+describe("Migration conversion prefill", () => {
+  const buildMocks = () =>
+    createGraphQLMocks({
+      btcBalance: 100000,
+      usdBalance: 50000,
+    })
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+    resetDrainConversionArmed()
+  })
+
+  /**
+   * Reaching the convert from the migration arms a flag; the screen then opens USD to BTC
+   * and drives the full-balance chip automatically, so the whole dollar balance is ready to
+   * confirm without the user touching anything. A plain convert with both balances leaves
+   * the amount empty and Next disabled (see the initial-render suite), so an enabled Next
+   * here is the prefill having fired.
+   */
+  it("prefills the whole dollar balance when armed by the migration", async () => {
+    armMigrationConversion()
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("next-button")).toBeTruthy()
+    })
+
+    act(() => {
+      jest.advanceTimersByTime(1500)
+    })
+
+    await waitFor(
+      () => {
+        expect(getByTestId("next-button").props.accessibilityState?.disabled).toBe(false)
+      },
+      { timeout: 3000 },
+    )
+
+    /** The 100% chip stays visibly pressed once the amount settles, so the migration user
+     *  sees the whole balance is the active selection. */
+    expect(getByTestId("convert-100%").props.accessibilityState?.selected).toBe(true)
+  })
+
+  it("locks the amount controls to the full balance during a migration conversion", async () => {
+    armMigrationConversion()
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("next-button")).toBeTruthy()
+    })
+
+    act(() => {
+      jest.advanceTimersByTime(1500)
+    })
+
+    await waitFor(
+      () => {
+        expect(getByTestId("convert-100%").props.accessibilityState?.disabled).toBe(false)
+      },
+      { timeout: 3000 },
+    )
+
+    expect(getByTestId("wallet-toggle-button").props.accessibilityState?.disabled).toBe(
+      true,
+    )
+    expect(getByTestId("convert-25%").props.accessibilityState?.disabled).toBe(true)
+    expect(getByTestId("convert-50%").props.accessibilityState?.disabled).toBe(true)
+    expect(getByTestId("convert-75%").props.accessibilityState?.disabled).toBe(true)
+    expect(getByTestId("Key 5").props.accessibilityState?.disabled).toBe(true)
   })
 })
 
@@ -1643,6 +2157,20 @@ describe("Comprehensive conversion scenarios", () => {
       actions: [{ type: "typeDigits", field: "from", digits: ["4", "5", "4", "5", "5"] }],
       expectNextEnabled: true,
     },
+
+    {
+      name: "65. Enter -> toggle -> percent 25 -> validate (USD is the from wallet)",
+      options: { btcBalance: 100000, usdBalance: 50000 },
+      actions: [{ type: "toggle" }, { type: "percent", value: 25 }],
+    },
+    {
+      name: "66. Enter -> percent 25 -> percent 100 -> validate consecutive presses",
+      options: { btcBalance: 100000, usdBalance: 50000 },
+      actions: [
+        { type: "percent", value: 25 },
+        { type: "percent", value: 100 },
+      ],
+    },
   ]
 
   beforeEach(() => {
@@ -1830,7 +2358,7 @@ describe("Comprehensive conversion scenarios", () => {
     })
 
     if (scenario.expectError) {
-      const errorNode = queryByText(/Amount exceeds your balance of/i)
+      const errorNode = queryByText(/Exceeds available balance/i)
       if (errorNode) {
         expect(errorNode).toBeTruthy()
       }
@@ -1876,5 +2404,614 @@ describe("Conversion calculation verification", () => {
     const backToSats = calculateExpectedSatsFromUsd(expectedUsdCents)
     const tolerance = Math.abs(sats - backToSats) / sats
     expect(tolerance).toBeLessThan(0.11)
+  })
+})
+
+describe("Self-custodial conversion limits gating", () => {
+  const selfCustodialActiveWallet = {
+    isSelfCustodial: true,
+    isReady: true,
+    needsBackendAuth: false,
+    wallets: [
+      {
+        id: "self-custodial-btc-id",
+        walletCurrency: WalletCurrency.Btc,
+        balance: { amount: 200000, currency: WalletCurrency.Btc },
+        transactions: [],
+      },
+      {
+        id: "self-custodial-usd-id",
+        walletCurrency: WalletCurrency.Usd,
+        balance: { amount: 50000, currency: WalletCurrency.Usd },
+        transactions: [],
+      },
+    ],
+    status: "Ready",
+    accountType: "SelfCustodial",
+  }
+
+  const buildMocks = () => createGraphQLMocks({ btcBalance: 200000, usdBalance: 50000 })
+
+  it("disables Next and surfaces the unavailable message when limits fail to load", async () => {
+    mockUseActiveWallet.mockReturnValue(selfCustodialActiveWallet)
+    mockUseNonCustodialConversionLimits.mockReturnValue({
+      limits: null,
+      loading: false,
+      error: new Error("limits load failed"),
+    })
+
+    const Wrapper = createTestWrapper(buildMocks())
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("next-button")).toBeTruthy()
+    })
+
+    expect(getByTestId("next-button").props.accessibilityState?.disabled).toBe(true)
+    await waitFor(() => {
+      expect(getByTestId("amount-field-error").props.children).toContain(
+        "Transfers are temporarily unavailable",
+      )
+    })
+  })
+
+  it("keeps Next disabled while limits load successfully but amount is below the minimum", async () => {
+    mockUseActiveWallet.mockReturnValue(selfCustodialActiveWallet)
+    mockUseNonCustodialConversionLimits.mockReturnValue({
+      limits: { minFromAmount: 1_000_000, minToAmount: null },
+      loading: false,
+      error: null,
+    })
+
+    const Wrapper = createTestWrapper(buildMocks())
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("next-button")).toBeTruthy()
+    })
+
+    expect(getByTestId("next-button").props.accessibilityState?.disabled).toBe(true)
+  })
+
+  it("disables Next when the conversion guard reports hasQuoteError", async () => {
+    mockUseActiveWallet.mockReturnValue(selfCustodialActiveWallet)
+    mockUseNonCustodialConversionLimits.mockReturnValue({
+      limits: { minFromAmount: 0, minToAmount: null },
+      loading: false,
+      error: null,
+    })
+    mockUseSelfCustodialConversionGuard.mockReturnValue({
+      isQuoting: false,
+      hasQuoteError: true,
+      blockingReason: null,
+    })
+
+    const Wrapper = createTestWrapper(buildMocks())
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("next-button")).toBeTruthy()
+    })
+
+    expect(getByTestId("next-button").props.accessibilityState?.disabled).toBe(true)
+  })
+
+  it("disables Next during the self-custodial SDK boot window — accountType=SelfCustodial + isReady=false", async () => {
+    mockUseActiveWallet.mockReturnValue({
+      ...selfCustodialActiveWallet,
+      isReady: false,
+      status: "Unavailable",
+    })
+
+    const Wrapper = createTestWrapper(buildMocks())
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("next-button")).toBeTruthy()
+    })
+
+    expect(getByTestId("next-button").props.accessibilityState?.disabled).toBe(true)
+  })
+})
+
+describe("Self-custodial percentage chip happy-path", () => {
+  const selfCustodialActiveWallet = {
+    isSelfCustodial: true,
+    isReady: true,
+    needsBackendAuth: false,
+    wallets: [
+      {
+        id: "self-custodial-btc-id",
+        walletCurrency: WalletCurrency.Btc,
+        balance: { amount: 200000, currency: WalletCurrency.Btc },
+        transactions: [],
+      },
+      {
+        id: "self-custodial-usd-id",
+        walletCurrency: WalletCurrency.Usd,
+        balance: { amount: 50000, currency: WalletCurrency.Usd },
+        transactions: [],
+      },
+    ],
+    status: "Ready",
+    accountType: "SelfCustodial",
+  }
+
+  const buildMocks = () => createGraphQLMocks({ btcBalance: 200000, usdBalance: 50000 })
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+    mockUseActiveWallet.mockReturnValue(selfCustodialActiveWallet)
+    mockUseNonCustodialConversionLimits.mockReturnValue({
+      limits: { minFromAmount: 0, minToAmount: null },
+      loading: false,
+      error: null,
+    })
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it("enables Next and carries the chip amount into nav params after a percent press", async () => {
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("convert-25%")).toBeTruthy()
+    })
+
+    await act(async () => {
+      fireEvent.press(getByTestId("convert-25%"))
+    })
+
+    act(() => {
+      jest.advanceTimersByTime(1500)
+    })
+
+    await waitFor(
+      () => {
+        expect(getByTestId("next-button").props.accessibilityState?.disabled).toBe(false)
+      },
+      { timeout: 3000 },
+    )
+
+    await act(async () => {
+      fireEvent.press(getByTestId("next-button"))
+    })
+
+    expect(mockNavigate).toHaveBeenCalledWith(
+      "conversionConfirmation",
+      expect.objectContaining({
+        fromWalletCurrency: WalletCurrency.Btc,
+        moneyAmount: expect.objectContaining({
+          currency: expect.any(String),
+          amount: expect.any(Number),
+        }),
+      }),
+    )
+  })
+})
+
+/**
+ * The screen formats its two kinds of value differently, and the split is only
+ * visible on a device that is not en-US:
+ *
+ *  - the field being typed in shows the number pad's own string
+ *    (formatNumberPadNumber -> bare toLocaleString), grouped the way the user's
+ *    device groups digits
+ *  - every other field shows the converted amount (formatMoneyAmount ->
+ *    formatCurrencyHelper), which pins "en-US"
+ *
+ * Running the same interaction under several device locales is what holds that
+ * split in place — on an en-US machine the two are indistinguishable.
+ */
+describe("Device locale", () => {
+  const deviceLocaleCases = [
+    { deviceLocale: "de-DE", typedSats: "100.000" },
+    { deviceLocale: "hi-IN", typedSats: "1,00,000" },
+  ]
+
+  describe.each(deviceLocaleCases)(
+    "on a device set to $deviceLocale",
+    ({ deviceLocale, typedSats }) => {
+      withDeviceLocale(deviceLocale)
+
+      beforeEach(() => {
+        jest.useFakeTimers()
+      })
+
+      afterEach(() => {
+        jest.useRealTimers()
+      })
+
+      it("groups the typed sats the device's way, leaving the conversion en-US", async () => {
+        const Wrapper = createTestWrapper(
+          createGraphQLMocks({ btcBalance: 100000, usdBalance: 50000 }),
+        )
+
+        const { getByTestId, getByPlaceholderText } = render(
+          <Wrapper>
+            <ConversionDetailsScreen />
+          </Wrapper>,
+        )
+
+        await waitFor(() => {
+          expect(getByTestId("Key 1")).toBeTruthy()
+        })
+
+        const btcInput = getByPlaceholderText("0 SAT")
+        const usdInput = getByPlaceholderText("$0")
+
+        act(() => {
+          fireEvent(btcInput, "focus")
+        })
+
+        await act(async () => {
+          pressKeys(getByTestId, ["1", "0", "0", "0", "0", "0"])
+        })
+
+        act(() => {
+          jest.advanceTimersByTime(1500)
+        })
+
+        const expectedUsdCents = calculateExpectedUsdFromSats(100000)
+
+        await waitFor(() => {
+          expect(btcInput.props.value).toBe(`${typedSats} SAT`)
+          expect(usdInput.props.value).toBe(
+            withApprox(formatUsdCents(expectedUsdCents), true),
+          )
+        })
+      })
+    },
+  )
+})
+
+/**
+ * A refusal and a wait are different answers and owe the user different screens. Reading
+ * them as one boolean is what left a deep-linked user on an empty area under the header
+ * until the region resolved, which can take seconds on the IP path.
+ */
+describe("ConversionDetailsScreen region gate", () => {
+  const buildMocks = () =>
+    createGraphQLMocks({
+      btcBalance: 100000,
+      usdBalance: 50000,
+    })
+
+  beforeEach(() => {
+    mockDollarBalanceGuard.mockReturnValue({
+      isRestricted: false,
+      isRegionPending: false,
+    })
+    mockTransferGuard.mockReturnValue({ isBlocked: false, isRegionPending: false })
+  })
+
+  it("renders a loader while the dollar region is still resolving", async () => {
+    mockDollarBalanceGuard.mockReturnValue({ isRestricted: false, isRegionPending: true })
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId, queryByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    expect(getByTestId("conversion-details-region-pending")).toBeTruthy()
+    expect(queryByTestId("wallet-toggle-button")).toBeNull()
+  })
+
+  it("renders a loader while the transfer region is still resolving", async () => {
+    mockTransferGuard.mockReturnValue({ isBlocked: false, isRegionPending: true })
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    expect(getByTestId("conversion-details-region-pending")).toBeTruthy()
+  })
+
+  /** A resolved refusal is already resetting to Primary, so a loader would promise a screen
+   *  the user is being taken off. */
+  it("renders nothing once the region resolves to a restriction", async () => {
+    mockDollarBalanceGuard.mockReturnValue({ isRestricted: true, isRegionPending: false })
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { queryByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    expect(queryByTestId("conversion-details-region-pending")).toBeNull()
+    expect(queryByTestId("wallet-toggle-button")).toBeNull()
+  })
+
+  it("renders nothing once the region resolves to a transfer block", async () => {
+    mockTransferGuard.mockReturnValue({ isBlocked: true, isRegionPending: false })
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { queryByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    expect(queryByTestId("conversion-details-region-pending")).toBeNull()
+    expect(queryByTestId("wallet-toggle-button")).toBeNull()
+  })
+
+  it("renders the screen once the region resolves to allowed", async () => {
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId, queryByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+    expect(queryByTestId("conversion-details-region-pending")).toBeNull()
+  })
+})
+
+describe("Wallet toggle select haptic", () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+    jest.mocked(haptics.select).mockClear()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it("fires once per press of the from/to toggle", async () => {
+    const Wrapper = createTestWrapper(
+      createGraphQLMocks({ btcBalance: 100000, usdBalance: 50000 }),
+    )
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+    await waitFor(() => {
+      expect(getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+
+    await act(async () => {
+      fireEvent.press(getByTestId("wallet-toggle-button"))
+    })
+    act(() => {
+      jest.advanceTimersByTime(200)
+    })
+    await act(async () => {
+      fireEvent.press(getByTestId("wallet-toggle-button"))
+    })
+
+    expect(haptics.select).toHaveBeenCalledTimes(2)
+  })
+
+  it("stays silent on a press while the swap is still re-quoting the amount", async () => {
+    const Wrapper = createTestWrapper(
+      createGraphQLMocks({ btcBalance: 100000, usdBalance: 50000 }),
+    )
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+    await waitFor(() => {
+      expect(getByTestId("convert-50%")).toBeTruthy()
+    })
+    await act(async () => {
+      fireEvent.press(getByTestId("convert-50%"))
+    })
+    act(() => {
+      jest.advanceTimersByTime(1500)
+    })
+    await waitFor(() => {
+      expect(getByTestId("next-button").props.accessibilityState?.disabled).toBe(false)
+    })
+    jest.mocked(haptics.select).mockClear()
+
+    await act(async () => {
+      fireEvent.press(getByTestId("wallet-toggle-button"))
+    })
+    await act(async () => {
+      fireEvent.press(getByTestId("wallet-toggle-button"))
+    })
+
+    expect(haptics.select).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("Last transfer choice", () => {
+  const withLastChoice = (choice: Record<string, unknown>) =>
+    mockPersistentState.mockReturnValue({
+      ...basePersistentState,
+      lastTransferChoiceByAccountId: { "custodial-default": choice },
+    })
+
+  /** Runs every update the screen sent through `updateState` against the opening state. */
+  const savedChoice = () =>
+    getLastTransferChoice(
+      mockUpdateState.mock.calls.reduce(
+        (state: PersistentState, [update]) => update(state) ?? state,
+        basePersistentState as PersistentState,
+      ),
+    )
+
+  const renderScreen = async (btcBalance: number, usdBalance: number) => {
+    const Wrapper = createTestWrapper(createGraphQLMocks({ btcBalance, usdBalance }))
+    const screen = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+    await waitFor(() => {
+      expect(screen.getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+    act(() => {
+      jest.advanceTimersByTime(100)
+    })
+    return screen
+  }
+
+  const rowCurrencies = (screen: ReturnType<typeof render>) =>
+    screen.UNSAFE_getAllByType(WalletAmountRow).map((row) => row.props.currency)
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+    resetDrainConversionArmed()
+  })
+
+  it("saves the direction the user flips to", async () => {
+    const screen = await renderScreen(100000, 50000)
+
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("wallet-toggle-button"))
+    })
+    act(() => {
+      jest.advanceTimersByTime(200)
+    })
+
+    expect(savedChoice().fromCurrency).toBe(WalletCurrency.Usd)
+  })
+
+  it("opens from dollars when that was the last direction", async () => {
+    withLastChoice({ fromCurrency: WalletCurrency.Usd })
+
+    const screen = await renderScreen(100000, 50000)
+
+    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Usd, WalletCurrency.Btc])
+  })
+
+  it("keeps the last direction even when its source is empty", async () => {
+    withLastChoice({ fromCurrency: WalletCurrency.Btc })
+
+    const screen = await renderScreen(0, 50000)
+
+    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Btc, WalletCurrency.Usd])
+  })
+
+  it("opens from dollars without a last direction when the bitcoin balance is empty", async () => {
+    const screen = await renderScreen(0, 50000)
+
+    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Usd, WalletCurrency.Btc])
+  })
+
+  it("lets a migration conversion open USD to BTC whatever the last direction", async () => {
+    withLastChoice({ fromCurrency: WalletCurrency.Btc })
+    armMigrationConversion()
+
+    const screen = await renderScreen(100000, 50000)
+
+    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Usd, WalletCurrency.Btc])
+  })
+
+  it("saves the currency of the field the user taps", async () => {
+    const screen = await renderScreen(100000, 50000)
+    const [, toRow] = screen.UNSAFE_getAllByType(WalletAmountRow)
+
+    act(() => {
+      toRow.props.onOverlayPress()
+    })
+
+    expect(savedChoice().inputCurrency).toBe(WalletCurrency.Usd)
+  })
+
+  it("saves the From field's currency when that field is tapped", async () => {
+    const screen = await renderScreen(100000, 50000)
+    const [fromRow] = screen.UNSAFE_getAllByType(WalletAmountRow)
+
+    act(() => {
+      fromRow.props.onOverlayPress()
+    })
+
+    expect(savedChoice().inputCurrency).toBe(WalletCurrency.Btc)
+  })
+
+  it("saves no field tapped while the swap is still re-quoting the amount", async () => {
+    const screen = await renderScreen(100000, 50000)
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("convert-50%"))
+    })
+    act(() => {
+      jest.advanceTimersByTime(1500)
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId("next-button").props.accessibilityState?.disabled).toBe(
+        false,
+      )
+    })
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("wallet-toggle-button"))
+    })
+
+    const [fromRow, toRow] = screen.UNSAFE_getAllByType(WalletAmountRow)
+    act(() => {
+      fromRow.props.onOverlayPress()
+      toRow.props.onOverlayPress()
+    })
+
+    expect(savedChoice().inputCurrency).toBeUndefined()
+  })
+
+  it("does not save the field it focuses by itself on open", async () => {
+    await renderScreen(100000, 50000)
+
+    expect(savedChoice().inputCurrency).toBeUndefined()
+  })
+
+  it("types into the field in the last-typed currency, wherever the direction put it", async () => {
+    withLastChoice({ inputCurrency: WalletCurrency.Usd })
+
+    const screen = await renderScreen(100000, 50000)
+
+    await act(async () => {
+      pressKeys(screen.getByTestId, ["0", ".", "0", "1"])
+    })
+    act(() => {
+      jest.advanceTimersByTime(1500)
+    })
+
+    const expectedSats = calculateExpectedSatsFromUsd(1)
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText("$0").props.value).toBe(formatUsdCents(1))
+      expect(screen.getByPlaceholderText("0 SAT").props.value).toBe(
+        withApprox(formatSats(expectedSats), true),
+      )
+    })
   })
 })

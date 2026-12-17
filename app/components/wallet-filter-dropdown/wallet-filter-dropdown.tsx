@@ -1,11 +1,13 @@
 import React, { useState } from "react"
 import { View, TouchableOpacity, TouchableWithoutFeedback } from "react-native"
 import ReactNativeModal from "react-native-modal"
-import Icon from "react-native-vector-icons/Ionicons"
+import { radius } from "@app/rne-theme/radius"
+import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { makeStyles, useTheme } from "@rn-vui/themed"
 
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { WalletCurrency } from "@app/graphql/generated"
+import { fonts } from "@app/rne-theme/fonts"
 import { CurrencyPill, useEqualPillWidth } from "../atomic/currency-pill"
 
 export type WalletValues = WalletCurrency | "ALL"
@@ -90,7 +92,7 @@ export const WalletFilterDropdown: React.FC<{
           </View>
 
           <View style={styles.pickWalletIcon}>
-            <Icon name="chevron-down" size={24} color={colors.black} />
+            <GaloyIcon name="caret-down" size={24} color={colors.textOnBackground} />
           </View>
         </View>
       </TouchableWithoutFeedback>
@@ -140,7 +142,7 @@ export const WalletFilterDropdown: React.FC<{
 const useStyles = makeStyles(({ colors }) => ({
   fieldBackground: {
     flexDirection: "row",
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     justifyContent: "space-between",
     alignItems: "center",
     padding: 14,
@@ -148,9 +150,9 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   walletContainer: {
     flexDirection: "row",
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     paddingHorizontal: 14,
-    borderRadius: 10,
+    borderRadius: radius.default,
     alignItems: "center",
     marginBottom: 10,
     minHeight: 60,
@@ -164,17 +166,17 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: "transparent",
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: colors.primary3,
+    borderColor: colors.accent,
     justifyContent: "center",
     alignItems: "center",
   },
   walletSelectorTypeLabelBtcText: {
-    fontWeight: "bold",
-    color: colors.white,
+    fontFamily: fonts.bold,
+    color: colors.backgroundDefault,
   },
   walletSelectorTypeLabelAllText: {
-    fontWeight: "bold",
-    color: colors.primary3,
+    fontFamily: fonts.bold,
+    color: colors.accent,
   },
   walletSelectorTypeTextContainer: {
     flex: 1,

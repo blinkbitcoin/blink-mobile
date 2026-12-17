@@ -4,7 +4,6 @@ import { Input, makeStyles, Text, useTheme } from "@rn-vui/themed"
 import {
   LayoutChangeEvent,
   StyleProp,
-  TextInput,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -13,9 +12,11 @@ import {
 import { CurrencyPill } from "@app/components/atomic/currency-pill"
 import { WalletCurrency } from "@app/graphql/generated"
 import { APPROXIMATE_PREFIX } from "@app/config"
+import type { InputRef } from "@app/types/themed-input"
+import { fonts } from "@app/rne-theme/fonts"
 
 export type WalletAmountRowProps = {
-  inputRef: React.RefObject<TextInput>
+  inputRef: React.RefObject<InputRef | null>
   value: string
   placeholder: string
   rightIcon?: IconNode
@@ -70,7 +71,7 @@ export const WalletAmountRow: React.FC<WalletAmountRowProps> = ({
         ]}
         inputStyle={styles.primaryNumberText}
         placeholder={placeholder}
-        placeholderTextColor={colors.grey3}
+        placeholderTextColor={colors.textDisabled}
         inputContainerStyle={styles.primaryNumberInputContainer}
         renderErrorMessage={false}
         rightIcon={rightIcon}
@@ -88,9 +89,20 @@ export const WalletAmountRow: React.FC<WalletAmountRowProps> = ({
         </View>
         <View style={styles.walletSelectorBalanceContainer}>
           <Text style={styles.primaryBalanceText}>{balancePrimary}</Text>
-          {balanceSecondary && (
+          {/** The secondary line is always laid out, invisible when there is nothing to show,
+           *  so both wallet rows are the same height from the first frame. */}
+          {balanceSecondary ? (
             <Text style={styles.secondaryBalanceText}>
               {APPROXIMATE_PREFIX} {balanceSecondary}
+            </Text>
+          ) : (
+            <Text
+              style={[styles.secondaryBalanceText, styles.hiddenLine]}
+              testID="wallet-amount-row-secondary-placeholder"
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            >
+              {" "}
             </Text>
           )}
         </View>
@@ -149,14 +161,15 @@ const useStyles = makeStyles(({ colors }) => ({
     textAlign: "right",
     fontSize: 12,
     lineHeight: 16,
-    color: colors.black,
+    color: colors.textOnBackground,
   },
   secondaryBalanceText: {
     textAlign: "right",
     fontSize: 10,
     lineHeight: 14,
-    color: colors.grey1,
+    color: colors.textSecondary,
   },
+  hiddenLine: { opacity: 0 },
   primaryNumberContainer: { flex: 1 },
   primaryNumberText: {
     fontSize: 20,
@@ -164,8 +177,8 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     padding: 0,
     margin: 0,
-    color: colors.black,
-    fontWeight: "bold",
+    color: colors.textOnBackground,
+    fontFamily: fonts.bold,
   },
   primaryNumberInputContainer: { borderBottomWidth: 0, paddingBottom: 0 },
   disabledOpacity: { opacity: 0.5 },

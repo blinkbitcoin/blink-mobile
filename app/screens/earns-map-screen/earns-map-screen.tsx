@@ -1,13 +1,17 @@
 import * as React from "react"
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
+import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 import { ScrollView, TouchableOpacity } from "react-native-gesture-handler"
 import { SvgProps } from "react-native-svg"
 
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { useNavigation } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, useTheme } from "@rn-vui/themed"
 
+import { BackendFeatureGate } from "@app/components/backend-feature-gate"
+import { GaloyIcon } from "@app/components/atomic/galoy-icon"
+import { useIsSelfCustodialAccount } from "@app/hooks/use-is-self-custodial-account"
 import { MountainHeader } from "../../components/mountain-header"
 import { Screen } from "../../components/screen"
 import { RootStackParamList } from "../../navigation/stack-param-lists"
@@ -36,6 +40,7 @@ import TextBlock from "./text-block-medium.svg"
 import { useQuizServer } from "./use-quiz-server"
 import CustomModal from "@app/components/custom-modal/custom-modal"
 import { useState } from "react"
+import { fonts } from "@app/rne-theme/fonts"
 
 type SideType = "left" | "right"
 interface IInBetweenTile {
@@ -72,7 +77,11 @@ const ProgressBar = ({ progress }: ProgressProps) => {
       {/* pass props to style object to remove inline style */}
       {/* eslint-disable react-native/no-inline-styles */}
       <View
-        style={{ width: `${balanceWidth}%`, height: 3, backgroundColor: colors._white }}
+        style={{
+          width: `${balanceWidth}%`,
+          height: 3,
+          backgroundColor: colors.staticWhite,
+        }}
       />
       {/* eslint-enable react-native/no-inline-styles */}
     </View>
@@ -84,13 +93,20 @@ type FinishProps = {
   length: number
 }
 
-export const EarnMapScreen: React.FC = () => {
+const EarnMapScreenContent: React.FC = () => {
   const {
     theme: { colors },
   } = useTheme()
 
-  const navigation = useNavigation<StackNavigationProp<RootStackParamList, "Earn">>()
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList, "Earn">>()
   const { LL } = useI18nContext()
+  const isSelfCustodial = useIsSelfCustodialAccount()
+  /**
+   * Rewards are paid out of the custodial backend, so self-custodial accounts get
+   * the lessons only.
+   */
+  const rewardsAvailable = !isSelfCustodial
   const quizQuestionsContent = getQuizQuestionsContent({ LL })
   const sections = Object.keys(earnSections) as EarnSectionType[]
 
@@ -141,7 +157,9 @@ export const EarnMapScreen: React.FC = () => {
 
     return (
       <>
-        <Text style={styles.finishText}>{LL.EarnScreen.finishText()}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.finishText}>
+          {LL.EarnScreen.finishText()}
+        </Text>
         {length % 2 ? <LeftFinish /> : <RightFinish />}
       </>
     )
@@ -207,7 +225,7 @@ export const EarnMapScreen: React.FC = () => {
       }
       navigation.navigate("earnsSection", {
         section,
-        isAvailable: true,
+        isAvailable: rewardsAvailable,
       })
     }
 
@@ -233,7 +251,12 @@ export const EarnMapScreen: React.FC = () => {
               <View style={styles.fullView}>
                 <ProgressBar progress={progressSection} />
                 <Icon style={styles.icon} width={50} height={50} />
-                <Text style={styles.textStyleBox}>{text}</Text>
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                  style={styles.textStyleBox}
+                >
+                  {text}
+                </Text>
               </View>
             </TouchableOpacity>
           </View>
@@ -266,15 +289,16 @@ export const EarnMapScreen: React.FC = () => {
 
   if (loading) {
     return (
-      <Screen>
+      <Screen edges={["left", "right"]}>
         <View style={styles.loadingView}>
-          <ActivityIndicator size="large" color={colors._blue} />
+          <ActivityIndicator size="large" color={colors.staticBlue} />
         </View>
       </Screen>
     )
   }
 
-  const backgroundColor = currSection < sectionsData.length ? colors._sky : colors._orange
+  const backgroundColor =
+    currSection < sectionsData.length ? colors.staticPaleBlue : colors.staticBrandOrange
 
   const continueNotRewards = () => {
     setNotRewards(true)
@@ -301,7 +325,7 @@ export const EarnMapScreen: React.FC = () => {
         <MountainHeader
           amount={earnedSats.toString()}
           color={backgroundColor}
-          isAvailable
+          isAvailable={rewardsAvailable}
         />
         <View style={styles.mainView}>
           <Finish currSection={currSection} length={sectionsData.length} />
@@ -312,8 +336,13 @@ export const EarnMapScreen: React.FC = () => {
                 {progress === 0 && <BottomStart height={159} width={BADGER_WIDTH} />}
               </View>
               <View style={styles.bottomSectionInner}>
-                <Text style={styles.bottomSectionText}>
-                  {LL.EarnScreen.motivatingBadger()}
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                  style={styles.bottomSectionText}
+                >
+                  {rewardsAvailable
+                    ? LL.EarnScreen.motivatingBadger()
+                    : LL.EarnScreen.motivatingBadgerNoRewards()}
                 </Text>
               </View>
             </View>
@@ -327,10 +356,13 @@ export const EarnMapScreen: React.FC = () => {
         isVisible={showModal}
         toggleModal={() => setShowModal(false)}
         title={LL.EarnScreen.customMessages.oneSectionADay.title()}
-        backgroundModalColor={colors.white}
+        backgroundModalColor={colors.backgroundDefault}
         body={
           <View style={styles.modalBody}>
-            <Text style={styles.modalBodyText}>
+            <Text
+              maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+              style={styles.modalBodyText}
+            >
               {LL.EarnScreen.customMessages.oneSectionADay.message()}
             </Text>
           </View>
@@ -346,7 +378,7 @@ export const EarnMapScreen: React.FC = () => {
 
 const useStyles = makeStyles(({ colors }) => ({
   contentContainer: {
-    backgroundColor: colors._lightBlue,
+    backgroundColor: colors.staticBrightBlue,
     flexGrow: 1,
   },
   bottomContainer: {
@@ -363,6 +395,7 @@ const useStyles = makeStyles(({ colors }) => ({
     width: BADGER_WIDTH,
   },
   bottomSectionText: {
+    fontFamily: fonts.regular,
     color: "white",
     textAlign: "center",
     fontSize: 16,
@@ -371,7 +404,8 @@ const useStyles = makeStyles(({ colors }) => ({
     width: BADGER_WIDTH,
   },
   finishText: {
-    color: colors._white,
+    fontFamily: fonts.regular,
+    color: colors.staticWhite,
     fontSize: 18,
     position: "absolute",
     right: 30,
@@ -387,21 +421,42 @@ const useStyles = makeStyles(({ colors }) => ({
     alignSelf: "center",
   },
   textStyleBox: {
-    color: colors._white,
+    color: colors.staticWhite,
     fontSize: 16,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
     marginHorizontal: 10,
   },
-  progressContainer: { backgroundColor: colors._darkGrey, margin: 10 },
+  progressContainer: { backgroundColor: colors.staticDarkGrey, margin: 10 },
   position: { height: 40 },
   loadingView: { flex: 1, justifyContent: "center", alignItems: "center" },
   fullView: { position: "absolute", width: "100%" },
   modalBodyText: {
+    fontFamily: fonts.regular,
     fontSize: 17,
-    color: colors.black,
+    color: colors.textOnBackground,
     textAlign: "left",
   },
   modalBody: {
     marginTop: 20,
   },
 }))
+
+export const EarnMapScreen: React.FC = () => {
+  const { LL } = useI18nContext()
+  const isSelfCustodial = useIsSelfCustodialAccount()
+
+  /**
+   * The lessons and quizzes are bundled with the app, so a self-custodial account
+   * can work through them without a custodial backend behind it.
+   */
+  if (isSelfCustodial) return <EarnMapScreenContent />
+
+  return (
+    <BackendFeatureGate
+      featureName={LL.BackendFeatureGate.featureEarn()}
+      icon={<GaloyIcon name="map" size={64} />}
+    >
+      <EarnMapScreenContent />
+    </BackendFeatureGate>
+  )
+}

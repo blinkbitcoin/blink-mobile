@@ -1,154 +1,253 @@
 import * as React from "react"
-import { useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { View } from "react-native"
 
-import { useApolloClient } from "@apollo/client"
-import { useHideBalanceQuery } from "@app/graphql/generated"
+import { radius } from "@app/rne-theme/radius"
+import { useHideBalanceSetting } from "@app/hooks/use-hide-balance-setting"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import type { TranslationFunctions } from "@app/i18n/i18n-types"
 import { RouteProp, useFocusEffect } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, ListItem } from "@rn-vui/themed"
 
+import { GaloyIcon } from "@app/components/atomic/galoy-icon"
+import { SecurityScoreCard } from "@app/components/security-score-card"
+import { useEmailReverification } from "@app/hooks/use-email-reverification"
+import { useSecurityScore } from "@app/hooks/use-security-score"
+import type { SecuritySignalKey } from "@app/types/security-score"
 import { Screen } from "../../components/screen"
-import {
-  saveHiddenBalanceToolTip,
-  saveHideBalance,
-} from "../../graphql/client-only-query"
+import { useLoginMethods } from "./account/login-methods-hook"
 import type { RootStackParamList } from "../../navigation/stack-param-lists"
-import BiometricWrapper from "../../utils/biometricAuthentication"
+import BiometricWrapper, {
+  type SensorAvailability,
+} from "../../utils/biometricAuthentication"
 import { PinScreenPurpose } from "../../utils/enum"
 import KeyStoreWrapper from "../../utils/storage/secureStorage"
 import { toastShow } from "../../utils/toast"
 import { Switch } from "@app/components/atomic/switch"
 
 type Props = {
-  navigation: StackNavigationProp<RootStackParamList, "security">
+  navigation: NativeStackNavigationProp<RootStackParamList, "security">
   route: RouteProp<RootStackParamList, "security">
+}
+
+/** Why biometrics could not be turned on. The vocabulary is the wrapper's, not a
+ *  parallel one: a reason this screen invented could name a state the probe
+ *  cannot actually report — see BiometricWrapper.readSensorAvailability. */
+type BiometricsUnavailableReason = Exclude<SensorAvailability, "available">
+
+const BIOMETRICS_UNAVAILABLE_MESSAGE: Record<
+  BiometricsUnavailableReason,
+  (translations: TranslationFunctions) => string
+> = {
+  unavailable: (translations) => translations.SecurityScreen.biometryNotAvailable(),
+  notEnrolled: (translations) => translations.SecurityScreen.biometryNotEnrolled(),
 }
 
 export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
   const styles = useStyles()
 
-  const client = useApolloClient()
   const { mIsBiometricsEnabled, mIsPinEnabled } = route.params
-  const { data: { hideBalance } = { hideBalance: false } } = useHideBalanceQuery()
+  const { alwaysHideBalance, setAlwaysHideBalance } = useHideBalanceSetting()
   const { LL } = useI18nContext()
   const [isBiometricsEnabled, setIsBiometricsEnabled] = useState(mIsBiometricsEnabled)
   const [isPinEnabled, setIsPinEnabled] = useState(mIsPinEnabled)
-  const [isHideBalanceEnabled, setIsHideBalanceEnabled] = useState(hideBalance)
 
-  useFocusEffect(() => {
-    getIsBiometricsEnabled()
-    getIsPinEnabled()
-  })
-  const getIsBiometricsEnabled = async () => {
-    setIsBiometricsEnabled(await KeyStoreWrapper.getIsBiometricsEnabled())
-  }
+  /**
+   * `useFocusEffect` lists its callback in its own effect deps, so a fresh
+   * closure each render tears down the focus listeners and re-reads the
+   * keystore every time the score card's data moves underneath it.
+   */
+  const readDeviceLockState = useCallback(() => {
+    const readBiometrics = async () =>
+      setIsBiometricsEnabled(await KeyStoreWrapper.getIsBiometricsEnabled())
+    const readPin = async () => setIsPinEnabled(await KeyStoreWrapper.getIsPinEnabled())
 
-  const getIsPinEnabled = async () => {
-    setIsPinEnabled(await KeyStoreWrapper.getIsPinEnabled())
-  }
+    readBiometrics()
+    readPin()
+  }, [])
 
-  const onBiometricsValueChanged = async (value: boolean) => {
-    if (value) {
-      try {
-        if (await BiometricWrapper.isSensorAvailable()) {
-          // Presents the OS specific authentication prompt
-          BiometricWrapper.authenticate(
-            LL.AuthenticationScreen.setUpAuthenticationDescription(),
-            handleAuthenticationSuccess,
-            handleAuthenticationFailure,
-          )
-        } else {
-          toastShow({
-            message: (translations) => translations.SecurityScreen.biometryNotAvailable(),
-            LL,
-          })
-        }
-      } catch {
-        toastShow({
-          message: (translations) => translations.SecurityScreen.biometryNotEnrolled(),
-          LL,
-        })
-      }
-    } else if (await KeyStoreWrapper.removeIsBiometricsEnabled()) {
-      setIsBiometricsEnabled(false)
-    }
-  }
+  useFocusEffect(readDeviceLockState)
 
-  const handleAuthenticationSuccess = async () => {
+  const handleAuthenticationSuccess = useCallback(async () => {
     if (await KeyStoreWrapper.setIsBiometricsEnabled()) {
       setIsBiometricsEnabled(true)
     }
-  }
+  }, [])
 
-  const handleAuthenticationFailure = () => {
+  const handleAuthenticationFailure = useCallback(() => {
     // This is called when a user cancels or taps out of the authentication prompt,
     // so no action is necessary.
-  }
+  }, [])
+
+  /**
+   * Turns biometrics on, handing the caller each way it could fail to happen.
+   * What to do about them differs by caller, so no answer is baked in here.
+   *
+   * The two are separate because they are different events. `onUnavailable`
+   * means the device cannot offer biometrics at all; `onPromptDeclined` means it
+   * can, and the user closed the prompt. A caller may reasonably treat the first
+   * as something to explain and the second as nothing at all.
+   */
+  const enableBiometrics = useCallback(
+    async (
+      onUnavailable: (reason: BiometricsUnavailableReason) => void,
+      onPromptDeclined: () => void,
+    ) => {
+      const availability = await BiometricWrapper.readSensorAvailability()
+      if (availability !== "available") {
+        onUnavailable(availability)
+        return
+      }
+      // Presents the OS specific authentication prompt
+      BiometricWrapper.authenticate(
+        LL.AuthenticationScreen.setUpAuthenticationDescription(),
+        handleAuthenticationSuccess,
+        onPromptDeclined,
+      )
+    },
+    [LL, handleAuthenticationSuccess],
+  )
+
+  /** The switch's answer: the user asked for biometrics by name, so say why it
+   *  cannot be turned on and stop. Substituting a PIN would be answering a
+   *  question they did not ask. */
+  const warnBiometricsUnavailable = useCallback(
+    (reason: BiometricsUnavailableReason) => {
+      toastShow({ message: BIOMETRICS_UNAVAILABLE_MESSAGE[reason], LL })
+    },
+    [LL],
+  )
+
+  const goToSetPin = useCallback(
+    () => navigation.navigate("pin", { screenPurpose: PinScreenPurpose.SetPin }),
+    [navigation],
+  )
+
+  const onBiometricsValueChanged = useCallback(
+    async (value: boolean) => {
+      if (value) {
+        await enableBiometrics(warnBiometricsUnavailable, handleAuthenticationFailure)
+        return
+      }
+      if (await KeyStoreWrapper.removeIsBiometricsEnabled()) {
+        setIsBiometricsEnabled(false)
+      }
+    },
+    [enableBiometrics, warnBiometricsUnavailable, handleAuthenticationFailure],
+  )
 
   const onPinValueChanged = async (value: boolean) => {
     if (value) {
-      navigation.navigate("pin", { screenPurpose: PinScreenPurpose.SetPin })
+      goToSetPin()
     } else {
       removePin()
     }
   }
 
-  const onHideBalanceValueChanged = (value: boolean) => {
-    if (value) {
-      setIsHideBalanceEnabled(saveHideBalance(client, true))
-      saveHiddenBalanceToolTip(client, true)
-    } else {
-      setIsHideBalanceEnabled(saveHideBalance(client, false))
-      saveHiddenBalanceToolTip(client, false)
-    }
-  }
-
   const removePin = async () => {
     if (await KeyStoreWrapper.removePin()) {
-      KeyStoreWrapper.removePinAttempts()
+      await KeyStoreWrapper.clearPinFailureState()
       setIsPinEnabled(false)
     }
   }
+
+  const securityScore = useSecurityScore({ isBiometricsEnabled, isPinEnabled })
+
+  const { email, emailVerified } = useLoginMethods()
+  const { promptReverification } = useEmailReverification()
+
+  /** Registration can't be initiated while the account already holds an address,
+   *  so an unverified one goes through delete-and-set-again instead — the same
+   *  route the account settings row takes for this state. */
+  const onEmailSignalPress = useCallback(() => {
+    if (email && !emailVerified) {
+      promptReverification(email)
+      return
+    }
+    navigation.navigate("emailRegistrationInitiate")
+  }, [email, emailVerified, promptReverification, navigation])
+
+  /** The card stays dumb; the screen owns what each "Set" does. Backup rows
+   *  remain tappable after completion so the flow is always re-runnable (#3828).
+   *  A Record (not a switch) so adding a signal without an action fails to compile. */
+  const signalActions: Record<SecuritySignalKey, () => void> = useMemo(
+    () => ({
+      cloudBackup: () => navigation.navigate("selfCustodialCloudBackup"),
+      manualBackup: () => navigation.navigate("selfCustodialBackupSecurityChecks"),
+      /** The signal is satisfied by either factor (use-security-score), so its
+       *  action must not dead-end. Every way biometrics can fail to happen falls
+       *  through to setting a PIN: a missing or unenrolled sensor, and equally a
+       *  prompt the user closed — that last one is still a tap on "Set" with
+       *  nothing to show for it, and leaving it silent is the dead end this
+       *  action exists to avoid. */
+      appLock: () => enableBiometrics(goToSetPin, goToSetPin),
+      hideBalance: () => setAlwaysHideBalance(true),
+      twoFactor: () =>
+        navigation.navigate("totpRegistrationInitiate", { offersOnboarding: true }),
+      emailVerified: onEmailSignalPress,
+    }),
+    [navigation, enableBiometrics, goToSetPin, setAlwaysHideBalance, onEmailSignalPress],
+  )
+
+  const onSignalPress = useCallback(
+    (key: SecuritySignalKey) => signalActions[key](),
+    [signalActions],
+  )
 
   return (
     <Screen style={styles.container} preset="scroll">
       <View style={styles.settingContainer}>
         <ListItem containerStyle={styles.listItemContainer}>
+          <GaloyIcon name="fingerprint" size={24} />
           <ListItem.Content>
             <ListItem.Title>{LL.SecurityScreen.biometricTitle()}</ListItem.Title>
             <ListItem.Subtitle style={styles.textContainer}>
               {LL.SecurityScreen.biometricDescription()}
             </ListItem.Subtitle>
           </ListItem.Content>
-          <Switch value={isBiometricsEnabled} onValueChange={onBiometricsValueChanged} />
+          <Switch
+            testID="biometrics-switch"
+            value={isBiometricsEnabled}
+            onValueChange={onBiometricsValueChanged}
+          />
         </ListItem>
       </View>
 
       <View style={styles.settingContainer}>
         <ListItem containerStyle={styles.listItemContainer}>
+          <GaloyIcon name="eye-slash" size={24} />
+          <ListItem.Content>
+            <ListItem.Title>{LL.SecurityScreen.hideBalanceTitle()}</ListItem.Title>
+          </ListItem.Content>
+          <Switch
+            testID="always-hide-balance-switch"
+            value={alwaysHideBalance}
+            onValueChange={setAlwaysHideBalance}
+          />
+        </ListItem>
+      </View>
+
+      <View style={styles.settingContainer}>
+        <ListItem containerStyle={styles.listItemContainer}>
+          <GaloyIcon name="lock-closed" size={24} />
           <ListItem.Content>
             <ListItem.Title>{LL.SecurityScreen.pinTitle()}</ListItem.Title>
             <ListItem.Subtitle style={styles.textContainer}>
               {LL.SecurityScreen.pinDescription()}
             </ListItem.Subtitle>
           </ListItem.Content>
-          <Switch value={isPinEnabled} onValueChange={onPinValueChanged} />
-        </ListItem>
-      </View>
-
-      <View style={styles.settingContainer}>
-        <ListItem containerStyle={styles.listItemContainer}>
-          <ListItem.Content>
-            <ListItem.Title>{LL.SecurityScreen.hideBalanceTitle()}</ListItem.Title>
-          </ListItem.Content>
           <Switch
-            value={isHideBalanceEnabled}
-            onValueChange={onHideBalanceValueChanged}
+            testID="pin-switch"
+            value={isPinEnabled}
+            onValueChange={onPinValueChanged}
           />
         </ListItem>
       </View>
+
+      {securityScore && (
+        <SecurityScoreCard score={securityScore} onSignalPress={onSignalPress} />
+      )}
     </Screen>
   )
 }
@@ -161,11 +260,11 @@ const useStyles = makeStyles(({ colors }) => ({
     rowGap: 20,
   },
   settingContainer: {
-    backgroundColor: colors.grey5,
-    borderRadius: 12,
+    backgroundColor: colors.surfaceInteractive,
+    borderRadius: radius.default,
   },
   textContainer: {
-    color: colors.grey3,
+    color: colors.textDisabled,
   },
   listItemContainer: {
     backgroundColor: colors.transparent,

@@ -1,9 +1,10 @@
 import React from "react"
-import { Text as ReactNativeText, TextInput } from "react-native"
+import { StyleSheet, Text as ReactNativeText } from "react-native"
 import { render } from "@testing-library/react-native"
 
 import { WalletAmountRow } from "@app/components/wallet-selector/wallet-amount-row"
 import { WalletCurrency } from "@app/graphql/generated"
+import type { InputRef } from "@app/types/themed-input"
 
 jest.mock("@rn-vui/themed", () => ({
   Text: (props: React.ComponentProps<typeof ReactNativeText>) => (
@@ -22,13 +23,13 @@ jest.mock("@rn-vui/themed", () => ({
         placeholder: string
         testID?: string
       },
-      _ref: React.Ref<TextInput>,
+      _ref: React.Ref<InputRef>,
     ) => <ReactNativeText testID={testID}>{value || placeholder}</ReactNativeText>,
   ),
   useTheme: () => ({
     theme: {
       colors: {
-        grey2: "grey2",
+        textMuted: "textMuted",
       },
     },
   }),
@@ -43,6 +44,8 @@ jest.mock("@rn-vui/themed", () => ({
     rightColumn: {},
     currencyBubbleText: {},
     walletSelectorBalanceContainer: {},
+    secondaryBalanceText: { fontSize: 10, lineHeight: 14 },
+    hiddenLine: { opacity: 0 },
     convertText: {},
   }),
 }))
@@ -69,7 +72,7 @@ jest.mock("@app/components/atomic/currency-pill", () => ({
 }))
 
 describe("WalletAmountRow", () => {
-  const mockInputRef = React.createRef<TextInput>()
+  const mockInputRef = React.createRef<InputRef>()
   const mockOnOverlayPress = jest.fn()
   const mockOnFocus = jest.fn()
 
@@ -153,6 +156,36 @@ describe("WalletAmountRow", () => {
     )
 
     expect(queryByText(/~/)).toBeNull()
+  })
+
+  it("keeps an invisible secondary line when there is no secondary balance", () => {
+    const { getByTestId } = render(
+      <WalletAmountRow
+        inputRef={mockInputRef}
+        value="100"
+        placeholder="0"
+        selection={{ start: 0, end: 0 }}
+        isLocked={false}
+        onOverlayPress={mockOnOverlayPress}
+        onFocus={mockOnFocus}
+        currency={WalletCurrency.Usd}
+        balancePrimary="$1.00"
+        balanceSecondary={null}
+      />,
+    )
+
+    const placeholder = getByTestId("wallet-amount-row-secondary-placeholder", {
+      includeHiddenElements: true,
+    })
+    expect(placeholder.props).toMatchObject({
+      accessibilityElementsHidden: true,
+      importantForAccessibility: "no",
+    })
+    expect(StyleSheet.flatten(placeholder.props.style)).toMatchObject({
+      opacity: 0,
+      fontSize: 10,
+      lineHeight: 14,
+    })
   })
 
   it("renders placeholder when value is empty", () => {

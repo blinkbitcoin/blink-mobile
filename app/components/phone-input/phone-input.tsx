@@ -4,20 +4,19 @@ import parsePhoneNumber, {
   getCountryCallingCode,
 } from "libphonenumber-js/mobile"
 import React, { useEffect, useMemo, useRef, useState } from "react"
-import { View, TouchableOpacity, TextInput, StyleProp, ViewStyle } from "react-native"
-import CountryPicker, {
-  CountryCode,
-  DARK_THEME,
-  DEFAULT_THEME,
-  Flag,
-} from "react-native-country-picker-modal"
-import { Input, makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { View, StyleProp, ViewStyle } from "react-native"
+import { CountryCode } from "react-native-country-picker-modal"
+import { Input, makeStyles } from "@rn-vui/themed"
+import { radius } from "@app/rne-theme/radius"
 import { testProps } from "@app/utils/testProps"
 import useDeviceLocation from "@app/hooks/use-device-location"
 import { useSupportedCountriesQuery } from "@app/graphql/generated"
 import { IconNode } from "@rn-vui/base"
+import type { InputRef } from "@app/types/themed-input"
 
-const DEFAULT_COUNTRY_CODE = "SV"
+import { CountryCodePicker } from "./country-code-picker"
+import PhoneInputSkeleton from "./phone-input-skeleton"
+
 const PLACEHOLDER_PHONE_NUMBER = "123-456-7890"
 
 export type PhoneInputInfo = {
@@ -56,16 +55,14 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   countryPickerButtonStyle,
   bgColor,
 }) => {
-  const {
-    theme: { mode: themeMode },
-  } = useTheme()
   const styles = useStyles({ bgColor })
 
   const { data } = useSupportedCountriesQuery()
 
   const [countryCode, setCountryCode] = useState<PhoneNumberCountryCode | undefined>()
-  const phoneInputRef = useRef<TextInput>(null)
-  const { countryCode: detectedCountryCode } = useDeviceLocation()
+  const phoneInputRef = useRef<InputRef>(null)
+  const { countryCode: detectedCountryCode, loading: loadingLocation } =
+    useDeviceLocation()
 
   const { allSupportedCountries } = useMemo(() => {
     const allSupportedCountries = (data?.globals?.supportedCountries.map(
@@ -133,39 +130,22 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
     if (onChangeInfo) onChangeInfo(phoneInputInfo)
   }, [phoneInputInfo, onChangeInfo])
 
+  if (loadingLocation) {
+    return <PhoneInputSkeleton height={60} />
+  }
+
   return (
     <View style={styles.inputContainer}>
-      <CountryPicker
-        theme={themeMode === "dark" ? DARK_THEME : DEFAULT_THEME}
-        countryCode={(phoneInputInfo?.countryCode || DEFAULT_COUNTRY_CODE) as CountryCode}
+      <CountryCodePicker
+        countryCode={phoneInputInfo?.countryCode as CountryCode}
         countryCodes={allSupportedCountries as CountryCode[]}
         onSelect={handleCountrySelect}
         onClose={handleCountryPickerClose}
-        renderFlagButton={({ countryCode, onOpen }) => {
-          return (
-            countryCode && (
-              <TouchableOpacity
-                style={[
-                  styles.countryPickerButtonStyle,
-                  isDisabled && styles.disabledInput,
-                  countryPickerButtonStyle,
-                ]}
-                onPress={onOpen}
-              >
-                <Flag countryCode={countryCode} flagSize={24} />
-                <Text type="p1">
-                  +{getCountryCallingCode(countryCode as PhoneNumberCountryCode)}
-                </Text>
-              </TouchableOpacity>
-            )
-          )
-        }}
-        withCallingCodeButton={true}
-        withFilter={true}
-        filterProps={{
-          autoFocus: true,
-        }}
-        withCallingCode={true}
+        buttonStyle={[
+          styles.countryPickerButtonStyle,
+          isDisabled && styles.disabledInput,
+          countryPickerButtonStyle,
+        ]}
       />
       <Input
         {...testProps("telephoneNumber")}
@@ -177,6 +157,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
           isDisabled && styles.disabledInput,
           inputContainerStyle,
         ]}
+        inputStyle={styles.input}
         renderErrorMessage={false}
         textContentType="telephoneNumber"
         keyboardType="phone-pad"
@@ -199,8 +180,8 @@ const useStyles = makeStyles(({ colors }, props: { bgColor?: string }) => ({
     minHeight: 60,
   },
   countryPickerButtonStyle: {
-    backgroundColor: props.bgColor || colors.grey5,
-    borderRadius: 8,
+    backgroundColor: props.bgColor || colors.surfaceInteractive,
+    borderRadius: radius.default,
     paddingHorizontal: 15,
     flexDirection: "row",
     justifyContent: "center",
@@ -217,8 +198,14 @@ const useStyles = makeStyles(({ colors }, props: { bgColor?: string }) => ({
     borderWidth: 1,
     borderColor: colors.transparent,
     paddingHorizontal: 10,
-    backgroundColor: props.bgColor || colors.grey5,
-    borderRadius: 8,
+    backgroundColor: props.bgColor || colors.surfaceInteractive,
+    borderRadius: radius.default,
+  },
+  /** The paste control shares the row with the number, and the field only clips at its own
+   *  edge: without a gap the two read as one string once the OS text size grows the number
+   *  into it. Reserving it costs nothing at the sizes where the number already fits. */
+  input: {
+    paddingRight: 8,
   },
   disabledInput: { opacity: 0.6 },
 }))

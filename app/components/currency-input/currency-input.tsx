@@ -4,7 +4,6 @@ import {
   NativeSyntheticEvent,
   StyleProp,
   TargetedEvent,
-  TextInput,
   TextInputFocusEventData,
   TouchableOpacity,
   View,
@@ -13,6 +12,8 @@ import {
 import { Input, makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { testProps } from "@app/utils/testProps"
+import type { InputRef } from "@app/types/themed-input"
+import { fonts } from "@app/rne-theme/fonts"
 
 type AnimatedViewStyle = Animated.WithAnimatedValue<StyleProp<ViewStyle>>
 
@@ -20,7 +21,7 @@ type CurrencyInputProps = {
   placeholder?: string
   currency: string
   value?: string
-  inputRef?: React.RefObject<TextInput>
+  inputRef?: React.RefObject<InputRef | null>
   onChangeText: (text: string) => void
   onFocus?: ((e: NativeSyntheticEvent<TextInputFocusEventData>) => void) &
     ((event: NativeSyntheticEvent<TargetedEvent>) => void)
@@ -29,7 +30,7 @@ type CurrencyInputProps = {
   AnimatedViewStyle?: AnimatedViewStyle
 }
 
-export const CurrencyInput = forwardRef<TextInput, CurrencyInputProps>(
+export const CurrencyInput = forwardRef<InputRef, CurrencyInputProps>(
   (
     {
       placeholder,
@@ -49,7 +50,7 @@ export const CurrencyInput = forwardRef<TextInput, CurrencyInputProps>(
     } = useTheme()
     const styles = useStyles(isFocused)
 
-    useImperativeHandle(ref, () => inputRef?.current as TextInput)
+    useImperativeHandle(ref, () => inputRef?.current as InputRef)
 
     const getEndSelection = useCallback(() => {
       const text = value ?? ""
@@ -75,7 +76,7 @@ export const CurrencyInput = forwardRef<TextInput, CurrencyInputProps>(
               showSoftInputOnFocus={false}
               inputStyle={styles.inputText}
               placeholder={placeholder}
-              placeholderTextColor={colors.grey3}
+              placeholderTextColor={colors.textDisabled}
               inputContainerStyle={styles.inputContainer}
               renderErrorMessage={false}
               selection={getEndSelection()}
@@ -115,7 +116,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingRight: 15,
     paddingLeft: 5,
     borderRadius: 13,
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     justifyContent: "center",
   },
   contentContainer: {
@@ -143,8 +144,8 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     padding: 0,
     margin: 0,
-    color: colors.black,
-    fontWeight: "bold",
+    color: colors.textOnBackground,
+    fontFamily: fonts.bold,
   },
   inputContainer: {
     borderBottomWidth: 0,
@@ -160,13 +161,13 @@ const useStyles = makeStyles(({ colors }) => ({
     height: 30,
   },
   currencyBadge: {
-    borderColor: colors.grey1,
+    borderColor: colors.textSecondary,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 10,
   },
   currencyText: {
-    color: colors.grey1,
+    color: colors.textSecondary,
   },
 }))

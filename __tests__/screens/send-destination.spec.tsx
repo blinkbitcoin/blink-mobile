@@ -1,10 +1,11 @@
 import React from "react"
-import { View } from "react-native"
+import { AccessibilityInfo, StyleSheet, View } from "react-native"
 import { it } from "@jest/globals"
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native"
 
 import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { INITIAL_FOCUS_DELAY_MS } from "@app/hooks/use-initial-accessibility-focus"
 import { i18nObject } from "@app/i18n/i18n-util"
 import SendBitcoinDestinationScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-destination-screen"
 import {
@@ -22,7 +23,13 @@ import {
   PaymentType,
 } from "@blinkbitcoin/blink-client"
 
+import Clipboard from "@react-native-clipboard/clipboard"
+
 import { ContextForScreen } from "./helper"
+import { flushEffects } from "../helpers/flush-effects"
+
+const mockNavigate = jest.fn()
+const mockReplace = jest.fn()
 
 type MockedContact = {
   id: string
@@ -50,6 +57,16 @@ const flushAsync = async () => {
       setTimeout(() => {
         resolve()
       }, 0)
+    })
+  })
+}
+
+// react-native-modal animates its mount/unmount via RN Animated timers; let those
+// settle inside act() so their trailing setState doesn't fire outside act between tests.
+const settleModalAnimations = async (): Promise<void> => {
+  await act(async () => {
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 400)
     })
   })
 }
@@ -94,6 +111,10 @@ jest.mock("@app/hooks/use-app-config", () => ({
   }),
 }))
 
+jest.mock("@app/hooks/use-display-currency", () => ({
+  useDisplayCurrency: () => ({ displayCurrency: "USD" }),
+}))
+
 jest.mock("@react-native-clipboard/clipboard", () => ({
   getString: jest.fn(() => Promise.resolve("clipboard")),
   setString: jest.fn(),
@@ -102,8 +123,59 @@ jest.mock("@react-native-clipboard/clipboard", () => ({
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
   useNavigation: () => ({
-    navigate: jest.fn(),
+    navigate: mockNavigate,
+    replace: mockReplace,
+    setParams: jest.fn(),
   }),
+  useFocusEffect: (callback: () => undefined | (() => void)) => {
+    const { useEffect } = jest.requireActual("react")
+    useEffect(callback, [callback])
+  },
+}))
+
+const activeWalletWallets = [
+  {
+    id: "btc-wallet-id",
+    walletCurrency: "BTC",
+    balance: { currency: "BTC", currencyCode: "BTC", amount: 0 },
+  },
+]
+const useActiveWalletMock = jest.fn(() => ({
+  isSelfCustodial: false,
+  isReady: true,
+  needsBackendAuth: false,
+  wallets: activeWalletWallets,
+  status: "ready",
+  accountType: "Custodial",
+}))
+jest.mock("@app/hooks/use-active-wallet", () => ({
+  useActiveWallet: () => useActiveWalletMock(),
+}))
+
+const useSelfCustodialWalletMock = jest.fn(() => ({ sdk: undefined }))
+jest.mock("@app/self-custodial/providers/wallet", () => ({
+  useSelfCustodialWallet: () => useSelfCustodialWalletMock(),
+}))
+
+const useScanContextMock = jest.fn(() => ({
+  myWalletIds: ["btc-wallet-id"],
+  bitcoinNetwork: "mainnet",
+  lnurlDomains: ["blink.sv", "blink.sv", "pay.blink.sv", "pay.bbw.sv"],
+}))
+jest.mock("@app/hooks/use-scan-context", () => ({
+  useScanContext: () => useScanContextMock(),
+}))
+
+const mockIsIssuedOnchainAddressOf = jest.fn()
+jest.mock("@app/self-custodial/storage/onchain-address", () => ({
+  ...jest.requireActual("@app/self-custodial/storage/onchain-address"),
+  isIssuedOnchainAddressOf: (...args: unknown[]) => mockIsIssuedOnchainAddressOf(...args),
+}))
+
+jest.mock("@app/self-custodial/payment-details/wrap-destination", () => ({
+  wrapDestination: jest.fn(
+    (result: ParseDestinationResult): ParseDestinationResult => result,
+  ),
 }))
 
 const sendBitcoinDestination = {
@@ -115,6 +187,18 @@ const sendBitcoinDestination = {
   },
 } as const
 
+const getResponderByLabel = (label: string) => {
+  const responders = screen
+    .UNSAFE_getAllByType(View)
+    .filter((node) => typeof node.props.onResponderRelease === "function")
+  const match = responders.find((node) => within(node).queryByLabelText(label))
+  if (!match) {
+    throw new Error(`Responder not found for label: ${label}`)
+  }
+  return match
+}
+
+// eslint-disable-next-line max-lines-per-function
 describe("SendBitcoinDestinationScreen", () => {
   let LL: ReturnType<typeof i18nObject>
   const parseDestinationMock = parseDestination as jest.MockedFunction<
@@ -125,6 +209,20 @@ describe("SendBitcoinDestinationScreen", () => {
     jest.clearAllMocks()
     loadLocale("en")
     LL = i18nObject("en")
+    useActiveWalletMock.mockReturnValue({
+      isSelfCustodial: false,
+      isReady: true,
+      needsBackendAuth: false,
+      wallets: activeWalletWallets,
+      status: "ready",
+      accountType: "Custodial",
+    })
+    useSelfCustodialWalletMock.mockReturnValue({ sdk: undefined })
+    useScanContextMock.mockReturnValue({
+      myWalletIds: ["btc-wallet-id"],
+      bitcoinNetwork: "mainnet",
+      lnurlDomains: ["blink.sv", "blink.sv", "pay.blink.sv", "pay.bbw.sv"],
+    })
     mockedDestinationData = {
       globals: { network: "mainnet" },
       me: {
@@ -139,7 +237,7 @@ describe("SendBitcoinDestinationScreen", () => {
   })
 
   const createLnurlPayParams = (identifier: string): LnUrlPayServiceResponse => ({
-    callback: "mocked_callback",
+    callback: "https://example.com/callback",
     fixed: true,
     min: 0 as Satoshis,
     max: 2000 as Satoshis,
@@ -155,17 +253,6 @@ describe("SendBitcoinDestinationScreen", () => {
     commentAllowed: 140,
     rawData: {},
   })
-
-  const getResponderByLabel = (label: string) => {
-    const responders = screen
-      .UNSAFE_getAllByType(View)
-      .filter((node) => typeof node.props.onResponderRelease === "function")
-    const match = responders.find((node) => within(node).queryByLabelText(label))
-    if (!match) {
-      throw new Error(`Responder not found for label: ${label}`)
-    }
-    return match
-  }
 
   const createUsernameDoesNotExistResult = (handle: string): ParseDestinationResult => {
     const invalidPaymentDestination: ParsedPaymentDestination = {
@@ -195,6 +282,16 @@ describe("SendBitcoinDestinationScreen", () => {
       invalidPaymentDestination,
     }
   }
+
+  const createOwnOnchainAddressResult = (): ParseDestinationResult => ({
+    valid: false,
+    invalidReason: InvalidDestinationReason.OwnOnchainAddress,
+    invalidPaymentDestination: {
+      valid: true,
+      paymentType: PaymentType.Onchain,
+      address: "bc1pown",
+    },
+  })
 
   it.each([
     {
@@ -252,9 +349,56 @@ describe("SendBitcoinDestinationScreen", () => {
 
     if (shouldShowModal) {
       expect(await screen.findByText(modalTitle)).toBeTruthy()
+      await settleModalAnimations()
       return
     }
     expect(screen.queryByText(modalTitle)).toBeNull()
+
+    await flushEffects()
+  })
+
+  it("strips domain from LNURL identifier to prevent doubled @blink.sv in confirm modal", async () => {
+    parseDestinationMock.mockResolvedValue({
+      valid: true,
+      destinationDirection: DestinationDirection.Send,
+      validDestination: {
+        valid: true,
+        paymentType: PaymentType.Lnurl,
+        lnurl: "lnurl",
+        isMerchant: false,
+        lnurlParams: createLnurlPayParams("+50370000000@blink.sv"),
+      },
+      createPaymentDetail: jest.fn(),
+    })
+
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+
+    fireEvent.changeText(screen.getByLabelText("telephoneNumber"), "70000000")
+    await flushAsync()
+    fireEvent.press(screen.getByLabelText(LL.common.next()))
+    await flushAsync()
+
+    expect(
+      await screen.findByText(
+        LL.SendBitcoinDestinationScreen.confirmUsernameModal.title(),
+      ),
+    ).toBeTruthy()
+
+    // The checkbox label should show +50370000000@blink.sv (single domain),
+    // NOT +50370000000@blink.sv@blink.sv (doubled domain)
+    expect(
+      screen.getByLabelText(
+        LL.SendBitcoinDestinationScreen.confirmUsernameModal.checkBox({
+          lnAddress: "+50370000000@blink.sv",
+        }),
+      ),
+    ).toBeTruthy()
+
+    await settleModalAnimations()
   })
 
   it.each([
@@ -308,9 +452,12 @@ describe("SendBitcoinDestinationScreen", () => {
     }
     if (shouldCallParse) {
       expect(parseDestinationMock).toHaveBeenCalled()
+      await flushEffects()
       return
     }
     expect(parseDestinationMock).not.toHaveBeenCalled()
+
+    await flushEffects()
   })
 
   it.each([
@@ -322,6 +469,19 @@ describe("SendBitcoinDestinationScreen", () => {
     {
       name: "accepts usernames in the search input",
       input: "newuser",
+      expectPhoneNotAllowed: false,
+    },
+    {
+      // https://github.com/blinkbitcoin/blink-wip/issues/917 — the local part
+      // is a valid phone number for the detected country (SV in this suite),
+      // but user@domain input must be treated as a lightning address
+      name: "accepts lightning addresses whose local part is a valid phone number",
+      input: "70000000@bitzed.xyz",
+      expectPhoneNotAllowed: false,
+    },
+    {
+      name: "accepts lightning addresses with alphanumeric local parts",
+      input: "u66474248@rurbit.mooo.com",
       expectPhoneNotAllowed: false,
     },
   ])("$name", async ({ input, expectPhoneNotAllowed }) => {
@@ -353,10 +513,169 @@ describe("SendBitcoinDestinationScreen", () => {
     if (expectPhoneNotAllowed) {
       expect(await screen.findByText(phoneNotAllowed)).toBeTruthy()
       expect(parseDestinationMock).not.toHaveBeenCalled()
+      await flushEffects()
       return
     }
     expect(screen.queryByText(phoneNotAllowed)).toBeNull()
     expect(parseDestinationMock).toHaveBeenCalled()
+
+    await flushEffects()
+  })
+
+  it("routes a tapped phone-number contact into the phone flow", async () => {
+    mockedDestinationData = {
+      ...mockedDestinationData,
+      me: {
+        ...mockedDestinationData.me,
+        contacts: [
+          {
+            id: "contact-id",
+            handle: "+50370000000",
+            username: "+50370000000",
+            alias: null,
+            transactionsCount: 1,
+          },
+        ],
+      },
+    }
+    parseDestinationMock.mockResolvedValue({
+      valid: true,
+      destinationDirection: DestinationDirection.Send,
+      validDestination: {
+        valid: true,
+        paymentType: PaymentType.Lnurl,
+        lnurl: "lnurl",
+        isMerchant: false,
+        lnurlParams: createLnurlPayParams("+50370000000"),
+      },
+      createPaymentDetail: jest.fn(),
+    })
+
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+    await flushAsync()
+
+    fireEvent.press(screen.getByText("+50370000000@blink.sv"))
+    await flushAsync()
+
+    // the phone contact is validated as its international phone number,
+    // not as handle@domain
+    expect(parseDestinationMock).toHaveBeenCalledWith(
+      expect.objectContaining({ rawInput: "+50370000000" }),
+    )
+  })
+
+  it("treats a tapped lightning-address contact as a lightning address", async () => {
+    mockedDestinationData = {
+      ...mockedDestinationData,
+      me: {
+        ...mockedDestinationData.me,
+        contacts: [
+          {
+            id: "contact-id",
+            handle: "70000000@bitzed.xyz",
+            username: null,
+            alias: null,
+            transactionsCount: 1,
+          },
+        ],
+      },
+    }
+    parseDestinationMock.mockResolvedValue({
+      valid: true,
+      destinationDirection: DestinationDirection.Send,
+      validDestination: {
+        valid: true,
+        paymentType: PaymentType.Lnurl,
+        lnurl: "lnurl",
+        isMerchant: false,
+        lnurlParams: createLnurlPayParams("70000000@bitzed.xyz"),
+      },
+      createPaymentDetail: jest.fn(),
+    })
+
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+    await flushAsync()
+
+    fireEvent.press(screen.getByText("70000000@bitzed.xyz"))
+    await flushAsync()
+
+    // the phone-valid local part must not divert the contact into the phone flow
+    expect(parseDestinationMock).toHaveBeenCalledWith(
+      expect.objectContaining({ rawInput: "70000000@bitzed.xyz" }),
+    )
+  })
+
+  it("validates a lightning address handed over via route params as a destination", async () => {
+    parseDestinationMock.mockResolvedValue({
+      valid: true,
+      destinationDirection: DestinationDirection.Send,
+      validDestination: {
+        valid: true,
+        paymentType: PaymentType.Lnurl,
+        lnurl: "lnurl",
+        isMerchant: false,
+        lnurlParams: createLnurlPayParams("70000000@bitzed.xyz"),
+      },
+      createPaymentDetail: jest.fn(),
+    })
+
+    const { rerender } = render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+    // let the phone input publish its detected country before the param arrives,
+    // mirroring a QR scan handoff on a fully mounted screen
+    await flushAsync()
+
+    rerender(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen
+          route={{
+            ...sendBitcoinDestination,
+            params: { payment: "70000000@bitzed.xyz", username: "" },
+          }}
+        />
+      </ContextForScreen>,
+    )
+    await flushAsync()
+
+    expect(parseDestinationMock).toHaveBeenCalledWith(
+      expect.objectContaining({ rawInput: "70000000@bitzed.xyz" }),
+    )
+  })
+
+  it("routes a phone number handed over via route params to the phone input", async () => {
+    const { rerender } = render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+    await flushAsync()
+
+    rerender(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen
+          route={{
+            ...sendBitcoinDestination,
+            params: { payment: "+50370000000", username: "" },
+          }}
+        />
+      </ContextForScreen>,
+    )
+    await flushAsync()
+
+    expect(parseDestinationMock).not.toHaveBeenCalled()
+    // the phone input shows the national number; +503 lives in the country picker
+    expect(screen.getByLabelText("telephoneNumber").props.value).toBe("70000000")
   })
 
   it.each([
@@ -377,6 +696,13 @@ describe("SendBitcoinDestinationScreen", () => {
       expectedText: (ll: ReturnType<typeof i18nObject>) =>
         ll.SendBitcoinDestinationScreen.invalidAmount(),
     },
+    {
+      name: "shows the on-chain self-payment error for the wallet's own address",
+      input: "bc1pown",
+      result: createOwnOnchainAddressResult(),
+      expectedText: (ll: ReturnType<typeof i18nObject>) =>
+        ll.SendBitcoinDestinationScreen.ownOnchainAddress(),
+    },
   ])("$name", async ({ input, result, expectedText }) => {
     parseDestinationMock.mockResolvedValue(result)
 
@@ -392,6 +718,34 @@ describe("SendBitcoinDestinationScreen", () => {
     await flushAsync()
 
     expect(await screen.findByText(expectedText(LL))).toBeTruthy()
+  })
+
+  it("starts screen reader focus on the destination field", async () => {
+    // react-native's jest mocks: no screen reader by default, and no focus sent.
+    const isScreenReaderEnabled = jest.mocked(AccessibilityInfo.isScreenReaderEnabled)
+    const sendAccessibilityEvent = jest.mocked(AccessibilityInfo.sendAccessibilityEvent)
+    isScreenReaderEnabled.mockResolvedValue(true)
+
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+    await act(
+      () =>
+        new Promise<void>((resolve) => {
+          setTimeout(resolve, INITIAL_FOCUS_DELAY_MS + 50)
+        }),
+    )
+
+    const focused = sendAccessibilityEvent.mock.calls.map(
+      ([node, event]) =>
+        event === "focus" &&
+        (node as unknown as { props: { accessibilityLabel?: string } }).props
+          .accessibilityLabel,
+    )
+    expect(focused).toEqual([LL.SendBitcoinScreen.placeholder()])
+    isScreenReaderEnabled.mockResolvedValue(false)
   })
 
   it("validates clipboard content when pasting into the search input", async () => {
@@ -418,10 +772,147 @@ describe("SendBitcoinDestinationScreen", () => {
     fireEvent.press(pasteButton)
 
     await flushAsync()
+    await flushAsync()
 
     expect(parseDestinationMock).toHaveBeenCalledWith(
-      expect.objectContaining({ rawInput: "clipboard" }),
+      expect.objectContaining({ rawInput: "clipboard", displayCurrency: "USD" }),
     )
+
+    await flushEffects()
+  })
+
+  it("trims pasted clipboard content before validating", async () => {
+    // distinct from the module mock's default "clipboard" so a missing Once
+    // override cannot satisfy the assertions below
+    jest.mocked(Clipboard.getString).mockResolvedValueOnce("\t paddedclip \n")
+    parseDestinationMock.mockResolvedValue({
+      valid: true,
+      destinationDirection: DestinationDirection.Send,
+      validDestination: {
+        valid: true,
+        paymentType: PaymentType.Intraledger,
+        handle: "paddedclip",
+        walletId: "wallet-id",
+      },
+      createPaymentDetail: jest.fn(),
+    })
+
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+
+    const searchResponder = getResponderByLabel(LL.SendBitcoinScreen.placeholder())
+    const pasteButton = within(searchResponder).getByText(LL.common.paste())
+    fireEvent.press(pasteButton)
+
+    await flushAsync()
+    await flushAsync()
+
+    expect(parseDestinationMock).toHaveBeenCalledWith(
+      expect.objectContaining({ rawInput: "paddedclip" }),
+    )
+    // the input box shows the cleaned value, not the raw clipboard content
+    expect(screen.getByLabelText(LL.SendBitcoinScreen.placeholder()).props.value).toBe(
+      "paddedclip",
+    )
+
+    await flushEffects()
+    await settleModalAnimations()
+  })
+
+  it("trims a typed destination with surrounding whitespace when pressing next", async () => {
+    parseDestinationMock.mockResolvedValue({
+      valid: true,
+      destinationDirection: DestinationDirection.Send,
+      validDestination: {
+        valid: true,
+        paymentType: PaymentType.Intraledger,
+        handle: "alice",
+        walletId: "wallet-id",
+      },
+      createPaymentDetail: jest.fn(),
+    })
+
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+
+    fireEvent.changeText(
+      screen.getByLabelText(LL.SendBitcoinScreen.placeholder()),
+      "  alice  ",
+    )
+    fireEvent.press(screen.getByLabelText(LL.common.next()))
+
+    await flushAsync()
+    await flushAsync()
+
+    expect(parseDestinationMock).toHaveBeenCalledWith(
+      expect.objectContaining({ rawInput: "alice" }),
+    )
+    // the valid result must survive the reducer's unparsedDestination echo
+    // check even though state still holds the untrimmed typed value — the
+    // confirm-username modal appearing proves it was not silently dropped
+    expect(
+      await screen.findByText(
+        LL.SendBitcoinDestinationScreen.confirmUsernameModal.title(),
+      ),
+    ).toBeTruthy()
+
+    await settleModalAnimations()
+  })
+
+  it("navigates merchant choices to the merchant selection screen", async () => {
+    const merchants = [
+      {
+        id: "blink-boltz-usdc-arbitrum",
+        lnurl: "0x52908400098527886E0F7030069857D2E4169EE7+USDC+Arbitrum@swap.blink.sv",
+        category: "swap" as const,
+        title: "USDC Arbitrum",
+        description: "Swap sats to USDC on Arbitrum",
+        companyName: "Boltz",
+        termsUrl: "https://boltz.exchange/terms",
+      },
+      {
+        id: "blink-boltz-usdt-ethereum",
+        lnurl: "0x52908400098527886E0F7030069857D2E4169EE7+USDT+Ethereum@swap.blink.sv",
+        category: "swap" as const,
+        title: "USDT Ethereum",
+        description: "Swap sats to USDT on Ethereum",
+        companyName: "Boltz",
+        termsUrl: "https://boltz.exchange/terms",
+      },
+    ]
+
+    parseDestinationMock.mockResolvedValue({
+      valid: true,
+      destinationDirection: DestinationDirection.Send,
+      validDestination: {
+        paymentType: "merchant",
+        merchants,
+      },
+    } as ParseDestinationResult)
+
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+
+    fireEvent.changeText(
+      screen.getByLabelText(LL.SendBitcoinScreen.placeholder()),
+      "0x52908400098527886E0F7030069857D2E4169EE7",
+    )
+    fireEvent.press(screen.getByLabelText(LL.common.next()))
+
+    await flushAsync()
+
+    expect(mockNavigate).toHaveBeenCalledWith("merchantSelection", { merchants })
+    expect(mockReplace).not.toHaveBeenCalledWith("merchantSelection", expect.anything())
+    expect(mockNavigate).not.toHaveBeenCalledWith("sendBitcoinDetails", expect.anything())
   })
 
   it.each([
@@ -534,6 +1025,8 @@ describe("SendBitcoinDestinationScreen", () => {
     expect(
       screen.queryByText(LL.SendBitcoinDestinationScreen.confirmUsernameModal.title()),
     ).toBeNull()
+
+    await settleModalAnimations()
   })
 
   it("shows confirm modal again for a different destination", async () => {
@@ -594,6 +1087,8 @@ describe("SendBitcoinDestinationScreen", () => {
         LL.SendBitcoinDestinationScreen.confirmUsernameModal.title(),
       ),
     ).toBeTruthy()
+
+    await settleModalAnimations()
   })
 
   it("does not show confirm modal for a known contact", async () => {
@@ -703,5 +1198,459 @@ describe("SendBitcoinDestinationScreen", () => {
     expect(
       screen.queryByText(LL.SendBitcoinDestinationScreen.confirmUsernameModal.title()),
     ).toBeNull()
+
+    await settleModalAnimations()
+  })
+
+  describe("deep link payment processing (processedPaymentRef)", () => {
+    const createRouteWithPayment = (payment: string) =>
+      ({
+        ...sendBitcoinDestination,
+        params: {
+          ...sendBitcoinDestination.params,
+          payment,
+        },
+      }) as typeof sendBitcoinDestination
+
+    const setupParseDestinationMock = (
+      mock: jest.MockedFunction<typeof parseDestination>,
+    ) => {
+      mock.mockResolvedValue({
+        valid: true,
+        destinationDirection: DestinationDirection.Send,
+        validDestination: {
+          valid: true,
+          paymentType: PaymentType.Intraledger,
+          handle: "testuser",
+          walletId: "wallet-id",
+        },
+        createPaymentDetail: jest.fn(),
+      })
+    }
+
+    it("processes route.params.payment on initial render", async () => {
+      setupParseDestinationMock(parseDestinationMock)
+
+      const route = createRouteWithPayment("lnurl1testpayment123")
+
+      render(
+        <ContextForScreen>
+          <SendBitcoinDestinationScreen route={route} />
+        </ContextForScreen>,
+      )
+
+      await flushAsync()
+
+      expect(parseDestinationMock).toHaveBeenCalledWith(
+        expect.objectContaining({ rawInput: "lnurl1testpayment123" }),
+      )
+      expect(parseDestinationMock).toHaveBeenCalledTimes(1)
+
+      await settleModalAnimations()
+    })
+
+    /** A caller that already judged which wallet can pay names it; the details step
+     *  seeds from it instead of the flow's default. */
+    it("hands the requested sending wallet on to the details step", async () => {
+      /** An invoice, which goes straight to the details step; a handle would stop at
+       *  the username confirmation first. */
+      parseDestinationMock.mockResolvedValue({
+        valid: true,
+        destinationDirection: DestinationDirection.Send,
+        validDestination: {
+          valid: true,
+          paymentType: PaymentType.Lightning,
+          paymentRequest: "lnbc1testpayment123",
+        },
+        createPaymentDetail: jest.fn(),
+      } as unknown as ParseDestinationResult)
+
+      const route = {
+        ...sendBitcoinDestination,
+        params: {
+          ...sendBitcoinDestination.params,
+          payment: "lnbc1testpayment123",
+          sendingWalletId: "wallet-usd",
+        },
+      } as unknown as typeof sendBitcoinDestination
+
+      render(
+        <ContextForScreen>
+          <SendBitcoinDestinationScreen route={route} />
+        </ContextForScreen>,
+      )
+
+      await flushAsync()
+
+      expect(mockNavigate).toHaveBeenCalledWith(
+        "sendBitcoinDetails",
+        expect.objectContaining({ sendingWalletId: "wallet-usd" }),
+      )
+
+      await settleModalAnimations()
+    })
+
+    it("processes the selected merchant lnurl from route params, not the unresolved input", async () => {
+      setupParseDestinationMock(parseDestinationMock)
+
+      const selectedLnurl =
+        "0x52908400098527886E0F7030069857D2E4169EE7+USDC+Arbitrum@swap.blink.sv"
+      const unresolvedInput = "0x52908400098527886E0F7030069857D2E4169EE7"
+
+      render(
+        <ContextForScreen>
+          <SendBitcoinDestinationScreen route={createRouteWithPayment(selectedLnurl)} />
+        </ContextForScreen>,
+      )
+
+      await flushAsync()
+
+      expect(parseDestinationMock).toHaveBeenCalledWith(
+        expect.objectContaining({ rawInput: selectedLnurl }),
+      )
+      expect(parseDestinationMock).not.toHaveBeenCalledWith(
+        expect.objectContaining({ rawInput: unresolvedInput }),
+      )
+
+      await settleModalAnimations()
+    })
+
+    it("does NOT re-process when re-rendered with the same payment param", async () => {
+      setupParseDestinationMock(parseDestinationMock)
+
+      const route = createRouteWithPayment("lnurl1testpayment123")
+
+      const { rerender } = render(
+        <ContextForScreen>
+          <SendBitcoinDestinationScreen route={route} />
+        </ContextForScreen>,
+      )
+
+      await flushAsync()
+
+      expect(parseDestinationMock).toHaveBeenCalledTimes(1)
+
+      parseDestinationMock.mockClear()
+
+      // Re-render with the exact same payment value
+      rerender(
+        <ContextForScreen>
+          <SendBitcoinDestinationScreen
+            route={createRouteWithPayment("lnurl1testpayment123")}
+          />
+        </ContextForScreen>,
+      )
+
+      await flushAsync()
+
+      // The processedPaymentRef should prevent re-processing
+      expect(parseDestinationMock).not.toHaveBeenCalled()
+
+      await settleModalAnimations()
+    })
+
+    it("processes a NEW payment param after a previous one", async () => {
+      setupParseDestinationMock(parseDestinationMock)
+
+      const route = createRouteWithPayment("lnurl1first")
+
+      const { rerender } = render(
+        <ContextForScreen>
+          <SendBitcoinDestinationScreen route={route} />
+        </ContextForScreen>,
+      )
+
+      await flushAsync()
+
+      expect(parseDestinationMock).toHaveBeenCalledWith(
+        expect.objectContaining({ rawInput: "lnurl1first" }),
+      )
+      expect(parseDestinationMock).toHaveBeenCalledTimes(1)
+
+      parseDestinationMock.mockClear()
+
+      // Re-render with a DIFFERENT payment value
+      rerender(
+        <ContextForScreen>
+          <SendBitcoinDestinationScreen route={createRouteWithPayment("lnurl1second")} />
+        </ContextForScreen>,
+      )
+
+      await flushAsync()
+
+      // The new payment should be processed
+      expect(parseDestinationMock).toHaveBeenCalledWith(
+        expect.objectContaining({ rawInput: "lnurl1second" }),
+      )
+      expect(parseDestinationMock).toHaveBeenCalledTimes(1)
+
+      await settleModalAnimations()
+    })
+  })
+})
+describe("SendBitcoinDestinationScreen paste buttons", () => {
+  let LL: ReturnType<typeof i18nObject>
+  const parseDestinationMock = parseDestination as jest.MockedFunction<
+    typeof parseDestination
+  >
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    loadLocale("en")
+    LL = i18nObject("en")
+  })
+
+  it("search paste button works when phone input is active", async () => {
+    parseDestinationMock.mockResolvedValue({
+      valid: true,
+      destinationDirection: DestinationDirection.Send,
+      validDestination: {
+        valid: true,
+        paymentType: PaymentType.Intraledger,
+        handle: "clipboard",
+        walletId: "wallet-id",
+      },
+      createPaymentDetail: jest.fn(),
+    })
+
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+
+    fireEvent.changeText(screen.getByLabelText("telephoneNumber"), "70000000")
+    await flushAsync()
+
+    const searchResponder = getResponderByLabel(LL.SendBitcoinScreen.placeholder())
+    const pasteButton = within(searchResponder).getByText(LL.common.paste())
+    fireEvent.press(pasteButton)
+    await flushAsync()
+    await flushAsync()
+
+    expect(parseDestinationMock).toHaveBeenCalledWith(
+      expect.objectContaining({ rawInput: "clipboard" }),
+    )
+
+    await flushEffects()
+  })
+
+  it("phone paste button works when search input is active", async () => {
+    jest.mocked(Clipboard.getString).mockResolvedValueOnce("+50370000000")
+
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+
+    const pasteButtons = screen.getAllByText(LL.common.paste())
+    const phonePasteButton = pasteButtons[1]
+
+    fireEvent.press(phonePasteButton)
+    await flushAsync()
+    await flushAsync()
+
+    expect(screen.getByLabelText("telephoneNumber").props.value).toBeTruthy()
+
+    await flushEffects()
+  })
+
+  it("keeps the search placeholder to one line, cut off at the end", async () => {
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+
+    const placeholder = screen.getByText(LL.SendBitcoinScreen.placeholder())
+    expect(placeholder.props.numberOfLines).toBe(1)
+    expect(placeholder.props.ellipsizeMode).toBe("tail")
+
+    await flushEffects()
+  })
+
+  it("renders both paste labels in the bold face", async () => {
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+
+    const pasteLabels = screen.getAllByText(LL.common.paste())
+    expect(pasteLabels).toHaveLength(2)
+    pasteLabels.forEach((label) => {
+      expect(StyleSheet.flatten(label.props.style)).toMatchObject({
+        fontFamily: "SourceSansPro-Bold",
+      })
+    })
+
+    await flushEffects()
+  })
+
+  describe("lnurlDomains gate by active wallet type", () => {
+    beforeEach(() => {
+      // mockReturnValue overrides survive jest.clearAllMocks(); reset to default.
+      useActiveWalletMock.mockReturnValue({
+        isSelfCustodial: false,
+        isReady: true,
+        needsBackendAuth: false,
+        wallets: activeWalletWallets,
+        status: "ready",
+        accountType: "Custodial",
+      })
+      useSelfCustodialWalletMock.mockReturnValue({ sdk: undefined })
+      useScanContextMock.mockReturnValue({
+        myWalletIds: ["btc-wallet-id"],
+        bitcoinNetwork: "mainnet",
+        lnurlDomains: ["blink.sv", "blink.sv", "pay.blink.sv", "pay.bbw.sv"],
+      })
+    })
+
+    const triggerParseDestination = async () => {
+      jest.mocked(Clipboard.getString).mockResolvedValueOnce("alice@example.com")
+      const searchResponder = getResponderByLabel(LL.SendBitcoinScreen.placeholder())
+      const pasteButton = within(searchResponder).getByText(LL.common.paste())
+      fireEvent.press(pasteButton)
+      await flushAsync()
+      await flushAsync()
+    }
+
+    it("forwards adapter lnurlDomains=[] from useScanContext (self-custodial)", async () => {
+      useActiveWalletMock.mockReturnValue({
+        isSelfCustodial: true,
+        isReady: true,
+        needsBackendAuth: false,
+        wallets: activeWalletWallets,
+        status: "ready",
+        accountType: "SelfCustodial",
+      })
+      useScanContextMock.mockReturnValue({
+        myWalletIds: ["btc-wallet-id"],
+        bitcoinNetwork: "mainnet",
+        lnurlDomains: [],
+      })
+      parseDestinationMock.mockResolvedValue({
+        valid: false,
+        invalidReason: InvalidDestinationReason.UsernameDoesNotExist,
+        invalidPaymentDestination: {
+          valid: false,
+          paymentType: PaymentType.Intraledger,
+          invalidReason: InvalidIntraledgerReason.WrongDomain,
+          handle: "alice@example.com",
+        },
+      })
+
+      render(
+        <ContextForScreen>
+          <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+        </ContextForScreen>,
+      )
+      await triggerParseDestination()
+
+      expect(parseDestinationMock).toHaveBeenCalledWith(
+        expect.objectContaining({ lnurlDomains: [] }),
+      )
+    })
+
+    it("forwards adapter lnurlDomains from useScanContext (custodial)", async () => {
+      parseDestinationMock.mockResolvedValue({
+        valid: false,
+        invalidReason: InvalidDestinationReason.UsernameDoesNotExist,
+        invalidPaymentDestination: {
+          valid: false,
+          paymentType: PaymentType.Intraledger,
+          invalidReason: InvalidIntraledgerReason.WrongDomain,
+          handle: "alice@example.com",
+        },
+      })
+
+      render(
+        <ContextForScreen>
+          <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+        </ContextForScreen>,
+      )
+      await triggerParseDestination()
+
+      expect(parseDestinationMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          lnurlDomains: ["blink.sv", "blink.sv", "pay.blink.sv", "pay.bbw.sv"],
+        }),
+      )
+    })
+  })
+
+  /**
+   * The screen runs the real resolver, so this pins the connected account reaching the
+   * own-address check: without it the wallet's own address opens the amount step.
+   */
+  describe("the wallet's own on-chain address (self-custodial)", () => {
+    const ownAddress = "BC1POWN"
+
+    beforeEach(() => {
+      useActiveWalletMock.mockReturnValue({
+        isSelfCustodial: true,
+        isReady: true,
+        needsBackendAuth: false,
+        wallets: activeWalletWallets,
+        status: "ready",
+        accountType: "SelfCustodial",
+      })
+      useSelfCustodialWalletMock.mockReturnValue({
+        sdk: { parse: jest.fn() },
+        connectedAccountId: "sc-account-1",
+      } as never)
+      useScanContextMock.mockReturnValue({
+        myWalletIds: ["btc-wallet-id"],
+        bitcoinNetwork: "mainnet",
+        lnurlDomains: [],
+      })
+      parseDestinationMock.mockResolvedValue({
+        valid: true,
+        destinationDirection: DestinationDirection.Send,
+        validDestination: {
+          valid: true,
+          paymentType: PaymentType.Onchain,
+          address: ownAddress,
+        },
+        createPaymentDetail: jest.fn(),
+      } as ParseDestinationResult)
+      mockIsIssuedOnchainAddressOf.mockImplementation(
+        async (accountId: string, address: string) =>
+          accountId === "sc-account-1" && address === ownAddress,
+      )
+    })
+
+    it("shows the on-chain self-payment error for an address the wallet handed out", async () => {
+      jest.mocked(Clipboard.getString).mockResolvedValueOnce(ownAddress)
+      render(
+        <ContextForScreen>
+          <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+        </ContextForScreen>,
+      )
+      const searchResponder = getResponderByLabel(LL.SendBitcoinScreen.placeholder())
+      fireEvent.press(within(searchResponder).getByText(LL.common.paste()))
+      await flushAsync()
+      await flushAsync()
+
+      expect(mockIsIssuedOnchainAddressOf).toHaveBeenCalledWith(
+        "sc-account-1",
+        ownAddress,
+      )
+      expect(
+        screen.getByText(LL.SendBitcoinDestinationScreen.ownOnchainAddress()),
+      ).toBeTruthy()
+      expect(screen.getByTestId(LL.common.next())).toBeDisabled()
+
+      fireEvent.press(screen.getByLabelText(LL.common.next()))
+      await flushAsync()
+
+      // Unlike the sender's own username, there is nothing to convert: no screen opens.
+      expect(mockNavigate).not.toHaveBeenCalledWith("conversionDetails")
+      expect(mockNavigate).not.toHaveBeenCalledWith(
+        "sendBitcoinDetails",
+        expect.anything(),
+      )
+    })
   })
 })

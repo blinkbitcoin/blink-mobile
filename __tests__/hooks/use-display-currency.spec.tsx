@@ -10,9 +10,11 @@ const mockUsePriceConversion = jest.fn()
 const mockConvertMoneyAmount = jest.fn()
 const mockToDisplayMoneyAmount = jest.fn()
 
-jest.mock("@app/graphql/generated", () => ({
-  ...jest.requireActual("@app/graphql/generated"),
-  useCurrencyListQuery: (options: { skip: boolean }) => mockUseCurrencyListQuery(options),
+/** `useDisplayCurrency` reads the list through the shared adapter, which picks between
+ *  the Breez feed and the backend query; this suite is about the formatting on top of
+ *  whatever it returns, so the adapter is mocked rather than its two sources. */
+jest.mock("@app/hooks/use-currency-list", () => ({
+  useCurrencyList: () => mockUseCurrencyListQuery({}),
 }))
 
 jest.mock("@app/graphql/is-authed-context", () => ({
@@ -37,9 +39,10 @@ const setCurrencyList = (
   currencyList: Array<{ id: string; symbol: string; fractionDigits: number }>,
 ) => {
   mockUseCurrencyListQuery.mockReturnValue({
-    data: {
-      currencyList,
-    },
+    currencyList,
+    loading: false,
+    isUnavailable: false,
+    hasPendingSource: false,
   })
 }
 
@@ -57,7 +60,26 @@ const setPriceConversion = ({
   })
 }
 
+// Restored unconditionally: jest is configured with neither restoreMocks nor
+// resetMocks, so a spy left in place by a failing assertion would break every
+// later formatting test and bury the real failure.
+let numberFormatSpy: jest.SpyInstance | undefined
+
+// Counts only the constructions for the fraction-digit count under test, so an
+// unrelated formatter built during the same render cannot move the number.
+const constructionsAt = (fractionDigits: number) =>
+  (numberFormatSpy?.mock.calls ?? []).filter(
+    ([, options]) =>
+      (options as Intl.NumberFormatOptions | undefined)?.maximumFractionDigits ===
+      fractionDigits,
+  ).length
+
 describe("useDisplayCurrency", () => {
+  afterEach(() => {
+    numberFormatSpy?.mockRestore()
+    numberFormatSpy = undefined
+  })
+
   beforeEach(() => {
     jest.clearAllMocks()
     mockUseIsAuthed.mockReturnValue(true)
@@ -209,6 +231,17 @@ describe("useDisplayCurrency", () => {
       expect(formatted).toBe("$500.00")
     })
 
+    it("formats a round threshold in whole units when told to", () => {
+      const { result } = renderHook(() => useDisplayCurrency())
+
+      const formatted = result.current.formatMoneyAmount({
+        moneyAmount: toUsdMoneyAmount(500_000),
+        noFractionDigits: true,
+      })
+
+      expect(formatted).toBe("$5,000")
+    })
+
     it("should format display currency amount with symbol", () => {
       const { result } = renderHook(() => useDisplayCurrency())
 
@@ -329,6 +362,58 @@ describe("useDisplayCurrency", () => {
 
       expect(formatted).toBe("$100.00 USD")
     })
+
+    it("constructs at most one Intl.NumberFormat per fraction-digit count", () => {
+      // 7 fraction digits is used by no other test in this file, so the
+      // module-level formatter cache is cold on the first run and warm after.
+      setCurrencyList([
+        { id: "USD", symbol: "$", fractionDigits: 2 },
+        { id: "XTS", symbol: "¤", fractionDigits: 7 },
+      ])
+      numberFormatSpy = jest.spyOn(Intl, "NumberFormat")
+
+      const { result } = renderHook(() => useDisplayCurrency())
+
+      const formatted = Array.from({ length: 25 }, (_, index) =>
+        result.current.formatCurrency({
+          amountInMajorUnits: index,
+          currency: "XTS",
+        }),
+      )
+
+      expect(constructionsAt(7)).toBe(1)
+      expect(formatted[0]).toBe("¤0.0000000")
+      expect(formatted[24]).toBe("¤24.0000000")
+    })
+
+    it("keeps interleaved fraction-digit counts on their own formatter", () => {
+      // The cache is keyed on fraction digits alone. Two currencies formatted
+      // alternately is what catches a key that stops distinguishing them, since
+      // both would then read back through whichever formatter was built first.
+      setCurrencyList([
+        { id: "XTA", symbol: "¤", fractionDigits: 5 },
+        { id: "XTB", symbol: "¤", fractionDigits: 6 },
+      ])
+      numberFormatSpy = jest.spyOn(Intl, "NumberFormat")
+
+      const { result } = renderHook(() => useDisplayCurrency())
+
+      const formatted = Array.from({ length: 8 }, (_, index) =>
+        result.current.formatCurrency({
+          amountInMajorUnits: 1,
+          currency: index % 2 === 0 ? "XTA" : "XTB",
+        }),
+      )
+
+      expect(formatted.filter((_, index) => index % 2 === 0)).toEqual(
+        Array(4).fill("¤1.00000"),
+      )
+      expect(formatted.filter((_, index) => index % 2 === 1)).toEqual(
+        Array(4).fill("¤1.000000"),
+      )
+      expect(constructionsAt(5)).toBe(1)
+      expect(constructionsAt(6)).toBe(1)
+    })
   })
 
   describe("getCurrencySymbol", () => {
@@ -346,6 +431,29 @@ describe("useDisplayCurrency", () => {
       const symbol = result.current.getCurrencySymbol({ currency: "JPY" })
 
       expect(symbol).toBe("JPY")
+    })
+  })
+
+  describe("hasCurrencyInfo", () => {
+    it("knows a code the list carries and not one it lacks", () => {
+      const { result } = renderHook(() => useDisplayCurrency())
+
+      expect(result.current.hasCurrencyInfo("EUR")).toBe(true)
+      expect(result.current.hasCurrencyInfo("JPY")).toBe(false)
+    })
+
+    it("knows no code while the list is still loading", () => {
+      mockUseCurrencyListQuery.mockReturnValue({
+        currencyList: [],
+        loading: true,
+        isUnavailable: false,
+        hasPendingSource: true,
+      })
+
+      const { result } = renderHook(() => useDisplayCurrency())
+
+      expect(result.current.hasCurrencyInfo("USD")).toBe(false)
+      expect(result.current.currencyListPending).toBe(true)
     })
   })
 
@@ -547,6 +655,53 @@ describe("useDisplayCurrency", () => {
         currency: DisplayCurrency,
         currencyCode: "USD",
       })
+    })
+  })
+
+  describe("moneyAmountToDisplayCurrencyString when the display cannot express an amount", () => {
+    it("shows the amount in its own unit rather than a blank", () => {
+      // The sats-only fallback: there is no rate to cross dollars into sats, so the
+      // conversion is NaN. A blank where a balance should be reads as money gone.
+      setCurrencyList([{ id: "SAT", symbol: "", fractionDigits: 0 }])
+      mockUsePriceConversion.mockReturnValue({
+        convertMoneyAmount: () => ({
+          amount: Number.NaN,
+          currency: DisplayCurrency,
+          currencyCode: "SAT",
+        }),
+        displayCurrency: "SAT",
+        toDisplayMoneyAmount: mockToDisplayMoneyAmount,
+      })
+
+      const { result } = renderHook(() => useDisplayCurrency())
+
+      expect(
+        result.current.moneyAmountToDisplayCurrencyString({
+          moneyAmount: toUsdMoneyAmount(500),
+        }),
+      ).toBe("$5.00")
+    })
+
+    it("still converts when the display can express it", () => {
+      // Anchors the negative above: the fallback must not swallow the normal path.
+      setCurrencyList([{ id: "NGN", symbol: "₦", fractionDigits: 2 }])
+      mockUsePriceConversion.mockReturnValue({
+        convertMoneyAmount: () => ({
+          amount: 150000,
+          currency: DisplayCurrency,
+          currencyCode: "NGN",
+        }),
+        displayCurrency: "NGN",
+        toDisplayMoneyAmount: mockToDisplayMoneyAmount,
+      })
+
+      const { result } = renderHook(() => useDisplayCurrency())
+
+      expect(
+        result.current.moneyAmountToDisplayCurrencyString({
+          moneyAmount: toUsdMoneyAmount(500),
+        }),
+      ).toBe("₦1,500")
     })
   })
 })

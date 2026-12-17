@@ -12,6 +12,8 @@ import {
 } from "@app/graphql/generated"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
+import { waitForStableRender } from "../helpers/wait-for-stable-render"
+
 import { ContextForScreen } from "./helper"
 
 let currentMocks: MockedResponse[] = []
@@ -56,12 +58,23 @@ jest.mock("../../app/graphql/cache", () => {
   }
 })
 
-jest.mock("@app/graphql/mocks", () => ({
-  __esModule: true,
-  get default() {
-    return currentMocks
-  },
-}))
+jest.mock("@app/graphql/mocks", () => {
+  const actual = jest.requireActual("@app/graphql/mocks")
+  return {
+    __esModule: true,
+    get default() {
+      // Spec-specific mocks first so they take precedence; the shared mocks
+      // backfill every other query fired by mounted components, keeping
+      // Apollo's MockLink warning-free.
+      return [...currentMocks, ...actual.default]
+    },
+  }
+})
+
+// Records the onPress identity handed to each row, so a test can assert the
+// screen shares one stable callback instead of a fresh closure per row —
+// a fresh closure defeats React.memo and re-renders the whole list.
+const mockOnPressIdentities: Array<(txid: string) => void> = []
 
 jest.mock("@app/components/transaction-item", () => {
   const React = jest.requireActual("react")
@@ -71,11 +84,17 @@ jest.mock("@app/components/transaction-item", () => {
     txid: string
     highlight?: boolean
     testId?: string
+    onPress?: (txid: string) => void
   }
 
-  const MemoizedTransactionItem = ({ txid, highlight, testId }: Props) => (
-    <Text testID={testId}>{`${txid}:${highlight ? "highlight" : "no-highlight"}`}</Text>
-  )
+  const MemoizedTransactionItem = ({ txid, highlight, testId, onPress }: Props) => {
+    if (onPress) {
+      mockOnPressIdentities.push(onPress)
+    }
+    return (
+      <Text testID={testId}>{`${txid}:${highlight ? "highlight" : "no-highlight"}`}</Text>
+    )
+  }
 
   return {
     __esModule: true,
@@ -237,6 +256,7 @@ const buildTransactionMocks = ({
       },
       newData: () => makeResult(edges),
     },
+    maxUsageCount: Number.POSITIVE_INFINITY,
     result: makeResult(edges),
   })
 
@@ -250,12 +270,42 @@ const buildTransactionMocks = ({
 describe("TransactionHistoryScreen", () => {
   beforeEach(() => {
     loadLocale("en")
+    mockOnPressIdentities.length = 0
   })
 
   afterEach(() => {
     cleanup()
     currentMocks = []
     currentTxLastSeen = { btcId: "", usdId: "" }
+  })
+
+  it("hands every row the same onPress callback, across re-renders", async () => {
+    currentTxLastSeen = {
+      btcId: "507f1f77bcf86cd799439010",
+      usdId: "507f1f77bcf86cd799439010",
+    }
+
+    currentMocks = buildTransactionMocks({
+      btcTxId: "507f1f77bcf86cd799439011",
+      usdTxId: "507f1f77bcf86cd799439012",
+    })
+
+    const screen = render(
+      <ContextForScreen>
+        <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
+      </ContextForScreen>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId("transaction-by-index-1")).toBeTruthy()
+    })
+
+    // Force a screen re-render: a per-row closure would be rebuilt here.
+    const dropdown = screen.getByTestId("wallet-filter-dropdown")
+    await act(() => fireEvent.press(dropdown))
+
+    expect(mockOnPressIdentities.length).toBeGreaterThan(1)
+    expect(new Set(mockOnPressIdentities).size).toBe(1)
   })
 
   it("shows all transactions by default", async () => {
@@ -298,6 +348,7 @@ describe("TransactionHistoryScreen", () => {
     await waitFor(() => {
       expect(screen.getByTestId("transaction-by-index-0")).toBeTruthy()
     })
+    await waitForStableRender(screen)
 
     const dropdown = screen.getByTestId("wallet-filter-dropdown")
     await act(() => fireEvent.press(dropdown))
@@ -306,12 +357,23 @@ describe("TransactionHistoryScreen", () => {
 
     await act(() => fireEvent.press(btcOption))
 
+    // Wait for the refetched row, then settle: the dropped row is asserted by
+    // absence, and `waitFor` alone would pass on any frame that has not
+    // rendered it *yet*.
     await waitFor(() => {
       expect(screen.getByTestId("transaction-by-index-0").props.children).toContain(
         "507f1f77bcf86cd799439011",
       )
-      expect(screen.queryByTestId("transaction-by-index-1")).toBeNull()
     })
+    await waitFor(() => {
+      expect(screen.getByTestId("transaction-by-index-0")).toBeTruthy()
+    })
+    await waitForStableRender(screen)
+
+    expect(screen.getByTestId("transaction-by-index-0").props.children).toContain(
+      "507f1f77bcf86cd799439011",
+    )
+    expect(screen.queryByTestId("transaction-by-index-1")).toBeNull()
   })
 
   it("filters only BTC by route param", async () => {
@@ -331,9 +393,7 @@ describe("TransactionHistoryScreen", () => {
       </ContextForScreen>,
     )
 
-    await waitFor(() => {
-      expect(screen.getByTestId("transaction-by-index-0")).toBeTruthy()
-    })
+    await waitForStableRender(screen)
 
     expect(screen.getByTestId("transaction-by-index-0").props.children).toContain(
       "507f1f77bcf86cd799439011",
@@ -361,6 +421,7 @@ describe("TransactionHistoryScreen", () => {
     await waitFor(() => {
       expect(screen.getByTestId("transaction-by-index-0")).toBeTruthy()
     })
+    await waitForStableRender(screen)
 
     const dropdown = screen.getByTestId("wallet-filter-dropdown")
     await act(() => fireEvent.press(dropdown))
@@ -372,8 +433,13 @@ describe("TransactionHistoryScreen", () => {
       expect(screen.getByTestId("transaction-by-index-0").props.children).toContain(
         "507f1f77bcf86cd799439012",
       )
-      expect(screen.queryByTestId("transaction-by-index-1")).toBeNull()
     })
+    await waitForStableRender(screen)
+
+    expect(screen.getByTestId("transaction-by-index-0").props.children).toContain(
+      "507f1f77bcf86cd799439012",
+    )
+    expect(screen.queryByTestId("transaction-by-index-1")).toBeNull()
   })
 
   it("highlights none when lastSeen ids are missing", async () => {
@@ -393,9 +459,21 @@ describe("TransactionHistoryScreen", () => {
     await waitFor(() => {
       expect(screen.getByTestId("transaction-by-index-0")).toBeTruthy()
     })
+    // With no lastSeen ids the screen passes through a transient highlight: the
+    // baseline materialises empty, the mapper's "never seen => highlight the
+    // newest" rule fires, then markTxSeen writes the ids into the cache and the
+    // highlight settles off again. Waiting for the rows to merely *exist* lands
+    // on whichever of those frames the machine is on, so settle the tree first.
+    await waitForStableRender(screen)
 
     expect(screen.getByTestId("transaction-by-index-0").props.children).toContain(
+      "507f1f77bcf86cd799439012",
+    )
+    expect(screen.getByTestId("transaction-by-index-0").props.children).toContain(
       "no-highlight",
+    )
+    expect(screen.getByTestId("transaction-by-index-1").props.children).toContain(
+      "507f1f77bcf86cd799439011",
     )
     expect(screen.getByTestId("transaction-by-index-1").props.children).toContain(
       "no-highlight",
@@ -422,6 +500,9 @@ describe("TransactionHistoryScreen", () => {
     await waitFor(() => {
       expect(screen.getByTestId("transaction-by-index-0")).toBeTruthy()
     })
+    // Settling first is what makes this assertion mean "the highlight survives
+    // markTxSeen writing the cache back", rather than "some frame had it".
+    await waitForStableRender(screen)
 
     // min(lastSeenBtcId,lastSeenUsdId) = ...9015 and both are unseen => highlighted
     expect(screen.getByTestId("transaction-by-index-0").props.children).toContain(
@@ -430,15 +511,5 @@ describe("TransactionHistoryScreen", () => {
     expect(screen.getByTestId("transaction-by-index-1").props.children).toContain(
       "highlight",
     )
-
-    // ensure highlight doesn't flip off after `markTxSeen` updates cache
-    await waitFor(() => {
-      expect(screen.getByTestId("transaction-by-index-0").props.children).toContain(
-        "highlight",
-      )
-      expect(screen.getByTestId("transaction-by-index-1").props.children).toContain(
-        "highlight",
-      )
-    })
   })
 })

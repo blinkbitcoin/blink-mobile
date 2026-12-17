@@ -1,10 +1,11 @@
 import { forwardRef, useImperativeHandle } from "react"
-import { View } from "react-native"
-import Icon from "react-native-vector-icons/Ionicons"
+import { TouchableOpacity, View } from "react-native"
 import { useCountUp } from "use-count-up"
 
+import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { testProps } from "@app/utils/testProps"
 import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+import { fonts } from "@app/rne-theme/fonts"
 
 type CircleProps = {
   heading: string
@@ -90,12 +91,9 @@ export const Circle = forwardRef<CircleRef, CircleProps>(
           {helpBtnModal && (
             <View style={styles.helpBtn}>
               {helpBtnModal}
-              <Icon
-                color={colors.primary}
-                name="help-circle-outline"
-                size={23}
-                onPress={helpBtnModalEnable}
-              />
+              <TouchableOpacity onPress={helpBtnModalEnable}>
+                <GaloyIcon name="question" size={23} color={colors.accent} />
+              </TouchableOpacity>
             </View>
           )}
         </View>
@@ -143,7 +141,7 @@ const useStyles = makeStyles(
         zIndex: -1,
       },
       circleValue: {
-        fontWeight: "700",
+        fontFamily: fonts.bold,
         fontSize: 48,
         minWidth: 60,
         textAlign: "center",
@@ -159,15 +157,15 @@ const useStyles = makeStyles(
       },
       circleSubtitle: {
         textAlign: "left",
-        backgroundColor: subtitleGreen ? colors._green : colors.black,
+        backgroundColor: subtitleGreen ? colors.success : colors.textOnBackground,
         borderRadius: 10,
         paddingHorizontal: 10,
         alignSelf: "flex-start",
       },
-      circleSubtitleExtra: { color: colors.black, marginTop: 4 },
+      circleSubtitleExtra: { color: colors.textOnBackground, marginTop: 4 },
       circleBubble: {
         position: "absolute",
-        backgroundColor: colors.backdropWhiter,
+        backgroundColor: colors.backdropStrong,
         top: "50%",
         left: "50%",
       },

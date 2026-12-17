@@ -2,14 +2,15 @@ import * as React from "react"
 import { useEffect } from "react"
 import { View } from "react-native"
 
-import { useNavigation } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, useTheme } from "@rn-vui/themed"
 
 import { useApolloClient } from "@apollo/client"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { updateDeviceSessionCount } from "@app/graphql/client-only-query"
-import { useAuthenticationContext } from "@app/navigation/navigation-container-wrapper"
+
+import { useUnlockScreen } from "./unlock-screen"
 
 import AppLogoDarkMode from "../../assets/logo/app-logo-dark.svg"
 import AppLogoLightMode from "../../assets/logo/blink-logo-light.svg"
@@ -28,31 +29,60 @@ export const AuthenticationCheckScreen: React.FC = () => {
   const AppLogo = mode === "dark" ? AppLogoDarkMode : AppLogoLightMode
 
   const navigation =
-    useNavigation<StackNavigationProp<RootStackParamList, "authenticationCheck">>()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, "authenticationCheck">>()
+  const route = useRoute<RouteProp<RootStackParamList, "authenticationCheck">>()
   const isAuthed = useIsAuthed()
-  const { setAppUnlocked } = useAuthenticationContext()
+
+  const isResume = route.params?.isResume ?? false
+  const { completeUnlock } = useUnlockScreen({ isResume })
 
   useEffect(() => {
     ;(async () => {
-      const isPinEnabled = await KeyStoreWrapper.getIsPinEnabled()
+      /** Fails closed, like the resume gate: a read that could not answer is
+       *  treated as enabled, so a storage fault sends the user to a lock they
+       *  can pass rather than past a lock they cannot see. */
+      const pinRead = await KeyStoreWrapper.readIsPinEnabled()
+      const isPinEnabled = pinRead.status !== "no"
+      const biometricsRead = await KeyStoreWrapper.readIsBiometricsEnabled()
+      const isBiometricsEnabled = biometricsRead.status !== "no"
 
-      if (
-        (await BiometricWrapper.isSensorAvailable()) &&
-        (await KeyStoreWrapper.getIsBiometricsEnabled())
-      ) {
+      /**
+       * A lock we inferred rather than read is not one we can promise the user
+       * can pass: the PIN screen would compare against a secret it also cannot
+       * read. The authentication screen still routes to the PIN and always shows
+       * a way out: a logout that takes the lock with it on a device that stores
+       * no wallet, and removing the wallets on one that does, where a logout
+       * would keep the lock and come straight back here.
+       */
+      const isLockUncertain =
+        pinRead.status === "failed" || biometricsRead.status === "failed"
+
+      const isBiometricPromptUsable =
+        (await BiometricWrapper.isSensorAvailable()) && isBiometricsEnabled
+
+      if (isBiometricPromptUsable || isLockUncertain) {
         navigation.replace("authentication", {
           screenPurpose: AuthenticationScreenPurpose.Authenticate,
           isPinEnabled,
+          isResume,
         })
       } else if (isPinEnabled) {
-        navigation.replace("pin", { screenPurpose: PinScreenPurpose.AuthenticatePin })
+        navigation.replace("pin", {
+          screenPurpose: PinScreenPurpose.AuthenticatePin,
+          isResume,
+        })
       } else {
-        setAppUnlocked()
-        updateDeviceSessionCount(client)
-        navigation.replace("Primary")
+        /** Only a cold start opens a device session, and only one with an account to show
+         *  owes the user the home screen: without one it lands on the landing screen, and
+         *  a resume whose lock was turned off meanwhile just steps back. */
+        completeUnlock((coldStartRoute) => {
+          const isOpeningHome = coldStartRoute === "Primary"
+          if (isOpeningHome) updateDeviceSessionCount(client)
+          navigation.replace(coldStartRoute)
+        })
       }
     })()
-  }, [isAuthed, navigation, setAppUnlocked, client])
+  }, [isAuthed, navigation, completeUnlock, client, isResume])
 
   return (
     <Screen>

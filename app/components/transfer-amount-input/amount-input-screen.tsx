@@ -1,10 +1,10 @@
 import * as React from "react"
-import { useCallback, useEffect, useReducer, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react"
 
 import { APPROXIMATE_PREFIX } from "@app/config"
 import { WalletCurrency } from "@app/graphql/generated"
 import { useDebouncedEffect } from "@app/hooks/use-debounce"
-import { CurrencyInfo, useDisplayCurrency } from "@app/hooks/use-display-currency"
+import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { ConvertMoneyAmount } from "@app/screens/send-bitcoin-screen/payment-details"
 import {
@@ -12,11 +12,12 @@ import {
   InputValues,
 } from "@app/screens/conversion-flow/use-convert-money-details"
 import {
+  formatNumberPadNumber,
+  getDisabledKeys,
+  isKeyAccepted,
   Key,
-  NumberPadNumber,
   numberPadReducer,
   NumberPadReducerActionType,
-  NumberPadReducerState,
 } from "@app/components/amount-input-screen/number-pad-reducer"
 import {
   greaterThan,
@@ -26,6 +27,10 @@ import {
 } from "@app/types/amounts"
 
 import { AmountInputScreenUI } from "./amount-input-screen-ui"
+import {
+  moneyAmountToNumberPadReducerState,
+  numberPadNumberToMoneyAmount,
+} from "@app/components/amount-input-screen/number-pad-amount"
 
 export type AmountInputScreenProps = {
   inputValues: InputValues
@@ -37,85 +42,17 @@ export type AmountInputScreenProps = {
   onSetFormattedAmount: (InputValue: InputValues) => void
   initialAmount?: MoneyAmount<WalletOrDisplayCurrency>
   focusedInput: InputField | null
-  compact?: boolean
   debounceMs?: number
   onTypingChange?: (typing: boolean, focusedId: InputField["id"] | null) => void
   onAfterRecalc?: () => void
   lockFormattingUntilBlur?: boolean
+  disabled?: boolean
 }
 
 export enum ConvertInputType {
   FROM = "fromInput",
   TO = "toInput",
   CURRENCY = "currencyInput",
-}
-
-const formatNumberPadNumber = (n: NumberPadNumber) => {
-  const { majorAmount, minorAmount, hasDecimal } = n
-  if (!majorAmount && !minorAmount && !hasDecimal) return ""
-  const formattedMajor = Number(majorAmount).toLocaleString()
-  return hasDecimal ? `${formattedMajor}.${minorAmount}` : formattedMajor
-}
-
-const numberPadNumberToMoneyAmount = ({
-  numberPadNumber,
-  currency,
-  currencyInfo,
-}: {
-  numberPadNumber: NumberPadNumber
-  currency: WalletOrDisplayCurrency
-  currencyInfo: Record<WalletOrDisplayCurrency, CurrencyInfo>
-}): MoneyAmount<WalletOrDisplayCurrency> => {
-  const { majorAmount, minorAmount } = numberPadNumber
-  const { minorUnitToMajorUnitOffset, currencyCode } = currencyInfo[currency]
-  const majorInMinor = Math.pow(10, minorUnitToMajorUnitOffset) * Number(majorAmount)
-  const slicedMinor = minorAmount.slice(0, minorUnitToMajorUnitOffset)
-  const missing = minorUnitToMajorUnitOffset - slicedMinor.length
-  const amount = majorInMinor + Number(minorAmount) * Math.pow(10, missing)
-  return { amount, currency, currencyCode }
-}
-
-const moneyAmountToNumberPadReducerState = ({
-  moneyAmount,
-  currencyInfo,
-}: {
-  moneyAmount: MoneyAmount<WalletOrDisplayCurrency>
-  currencyInfo: ReturnType<typeof useDisplayCurrency>["currencyInfo"]
-}): NumberPadReducerState => {
-  const amountString = moneyAmount.amount.toString()
-  const { minorUnitToMajorUnitOffset, showFractionDigits } =
-    currencyInfo[moneyAmount.currency]
-
-  let numberPadNumber: NumberPadNumber
-
-  if (amountString === "0") {
-    numberPadNumber = { majorAmount: "", minorAmount: "", hasDecimal: false }
-  } else if (amountString.length <= minorUnitToMajorUnitOffset) {
-    numberPadNumber = {
-      majorAmount: "0",
-      minorAmount: showFractionDigits
-        ? amountString.padStart(minorUnitToMajorUnitOffset, "0")
-        : "",
-      hasDecimal: showFractionDigits,
-    }
-  } else {
-    numberPadNumber = {
-      majorAmount: amountString.slice(
-        0,
-        amountString.length - minorUnitToMajorUnitOffset,
-      ),
-      minorAmount: showFractionDigits
-        ? amountString.slice(amountString.length - minorUnitToMajorUnitOffset)
-        : "",
-      hasDecimal: showFractionDigits && minorUnitToMajorUnitOffset > 0,
-    }
-  }
-
-  return {
-    numberPadNumber,
-    numberOfDecimalsAllowed: showFractionDigits ? minorUnitToMajorUnitOffset : 0,
-    currency: moneyAmount.currency,
-  }
 }
 
 const snapshotKey = (values: InputValues) => {
@@ -144,11 +81,11 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
   onSetFormattedAmount,
   initialAmount,
   focusedInput,
-  compact = false,
   debounceMs = 600,
   onTypingChange,
   onAfterRecalc,
   lockFormattingUntilBlur = false,
+  disabled = false,
 }) => {
   const { currencyInfo, formatMoneyAmount, zeroDisplayAmount } = useDisplayCurrency()
   const { LL } = useI18nContext()
@@ -171,6 +108,7 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
   const typingRef = useRef(false)
   const [typingState, setTypingState] = useState(false)
   const forceDebounceRef = useRef(false)
+  const chipAmountAppliedRef = useRef(false)
 
   const notifyTyping = useCallback(
     (typing: boolean) => {
@@ -188,13 +126,15 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
 
   const handleKeyPress = useCallback(
     (key: Key) => {
+      if (!isKeyAccepted(numberPadState, key)) return false
       startTyping()
       dispatchNumberPadAction({
         action: NumberPadReducerActionType.HandleKeyPress,
         payload: { key },
       })
+      return true
     },
-    [startTyping],
+    [startTyping, numberPadState],
   )
 
   const setNumberPadAmount = useCallback(
@@ -242,6 +182,7 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
     if (initialAmount) {
       setNumberPadAmount(initialAmount)
       forceDebounceRef.current = true
+      chipAmountAppliedRef.current = true
     }
   }, [initialAmount, setNumberPadAmount])
 
@@ -252,6 +193,10 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
     if (prevFocusSigRef.current === focusSig) {
       return
     }
+
+    /** Consume-once token; the initialAmount effect must stay declared before this effect so React sets it first. */
+    const chipAmountJustApplied = chipAmountAppliedRef.current
+    chipAmountAppliedRef.current = false
 
     prevFocusSigRef.current = focusSig
     skipNextRecalcRef.current = true
@@ -267,9 +212,15 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
       currencyInfo,
     })
 
+    /** Sticky until the next debounce: set on chip-apply and focus changes, cleared only when the debounce fires. */
     forceDebounceRef.current =
+      chipAmountJustApplied ||
+      forceDebounceRef.current ||
       currentAmountFromNp.amount !== focusedInput.amount.amount ||
       currentAmountFromNp.currency !== focusedInput.amount.currency
+
+    /** Number pad already holds the chip amount; bail before the focus reset and let the forced debounce re-push formatting instead of clobbering it to 0. */
+    if (chipAmountJustApplied) return
 
     setNumberPadAmount(focusedInput.amount)
 
@@ -277,7 +228,11 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
       moneyAmount: focusedInput.amount,
       currencyInfo,
     })
-    const formattedOnFocus = formatNumberPadNumber(npState.numberPadNumber)
+    const formattedOnFocus = formatNumberPadNumber({
+      ...npState,
+      currencyInfo,
+      noSuffix: true,
+    })
     const focusStates = createFocusStates(focusedIdRef.current)
     const baseValues = lastValuesRef.current || inputValues
 
@@ -339,8 +294,11 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
 
   useEffect(() => {
     if (!typingRef.current) return
-    const { numberPadNumber } = numberPadState
-    const formattedAmount = formatNumberPadNumber(numberPadNumber)
+    const formattedAmount = formatNumberPadNumber({
+      ...numberPadState,
+      currencyInfo,
+      noSuffix: true,
+    })
     const baseValues = lastValuesRef.current || inputValues
 
     const payload: InputValues = {
@@ -354,7 +312,7 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
       lastSnapshotRef.current = nextSnap
       lastValuesRef.current = payload
     }
-  }, [numberPadState, inputValues, onSetFormattedAmount])
+  }, [numberPadState, currencyInfo, inputValues, onSetFormattedAmount])
 
   useEffect(() => {
     if (skipNextRecalcRef.current) {
@@ -402,7 +360,11 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
         currencyInfo,
       })
 
-      const formattedFromPrimary = formatNumberPadNumber(primaryNpState.numberPadNumber)
+      const formattedFromPrimary = formatNumberPadNumber({
+        ...primaryNpState,
+        currencyInfo,
+        noSuffix: true,
+      })
 
       const { fromAmount, toAmount, currencyAmount } = convertToInputCurrencies(
         primaryAmount,
@@ -416,7 +378,7 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
 
       const formattedForParent = freezeFormatRef.current
         ? lastValuesRef.current?.formattedAmount ??
-          formatNumberPadNumber(numberPadState.numberPadNumber)
+          formatNumberPadNumber({ ...numberPadState, currencyInfo, noSuffix: true })
         : formattedFromPrimary
 
       const getFormattedAmount = (
@@ -467,6 +429,7 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
       onAmountChange(primaryAmount)
       notifyTyping(false)
       forceDebounceRef.current = false
+      chipAmountAppliedRef.current = false
       onAfterRecalc?.()
     },
     debounceMs,
@@ -527,12 +490,14 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
   }
 
   const errorMessage = getErrorMessage()
+  const disabledKeys = useMemo(() => getDisabledKeys(numberPadState), [numberPadState])
 
   return (
     <AmountInputScreenUI
       errorMessage={errorMessage || ""}
       onKeyPress={handleKeyPress}
-      compact={compact}
+      disabledKeys={disabledKeys}
+      disabled={disabled}
     />
   )
 }

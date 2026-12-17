@@ -5,54 +5,108 @@ import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
 import { useFeatureFlags } from "@app/config/feature-flags-context"
 import { useAppConfig } from "@app/hooks"
+import {
+  AccountOption,
+  useAccountTypeOptions,
+  ACCOUNT_OPTION_TO_FLOW,
+} from "@app/hooks/use-account-type-options"
+import { useCreationBlock } from "@app/hooks/use-creation-block"
+import { useIsMounted } from "@app/hooks/use-is-mounted"
+import { useSecretMenuTrigger } from "@app/hooks/use-secret-menu-trigger"
 import { useI18nContext } from "@app/i18n/i18n-react"
-import theme from "@app/rne-theme/theme"
+import { AccountTypeMode } from "@app/types/account"
 import { logGetStartedAction } from "@app/utils/analytics"
 import { testProps } from "@app/utils/testProps"
 
 import { useNavigation } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { Text, makeStyles, useTheme } from "@rn-vui/themed"
 
 import AppLogoDarkMode from "../../assets/logo/app-logo-dark.svg"
 import AppLogoLightMode from "../../assets/logo/blink-logo-light.svg"
 import { Screen } from "../../components/screen"
-import { RootStackParamList } from "../../navigation/stack-param-lists"
+import {
+  ChooseExperienceContinueRoute,
+  RootStackParamList,
+} from "../../navigation/stack-param-lists"
 import useAppCheckToken from "./use-device-token"
 import { PhoneLoginInitiateType } from "../phone-auth-screen"
 
 export const GetStartedScreen: React.FC = () => {
   const navigation =
-    useNavigation<StackNavigationProp<RootStackParamList, "getStarted">>()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, "getStarted">>()
 
   const styles = useStyles()
 
-  const [secretMenuCounter, setSecretMenuCounter] = React.useState(0)
-  React.useEffect(() => {
-    if (secretMenuCounter > 2) {
-      navigation.navigate("developerScreen")
-      setSecretMenuCounter(0)
-    }
-  }, [navigation, secretMenuCounter])
+  /** Reached through "Add account" this screen sits on top of an existing session, so it
+   *  owes the user a way back. A first install — and every flow that resets the stack to
+   *  this screen, like logout or account deletion — has nothing to return to. */
+  const canGoBack = navigation.canGoBack()
+  React.useLayoutEffect(() => {
+    navigation.setOptions({ headerShown: canGoBack })
+  }, [navigation, canGoBack])
+
+  const handleSecretMenuTap = useSecretMenuTrigger()
 
   const {
-    theme: { mode },
+    theme: { mode, colors },
   } = useTheme()
   const AppLogo = mode === "dark" ? AppLogoDarkMode : AppLogoLightMode
 
   const { LL } = useI18nContext()
 
-  const { deviceAccountEnabled } = useFeatureFlags()
+  const { deviceAccountEnabled, nonCustodialEnabled } = useFeatureFlags()
+  const { defaultSelected } = useAccountTypeOptions()
+  const { checkBlockReason, isChecking, isFirstSignupRuleReady } = useCreationBlock()
+  const isMounted = useIsMounted()
+  /** With several types on offer this screen only navigates, so it waits on nothing a
+   *  check would read. A build offering one type submits it here, and does. */
+  const isOptionSubmittedHere = defaultSelected !== null
+  const isCreateWaiting = isChecking || (isOptionSubmittedHere && !isFirstSignupRuleReady)
 
   const appCheckToken = useAppCheckToken({ skip: !deviceAccountEnabled })
 
-  const handleCreateAccount = () => {
+  const logCreateAccountPress = () =>
     logGetStartedAction({
       action: "create_device_account",
       createDeviceAccountEnabled: Boolean(appCheckToken),
     })
 
-    navigation.navigate("acceptTermsAndConditions", { flow: "trial" })
+  const handleCreateAccount = async () => {
+    /**
+     * Nothing has been chosen yet when several types are offered, so this screen locates
+     * nobody and leaves the region to the screen where the choice is made. A build offering
+     * a single type has no such screen, and pressing create is itself that choice.
+     */
+    if (!defaultSelected) {
+      logCreateAccountPress()
+      navigation.navigate("accountTypeSelection", { mode: AccountTypeMode.Create })
+      return
+    }
+
+    const blockReason = await checkBlockReason(defaultSelected)
+    if (!isMounted()) return
+    if (blockReason) {
+      navigation.navigate("unsupportedRegion", { reason: blockReason })
+      return
+    }
+
+    /** Logged past the refusal, so a blocked user is not counted as starting a signup. */
+    logCreateAccountPress()
+
+    /** The single offered type is submitted here rather than on the account type screen, so
+     *  this is where a self-custodial creation has to capture its region mode. Skipping to
+     *  terms would provision the account with no mode, and nothing asks again. */
+    if (defaultSelected === AccountOption.SelfCustodial) {
+      navigation.navigate("selfCustodialChooseExperience", {
+        onContinue: { route: ChooseExperienceContinueRoute.AcceptTerms },
+      })
+      return
+    }
+
+    navigation.navigate("acceptTermsAndConditions", {
+      flow: ACCOUNT_OPTION_TO_FLOW[defaultSelected],
+    })
   }
 
   const handleLogin = () => {
@@ -60,6 +114,12 @@ export const GetStartedScreen: React.FC = () => {
       action: "log_in",
       createDeviceAccountEnabled: Boolean(appCheckToken),
     })
+
+    if (nonCustodialEnabled) {
+      navigation.navigate("accountTypeSelection", { mode: AccountTypeMode.Restore })
+      return
+    }
+
     navigation.navigate("login", {
       type: PhoneLoginInitiateType.Login,
     })
@@ -74,19 +134,19 @@ export const GetStartedScreen: React.FC = () => {
   const NonProdInstanceHint =
     id === "Main" ? null : (
       <View style={styles.textInstance}>
-        <Text type={"h2"} color={theme.darkColors?._orange}>
+        <Text type={"h2"} color={colors.accent}>
           {id}
         </Text>
       </View>
     )
 
   return (
-    <Screen headerShown={false}>
+    <Screen headerShown={canGoBack}>
       <View style={styles.container}>
         {NonProdInstanceHint}
         <View style={styles.logoWrapper} pointerEvents="box-none">
           <Pressable
-            onPress={() => setSecretMenuCounter(secretMenuCounter + 1)}
+            onPress={handleSecretMenuTap}
             style={styles.logoContainer}
             {...testProps("logo-button")}
           >
@@ -97,9 +157,15 @@ export const GetStartedScreen: React.FC = () => {
           <GaloyPrimaryButton
             title={LL.GetStartedScreen.createAccount()}
             onPress={handleCreateAccount}
+            disabled={isCreateWaiting}
+            loading={isCreateWaiting}
           />
           <GaloySecondaryButton
-            title={LL.GetStartedScreen.login()}
+            title={
+              nonCustodialEnabled
+                ? LL.GetStartedScreen.loginOrRestore()
+                : LL.GetStartedScreen.login()
+            }
             onPress={handleLogin}
             containerStyle={styles.secondaryButtonContainer}
           />

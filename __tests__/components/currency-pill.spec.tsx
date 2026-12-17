@@ -12,6 +12,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
         bitcoin: () => "Bitcoin",
         dollar: () => "Dollar",
         all: () => "All",
+        card: () => "Card",
       },
     },
   }),
@@ -25,16 +26,23 @@ jest.mock("@rn-vui/themed", () => {
     useTheme: () => ({
       theme: {
         colors: {
-          white: "white",
-          _white: "_white",
-          primary: "primary",
-          _green: "_green",
-          grey3: "grey3",
+          backgroundDefault: "backgroundDefault",
+          staticWhite: "staticWhite",
+          accent: "accent",
+          staticSuccess: "staticSuccess",
+          textSecondary: "textSecondary",
+          textDisabled: "textDisabled",
+          neutral: "neutral",
           transparent: "transparent",
         },
       },
     }),
-    makeStyles: () => () => ({ container: {}, text: {} }),
+    makeStyles: () => () => ({
+      container: {},
+      text: {},
+      outlinedContainer: {},
+      outlinedText: {},
+    }),
   }
 })
 
@@ -55,5 +63,38 @@ describe("CurrencyPill", () => {
     const { getByText } = render(<CurrencyPill currency={"ALL"} label="Todos" />)
 
     expect(getByText("Todos")).toBeTruthy()
+  })
+
+  it("outlined variant renders with custom label", () => {
+    const { getByText } = render(<CurrencyPill variant="outlined" label="USD" />)
+
+    expect(getByText("USD")).toBeTruthy()
+  })
+
+  it("outlined variant renders without currency prop", () => {
+    const { getByText } = render(<CurrencyPill variant="outlined" label="SAT" />)
+
+    expect(getByText("SAT")).toBeTruthy()
+  })
+
+  it("outlined variant with BTC currency but label overrides", () => {
+    const { getByText, queryByText } = render(
+      <CurrencyPill currency={WalletCurrency.Btc} variant="outlined" label="Custom" />,
+    )
+
+    expect(getByText("Custom")).toBeTruthy()
+    expect(queryByText("Bitcoin")).toBeNull()
+  })
+
+  it("outlined variant with no label renders empty text", () => {
+    const { getByText } = render(<CurrencyPill variant="outlined" />)
+
+    expect(getByText("")).toBeTruthy()
+  })
+
+  it("renders Card label for CARD currency", () => {
+    const { getByText } = render(<CurrencyPill currency={"CARD"} />)
+
+    expect(getByText("Card")).toBeTruthy()
   })
 })

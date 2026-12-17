@@ -3,6 +3,9 @@ import { WalletCurrency } from "@app/graphql/generated"
 export const DisplayCurrency = "DisplayCurrency" as const
 export type DisplayCurrency = typeof DisplayCurrency
 
+export const CARD = "CARD" as const
+export type CardCurrency = typeof CARD
+
 export type DisplayAmount = MoneyAmount<DisplayCurrency>
 
 export type WalletOrDisplayCurrency = WalletCurrency | DisplayCurrency
@@ -65,6 +68,14 @@ export const toUsdMoneyAmount = (amount: number | undefined): UsdMoneyAmount => 
     currency: WalletCurrency.Usd,
     currencyCode: "USD",
   }
+}
+
+export const toWalletMoneyAmount = (
+  amount: number,
+  currency: WalletCurrency,
+): MoneyAmount<WalletCurrency> => {
+  if (currency === WalletCurrency.Btc) return toBtcMoneyAmount(Math.abs(amount))
+  return toUsdMoneyAmount(Math.abs(amount))
 }
 
 export const toWalletAmount = <T extends WalletCurrency>({

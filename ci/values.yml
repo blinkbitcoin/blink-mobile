@@ -12,6 +12,10 @@ git_build_number_branch: build-numbers
 
 github_private_key: ((github-blinkbitcoin.private_key))
 github_api_token: ((github-blinkbitcoin.api_token))
+#! Reads @blinkbitcoin packages from GitHub Packages: a classic PAT with read:packages and
+#! nothing else, in an entry of its own. install-deps runs every dependency's install
+#! scripts with this token in reach, so it must not be able to write anything.
+github_packages_token: ((github-packages-read.token))
 
 docker_registry: us.gcr.io/galoy-org
 docker_registry_user: ((docker-creds.username))
@@ -33,6 +37,14 @@ browserstack_android_build: ((browserstack-creds.browserstack_android_build))
 galoy_test_tokens: ((galoy-tokens.galoy_test_tokens))
 galoy_token_2: ((galoy-tokens.galoy_token_2))
 mailslurp_api_key: ((galoy-tokens.mailslurp_api_key))
+
+spark_token_identifier: ((mobile-self-custodial.spark_token_identifier))
+breez_api_key: ((mobile-self-custodial.breez_api_key))
+geo_ipify_api_key: ((mobile-ip-country-lookup.geo_ipify_api_key))
+ipinfo_api_key: ((mobile-ip-country-lookup.ipinfo_api_key))
+ipapi_api_key: ((mobile-ip-country-lookup.ipapi_api_key))
+proxycheck_api_key: ((mobile-ip-country-lookup.proxycheck_api_key))
+crashlytics_service_account_json: ((mobile-crashlytics.creds_json))
 
 android_keystore: ((android.keystore))
 fastlane_match_password: ((fastlane.match_password))

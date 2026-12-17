@@ -6,7 +6,8 @@
     "sourceMap": true,
     "baseUrl": "./",
     "paths": {
-      "@app/*": ["app/*"]
+      "@app/*": ["app/*"],
+      "@mocks/*": ["__mocks__/*"]
     },
     "types": [
       "node",
@@ -17,6 +18,5 @@
       "@types/jest"
     ]
   },
-  "exclude": ["**/*.stories.tsx"],
-  "include": ["app", "e2e", "__tests__", ".storybook"]
+  "include": ["app", "e2e", "__tests__", "__mocks__", "jest.setup-after-env.ts"]
 }

@@ -1,16 +1,20 @@
 import * as React from "react"
-import { Linking, TouchableWithoutFeedback, View } from "react-native"
+import { ActivityIndicator, Linking, Pressable, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { ScrollView } from "react-native-gesture-handler"
-import Icon from "react-native-vector-icons/Ionicons"
-
 import { useFragment } from "@apollo/client"
+import { radius } from "@app/rne-theme/radius"
+import { IconNamesType } from "@app/components/atomic/galoy-icon"
 import { GaloyIconButton } from "@app/components/atomic/galoy-icon-button"
+import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { GaloyInfo } from "@app/components/atomic/galoy-info"
+import { HiddenBalancePlaceholder } from "@app/components/hidden-balance-placeholder/hidden-balance-placeholder"
 import { TransactionDate } from "@app/components/transaction-date"
 import { useDescriptionDisplay } from "@app/components/transaction-item"
 import { DeepPartialObject } from "@app/components/transaction-item/index.types"
 import { WalletSummary } from "@app/components/wallet-summary"
+import { useActiveWallet } from "@app/hooks/use-active-wallet"
+import { useResolveTransactionAccount } from "@app/hooks/use-resolve-transaction-account"
 import {
   SettlementVia,
   TransactionFragment,
@@ -19,20 +23,38 @@ import {
   useHomeAuthedQuery,
   WalletCurrency,
 } from "@app/graphql/generated"
-import { useAppConfig, useTransactionSeenState } from "@app/hooks"
+import { useHideAmount } from "@app/graphql/hide-amount-context"
+import { useAppConfig, useClipboard, useTransactionSeenState } from "@app/hooks"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { useSelfCustodialTransactionFragments } from "@app/self-custodial/hooks/use-self-custodial-transaction-fragments"
+import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
 import { toWalletAmount } from "@app/types/amounts"
-import { toastShow } from "@app/utils/toast"
-import Clipboard from "@react-native-clipboard/clipboard"
+import { NO_TRANSACTIONS, PaymentType } from "@app/types/transaction"
 import { RouteProp, useNavigation } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { makeStyles, Text } from "@rn-vui/themed"
 
-import { IconTransaction } from "../../components/icon-transactions"
-import { Screen } from "../../components/screen"
+import { IconTransaction } from "@app/components/icon-transactions"
+import { Screen } from "@app/components/screen"
+import { staticSurface } from "@app/rne-theme/surfaces"
 import type { RootStackParamList } from "../../navigation/stack-param-lists"
 import { formatTimeToMempool, timeToMempool } from "./format-time"
+import { groupTitleGap } from "@app/rne-theme/tokens"
+import { fonts } from "@app/rne-theme/fonts"
+
+// Tappable icon action used in the detail rows (copy / open-in-explorer).
+// Built on GaloyIconButton (a Pressable) so taps register inside the
+// gesture-handler ScrollView and the icon gets pressed-state feedback —
+// unlike the previous TouchableWithoutFeedback, whose injected responder
+// props were dropped by GaloyIcon (regressed in #3703, see #3732).
+export const IconAction = ({
+  name,
+  onPress,
+}: {
+  name: IconNamesType
+  onPress: () => void
+}) => <GaloyIconButton name={name} size={22} iconOnly onPress={onPress} />
 
 const Row = ({
   entry,
@@ -57,7 +79,12 @@ const Row = ({
       {content ? (
         content
       ) : (
-        <View style={styles.valueContainer}>
+        <View
+          style={[
+            styles.valueContainer,
+            icons.length === 0 && styles.valueContainerStatic,
+          ]}
+        >
           <Text selectable={false} style={styles.value}>
             {value}
           </Text>
@@ -74,7 +101,12 @@ const Row = ({
   )
 }
 
-const typeDisplay = (instance?: SettlementVia | DeepPartialObject<SettlementVia>) => {
+export const typeDisplay = (
+  instance?: SettlementVia | DeepPartialObject<SettlementVia>,
+  selfCustodialPaymentType?: PaymentType,
+) => {
+  if (selfCustodialPaymentType === PaymentType.Spark) return "Spark"
+
   if (!instance || !instance.__typename) {
     return "Unknown"
   }
@@ -96,13 +128,11 @@ type Props = {
 }
 
 export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
-  const {
-    theme: { colors },
-  } = useTheme()
   const styles = useStyles()
   const insets = useSafeAreaInsets()
 
-  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { hideAmount, toggleHideAmount } = useHideAmount()
   const { formatMoneyAmount } = useDisplayCurrency()
   const {
     appConfig: { galoyInstance },
@@ -111,8 +141,14 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
   const { data: homeData } = useHomeAuthedQuery({ fetchPolicy: "cache-only" })
 
-  const viewInExplorer = (hash: string): Promise<Linking> =>
-    Linking.openURL(galoyInstance.blockExplorer + hash)
+  const viewInExplorer = (hash: string): Promise<Linking> => {
+    if (hash.includes("-")) {
+      // if the "hash" contains a dash then it's actually a UUID from spark
+      return Linking.openURL(galoyInstance.sparkExplorer + hash)
+    }
+
+    return Linking.openURL(galoyInstance.blockExplorer + hash)
+  }
 
   const viewInLightningDecoder = (invoice: string): Promise<Linking> =>
     Linking.openURL("https://dev.blink.sv/decode?invoice=" + invoice)
@@ -132,7 +168,35 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const [timer, setTimer] = React.useState<number>(0)
 
   const { LL, locale } = useI18nContext()
+  const { isSelfCustodial } = useActiveWallet()
+  const { allTransactions: selfCustodialAllTransactions } = useSelfCustodialWallet()
+  const { copyToClipboard } = useClipboard()
   const { formatCurrency } = useDisplayCurrency()
+
+  /** The same list home reads, so both screens resolve the same newest transaction and
+   *  therefore agree on the seen-state id they write and compare. */
+  const selfCustodialTransactions = React.useMemo(
+    () => (isSelfCustodial ? selfCustodialAllTransactions : NO_TRANSACTIONS),
+    [isSelfCustodial, selfCustodialAllTransactions],
+  )
+
+  const selfCustodialPaymentType = React.useMemo(
+    () =>
+      selfCustodialTransactions.find((transaction) => transaction.id === txid)
+        ?.paymentType,
+    [selfCustodialTransactions, txid],
+  )
+
+  const selfCustodialFragments = useSelfCustodialTransactionFragments(
+    selfCustodialTransactions,
+  )
+
+  const hasTxData = Boolean(tx) && Object.keys(tx).length > 0
+  const { status: resolveStatus, retry: retryResolve } = useResolveTransactionAccount({
+    txid,
+    hasTx: hasTxData || Boolean(selfCustodialPaymentType),
+    recipientUserId: route.params.recipientUserId,
+  })
 
   const description = useDescriptionDisplay({
     tx,
@@ -162,9 +226,16 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
       ? formatTimeToMempool(timeDiff, LL, locale)
       : ""
 
-  const { latestBtcTxId, latestUsdTxId, markTxSeen } = useTransactionSeenState(
-    homeData?.me?.defaultAccount?.id || "",
-  )
+  /**
+   * Empty for custodial, which leaves the seen state reading the cached home query;
+   * self-custodial has no such cache and must be handed its own transactions, or the
+   * screen could never tell that the one being read is the newest and mark it seen.
+   */
+  const { latestBtcTxId, latestUsdTxId, markTxSeen } = useTransactionSeenState({
+    accountId: homeData?.me?.defaultAccount?.id || "",
+    isSelfCustodial,
+    transactions: selfCustodialFragments,
+  })
 
   React.useEffect(() => {
     let intervalId: NodeJS.Timeout
@@ -202,10 +273,51 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     }
   }, [txid, tx.settlementCurrency, latestBtcTxId, latestUsdTxId, markTxSeen])
 
-  // FIXME doesn't work with storybook
-  // TODO: translation
-  if (!tx || Object.keys(tx).length === 0)
-    return <Text>{"No transaction found with this ID (should not happen)"}</Text>
+  if (!hasTxData) {
+    // Missing from the active account's cache — the resolver may be probing the
+    // other saved profiles for it (multi-account payment notifications, #3826).
+    const resolving =
+      resolveStatus === "idle" ||
+      resolveStatus === "resolving" ||
+      resolveStatus === "switching"
+    return (
+      <Screen unsafe preset="fixed">
+        <View style={[styles.outerContainer, { paddingBottom: insets.bottom }]}>
+          <View style={[styles.amountDetailsContainer, { paddingTop: insets.top }]}>
+            <View accessible={false} style={styles.closeIconContainer}>
+              <GaloyIconButton
+                name="close"
+                onPress={navigation.goBack}
+                iconOnly={true}
+                size={"large"}
+              />
+            </View>
+          </View>
+          <View style={styles.resolveContainer}>
+            {resolving ? (
+              <>
+                <ActivityIndicator size="large" />
+                <Text type="p1" style={styles.resolveText}>
+                  {LL.TransactionDetailScreen.findingAccount()}
+                </Text>
+              </>
+            ) : resolveStatus === "notFound" ? (
+              <Text type="p1" style={styles.resolveText}>
+                {LL.TransactionDetailScreen.txNotFoundInAccounts()}
+              </Text>
+            ) : (
+              <>
+                <Text type="p1" style={styles.resolveText}>
+                  {LL.TransactionDetailScreen.txLoadFailed()}
+                </Text>
+                <GaloyPrimaryButton title={LL.common.tryAgain()} onPress={retryResolve} />
+              </>
+            )}
+          </View>
+        </View>
+      </Screen>
+    )
+  }
 
   const {
     id,
@@ -278,12 +390,16 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     />
   )
 
-  const copyToClipboard = ({ content, type }: { content: string; type: string }) => {
-    Clipboard.setString(content)
-    toastShow({
-      type: "success",
-      message: LL.TransactionDetailScreen.hasBeenCopiedToClipboard({ type }),
-      LL,
+  const handleCopyToClipboard = ({
+    content,
+    type,
+  }: {
+    content: string
+    type: string
+  }) => {
+    copyToClipboard({
+      content,
+      message: LL.common.hasBeenCopiedToClipboard({ type }),
     })
   }
 
@@ -293,7 +409,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   } else if (onChainTxNotBroadcasted) {
     spendOrReceiveText = LL.TransactionDetailScreen.sending()
   } else {
-    spendOrReceiveText = LL.TransactionDetailScreen.spent()
+    spendOrReceiveText = LL.TransactionDetailScreen.sent()
   }
 
   return (
@@ -315,8 +431,25 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               pending={false}
               onChain={settlementVia?.__typename === "SettlementViaOnChain"}
             />
-            <Text type="h2">{spendOrReceiveText}</Text>
-            <Text type="h1">{displayAmount}</Text>
+            {/* Pinned to one line: leaving it unbounded lets Android re-break
+                it after the first word on a re-layout, and since the container
+                height is already fixed by the first measure pass the wrapped
+                word lands outside it and is clipped — "You sent" silently
+                renders as "You". Shrink rather than ellipsize when the line
+                genuinely doesn't fit, so a long locale stays whole under
+                accessibility font scaling instead of losing its tail. */}
+            <Text type="h2" numberOfLines={1} adjustsFontSizeToFit>
+              {spendOrReceiveText}
+            </Text>
+            <Pressable hitSlop={10} onPress={toggleHideAmount}>
+              <View style={styles.amountWrapper}>
+                {hideAmount ? (
+                  <HiddenBalancePlaceholder size="small" />
+                ) : (
+                  <Text type="h1">{displayAmount}</Text>
+                )}
+              </View>
+            </Pressable>
           </View>
         </View>
 
@@ -338,44 +471,30 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                   ""
                 }
                 icons={[
-                  <View key="explorer">
-                    <TouchableWithoutFeedback
-                      onPress={() =>
-                        viewInExplorer(
+                  <IconAction
+                    key="explorer"
+                    name="arrow-square-out"
+                    onPress={() =>
+                      viewInExplorer(
+                        ("transactionHash" in settlementVia &&
+                          settlementVia?.transactionHash) ||
+                          "",
+                      )
+                    }
+                  />,
+                  <IconAction
+                    key="copy"
+                    name="copy-paste"
+                    onPress={() =>
+                      handleCopyToClipboard({
+                        content:
                           ("transactionHash" in settlementVia &&
                             settlementVia?.transactionHash) ||
-                            "",
-                        )
-                      }
-                    >
-                      <Icon
-                        name="open-outline"
-                        size={22}
-                        color={colors.primary}
-                        style={styles.icon}
-                      />
-                    </TouchableWithoutFeedback>
-                  </View>,
-                  <View key="copy">
-                    <TouchableWithoutFeedback
-                      onPress={() =>
-                        copyToClipboard({
-                          content:
-                            ("transactionHash" in settlementVia &&
-                              settlementVia?.transactionHash) ||
-                            "",
-                          type: "Transaction Hash",
-                        })
-                      }
-                    >
-                      <Icon
-                        name="copy-outline"
-                        size={22}
-                        color={colors.primary}
-                        style={styles.icon}
-                      />
-                    </TouchableWithoutFeedback>
-                  </View>,
+                          "",
+                        type: "Transaction Hash",
+                      })
+                    }
+                  />,
                 ]}
               />
             </View>
@@ -400,23 +519,16 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             entry={LL.common.description()}
             value={description}
             icons={[
-              <View key="copy">
-                <TouchableWithoutFeedback
-                  onPress={() =>
-                    copyToClipboard({
-                      content: description || "",
-                      type: LL.common.description(),
-                    })
-                  }
-                >
-                  <Icon
-                    name="copy-outline"
-                    size={22}
-                    color={colors.primary}
-                    style={styles.icon}
-                  />
-                </TouchableWithoutFeedback>
-              </View>,
+              <IconAction
+                key="copy"
+                name="copy-paste"
+                onPress={() =>
+                  handleCopyToClipboard({
+                    content: description ?? "",
+                    type: LL.common.description(),
+                  })
+                }
+              />,
             ]}
           />
           {settlementVia?.__typename === "SettlementViaIntraLedger" && (
@@ -425,30 +537,26 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               value={settlementVia.counterPartyUsername || galoyInstance.name}
             />
           )}
-          <Row entry={LL.common.type()} value={typeDisplay(settlementVia)} />
+          <Row
+            entry={LL.common.type()}
+            value={typeDisplay(settlementVia, selfCustodialPaymentType)}
+          />
           {initiationVia?.__typename === "InitiationViaLn" &&
             initiationVia?.paymentHash && (
               <Row
                 entry="Hash"
                 value={initiationVia?.paymentHash}
                 icons={[
-                  <View key="copy">
-                    <TouchableWithoutFeedback
-                      onPress={() =>
-                        copyToClipboard({
-                          content: initiationVia?.paymentHash ?? "",
-                          type: "Hash",
-                        })
-                      }
-                    >
-                      <Icon
-                        name="copy-outline"
-                        size={22}
-                        color={colors.primary}
-                        style={styles.icon}
-                      />
-                    </TouchableWithoutFeedback>
-                  </View>,
+                  <IconAction
+                    key="copy"
+                    name="copy-paste"
+                    onPress={() =>
+                      handleCopyToClipboard({
+                        content: initiationVia?.paymentHash ?? "",
+                        type: "Hash",
+                      })
+                    }
+                  />,
                 ]}
               />
             )}
@@ -460,23 +568,16 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                 entry={LL.common.preimageProofOfPayment()}
                 value={settlementVia?.preImage}
                 icons={[
-                  <View key="copy">
-                    <TouchableWithoutFeedback
-                      onPress={() =>
-                        copyToClipboard({
-                          content: settlementVia?.preImage || "",
-                          type: LL.common.preimageProofOfPayment(),
-                        })
-                      }
-                    >
-                      <Icon
-                        name="copy-outline"
-                        size={22}
-                        color={colors.primary}
-                        style={styles.icon}
-                      />
-                    </TouchableWithoutFeedback>
-                  </View>,
+                  <IconAction
+                    key="copy"
+                    name="copy-paste"
+                    onPress={() =>
+                      handleCopyToClipboard({
+                        content: settlementVia?.preImage ?? "",
+                        type: LL.common.preimageProofOfPayment(),
+                      })
+                    }
+                  />,
                 ]}
               />
             )}
@@ -486,62 +587,41 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                 entry={LL.common.paymentRequest()}
                 value={initiationVia?.paymentRequest}
                 icons={[
-                  <View key="explorer">
-                    <TouchableWithoutFeedback
-                      onPress={() =>
-                        viewInLightningDecoder(initiationVia?.paymentRequest || "")
-                      }
-                    >
-                      <Icon
-                        name="open-outline"
-                        size={22}
-                        color={colors.primary}
-                        style={styles.icon}
-                      />
-                    </TouchableWithoutFeedback>
-                  </View>,
-                  <View key="copy">
-                    <TouchableWithoutFeedback
-                      onPress={() =>
-                        copyToClipboard({
-                          content: initiationVia?.paymentRequest ?? "",
-                          type: LL.common.paymentRequest(),
-                        })
-                      }
-                    >
-                      <Icon
-                        name="copy-outline"
-                        size={22}
-                        color={colors.primary}
-                        style={styles.icon}
-                      />
-                    </TouchableWithoutFeedback>
-                  </View>,
+                  <IconAction
+                    key="explorer"
+                    name="arrow-square-out"
+                    onPress={() =>
+                      viewInLightningDecoder(initiationVia?.paymentRequest ?? "")
+                    }
+                  />,
+                  <IconAction
+                    key="copy"
+                    name="copy-paste"
+                    onPress={() =>
+                      handleCopyToClipboard({
+                        content: initiationVia?.paymentRequest ?? "",
+                        type: LL.common.paymentRequest(),
+                      })
+                    }
+                  />,
                 ]}
               />
             )}
-          {id && (
+          {id && !isSelfCustodial && (
             <Row
               entry="Blink Internal Id"
               value={id}
               icons={[
-                <View key="copy">
-                  <TouchableWithoutFeedback
-                    onPress={() =>
-                      copyToClipboard({
-                        content: id,
-                        type: "Blink Internal Id",
-                      })
-                    }
-                  >
-                    <Icon
-                      name="copy-outline"
-                      size={22}
-                      color={colors.primary}
-                      style={styles.icon}
-                    />
-                  </TouchableWithoutFeedback>
-                </View>,
+                <IconAction
+                  key="copy"
+                  name="copy-paste"
+                  onPress={() =>
+                    handleCopyToClipboard({
+                      content: id,
+                      type: "Blink Internal Id",
+                    })
+                  }
+                />,
               ]}
             />
           )}
@@ -563,9 +643,7 @@ const useStyles = makeStyles(({ colors }) => ({
     marginVertical: 6,
   },
 
-  amountDetailsContainer: {
-    backgroundColor: colors.grey5,
-  },
+  amountDetailsContainer: staticSurface(colors),
 
   amountView: {
     alignItems: "center",
@@ -573,12 +651,20 @@ const useStyles = makeStyles(({ colors }) => ({
     transform: [{ translateY: -12 }],
   },
 
+  amountWrapper: {
+    minHeight: 36,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
   description: {
     marginBottom: 6,
   },
 
   entry: {
-    marginVertical: 4,
+    color: colors.textSecondary,
+    marginBottom: groupTitleGap,
+    marginTop: 4,
   },
 
   transactionDetailView: {
@@ -589,27 +675,36 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: "row",
     minHeight: 60,
     padding: 14,
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     alignItems: "center",
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
+  valueContainerStatic: staticSurface(colors),
   value: {
     flex: 1,
     fontSize: 14,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
   },
   valueIcons: {
     flexDirection: "row",
     alignItems: "center",
     marginLeft: 12,
+    gap: 10,
   },
   txNotBroadcast: {
     marginBottom: 16,
   },
 
-  icon: {
-    marginBottom: 2,
-    marginHorizontal: 6,
+  resolveContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+    gap: 16,
+  },
+
+  resolveText: {
+    textAlign: "center",
   },
 
   container: {

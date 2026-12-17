@@ -6,17 +6,8 @@ import { ApolloClient, gql } from "@apollo/client"
 import {
   BetaDocument,
   BetaQuery,
-  ColorSchemeDocument,
-  ColorSchemeQuery,
   CountryCodeDocument,
   CountryCodeQuery,
-  FeedbackModalShownDocument,
-  FeedbackModalShownQuery,
-  HasPromptedSetDefaultAccountDocument,
-  HiddenBalanceToolTipDocument,
-  HiddenBalanceToolTipQuery,
-  HideBalanceDocument,
-  HideBalanceQuery,
   InnerCircleValueDocument,
   InnerCircleValueQuery,
   IntroducingCirclesModalShownDocument,
@@ -33,20 +24,15 @@ import {
 } from "./generated"
 
 export default gql`
+  # Legacy read-only source for the "always hide balance" setting, which now lives in
+  # PersistentState. Kept so HideAmountContainer can adopt the value one last time for
+  # users upgrading from an older build; removable after a couple of releases.
   query hideBalance {
     hideBalance @client
   }
 
-  query hiddenBalanceToolTip {
-    hiddenBalanceToolTip @client
-  }
-
   query beta {
     beta @client
-  }
-
-  query colorScheme {
-    colorScheme @client # "system" | "light" | "dark"
   }
 
   query countryCode {
@@ -60,14 +46,6 @@ export default gql`
       latitudeDelta
       longitudeDelta
     }
-  }
-
-  query feedbackModalShown {
-    feedbackModalShown @client
-  }
-
-  query hasPromptedSetDefaultAccount {
-    hasPromptedSetDefaultAccount @client
   }
 
   query introducingCirclesModalShown {
@@ -86,6 +64,13 @@ export default gql`
     deviceSessionCount @client
   }
 
+  # Legacy read-only source for the keypad currency, which now lives in PersistentState.
+  # Kept so usePreferredAmountCurrency can still read a choice an older build left here;
+  # removable after a couple of releases.
+  query preferredAmountCurrency {
+    preferredAmountCurrency @client
+  }
+
   query txLastSeen($accountId: ID!) {
     txLastSeen(accountId: $accountId) @client {
       accountId
@@ -94,42 +79,6 @@ export default gql`
     }
   }
 `
-
-export const saveHideBalance = (
-  client: ApolloClient<unknown>,
-  status: boolean,
-): boolean => {
-  try {
-    client.writeQuery<HideBalanceQuery>({
-      query: HideBalanceDocument,
-      data: {
-        __typename: "Query",
-        hideBalance: status,
-      },
-    })
-    return status
-  } catch {
-    return false
-  }
-}
-
-export const saveHiddenBalanceToolTip = (
-  client: ApolloClient<unknown>,
-  status: boolean,
-): boolean => {
-  try {
-    client.writeQuery<HiddenBalanceToolTipQuery>({
-      query: HiddenBalanceToolTipDocument,
-      data: {
-        __typename: "Query",
-        hiddenBalanceToolTip: status,
-      },
-    })
-    return status
-  } catch {
-    return false
-  }
-}
 
 export const activateBeta = (client: ApolloClient<unknown>, status: boolean) => {
   try {
@@ -142,20 +91,6 @@ export const activateBeta = (client: ApolloClient<unknown>, status: boolean) => 
     })
   } catch {
     console.warn("impossible to update beta")
-  }
-}
-
-export const updateColorScheme = (client: ApolloClient<unknown>, colorScheme: string) => {
-  try {
-    client.writeQuery<ColorSchemeQuery>({
-      query: ColorSchemeDocument,
-      data: {
-        __typename: "Query",
-        colorScheme,
-      },
-    })
-  } catch {
-    console.warn("impossible to update color scheme")
   }
 }
 
@@ -190,34 +125,6 @@ export const updateMapLastCoords = (client: ApolloClient<unknown>, region: Regio
     })
   } catch {
     console.warn("impossible to update map last coords")
-  }
-}
-
-export const setFeedbackModalShown = (client: ApolloClient<unknown>, shown: boolean) => {
-  try {
-    client.writeQuery<FeedbackModalShownQuery>({
-      query: FeedbackModalShownDocument,
-      data: {
-        __typename: "Query",
-        feedbackModalShown: shown,
-      },
-    })
-  } catch {
-    console.warn("unable to update feedbackModalShown")
-  }
-}
-
-export const setHasPromptedSetDefaultAccount = (client: ApolloClient<unknown>) => {
-  try {
-    client.writeQuery({
-      query: HasPromptedSetDefaultAccountDocument,
-      data: {
-        __typename: "Query",
-        hasPromptedSetDefaultAccount: true,
-      },
-    })
-  } catch {
-    console.warn("impossible to update hasPromptedSetDefaultAccount")
   }
 }
 

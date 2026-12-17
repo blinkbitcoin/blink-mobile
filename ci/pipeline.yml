@@ -41,6 +41,7 @@ groups:
   - check-code
   - install-deps
   - dev-build
+  - cleanup-mac-build-worker
   - prerelease
   - prod-build
 - name: image
@@ -66,6 +67,8 @@ jobs:
       - name: bundled-deps
       run:
         path: pipeline-tasks/ci/tasks/install-deps.sh
+      params:
+        GITHUB_PACKAGES_TOKEN: #@ data.values.github_packages_token
   - put: bundled-deps
     params:
       file: bundled-deps/bundled-deps-*.tgz
@@ -86,6 +89,8 @@ jobs:
       - name: repo
       run:
         path: pipeline-tasks/ci/tasks/test-unit.sh
+      params:
+        CI: true
 
 - name: check-code
   plan:
@@ -141,9 +146,18 @@ jobs:
         MATCH_PASSWORD: #@ data.values.fastlane_match_password
         MATCH_KEYCHAIN_PASSWORD: #@ data.values.fastlane_match_keychain_password
         GITHUB_SSH_KEY: #@ data.values.github_private_key
+        GITHUB_PACKAGES_TOKEN: #@ data.values.github_packages_token
         APPSTORE_API_KEY: #@ data.values.appstore_api_key
         APPSTORE_API_KEY_ID: #@ data.values.appstore_api_key_id
         APPSTORE_ISSUER_ID: #@ data.values.appstore_issuer_id
+        SPARK_TOKEN_IDENTIFIER: #@ data.values.spark_token_identifier
+        BREEZ_API_KEY: #@ data.values.breez_api_key
+        GEO_IPIFY_API_KEY: #@ data.values.geo_ipify_api_key
+        IPINFO_API_KEY: #@ data.values.ipinfo_api_key
+        IPAPI_API_KEY: #@ data.values.ipapi_api_key
+        PROXYCHECK_API_KEY: #@ data.values.proxycheck_api_key
+        CRASHLYTICS_SERVICE_ACCOUNT_JSON: #@ data.values.crashlytics_service_account_json
+        MIN_BUILD_FREE_GB: 30
   - task: upload-to-gcs
     config:
       platform: linux
@@ -212,6 +226,27 @@ jobs:
     - put: testflight-version
       params:
         file: testflight-version/version
+
+- name: cleanup-mac-build-worker
+  serial: true
+  plan:
+  - in_parallel:
+    - get: daily
+      trigger: true
+    - get: pipeline-tasks
+  - #@ claim_lock()
+  - task: cleanup-mac-build-worker
+    tags: [ mac-m1 ]
+    ensure: #@ release_lock()
+    config:
+      platform: darwin
+      inputs:
+      - name: pipeline-tasks
+      run:
+        path: /bin/sh
+        args: [ "-c", "arch -arm64 pipeline-tasks/ci/tasks/macos-build-disk-cleanup.sh scheduled" ]
+      params:
+        MIN_BUILD_FREE_GB: 35
 
 - name: prod-build
   serial: true
@@ -285,9 +320,18 @@ jobs:
         MATCH_PASSWORD: #@ data.values.fastlane_match_password
         MATCH_KEYCHAIN_PASSWORD: #@ data.values.fastlane_match_keychain_password
         GITHUB_SSH_KEY: #@ data.values.github_private_key
+        GITHUB_PACKAGES_TOKEN: #@ data.values.github_packages_token
         APPSTORE_API_KEY: #@ data.values.appstore_api_key
         APPSTORE_API_KEY_ID: #@ data.values.appstore_api_key_id
         APPSTORE_ISSUER_ID: #@ data.values.appstore_issuer_id
+        SPARK_TOKEN_IDENTIFIER: #@ data.values.spark_token_identifier
+        BREEZ_API_KEY: #@ data.values.breez_api_key
+        GEO_IPIFY_API_KEY: #@ data.values.geo_ipify_api_key
+        IPINFO_API_KEY: #@ data.values.ipinfo_api_key
+        IPAPI_API_KEY: #@ data.values.ipapi_api_key
+        PROXYCHECK_API_KEY: #@ data.values.proxycheck_api_key
+        CRASHLYTICS_SERVICE_ACCOUNT_JSON: #@ data.values.crashlytics_service_account_json
+        MIN_BUILD_FREE_GB: 30
   - task: upload-to-gcs
     config:
       platform: linux
@@ -369,7 +413,7 @@ resources:
   type: git
   webhook_token: ((webhook.secret))
   source:
-    paths: [ yarn.lock ]
+    paths: [ yarn.lock, patches/* ]
     uri: #@ data.values.git_uri
     branch: #@ data.values.git_branch
     private_key: #@ data.values.github_private_key
@@ -423,7 +467,7 @@ resources:
 - name: daily
   type: time
   source:
-    day_of_week: 1-6
+    days: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
     start: 6:00 AM
     stop: 6:00 AM
     location: UTC
@@ -443,7 +487,7 @@ resources:
     initial_version: 0.0.1
     driver: git
     file: testflight-version
-    git_user: galoybot <bot@galoy.io>
+    git_user: blinkbitcoinbot <202112752+blinkbitcoinbot@users.noreply.github.com>
     commit_message: "release(testflight): v%version%"
     uri: #@ data.values.git_mobile_deployments_uri
     branch: #@ data.values.git_version_branch

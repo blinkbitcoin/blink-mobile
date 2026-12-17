@@ -1,18 +1,11 @@
-import {
-  CountryCode as PhoneNumberCountryCode,
-  getCountryCallingCode,
-} from "libphonenumber-js/mobile"
+import { CountryCode as PhoneNumberCountryCode } from "libphonenumber-js/mobile"
 import * as React from "react"
-import { useEffect, useRef } from "react"
-import { ActivityIndicator, View, TextInput } from "react-native"
-import CountryPicker, {
-  CountryCode,
-  DARK_THEME,
-  DEFAULT_THEME,
-  Flag,
-} from "react-native-country-picker-modal"
-import { TouchableOpacity } from "react-native-gesture-handler"
+import { useEffect, useRef, useState } from "react"
+import { ActivityIndicator, View } from "react-native"
+import { CountryCode } from "react-native-country-picker-modal"
 
+import { radius } from "@app/rne-theme/radius"
+import { CountryCodePicker } from "@app/components/phone-input/country-code-picker"
 import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyInfo } from "@app/components/atomic/galoy-info"
 import { ContactSupportButton } from "@app/components/contact-support-button/contact-support-button"
@@ -21,11 +14,13 @@ import { useAppConfig } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { testProps } from "@app/utils/testProps"
 import { RouteProp, useNavigation } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, useTheme, Text, Input } from "@rn-vui/themed"
+import type { InputRef } from "@app/types/themed-input"
 
 import { Screen } from "../../components/screen"
 import { PhoneChannelButton } from "./phone-channel-buttons"
+import { PhoneLoginInitiateType } from "./phone-login-initiate-type"
 import type { PhoneValidationStackParamList } from "../../navigation/stack-param-lists"
 import {
   ErrorType,
@@ -60,16 +55,19 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   codeTextStyle: {},
+  /** No `flex` here on purpose: the phone field beside it already takes the row's free
+   *  space, so growing this button too would split the row in half and leave the number
+   *  too narrow to read. A flag and a calling code come to a little under `minWidth` at
+   *  the default text size, so in practice the floor is the width, and what it buys is a
+   *  button that does not twitch between a "+1" and a "+503". */
   countryPickerButtonStyle: {
     minWidth: 110,
-    borderColor: colors.primary5,
-    borderWidth: 2,
-    borderRadius: 8,
+    backgroundColor: colors.surfaceInteractive,
+    borderRadius: radius.default,
     paddingHorizontal: 10,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    flex: 1,
   },
   bottom: {
     flex: 1,
@@ -84,11 +82,15 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   inputContainerStyle: {
     flex: 1,
-    borderWidth: 2,
-    borderBottomWidth: 2,
+    borderWidth: 0,
+    borderBottomWidth: 0,
     paddingHorizontal: 10,
-    borderColor: colors.primary5,
-    borderRadius: 8,
+    backgroundColor: colors.surfaceInteractive,
+    borderRadius: radius.default,
+  },
+  /** Applied to the country picker too: it always looks like the number field. */
+  fieldFocused: {
+    backgroundColor: colors.surfaceFocused,
   },
   errorContainer: {
     marginBottom: 20,
@@ -102,15 +104,7 @@ const useStyles = makeStyles(({ colors }) => ({
   loadingView: { flex: 1, justifyContent: "center", alignItems: "center" },
 }))
 
-export const PhoneLoginInitiateType = {
-  Login: "Login",
-  CreateAccount: "CreateAccount",
-} as const
-
 const DisableCountriesForAccountCreation = [""]
-
-export type PhoneLoginInitiateType =
-  (typeof PhoneLoginInitiateType)[keyof typeof PhoneLoginInitiateType]
 type PhoneLoginInitiateScreenProps = {
   route: RouteProp<PhoneValidationStackParamList, "phoneLoginInitiate">
 }
@@ -121,15 +115,17 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
 
   const styles = useStyles()
 
-  const phoneInputRef = useRef<TextInput>(null)
+  const phoneInputRef = useRef<InputRef>(null)
+  // The field autofocuses on mount, so start focused: no resting fill flashes first.
+  const [isFieldFocused, setIsFieldFocused] = useState(true)
 
   const navigation =
     useNavigation<
-      StackNavigationProp<PhoneValidationStackParamList, "phoneLoginInitiate">
+      NativeStackNavigationProp<PhoneValidationStackParamList, "phoneLoginInitiate">
     >()
 
   const {
-    theme: { colors, mode: themeMode },
+    theme: { colors },
   } = useTheme()
 
   const {
@@ -218,7 +214,7 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
     return (
       <Screen>
         <View style={styles.loadingView}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </Screen>
     )
@@ -269,47 +265,34 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
         </View>
 
         <View style={styles.inputContainer}>
-          <CountryPicker
-            theme={themeMode === "dark" ? DARK_THEME : DEFAULT_THEME}
+          <CountryCodePicker
             countryCode={
               (phoneInputInfo?.countryCode || DEFAULT_COUNTRY_CODE) as CountryCode
             }
             countryCodes={supportedCountries as CountryCode[]}
             onSelect={handleCountrySelect}
             onClose={handleCountryPickerClose}
-            renderFlagButton={({ countryCode, onOpen }) => {
-              return (
-                countryCode && (
-                  <TouchableOpacity
-                    style={styles.countryPickerButtonStyle}
-                    onPress={onOpen}
-                  >
-                    <Flag countryCode={countryCode} flagSize={24} />
-                    <Text type="p1">
-                      +{getCountryCallingCode(countryCode as PhoneNumberCountryCode)}
-                    </Text>
-                  </TouchableOpacity>
-                )
-              )
-            }}
-            withCallingCodeButton={true}
-            withFilter={true}
-            filterProps={{
-              autoFocus: true,
-            }}
-            withCallingCode={true}
+            buttonStyle={[
+              styles.countryPickerButtonStyle,
+              isFieldFocused && styles.fieldFocused,
+            ]}
           />
           <Input
             {...testProps("telephoneNumber")}
             ref={phoneInputRef}
             placeholder={PLACEHOLDER_PHONE_NUMBER}
             containerStyle={styles.inputComponentContainerStyle}
-            inputContainerStyle={styles.inputContainerStyle}
+            inputContainerStyle={[
+              styles.inputContainerStyle,
+              isFieldFocused && styles.fieldFocused,
+            ]}
             renderErrorMessage={false}
             textContentType="telephoneNumber"
             keyboardType="phone-pad"
             value={phoneInputInfo?.rawPhoneNumber}
             onChangeText={setPhoneNumber}
+            onFocus={() => setIsFieldFocused(true)}
+            onBlur={() => setIsFieldFocused(false)}
             autoFocus={true}
           />
         </View>

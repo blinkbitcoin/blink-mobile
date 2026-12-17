@@ -1,5 +1,6 @@
 import { WalletCurrency } from "@app/graphql/generated"
 import { MoneyAmount, WalletOrDisplayCurrency, toWalletAmount } from "@app/types/amounts"
+import type { SendAttemptTarget } from "@app/types/send-attempt"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import {
@@ -32,6 +33,11 @@ export const createIntraledgerPaymentDetails = <T extends WalletCurrency>(
     senderSpecifiedMemo,
     destinationSpecifiedMemo,
   } = params
+
+  // Same holder for every rebuild that leaves the money movement alone; see
+  // IdempotencyKeyRef. Setters that change the wire payload drop it instead.
+  const idempotencyKeyRef = params.idempotencyKeyRef ?? {}
+  const paramsWithKey = { ...params, idempotencyKeyRef }
 
   const memo = destinationSpecifiedMemo || senderSpecifiedMemo
   const settlementAmount = convertMoneyAmount(
@@ -114,7 +120,7 @@ export const createIntraledgerPaymentDetails = <T extends WalletCurrency>(
 
   const setConvertMoneyAmount = (newConvertMoneyAmount: ConvertMoneyAmount) => {
     return createIntraledgerPaymentDetails({
-      ...params,
+      ...paramsWithKey,
       convertMoneyAmount: newConvertMoneyAmount,
     })
   }
@@ -124,7 +130,7 @@ export const createIntraledgerPaymentDetails = <T extends WalletCurrency>(
     : {
         setMemo: (newMemo) =>
           createIntraledgerPaymentDetails({
-            ...params,
+            ...paramsWithKey,
             senderSpecifiedMemo: newMemo,
           }),
         canSetMemo: true,
@@ -133,6 +139,7 @@ export const createIntraledgerPaymentDetails = <T extends WalletCurrency>(
   const setAmount: SetAmount<T> = (newUnitOfAccountAmount) => {
     return createIntraledgerPaymentDetails({
       ...params,
+      idempotencyKeyRef: undefined,
       unitOfAccountAmount: newUnitOfAccountAmount,
     })
   }
@@ -142,9 +149,17 @@ export const createIntraledgerPaymentDetails = <T extends WalletCurrency>(
   ) => {
     return createIntraledgerPaymentDetails({
       ...params,
+      idempotencyKeyRef: undefined,
       sendingWalletDescriptor: newSendingWalletDescriptor,
     })
   }
+
+  /** A send to a Blink user is found among the wallet's sends to them. */
+  const sendAttemptTarget = (): SendAttemptTarget => ({
+    kind: "user",
+    recipientWalletId,
+    username: handle,
+  })
 
   return {
     destination: handle,
@@ -159,6 +174,11 @@ export const createIntraledgerPaymentDetails = <T extends WalletCurrency>(
     setConvertMoneyAmount,
     setAmount,
     canSetAmount: true,
+    // A Blink-to-Blink send has no fee, so 100% is the whole balance as it stands: the
+    // plain amount already sends everything, and setAmount needs no send-all mode for it.
+    canSendMax: true,
+    idempotencyKeyRef,
+    sendAttemptTarget,
     ...setMemo,
     ...sendPaymentAndGetFee,
   } as const

@@ -9,6 +9,7 @@ import {
   WalletAmount,
   WalletOrDisplayCurrency,
 } from "@app/types/amounts"
+import type { SendAttemptTarget } from "@app/types/send-attempt"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import {
@@ -25,10 +26,24 @@ import {
   PaymentDetailSendPaymentGetFee,
   PaymentDetailSetAmount,
 } from "./index.types"
+import {
+  createInvoiceSendAllGetFee,
+  createLnurlSendAllGetFee,
+  createSendAllMutation,
+  SendAllQuoteRef,
+} from "./send-all"
+
+/** A send to an invoice is found by the invoice's payment hash. */
+const invoiceTargetOf = (paymentRequest: string) => (): SendAttemptTarget => ({
+  kind: "invoice",
+  paymentRequest,
+})
 
 export type CreateNoAmountLightningPaymentDetailsParams<T extends WalletCurrency> = {
   paymentRequest: string
   unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>
+  /** Slid to 100%: the whole balance, with the fee taken out of it. */
+  sendMax?: boolean
 } & BaseCreatePaymentDetailsParams<T>
 
 export const createNoAmountLightningPaymentDetails = <T extends WalletCurrency>(
@@ -43,15 +58,23 @@ export const createNoAmountLightningPaymentDetails = <T extends WalletCurrency>(
     senderSpecifiedMemo,
   } = params
 
+  // Same holder for every rebuild that leaves the money movement alone; see
+  // IdempotencyKeyRef. Setters that change the wire payload drop it instead.
+  const idempotencyKeyRef = params.idempotencyKeyRef ?? {}
+  const paramsWithKey = { ...params, idempotencyKeyRef }
+
   const memo = destinationSpecifiedMemo || senderSpecifiedMemo
   const settlementAmount = convertMoneyAmount(
     unitOfAccountAmount,
     sendingWalletDescriptor.currency,
   )
+  // Only the Bitcoin wallet has a Lightning send-all.
+  const canSendMax = sendingWalletDescriptor.currency === WalletCurrency.Btc
+  const isSendingMax = canSendMax && Boolean(params.sendMax)
 
   const setConvertMoneyAmount = (convertMoneyAmount: ConvertMoneyAmount) => {
     return createNoAmountLightningPaymentDetails({
-      ...params,
+      ...paramsWithKey,
       convertMoneyAmount,
     })
   }
@@ -61,7 +84,25 @@ export const createNoAmountLightningPaymentDetails = <T extends WalletCurrency>(
     canGetFee: false,
   }
 
-  if (
+  if (settlementAmount?.amount && isSendingMax) {
+    const quoteRef = {}
+    sendPaymentAndGetFee = {
+      canSendPayment: true,
+      canGetFee: true,
+      getFee: createInvoiceSendAllGetFee<T>({
+        walletId: sendingWalletDescriptor.id,
+        paymentRequest,
+        quoteRef,
+      }),
+      sendPaymentMutation: createSendAllMutation({
+        walletId: sendingWalletDescriptor.id,
+        memo,
+        quoteRef,
+        idempotencyKeyRef,
+        isAmountInInvoice: false,
+      }),
+    }
+  } else if (
     settlementAmount?.amount &&
     sendingWalletDescriptor.currency === WalletCurrency.Btc
   ) {
@@ -173,10 +214,12 @@ export const createNoAmountLightningPaymentDetails = <T extends WalletCurrency>(
     }
   }
 
-  const setAmount: SetAmount<T> = (newUnitOfAccountAmount) => {
+  const setAmount: SetAmount<T> = (newUnitOfAccountAmount, newSendMax) => {
     return createNoAmountLightningPaymentDetails({
       ...params,
+      idempotencyKeyRef: undefined,
       unitOfAccountAmount: newUnitOfAccountAmount,
+      sendMax: newSendMax,
     })
   }
 
@@ -185,7 +228,7 @@ export const createNoAmountLightningPaymentDetails = <T extends WalletCurrency>(
     : {
         setMemo: (newMemo) =>
           createNoAmountLightningPaymentDetails({
-            ...params,
+            ...paramsWithKey,
             senderSpecifiedMemo: newMemo,
           }),
 
@@ -197,11 +240,15 @@ export const createNoAmountLightningPaymentDetails = <T extends WalletCurrency>(
   ) => {
     return createNoAmountLightningPaymentDetails({
       ...params,
+      idempotencyKeyRef: undefined,
       sendingWalletDescriptor: newSendingWalletDescriptor,
+      sendMax: false,
     })
   }
 
   return {
+    idempotencyKeyRef,
+    sendAttemptTarget: invoiceTargetOf(paymentRequest),
     destination: paymentRequest,
     memo,
     convertMoneyAmount,
@@ -213,6 +260,10 @@ export const createNoAmountLightningPaymentDetails = <T extends WalletCurrency>(
     sendingWalletDescriptor,
     setAmount,
     canSetAmount: true,
+    canSendMax,
+    isSendingMax,
+    isFeeIncluded: isSendingMax,
+    isBalanceCheckedBySend: isSendingMax,
     ...setMemo,
     ...sendPaymentAndGetFee,
     setSendingWalletDescriptor,
@@ -235,6 +286,11 @@ export const createAmountLightningPaymentDetails = <T extends WalletCurrency>(
     destinationSpecifiedMemo,
     senderSpecifiedMemo,
   } = params
+
+  // Same holder for every rebuild that leaves the money movement alone; see
+  // IdempotencyKeyRef. Setters that change the wire payload drop it instead.
+  const idempotencyKeyRef = params.idempotencyKeyRef ?? {}
+  const paramsWithKey = { ...params, idempotencyKeyRef }
 
   const memo = destinationSpecifiedMemo || senderSpecifiedMemo
   const settlementAmount = convertMoneyAmount(
@@ -330,7 +386,7 @@ export const createAmountLightningPaymentDetails = <T extends WalletCurrency>(
     : {
         setMemo: (newMemo) =>
           createAmountLightningPaymentDetails({
-            ...params,
+            ...paramsWithKey,
             senderSpecifiedMemo: newMemo,
           }),
 
@@ -339,7 +395,7 @@ export const createAmountLightningPaymentDetails = <T extends WalletCurrency>(
 
   const setConvertMoneyAmount = (newConvertMoneyAmount: ConvertMoneyAmount) => {
     return createAmountLightningPaymentDetails({
-      ...params,
+      ...paramsWithKey,
       convertMoneyAmount: newConvertMoneyAmount,
     })
   }
@@ -349,11 +405,14 @@ export const createAmountLightningPaymentDetails = <T extends WalletCurrency>(
   ) => {
     return createAmountLightningPaymentDetails({
       ...params,
+      idempotencyKeyRef: undefined,
       sendingWalletDescriptor: newSendingWalletDescriptor,
     })
   }
 
   return {
+    idempotencyKeyRef,
+    sendAttemptTarget: invoiceTargetOf(paymentRequest),
     destination: paymentRequest,
     destinationSpecifiedAmount: paymentRequestAmount,
     convertMoneyAmount,
@@ -382,6 +441,8 @@ export type CreateLnurlPaymentDetailsParams<T extends WalletCurrency> = {
   unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>
   successAction?: LNURLPaySuccessAction
   isMerchant: boolean
+  /** Slid to 100%: the whole balance, with the fee taken out of it. */
+  sendMax?: boolean
 } & BaseCreatePaymentDetailsParams<T>
 
 export const createLnurlPaymentDetails = <T extends WalletCurrency>(
@@ -401,20 +462,55 @@ export const createLnurlPaymentDetails = <T extends WalletCurrency>(
     isMerchant,
   } = params
 
+  // Same holder for every rebuild that leaves the money movement alone; see
+  // IdempotencyKeyRef. Setters that change the wire payload drop it instead.
+  const idempotencyKeyRef = params.idempotencyKeyRef ?? {}
+  const paramsWithKey = { ...params, idempotencyKeyRef }
+
   const destinationSpecifiedAmount =
     lnurlParams.max === lnurlParams.min ? toBtcMoneyAmount(lnurlParams.max) : undefined
   const unitOfAccountAmount =
     destinationSpecifiedAmount || unitOfAccountAmountIfDestinationAmountNotSpecified
 
   const memo = destinationSpecifiedMemo || senderSpecifiedMemo
+  // A pay request with its own amount can't be a send-all, nor can the Dollar wallet.
+  const canSendMax =
+    !destinationSpecifiedAmount && sendingWalletDescriptor.currency === WalletCurrency.Btc
+  const isSendingMax = canSendMax && Boolean(params.sendMax)
 
   let settlementAmount: WalletAmount<T>
   let sendPaymentAndGetFee: PaymentDetailSendPaymentGetFee<T> = {
     canGetFee: false,
     canSendPayment: false,
   }
+  const quoteRef: SendAllQuoteRef = {}
 
-  if (paymentRequest && paymentRequestAmount) {
+  if (isSendingMax) {
+    settlementAmount = convertMoneyAmount(
+      unitOfAccountAmount,
+      sendingWalletDescriptor.currency,
+    )
+    if (settlementAmount.amount) {
+      sendPaymentAndGetFee = {
+        canSendPayment: true,
+        canGetFee: true,
+        getFee: createLnurlSendAllGetFee<T>({
+          walletId: sendingWalletDescriptor.id,
+          lnurlParams,
+          balanceSats: settlementAmount.amount,
+          comment: lnurlParams.commentAllowed ? senderSpecifiedMemo : undefined,
+          quoteRef,
+        }),
+        sendPaymentMutation: createSendAllMutation({
+          walletId: sendingWalletDescriptor.id,
+          memo,
+          quoteRef,
+          idempotencyKeyRef,
+          isAmountInInvoice: true,
+        }),
+      }
+    }
+  } else if (paymentRequest && paymentRequestAmount) {
     const amountLightningPaymentDetails = createAmountLightningPaymentDetails({
       paymentRequest,
       paymentRequestAmount,
@@ -446,12 +542,14 @@ export const createLnurlPaymentDetails = <T extends WalletCurrency>(
       }
     : {
         canSetAmount: true,
-        setAmount: (newAmount: MoneyAmount<WalletOrDisplayCurrency>) => {
+        setAmount: (newAmount: MoneyAmount<WalletOrDisplayCurrency>, newSendMax) => {
           return createLnurlPaymentDetails({
             ...params,
+            idempotencyKeyRef: undefined,
             paymentRequest: undefined,
             paymentRequestAmount: undefined,
             unitOfAccountAmount: newAmount,
+            sendMax: newSendMax,
           })
         },
       }
@@ -459,7 +557,7 @@ export const createLnurlPaymentDetails = <T extends WalletCurrency>(
   const setMemo: PaymentDetailSetMemo<T> = {
     setMemo: (newMemo) =>
       createLnurlPaymentDetails({
-        ...params,
+        ...paramsWithKey,
         senderSpecifiedMemo: newMemo,
         destinationSpecifiedMemo: newMemo,
       }),
@@ -468,22 +566,23 @@ export const createLnurlPaymentDetails = <T extends WalletCurrency>(
 
   const setConvertMoneyAmount = (newConvertMoneyAmount: ConvertMoneyAmount) => {
     return createLnurlPaymentDetails({
-      ...params,
+      ...paramsWithKey,
       convertMoneyAmount: newConvertMoneyAmount,
     })
   }
 
   const setInvoice: SetInvoice<T> = ({ paymentRequest, paymentRequestAmount }) => {
     return createLnurlPaymentDetails({
-      ...params,
+      ...paramsWithKey,
       paymentRequest,
       paymentRequestAmount,
+      sendMax: false,
     })
   }
 
   const setSuccessAction: SetSuccessAction<T> = (newSuccessAction) => {
     return createLnurlPaymentDetails({
-      ...params,
+      ...paramsWithKey,
       successAction: newSuccessAction,
     })
   }
@@ -493,19 +592,40 @@ export const createLnurlPaymentDetails = <T extends WalletCurrency>(
   ) => {
     return createLnurlPaymentDetails({
       ...params,
+      idempotencyKeyRef: undefined,
       sendingWalletDescriptor: newSendingWalletDescriptor,
+      sendMax: false,
     })
   }
 
+  /** The invoice the send pays, read as it goes out: an LNURL send-all's comes from the
+   *  quote review stands on. */
+  const sendAttemptTarget = (): SendAttemptTarget | undefined => {
+    const sentInvoice = isSendingMax ? quoteRef.current?.paymentRequest : paymentRequest
+    if (!sentInvoice) return undefined
+    return invoiceTargetOf(sentInvoice)()
+  }
+
   return {
+    idempotencyKeyRef,
+    sendAttemptTarget,
     lnurlParams,
+    canSendMax,
+    isSendingMax,
+    isFeeIncluded: isSendingMax,
+    isBalanceCheckedBySend: isSendingMax,
+    // Invoice #2 lives in the quote, not in `paymentRequest`.
+    sentPaymentRequest: isSendingMax ? () => quoteRef.sentPaymentRequest : undefined,
+    sentSuccessAction: isSendingMax ? () => quoteRef.sentSuccessAction : undefined,
     destinationSpecifiedAmount,
     sendingWalletDescriptor,
     unitOfAccountAmount,
     paymentType: PaymentType.Lnurl,
+    paymentRequest,
     destination: lnurl,
     settlementAmount,
     memo,
+    comment: senderSpecifiedMemo,
     settlementAmountIsEstimated: sendingWalletDescriptor.currency !== WalletCurrency.Btc,
     setSendingWalletDescriptor,
     setInvoice,

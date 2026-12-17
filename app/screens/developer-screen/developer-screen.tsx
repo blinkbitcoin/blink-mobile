@@ -1,27 +1,66 @@
 import * as React from "react"
-import { Alert, DevSettings, Linking, View, Share } from "react-native"
+import {
+  Alert,
+  DevSettings,
+  Linking,
+  View,
+  Share,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from "react-native"
 import DeviceInfo from "react-native-device-info"
 import { ScrollView } from "react-native-gesture-handler"
-import InAppReview from "react-native-in-app-review"
 import { InAppBrowser } from "react-native-inappbrowser-reborn"
 
 import { gql, useApolloClient } from "@apollo/client"
 import { GaloyInput } from "@app/components/atomic/galoy-input"
-import { GALOY_INSTANCES, possibleGaloyInstanceNames } from "@app/config"
+import {
+  GALOY_INSTANCES,
+  possibleGaloyInstanceNames,
+  SPARK_EXPLORER_TX_URL,
+} from "@app/config"
+import {
+  FLAG_OVERRIDES,
+  FlagOverride,
+  setFeatureFlagOverride,
+  useFeatureFlagOverrides,
+  type FeatureFlagOverrides,
+} from "@app/config/feature-flag-overrides"
+import {
+  SEND_FAULT_MODES,
+  SendFaultMode,
+  setSendFaultMode,
+  useSendFaultMode,
+} from "@app/config/send-fault-injection"
+import {
+  OUTAGE_MODES,
+  OutageMode,
+  setSimulatedOutage,
+  useSimulatedOutage,
+  type SimulatedOutage,
+} from "@app/config/simulated-outage"
+import { isSendFaultInjectionAvailable } from "@app/graphql/send-fault-injection-link"
+import {
+  testBulletinsStore,
+  useTestBulletins,
+} from "@app/components/notifications/test-bulletins-store"
 import { activateBeta } from "@app/graphql/client-only-query"
 import { useBetaQuery, useDebugScreenQuery, useLevelQuery } from "@app/graphql/generated"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { useAppConfig } from "@app/hooks/use-app-config"
+import { cancelPendingClipboardClear } from "@app/hooks/use-clipboard"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import Clipboard from "@react-native-clipboard/clipboard"
-import crashlytics from "@react-native-firebase/crashlytics"
 import { useNavigation } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { Button, Text, makeStyles } from "@rn-vui/themed"
 
-import { Screen } from "../../components/screen"
+import { Screen } from "@app/components/screen"
 import { usePriceConversion, useSaveSessionProfile } from "@app/hooks"
+import { useI18nContext } from "@app/i18n/i18n-react"
 import useLogout from "../../hooks/use-logout"
+import { crashForTesting } from "../../utils/error-reporting"
 import { addDeviceToken } from "../../utils/notifications"
 import { testProps } from "../../utils/testProps"
 import useAppCheckToken from "../get-started-screen/use-device-token"
@@ -41,15 +80,22 @@ const usingHermes = typeof HermesInternal === "object" && HermesInternal !== nul
 
 export const DeveloperScreen: React.FC = () => {
   const styles = useStyles()
+  const { LL } = useI18nContext()
   const client = useApolloClient()
   const { usdPerSat } = usePriceConversion()
   const { logout } = useLogout()
   const { saveProfile } = useSaveSessionProfile()
 
-  const { navigate } = useNavigation<StackNavigationProp<RootStackParamList>>()
+  const { navigate } = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const testBulletins = useTestBulletins()
 
   const { appConfig, saveTokenAndInstance } = useAppConfig()
   const token = appConfig.token
+
+  const simulatedOutage = useSimulatedOutage()
+  const flagOverrides = useFeatureFlagOverrides()
+  const sendFaultMode = useSendFaultMode()
+  const canInjectSendFaults = isSendFaultInjectionAvailable(appConfig.galoyInstance.id)
 
   const { data: dataLevel } = useLevelQuery({ fetchPolicy: "cache-only" })
   const level = String(dataLevel?.me?.defaultAccount?.level)
@@ -70,9 +116,6 @@ export const DeveloperScreen: React.FC = () => {
   }, [accountId, currentGaloyInstance.fiatUrl, currentGaloyInstance.kycUrl])
 
   const [newToken, setNewToken] = React.useState(token)
-  const [hasFlowFinishedSuccessfully, setHasFlowFinishedSuccessfully] = React.useState<
-    undefined | boolean
-  >(undefined)
 
   const [newGraphqlUri, setNewGraphqlUri] = React.useState(
     currentGaloyInstance.id === "Custom" ? currentGaloyInstance.graphqlUri : "",
@@ -194,6 +237,7 @@ export const DeveloperScreen: React.FC = () => {
           lnAddressHostname: newLnAddressHostname,
           name: "Custom", // TODO: make configurable
           blockExplorer: "https://mempool.space/tx/", // TODO make configurable
+          sparkExplorer: SPARK_EXPLORER_TX_URL,
         },
         token: newToken || "",
       })
@@ -254,8 +298,7 @@ export const DeveloperScreen: React.FC = () => {
                 title="Crash test"
                 containerStyle={styles.button}
                 onPress={() => {
-                  crashlytics().log("Testing crash")
-                  crashlytics().crash()
+                  crashForTesting()
                 }}
               />
             </>
@@ -287,19 +330,90 @@ export const DeveloperScreen: React.FC = () => {
             onPress={() =>
               navigate("webView", {
                 url: urlWebView,
+                allowArbitraryUrl: true,
               })
             }
           />
-          <Text>InAppReview available: {String(InAppReview.isAvailable())}</Text>
-          <Text>result InAppReview: {String(hasFlowFinishedSuccessfully)}</Text>
+          {__DEV__ && (
+            <FeatureFlagOverrideControls
+              overrides={flagOverrides}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {__DEV__ && (
+            <SimulatedOutageControls
+              outage={simulatedOutage}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {canInjectSendFaults && (
+            <SendFaultControls
+              mode={sendFaultMode}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          <Text style={styles.textHeader}>Trigger Bulletins</Text>
           <Button
-            title="Rate us"
+            title="Onboarding Phase 1: KYC"
             containerStyle={styles.button}
-            {...testProps("Rate us")}
             onPress={() =>
-              InAppReview.RequestInAppReview().then(setHasFlowFinishedSuccessfully)
+              testBulletinsStore.add({
+                id: `test-deeplink-${Date.now()}`,
+                title: "Blink Private is here!",
+                body: "Sign up to get your Visa card and more.",
+                type: "deep-link",
+                deepLink: "card/onboarding",
+              })
             }
           />
+          <Button
+            title="Onboarding Phase 2: Investment"
+            containerStyle={styles.button}
+            onPress={() =>
+              testBulletinsStore.add({
+                id: `test-deeplink-invest-${Date.now()}`,
+                /** The title the flow's first screen shows, read from the same place so
+                 *  the test card cannot drift from it. */
+                title: LL.CardFlow.Onboarding.WelcomeInvest.welcomeMessage.title(),
+                body: "You are invited to participate in the Blink financing round. For Blink fans only.",
+                type: "deep-link",
+                deepLink: "card/onboarding/investment",
+              })
+            }
+          />
+          <Button
+            title="Onboarding Phase 3: Card Dashboard"
+            containerStyle={styles.button}
+            onPress={() =>
+              testBulletinsStore.add({
+                id: `test-deeplink-dashboard-${Date.now()}`,
+                title: "Your Card is now live!",
+                body: "You can start using it instantly.",
+                type: "deep-link",
+                deepLink: "card/onboarding/approved",
+              })
+            }
+          />
+          {testBulletins.length > 0 && (
+            <Button
+              title="Clear All Test Notifications"
+              color="red"
+              containerStyle={styles.button}
+              onPress={() => testBulletinsStore.clear()}
+            />
+          )}
           <View>
             <Text style={styles.textHeader}>{DeviceInfo.getReadableVersion()}</Text>
             <Text style={styles.textHeader}>Account info</Text>
@@ -367,6 +481,7 @@ export const DeveloperScreen: React.FC = () => {
               title="Copy access token"
               containerStyle={styles.button}
               onPress={async () => {
+                cancelPendingClipboardClear()
                 Clipboard.setString(newToken || "")
                 Alert.alert("Token copied in clipboard.")
               }}
@@ -456,6 +571,159 @@ export const DeveloperScreen: React.FC = () => {
   )
 }
 
+type OutageButtonStyles = {
+  selected: StyleProp<ViewStyle>
+  notSelected: StyleProp<ViewStyle>
+}
+
+const OUTAGE_SERVICES: ReadonlyArray<{ key: keyof SimulatedOutage; label: string }> = [
+  { key: "graphql", label: "GraphQL API" },
+  { key: "lnurlServer", label: "LNURL server" },
+]
+
+/** The controls sit outside the screen's `makeStyles` scope and need one margin. */
+const outageButtonContainer: ViewStyle = { marginVertical: 6 }
+
+const OVERRIDABLE_FLAGS: ReadonlyArray<{
+  key: keyof FeatureFlagOverrides
+  label: string
+}> = [
+  { key: "nonCustodialEnabled", label: "nonCustodialEnabled" },
+  { key: "stableBalanceEnabled", label: "stableBalanceEnabled" },
+]
+
+const FLAG_OVERRIDE_LABELS: Record<FlagOverride, string> = {
+  [FlagOverride.Default]: "Remote",
+  [FlagOverride.On]: "On",
+  [FlagOverride.Off]: "Off",
+}
+
+/**
+ * Forces the self-custodial rollout flags, which otherwise come from Remote Config and
+ * default to false — so on an emulator without Play Services the fetch fails and the
+ * self-custodial path is simply absent. "Remote" hands the flag back to whatever the
+ * fetch resolved to. Dev builds only.
+ *
+ * Read when the flag context renders, so a change applies on the next render; a reload
+ * is only needed for the parts of the app that read a flag once at startup.
+ */
+const FeatureFlagOverrideControls: React.FC<{
+  overrides: FeatureFlagOverrides
+  buttonStyles: OutageButtonStyles
+  headerStyle: StyleProp<TextStyle>
+}> = ({ overrides, buttonStyles, headerStyle }) => (
+  <View>
+    <Text style={headerStyle}>Override rollout flags</Text>
+    {OVERRIDABLE_FLAGS.map(({ key, label }) => (
+      <View key={key}>
+        <Text>{label}</Text>
+        {FLAG_OVERRIDES.map((override) => {
+          const isSelected = overrides[key] === override
+          const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected
+          return (
+            <Button
+              key={override}
+              title={FLAG_OVERRIDE_LABELS[override]}
+              onPress={() => setFeatureFlagOverride({ [key]: override })}
+              {...testProps(`flag ${key} ${override}`)}
+              buttonStyle={style}
+              titleStyle={style}
+              containerStyle={style}
+            />
+          )
+        })}
+      </View>
+    ))}
+  </View>
+)
+
+const OUTAGE_MODE_LABELS: Record<OutageMode, string> = {
+  [OutageMode.Off]: "Up",
+  [OutageMode.Refused]: "Refused",
+  [OutageMode.Unreachable]: "Timeout",
+}
+
+/**
+ * Points a service at a host that cannot answer, so the self-custodial paths that must
+ * survive an outage can be exercised without stopping a backend. Dev builds only.
+ *
+ * The GraphQL switch takes effect on the next render — the Apollo client is rebuilt from
+ * the instance's URIs. The LNURL switch reaches the SDK through its config, which is read
+ * at connect, so it needs a reload to apply to an already-connected wallet.
+ */
+const SimulatedOutageControls: React.FC<{
+  outage: SimulatedOutage
+  buttonStyles: OutageButtonStyles
+  headerStyle: StyleProp<TextStyle>
+}> = ({ outage, buttonStyles, headerStyle }) => (
+  <View>
+    <Text style={headerStyle}>Simulate Blink service outage</Text>
+    {OUTAGE_SERVICES.map(({ key, label }) => (
+      <View key={key}>
+        <Text>{label}</Text>
+        {OUTAGE_MODES.map((mode) => {
+          const isSelected = outage[key] === mode
+          const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected
+          return (
+            <Button
+              key={mode}
+              title={OUTAGE_MODE_LABELS[mode]}
+              onPress={() => setSimulatedOutage({ [key]: mode })}
+              {...testProps(`outage ${key} ${mode}`)}
+              buttonStyle={style}
+              titleStyle={style}
+              containerStyle={style}
+            />
+          )
+        })}
+      </View>
+    ))}
+    <Button
+      title="Reload (apply to the connected SDK)"
+      containerStyle={outageButtonContainer}
+      onPress={() => DevSettings.reload()}
+    />
+  </View>
+)
+
+const SEND_FAULT_MODE_LABELS: Record<SendFaultMode, string> = {
+  [SendFaultMode.Off]: "Off",
+  [SendFaultMode.DropAnswer]: "Drop the answer",
+  [SendFaultMode.FailBeforeSend]: "Fail before sending",
+  [SendFaultMode.SlowThenDrop]: "Drop the answer after 90 s",
+  [SendFaultMode.HistoryDown]: "Fail the history lookups",
+}
+
+/**
+ * Breaks custodial sends on purpose, to try on staging what the app does with a send
+ * whose outcome was lost. Dev builds against staging only; held in memory, so a relaunch
+ * turns it off.
+ */
+const SendFaultControls: React.FC<{
+  mode: SendFaultMode
+  buttonStyles: OutageButtonStyles
+  headerStyle: StyleProp<TextStyle>
+}> = ({ mode, buttonStyles, headerStyle }) => (
+  <View>
+    <Text style={headerStyle}>Break custodial sends (staging)</Text>
+    {SEND_FAULT_MODES.map((option) => {
+      const isSelected = mode === option
+      const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected
+      return (
+        <Button
+          key={option}
+          title={SEND_FAULT_MODE_LABELS[option]}
+          onPress={() => setSendFaultMode(option)}
+          {...testProps(`send fault ${option}`)}
+          buttonStyle={style}
+          titleStyle={style}
+          containerStyle={style}
+        />
+      )
+    })}
+  </View>
+)
+
 const useStyles = makeStyles(({ colors }) => ({
   button: {
     marginVertical: 6,
@@ -469,11 +737,11 @@ const useStyles = makeStyles(({ colors }) => ({
     marginVertical: 12,
   },
   selectedInstanceButton: {
-    backgroundColor: colors.grey5,
-    color: colors.white,
+    backgroundColor: colors.surfaceInteractive,
+    color: colors.backgroundDefault,
   },
   notSelectedInstanceButton: {
-    backgroundColor: colors.white,
-    color: colors.grey3,
+    backgroundColor: colors.backgroundDefault,
+    color: colors.textDisabled,
   },
 }))

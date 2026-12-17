@@ -117,6 +117,22 @@ describe("lnurl payment details", () => {
     )
   })
 
+  it("exposes the fetched bolt11 invoice as paymentRequest", () => {
+    const paymentDetails = createLnurlPaymentDetails(defaultParamsWithInvoice)
+    if (paymentDetails.paymentType !== "lnurl") {
+      throw new Error("expected an lnurl payment detail")
+    }
+    expect(paymentDetails.paymentRequest).toBe(defaultParamsWithInvoice.paymentRequest)
+  })
+
+  it("has no paymentRequest before an invoice is fetched", () => {
+    const paymentDetails = createLnurlPaymentDetails(defaultParamsWithoutInvoice)
+    if (paymentDetails.paymentType !== "lnurl") {
+      throw new Error("expected an lnurl payment detail")
+    }
+    expect(paymentDetails.paymentRequest).toBeUndefined()
+  })
+
   describe("sending from a btc wallet", () => {
     const btcSendingWalletParams = {
       ...defaultParamsWithInvoice,
@@ -232,6 +248,30 @@ describe("lnurl payment details", () => {
     const newPaymentDetails = paymentDetails.setAmount(unitOfAccountAmount)
 
     expect(newPaymentDetails.unitOfAccountAmount).toEqual(unitOfAccountAmount)
+  })
+
+  describe("comment", () => {
+    const paramsWithDescription = {
+      ...defaultParamsWithoutInvoice,
+      destinationSpecifiedMemo: "Pay to user@blink.sv",
+    }
+
+    it("sends no comment while the note shows the destination description", () => {
+      const paymentDetails = createLnurlPaymentDetails(paramsWithDescription)
+
+      expect(paymentDetails.memo).toBe("Pay to user@blink.sv")
+      expect(paymentDetails).toMatchObject({ comment: undefined })
+    })
+
+    it("sends the note the user typed as the comment", () => {
+      const paymentDetails = createLnurlPaymentDetails(paramsWithDescription)
+      if (!paymentDetails.canSetMemo) throw new Error("Memo is unable to be set")
+
+      expect(paymentDetails.setMemo("dinner")).toMatchObject({
+        memo: "dinner",
+        comment: "dinner",
+      })
+    })
   })
 
   it("can set sending wallet descriptor", () => {

@@ -1,10 +1,12 @@
 import * as React from "react"
-import { useCallback, useEffect, useReducer } from "react"
+import { useCallback, useEffect, useMemo, useReducer } from "react"
 
 import { WalletCurrency } from "@app/graphql/generated"
-import { CurrencyInfo, useDisplayCurrency } from "@app/hooks/use-display-currency"
+import { useDisplayCurrency } from "@app/hooks/use-display-currency"
+import { usePreferredAmountCurrency } from "@app/hooks/use-preferred-amount-currency"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { ConvertMoneyAmount } from "@app/screens/send-bitcoin-screen/payment-details"
+import { PreferredAmountCurrency } from "@app/store/persistent-state/preferred-amount-currency"
 import {
   DisplayCurrency,
   greaterThan,
@@ -15,126 +17,36 @@ import {
 
 import { AmountInputScreenUI } from "./amount-input-screen-ui"
 import {
+  formatNumberPadNumber,
+  getDisabledKeys,
+  isKeyAccepted,
   Key,
-  NumberPadNumber,
   numberPadReducer,
   NumberPadReducerActionType,
-  NumberPadReducerState,
 } from "./number-pad-reducer"
+import {
+  moneyAmountToNumberPadReducerState,
+  numberPadNumberToMoneyAmount,
+} from "./number-pad-amount"
 
 export type AmountInputScreenProps = {
-  goBack: () => void
   initialAmount?: MoneyAmount<WalletOrDisplayCurrency>
   setAmount?: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void
   walletCurrency: WalletCurrency
   convertMoneyAmount: ConvertMoneyAmount
   maxAmount?: MoneyAmount<WalletOrDisplayCurrency>
+  maxAmountIsBalance?: boolean
   minAmount?: MoneyAmount<WalletOrDisplayCurrency>
-  compact?: boolean
-}
-
-const formatNumberPadNumber = (numberPadNumber: NumberPadNumber) => {
-  const { majorAmount, minorAmount, hasDecimal } = numberPadNumber
-
-  if (!majorAmount && !minorAmount && !hasDecimal) {
-    return ""
-  }
-
-  const formattedMajorAmount = Number(majorAmount).toLocaleString()
-
-  if (hasDecimal) {
-    return `${formattedMajorAmount}.${minorAmount}`
-  }
-
-  return formattedMajorAmount
-}
-
-const numberPadNumberToMoneyAmount = ({
-  numberPadNumber,
-  currency,
-  currencyInfo,
-}: {
-  numberPadNumber: NumberPadNumber
-  currency: WalletOrDisplayCurrency
-  currencyInfo: Record<WalletOrDisplayCurrency, CurrencyInfo>
-}): MoneyAmount<WalletOrDisplayCurrency> => {
-  const { majorAmount, minorAmount } = numberPadNumber
-  const { minorUnitToMajorUnitOffset, currencyCode } = currencyInfo[currency]
-
-  const majorAmountInMinorUnit =
-    Math.pow(10, minorUnitToMajorUnitOffset) * Number(majorAmount)
-
-  // if minorUnitToMajorUnitOffset is 2, slice 234354 to 23
-  const slicedMinorAmount = minorAmount.slice(0, minorUnitToMajorUnitOffset)
-  // if minorAmount is 4 and minorUnitToMajorUnitOffset is 2, then missing zeros is 1
-  const minorAmountMissingZeros = minorUnitToMajorUnitOffset - slicedMinorAmount.length
-
-  const amount =
-    majorAmountInMinorUnit + Number(minorAmount) * Math.pow(10, minorAmountMissingZeros)
-
-  return {
-    amount,
-    currency,
-    currencyCode,
-  }
-}
-
-const moneyAmountToNumberPadReducerState = ({
-  moneyAmount,
-  currencyInfo,
-}: {
-  moneyAmount: MoneyAmount<WalletOrDisplayCurrency>
-  currencyInfo: ReturnType<typeof useDisplayCurrency>["currencyInfo"]
-}): NumberPadReducerState => {
-  const amountString = moneyAmount.amount.toString()
-  const { minorUnitToMajorUnitOffset, showFractionDigits } =
-    currencyInfo[moneyAmount.currency]
-
-  let numberPadNumber: NumberPadNumber
-
-  if (amountString === "0") {
-    numberPadNumber = {
-      majorAmount: "",
-      minorAmount: "",
-      hasDecimal: false,
-    }
-  } else if (amountString.length <= minorUnitToMajorUnitOffset) {
-    numberPadNumber = {
-      majorAmount: "0",
-      minorAmount: showFractionDigits
-        ? amountString.padStart(minorUnitToMajorUnitOffset, "0")
-        : "",
-      hasDecimal: showFractionDigits,
-    }
-  } else {
-    numberPadNumber = {
-      majorAmount: amountString.slice(
-        0,
-        amountString.length - minorUnitToMajorUnitOffset,
-      ),
-      minorAmount: showFractionDigits
-        ? amountString.slice(amountString.length - minorUnitToMajorUnitOffset)
-        : "",
-      hasDecimal: showFractionDigits && minorUnitToMajorUnitOffset > 0,
-    }
-  }
-
-  return {
-    numberPadNumber,
-    numberOfDecimalsAllowed: showFractionDigits ? minorUnitToMajorUnitOffset : 0,
-    currency: moneyAmount.currency,
-  }
 }
 
 export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
-  goBack,
   initialAmount,
   setAmount,
   walletCurrency,
   convertMoneyAmount,
   maxAmount,
+  maxAmountIsBalance,
   minAmount,
-  compact = false,
 }) => {
   const {
     currencyInfo,
@@ -144,11 +56,29 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
   } = useDisplayCurrency()
 
   const { LL } = useI18nContext()
+  const { preferredAmountCurrency: preferredCurrency, savePreferredAmountCurrency } =
+    usePreferredAmountCurrency()
+
+  const resolvedInitialAmount = useMemo(() => {
+    if (initialAmount && initialAmount.amount !== undefined) return initialAmount
+    if (preferredCurrency) {
+      const currency =
+        preferredCurrency === PreferredAmountCurrency.Display
+          ? DisplayCurrency
+          : walletCurrency
+      return {
+        amount: 0,
+        currency,
+        currencyCode: currencyInfo[currency].currencyCode,
+      } as MoneyAmount<WalletOrDisplayCurrency>
+    }
+    return initialAmount || zeroDisplayAmount
+  }, [initialAmount, preferredCurrency, walletCurrency, currencyInfo, zeroDisplayAmount])
 
   const [numberPadState, dispatchNumberPadAction] = useReducer(
     numberPadReducer,
     moneyAmountToNumberPadReducerState({
-      moneyAmount: initialAmount || zeroDisplayAmount,
+      moneyAmount: resolvedInitialAmount,
       currencyInfo,
     }),
   )
@@ -166,12 +96,14 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
   })
 
   const onKeyPress = (key: Key) => {
+    if (!isKeyAccepted(numberPadState, key)) return false
     dispatchNumberPadAction({
       action: NumberPadReducerActionType.HandleKeyPress,
       payload: {
         key,
       },
     })
+    return true
   }
 
   const onPaste = (keys: number) => {
@@ -202,14 +134,31 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
     [currencyInfo],
   )
 
+  const savePreferredCurrency = (currency: WalletOrDisplayCurrency) =>
+    savePreferredAmountCurrency(
+      currency === DisplayCurrency
+        ? PreferredAmountCurrency.Display
+        : PreferredAmountCurrency.Default,
+    )
+
+  /** The swap is saved as soon as it is made, as Send's keypad does, so the next keypad
+   *  opens in it even when this one is closed without setting an amount. */
   const onToggleCurrency =
     secondaryNewAmount &&
     (() => {
       setNumberPadAmount(secondaryNewAmount)
+      savePreferredCurrency(secondaryNewAmount.currency)
+    })
+
+  const onSetAmountPress =
+    setAmount &&
+    (() => {
+      savePreferredCurrency(numberPadState.currency)
+      setAmount(newPrimaryAmount)
     })
 
   useEffect(() => {
-    if (initialAmount) {
+    if (initialAmount && initialAmount.amount !== undefined) {
       setNumberPadAmount(initialAmount)
     }
   }, [initialAmount, setNumberPadAmount])
@@ -227,9 +176,10 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
       greaterThan: maxAmountInPrimaryCurrency,
     })
   ) {
-    errorMessage = LL.AmountInputScreen.maxAmountExceeded({
-      maxAmount: formatMoneyAmount({ moneyAmount: maxAmountInPrimaryCurrency }),
-    })
+    const formatted = formatMoneyAmount({ moneyAmount: maxAmountInPrimaryCurrency })
+    errorMessage = maxAmountIsBalance
+      ? LL.AmountInputScreen.exceedsAvailableBalance({ maxAmount: formatted })
+      : LL.AmountInputScreen.maxAmountExceeded({ maxAmount: formatted })
   } else if (
     minAmountInPrimaryCurrency &&
     newPrimaryAmount.amount &&
@@ -243,23 +193,30 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
     })
   }
 
+  const disabledKeys = useMemo(() => getDisabledKeys(numberPadState), [numberPadState])
+
   const primaryCurrencyInfo = currencyInfo[newPrimaryAmount.currency]
   const secondaryCurrencyInfo =
     secondaryNewAmount && currencyInfo[secondaryNewAmount.currency]
 
+  const pillLabel = (currency: WalletOrDisplayCurrency) =>
+    currency === DisplayCurrency ? currencyInfo[currency].currencyCode : currency
+
   return (
     <AmountInputScreenUI
-      primaryCurrencyCode={primaryCurrencyInfo.currencyCode}
-      primaryCurrencyFormattedAmount={formatNumberPadNumber(
-        numberPadState.numberPadNumber,
-      )}
+      primaryCurrencyCode={pillLabel(newPrimaryAmount.currency)}
+      primaryCurrencyFormattedAmount={formatNumberPadNumber({
+        ...numberPadState,
+        currencyInfo,
+      })}
       primaryCurrencySymbol={primaryCurrencyInfo.symbol}
-      secondaryCurrencyCode={secondaryCurrencyInfo?.currencyCode}
+      secondaryCurrencyCode={
+        secondaryNewAmount ? pillLabel(secondaryNewAmount.currency) : undefined
+      }
       secondaryCurrencyFormattedAmount={
         secondaryNewAmount &&
         formatMoneyAmount({
           moneyAmount: secondaryNewAmount,
-          noSuffix: true,
           noSymbol: true,
         })
       }
@@ -270,9 +227,8 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
       onClearAmount={onClear}
       onToggleCurrency={onToggleCurrency}
       setAmountDisabled={Boolean(errorMessage)}
-      onSetAmountPress={setAmount && (() => setAmount(newPrimaryAmount))}
-      goBack={goBack}
-      compact={compact}
+      onSetAmountPress={onSetAmountPress}
+      disabledKeys={disabledKeys}
     />
   )
 }

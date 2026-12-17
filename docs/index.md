@@ -49,7 +49,16 @@ yarn ios             # iOS (terminal 2)
 | Document | Description |
 |----------|-------------|
 | [Development Setup](./dev.md) | Development environment setup guide |
+| [PR Review Guide](./pr-review.md) | Review conventions, checklists, and enforced standards for pull requests |
 | [E2E Testing](./e2e-testing.md) | End-to-end testing with Detox/Appium |
+| [Android env config & R8](./android-env-config-r8.md) | Verifying `react-native-config` values survive R8 in release builds |
+| [Firebase ad libraries on Android](./android-firebase-ad-libraries.md) | Why the release build leaves out Firebase's ad libraries and how to re-audit that after a Firebase upgrade |
+| [Self-Custodial Rollout](./self-custodial-rollout.md) | Release-gate checklist for promoting a self-custodial build |
+| [Self-Custodial Backend Independence](./self-custodial-backend-independence.md) | Phased plan for keeping self-custodial usable while Blink services are down |
+| [Self-custodial wallet logs](./self-custodial-logs.md) | Where users download the Breez SDK log, what it contains, and how support reads it |
+| [Self-custodial sends, rail by rail](./self-custodial-sends.md) | How each self-custodial send is built for the SDK on each rail, for both wallets: amount unit, token, conversion, fee policy, review's fee, the check at the slide |
+| [Universal busy-state screen](./universal-busy-state-screen.md) | Shared pending/error screen (`BusyStateScreen`): caller API, route options, lifecycle, design rulings |
+| [Haptics](./haptics.md) | The `haptics` helper: intent vocabulary, per-platform feel and silent-mode rules, call sites, the import lint rule, how to add and test one |
 | [README](../README.md) | Project overview and basic instructions |
 | [Contributing](../CONTRIBUTING.MD) | Contribution guidelines |
 
@@ -133,6 +142,7 @@ yarn update-translations
 ```
 
 ### Running E2E Tests
+E2E runs locally only; no CI workflow runs it while the CI overhaul is pending.
 ```bash
 make tilt-up         # Start local backend
 yarn e2e:build ios.sim.debug
@@ -145,9 +155,10 @@ yarn e2e:test ios.sim.debug
 |----------|---------|---------|
 | `check-code.yml` | PR | Lint, type check |
 | `test.yml` | PR | Unit tests |
-| `e2e.yml` | PR | E2E tests (iOS + Android) |
 | `audit.yml` | Schedule | Security audit |
 | `codeql.yml` | PR | Code analysis |
+
+E2E tests (Detox/Appium) are not run in CI; run them locally per [E2E Testing](./e2e-testing.md).
 
 ## Backend Environments
 
@@ -173,4 +184,4 @@ yarn e2e:test ios.sim.debug
 - [Blink Website](https://blink.sv)
 - [Blink API Docs](https://dev.blink.sv)
 - [Galoy GitHub](https://github.com/GaloyMoney)
-- [Community Chat](https://chat.blink.sv)
+- [Community (Telegram)](https://t.me/blinkbtc)

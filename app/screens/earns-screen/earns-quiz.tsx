@@ -8,21 +8,23 @@ import {
   TouchableWithoutFeedback,
   Pressable,
 } from "react-native"
+import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 import { ScrollView } from "react-native-gesture-handler"
 import Modal from "react-native-modal"
 import { SafeAreaView } from "react-native-safe-area-context"
-import Icon from "react-native-vector-icons/Ionicons"
-
 import { FetchResult, gql } from "@apollo/client"
 import { QuizClaimMutation, useQuizClaimMutation } from "@app/graphql/generated"
 import { getErrorMessages } from "@app/graphql/utils"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { toastShow } from "@app/utils/toast"
 import { RouteProp, useNavigation } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { Button } from "@rn-vui/base"
 import { makeStyles, useTheme } from "@rn-vui/themed"
 
+import { GaloyIcon } from "@app/components/atomic/galoy-icon"
+import { useIsSelfCustodialAccount } from "@app/hooks/use-is-self-custodial-account"
+import { useQuizCompletions } from "@app/hooks/use-quiz-completions"
 import { CloseCross } from "../../components/close-cross"
 import { Screen } from "../../components/screen"
 import type { RootStackParamList } from "../../navigation/stack-param-lists"
@@ -38,6 +40,7 @@ import {
   skipRewardErrorCodes,
 } from "./helpers"
 import CustomModal from "@app/components/custom-modal/custom-modal"
+import { fonts } from "@app/rne-theme/fonts"
 import { ValidateQuizCodeErrorsType } from "./sections"
 
 const useStyles = makeStyles(({ colors }) => ({
@@ -53,34 +56,36 @@ const useStyles = makeStyles(({ colors }) => ({
 
   bottomContainer: {
     alignItems: "center",
-    backgroundColor: colors._white,
+    backgroundColor: colors.staticWhite,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingTop: 0,
-    shadowColor: colors.grey2,
+    shadowColor: colors.textMuted,
     shadowOpacity: 5,
     shadowRadius: 8,
   },
 
   buttonStyle: {
-    backgroundColor: colors._lightBlue,
+    backgroundColor: colors.staticBrightBlue,
     borderRadius: 32,
     width: 224,
   },
 
   completedTitleStyle: {
-    color: colors._lightBlue,
+    color: colors.staticBrightBlue,
     fontSize: 18,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
   },
 
   correctAnswerText: {
-    color: colors._green,
+    fontFamily: fonts.regular,
+    color: colors.staticSuccess,
     flex: 1,
     fontSize: 16,
   },
 
   incorrectAnswerText: {
+    fontFamily: fonts.regular,
     color: colors.error,
     fontSize: 16,
     flex: 1,
@@ -96,7 +101,7 @@ const useStyles = makeStyles(({ colors }) => ({
 
   modalBackground: {
     alignItems: "center",
-    backgroundColor: colors._white,
+    backgroundColor: colors.staticWhite,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     justifyContent: "flex-end",
@@ -115,7 +120,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   quizButtonStyle: {
-    backgroundColor: colors._lightBlue,
+    backgroundColor: colors.staticBrightBlue,
     height: 50,
     width: 50,
     borderRadius: 50,
@@ -124,13 +129,13 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   quizButtonTitleStyle: {
-    color: colors._white,
-    fontWeight: "bold",
+    color: colors.staticWhite,
+    fontFamily: fonts.bold,
     fontSize: 16,
   },
 
   quizCorrectButtonStyle: {
-    backgroundColor: colors._green,
+    backgroundColor: colors.staticSuccess,
     height: 50,
     width: 50,
     borderRadius: 50,
@@ -153,14 +158,16 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   text: {
+    fontFamily: fonts.regular,
     fontSize: 24,
-    color: colors._black,
+    color: colors.staticBlack,
   },
 
   answerChoiceText: {
+    fontFamily: fonts.regular,
     fontSize: 20,
     flex: 1,
-    color: colors._black,
+    color: colors.staticBlack,
   },
 
   textContainer: {
@@ -169,22 +176,22 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   textEarn: {
-    color: colors._darkGrey,
+    color: colors.staticDarkGrey,
     fontSize: 16,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
   },
 
   title: {
     fontSize: 32,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
     paddingBottom: 12,
-    color: colors._black,
+    color: colors.staticBlack,
   },
 
   titleStyle: {
-    color: colors._white,
+    color: colors.staticWhite,
     fontSize: 18,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
   },
 
   buttonRowWithFeedback: {
@@ -193,8 +200,9 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   modalBodyText: {
+    fontFamily: fonts.regular,
     fontSize: 17,
-    color: colors.black,
+    color: colors.textOnBackground,
     textAlign: "left",
   },
 
@@ -235,10 +243,13 @@ export const EarnQuiz = ({ route }: Props) => {
 
   const { LL } = useI18nContext()
   const quizQuestionsContent = getQuizQuestionsContent({ LL })
-  const navigation = useNavigation<StackNavigationProp<RootStackParamList, "earnsQuiz">>()
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList, "earnsQuiz">>()
 
   const [permutation] = useState<ZeroTo2[]>(shuffle([0, 1, 2]))
 
+  const isSelfCustodial = useIsSelfCustodialAccount()
+  const { markQuizCompleted } = useQuizCompletions()
   const { quizServerData } = useQuizServer()
 
   const { id, isAvailable } = route.params
@@ -360,6 +371,13 @@ export const EarnQuiz = ({ route }: Props) => {
       if (hasTriedClaim) return
       if (recordedAnswer.indexOf(0) !== -1 && !completed && !quizClaimLoading) {
         setHasTriedClaim(true)
+
+        // No backend quiz record to claim against — progress lives on the device.
+        if (isSelfCustodial) {
+          markQuizCompleted(id)
+          return
+        }
+
         const { data } = await claimQuizWrapper({ skipRewards: !isAvailable })
 
         if (data?.quizClaim?.errors?.length) {
@@ -385,11 +403,22 @@ export const EarnQuiz = ({ route }: Props) => {
         }
       }
     })()
-  }, [recordedAnswer, claimQuizWrapper, LL, completed, quizClaimLoading, hasTriedClaim])
+  }, [
+    recordedAnswer,
+    claimQuizWrapper,
+    LL,
+    completed,
+    quizClaimLoading,
+    hasTriedClaim,
+    isAvailable,
+    isSelfCustodial,
+    markQuizCompleted,
+    id,
+  ])
 
   const closeModal = () => {
     setShowModal(false)
-    navigation.navigate("Earn")
+    navigation.popTo("Primary")
   }
 
   const close = async () => {
@@ -417,14 +446,27 @@ export const EarnQuiz = ({ route }: Props) => {
         <TouchableOpacity onPress={() => addRecordedAnswer(i)}>
           <View style={styles.buttonRow}>
             <View style={buttonStyleHelper(i)}>
-              <Text style={styles.quizButtonTitleStyle}>{mappingLetter[j]}</Text>
+              <Text
+                maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                style={styles.quizButtonTitleStyle}
+              >
+                {mappingLetter[j]}
+              </Text>
             </View>
-            <Text style={styles.answerChoiceText}>{answers[i]}</Text>
+            <Text
+              maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+              style={styles.answerChoiceText}
+            >
+              {answers[i]}
+            </Text>
           </View>
         </TouchableOpacity>
         {recordedAnswer.length > 0 &&
         recordedAnswer.indexOf(i) === recordedAnswer.length - 1 ? (
-          <Text style={i === 0 ? styles.correctAnswerText : styles.incorrectAnswerText}>
+          <Text
+            maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+            style={i === 0 ? styles.correctAnswerText : styles.incorrectAnswerText}
+          >
             {feedback[i]}
           </Text>
         ) : null}
@@ -434,7 +476,7 @@ export const EarnQuiz = ({ route }: Props) => {
   })
 
   return (
-    <Screen backgroundColor={colors._lighterGrey} unsafe>
+    <Screen backgroundColor={colors.staticLighterGrey} unsafe>
       <Modal
         style={{ marginHorizontal: 0, marginBottom: 0, flexGrow: 1 }}
         isVisible={quizVisible}
@@ -451,10 +493,10 @@ export const EarnQuiz = ({ route }: Props) => {
         </View>
         <View style={styles.modalBackground}>
           <View style={{ height: 14 }}>
-            <Icon
-              name="remove"
+            <GaloyIcon
+              name="minus"
               size={72}
-              color={colors._lightGrey}
+              color={colors.staticLightGrey}
               style={{ height: 40, top: -30 }}
             />
           </View>
@@ -463,13 +505,16 @@ export const EarnQuiz = ({ route }: Props) => {
             contentContainerStyle={styles.answersView}
           >
             <Pressable style={styles.answersViewInner}>
-              <Text style={styles.title}>{question ?? title}</Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.title}>
+                {question ?? title}
+              </Text>
               {answersShuffled}
             </Pressable>
           </ScrollView>
           <View>
             {recordedAnswer.indexOf(0) === -1 ? null : (
               <Button
+                titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
                 title={LL.EarnScreen.keepDigging()}
                 type="outline"
                 onPress={async () => close()}
@@ -485,22 +530,30 @@ export const EarnQuiz = ({ route }: Props) => {
         <ScrollView persistentScrollbar showsVerticalScrollIndicator bounces>
           <View style={styles.svgContainer}>{SVGs({ name: id, theme: "dark" })}</View>
           <View style={styles.textContainer}>
-            <Text style={styles.title}>{title}</Text>
-            <Text style={styles.text}>{text}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.title}>
+              {title}
+            </Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.text}>
+              {text}
+            </Text>
           </View>
         </ScrollView>
       </SafeAreaView>
-      <CloseCross onPress={async () => close()} color={colors._darkGrey} />
+      <CloseCross onPress={async () => close()} color={colors.staticDarkGrey} />
       <SafeAreaView style={styles.bottomContainer}>
         <View style={{ paddingVertical: 12 }}>
           {(completed && (
             <>
-              <Text style={styles.textEarn}>
+              <Text
+                maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                style={styles.textEarn}
+              >
                 {isAvailable
                   ? LL.EarnScreen.quizComplete({ formattedNumber: amount })
                   : LL.EarnScreen.sectionsCompleted()}
               </Text>
               <Button
+                titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
                 title={LL.EarnScreen.reviewQuiz()}
                 type="clear"
                 titleStyle={styles.completedTitleStyle}
@@ -509,6 +562,7 @@ export const EarnQuiz = ({ route }: Props) => {
             </>
           )) || (
             <Button
+              titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
               title={
                 isAvailable
                   ? LL.EarnScreen.earnSats({
@@ -527,10 +581,13 @@ export const EarnQuiz = ({ route }: Props) => {
         isVisible={showModal}
         toggleModal={closeModal}
         title={getModalErrorMessages(quizErrorCode as ValidateQuizCodeErrorsType).title}
-        backgroundModalColor={colors.white}
+        backgroundModalColor={colors.backgroundDefault}
         body={
           <View style={styles.modalBody}>
-            <Text style={styles.modalBodyText}>
+            <Text
+              maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+              style={styles.modalBodyText}
+            >
               {getModalErrorMessages(quizErrorCode as ValidateQuizCodeErrorsType).message}
             </Text>
           </View>

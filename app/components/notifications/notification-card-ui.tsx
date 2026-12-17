@@ -5,14 +5,20 @@ import { makeStyles, useTheme, Text } from "@rn-vui/themed"
 
 import { GaloyIcon, IconNamesType } from "../atomic/galoy-icon"
 import { GaloyIconButton } from "../atomic/galoy-icon-button"
+import { GaloyPrimaryButton } from "../atomic/galoy-primary-button"
+
+import { radius } from "@app/rne-theme/radius"
+import { fonts } from "@app/rne-theme/fonts"
 
 export type NotificationCardUIProps = {
   title: string
   text: string
   icon?: IconNamesType
-  action: () => Promise<void>
+  /** Omitting the action renders an inert card: no press feedback, no button role. */
+  action?: () => void | Promise<void>
   loading?: boolean
   dismissAction?: () => void
+  buttonLabel?: string
 }
 
 export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
@@ -22,8 +28,8 @@ export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
   action,
   loading,
   dismissAction,
+  buttonLabel,
 }) => {
-  const iconName = icon || "pencil"
   const styles = useStyles()
   const {
     theme: { colors },
@@ -32,75 +38,126 @@ export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
   if (loading) {
     return (
       <TouchableOpacity style={styles.loadingButtonContainer}>
-        <ActivityIndicator size="small" color={colors.primary} />
+        <ActivityIndicator size="small" color={colors.accent} />
       </TouchableOpacity>
     )
   }
 
-  return (
-    <TouchableOpacity style={styles.buttonContainer} onPress={action}>
-      <View style={styles.viewHeader}>
-        <View style={styles.leftIconContainer}>
-          <GaloyIcon name={iconName} color={colors.primary} size={24} />
+  const content = (
+    <>
+      <View style={styles.contentSection}>
+        <View style={styles.contentRow}>
+          {icon && (
+            <View style={styles.leftIconContainer}>
+              <GaloyIcon name={icon} color={colors.accent} size={24} />
+            </View>
+          )}
+          <View style={styles.textColumn}>
+            <Text type="p3" bold>
+              {title}
+            </Text>
+            <Text type="p3" style={styles.bodyText}>
+              {text}
+            </Text>
+          </View>
+          {dismissAction && (
+            <GaloyIconButton
+              name="close"
+              size={"small"}
+              iconOnly={true}
+              onPress={dismissAction}
+            />
+          )}
         </View>
-
-        <Text type={"p1"} bold style={styles.titleStyle}>
-          {title}
-        </Text>
-        <View style={styles.rightIconContainer}>
-          <GaloyIconButton
-            name="close"
-            size={"small"}
-            iconOnly={true}
-            onPress={dismissAction}
+      </View>
+      {action && buttonLabel && (
+        <View style={[styles.buttonActionContainer, icon && styles.buttonWithIcon]}>
+          <GaloyPrimaryButton
+            title={buttonLabel}
+            onPress={action}
+            containerStyle={styles.bulletinButtonContainer}
+            buttonStyle={styles.bulletinButtonStyle}
+            titleStyle={styles.bulletinButtonTitle}
           />
         </View>
-      </View>
-      <View style={styles.textContainer}>
-        <Text type={"p2"}>{text}</Text>
-      </View>
+      )}
+    </>
+  )
+
+  /** No action means a text-only card: a plain View, so it never gives press feedback
+   *  or announces as a button to screen readers. */
+  if (!action) {
+    return <View style={styles.buttonContainer}>{content}</View>
+  }
+
+  return (
+    <TouchableOpacity style={styles.buttonContainer} onPress={action}>
+      {content}
     </TouchableOpacity>
   )
 }
 
 const useStyles = makeStyles(({ colors }) => ({
   buttonContainer: {
-    padding: 12,
-    backgroundColor: colors.grey5,
-    borderRadius: 12,
-    minHeight: 100,
-    columnGap: 15,
+    backgroundColor: colors.surfaceInteractive,
+    borderRadius: radius.default,
     flexDirection: "column",
   },
-  titleStyle: {
+  contentSection: {
+    paddingVertical: 14,
+    flexDirection: "column",
+    alignItems: "flex-start",
+    alignSelf: "stretch",
+  },
+  contentRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    paddingLeft: 14,
+    paddingRight: 10,
+    gap: 14,
+  },
+  textColumn: {
     flex: 1,
+    flexDirection: "column",
+    alignItems: "stretch",
+    justifyContent: "center",
   },
   leftIconContainer: {
-    width: 40,
     justifyContent: "flex-start",
     flexDirection: "row",
   },
-  rightIconContainer: {
-    width: 40,
-    justifyContent: "flex-end",
-    flexDirection: "row",
-  },
-  viewHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
   loadingButtonContainer: {
     flexDirection: "column",
-    padding: 12,
-    backgroundColor: colors.grey5,
-    borderRadius: 12,
-    minHeight: 100,
-    columnGap: 15,
+    padding: 14,
+    backgroundColor: colors.surfaceInteractive,
+    borderRadius: radius.default,
+    minHeight: 80,
     justifyContent: "center",
     alignItems: "center",
   },
-  textContainer: {
-    flexGrow: 1,
-    paddingHorizontal: 40,
+  bodyText: {
+    color: colors.textMuted,
+  },
+  buttonActionContainer: {
+    paddingHorizontal: 14,
+    paddingBottom: 10,
+  },
+  buttonWithIcon: {
+    paddingLeft: 52,
+  },
+  bulletinButtonContainer: {
+    alignSelf: "flex-start",
+  },
+  bulletinButtonStyle: {
+    minHeight: 36,
+    paddingHorizontal: 20,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  bulletinButtonTitle: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontFamily: fonts.bold,
+    color: colors.textOnAccent,
   },
 }))

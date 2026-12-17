@@ -1,18 +1,21 @@
 import * as React from "react"
 import { useState } from "react"
-import { Dimensions, Text, View, Alert } from "react-native"
+import { Text, useWindowDimensions, View, Alert } from "react-native"
+import { HeaderTitle } from "@react-navigation/elements"
+import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 import { TouchableOpacity } from "react-native-gesture-handler"
 import { useSharedValue } from "react-native-reanimated"
 import Carousel from "react-native-reanimated-carousel"
-import Icon from "react-native-vector-icons/Ionicons"
-
+import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { PaginationItem } from "@app/components/pagination"
 import { useLevel } from "@app/graphql/level-context"
+import { useIsSelfCustodialAccount } from "@app/hooks/use-is-self-custodial-account"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RouteProp, useIsFocused, useNavigation } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { Button } from "@rn-vui/base"
-import { makeStyles, useTheme } from "@rn-vui/themed"
+import { Colors, makeStyles, useTheme } from "@rn-vui/themed"
+import { fonts } from "@app/rne-theme/fonts"
 
 import { Screen } from "../../components/screen"
 import type { RootStackParamList } from "../../navigation/stack-param-lists"
@@ -23,8 +26,6 @@ import {
   getCardsFromSection,
   getQuizQuestionsContent,
 } from "./helpers"
-
-const { width: screenWidth } = Dimensions.get("window")
 
 export type QuizQuestion = {
   id: string
@@ -53,15 +54,13 @@ export type QuizSectionContent = {
   content: QuizQuestionContent[]
 }
 
-const svgWidth = screenWidth
-
-const useStyles = makeStyles(({ colors }) => ({
+const useStyles = makeStyles(({ colors }, { screenWidth }: { screenWidth: number }) => ({
   container: {
     alignItems: "center",
     flex: 1,
   },
   buttonStyleDisabled: {
-    backgroundColor: colors._white,
+    backgroundColor: colors.staticWhite,
     borderRadius: 24,
     marginHorizontal: 60,
     marginVertical: 32,
@@ -78,15 +77,15 @@ const useStyles = makeStyles(({ colors }) => ({
   icon: { paddingRight: 12, paddingTop: 3 },
 
   item: {
-    backgroundColor: colors._lightBlue,
+    backgroundColor: colors.staticBrightBlue,
     borderRadius: 16,
-    width: svgWidth,
+    width: screenWidth,
   },
 
   itemTitle: {
-    color: colors._white,
+    color: colors.staticWhite,
     fontSize: 20,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
     height: 72,
     marginHorizontal: 24,
     textAlign: "center",
@@ -95,36 +94,38 @@ const useStyles = makeStyles(({ colors }) => ({
   svgContainer: { paddingVertical: 12 },
 
   textButton: {
-    backgroundColor: colors._white,
+    backgroundColor: colors.staticWhite,
     borderRadius: 24,
     marginHorizontal: 60,
     marginVertical: 32,
   },
 
   titleStyle: {
-    color: colors._lightBlue,
-    fontWeight: "bold",
+    color: colors.staticBrightBlue,
+    fontFamily: fonts.bold,
   },
 
   titleStyleDisabled: {
-    color: colors._lightBlue,
+    color: colors.staticBrightBlue,
   },
 
   titleStyleFulfilled: {
-    color: colors._white,
+    color: colors.staticWhite,
+    fontFamily: fonts.bold,
   },
 
   unlock: {
     alignSelf: "center",
-    color: colors._white,
+    color: colors.staticWhite,
     fontSize: 16,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
     textAlign: "center",
   },
 
   unlockQuestion: {
+    fontFamily: fonts.regular,
     alignSelf: "center",
-    color: colors._white,
+    color: colors.staticWhite,
     fontSize: 16,
     paddingTop: 18,
   },
@@ -160,16 +161,35 @@ type Props = {
   route: RouteProp<RootStackParamList, "earnsSection">
 }
 
+// The header sits on the section's fixed blue backdrop, so it never inverts.
+const earnsHeaderTitleStyle = { fontFamily: fonts.bold, fontSize: 18 }
+
+const renderEarnsHeaderTitle = (props: { children: string; tintColor?: string }) => (
+  <HeaderTitle
+    {...props}
+    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+    style={earnsHeaderTitleStyle}
+  />
+)
+
+export const earnSectionHeaderOptions = (colors: Colors) => ({
+  headerStyle: { backgroundColor: colors.staticBlue },
+  headerTintColor: colors.staticWhite,
+  headerTitle: renderEarnsHeaderTitle,
+})
+
 export const EarnSection = ({ route }: Props) => {
   const {
     theme: { colors },
   } = useTheme()
-  const styles = useStyles()
+  const { width: screenWidth } = useWindowDimensions()
+  const styles = useStyles({ screenWidth })
 
   const navigation =
-    useNavigation<StackNavigationProp<RootStackParamList, "earnsSection">>()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, "earnsSection">>()
 
   const { isAtLeastLevelOne } = useLevel()
+  const isSelfCustodial = useIsSelfCustodialAccount()
 
   const { LL } = useI18nContext()
   const quizQuestionsContent = getQuizQuestionsContent({ LL })
@@ -211,7 +231,11 @@ export const EarnSection = ({ route }: Props) => {
   }, [navigation, sectionTitle])
 
   const open = async (id: string) => {
-    if (!isAtLeastLevelOne) {
+    /**
+     * Registering a phone number only unlocks rewards, which a self-custodial
+     * account cannot receive anyway — send them straight to the lesson.
+     */
+    if (!isSelfCustodial && !isAtLeastLevelOne) {
       Alert.alert(LL.EarnScreen.registerTitle(), LL.EarnScreen.registerContent(), [
         {
           text: LL.common.cancel(),
@@ -240,14 +264,19 @@ export const EarnSection = ({ route }: Props) => {
             disabled={!item.enabled}
           >
             <View style={styles.svgContainer}>
-              {SVGs({ name: item.id, width: svgWidth })}
+              {SVGs({ name: item.id, width: screenWidth })}
             </View>
           </TouchableOpacity>
           <View>
-            <Text style={styles.itemTitle} numberOfLines={3}>
+            <Text
+              maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+              style={styles.itemTitle}
+              numberOfLines={3}
+            >
               {item.title}
             </Text>
             <Button
+              titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
               onPress={() => open(item.id)}
               disabled={!item.enabled}
               disabledStyle={styles.buttonStyleDisabled}
@@ -267,10 +296,10 @@ export const EarnSection = ({ route }: Props) => {
               }
               icon={
                 item.completed ? (
-                  <Icon
-                    name="checkmark-circle-outline"
+                  <GaloyIcon
+                    name="check-circle"
                     size={36}
-                    color={colors._white}
+                    color={colors.staticWhite}
                     style={styles.icon}
                   />
                 ) : undefined
@@ -280,8 +309,15 @@ export const EarnSection = ({ route }: Props) => {
         </View>
         {!item.enabled && (
           <>
-            <Text style={styles.unlockQuestion}>{LL.EarnScreen.unlockQuestion()}</Text>
-            <Text style={styles.unlock}>{item.nonEnabledMessage}</Text>
+            <Text
+              maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+              style={styles.unlockQuestion}
+            >
+              {LL.EarnScreen.unlockQuestion()}
+            </Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.unlock}>
+              {item.nonEnabledMessage}
+            </Text>
           </>
         )}
       </>
@@ -289,7 +325,7 @@ export const EarnSection = ({ route }: Props) => {
   }
 
   return (
-    <Screen backgroundColor={colors._blue} statusBar="light-content">
+    <Screen backgroundColor={colors.staticBlue} statusBar="light-content">
       <View style={styles.container}>
         <Carousel
           data={cards}

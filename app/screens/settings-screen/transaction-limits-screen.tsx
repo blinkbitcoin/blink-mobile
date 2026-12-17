@@ -15,13 +15,14 @@ import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { DisplayCurrency, toUsdMoneyAmount } from "@app/types/amounts"
 import { useNavigation, useFocusEffect } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { fonts } from "@app/rne-theme/fonts"
 
 const useStyles = makeStyles(({ colors }) => ({
   limitWrapper: {
     padding: 20,
-    backgroundColor: colors.white,
+    backgroundColor: colors.backgroundDefault,
   },
   increaseLimitsButtonContainer: {
     marginVertical: 20,
@@ -33,24 +34,24 @@ const useStyles = makeStyles(({ colors }) => ({
     marginBottom: 5,
   },
   valueFieldType: {
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
     fontSize: 15,
     paddingBottom: 8,
   },
   valueRemaining: {
-    fontWeight: "bold",
-    color: colors._green,
+    fontFamily: fonts.bold,
+    color: colors.success,
     maxWidth: "50%",
   },
   valueTotal: {
-    fontWeight: "bold",
-    color: colors.grey3,
+    fontFamily: fonts.bold,
+    color: colors.textDisabled,
     maxWidth: "50%",
   },
   divider: {
     marginVertical: 0,
     borderWidth: 1,
-    borderColor: colors.grey4,
+    borderColor: colors.neutral,
   },
   errorWrapper: {
     justifyContent: "center",
@@ -60,7 +61,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   errorText: {
     color: colors.error,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
     fontSize: 18,
     marginBottom: 20,
   },
@@ -69,18 +70,6 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: "center",
     marginTop: "50%",
     marginBottom: "50%",
-  },
-  increaseLimitsContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    columnGap: 5,
-    padding: 20,
-  },
-  increaseLimitsText: {
-    color: colors.primary,
-    fontWeight: "600",
-    fontSize: 15,
-    textDecorationLine: "underline",
   },
 }))
 
@@ -118,7 +107,7 @@ gql`
 `
 
 export const TransactionLimitsScreen = () => {
-  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
 
   const styles = useStyles()
   const {
@@ -172,7 +161,7 @@ export const TransactionLimitsScreen = () => {
     return (
       <Screen>
         <View style={styles.loadingWrapper}>
-          <ActivityIndicator animating size="large" color={colors.primary} />
+          <ActivityIndicator animating size="large" color={colors.accent} />
         </View>
       </Screen>
     )

@@ -1,19 +1,29 @@
 import * as React from "react"
-import { View, TouchableOpacity } from "react-native"
+import { View, ActivityIndicator, TouchableOpacity } from "react-native"
 
 import { gql } from "@apollo/client"
+import { Divider, Text, makeStyles, useTheme, ListItem, Icon } from "@rn-vui/themed"
+
+import { GaloyInfo } from "@app/components/atomic/galoy-info"
 import {
   useAccountUpdateDefaultWalletIdMutation,
   useSetDefaultWalletScreenQuery,
+  WalletCurrency,
 } from "@app/graphql/generated"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { getBtcWallet, getUsdWallet } from "@app/graphql/wallets-utils"
+import { useAccountRegistry } from "@app/hooks/use-account-registry"
+import { useDollarBalanceRestrictionGuard } from "@app/hooks/use-dollar-balance-restriction-guard"
 import { useI18nContext } from "@app/i18n/i18n-react"
-import { Divider, Text, makeStyles, useTheme, ListItem, Icon } from "@rn-vui/themed"
+import { usePersistentStateContext } from "@app/store/persistent-state"
+import {
+  getSelfCustodialDefaultCurrency,
+  withSelfCustodialDefaultCurrency,
+} from "@app/store/persistent-state/self-custodial-default-currency"
+import { AccountType } from "@app/types/wallet"
 
 import { Screen } from "../../components/screen"
 import { testProps } from "../../utils/testProps"
-import { GaloyInfo } from "@app/components/atomic/galoy-info"
 
 gql`
   mutation accountUpdateDefaultWalletId($input: AccountUpdateDefaultWalletIdInput!) {
@@ -44,12 +54,77 @@ gql`
   }
 `
 
-export const DefaultWalletScreen: React.FC = () => {
-  const { LL } = useI18nContext()
+type WalletOption = {
+  key: string
+  name: string
+  isSelected: boolean
+  disabled?: boolean
+  onSelect: () => void
+}
+
+type DefaultWalletPickerProps = {
+  options: ReadonlyArray<WalletOption>
+  info: string
+}
+
+const DefaultWalletPicker: React.FC<DefaultWalletPickerProps> = ({ options, info }) => {
   const styles = useStyles()
   const {
     theme: { colors },
   } = useTheme()
+
+  return (
+    <>
+      <View style={styles.walletsContainer}>
+        {options.map((option, index) => {
+          const isLast = index === options.length - 1
+          return (
+            <React.Fragment key={option.key}>
+              <Divider color={colors.neutral} />
+              <TouchableOpacity
+                onPress={option.onSelect}
+                activeOpacity={0.7}
+                {...testProps(option.name)}
+              >
+                <ListItem
+                  containerStyle={[
+                    styles.listItemContainer,
+                    option.disabled && styles.disabledOption,
+                  ]}
+                >
+                  <View>
+                    {option.isSelected ? (
+                      <Icon
+                        name="checkmark-circle"
+                        size={20}
+                        color={colors.success}
+                        type="ionicon"
+                      />
+                    ) : (
+                      <View style={styles.listSeparator} />
+                    )}
+                  </View>
+                  <ListItem.Content>
+                    <ListItem.Title style={styles.itemTitle}>
+                      <Text type="p2">{option.name}</Text>
+                    </ListItem.Title>
+                  </ListItem.Content>
+                </ListItem>
+              </TouchableOpacity>
+              {isLast && <Divider color={colors.neutral} />}
+            </React.Fragment>
+          )
+        })}
+      </View>
+      <View style={styles.containerInfo}>
+        <GaloyInfo>{info}</GaloyInfo>
+      </View>
+    </>
+  )
+}
+
+const CustodialDefaultWallet: React.FC = () => {
+  const { LL } = useI18nContext()
   const isAuthed = useIsAuthed()
 
   const [newDefaultWalletId, setNewDefaultWalletId] = React.useState("")
@@ -59,12 +134,8 @@ export const DefaultWalletScreen: React.FC = () => {
     skip: !isAuthed,
   })
 
-  const btcWallet = getBtcWallet(data?.me?.defaultAccount?.wallets)
-  const usdWallet = getUsdWallet(data?.me?.defaultAccount?.wallets)
-
-  const btcWalletId = btcWallet?.id
-  const usdWalletId = usdWallet?.id
-
+  const btcWalletId = getBtcWallet(data?.me?.defaultAccount?.wallets)?.id
+  const usdWalletId = getUsdWallet(data?.me?.defaultAccount?.wallets)?.id
   const defaultWalletId = data?.me?.defaultAccount?.defaultWalletId
 
   const [accountUpdateDefaultWallet, { loading }] =
@@ -75,79 +146,129 @@ export const DefaultWalletScreen: React.FC = () => {
   }
 
   const handleSetDefaultWallet = async (id: string) => {
-    if (loading) return
-    if (id !== defaultWalletId) {
-      await accountUpdateDefaultWallet({
-        variables: {
-          input: {
-            walletId: id,
-          },
-        },
-      })
-      setNewDefaultWalletId(id)
-    }
+    if (loading || id === defaultWalletId) return
+    await accountUpdateDefaultWallet({ variables: { input: { walletId: id } } })
+    setNewDefaultWalletId(id)
   }
-
-  const Wallets = [
-    {
-      name: LL.common.bitcoin(),
-      id: btcWalletId,
-    },
-    {
-      name: LL.common.dollarStablesats(),
-      id: usdWalletId,
-    },
-  ] as const
 
   const selectedWalletId = newDefaultWalletId || defaultWalletId || ""
 
+  const options: ReadonlyArray<WalletOption> = [
+    {
+      key: btcWalletId,
+      name: LL.common.bitcoin(),
+      isSelected: selectedWalletId === btcWalletId,
+      onSelect: () => handleSetDefaultWallet(btcWalletId),
+    },
+    {
+      key: usdWalletId,
+      name: LL.common.dollarStablesats(),
+      isSelected: selectedWalletId === usdWalletId,
+      onSelect: () => handleSetDefaultWallet(usdWalletId),
+    },
+  ]
+
+  const info =
+    selectedWalletId === usdWalletId
+      ? LL.DefaultWalletScreen.infoUsd()
+      : LL.DefaultWalletScreen.infoBtc()
+
+  return <DefaultWalletPicker options={options} info={info} />
+}
+
+const SelfCustodialDefaultWallet: React.FC = () => {
+  const { LL } = useI18nContext()
+  const { persistentState, updateState } = usePersistentStateContext()
+
+  const selectedCurrency = getSelfCustodialDefaultCurrency(persistentState)
+
+  // The Dollar account cannot be set as the default in self-custodial mode, but
+  // tapping it still surfaces its description. Track which description to show
+  // independently from the actual default currency.
+  const [descriptionCurrency, setDescriptionCurrency] = React.useState<"BTC" | "USD">(
+    selectedCurrency,
+  )
+
+  const setCurrency = (currency: "BTC" | "USD") => {
+    updateState((prev) => prev && withSelfCustodialDefaultCurrency(prev, currency))
+  }
+
+  const options: ReadonlyArray<WalletOption> = [
+    {
+      key: WalletCurrency.Btc,
+      name: LL.common.bitcoin(),
+      isSelected: selectedCurrency === WalletCurrency.Btc,
+      onSelect: () => {
+        setDescriptionCurrency("BTC")
+        setCurrency("BTC")
+      },
+    },
+    {
+      key: WalletCurrency.Usd,
+      name: LL.common.dollarStablecoin(),
+      isSelected: selectedCurrency === WalletCurrency.Usd,
+      disabled: true,
+      onSelect: () => setDescriptionCurrency("USD"),
+    },
+  ]
+
+  const info =
+    descriptionCurrency === "USD"
+      ? LL.DefaultWalletScreen.infoUsdSelfCustodial()
+      : LL.DefaultWalletScreen.infoBtc()
+
+  return <DefaultWalletPicker options={options} info={info} />
+}
+
+export const DefaultWalletScreen: React.FC = () => {
+  const { isGated, isRegionPending } = useDollarBalanceRestrictionGuard()
+
+  /** A refusal is already navigating the user away, so there is nothing to render. */
+  if (isGated) return null
+
+  /** The wait is not a refusal: rendering the picker before the verdict would offer a
+   *  dollar default the region may be about to withdraw. */
+  if (isRegionPending) return <DefaultWalletRegionPending />
+
+  return <DefaultWalletScreenContent />
+}
+
+const DefaultWalletRegionPending: React.FC = () => {
+  const styles = useStyles()
+  const {
+    theme: { colors },
+  } = useTheme()
+
   return (
-    <Screen preset="scroll">
-      <View style={styles.walletsContainer}>
-        {Wallets.map(({ name, id }, index) => {
-          const isLast = index === Wallets.length - 1
-          const isSelected = selectedWalletId === id
-          return (
-            <React.Fragment key={id}>
-              <Divider color={colors.grey4} />
-              <TouchableOpacity
-                onPress={() => handleSetDefaultWallet(id)}
-                activeOpacity={0.7}
-                {...testProps(name)}
-              >
-                <ListItem containerStyle={styles.listItemContainer}>
-                  <View>
-                    {isSelected ? (
-                      <Icon
-                        name="checkmark-circle"
-                        size={20}
-                        color={colors._green}
-                        type="ionicon"
-                      />
-                    ) : (
-                      <View style={styles.listSeparator}></View>
-                    )}
-                  </View>
-                  <ListItem.Content>
-                    <ListItem.Title style={styles.itemTitle}>
-                      <Text type="p2">{name}</Text>
-                    </ListItem.Title>
-                  </ListItem.Content>
-                </ListItem>
-              </TouchableOpacity>
-              {isLast && <Divider color={colors.grey4} />}
-            </React.Fragment>
-          )
-        })}
-      </View>
-      <View style={styles.containerInfo}>
-        <GaloyInfo>{LL.DefaultWalletScreen.info()}</GaloyInfo>
+    <Screen preset="fixed">
+      <View style={styles.regionPendingContainer}>
+        <ActivityIndicator
+          size="large"
+          color={colors.accent}
+          {...testProps("default-wallet-region-pending")}
+        />
       </View>
     </Screen>
   )
 }
 
+const DefaultWalletScreenContent: React.FC = () => {
+  const { activeAccount } = useAccountRegistry()
+  const isSelfCustodial = activeAccount?.type === AccountType.SelfCustodial
+
+  return (
+    <Screen preset="scroll">
+      {isSelfCustodial ? <SelfCustodialDefaultWallet /> : <CustodialDefaultWallet />}
+    </Screen>
+  )
+}
+
 const useStyles = makeStyles(({ colors }) => ({
+  regionPendingContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   walletsContainer: {
     marginHorizontal: 16,
     marginTop: 16,
@@ -156,6 +277,9 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.transparent,
     paddingVertical: 16,
     paddingHorizontal: 16,
+  },
+  disabledOption: {
+    opacity: 0.5,
   },
   itemTitle: {
     fontSize: 16,

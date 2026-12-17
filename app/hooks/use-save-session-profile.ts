@@ -1,11 +1,14 @@
 import { useCallback } from "react"
 import { gql, useApolloClient } from "@apollo/client"
-import crashlytics from "@react-native-firebase/crashlytics"
 
 import { updateDeviceSessionCount } from "@app/graphql/client-only-query"
 import { useGetUsernamesLazyQuery } from "@app/graphql/generated"
-import KeyStoreWrapper from "@app/utils/storage/secureStorage"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { reportError } from "@app/utils/error-logging"
+import KeyStoreWrapper, { SessionProfilesRead } from "@app/utils/storage/secureStorage"
+
+import { usePersistentStateContext } from "../store/persistent-state"
+import { DefaultAccountId } from "../types/wallet"
 
 import { useAppConfig } from "./use-app-config"
 import { useAutoShowUpgradeModal } from "./use-show-upgrade-modal"
@@ -29,6 +32,7 @@ gql`
 export const useSaveSessionProfile = () => {
   const { LL } = useI18nContext()
   const client = useApolloClient()
+  const { updateState } = usePersistentStateContext()
 
   const {
     saveToken,
@@ -57,11 +61,11 @@ export const useSaveSessionProfile = () => {
         if (!me) return
 
         const { id, username, phone, email, defaultAccount } = me
+        // defaultAccount can be transiently missing right after device-account
+        // creation; a thrown error here would silently skip profile persistence
+        const accountSuffix = defaultAccount ? ` - ${defaultAccount.id.slice(-6)}` : ""
         const identifier =
-          username ||
-          phone ||
-          email?.address ||
-          `${blinkUserText} - ${defaultAccount.id.slice(-6)}`
+          username || phone || email?.address || `${blinkUserText}${accountSuffix}`
 
         return {
           userId: id,
@@ -75,22 +79,41 @@ export const useSaveSessionProfile = () => {
           lnAddressHostname: hostName,
         }
       } catch (err) {
-        if (err instanceof Error) crashlytics().recordError(err)
+        reportError("save-session-profile", err)
       }
     },
     [blinkUserText, hostName],
   )
+
+  /**
+   * The stored profiles, reported as found, absent or failed. Callers that
+   * write the list back must not treat a failed read as an empty store:
+   * profiles carry their sessions' tokens, so a list rewritten from an assumed
+   * emptiness signs every other saved account out.
+   */
+  const readProfiles = useCallback(async (): Promise<SessionProfilesRead> => {
+    const read = await KeyStoreWrapper.readSessionProfiles()
+    if (read.status === "failed") reportError("read session profiles", read.err)
+    return read
+  }, [])
 
   const saveProfile = useCallback(
     async (token: string): Promise<void> => {
       if (!token) return
 
       await saveToken(token)
+      updateState((prev) => {
+        if (!prev) return prev
+        return { ...prev, activeAccountId: DefaultAccountId.Custodial }
+      })
 
-      const profiles = await KeyStoreWrapper.getSessionProfiles()
+      const read = await readProfiles()
+      const profiles = read.status === "found" ? read.profiles : []
 
+      // A profile stored without accountId was saved while defaultAccount was
+      // still missing; fall through and re-fetch so this login heals it
       const alreadyStored = profiles.find((p) => p.token === token)
-      if (alreadyStored) return
+      if (alreadyStored?.accountId) return
 
       const profile = await tryFetchUserProps({ token, fetchUsername })
       if (!profile) return
@@ -98,8 +121,15 @@ export const useSaveSessionProfile = () => {
       resetUpgradeModal()
       updateDeviceSessionCount(client, { reset: true })
 
-      const exists = profiles.some((p) => p.accountId === profile.accountId)
-      const cleaned = profiles.map((p) => ({ ...p, selected: false }))
+      // Only the write is skipped when the store could not be read: the login
+      // above stands, and the resets belong to it rather than to the list.
+      if (read.status === "failed") return
+
+      const others = profiles.filter((p) => p.token !== token)
+      const exists =
+        profile.accountId !== undefined &&
+        others.some((p) => p.accountId === profile.accountId)
+      const cleaned = others.map((p) => ({ ...p, selected: false }))
       if (!exists) {
         await KeyStoreWrapper.saveSessionProfiles([{ ...profile }, ...cleaned])
         return
@@ -112,18 +142,35 @@ export const useSaveSessionProfile = () => {
 
       await KeyStoreWrapper.saveSessionProfiles(updatedProfiles)
     },
-    [saveToken, tryFetchUserProps, fetchUsername, resetUpgradeModal, client],
+    [
+      saveToken,
+      updateState,
+      readProfiles,
+      tryFetchUserProps,
+      fetchUsername,
+      resetUpgradeModal,
+      client,
+    ],
   )
 
   const updateCurrentProfile = useCallback(async (): Promise<void> => {
-    const profiles = await KeyStoreWrapper.getSessionProfiles()
+    // This method only rewrites entries that already exist, so anything but a
+    // list in hand means there is nothing to update — and writing one back
+    // would be indistinguishable from a wipe.
+    const read = await readProfiles()
+    if (read.status !== "found") return
+    const profiles = read.profiles
+
     const currentProfile = await tryFetchUserProps({ token: currentToken, fetchUsername })
     if (!currentProfile) return
-    const updatedProfiles = profiles.map((p) =>
-      p.accountId === currentProfile.accountId ? currentProfile : p,
-    )
+    const updatedProfiles = profiles.map((p) => {
+      const sameAccount =
+        currentProfile.accountId !== undefined && p.accountId === currentProfile.accountId
+      // token match heals a profile saved while its accountId was still missing
+      return sameAccount || p.token === currentProfile.token ? currentProfile : p
+    })
     await KeyStoreWrapper.saveSessionProfiles(updatedProfiles)
-  }, [fetchUsername, tryFetchUserProps, currentToken])
+  }, [readProfiles, fetchUsername, tryFetchUserProps, currentToken])
 
   return {
     saveProfile,

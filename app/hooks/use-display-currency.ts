@@ -2,10 +2,10 @@ import { useCallback, useMemo } from "react"
 
 import { gql } from "@apollo/client"
 import { APPROXIMATE_PREFIX } from "@app/config"
-import { useCurrencyListQuery, WalletCurrency } from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
+import { WalletCurrency } from "@app/graphql/generated"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { ConvertMoneyAmount } from "@app/screens/send-bitcoin-screen/payment-details"
+import { SATS_DISPLAY_CURRENCY } from "@app/types/price"
 import {
   DisplayAmount,
   DisplayCurrency,
@@ -17,6 +17,7 @@ import {
   WalletOrDisplayCurrency,
 } from "@app/types/amounts"
 
+import { useCurrencyList } from "./use-currency-list"
 import { usePriceConversion } from "./use-price-conversion"
 
 gql`
@@ -55,7 +56,39 @@ const usdDisplayCurrency = {
   fractionDigits: 2,
 }
 
+/**
+ * The synthetic entry for the sats-only fallback. Not part of the currency list and
+ * never offered in the picker — `usePriceConversion` names it as the display currency
+ * only while no exchange rate can be found, and without an entry here every amount
+ * would render with the US dollar defaults below.
+ */
+const satsDisplayCurrency = {
+  symbol: "",
+  id: SATS_DISPLAY_CURRENCY,
+  fractionDigits: 0,
+}
+
 const defaultDisplayCurrency = usdDisplayCurrency
+
+// Constructing an Intl.NumberFormat is the most expensive part of formatting an
+// amount, and the options only ever vary by fraction digits, so one instance per
+// distinct count is enough for the whole app. The key space is the set of
+// fraction-digit counts across supported display currencies — a handful of values.
+const numberFormatters = new Map<number, Intl.NumberFormat>()
+
+const numberFormatterFor = (fractionDigits: number): Intl.NumberFormat => {
+  const cached = numberFormatters.get(fractionDigits)
+  if (cached) {
+    return cached
+  }
+
+  const formatter = Intl.NumberFormat("en-US", {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  })
+  numberFormatters.set(fractionDigits, formatter)
+  return formatter
+}
 
 const formatCurrencyHelper = ({
   amountInMajorUnits,
@@ -74,12 +107,11 @@ const formatCurrencyHelper = ({
 }) => {
   const isNegative = Number(amountInMajorUnits) < 0
   const decimalPlaces = fractionDigits
-  const amountStr = Intl.NumberFormat("en-US", {
-    minimumFractionDigits: decimalPlaces,
-    maximumFractionDigits: decimalPlaces,
-    // FIXME this workaround of using .format and not .formatNumber is
-    // because hermes haven't fully implemented Intl.NumberFormat yet
-  }).format(Math.abs(Number(amountInMajorUnits)))
+  // FIXME this workaround of using .format and not .formatNumber is
+  // because hermes haven't fully implemented Intl.NumberFormat yet
+  const amountStr = numberFormatterFor(decimalPlaces).format(
+    Math.abs(Number(amountInMajorUnits)),
+  )
   return `${isApproximate ? `${APPROXIMATE_PREFIX} ` : ""}${
     isNegative && withSign ? "-" : ""
   }${symbol}${amountStr}${currencyCode ? ` ${currencyCode}` : ""}`
@@ -117,24 +149,26 @@ const displayCurrencyHasSignificantMinorUnits = ({
 
 export const useDisplayCurrency = () => {
   const { LL } = useI18nContext()
-  const isAuthed = useIsAuthed()
-  const { data: dataCurrencyList } = useCurrencyListQuery({ skip: !isAuthed })
+  const { currencyList, hasPendingSource: currencyListPending } = useCurrencyList()
   const { convertMoneyAmount, displayCurrency, toDisplayMoneyAmount } =
     usePriceConversion()
 
-  const displayCurrencyDictionary = useMemo(() => {
-    const currencyList = dataCurrencyList?.currencyList || []
-    return currencyList.reduce(
-      (acc, currency) => {
-        acc[currency.id] = currency
-        return acc
-      },
-      {} as Record<string, typeof defaultDisplayCurrency>,
-    )
-  }, [dataCurrencyList?.currencyList])
+  const displayCurrencyDictionary = useMemo(
+    () =>
+      currencyList.reduce(
+        (acc, currency) => {
+          acc[currency.id] = currency
+          return acc
+        },
+        {} as Record<string, typeof defaultDisplayCurrency>,
+      ),
+    [currencyList],
+  )
 
   const displayCurrencyInfo =
-    displayCurrencyDictionary[displayCurrency] || defaultDisplayCurrency
+    displayCurrency === SATS_DISPLAY_CURRENCY
+      ? satsDisplayCurrency
+      : displayCurrencyDictionary[displayCurrency] || defaultDisplayCurrency
 
   const moneyAmountToMajorUnitOrSats = useCallback(
     (moneyAmount: MoneyAmount<WalletOrDisplayCurrency>) => {
@@ -229,11 +263,14 @@ export const useDisplayCurrency = () => {
       moneyAmount,
       noSymbol = false,
       noSuffix = false,
+      noFractionDigits = false,
       isApproximate = false,
     }: {
       moneyAmount: MoneyAmount<WalletOrDisplayCurrency>
       noSymbol?: boolean
       noSuffix?: boolean
+      /** Whole units only, for an amount that is a round threshold rather than a balance. */
+      noFractionDigits?: boolean
       isApproximate?: boolean
     }): string => {
       const amount = moneyAmountToMajorUnitOrSats(moneyAmount)
@@ -256,9 +293,15 @@ export const useDisplayCurrency = () => {
         amountInMajorUnits: amount,
         isApproximate,
         symbol: noSymbol ? "" : symbol,
-        fractionDigits: showFractionDigits ? minorUnitToMajorUnitOffset : 0,
+        fractionDigits:
+          showFractionDigits && !noFractionDigits ? minorUnitToMajorUnitOffset : 0,
+        /** Sats carry their unit as a suffix rather than a symbol, and that holds
+         *  whether they arrive as a Bitcoin amount or as the display currency during
+         *  the sats-only fallback — a bare "1,000" would not say what it counts. */
         currencyCode:
-          moneyAmount.currency === WalletCurrency.Btc && !noSuffix
+          !noSuffix &&
+          (moneyAmount.currency === WalletCurrency.Btc ||
+            currencyCode === SATS_DISPLAY_CURRENCY)
             ? currencyCode
             : undefined,
       })
@@ -333,10 +376,20 @@ export const useDisplayCurrency = () => {
       if (!convertMoneyAmount) {
         return undefined
       }
-      return formatMoneyAmount({
-        moneyAmount: convertMoneyAmount(moneyAmount, DisplayCurrency),
-        isApproximate,
-      })
+      const converted = convertMoneyAmount(moneyAmount, DisplayCurrency)
+
+      /**
+       * A conversion the display currency cannot express — a held USDB balance while
+       * the app is in its sats-only fallback, with no rate to cross the two — comes
+       * back NaN, which `formatMoneyAmount` renders as an empty string. Show the amount
+       * in its own unit instead: a blank where a balance should be reads as money
+       * gone, and "$5.00" is both true and the best available.
+       */
+      if (Number.isNaN(converted.amount)) {
+        return formatMoneyAmount({ moneyAmount, isApproximate })
+      }
+
+      return formatMoneyAmount({ moneyAmount: converted, isApproximate })
     },
     [convertMoneyAmount, formatMoneyAmount],
   )
@@ -348,6 +401,27 @@ export const useDisplayCurrency = () => {
         fractionDigits: 2,
       }
       return currencyInfo.symbol
+    },
+    [displayCurrencyDictionary],
+  )
+
+  /**
+   * Whether the currency list knows this code. `formatCurrency` and its siblings
+   * fall back to the bare code as the symbol for one it doesn't ("USD0.06"), which
+   * is what they render for every code until the list has loaded.
+   */
+  const hasCurrencyInfo = useCallback(
+    (currency: string) => Boolean(displayCurrencyDictionary[currency]),
+    [displayCurrencyDictionary],
+  )
+
+  const getFractionDigits = useCallback(
+    ({ currency }: { currency: string }) => {
+      const currencyInfo = displayCurrencyDictionary[currency] || {
+        symbol: currency,
+        fractionDigits: 2,
+      }
+      return currencyInfo.fractionDigits
     },
     [displayCurrencyDictionary],
   )
@@ -371,5 +445,8 @@ export const useDisplayCurrency = () => {
 
     formatCurrency,
     getCurrencySymbol,
+    getFractionDigits,
+    hasCurrencyInfo,
+    currencyListPending,
   }
 }

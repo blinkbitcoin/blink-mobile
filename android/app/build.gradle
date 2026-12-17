@@ -128,23 +128,37 @@ android {
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
             proguardFile "${rootProject.projectDir}/../node_modules/detox/android/detox/proguard-rules-app.pro"
-        }
-    }
-
-    // https://github.com/react-native-community/discussions-and-proposals/issues/602
-    // applicationVariants are e.g. debug, release
-    applicationVariants.all { variant ->
-        variant.outputs.each { output ->
-            // For each separate APK per architecture, set a unique version code as described here:
-            // https://developer.android.com/studio/build/configure-apk-splits.html
-            def versionCodes = ["armeabi-v7a": 1, "x86": 2, "arm64-v8a": 3, "x86_64": 4]
-            def abi = output.getFilter(OutputFile.ABI)
-            if (abi != null) {  // null for the universal-debug, universal-release variants
-                output.versionCodeOverride =
-                    versionCodes.get(abi) * 10000000 + defaultConfig.versionCode
+            // Real Android devices are ARM-only; x86/x86_64 exist solely for emulators
+            // (used by debug e2e). Strip them from release to shrink the AAB + APKs.
+            ndk {
+                abiFilters "armeabi-v7a", "arm64-v8a"
+            }
+            // Release strips the native libs, so without uploading the symbol files every
+            // NDK crash reaches Crashlytics as raw addresses and cannot be root-caused.
+            firebaseCrashlytics {
+                nativeSymbolUploadEnabled true
             }
         }
     }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources true
+        }
+    }
+}
+
+/**
+ * Firebase Analytics brings Google's ad libraries along: the Privacy Sandbox ad services
+ * and the advertising ID client. Blink shows no ads, so they are left out of the APK,
+ * where app stores read them as ads. Analytics still references them, and reaching one
+ * mostly loses analytics events silently instead of crashing. That is safe only under
+ * the conditions in docs/android-firebase-ad-libraries.md, which also says how to check
+ * them again after a Firebase upgrade.
+ */
+configurations.all {
+    exclude group: "androidx.privacysandbox.ads"
+    exclude group: "com.google.android.gms", module: "play-services-ads-identifier"
 }
 
 dependencies {
@@ -162,13 +176,38 @@ dependencies {
         implementation jscFlavor
     }
 
+    implementation 'com.facebook.fresco:animated-gif:3.6.0'
+    implementation 'com.facebook.fresco:animated-webp:3.6.0'
+    implementation 'com.facebook.fresco:webpsupport:3.6.0'
+
     androidTestImplementation('com.wix:detox:+')
     implementation 'androidx.appcompat:appcompat:1.1.0'
+
+    // BoM version read from the same source @react-native-firebase's own gradle
+    // scripts resolve it from, so an RNFB upgrade moves both in lockstep. The
+    // explicit crashlytics artifact is needed because RNFB declares its Firebase
+    // deps as `implementation`, keeping them off the app's compile classpath.
+    def rnfbSdkVersions = new groovy.json.JsonSlurper().parseText(
+        file("$rootDir/../node_modules/@react-native-firebase/app/package.json").text
+    ).sdkVersions
+    implementation platform("com.google.firebase:firebase-bom:${rnfbSdkVersions.android.firebase}")
+    implementation 'com.google.firebase:firebase-crashlytics'
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("androidx.test:core:1.6.0")
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation("androidx.work:work-testing:2.9.0")
+    // react-native-fingerprint-scanner declares this as `implementation`, keeping it
+    // off the compile classpath of the spec that drives the module's prompt.
+    testImplementation("androidx.biometric:biometric:1.1.0")
+
 }
 
 
+// MaterialIcons is the icon set BTC Map tags its places with, and the map screen
+// renders those names directly on the pins.
 project.ext.vectoricons = [
-    iconFontNames: [ 'Ionicons.ttf' ]
+    iconFontNames: [ 'Ionicons.ttf', 'MaterialIcons.ttf' ]
 ]
 
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")

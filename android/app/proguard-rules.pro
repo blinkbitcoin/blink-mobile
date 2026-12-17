@@ -20,6 +20,11 @@
 -keep class com.swmansion.reanimated.** { *; }
 -keep class com.facebook.react.turbomodule.** { *; }
 
+# react-native-config reads these values via reflection on the app BuildConfig.
+# Without this keep, R8 strips BREEZ_API_KEY/SPARK_TOKEN_IDENTIFIER
+# from release builds and Config.* resolves to null (self-custodial wallet goes "offline").
+-keep class com.galoyapp.BuildConfig { *; }
+
 -keep public class com.shopify.reactnative.skia.* {*;}
 
 # inapp browser
@@ -31,3 +36,8 @@
 
 -dontwarn com.samsung.** 
 -keep class com.samsung.** { *; }
+
+# Firebase Analytics references the ad libraries build.gradle excludes. Their classes are
+# missing on purpose, and without these R8 stops the release build on the references.
+-dontwarn androidx.privacysandbox.ads.**
+-dontwarn com.google.android.gms.ads.identifier.**

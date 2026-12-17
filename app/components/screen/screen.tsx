@@ -20,25 +20,29 @@ function ScreenWithoutScrolling(props: ScreenProps) {
   const style = props.style || {}
   const backgroundStyle = props.backgroundColor
     ? { backgroundColor: props.backgroundColor }
-    : { backgroundColor: colors.white }
+    : { backgroundColor: colors.backgroundDefault }
 
   const Wrapper = props.unsafe ? View : SafeAreaView
 
   const edges: Edge[] | undefined = props.unsafe
     ? undefined
-    : props.headerShown === false
-      ? ["top", "left", "right", "bottom"]
-      : ["left", "right", "bottom"]
+    : props.edges ??
+      (props.headerShown === false
+        ? ["top", "left", "right", "bottom"]
+        : ["left", "right", "bottom"])
 
   return (
     <KeyboardAvoidingView
       style={[preset.outer, backgroundStyle]}
-      behavior={isIos ? "padding" : undefined}
-      keyboardVerticalOffset={offsets[props.keyboardOffset || "none"]}
+      behavior={isIos || props.avoidKeyboardOnAndroid ? "padding" : undefined}
+      enabled={props.avoidKeyboardEnabled ?? true}
+      keyboardVerticalOffset={
+        props.keyboardVerticalOffset ?? offsets[props.keyboardOffset || "none"]
+      }
     >
       <StatusBar
         barStyle={props.statusBar || statusBarContent}
-        backgroundColor={colors.white}
+        backgroundColor={colors.backgroundDefault}
       />
       <Wrapper style={[preset.inner, style]} edges={edges}>
         {props.children}
@@ -58,24 +62,28 @@ function ScreenWithScrolling(props: ScreenProps) {
   const style = props.style || {}
   const backgroundStyle = props.backgroundColor
     ? { backgroundColor: props.backgroundColor }
-    : { backgroundColor: colors.white }
+    : { backgroundColor: colors.backgroundDefault }
   const Wrapper = props.unsafe ? View : SafeAreaView
 
   const edges: Edge[] | undefined = props.unsafe
     ? undefined
-    : props.headerShown === false
-      ? ["top", "left", "right", "bottom"]
-      : ["left", "right", "bottom"]
+    : props.edges ??
+      (props.headerShown === false
+        ? ["top", "left", "right", "bottom"]
+        : ["left", "right", "bottom"])
 
   return (
     <KeyboardAvoidingView
       style={[preset.outer, backgroundStyle]}
-      behavior={isIos ? "padding" : undefined}
-      keyboardVerticalOffset={offsets[props.keyboardOffset || "none"]}
+      behavior={isIos || props.avoidKeyboardOnAndroid ? "padding" : undefined}
+      enabled={props.avoidKeyboardEnabled ?? true}
+      keyboardVerticalOffset={
+        props.keyboardVerticalOffset ?? offsets[props.keyboardOffset || "none"]
+      }
     >
       <StatusBar
         barStyle={props.statusBar || statusBarContent}
-        backgroundColor={colors.white}
+        backgroundColor={colors.backgroundDefault}
       />
       <Wrapper style={[preset.outer, backgroundStyle]} edges={edges}>
         <ScrollView

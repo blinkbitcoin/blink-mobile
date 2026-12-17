@@ -1,4 +1,42 @@
 {
+    "ApiScreen": {
+        "keysGroupTitle": "Chaves de API",
+        "inactiveKeys": "Chaves inativas ({count})",
+        "noKeys": "Ainda não há chaves de API",
+        "createKey": "Criar chave de API",
+        "createTitle": "Nova chave de API",
+        "keyCreatedTitle": "Chave de API criada",
+        "keyName": "Nome da chave",
+        "keyNamePlaceholder": "ex.: BTCPay Server",
+        "scopeRead": "Leitura",
+        "scopeReadDescription": "Ver o saldo e o histórico de transações",
+        "scopeReceive": "Receber",
+        "scopeReceiveDescription": "Criar faturas e receber pagamentos",
+        "scopeWrite": "Escrita",
+        "writeScopeDashboardOnly": "As chaves que podem enviar pagamentos só podem ser criadas em dashboard.blink.sv",
+        "expiry": "Expira",
+        "expiry30Days": "30 dias",
+        "expiry90Days": "90 dias",
+        "expiryNever": "Nunca",
+        "expiresOn": "Expira em {date: string}",
+        "neverExpires": "Nunca expira",
+        "revoked": "Revogada",
+        "expired": "Expirou em {date: string}",
+        "expiredNoDate": "Expirada",
+        "secretWarning": "Esta é a única vez que a chave é exibida. Copie ou compartilhe agora e guarde em local seguro.",
+        "secretCopied": "Chave de API copiada. A área de transferência é limpa em 1 minuto",
+        "revokeTitle": "Revogar a chave de API?",
+        "revokeBody": "\"{name: string}\" deixará de funcionar imediatamente. Isto não pode ser desfeito.",
+        "revoke": "Revogar",
+        "revokeGoBack": "Voltar",
+        "revokeSuccess": "Chave de API revogada",
+        "createError": "Não foi possível criar a chave de API. Tente novamente.",
+        "revokeError": "Não foi possível revogar a chave de API. Tente novamente.",
+        "loadError": "Não foi possível carregar as suas chaves de API. Tente mais tarde.",
+        "discardSecretTitle": "Descartar esta chave de API?",
+        "discardSecretBody": "Esta é a única vez que o segredo é exibido. Se sair agora, a chave não poderá ser recuperada e terá de criar uma nova.",
+        "done": "Concluído"
+    },
     "GaloyAddressScreen": {
         "title": "Receba pagamento usando:",
         "buttonTitle": "Configure seu endereço",
@@ -28,22 +66,28 @@
         "text": "Ao clicar em \"Aceitar\", você concorda com nossos temos e condições. Você também concorda que não é residente ou cidadão de nenhum dos países proibidos."
     },
     "SetAccountModal": {
-        "title": "Configure sua conta de recebimento",
+        "title": "Configure seu saldo padrão",
         "description": "Você sempre pode mudar isso mais tarde nas Configurações",
-        "stablesatsTag": "Conta Stablesats para estabilidade de preço",
-        "bitcoinTag": "Conta Bitcoin para maximalistas"
+        "stablesatsTag": "Saldo Dólar — powered by Stablesats",
+        "bitcoinTag": "Saldo Bitcoin para acumular sats"
     },
     "NoteInput": {
         "addNote": "Adicione uma nota"
     },
     "AuthenticationScreen": {
         "authenticationDescription": "Autenticar para continuar",
+        "authenticationRequired": "É necessária autenticação. Você pode configurar um código PIN ou biometria nas configurações de segurança.",
         "setUp": "Configurar autenticação biométrica",
         "setUpAuthenticationDescription": "Usar biometria para autenticar",
         "skip": "Pular",
         "unlock": "Desbloquear",
         "usePin": "Usar PIN",
-        "confirmLogout": "Tem certeza de que deseja sair? Isso redefinirá seu cache e todas as configurações locais de usuário"
+        "confirmLogout": "Tem certeza de que deseja sair? Isso redefinirá seu cache e todas as configurações locais de usuário",
+        "forgotPin": "Esqueceu o PIN? Remover carteiras",
+        "removeWalletsTitle": "Remover as carteiras deste dispositivo?",
+        "removeWalletsBody": "Isto remove todas as carteiras deste dispositivo e encerra a sua sessão. Para recuperar uma carteira, você precisa da frase de backup dela. Sem ela, a carteira é perdida.",
+        "removeWalletsConfirm": "Remover carteiras",
+        "removeWalletsFailed": "Não foi possível remover algumas carteiras. Tente novamente."
     },
     "PeopleScreen": {
         "title": "Pessoas",
@@ -60,21 +104,28 @@
     },
     "ConversionDetailsScreen": {
         "title": "Converter",
-        "percentageToConvert": "% para converter"
+        "transfer": "Transferir",
+        "percentageToConvert": "% para converter",
+        "reviewTransfer": "Revisar transferência",
+        "dustError": "O saldo total deve ser transferido."
     },
     "ConversionConfirmationScreen": {
         "title": "Revisar conversão",
         "youreConverting": "Você está convertendo",
-        "receivingAccount": "Conta de Recebimento"
+        "receivingAccount": "Saldo de Recebimento",
+        "infoBitcoin": "O valor em Bitcoin é apenas aproximado. Ele pode variar uma pequena quantia.",
+        "infoDollar": "O valor em Dólar é apenas aproximado. Ele pode variar uma pequena quantia.",
+        "transferButtonText": "Transferir {fromWallet} para {toWallet}",
+        "feeLabel": "Taxa de transferência",
+        "feeError": "Não foi possível obter a taxa de transferência"
     },
     "ConversionSuccessScreen": {
-        "title": "Sucesso na Conversão",
         "message": "Conversão bem sucedida"
     },
     "EarnScreen": {
         "satoshi": "sat",
         "satoshis": "sats",
-        "earnSats": "Earn {formattedNumber | sats}",
+        "earnSats": "Ganhe {formattedNumber | sats}",
         "earnSections": {
             "bitcoinWhatIsIt": {
                 "title": "Bitcoin: O que é isso?",
@@ -416,7 +467,7 @@
                             "Sim. O Bitcoin geralmente é hackeado nos feriados, quando os bancos tradicionais estão fechados."
                         ],
                         "feedback": [
-                            "Isso está correto. A rede bitcoin nunca foi comprometida. No entanto, é importante fazer você usar uma carteira digital segura (como Galoy!) para manter seus bitcoins pessoais seguros o tempo todo.",
+                            "Isso está correto. A rede bitcoin nunca foi comprometida. No entanto, é importante fazer você usar uma carteira digital segura para manter seus bitcoins pessoais seguros o tempo todo.",
                             "Errado. Por favor, tente novamente.",
                             "Não bobo, você sabe que não é a resposta correta."
                         ],
@@ -640,7 +691,7 @@
                             "Não. Na verdade, bens físicos frequentemente requerem permissão para atravessar fronteiras e podem ser facilmente confiscados. Boa sorte da próxima vez.",
                             "Desculpe, mas o oposto é, na verdade, verdadeiro. O sistema bancário fiduciário, que é regulado pelos estados, requer intervenção humana para relatar e prevenir certos usos de bens monetários, tornando-o propenso à censura. Tente novamente!"
                         ],
-                        "question": "Which of the following is the reason that Bitcoin is considered a censorship-resistant good",
+                        "question": "Qual das alternativas a seguir é a razão pela qual o Bitcoin é considerado um bem resistente à censura?",
                         "text": "A censura-resistência é um atributo que se tornou cada vez mais importante na era digital, pois se refere à dificuldade que partes externas, como corporações ou governos, têm em impedir que um indivíduo use um determinado bem.\n\nEsse atributo é particularmente valioso para indivíduos que vivem sob regimes que impõem controles de capital ou proíbem certas formas de comércio. O Bitcoin é frequentemente citado como um bem resistente à censura devido à sua rede descentralizada, ponto a ponto, que permite que as transações sejam feitas sem intervenção ou permissão humana.\n\nEm contraste, o sistema bancário fiduciário é regulado pelos estados e requer intervenção humana para relatar e impedir certos usos de bens monetários, como controles de capital.\n\nO ouro, embora não seja emitido pelos estados, pode ser difícil de transmitir a distância e, portanto, está mais sujeito à regulamentação estatal.\n",
                         "title": "Nenhuma permissão necessária"
                     }
@@ -1991,26 +2042,59 @@
         "getRewardNow": "Responder quiz",
         "keepDigging": "Continue cavando!",
         "phoneNumberNeeded": "Número de telefone obrigatório",
-        "quizComplete": "Quiz completed and {formattedNumber | sats} earned",
+        "quizComplete": "Quiz concluído e você ganhou {formattedNumber | sats}",
         "reviewQuiz": "Revisar quiz",
         "satAccumulated": "Sats acumulados",
-        "satsEarned": "{formattedNumber | sats} earned",
+        "satsEarned": "Você ganhou {formattedNumber | sats}",
         "sectionsCompleted": "Você concluiu",
-        "title": "Ganhar",
+        "title": "Aprender",
         "unlockQuestion": "Para desbloquear, responda a pergunta:",
         "youEarned": "Você ganhou",
         "registerTitle": "Precisa atualizar sua conta",
         "registerContent": "Registre-se com seu número de telefone para receber sats",
         "oneSectionADay": "Uma seção por dia!",
         "availableTomorrow": "Volte amanhã para continuar aprendendo sobre o Bitcoin!",
-        "motivatingBadger": "Explore estas lições e ganhe enquanto aprende"
+        "motivatingBadger": "Explore estas lições e ganhe enquanto aprende",
+        "motivatingBadgerNoRewards": "Explore estas lições e aprenda sobre o Bitcoin",
+        "continueNoRewards": "Continuar (Sem Recompensas)",
+        "somethingNotRight": "Algo Não Está Certo...",
+        "defaultErrorMessage": "{errorMessage: string} Por favor, tente novamente mais tarde.\nOu clique para continuar aprendendo sem recompensas.",
+        "customErrorMessage": "Parece que detectamos alguma atividade incomum na sua conta. Para garantir a justiça para todos, não podemos oferecer recompensas neste momento.\nVocê ainda pode continuar aprendendo sem recompensas, ou tente novamente mais tarde usando uma conexão diferente.",
+        "customMessages": {
+            "invalidPhoneForQuiz": {
+                "title": "Operadora restrita",
+                "message": "Estamos enfrentando um ataque de usuários com esta operadora.\nDesativamos as recompensas para esta operadora até novo aviso. Desculpe!"
+            },
+            "invalidIpMetadata": {
+                "title": "IP restrito",
+                "message": "Estamos enfrentando um ataque de usuários com este IP.\nDesativamos as recompensas para este IP até novo aviso. Desculpe!"
+            },
+            "claimedTooEarly": {
+                "title": "Carteira de recompensas vazia",
+                "message": "Adicionaremos os fundos em breve. Desculpe!"
+            },
+            "notEnoughBalanceForQuiz": {
+                "title": "Carteira de recompensas vazia",
+                "message": "Adicionaremos os fundos em breve. Desculpe!"
+            },
+            "invalidQuizQuestionId": {
+                "title": "Carteira de recompensas vazia",
+                "message": "Adicionaremos os fundos em breve. Desculpe!"
+            },
+            "oneSectionADay": {
+                "title": "Continuar sem recompensas?",
+                "message": "Você só pode completar uma seção por dia enquanto ganha recompensas em sats."
+            }
+        }
     },
     "GetStartedScreen": {
         "logInCreateAccount": "Login / criar conta",
         "createAccount": "Criar nova conta",
         "exploreWallet": "Explorar carteira",
+        "login": "Entrar",
+        "loginOrRestore": "Entrar / Restaurar",
         "logBackInWith": "Faça login novamente com",
-        "headline": "Carteira desenvolvida pela Galoy",
+        "headline": "Carteira desenvolvida pela Blink",
         "startTrialAccount": "Comece com uma conta teste",
         "startWithTrialAccount": "Comece com uma conta teste",
         "registerPhoneAccount": "Registe um número de telefone",
@@ -2018,36 +2102,103 @@
         "trialAccountCreationFailedMessage": "Infelizmente, não foi possível criar sua conta teste. Tente novamente mais tarde ou crie uma conta com um número de telefone.",
         "trialAccountHasLimits": "Conta teste possui limites",
         "trialAccountLimits": {
+            "modalTitle": "Faça upgrade para mais benefícios",
             "noBackup": "Sem opção de backup",
             "sendingLimit": "Limite de envio diário reduzido",
-            "noOnchain": "Não receber bitcoin on-chain"
+            "noOnchain": "Não receber bitcoin on-chain",
+            "recoveryOption": "Recuperar fundos por SMS ou e-mail",
+            "dailyLimit": "Limite diário de transações de USD {limit: string}",
+            "onchainReceive": "Receber bitcoin onchain"
         }
     },
     "MapScreen": {
         "navToSettingsTitle": "Permissões de localização",
         "navToSettingsText": "Se você gostaria de conceder permissões de localização para a Blink? Por favor navegue até suas configurações e habilite lá.",
-        "payBusiness": "pagar este negócio",
         "openSettings": "Abrir Configurações",
         "title": "Mapa",
-        "error": "Oops. Algo deu errado ao obter sua localização."
+        "error": "Oops. Algo deu errado ao obter sua localização.",
+        "attribution": "Locais do BTC Map, © colaboradores do OpenStreetMap",
+        "unnamedPlace": "Local sem nome",
+        "loadingPlaces": "Carregando locais do BTC Map",
+        "placesError": "Não foi possível carregar os locais do BTC Map",
+        "detailsError": "Não foi possível carregar este local",
+        "cannotOpenLink": "Nada neste celular consegue abrir esse link",
+        "openNow": "Aberto agora",
+        "closedNow": "Fechado",
+        "navigate": "Como chegar",
+        "payMerchant": "Pagar este comerciante",
+        "requiresApp": "Precisa de um app específico para pagar",
+        "boosted": "Em destaque",
+        "verifiedOn": "Verificado em {date: string}",
+        "lastVerifiedOn": "Verificado pela última vez em {date: string}",
+        "needsSurvey": "Este local precisa ser verificado",
+        "searchError": "Não foi possível pesquisar nesta área",
+        "clearSearch": "Limpar pesquisa",
+        "nothingToShow": "Nada para mostrar",
+        "metersAway": "a {distance: string} metros",
+        "kilometersAway": "a {distance: string} km",
+        "filters": "Filtros",
+        "categories": "Categorias",
+        "selectAll": "Selecionar tudo",
+        "clearAll": "Limpar tudo",
+        "addPlace": "Adicionar ao mapa",
+        "addPlaceTitle": "Sugerir estabelecimento",
+        "submitPlaceRequest": "Enviar pedido",
+        "showMyLocation": "Mostrar minha localização",
+        "placePinHint": "Mova o mapa para colocar o marcador sobre o local",
+        "placeName": "Nome",
+        "placeNameHint": "Como o local se chama",
+        "placeCategory": "Categoria",
+        "placeCategoryHint": "Escolha uma categoria",
+        "placeLocation": "Localização",
+        "changeLocation": "Alterar",
+        "placeReviewNote": "Os locais novos vão para o BTC Map. A comunidade dele revisa e mantém tudo o que está no mapa.",
+        "placeSubmitted": "Local enviado ao BTC Map — obrigado por adicioná-lo",
+        "placeSubmissionFailed": "Não foi possível enviar o local. Verifique sua conexão e tente novamente.",
+        "placeRefused": "O BTC Map não pôde aceitar este local. Nada foi adicionado ao mapa.",
+        "category": {
+            "restaurants": "Restaurantes",
+            "cafes": "Cafés",
+            "bakeries": "Padarias e doces",
+            "bars": "Bares e vida noturna",
+            "groceries": "Mercearia",
+            "shops": "Lojas",
+            "money": "Caixas eletrônicos e câmbio",
+            "lodging": "Hotéis e hospedagem",
+            "automotive": "Carros e combustível",
+            "health": "Saúde",
+            "beauty": "Beleza e bem-estar",
+            "services": "Serviços",
+            "sports": "Esportes e ar livre",
+            "leisure": "Lazer e cultura",
+            "other": "Outros"
+        }
     },
     "HomeScreen": {
+        "pendingReceiveBadge": "+{amount: string} pendente",
         "receive": "Receber",
         "send": "Enviar",
         "title": "Página Inicial",
         "scan": "Scaneie",
         "updateAvailable": "Uma atualização está disponível.\nToque para atualizar agora",
         "useLightning": "Nós utilizamos a Rede Lightning",
-        "myAccounts": "Minhas contas",
+        "myAccounts": "Saldos",
         "walletCountNotTwo": "O número de carteiras não é 2. Por favor, utilize o painel para ver todas as carteiras e fundos desta conta."
     },
     "PinScreen": {
+        "attemptUnrecorded": "Não foi possível registar a tentativa em segurança.",
+        "attemptsLeft": "{attemptsRemaining: string} tentativas restantes.",
         "attemptsRemaining": "PIN incorreto. {attemptsRemaining: string} tentativas restantes.",
+        "enterPin": "Insira seu código PIN",
+        "oneAttemptLeft": "1 tentativa restante.",
         "oneAttemptRemaining": "PIN incorreto. 1 tentativa restante.",
+        "pinUnreadable": "Não foi possível verificar o seu PIN. Tente novamente.",
         "setPin": "Defina seu código PIN",
         "setPinFailedMatch": "Os PINs não correspondem - Defina seu código PIN",
         "storePinFailed": "Não foi possível armazenar seu pin.",
         "tooManyAttempts": "Muitas tentativas falharam. Saindo.",
+        "attemptBudgetSpent": "Muitas tentativas falharam.",
+        "tryAgainIn": "Tente novamente em {time: string}.",
         "verifyPin": "Verifique seu código PIN"
     },
     "PriceHistoryScreen": {
@@ -2073,15 +2224,21 @@
         "activateNotifications": "Deseja ativar as notificações para ser avisado quando o pagamento chegar?",
         "copyClipboard": "A fatura foi copiada para a área de transferência",
         "copyClipboardBitcoin": "O endereço Bitcoin foi copiado na área de transferência",
-        "copyClipboardPaycode": "Código de pagamento/LNURL foi copiado para a área de transferência",
+        "copyClipboardPaycode": "Endereço Lightning foi copiado para a área de transferência",
         "invoicePaid": "Esta fatura foi paga",
         "setNote": "Escreva uma nota",
         "tapQrCodeCopy": "Toque no Código QR para copiar",
         "title": "Receber Bitcoin",
-        "usdTitle": "Receber USD",
+        "usdTitle": "Receber no Saldo Dólar",
         "error": "Falha ao gerar fatura. Entre em contato com o suporte se o problema persistir.",
         "copyInvoice": "Copiar",
         "shareInvoice": "Compartilhar",
+        "newAddress": "Novo",
+        "newAddressHint": "Gera um novo endereço Bitcoin. Os endereços anteriores continuam funcionando.",
+        "newAddressGenerated": "Novo endereço pronto. Os endereços anteriores continuam funcionando.",
+        "newAddressFailed": "Não foi possível gerar um novo endereço. Tente novamente.",
+        "newAddressRateLimited": "Muitos endereços novos. Aguarde um pouco e tente novamente.",
+        "onchainAddressLoadFailed": "Não foi possível carregar seu endereço Bitcoin. Toque em Novo para tentar novamente.",
         "addAmount": "Solicitar valor específico",
         "expired": "A fatura expirou",
         "expiresIn": "Expira em",
@@ -2115,11 +2272,23 @@
         "receiveViaPaycode": "Receber via código de pagamento",
         "receiveViaOnchain": "Receber via Onchain",
         "payCodeOrLNURL": "Paycode / LNURL",
-        "cantReceiveZeroSats": "Você não pode receber zero sats. Por favor, insira um valor correspondente a 1 ou mais sats."
+        "cantReceiveZeroSats": "Você não pode receber zero sats. Por favor, insira um valor correspondente a 1 ou mais sats.",
+        "lightningAddress": "Endereço lightning",
+        "lightningInvoice": "Fatura lightning",
+        "bitcoinOnchain": "Bitcoin onchain",
+        "depositFee": "Taxa de depósito: {fee} SAT para valores abaixo de {threshold} SAT ou {overFee} SAT para depósitos acima de {threshold} SAT",
+        "depositFeeTiers": "Deposit fees: {tiers: string}",
+        "depositFeeTierUpTo": "{fee: string} SAT up to {max: string} SAT",
+        "depositFeeTierAbove": "{fee: string} SAT above {min: string} SAT",
+        "autoConvertMinAmount": "Valores abaixo de {minSats: number} sats / {minFiat: string} não podem ser convertidos em Dólar automaticamente. Você receberá Bitcoin.",
+        "autoConvertFailed": "Pagamento recebido mas a conversão falhou.",
+        "pleaseWaitForConversion": "Por favor aguarde até que a conversão seja concluída"
     },
     "RedeemBitcoinScreen": {
+        "walletNotConnected": "Sua carteira ainda está conectando. Aguarde um momento e tente novamente.",
+        "paymentPending": "Seu pagamento pode ainda estar sendo concluído. Verifique seu saldo antes de tentar novamente.",
         "title": "Resgatar Bitcoin",
-        "usdTitle": "Resgatar USD",
+        "usdTitle": "Resgatar no Saldo Dólar",
         "error": "Falha ao gerar fatura. Entre em contato com o suporte se o problema persistir.",
         "redeemingError": "Falha ao resgatar Bitcoin. Entre em contato com o suporte se o problema persistir.",
         "submissionError": "Falha ao enviar solicitação de retirada. Entre em contato com o suporte se o problema persistir.",
@@ -2131,7 +2300,9 @@
     "ScanningQRCodeScreen": {
         "invalidContent": "Encontramos:\n\n{found: string}\n\nEste não é um endereço Bitcoin válido ou fatura Lightning",
         "expiredContent": "Nós achamos:\n\n{encontrado: string}\n\nEsta fatura expirou",
+        "unresolvedContent": "Encontrámos:\n\n{found: string}\n\nNão conseguimos processar este código. Pode ter expirado ou o serviço pode estar temporariamente indisponível. Peça um novo código ou tente novamente mais tarde.",
         "invalidTitle": "Código QR inválido",
+        "unresolvedTitle": "Código indisponível",
         "openLinkTitle": "Abrir link",
         "confirmOpenLink": "Tem certeza que deseja abrir este link?",
         "noQrCode": "Não foi possível encontrar um código QR na imagem",
@@ -2144,6 +2315,23 @@
         "imageLibraryPermissionsNotGranted": "Não temos permissões para acessar a biblioteca de imagens. Por favor, verifique as configurações do aplicativo para a sua plataforma."
     },
     "SecurityScreen": {
+        "securityScore": {
+            "title": "Pontuação de segurança {done: number}/{total: number}",
+            "levelLow": "baixa",
+            "levelMedium": "média",
+            "levelHigh": "alta",
+            "set": "Configurar",
+            "enabled": "Ativado",
+            "signals": {
+                "cloudBackup": "Backup na nuvem",
+                "manualBackup": "Backup manual",
+                "appLock": "Biometria/PIN",
+                "hideBalance": "Ocultar saldo",
+                "twoFactor": "Autenticação de dois fatores (2FA)",
+                "emailVerified": "E-mail verificado"
+            }
+        },
+        "title": "Segurança e Privacidade",
         "biometricDescription": "Desbloqueie com impressão digital ou reconhecimento facial.",
         "biometricTitle": "Biometria",
         "biometryNotAvailable": "O sensor biométrico não está disponível.",
@@ -2166,15 +2354,57 @@
         "title": "Confirmar Pagamento",
         "totalLabel": "Total:",
         "totalExceed": "O total excede seu saldo de {balance: string}",
+        "feeExceedsAmount": "A taxa da rede é maior do que o valor que você está enviando",
         "maxFeeSelected": "Esta é a taxa máxima que será cobrada por esta transação. Pode acabar sendo menor uma vez que o pagamento foi feito.",
-        "feeError": "Não foi possível calcular a taxa.",
         "invoiceAlreadyPaid": "Esta fatura já foi paga",
         "somethingWentWrong": "Algo deu errado",
+        "priceUpdated": "O preço mudou, então os valores foram atualizados. Confira antes de enviar.",
+        "priceMovedTitle": "O preço mudou",
+        "priceMovedBody": "O preço mudou, então nada foi enviado. Confira o novo valor e deslize de novo.",
+        "priceMovedAction": "Conferir o novo valor",
+        "unpaidConversionTitle": "O pagamento não foi concluído",
+        "unpaidConversionBody": "Nada foi enviado. Seus dólares agora são bitcoin na sua carteira de Bitcoin.",
+        "unpaidConversionConvertingBackBody": "Nada foi enviado. Seus dólares estão sendo convertidos de volta, menos alguns centavos.",
+        "convertToDollars": "Converter para dólares",
+        "balanceUpdated": "O valor mudou depois que a taxa foi recalculada.",
+        "feeUpdated": "A taxa mudou, então os valores foram atualizados.",
+        "sendAllKeepsMoving": "Seu saldo continuou mudando, então nada foi enviado. Tente novamente em instantes.",
+        "sendAllFeeChanged": "A taxa mudou, então nada foi enviado. Tente novamente em instantes.",
+        "sendAllUnavailable": "Enviar todo o seu saldo não está disponível agora. Digite um valor.",
+        "sendAllAddressCantReceive": "Este endereço não pode receber todo o seu saldo. Digite um valor menor.",
+        "sendAllAddressMaximum": "Este endereço não pode receber todo o seu saldo. Ele aceita até {maxAmount: string}.",
+        "sendAllBelowMinimum": "Depois da taxa, o valor que resta para enviar fica abaixo do mínimo deste endereço, de {minAmount: string}.",
+        "sendAllBalanceTooLow": "Seu saldo é pequeno demais para cobrir a taxa.",
         "paymentAlreadyAttempted": "Pagamento já tentado.\n\nSe você deseja enviar esse pagamento novamente, comece do zero.",
-        "slideToConfirm": "Deslize para Confirmar",
+        "paymentMayStillLand": "Aguarde um momento, provavelmente será concluído em breve. Seu dinheiro chegará com segurança ou ficará com você.",
         "slideConfirming": "Confirmando...",
+        "slideToSend": "Deslize para Enviar",
+        "calculatingFee": "Calculando taxa…",
+        "sendProgress": {
+            "reviewing": "Revisando",
+            "signing": "Assinando",
+            "findingRoute": "Buscando rota",
+            "broadcasting": "Transmitindo",
+            "checkingDelivery": "Verificando entrega",
+            "almostThere": "Quase lá",
+            "anyTimeNow": "A qualquer momento",
+            "hangTight": "Aguenta aí",
+            "stillOnItsWay": "Ainda a caminho"
+        },
         "copiedDestination": "Copiado destino para a área de transferência",
-        "lightningRecommended": "Alta taxa! Recomendamos Lightning."
+        "lightningRecommended": "Alta taxa. Recomendamos Lightning.",
+        "sending": "Enviando",
+        "sent": "Enviado",
+        "receipt": "Comprovante",
+        "sentAnnouncement": "Enviado, {amount: string}",
+        "fromBalance": "Do saldo",
+        "details": "Detalhes",
+        "changeAmount": "Alterar valor",
+        "tryAgain": "Tentar novamente",
+        "home": "Página Inicial",
+        "dustSweepSheetTitle": "Antes de enviar",
+        "usdRemainderSweep": "Saldo restante {remaining: string} ({remainingSats: string}) será convertido em Bitcoin. Mínimo em USD: {minimum: string}.",
+        "sendAnyway": "Verifiquei o meu histórico, enviar mesmo assim"
     },
     "SendBitcoinDestinationScreen": {
         "usernameNowAddress": "Nomes de usuário {bankName: string} agora são endereços {bankName: string}.",
@@ -2186,9 +2416,13 @@
         "invalidAmount": " Contém um valor inválido. Por favor ajuste com um valor válido.",
         "usernameDoesNotExist": "{lnAddress: string} não parece ser um {bankName: string} endereço que existe.",
         "usernameDoesNotExistAdvice": "Certifique-se de que a ortografia está correta ou peça ao destinatário uma fatura LN ou um endereço BTC.",
+        "destinationUnverifiable": "Não conseguimos verificar {lnAddress} neste momento — os servidores da {bankName} não estão a responder.",
+        "destinationUnverifiableAdvice": "O endereço provavelmente está correto. Tente novamente daqui a pouco, ou peça ao destinatário uma fatura LN ou um endereço BTC.",
         "selfPaymentError": "{lnAddress: string} é seu {bankName: string} endereço.",
         "selfPaymentAdvice": "Se você quiser enviar dinheiro para outra conta sua, pode usar uma fatura, LN ou um endereço de BTC.",
+        "ownOnchainAddress": "Este é o endereço da sua própria carteira. Você não pode enviar um pagamento on-chain para si mesmo.",
         "lnAddressError": "Não conseguimos acessar este endereço Lightning. Se tiver certeza de que existe, tente novamente mais tarde.",
+        "lnurlServiceError": "Não conseguimos processar este código. Pode ter expirado ou o serviço pode estar temporariamente indisponível.",
         "lnAddressAdvice": "Certifique-se de que a ortografia está correta ou peça ao destinatário uma fatura ou endereço BTC.",
         "unknownLightning": "Nós não conseguimos analisar este endereço Lightning. Por favor tente novamente.",
         "unknownOnchain": "Nós não conseguimos analisar este enderço de Bitcoin. Por favor tentar novamente.",
@@ -2203,18 +2437,38 @@
             "confirmButton": "Tenho 100% de certeza"
         },
         "clipboardError": "Erro ao obter valor da área de transferência",
-        "pastedClipboardSuccess": "Colado da área de transferência"
+        "pastedClipboardSuccess": "Colado da área de transferência",
+        "invalidPhoneNumber": "Insira um número de celular válido",
+        "phoneNotAllowed": "Este campo não aceita números de telefone"
+    },
+    "MerchantSelectionScreen": {
+        "title": "Escolha uma opção de pagamento",
+        "empty": "Nenhuma opção de pagamento disponível."
     },
     "SendBitcoinScreen": {
         "willBeSentToMempoolBy": "A transação deve ser enviada para o mempool.",
         "amount": "quantidade",
-        "amountExceed": "O valor excede seu saldo de {balance: string}",
+        "addAmount": "Adicione um valor",
+        "slideToSelectAmount": "Deslize para escolher o valor",
+        "lowFunds": "Saldo insuficiente",
+        "amountExceed": "Excede o saldo disponível",
         "amountExceedsLimit": "O valor excede seu limite diário restante de {limit: string}",
+        "amountExceedsLimitUpgrade": "O valor excede seu limite diário restante de {limit: string}. Para aumentar seu limite, <link>Faça upgrade</link>",
+        "amountExceedsLimitSupport": "O valor excede seu limite diário restante de {limit: string}. Para aumentar seu limite, <link>Falar com o suporte</link>",
+        "exceedsDailyLimit": "Excede seu limite diário",
+        "amountMaximum": "Máximo {maxAmount: string}",
+        "amountMinimum": "Mínimo {minAmount: string}",
+        "errorLineHint": "Mostra os detalhes",
+        "limitsUnavailable": "Não conseguimos verificar seu limite diário. Tente novamente em instantes.",
+        "problemSheetTitle": "Um pequeno problema",
+        "changeDestination": "Alterar destino",
+        "recipientUnreachableTitle": "Não foi possível contatar o destinatário",
+        "recipientWrongAmountTitle": "O destinatário indicou um valor incorreto",
         "upgradeAccountToIncreaseLimit": "Atualize a sua conta para aumentar o seu limite",
         "amountIsRequired": "O valor é obrigatório",
         "cost": "Custo",
         "destination": "Destino",
-        "destinationIsRequired": "Destino é obrigatório",
+        "destinationRequired": "Destino obrigatório",
         "fee": "Taxa da rede",
         "feeCalculationUnsuccessful": "Cálculo sem sucesso ⚠️",
         "placeholder": "nome de usuário ou fatura",
@@ -2223,36 +2477,66 @@
         "notConfirmed": "Pagamento foi enviado\nmas ainda não está confirmado\n\nVocê pode verificar o status\ndo pagamento em Transações",
         "note": "Nota opcional",
         "success": "Pagamento enviado com sucesso",
-        "suggestionInput": "Digite sua sugestão",
         "max": "Máximo",
         "maxAmount": "Valor Máximo",
         "title": "Enviar Bitcoin",
         "failedToFetchLnurlInvoice": "Falha ao buscar a fatura lnurl",
         "lnurlInvoiceIncorrectAmount": "O server lnurl respondeu com uma invoice de valor incorreto",
-        "confirmFeesModal": {
+        "highFeeSheet": {
             "title": "Alerta de taxa alta!",
-            "content": "Sua taxa é mais de 50% maior do que o valor enviado. Tem certeza de que deseja prosseguir?\n\nPara reduzir as taxas, peça ao destinatário para aceitar a transação via Lightning.",
-            "confirmButton": "Tenho 100% de certeza"
+            "body": "Sua taxa é mais de 25% do valor que você está enviando. Tem certeza de que deseja continuar?",
+            "cancelPayment": "Cancelar pagamento",
+            "acceptFee": "Aceitar taxa"
         },
         "copiedDestination": "Copiado destino para a área de transferência",
-        "pendingPayment": "O pagamento foi enviado, mas ainda não foi confirmado.\n\nÉ possível que o pagamento não seja confirmado, caso em que os fundos serão devolvidos à sua conta.",
+        "pendingTitle": "Transação pendente",
+        "pendingBody": "Aguarde um momento, deve ser concluída em breve.",
         "copySuccessMessage": "Copy success message to clipboard",
-        "openSuccessUrl": "Open success URL in browser",
-        "copySecretMessage": "Copy secret message to clipboard",
-        "copiedSuccessMessage": "Message copied successfully",
-        "copiedSecretMessage": "Secret message copied successfully",
-        "pendingDecryptionMessage": "Encrypted message. Waiting for payment confirmation."
+        "openSuccessUrl": "Abrir URL de sucesso no navegador",
+        "copySecretMessage": "Copiar mensagem secreta para a área de transferência",
+        "copiedSuccessMessage": "Mensagem copiada com sucesso",
+        "copiedSecretMessage": "Mensagem secreta copiada com sucesso",
+        "pendingDecryptionMessage": "Encrypted message. Waiting for payment confirmation.",
+        "destinationScreenTitle": "Enviar para",
+        "orBySMS": "Ou Número de Celular",
+        "orSaved": "Ou Salvos",
+        "feeLabel": "Taxa",
+        "noteLabel": "Nota",
+        "sender": "Remetente",
+        "recipient": "Destinatário",
+        "time": "Hora",
+        "type": "Tipo",
+        "feeTier": "Prioridade da transação",
+        "fast": "Prioritário",
+        "medium": "Padrão",
+        "slow": "Econômico",
+        "recommended": "Recomendado",
+        "walletOffline": "Sua carteira está offline. Verifique sua conexão e tente novamente.",
+        "sdkInsufficientFunds": "Saldo insuficiente",
+        "sdkAmountTooLow": "Muito baixo para on-chain",
+        "sdkNetworkError": "Erro de rede. Verifique sua conexão e tente novamente.",
+        "sdkGenericError": "Não foi possível estimar as taxas. Tente um valor diferente.",
+        "onchainSelfPayment": "Este é o endereço da sua própria carteira. Você não pode enviar um pagamento on-chain para si mesmo."
     },
     "SettingsScreen": {
+        "createAddress": "Criar endereço Lightning",
+        "addressDisabled": "(desativado)",
+        "donationButton": "Botão Doar",
+        "btcpayServer": "BTCPay Server",
+        "woocommerce": "WooCommerce",
         "staticQr": "QR Code estático imprimível",
         "staticQrCopied": "O link do seu QR Code estático foi copiado",
         "setByOs": "Definido pelo sistema",
         "apiAcess": "Acesso à API",
+        "apiDocumentation": "Documentação da API",
+        "apiDashboard": "Acesso à API e painel",
+        "mode": "Modo",
         "pos": "Ponto de venda",
         "posCopied": "O link do seu ponto de venda foi copiado",
-        "setYourLightningAddress": "Defina seu endereço Lightning",
         "activated": "Ativado",
         "addressScreen": "Formas de receber pagamentos",
+        "nonCustodialAccount": "Conta não custodial",
+        "custodialAccount": "Conta custodial",
         "tapUserName": "Toque para definir o nome de usuário",
         "notifications": "Notificações",
         "title": "Configurações",
@@ -2264,7 +2548,7 @@
         "csvTransactionsError": "Não foi possível exportar transações para csv. Algo deu errado. Se o problema persistir, entre em contato com o suporte.",
         "lnurlNoUsername": "Para gerar um endereço lnurl você deve primeiro definir um nome de usuário. Deseja definir um nome de usuário agora?",
         "copyClipboardLnurl": "O endereço Lnurl foi copiado na área de transferência",
-        "defaultWallet": "Conta Padrão",
+        "defaultWallet": "Recebimento padrão",
         "rateUs": "Avalie-nos na {storeName: string}",
         "theme": "Tema",
         "nfc": "Receber por NFC",
@@ -2273,11 +2557,28 @@
         "nfcOnlyReceive": "Receber apenas por NFC está disponível por agora.",
         "nfcScanNow": "Scaneie o NFC Agora",
         "nfcNotSupported": "NFC não é suportado neste dispositivo",
-        "logInOrCreateAccount": "Login ou criar conta"
+        "logInOrCreateAccount": "Login ou criar conta",
+        "logOutFromOneAccount": "Sair desta conta",
+        "logoutOneAccountAlertTitle": "Tem certeza de que deseja sair desta conta?",
+        "logoutOneAccountAlertContent": "Você será desconectado da sessão vinculada a {identifier: string}.\nCertifique-se de que tem acesso para entrar novamente no futuro.",
+        "logoutOneAccountConfirm": "Eu entendo. Por favor, sair.",
+        "receiveCurrency": "Moeda de recebimento",
+        "displayCurrency": "Moeda de exibição",
+        "AccountInformation": {
+            "identityLabel": "Identificador da carteira",
+            "backupStatusLabel": "Status do backup",
+            "backupStatusCompleted": "Backup completo",
+            "backupStatusNotCompleted": "Backup incompleto",
+            "loadError": "Não foi possível carregar as informações da conta.",
+            "lightningAddressLabel": "Endereço Lightning"
+        }
     },
     "NotificationSettingsScreen": {
         "title": "Configurações de Notificação",
         "pushNotifications": "Notificações Push",
+        "statusAll": "Todas",
+        "statusNone": "Nenhuma",
+        "statusSome": "Algumas",
         "notificationCategories": {
             "Circles": {
                 "title": "círculos",
@@ -2295,18 +2596,37 @@
                 "title": "Mudança de preços",
                 "description": "Notificações sobre o preço do Bitcoin"
             }
-        }
+        },
+        "splashGroup": "Tela de pagamento recebido",
+        "incomingTransactionSplash": "Mostrar tela",
+        "splashMinimum": "Valor mínimo (SAT)"
+    },
+    "IncomingTransactionSplash": {
+        "youReceived": "Você recebeu",
+        "pendingOnchain": "Onchain pendente",
+        "note": "Nota",
+        "dontShowAgain": "Não mostrar novamente",
+        "details": "Detalhes",
+        "announcement": "Você recebeu {amount}",
+        "tapToShow": "Toque para mostrar",
+        "announcementHidden": "Pagamento recebido",
+        "announcementPending": "Onchain pendente, {amount}",
+        "toastOn": "Tela de pagamento recebido ativada",
+        "toastOff": "Tela de pagamento recebido desativada"
     },
     "AccountScreen": {
         "fundsMoreThan5Dollars": "Sua conta possui mais de $5",
         "itsATrialAccount": "Contas de teste possuem limites reduzidos de transação e não há método de recuperação. Se você perder seu celular ou desinstalar o aplicativo, seus fundos não serão recuperados.",
-        "accountBeingDeleted": "Sua conta está sendo deletada, por favor espere...",
+        "accountBeingDeleted": "Sua conta está sendo encerrada, por favor espere...",
         "dangerZone": "Zona de perigo",
         "phoneDeletedSuccessfully": "Telefone excluído com sucesso",
         "phoneNumber": "Número de Telefone",
         "tapToAddPhoneNumber": "Clique para adicionar um número de telefone",
         "loginMethods": "Métodos de login",
         "level": "Nível {level: string}",
+        "switchAccount": "Trocar conta",
+        "pleaseWait": "Aguarde.",
+        "probeBalanceFailed": "Não foi possível verificar o saldo da carteira. Por favor, tente novamente.",
         "accountLevel": "Nível da Conta",
         "upgrade": "Atualize a sua conta",
         "logOutAndDeleteLocalData": "Sair da conta e apagar toda a informação local",
@@ -2315,7 +2635,7 @@
         "logoutAlertContentPhone": "Você precisará digitar novamente seu número de telefone para fazer entrar novamente.\no seu número de telefone é {phoneNumber: string}, portanto, certifique-se de ter acesso a ele para entrar novamente.",
         "logoutAlertContentEmail": "Você precisará digitar seu e-mail novamente para fazer login.\nseu e-mail é {email: string} então certifique-se de ter acesso a ele para fazer login novamente.",
         "logoutAlertContentPhoneEmail": "Você precisará digitar novamente seu número de telefone ou e-mail para fazer login novamente. Seu número de telefone é {phoneNumber: string} e seu e-mail é {email: string}, então certifique-se de ter acesso a eles para fazer login novamente.",
-        "usdBalanceWarning": "Seu saldo de Stablesats é de {balance: string}.",
+        "usdBalanceWarning": "Você tem um saldo Dólar de {balance: string}.",
         "btcBalanceWarning": "Seu saldo de bitcoin é de {balance: string}.",
         "secureYourAccount": "Registre-se para proteger sua conta",
         "tapToAdd": "Toque para adicionar",
@@ -2341,21 +2661,65 @@
         "emailUnverifiedContent": "Certifique-se de que pode fazer login novamente na sua conta verificando o seu e-mail. Deseja fazer a verificação agora?",
         "totp": "Autenticação de dois fatores",
         "totpDeactivated": "A autenticação de dois fatores foi desativada",
-        "totpDeleteAlertTitle": "Excluir autenticação de dois fatores",
-        "totpDeleteAlertContent": "Você tem certeza de que deseja excluir sua autenticação de dois fatores?",
         "copiedAccountId": "Copiou o ID da sua conta para a área de transferência",
         "yourAccountId": "Seu ID de conta",
         "accountId": "ID da conta",
-        "copy": "Copiar"
+        "publicKey": "Chave pública",
+        "copiedPublicKey": "Chave pública copiada para a área de transferência",
+        "copy": "Copiar",
+        "identityVerification": "Verificação de Identidade"
+    },
+    "ProfileScreen": {
+        "addAccount": "Adicionar conta",
+        "error": "Não foi possível buscar perfis no momento",
+        "fromThisDevice": "deste dispositivo?",
+        "switchAccount": "Você trocou para outra conta",
+        "removedAccount": "Você removeu a conta {identifier: string}.",
+        "removeAccount": "Remover conta"
+    },
+    "StablesatsRestriction": {
+        "walletLabel": "não está disponível na sua região",
+        "anonModeWalletLabel": "não disponível no modo Incognito",
+        "unknownRegionWalletLabel": "não foi possível verificar a disponibilidade, puxe para baixo para tentar novamente",
+        "networkWalletLabel": "não disponível nesta rede"
+    },
+    "AnonModeConvertModal": {
+        "title": "Transfira primeiro o seu saldo em dólares",
+        "body": "O modo Incognito suporta apenas o saldo em Bitcoin. Transfira o seu saldo em dólares para o saldo em Bitcoin para mudar."
+    },
+    "EnhancedModePrompt": {
+        "title": "Este recurso requer o modo Enhanced",
+        "body": "Você está no modo Incognito, o Blink não conhece a sua região, então alguns recursos não estão disponíveis. Mude para Enhanced para executar uma verificação de localização e desbloquear todos os recursos da sua região.",
+        "switchButton": "Mudar para Enhanced"
+    },
+    "ModeSwitchSuccessScreen": {
+        "enhanced": "Mudou para o modo Enhanced\nnão custodiado",
+        "anon": "Mudou para o modo Incognito\nnão custodiado"
+    },
+    "RestrictedRegion": {
+        "title": "Região restrita detectada",
+        "body": "Sua conexão parece vir de uma região restrita. A Blink não pode fornecer serviços a partir deste local. Seus saldos não são afetados.",
+        "bodyReturn": "Assim que você sair desta região, todas as funcionalidades voltarão ao normal.",
+        "learnMore": "Saiba mais",
+        "contactSupport": "Falar com o suporte"
+    },
+    "DollarBalanceRestriction": {
+        "modalTitle": "O saldo em dólares não está disponível na sua região",
+        "unknownRegionModalTitle": "Não foi possível verificar a disponibilidade do saldo em dólares",
+        "unknownRegionModalBody": "Não conseguimos verificar se o saldo em dólares está disponível para você. Puxe para baixo na tela inicial para tentar novamente."
+    },
+    "ConvertDollarToBitcoinModal": {
+        "title": "O saldo em dólares não está disponível na sua região",
+        "body": "Transfira do saldo em dólares para o saldo em Bitcoin",
+        "youHave": "Você tem",
+        "youGet": "Você recebe"
     },
     "TotpRegistrationInitiateScreen": {
-        "title": "Autenticação de dois fatores",
-        "content": "Digitalize este código QR com o seu aplicativo autenticador. Alternativamente, você pode copiar/colar manualmente o segredo no seu aplicativo autenticador."
+        "title": "Autenticação de dois fatores"
     },
     "TotpRegistrationValidateScreen": {
         "title": "Autenticação de dois fatores",
-        "enter6digitCode": "Digite o código de 6 dígitos do seu aplicativo autenticador para validar sua autenticação de dois fatores.",
-        "success": "A autenticação de dois fatores foi ativada. Agora você só poderá fazer login novamente com seu telefone ou e-mail E sua autenticação de dois fatores.\n\nDispositivos nesta conta que não estão conectados com 2FA precisarão fazer login novamente.\n\nApenas contas de nível 2 podem ser recuperadas pelo suporte ao cliente em caso de perda de acesso ao 2FA."
+        "enter6digitCode": "Digite o código de 6 dígitos do seu aplicativo autenticador para validar sua autenticação de dois fatores."
     },
     "TotpLoginValidateScreen": {
         "title": "Autenticação de dois fatores",
@@ -2366,8 +2730,11 @@
         "toastMessage": "Texto copiado para a área de transferência!"
     },
     "DefaultWalletScreen": {
-        "title": "Receber moeda",
-        "info": "Use sua conta Stablesats no Blink para manter o dinheiro da sua carteira estável em termos de moeda fiduciária (dólar). Use sua conta Bitcoin se você estiver acumulando sats e não se importar que seu saldo em fiat mude o tempo todo."
+        "title": "Recebimento padrão",
+        "titleSelfCustodial": "Recebimento padrão",
+        "infoBtc": "Seu Saldo Bitcoin é para acumular sats, onde o valor USD se move com o mercado.",
+        "infoUsd": "Seu Saldo Dólar é powered by Stablesats — mantém Bitcoin protegido para permanecer estável em termos de USD. Você sempre tem Bitcoin, mas o valor em dólares não muda.",
+        "infoUsdSelfCustodial": "O recebimento em dólar não está disponível como opção de recebimento padrão para contas não custodiais."
     },
     "ThemeScreen": {
         "title": "Tema",
@@ -2382,10 +2749,13 @@
         "DEFAULT": "Padrão (OS)"
     },
     "StablesatsModal": {
-        "header": "Com Stablesats, você tem agora uma conta USD adicionada na sua carteira!",
-        "body": "Você pode usá-lo para enviar e receber Bitcoin e transferir valor instantaneamente entre sua conta BTC e USD. O valor na conta em USD não flutuará com o preço do Bitcoin. Este recurso não é compatível com o sistema bancário tradicional.",
+        "header": "Seu Saldo Dólar é powered by Stablesats",
+        "body": "No Modo Custodial, o seu Saldo Dólar usa a tecnologia Stablesats — você detém Bitcoin, não USD reais, mas o valor é projetado para manter a mesma quantia em termos de USD. Você pode enviar e receber Bitcoin normalmente.",
         "termsAndConditions": "Leia os Termos e Condições",
-        "learnMore": "Aprenda mais sobre Stablesats"
+        "learnMore": "Saiba mais sobre o Saldo Dólar",
+        "headerSelfCustodial": "Sobre o seu Saldo Dólar",
+        "bodySelfCustodial": "No Modo Não Custodial, o seu Saldo Dólar usa stablecoins compatíveis, projetadas para manter o mesmo valor em termos de USD.",
+        "learnMoreSelfCustodial": "Saiba mais"
     },
     "SplashScreen": {
         "update": "Seu aplicativo está desatualizado. Uma atualização é necessária antes que o aplicativo possa ser usado.\n\nIsso pode ser feito na PlayStore para Android e Testflight para iOS"
@@ -2393,13 +2763,39 @@
     "TransactionDetailScreen": {
         "paid": "Pago de/para",
         "received": "Você recebeu",
-        "spent": "Você gastou",
+        "sent": "Você enviou",
         "sending": "Enviando",
-        "receivingAccount": "Conta de Recebimento",
-        "sendingAccount": "Conta de Envio",
+        "receivingAccount": "Saldo de Recebimento",
+        "sendingAccount": "Saldo de Envio",
         "txNotBroadcast": "Sua transação está na fila. Deve aparecer na mempool {countdown: string}.",
         "momentarily": "momentaneamente",
-        "hasBeenCopiedToClipboard": "{type: string} foi copiado para a área de transferência"
+        "findingAccount": "Procurando a conta deste pagamento...",
+        "txNotFoundInAccounts": "Este pagamento não foi encontrado em nenhuma conta neste dispositivo. Ele pode pertencer a uma conta desconectada.",
+        "txLoadFailed": "Não foi possível carregar este pagamento. Verifique sua conexão e tente novamente.",
+        "switchedForPayment": "Mudou para {identifier: string} para mostrar este pagamento"
+    },
+    "FeeRatesScreen": {
+        "title": "Taxas",
+        "send": "Enviar",
+        "receive": "Receber",
+        "transfer": "Transferir",
+        "lightning": "Lightning",
+        "lightningBelowThreshold": "Lightning abaixo de {threshold: string} SAT",
+        "intraledger": "Intraledger",
+        "onchainPriority": "Onchain prioritário (~10 min)",
+        "onchainStandard": "Onchain padrão (~4h)",
+        "onchainEconomy": "Onchain econômico (~24h)",
+        "lightningTransactions": "Transações Lightning",
+        "onchainBelowThreshold": "Onchain abaixo de {threshold: string} SAT",
+        "onchainAboveThreshold": "Onchain acima de {threshold: string} SAT",
+        "onchainBetweenThresholds": "Onchain between {lower: string} and {upper: string} SAT",
+        "transferFee": "Taxa de transferência",
+        "noFee": "sem taxa",
+        "fromApprox": "a partir de ~{fee: string}",
+        "satAmount": "{amount: string} SAT",
+        "error": "Incapaz de obter as taxas agora",
+        "inactivity": "Inatividade >{months: number} meses",
+        "usdPerMonth": "{amount: string}/mês"
     },
     "TransactionLimitsScreen": {
         "receive": "Receber",
@@ -2408,7 +2804,7 @@
         "perWeek": "por semana",
         "unlimited": "Ilimitado",
         "remaining": "Restante",
-        "stablesatTransfers": "Transferências de Stablesat",
+        "stablesatTransfers": "Transferências de Saldo Dólar",
         "internalSend": "Enviar para o usuário {bankName: string} ",
         "error": "Incapaz de atualizar limites agora",
         "increaseLimits": "Aumente seus limites"
@@ -2430,17 +2826,23 @@
         "receiveOnchain": "Receba bitcoin onchain",
         "onlyAPhoneNumber": "Rápida e fácil verificação de número de telefone",
         "letsGo": "Vamos!",
-        "stayInTrialMode": "Continuar em modo de teste"
+        "stayInTrialMode": "Continuar em modo de teste",
+        "upgradeToLevel": "Upgrade para Nível {level: number}",
+        "setUpLevelAccount": "Configurar conta Nível {level: number}"
     },
     "SetAddressModal": {
         "title": "Definir endereço {bankName: string}",
+        "mainTitle": "Escolha o Endereço Lightning",
         "setLightningAddress": "Defina seu endereço Lightning",
+        "addressSet": "Endereço Lightning definido",
         "Errors": {
             "tooShort": "O endereço deve ter pelo menos 3 caracteres de comprimento.",
             "tooLong": "O endereço deve ter no máximo 50 caracteres de comprimento.",
             "invalidCharacter": "O endereço só pode conter letras, números e sublinhados.",
             "addressUnavailable": "Desculpe, este endereço já está em uso.",
-            "unknownError": "Ocorreu um erro desconhecido, por favor tente novamente mais tarde."
+            "serverUnreachable": "Não foi possível contactar o servidor de endereços. Tente novamente daqui a pouco.",
+            "unknownError": "Ocorreu um erro desconhecido, por favor tente novamente mais tarde.",
+            "backupRequired": "Back up your wallet before creating a Lightning address"
         },
         "receiveMoney": "Receba dinheiro de outras carteiras lightning e usuários do {bankName: string} com este endereço.",
         "itCannotBeChanged": "Não pode ser alterado posteriormente."
@@ -2464,7 +2866,50 @@
         "placeholder": "Número de Telefone",
         "verify": "Clique para verificar",
         "sms": "Enviar via SMS",
-        "whatsapp": "Enviar via WhatsApp"
+        "whatsapp": "Enviar via WhatsApp",
+        "telegram": "Enviar via Telegram"
+    },
+    "LoginMethodScreen": {
+        "title": "Selecione o método de login preferido.",
+        "useTelegram": "Usar Telegram",
+        "useSms": "Usar SMS",
+        "useWhatsapp": "Usar WhatsApp",
+        "useEmail": "Usar E-mail",
+        "setupTelegram": "Configurar login por Telegram",
+        "setupSms": "Configurar login por SMS",
+        "setupWhatsapp": "Configurar login por WhatsApp",
+        "setupEmail": "Configurar login por E-mail"
+    },
+    "OnboardingScreen": {
+        "welcomeLevel1": {
+            "mainTitle": "Bem-vindo ao Nível 1",
+            "title": "Novos recursos desbloqueados para sua conta:",
+            "receiveBitcoinDescription": "Receba Bitcoin usando seu número de telefone",
+            "dailyLimitDescription": "Envie até USD {limit: string} por dia",
+            "onchainDescription": "Receba pagamentos on-chain"
+        },
+        "emailBenefits": {
+            "mainTitle": "Adicionar login por e-mail",
+            "title": "O login por e-mail permite que você:",
+            "backupDescription": "Tenha uma alternativa para acessar sua conta",
+            "supportDescription": "Facilite para que possamos te dar suporte",
+            "securityDescription": "Aumente a segurança da conta",
+            "primaryButton": "Configurar login por e-mail"
+        },
+        "lightningBenefits": {
+            "mainTitle": "Configurar Endereço Lightning Personalizado",
+            "title": "Benefícios do Endereço Lightning:",
+            "staticAddressDescription": "Um endereço fixo para receber pagamentos",
+            "easyToShareDescription": "Fácil de memorizar e compartilhar de forma pública ou privada",
+            "blinkToolsDescription": "Desbloqueia várias ferramentas Blink úteis para comércio",
+            "primaryButton": "Configurar Endereço Personalizado"
+        },
+        "supportScreen": {
+            "mainTitle": "Adoramos feedback",
+            "title": "Tudo pronto!",
+            "description": "Qualquer feedback é muito bem-vindo, fique à vontade para nos contatar em {email}",
+            "primaryButton": "Concluído"
+        }
     },
     "PhoneLoginValidationScreen": {
         "errorLoggingIn": "Erro ao entrar. Você usou o código correto?",
@@ -2477,6 +2922,16 @@
         "sendAgain": "Enviar novamente",
         "tryAgain": "Tente novamente",
         "sendViaOtherChannel": "Você escolheu receber o código via {channel: string}. Em vez disso, você pode tentar receber via {other: string}."
+    },
+    "TelegramValidationScreen": {
+        "text": "Telegram Passport",
+        "description": "Após autorizar no Telegram, você será conectado automaticamente",
+        "loginWithTelegram": "Entrar com Telegram",
+        "waitingForAuthorization": "Aguardando autorização no Telegram...",
+        "errorFetchParams": "Falha ao obter parâmetros de autenticação do Telegram",
+        "errorFetchLogin": "Falha ao obter login do Telegram",
+        "errorAuthTimeout": "A autorização expirou. Por favor, tente novamente.",
+        "errorOpenAppError": "Falha ao abrir o Telegram. Verifique se o aplicativo está instalado."
     },
     "PhoneRegistrationInitiateScreen": {
         "title": "Configuração do telefone",
@@ -2503,6 +2958,7 @@
     },
     "EmailRegistrationValidateScreen": {
         "header": "Para confirmar o seu endereço de e-mail, insira o código que acabamos de enviar para você em {email: string}",
+        "emailVerified": "Email verificado",
         "success": "Email {email: string} confirmado com sucesso"
     },
     "EmailLoginInitiateScreen": {
@@ -2516,6 +2972,10 @@
         "success": "Email {email: string} confirmado com sucesso"
     },
     "common": {
+        "country": "País",
+        "registered": "Registrado",
+        "detected": "Detectado",
+        "unknown": "Desconhecido",
         "enabled": "Habilitado",
         "switch": "Interruptor",
         "notifications": "Notificações",
@@ -2525,9 +2985,16 @@
         "advanced": "Avançado",
         "community": "Comunidade",
         "account": "conta",
+        "yourAccount": "Sua conta",
+        "accounts": "Contas",
+        "accountInformation": "Informações da Conta",
         "trialAccount": "Conta teste",
         "blinkUser": "Usuário Blink",
+        "anonymous": "Anónimo",
+        "anonymousUser": "Utilizador anónimo",
+        "blinkToBlink": "Blink para Blink",
         "transactionLimits": "Limites de transação",
+        "feeRates": "Taxas",
         "activateWallet": "Ativar Carteira",
         "amountRequired": "O valor é obrigatório",
         "back": "Voltar",
@@ -2539,8 +3006,10 @@
         "beta": "Beta",
         "bitcoin": "Bitcoin",
         "bitcoinPrice": "Preço do Bitcoin",
-        "btcAccount": "Conta Bitcoin",
+        "btcAccount": "Saldo Bitcoin",
         "cancel": "Cancelar",
+        "notNow": "Agora não",
+        "card": "Cartão",
         "close": "Fechar",
         "confirm": "Confirmar",
         "convert": "Converter",
@@ -2550,6 +3019,8 @@
         "csvExport": "Exportar transações como CSV",
         "date": "Data",
         "description": "Descrição",
+        "discard": "Descartar",
+        "discardChangesMessage": "Você tem alterações não salvas. Tem certeza de que deseja descartá-las?",
         "domain": "Domínio",
         "email": "E-mail",
         "error": "Erro",
@@ -2557,6 +3028,7 @@
         "fee": "taxa",
         "Fee": "Taxa:",
         "fees": "Taxas",
+        "feeError": "Não foi possível calcular a taxa.",
         "firstName": "Primeiro Nome",
         "from": "De",
         "hour": "hora",
@@ -2578,9 +3050,11 @@
         "note": "Nota",
         "notification": "Notificação",
         "ok": "OK",
+        "okay": "Certo",
         "or": "ou",
         "openWallet": "Abrir carteira",
         "onchain": "Onchain",
+        "spark": "Spark",
         "paymentRequest": "Pedido de Pagamento",
         "phone": "Telefone",
         "phoneNumber": "Número de Telefone",
@@ -2588,6 +3062,7 @@
         "rate": "Taxa",
         "reauth": "Sua sessão expirou. Faça login novamente.",
         "restart": "Reiniciar",
+        "save": "Salvar",
         "sats": "sats",
         "search": "Pesquisar",
         "security": "Segurança",
@@ -2599,14 +3074,16 @@
         "soon": "Em breve!",
         "submit": "Enviar",
         "success": "Sucesso!",
-        "stablesatsUsd": "Stablesats USD",
+        "dollarStablesats": "Dólar (Stablesats)",
+        "dollarStablecoin": "Dólar (Stablecoin)",
         "to": "Para",
         "total": "Total",
         "transactions": "Transações",
         "transactionsError": "Erro ao carregar transações",
+        "transfer": "Transferir",
         "tryAgain": "Tente novamente",
         "type": "Tipo",
-        "usdAccount": "Conta USD",
+        "usdAccount": "Saldo Dólar",
         "username": "Nome de usuário",
         "usernameRequired": "O nome de usuário é obrigatório",
         "backupAccount": "Backup/atualizar conta",
@@ -2619,7 +3096,31 @@
         "prevMonths": "Meses anteriores",
         "problemMaybeReauth": "Houve um problema com o seu pedido. Tente novamente em um minuto. Se o problema persistir, recomendamos que você saia e entre no app novamente. Você pode sair acessando Configurações > Conta > Sair",
         "warning": "Aviso",
-        "blinkToBlink": "Blink para Blink"
+        "continue": "Continuar",
+        "skip": "Pular",
+        "correct": "Correto",
+        "recommended": "Recomendado",
+        "expirationTime": "Tempo de Expiração",
+        "minute": "Minuto",
+        "day": {
+            "one": "Dia",
+            "other": "Dias"
+        },
+        "dollar": "Dólar",
+        "all": "TODOS",
+        "allAccounts": "Todas as contas",
+        "some": "Alguns",
+        "support": "Suporte",
+        "profiles": "Perfis",
+        "paste": "Colar",
+        "hasBeenCopiedToClipboard": "{type: string} foi copiado para a área de transferência",
+        "validation": {
+            "required": "Este campo é obrigatório",
+            "minChars": "Deve ter pelo menos {min} caracteres",
+            "invalidPostalCode": "Código postal inválido, provavelmente um erro de digitação",
+            "invalidRegion": "Seleção de região inválida"
+        },
+        "copied": "Copiado para a área de transferência"
     },
     "errors": {
         "generic": "Ocorreu um erro.\nPor favor, tente novamente mais tarde.",
@@ -2629,14 +3130,17 @@
         "network": {
             "server": "Erro no servidor. Tente novamente mais tarde",
             "request": "Solicitação de problema.\nEntre em contato com o suporte se o problema persistir",
-            "connection": "Problema de conexão.\nVerifique sua conexão com a internet"
+            "connection": "Problema de conexão.\nVerifique sua conexão com a internet",
+            "statusCode": "Status code: {statusCode: number}",
+            "errorCode": "Error code: {errorCode: string}"
         },
         "unexpectedError": "Ocorreu um erro inesperado",
         "restartApp": "Por favor, reinicie o aplicativo.",
         "problemPersists": "Se o problema persistir entre em contato com o suporte.",
         "fatalError": "Desculpe, parece que estamos tendo problemas para carregar os dados do aplicativo. Se os problemas persistirem, entre em contato com o suporte.",
         "showError": "Mostrar erro",
-        "clearAppData": "Apagar Informação do App e Sair"
+        "clearAppData": "Apagar Informação do App e Sair",
+        "screenSecurityUnavailable": "Esta tela permanece oculta porque não foi possível ativar a proteção contra capturas de tela."
     },
     "notifications": {
         "payment": {
@@ -2649,25 +3153,30 @@
         "joinTheCommunity": "Junte-se à comunidade",
         "whatsapp": "WhatsApp",
         "email": "E-mail",
+        "sms": "SMS",
         "faq": "FAQ",
-        "enjoyingApp": "Gostando do aplicativo?",
         "statusPage": "Página de status",
         "telegram": "Telegram",
-        "mattermost": "Mais importante",
-        "thankYouText": "Obrigado pelo feedback, gostaria de sugerir uma melhoria?",
         "defaultEmailSubject": "{bankName: string} - Suporte",
         "defaultSupportMessage": "Ei! Preciso de ajuda com {bankName: string}, estou usando a versão {version: string} em {os: string}.",
         "emailCopied": "email {email: string} copiado para a área de transferência",
-        "deleteAccount": "Apagar conta",
+        "deleteAccount": "Encerrar conta",
         "delete": "apagar",
-        "typeDelete": "Por favor digite \"{delete: string}\" para confirmar apagar conta",
+        "typeDelete": "Por favor digite \"{delete: string}\" para confirmar o encerramento da conta",
         "finalConfirmationAccountDeletionTitle": "Confirmação Final Requerida",
-        "finalConfirmationAccountDeletionMessage": "Você tem a certeza que quer apagar a sua conta? Esta ação é irreversível.",
-        "deleteAccountBalanceWarning": "Excluir sua conta fará com que você perca o acesso ao seu saldo atual. Tem certeza de que deseja continuar?",
-        "deleteAccountConfirmation": "Sua conta foi configurada para ser apagada.\n\nQuando o período de experiência relacionado ao requisito regulatório terminar, os dados restantes relacionados à sua conta serão excluídos permanentemente.",
-        "deleteAccountFromPhone": "Olá! Por favor apague a minha conta. Meu contato telefônico é {phoneNumber: string}.",
+        "finalConfirmationAccountDeletionMessage": "Após o encerramento, você não poderá acessar nem usar sua conta. Podemos reter certos registros conforme exigido por lei e por nossas obrigações de retenção. Tem certeza de que deseja encerrar sua conta?",
+        "deleteAccountBalanceWarning": "Encerrar sua conta fará com que você perca o acesso ao seu saldo atual. Tem certeza de que deseja continuar?",
+        "deleteAccountConfirmation": "Sua conta foi encerrada.\n\nPodemos reter certos registros conforme exigido por lei e por nossas obrigações de retenção.",
+        "deleteAccountFromPhone": "Olá! Por favor, encerre a minha conta. Meu contato telefônico é {phoneNumber: string}.",
         "deleteAccountError": "Algo deu errado. Fale com {email: string}  para mais assistência.",
-        "bye": "Adeus!"
+        "bye": "Adeus!",
+        "deleteAccountWarning": "Atenção: O encerramento da conta é permanente!\nCertifique-se de que as carteiras não possuem fundos antes de encerrar.\nUma conta encerrada não pode ser recuperada.\nPodemos reter certos registros conforme exigido por lei.",
+        "downloadLogs": "Baixar logs",
+        "exportLogsTitle": "Compartilhar os logs da sua carteira",
+        "exportLogsBody": "Este arquivo ajuda nossa equipe de suporte a investigar problemas nas suas carteiras. Ele inclui o histórico de pagamentos (valores, faturas e endereços) e os identificadores de cada carteira não custodial neste dispositivo, não só desta, mas nunca suas frases de recuperação ou chaves. Compartilhe apenas com nossa equipe de suporte.",
+        "exportLogsConfirm": "Compartilhar logs",
+        "noLogsYet": "Ainda não há logs para compartilhar. Abra sua carteira e tente de novo.",
+        "exportLogsError": "Não foi possível exportar seus logs. Tente de novo."
     },
     "lnurl": {
         "overLimit": "Você não pode enviar mais do que o valor máximo",
@@ -2682,10 +3191,19 @@
         "enterAmount": "Confirmar montante",
         "setAmount": "Defina  o montante",
         "maxAmountExceeded": "Valor não deve exceder {maxAmount: string}.",
+        "exceedsAvailableBalance": "Excede o saldo disponível: {maxAmount: string}",
         "minAmountNotMet": "Valor deve ser no mínimo {maxAmount: string}."
     },
     "AmountInputButton": {
         "tapToSetAmount": "Defina a quantidade"
+    },
+    "Accessibility": {
+        "deleteKey": "Apagar",
+        "swapCurrencyHint": "Troca a moeda em que escreve o montante",
+        "switchToWallet": "Mudar para {wallet: string}",
+        "copy": "Copiar",
+        "balanceHidden": "Saldo oculto",
+        "revealBalanceHint": "Mostra o seu saldo neste ecrã"
     },
     "AppUpdate": {
         "needToUpdateSupportMessage": "Eu tenho que atualizar o meu app para a última versão. Eu estou usando a {os: string} app com a versão {version: string}.",
@@ -2767,5 +3285,1137 @@
     "NotificationHistory": {
         "title": "Notificações",
         "noNotifications": "Você não possui notificações no momento"
+    },
+    "CardFlow": {
+        "TransactionStatus": {
+            "pending": "Pendente",
+            "completed": "Concluído",
+            "declined": "Recusada",
+            "reversed": "Revertida"
+        },
+        "CardDashboard": {
+            "Actions": {
+                "details": "Detalhes",
+                "freeze": "Congelar",
+                "setLimits": "Limites",
+                "statements": "Movimentos"
+            },
+            "emptyTransactions": "Nenhuma transação ainda",
+            "addFunds": "Adicionar fundos",
+            "transactionsTitle": "Transações",
+            "title": "Cartão Blink",
+            "noCardAvailable": "Nenhum cartão disponível",
+            "cardNotUsable": "Este cartão não está disponível para uso no momento",
+            "cardUpdateError": "Não foi possível atualizar o status do cartão"
+        },
+        "validThruLabel": "VÁLIDO ATÉ",
+        "networkVisa": "Visa",
+        "cardFrozenTitle": "Cartão congelado",
+        "cardFrozenSubtitle": "O cartão está temporariamente desativado",
+        "CardFeeSchedule": {
+            "title": "Tabela de tarifas do Cartão Blink",
+            "effectiveDate": "Em vigor a partir de {date}",
+            "sections": {
+                "cardFees": "Tarifas do cartão",
+                "transactionFees": "Tarifas de transação",
+                "overdraft": "Cheque especial (modo financiado)"
+            },
+            "fees": {
+                "annualFee": {
+                    "title": "Tarifa anual",
+                    "subtitle": "O Cartão Blink não tem tarifa anual"
+                },
+                "cardReplacement": {
+                    "title": "Substituição do cartão"
+                },
+                "usdTransactionFee": {
+                    "title": "Tarifa de transação em USD",
+                    "subtitle": "Aplicada a cada transação em dólares americanos"
+                },
+                "foreignTransactionFee": {
+                    "title": "Tarifa de transação estrangeira",
+                    "subtitle": "Aplicada a cada transação em uma moeda diferente do dólar americano"
+                },
+                "noOverdraft": {
+                    "title": "Cheque especial não permitido",
+                    "value": "N/A"
+                }
+            },
+            "btcConversion": {
+                "title": "Conversão de BTC",
+                "body": "Quando uma transação requer a conversão de BTC para USD, a conversão é executada pela taxa de câmbio vigente, que pode incluir um spread que reflete o custo da conversão."
+            },
+            "feesUpdateNotice": {
+                "text": "A taxa de associação do Blink Orange, se houver, é da Blink e não faz parte desta tabela. As tarifas do cartão podem ser atualizadas periodicamente com pelo menos 30 dias de aviso prévio, de acordo com o",
+                "linkText": "Contrato do Titular do Cartão"
+            },
+            "creditModeNotice": "O Modo Crédito não está ativo no momento. Se o Modo Crédito for ativado, as taxas de juros, tarifas e divulgações de direitos de faturamento aplicáveis serão fornecidas antes da ativação.",
+            "additionalDetails": {
+                "title": "Detalhes adicionais de tarifas",
+                "foreignCurrency": {
+                    "label": "Moeda estrangeira",
+                    "text": ". Se você fizer uma transação em moeda estrangeira, a rede do cartão a converte para USD usando seus próprios procedimentos de conversão. A taxa na data de processamento pode diferir da data da transação."
+                },
+                "noHiddenFees": {
+                    "label": "Sem tarifas ocultas",
+                    "text": ". Não há tarifas para abertura de conta, inatividade, consultas de saldo ou encerramento do seu cartão."
+                }
+            },
+            "backButton": "Voltar"
+        },
+        "CardDetails": {
+            "title": "Detalhes do cartão",
+            "cardNumber": "Número do cartão",
+            "expiryDate": "Data de validade",
+            "cvv": "CVV",
+            "cardholderName": "Nome do titular",
+            "cardInformation": "Informações do cartão",
+            "cardType": "Tipo de cartão",
+            "status": "Estado",
+            "statusActive": "Ativo",
+            "statusFrozen": "Congelado",
+            "statusInactive": "Inativo",
+            "issued": "Emitido",
+            "network": "Rede",
+            "keepDetailsSafe": "Mantenha os seus dados seguros",
+            "securityWarning": "Nunca partilhe os dados do seu cartão com ninguém. A Blink nunca pedirá as informações do seu cartão por e-mail ou telefone.",
+            "statusCancelled": "Cancelado",
+            "statusNotActivated": "Não ativado",
+            "statusPending": "Pendente",
+            "statusFailed": "Falhou",
+            "cardTypeVirtual": "Débito Visa virtual",
+            "cardTypePhysical": "Débito Visa físico",
+            "authDescription": "Autentique-se para ver os detalhes do cartão"
+        },
+        "CardLimits": {
+            "currentLimitsTitle": "Limites atuais",
+            "dailySpending": "Gasto diário",
+            "monthlySpending": "Gasto mensal",
+            "spendingLimitsTitle": "Limites de gasto",
+            "dailyLimit": "Limite diário",
+            "dailyLimitHelper": "Valor máximo que você pode gastar por dia",
+            "monthlyLimit": "Limites de gastos mensais",
+            "monthlyLimitHelper": "Valor máximo que você pode gastar por mês",
+            "atmLimitsTitle": "Limites de saque no caixa",
+            "dailyAtmLimit": "Limites diários de caixa",
+            "dailyAtmLimitHelper": "Saque máximo no caixa por dia",
+            "monthlyAtmLimit": "Limite mensal no caixa",
+            "monthlyAtmLimitHelper": "Saque máximo no caixa por mês",
+            "transactionTypesTitle": "Tipos de transação",
+            "TransactionTypes": {
+                "ecommerce": "Compras online",
+                "ecommerceDescription": "Permitir transações de e-commerce",
+                "atm": "Saques no caixa",
+                "atmDescription": "Permitir saques em caixas eletrônicos",
+                "contactless": "Pagamentos sem contato",
+                "contactlessDescription": "Permitir transações sem contato"
+            },
+            "title": "Limites do cartão",
+            "noLimit": "Sem limite",
+            "limitUpdateSuccess": "Limite atualizado com sucesso",
+            "limitUpdateError": "Falha ao atualizar o limite",
+            "limitMustBePositive": "O limite deve ser maior que zero",
+            "atmToggleError": "Falha ao atualizar os saques no caixa",
+            "atmControlsLoadError": "Não foi possível carregar seus limites de caixa",
+            "invalidLimitAmount": "Insira um valor válido com até 2 casas decimais"
+        },
+        "CardStatements": {
+            "title": "Movimentos",
+            "selectYear": "Selecionar ano",
+            "currentStatement": "Movimento atual",
+            "statementPeriod": "Período do movimento",
+            "totalSpent": "Total gasto",
+            "monthlyStatements": "Movimentos mensais",
+            "downloadAll": "Baixar todos",
+            "spent": "{amount} gasto",
+            "transactions": "{count} transações, {amount} gasto",
+            "noStatements": "Ainda não há movimentos",
+            "statementsCount": "{count} movimentos",
+            "aboutStatements": "Sobre os movimentos",
+            "aboutBullet1": "Os movimentos mensais são gerados no último dia de cada mês",
+            "aboutBullet2": "Os movimentos incluem todas as transações e taxas do período",
+            "aboutBullet3": "Baixe os movimentos em formato PDF",
+            "notifyNewStatements": "Notificar-me quando novos movimentos estiverem disponíveis"
+        },
+        "CardSettings": {
+            "title": "Configurações do cartão",
+            "personalDetails": "Dados pessoais",
+            "changePin": "Alterar PIN",
+            "transactionAlerts": "Alertas de transações",
+            "transactionAlertsDescription": "Receba notificações de todas as transações",
+            "securityAlerts": "Alertas de segurança",
+            "securityAlertsDescription": "Receba notificações de atividades de segurança",
+            "marketingUpdates": "Atualizações de marketing",
+            "marketingUpdatesDescription": "Atualizações de produtos e ofertas",
+            "cardManagement": "Gestão do cartão",
+            "orderPhysicalCard": "Solicitar cartão físico",
+            "addToGooglePay": "Adicionar ao Google Pay",
+            "replaceCard": "Substituir cartão",
+            "termsAndConditions": "Termos e condições do cartão",
+            "privacyPolicy": "Política de privacidade do cartão",
+            "closeCardAccount": "Encerrar conta do cartão",
+            "closeCardAccountDescription": "Encerre permanentemente o seu Cartão Blink",
+            "addToAppleWallet": "Adicionar ao Apple Wallet",
+            "notificationToggleError": "Falha ao atualizar as configurações de notificação",
+            "closeCardWarning": "Esta ação é permanente. Seu Cartão Blink será cancelado e não poderá ser reativado.",
+            "closeCardTypeClose": "Digite \"{close}\" para confirmar",
+            "closeCardClose": "fechar",
+            "closeCardFinalConfirmTitle": "Confirmação Final",
+            "closeCardFinalConfirmMessage": "Tem certeza de que deseja encerrar sua conta de cartão? Isso não pode ser desfeito.",
+            "closeCardPendingTransactions": "Você tem transações pendentes. Aguarde até que sejam liquidadas antes de fechar seu cartão.",
+            "closeCardBalanceWarning": "Seu cartão tem um saldo de {balance}. Retire seus fundos antes de fechar.",
+            "closeCardBalanceUnknown": "Não conseguimos verificar o saldo do seu cartão. Tente novamente em instantes.",
+            "closeCardSuccessTitle": "Conta do Cartão Encerrada",
+            "closeCardSuccessSubtitle": "Seu Cartão Blink foi encerrado permanentemente.",
+            "closeCardSuccessButton": "Voltar ao Início",
+            "closeCardError": "Falha ao encerrar a conta do cartão. Entre em contato com o suporte."
+        },
+        "TransactionDetails": {
+            "title": "Detalhes da transação",
+            "cardInformation": "Informações do cartão",
+            "amount": "Valor",
+            "time": "Hora",
+            "transactionId": "ID",
+            "cardUsed": "Cartão usado",
+            "cardUsedValue": "Cartão Blink •••• {lastFour}",
+            "paymentMethod": "Método de pagamento",
+            "PaymentMethods": {
+                "contactless": "Sem contato",
+                "chip": "Chip",
+                "swipe": "Tarja magnética",
+                "online": "Online",
+                "other": "Outro"
+            },
+            "declineReason": "Motivo da recusa",
+            "DeclineReasons": {
+                "insufficientFunds": "Saldo insuficiente",
+                "limitExceeded": "Limite do cartão atingido",
+                "incorrectPin": "PIN incorreto",
+                "cardExpired": "Cartão expirado",
+                "cardLocked": "Cartão congelado",
+                "suspectedFraud": "Suspeita de fraude",
+                "other": "Recusado pela rede do cartão"
+            },
+            "merchantInformation": "Informações do comerciante",
+            "merchant": "Comerciante",
+            "category": "Categoria",
+            "location": "Localização",
+            "mccCode": "Código MCC",
+            "currencyConversion": "Conversão de moeda",
+            "bitcoinRate": "Taxa do Bitcoin",
+            "bitcoinSpent": "Bitcoin gasto",
+            "conversionFee": "Taxa de conversão",
+            "viewOnMap": "Ver no mapa",
+            "downloadReceipt": "Baixar recibo",
+            "reportIssue": "Reportar problema",
+            "transactionHelp": "Ajuda com transação",
+            "transactionHelpDescription": "Se você não reconhece esta transação ou precisa de ajuda, entre em contato com nossa {supportTeam} imediatamente.",
+            "supportTeam": "equipe de suporte",
+            "transactionNotFound": "Transação não encontrada"
+        },
+        "PersonalDetails": {
+            "title": "Dados pessoais",
+            "blinkCardholder": "Titular do Cartão Blink",
+            "kycVerifiedInformation": "Informações KYC verificadas",
+            "kycVerifiedDescription": "Seu nome, data de nascimento e endereço foram verificados através do nosso processo KYC. Você pode alterar as informações refazendo o processo KYC. Não garantimos aprovação.",
+            "changeKycInformation": "Alterar informações KYC",
+            "firstName": "Nome",
+            "lastName": "Sobrenome",
+            "dateOfBirth": "Data de nascimento",
+            "contactInformation": "Informações de contato",
+            "registeredAddress": "Endereço registrado",
+            "shippingAddress": "Endereço de entrega",
+            "kycPendingTitle": "Verificação KYC pendente",
+            "kycPendingDescription": "Sua verificação KYC está sendo processada. Isso pode levar algum tempo.",
+            "kycDeclinedTitle": "Verificação KYC recusada",
+            "kycDeclinedDescription": "Sua verificação KYC foi recusada. Entre em contato com o suporte para mais informações.",
+            "kycNotStartedTitle": "Complete a verificação KYC",
+            "kycNotStartedDescription": "Complete o processo de verificação KYC para desbloquear todas as funcionalidades do cartão.",
+            "kycAwaitingInputTitle": "Continue a verificação KYC",
+            "kycAwaitingInputDescription": "Informações adicionais são necessárias para completar sua verificação KYC.",
+            "kycErrorTitle": "Erro de verificação",
+            "kycErrorDescription": "Ocorreu um erro durante a verificação. Tente novamente ou entre em contato com o suporte.",
+            "kycUnderReviewTitle": "KYC em revisão",
+            "kycUnderReviewDescription": "Sua verificação KYC está em revisão manual. Isso pode levar algum tempo."
+        },
+        "AddToMobileWallet": {
+            "title": "Adicionar à carteira móvel",
+            "addYourCard": "Adicione seu cartão",
+            "addYourCardDescription": "Adicione seu Cartão Blink à sua carteira móvel para pagamentos rápidos e seguros",
+            "addTo": "Adicionar a"
+        },
+        "CardStatus": {
+            "title": "Cartão Blink",
+            "CardApproved": {
+                "title": "Parabéns!",
+                "subtitle": "Seu Cartão Blink foi ativado.",
+                "buttonLabel": "Solicitar cartão físico",
+                "buttonLabelDashboard": "Painel"
+            },
+            "PhysicalCardOrdered": {
+                "title": "Seu cartão físico está a caminho!",
+                "subtitle": "O pedido de entrega do seu cartão Blink foi enviado.",
+                "buttonLabel": "Criar PIN"
+            }
+        },
+        "ShippingAddress": {
+            "title": "Endereço de envio",
+            "firstName": "Nome",
+            "lastName": "Sobrenome",
+            "addressLine1": "Endereço linha 1",
+            "addressLine2": "Endereço linha 2",
+            "city": "Cidade",
+            "country": "País",
+            "important": "Importante",
+            "importantDescription": "Certifique-se de que seu endereço está correto e completo.",
+            "labels": {
+                "state": "Estado",
+                "province": "Província",
+                "prefecture": "Prefeitura",
+                "oblast": "Oblast",
+                "department": "Departamento",
+                "county": "Condado",
+                "district": "Distrito",
+                "doSi": "Do/Si",
+                "island": "Ilha",
+                "emirate": "Emirado",
+                "parish": "Freguesia",
+                "region": "Região",
+                "zip": "CEP",
+                "postalCode": "Código postal",
+                "eircode": "Eircode",
+                "pin": "Código PIN"
+            },
+            "noPOBoxes": "Cartões não podem ser entregues em caixas postais",
+            "signatureRequired": "Pode ser necessária assinatura na entrega",
+            "supportedRegions": "O endereço deve estar dentro das regiões de envio suportadas",
+            "useKycAddress": "Usar o endereço KYC como endereço de entrega",
+            "kycAddress": "Endereço KYC",
+            "PrivacyTip": {
+                "title": "Dica de privacidade",
+                "description": "O cartão será enviado para este endereço em um envelope discreto. Para mais privacidade, você pode enviá-lo para um endereço diferente da sua casa."
+            }
+        },
+        "Delivery": {
+            "courier": "Entrega por transportadora",
+            "snailMail": "Entrega por correio comum",
+            "snailMailUnavailable": "Não é confiável o suficiente para oferecer",
+            "businessDays": "{day1}-{day2} dias úteis",
+            "free": "GRÁTIS"
+        },
+        "PinScreens": {
+            "common": {
+                "confirmNewPin": "Confirmar novo PIN",
+                "confirmPinSubtitle": "Por favor, digite novamente seu novo PIN de 4 dígitos para continuar.",
+                "incorrectPin": "PIN incorreto. Por favor, tente novamente.",
+                "pinMismatch": "Os PINs não coincidem. Digite novamente para confirmar ou volte para alterar seu PIN.",
+                "weakPin": "Este PIN é muito fácil de adivinhar. Por favor, escolha um PIN mais forte.",
+                "cardNotFound": "Cartão não encontrado. Por favor, tente novamente.",
+                "pinUpdateFailed": "Falha ao atualizar o PIN. Por favor, tente novamente."
+            },
+            "CreateFlow": {
+                "title": "Criar PIN",
+                "steps": {
+                    "setPin": "Definir PIN",
+                    "confirm": "Confirmar"
+                },
+                "enterYourPin": "Digite seu PIN",
+                "enterPinSubtitle": "Por favor, digite um PIN de 4 dígitos para continuar.",
+                "pinCreatedToast": "O PIN foi criado com sucesso"
+            },
+            "ChangeFlow": {
+                "title": "Alterar PIN",
+                "steps": {
+                    "currentPin": "PIN atual",
+                    "newPin": "Novo PIN",
+                    "confirm": "Confirmar"
+                },
+                "enterCurrentPin": "Digite o PIN atual",
+                "enterCurrentPinSubtitle": "Por favor, digite seu PIN atual de 4 dígitos para continuar.",
+                "enterNewPin": "Digite o novo PIN",
+                "enterNewPinSubtitle": "Por favor, digite seu novo PIN de 4 dígitos.",
+                "pinChangedTitle": "PIN alterado",
+                "pinChangedSubtitle": "Seu PIN foi alterado com sucesso.",
+                "pinChangedToast": "O PIN foi alterado com sucesso",
+                "biometricDescription": "Verifique sua identidade para alterar o PIN"
+            }
+        },
+        "ReplaceCard": {
+            "title": "Substituir cartão",
+            "steps": {
+                "reportIssue": "Reportar",
+                "delivery": "Entrega",
+                "confirm": "Confirmar"
+            },
+            "ReportIssue": {
+                "title": "O que aconteceu com o seu cartão?",
+                "subtitle": "Selecione o motivo para solicitar um cartão de substituição",
+                "cardManagement": "Gestão de cartão",
+                "lostCard": "Cartão perdido",
+                "lostCardDescription": "Não consigo encontrar o meu cartão",
+                "stolenCard": "Cartão roubado",
+                "stolenCardDescription": "O meu cartão foi levado sem permissão",
+                "damagedCard": "Cartão danificado",
+                "damagedCardDescription": "O meu cartão está fisicamente danificado",
+                "whatHappensNext": "O que acontece a seguir?",
+                "bullet1": "O seu cartão atual será congelado por segurança",
+                "bullet2": "Será emitido um novo cartão com números diferentes",
+                "bullet3": "Pode descongelar se encontrar o seu cartão mais tarde"
+            },
+            "Delivery": {
+                "title": "Escolha a velocidade de entrega",
+                "subtitle": "Selecione a rapidez com que deseja receber o seu novo cartão"
+            },
+            "Confirm": {
+                "title": "Revise o seu pedido",
+                "subtitle": "Por favor, confirme os detalhes da substituição do seu cartão",
+                "requestSummary": "Resumo do pedido",
+                "issueType": "Motivo",
+                "delivery": "Entrega",
+                "deliveryTime": "Tempo de entrega",
+                "shippingCost": "Custo de entrega",
+                "importantInformation": "Informações importantes",
+                "samePin": "O seu novo cartão terá o mesmo PIN",
+                "submitRequest": "Enviar pedido"
+            },
+            "Status": {
+                "title": "O seu novo cartão está a caminho!",
+                "subtitle": "O pedido de entrega do seu cartão Blink foi enviado.",
+                "buttonLabel": "Voltar ao painel"
+            },
+            "errors": {
+                "lockFailed": "Falha ao bloquear seu cartão. Por favor, tente novamente.",
+                "replaceFailed": "Falha ao substituir seu cartão. Por favor, tente novamente.",
+                "replaceFailedCardLocked": "O seu cartão foi bloqueado mas a substituição falhou. Por favor contacte o suporte para assistência."
+            }
+        },
+        "OrderPhysicalCard": {
+            "title": "Pedir cartão físico",
+            "steps": {
+                "shipping": "Envio",
+                "confirm": "Confirmar"
+            },
+            "Shipping": {
+                "title": "Peça o seu cartão físico",
+                "delivery": "Entrega"
+            },
+            "Confirm": {
+                "title": "Confirme seu pedido",
+                "subtitle": "Revise o pedido do cartão físico antes de enviar.",
+                "orderSummary": "Resumo do pedido",
+                "cardDesign": "Design do cartão",
+                "delivery": "Entrega",
+                "deliveryTime": "Tempo de entrega",
+                "shippingCost": "Custo de envio",
+                "shippingAddress": "Endereço de envio",
+                "placeOrder": "Fazer pedido"
+            },
+            "errors": {
+                "createFailed": "Falha ao solicitar seu cartão físico. Por favor, tente novamente."
+            }
+        },
+        "Onboarding": {
+            "kycHeaderTitle": "Verificação",
+            "CardSubscription": {
+                "subscribeTitle": "Assinar",
+                "acceptButton": "Aceitar",
+                "cardTitle": "Blink Orange",
+                "free": "Grátis",
+                "forNow": "por enquanto",
+                "perYear": "por ano",
+                "freeBreakdown": {
+                    "card": "Cartão Blink",
+                    "memberBenefits": "Outros benefícios de membro"
+                },
+                "status": {
+                    "specialOfferLabel": "Oferta especial",
+                    "firstYearFree": "Primeiro ano grátis"
+                },
+                "renewalDate": {
+                    "label": "Data de renovação"
+                },
+                "feeSchedule": {
+                    "text": "Revisei e concordo com a",
+                    "linkText": "Tabela de Tarifas do Blink Card"
+                },
+                "renew": "Entendo que a minha assinatura será renovada automaticamente em {months: number} meses",
+                "freeNotice": "Entendo que o Blink Orange é gratuito por enquanto e que uma taxa de associação pode ser introduzida mais tarde, com aviso prévio"
+            },
+            "CardVerifyIdentity": {
+                "title": "Verifique sua identidade",
+                "description": "Para ativar seu Cartão Blink, o emissor do cartão precisa verificar quem você é (KYC). Você vai precisar de:",
+                "requirements": {
+                    "governmentId": "Um documento de identidade oficial",
+                    "selfie": "Uma selfie / prova de vida",
+                    "proofOfAddress": "Comprovante de endereço",
+                    "questions": "Algumas perguntas sobre você"
+                },
+                "buttonText": "Continuar"
+            },
+            "CardIntroducing": {
+                "title": "Apresentando",
+                "cardInfo": {
+                    "bitcoinCard": "O Cartão Blink",
+                    "for": "para",
+                    "bitcoiners": "Bitcoiners"
+                },
+                "buttonText": "Continuar"
+            },
+            "CardDetails": {
+                "title": "O que está incluído",
+                "features": {
+                    "card": {
+                        "title": "Cartão Blink",
+                        "subtitle": "seu cartão Visa, pronto hoje"
+                    },
+                    "accountManager": {
+                        "title": "Gerente de conta pessoal",
+                        "subtitle": "e suporte prioritário"
+                    },
+                    "onOffRamping": "Entrada e saída de dinheiro"
+                },
+                "availableIn": "em {months} meses",
+                "footnote": "Alguns recursos estarão disponíveis em até {months} meses. O cartão está pronto hoje.",
+                "buttonText": "Continuar"
+            },
+            "WelcomeOnboard": {
+                "welcomeMessage": {
+                    "title": "Bem-vindo a bordo",
+                    "subtitle": "Ao Blink Orange",
+                    "paragraphs": {
+                        "body1": "Alguém pensou em você e sugeriu que deveríamos convidá-lo para o Blink Orange. Provavelmente porque você é um Bitcoiner incrível.",
+                        "body2": "O Blink Orange é o primeiro nível da associação do Blink para Bitcoiners, somente por convite. O Cartão Blink e seu gerente de conta pessoal são dois dos primeiros serviços que oferecemos — o restante estamos construindo até 2027."
+                    }
+                },
+                "buttonText": "Vamos lá"
+            },
+            "PersonalInformation": {
+                "title": "Último passo",
+                "fields": {
+                    "occupation": {
+                        "label": "Ocupação",
+                        "placeholder": "Selecione"
+                    },
+                    "annualSalaryRange": {
+                        "label": "Salário anual",
+                        "placeholder": "Selecione o salário"
+                    },
+                    "accountPurpose": {
+                        "label": "Finalidade da conta",
+                        "placeholder": "Selecione a finalidade"
+                    },
+                    "expectedMonthlyVolume": {
+                        "label": "Gasto mensal esperado",
+                        "placeholder": "Selecione sua faixa de gastos"
+                    }
+                },
+                "select": "selecionar"
+            },
+            "Acknowledgement": {
+                "title": "Termos e condições",
+                "acceptButton": "Aceitar",
+                "eSignConsent": {
+                    "text": "Aceito o",
+                    "linkText": "Consentimento de Assinatura Eletrônica"
+                },
+                "privacyAndTerms": {
+                    "text": "Aceito o",
+                    "privacyPolicyLinkText": "a Política de Privacidade do emissor",
+                    "and": ", e os",
+                    "cardTermsLinkText": "Termos do Cartão Blink"
+                },
+                "certifyAccuracy": "Certifico que as informações que forneci são precisas e que cumprirei todas as regras e requisitos relacionados ao meu cartão Blink",
+                "acknowledgeSolicitation": "Reconheço que solicitar o cartão Blink não constitui uma solicitação não autorizada"
+            },
+            "CardPreapproved": {
+                "title": "Seu Cartão Blink está pronto!",
+                "subtitle": "Agora você pode ativar seu cartão e começar a usá-lo",
+                "buttonText": "Fechar"
+            },
+            "CardDeclined": {
+                "title": "Não conseguimos aprovar sua solicitação de cartão",
+                "subtitle": "Seu gerente de conta entrará em contato."
+            },
+            "CardProcessing": {
+                "title": "Processando sua solicitação",
+                "subtitle": "Isso pode levar até um minuto"
+            },
+            "WelcomeInvest": {
+                "welcomeMessage": {
+                    "title": "Bem-vindo a fazer parte do Blink",
+                    "paragraphs": {
+                        "body1": "Antes de captar mais recursos de investidores profissionais, decidimos estender um convite à família Blink, nossos superusuários e apoiadores. Por que trazer estranhos quando podemos primeiro convidar alguém como você?",
+                        "body2": "Este é um convite pessoal. Por favor, não encaminhe ou compartilhe publicamente."
+                    }
+                },
+                "buttonText": "Continuar"
+            },
+            "SelectInvest": {
+                "desiredCreditLimit": "Quanto você gostaria de investir?",
+                "percent": "por ~{percent: number}%"
+            },
+            "CompanyValuation": {
+                "welcomeMessage": {
+                    "title": "Avaliação da empresa",
+                    "paragraphs": {
+                        "body1": "Nesta rodada de investimento, a avaliação pré-money do Blink é de $10 milhões.",
+                        "body2": "Poderíamos levantar capital a um preço mais alto de VCs. No entanto, vemos benefícios mútuos de longo prazo na parceria com nossos superusuários. Por isso, estamos estendendo esta oferta em melhores condições para você."
+                    }
+                },
+                "buttonText": "Entendido"
+            },
+            "TermSheet": {
+                "title": "Folha de Termos",
+                "equitySection": {
+                    "title": "Participação no Blink",
+                    "investment": "Investimento de {amount: string}",
+                    "valuation": "Com avaliação pré-money de $10M",
+                    "units": "Você recebe {units: string} unidades ~{percent: number}% do Blink"
+                },
+                "buttonText": "Prosseguir para Assinatura"
+            },
+            "TransferInvest": {
+                "title": "Transfira seu investimento",
+                "paragraphs": {
+                    "body1": "Você assinou o acordo de subscrição por {units: string} unidades no Blink.",
+                    "body2": "É hora de transferir o valor de investimento de {amount: string}. Você pagará com Bitcoin."
+                },
+                "buttonText": "Continuar",
+                "paymentsUnavailable": "Os pagamentos do investimento ainda não estão abertos. Tente novamente mais tarde."
+            },
+            "InsufficientBalance": {
+                "title": "Saldo insuficiente",
+                "paragraphs": {
+                    "balanceBitcoin": "Você só tem {balance: string} na sua conta Bitcoin.",
+                    "balanceDollar": "Você só tem {balance: string} na sua conta Dólar.",
+                    "body2": "Deposite mais de {shortfall: string} na sua conta para atingir o valor de investimento de {investmentAmount: string}.",
+                    "body3": "Certifique-se de que o valor total esteja em uma das suas contas; Bitcoin ou Dólar."
+                },
+                "buttonText": "Depositar",
+                "splitFunds": {
+                    "title": "Os teus fundos estão divididos",
+                    "body": "Tens o suficiente para investir, mas está dividido entre as tuas contas de Bitcoin e de Dólar. Converte para que o valor total fique numa só."
+                }
+            },
+            "DepositPending": {
+                "message": "Aguardando a liquidação do seu depósito; aguarde 2 confirmações na cadeia.",
+                "buttonText": "Ok"
+            }
+        }
+    },
+    "BackupScreen": {
+        "title": "Fazer backup da sua carteira",
+        "description": "Choose a backup method to secure your funds",
+        "BackupMethod": {
+            "title": "Escolha seu método de backup",
+            "subtitle": "Recomendamos {provider} para novos usuários.",
+            "googleDrive": "Google Drive",
+            "appleICloud": "Apple iCloud",
+            "passwordManager": "Gerenciador de senhas",
+            "manualBackup": "Backup manual",
+            "passwordManagerBackupSaved": "Backup salvo no gerenciador de senhas",
+            "passwordManagerBackupFailed": "Falha ao salvar o backup",
+            "passwordManagerUnavailable": "Nenhum gerenciador de senhas disponível neste dispositivo. Use o backup do Drive ou salve sua frase de 12 palavras manualmente."
+        },
+        "ManualBackup": {
+            "Alerts": {
+                "title": "Mantenha sua frase de backup em segredo!",
+                "check1": "Entendo que ninguém pode recuperar minha carteira se eu perder esta frase",
+                "check2": "Entendo que se alguém obtiver esta frase, pode roubar todos os meus fundos.",
+                "check3": "Ninguém está me pedindo estas informações por mensagem ou ligação"
+            },
+            "Phrase": {
+                "headerTitle": "Frase de recuperação",
+                "authDescription": "Autenticar para ver sua frase de recuperação",
+                "sparkCompatible": "Esta frase de backup funciona em qualquer {sparkCompatibleLink}",
+                "sparkCompatibleLink": "carteira compatível com Spark",
+                "copiedToast": "Frase de backup copiada para a área de transferência",
+                "saveItNow": "Salve agora",
+                "savedConfirm": "Já salvei",
+                "copy": "Copiar",
+                "continueButton": "Continuar",
+                "testBackup": "Teste seu backup",
+                "doNotShareWarning": "Não mostre isto a ninguém, incluindo o suporte"
+            },
+            "Confirm": {
+                "headerTitle": "Confirmar frase de backup",
+                "subtitle": "Uma verificação rápida se você a escreveu corretamente",
+                "enterWord": "Digite a palavra",
+                "enterWords": "Digite as palavras",
+                "confirm": "Confirmar",
+                "incorrectWord": "Palavra incorreta, verifique a ordem"
+            },
+            "Success": {
+                "title": "Bem-vindo ao Blink não-custodial",
+                "testSuccess": "Sua frase de backup está correta"
+            }
+        },
+        "BundleExport": {
+            "title": "Saída de emergência",
+            "body": "Se o Spark cair, este pacote permite mover seus bitcoins on-chain sem o Blink. Seu saldo em dólares não pode ser recuperado.",
+            "download": "Baixar pacote",
+            "sensitiveTitle": "Sensível",
+            "learnMore": "Saiba mais sobre a saída unilateral",
+            "sensitiveConfirm": "Baixar",
+            "sensitiveBody": "Este arquivo mostra seu saldo e seu histórico de pagamentos, então mantenha-o privado. Para usá-lo em uma emergência, você também precisa da sua frase de recuperação."
+        },
+        "CloudBackup": {
+            "title": "Vamos fazer backup da sua carteira",
+            "description": "Salvaremos uma cópia da sua frase de backup no seu {provider}.",
+            "encryptCheckbox": "Criptografar com senha adicional",
+            "password": "Senha",
+            "passwordPlaceholder": "(mínimo 12 caracteres)",
+            "confirmPassword": "Confirmar senha",
+            "confirmPasswordPlaceholder": "Digite a senha novamente",
+            "continueButton": "Continuar",
+            "importantTitle": "Importante",
+            "importantMessage": "O Blink não armazena esta senha. Se você perdê-la, {bold} recuperar sua carteira.",
+            "importantMessageBold": "não poderemos",
+            "passwordTooShort": "Mínimo 12 caracteres",
+            "passwordMismatch": "As senhas não coincidem",
+            "uploadSuccess": "Backup salvo no {provider}",
+            "uploadFailed": "Falha ao enviar o backup",
+            "signInFailed": "Falha ao iniciar sessão em {provider}",
+            "storageAccessRequired": "Permita o acesso do {provider: string} ao backup da sua carteira e tente novamente.",
+            "cloudNotAvailable": "O iCloud Drive não está disponível. Inicie sessão no iCloud em Ajustes e ative o iCloud Drive.",
+            "networkError": "Erro de rede. Verifique a sua ligação e tente novamente.",
+            "existingBackupTitle": "Backup encontrado",
+            "existingBackupMessage": "Já existe um backup no seu {provider}. Deseja sobrescrevê-lo?",
+            "existingBackupMessageWithDetails": "Já existe um backup no seu {provider}.\n\nEndereço Lightning: {address}\nCriado: {createdAt}\n\nDeseja sobrescrevê-lo?",
+            "existingBackupUnknownAddress": "Não disponível",
+            "existingBackupUnknownCreatedAt": "Desconhecido",
+            "overwrite": "Sobrescrever"
+        }
+    },
+    "AccountMigration": {
+        "contactSupport": {
+            "title": "Contate o suporte",
+            "body": "Algo deu errado, mas não se preocupe, seus fundos estão seguros. Entre em contato com o suporte para obter assistência.\n\nVocê pode precisar destas informações para ajudar o suporte a resolver o seu caso:",
+            "selfHelp": {
+                "title": "Vamos tentar de novo",
+                "body": "Não se preocupe — seus fundos estão seguros. A migração pode levar alguns minutos, e às vezes uma etapa só precisa recomeçar.\n\nComece a migração de novo — leva só um instante.\n\nAinda está vendo esta tela? Entre em contato com o suporte e compartilhe os dados abaixo:",
+                "contactSupportCta": "Contate o suporte"
+            },
+            "closeRefusedBody": "A sua migração foi concluída e os seus fundos estão na sua nova carteira. A sua conta antiga pode ainda estar aberta. O suporte vai verificar e fechá-la se for o caso.\n\nVocê pode precisar destas informações para ajudar o suporte a resolver o seu caso:",
+            "reasonLabel": "Motivo",
+            "accountIdLabel": "ID da conta",
+            "pubKeyLabel": "pubKey",
+            "usernameLabel": "Nome de usuário",
+            "emailLabel": "E-mail",
+            "phoneLabel": "Número de telefone",
+            "appVersionLabel": "Versão do aplicativo",
+            "platformLabel": "Plataforma",
+            "countryLabel": "País",
+            "emailSubject": "Solicitação de suporte de migração",
+            "emailDescribeProblem": "Descreva o problema:",
+            "emailAccountInfo": "Informações da conta para o suporte:",
+            "contactUsCta": "Fale conosco",
+            "copy": "Copiar"
+        },
+        "migrateNowModal": {
+            "title": "Migre agora para uma conta não custodial",
+            "body": "Você não pode mais receber fundos na sua conta custodial. A Blink descontinuou o serviço custodial na sua região e esta conta será inativada até o final de {date}.\n\nMigre agora para uma conta não custodial.",
+            "bodyLevelZero": "Você não pode mais receber fundos nesta conta de teste. A Blink está encerrando as contas de teste e esta conta será inativada até o final de {date}.\n\nMigre agora para uma conta não custodial.",
+            "migrateCta": "Migrar agora"
+        },
+        "reminderBulletin": {
+            "title": "Importante",
+            "body": "Mude para uma conta não custodial através da migração guiada, ou retire os seus fundos, antes de {date}. O recebimento termina em {receiveStopsDate}.",
+            "bodySingleDate": "Mude para uma conta não custodial através da migração guiada, ou retire os seus fundos, antes de {date} — tudo se move em poucos toques.",
+            "bodyLevelZero": "Mude para uma conta não custodial através da migração guiada, ou retire os seus fundos, antes de {date}.",
+            "bodyReceiveDisabled": "O recebimento terminou. Mude para uma conta não custodial através da migração guiada, ou retire os seus fundos, antes de {date}.",
+            "migrateCta": "Migrar"
+        },
+        "offboardBulletin": {
+            "title": "Importante",
+            "bodyTwoDates": "A Blink não pode oferecer contas custodiais na sua região. Retire seus fundos antes de {date} — sem nenhuma cobrança da Blink. O recebimento termina em {receiveStopsDate}. Se você acredita que sua conta foi afetada por engano, pode verificar sua residência atual no app.",
+            "bodySingleDate": "A Blink não pode oferecer contas custodiais na sua região. Retire seus fundos antes de {date} — sem nenhuma cobrança da Blink. Se você acredita que sua conta foi afetada por engano, pode verificar sua residência atual no app.",
+            "bodyReceiveOff": "A Blink não pode oferecer contas custodiais na sua região. Retire seus fundos antes de {date} — sem nenhuma cobrança da Blink. O recebimento está desativado. Se você acredita que sua conta foi afetada por engano, pode verificar sua residência atual no app."
+        },
+        "dollarBalanceModal": {
+            "title": "Não podemos migrar o seu saldo em dólares",
+            "body": "Esvazie primeiro o seu saldo em dólares. Você pode transferi-lo para o seu saldo Bitcoin no Blink ou para outro lugar."
+        },
+        "pendingDepositModal": {
+            "title": "Há um depósito pendente na sua conta",
+            "body": "Você não pode migrar para outro tipo de conta antes que todos os seus depósitos pendentes tenham sido liquidados e creditados nesta conta.",
+            "contactSupportCta": "Falar com o suporte",
+            "stillConfirming": "Seu depósito ainda não foi confirmado. Tente novamente em alguns minutos."
+        },
+        "balancesOverview": {
+            "title": "Mova seu saldo",
+            "body": "Mova seus fundos com segurança para sua nova conta.",
+            "currentBitcoinBalance": "Saldo de Bitcoin atual",
+            "currentDollarBalance": "Saldo em dólares atual",
+            "newBitcoinBalance": "Novo saldo de Bitcoin",
+            "newDollarBalance": "Novo saldo em dólares",
+            "dollarBalanceNotAvailable": "não disponível",
+            "lnAddressNotMoved": "Não foi possível mover o seu endereço Lightning. Os seus fundos serão transferidos mesmo assim.",
+            "networkFee": "Taxa de rede: <bold>{fee: string}</bold>",
+            "networkFeeCoveredByBlink": "Taxa de rede: <bold>{fee: string}</bold> (coberta pela Blink)",
+            "retryCta": "Tentar novamente",
+            "approveCta": "Aprovar",
+            "contactSupportCta": "Falar com o suporte"
+        },
+        "migrationRequiredTitle": "Hora de atualizar",
+        "keepReceivingTitle": "Continue recebendo como sempre",
+        "keepReceivingBody": "Seu endereço Lightning será transferido para sua nova conta não custodial.",
+        "keepReceivingLnAddressLabel": "Seu endereço LN",
+        "keepReceivingCta": "Ótimo",
+        "receivingDisabledToast": "O recebimento está desativado no momento.",
+        "downloadHistoryTitle": "Baixe seu histórico de transações",
+        "downloadHistoryBody": "Sua nova conta começará do zero. Se você quiser manter um registro das suas transações, baixe-as agora como CSV.",
+        "downloadHistoryDownloadCta": "Baixar",
+        "apiServiceTitle": "Sobre suas chaves de API",
+        "apiServiceBody": "Sua conta tem chaves de API ativas. A API não estará disponível depois que você migrar para o modo não custodial.\n\nA Blink tem aplicativos não custodiais que substituem a maioria das funções da API, exceto o envio. Você os encontra no menu Configurações.\n\nSe você usa a API para enviar, infelizmente isso não será mais possível.",
+        "apiServiceContactCta": "Fale conosco",
+        "apiServiceContinueCta": "Continuar a migração",
+        "merchantTools": {
+            "title": "Pensamos em tudo",
+            "body": "Todas as ferramentas para pagamentos recebidos continuam funcionando. Basta adicionar seu endereço Lightning.",
+            "cta": "Entendi",
+            "terminalTitle": "Blink Terminal",
+            "terminalBody": "Um ponto de venda em qualquer navegador.",
+            "donationTitle": "Botão Doar",
+            "donationBody": "Aceite doações em qualquer site.",
+            "btcpayTitle": "Plugin BTCPay",
+            "btcpayBody": "Pagamentos Lightning no seu BTCPay Server.",
+            "woocommerceTitle": "Plugin WooCommerce",
+            "woocommerceBody": "Checkout em Bitcoin para sua loja online."
+        },
+        "resumeFailed": "Algo deu errado ao retomar a sua migração. Por favor, comece novamente.",
+        "migrationRequiredBody": "É hora de migrar a sua conta custodial para uma conta não custodial.",
+        "migrationRequiredForcedBody": "É hora de migrar a sua conta custodial para uma conta não custodial. É obrigatório por motivos regulatórios.\n\nNão se preocupe, a modalidade não custodial será melhor para você a longo prazo.",
+        "migrationRequiredForcedBodyLevelZero": "A Blink está encerrando as contas de teste. Mova seu saldo para uma conta não custodial. Leva apenas alguns toques.",
+        "migrationGateTitle": "Conta não acessível",
+        "migrationGateBody": "Por motivos regulatórios não podemos oferecer contas custodiais na sua região. Transfira seus fundos para uma conta não custodial com a Blink seguindo os próximos passos ou entre em contato conosco em <link>{email}</link>",
+        "migrationGateBodyLevelZero": "As contas de teste foram encerradas. Seu saldo está seguro. Mova-o para uma conta não custodial seguindo os próximos passos, de graça e sem limite de tempo, ou entre em contato conosco em <link>{email}</link>",
+        "bitcoinBalance": "Saldo de Bitcoin",
+        "dollarBalance": "Saldo em dólares",
+        "moveToNonCustodial": "Migrar para não custodial",
+        "explainerTitle": "O que significa migrar para não custodial?",
+        "explainerCheck1": "Você criará uma conta não custodial no protocolo Spark",
+        "explainerCheck2": "Transferimos seus fundos para sua nova conta não custodial",
+        "explainerCheck3": "Sua conta atual e todos os seus dados, incluindo o histórico de transações, serão encerrados",
+        "explainerCheck4": "A API da Blink não estará disponível",
+        "explainerCheck5": "Uma taxa de rede Spark será descontada da sua conta",
+        "explainerCta": "Entendi",
+        "transferringFunds": "Transferindo seus fundos. Deve ser concluído em poucos segundos.",
+        "transferInProgress": {
+            "body": "Seus fundos estão a caminho da sua nova conta. Mantenha o aplicativo aberto e concluiremos automaticamente."
+        },
+        "transferDelayed": {
+            "body": "Seus fundos estão a caminho da sua nova conta. Está demorando mais que o normal — mantenha o aplicativo aberto e concluiremos automaticamente.",
+            "contactSupportCta": "Falar com o suporte"
+        },
+        "storageUnavailable": {
+            "unreadableBody": "Não conseguimos ler o progresso da sua migração neste dispositivo. Nada se perdeu: os seus fundos estão seguros e o seu progresso continua guardado.",
+            "outOfSpaceBody": "O seu dispositivo não tem espaço de armazenamento livre, por isso não conseguimos ler o progresso da sua migração. Liberte espaço e tente novamente. Nada se perdeu: os seus fundos estão seguros.",
+            "notSavedBody": "Não conseguimos guardar o progresso da sua migração neste dispositivo. Nada se perdeu: os seus fundos estão seguros. Tente novamente.",
+            "notSavedOutOfSpaceBody": "O seu dispositivo não tem espaço de armazenamento livre, por isso não conseguimos guardar o progresso da sua migração. Liberte espaço e tente novamente. Nada se perdeu: os seus fundos estão seguros.",
+            "contactSupportCta": "Contactar o suporte"
+        },
+        "clockOutOfSync": {
+            "body": "A data e a hora do teu dispositivo estão dessincronizadas. Define-as como automáticas para continuar.",
+            "retryCta": "Tentar novamente"
+        },
+        "closeUnavailable": "Seus fundos estão seguros na sua nova carteira. Ainda estamos fechando sua conta antiga, tente novamente em instantes."
+    },
+    "AccountTypeSelectionScreen": {
+        "custodialLabel": "Custodiada",
+        "selfCustodialLabel": "Não custodiada",
+        "custodialDescription": "Nós custodiamos os fundos em seu nome",
+        "selfCustodialDescription": "Somente você pode acessar os fundos",
+        "continueButton": "Continuar",
+        "descriptionDefault": "Por favor, escolha seu tipo preferido de Blink.",
+        "descriptionSelected": "Por favor, escolha o tipo de conta.",
+        "chooseMethod": "Escolher método",
+        "restoreComingSoonTitle": "Em breve",
+        "restoreComingSoonDescription": "A função de restauração estará disponível em uma atualização futura.",
+        "createFailed": "Falha ao criar a carteira. Por favor, tente novamente.",
+        "selfCustodialDisabled": "O modo não custodial está temporariamente indisponível."
+    },
+    "ChooseExperienceScreen": {
+        "title": "Selecione o modo não custodiado",
+        "subtitle": "Sua escolha define quais recursos estão disponíveis. Você pode alternar quando quiser.",
+        "enhancedLabel": "Enhanced\nModo",
+        "enhancedDescription": "Usamos sua região para desbloquear serviços valiosos disponíveis onde você está.",
+        "anonLabel": "Incognito\nModo",
+        "anonDescription": "Para máxima privacidade. Menos recursos.",
+        "continueButton": "Continuar"
+    },
+    "UnsupportedRegionScreen": {
+        "title": "Região não suportada",
+        "description": "Infelizmente não podemos atender utilizadores da sua região atual.",
+        "custodialSignupDescription": "Infelizmente não podemos criar novas contas custodiais na sua região atual. Pode usar uma conta de autocustódia.",
+        "custodialSignupOnlyDescription": "Infelizmente não podemos criar novas contas custodiais na sua região atual.",
+        "unknownRegionTitle": "Região não determinada",
+        "unknownRegionDescription": "Não conseguimos determinar a sua região. Verifique a ligação e tente novamente."
+    },
+    "RestoreScreen": {
+        "title": "Restaurar carteira",
+        "description": "Recupere sua carteira a partir de um backup",
+        "phraseTitle": "Restaurar carteira",
+        "phraseSubtitleStep1": "Digite as primeiras 6 palavras da sua frase de backup",
+        "phraseSubtitleStep2": "Digite o restante da sua frase de backup",
+        "nextWords": "Próximas 6 palavras",
+        "paste": "Colar",
+        "pasteFailed": "Não foi possível ler da área de transferência. Digite sua frase de backup manualmente.",
+        "enterWord": "Palavra",
+        "invalidMnemonic": "Frase de backup inválida. Verifique se a ordem das palavras está correta.",
+        "invalidPhrase": "Frase de backup inválida. Verifique se a ordem das palavras está correta. Entre em contato com o <link>Suporte</link> se o problema persistir.",
+        "invalidWord": "Palavra inválida, verifique a ortografia",
+        "restoring": "Restaurando sua carteira...",
+        "restoreSuccess": "Carteira restaurada com sucesso",
+        "restoreFailed": "Falha ao restaurar carteira. Tente novamente.",
+        "restore": "Restaurar carteira",
+        "noBackupFound": "Nenhum backup encontrado",
+        "noBackupDescription": "Não encontramos um backup. Você pode digitar sua frase de backup manualmente.",
+        "enterPassword": "Digite sua senha de criptografia",
+        "wrongPassword": "Senha incorreta. Tente novamente.",
+        "pickBackupTitle": "Escolha uma carteira",
+        "pickBackupDescription": "Selecione um backup para restaurar",
+        "recognizePhraseTitle": "Você reconhece esta frase de backup?",
+        "recognizePhraseBody": "Nunca insira palavras que outra pessoa lhe enviou."
+    },
+    "EmergencyRecovery": {
+        "outageTitle": "Operador inacessível",
+        "outageBody": "O Spark está com uma interrupção. Aguarde alguns minutos e tente novamente ou entre em contato com nosso {support}",
+        "outageSupport": "Suporte",
+        "tryAgainLater": "Tentar mais tarde"
+    },
+    "BackupNudge": {
+        "title": "Seus fundos estão em risco",
+        "description": "Proteja sua carteira agora. Leva apenas um minuto.",
+        "cta": "Proteger carteira",
+        "settingsWarning": "Faça backup da sua carteira. Se perder este dispositivo, perderá seus fundos.",
+        "modalTitle": "Proteja seus fundos",
+        "modalDescription": "Recomendamos fortemente que você faça backup da sua carteira para evitar uma perda total de fundos caso perca este dispositivo.",
+        "secureMe": "Proteger carteira"
+    },
+    "TwoFactorEnforcement": {
+        "title": "Configure a autenticação de dois fatores",
+        "cardDescription": "Proteja sua conta contra acessos não autorizados.",
+        "cardCta": "Configurar",
+        "settingsDescription": "Proteja sua conta contra acessos não autorizados configurando-a.",
+        "setupTitle": "Configure agora a autenticação de dois fatores",
+        "setupDescription": "Para evitar acessos não autorizados à sua conta, adicione agora a autenticação de dois fatores.",
+        "setAuthenticator": "Configurar autenticador",
+        "reminderTitle": "Adicione um autenticador para proteger seus fundos",
+        "reminderDescription": "Seu saldo cresceu. Um aplicativo autenticador mantém sua conta segura, mesmo que alguém tenha acesso ao seu e-mail ou telefone.",
+        "modalReminder": "Se você dispensar agora, não se esqueça de ativar o quanto antes.",
+        "dismissTwoMore": "Você pode dispensar isto mais duas vezes.",
+        "dismissOneMore": "Você pode dispensar isto mais uma vez.",
+        "dismissLast": "Esta é a última vez que você pode dispensar isto.",
+        "setNow": "Configurar agora",
+        "dontWantTo": "Não quero",
+        "highBalanceTitle": "Você tem mais de {amount}, por favor adicione proteção adicional",
+        "protectionRequiredTitle": "Por favor adicione proteção adicional para continuar usando o Blink",
+        "protectionRequiredBody": "Quanto mais fundos você tem, mais importante é uma segurança melhor. Por favor, adicione um autenticador para continuar usando o Blink.",
+        "nonCustodialTitle": "Se você não quiser configurar a autenticação de dois fatores",
+        "nonCustodialBody": "A outra opção é mudar para não custodial. Nesse caso, você é responsável pelos seus próprios fundos."
+    },
+    "AuthenticatorOnboarding": {
+        "introTitle": "Proteja seus fundos com um autenticador",
+        "introDescription": "Um aplicativo autenticador gera um novo código de 6 dígitos a cada 30 segundos.",
+        "takeoversTitle": "Impede invasões de conta",
+        "takeoversDescription": "O código fica apenas no seu telefone",
+        "stolenNumberTitle": "Fique seguro mesmo se roubarem seu número",
+        "stolenNumberDescription": "Mesmo que alguém acesse seu e-mail ou número de telefone, não conseguirá fazer login",
+        "durationTitle": "Leva cerca de 2 minutos",
+        "durationDescription": "Vamos guiar você passo a passo",
+        "getStarted": "Começar",
+        "appsTitle": "Obtenha um aplicativo autenticador",
+        "appsDescription": "Qualquer aplicativo autenticador funciona. Estes são gratuitos e confiáveis:",
+        "googleAuthenticatorDescription": "Simples e amplamente usado. Backup opcional na sua conta Google.",
+        "protonAuthenticatorDescription": "Código aberto. Backup e sincronização com criptografia de ponta a ponta.",
+        "twoFasAuthDescription": "Código aberto. Não precisa de conta.",
+        "get": "Baixar",
+        "storeNote": "“Baixar” abre a App Store ou o Google Play. Volte ao Blink quando o aplicativo estiver instalado.",
+        "haveAnApp": "Já tenho um aplicativo",
+        "learnHow": "Saiba como",
+        "keyInstruction": "Copie esta chave de configuração para o seu aplicativo autenticador.",
+        "qrInstruction": "Está usando outro dispositivo?\nEscaneie este código QR em vez disso.",
+        "backupTitle": "Faça backup da sua chave",
+        "backupDescription": "Se você perder seu telefone, esta chave permite configurar seu autenticador novamente. Guarde-a em outro lugar que não seja este telefone.",
+        "saveToPasswordManager": "Salvar em um gerenciador de senhas",
+        "shareToPasswordManager": "Compartilhar com um gerenciador de senhas",
+        "copyForManualBackup": "Copiar para backup manual",
+        "passwordManagerUnavailable": "Nenhum gerenciador de senhas disponível neste dispositivo. Copie a chave para um backup manual.",
+        "savedIt": "Já salvei",
+        "keyBackupText": "Chave de configuração do autenticador do Blink\n\nConta: {account}\nChave de configuração: {key}\n\nSe você perder seu telefone, adicione esta chave de configuração a um aplicativo autenticador para recuperar seus códigos de login do Blink. Qualquer pessoa com esta chave pode gerar seus códigos, então mantenha-a em sigilo.",
+        "protectedTitle": "Sua conta agora está protegida",
+        "protectedDescription": "A partir de agora, para fazer login você precisará de um código de uso único do seu aplicativo autenticador.",
+        "newPhoneTip": "Se você trocar de telefone, transfira seu autenticador para o novo <bold>antes</bold> de redefinir o antigo.",
+        "done": "Concluído"
+    },
+    "TwoFactorTurnOff": {
+        "statusEnabled": "2FA: Ativada",
+        "statusDisabled": "2FA: Desativada",
+        "modalTitle": "Não recomendamos desativar a 2FA",
+        "modalBody": "Isso reduziria a segurança da sua conta e facilitaria que terceiros a acessassem sem a sua permissão.",
+        "keepProtected": "Manter-me protegido",
+        "codeInstruction": "Digite o código de 6 dígitos do seu app autenticador para desativar a autenticação de dois fatores.",
+        "codeInvalid": "Esse código está incorreto. Digite o código atual do seu app autenticador.",
+        "tooManyAttempts": "Muitas tentativas. Tente novamente em uma hora.",
+        "manualResetTitle": "Redefinição manual da 2FA",
+        "manualResetBody": "Para sua proteção, não permitimos remover a 2FA dentro do app. Se você precisar redefinir a 2FA, entre em contato com o nosso <support>Suporte</support>."
+    },
+    "LoginMethodCode": {
+        "addEmailTitle": "Adicionar e-mail",
+        "addPhoneTitle": "Adicionar número de telefone",
+        "addEmailCode": "Para adicionar seu e-mail, digite o código de 6 dígitos do seu app autenticador.",
+        "addPhoneCode": "Para adicionar seu número de telefone, digite o código de 6 dígitos do seu app autenticador.",
+        "codeInvalid": "Esse código está incorreto. Digite o código atual do seu app autenticador.",
+        "tooManyAttempts": "Muitas tentativas. Tente novamente em uma hora."
+    },
+    "BackupRequired": {
+        "modalTitle": "Back up your wallet first",
+        "modalDescription": "Your Lightning address is permanently linked to this wallet. Back up your recovery phrase first, so you never lose access to your address and funds.",
+        "backupNow": "Back up wallet"
+    },
+    "NonCustodialInfoBulletin": {
+        "title": "Esta é uma conta não custodial",
+        "body": "Para saber mais, leia a nossa publicação no blog",
+        "cta": "Ler"
+    },
+    "StaleCloudBundleBulletin": {
+        "title": "Atualize seu backup na nuvem",
+        "body": "Seu pacote de emergência no {provider} está desatualizado. Faça o backup da sua carteira de novo para atualizá-lo.",
+        "cta": "Fazer backup de novo"
+    },
+    "RecoveryBundleScreen": {
+        "noBundleToExport": "Ainda não há pacote de emergência. Ele é criado após sua primeira transação.",
+        "exportFailed": "Não foi possível baixar o pacote de emergência."
+    },
+    "StableBalance": {
+        "title": "Saldo estável",
+        "description": "Mantenha um saldo em USD alimentado por USDB no Spark.",
+        "balanceLabelBtc": "Saldo · SATS",
+        "balanceLabelUsd": "Saldo · USD",
+        "settingsRowTitle": "Saldo Estável",
+        "settingsTitle": "Saldo Estável",
+        "settingsDescription": "Mantenha parte da sua carteira em USD. Converta entre BTC e USD manualmente a qualquer momento com a ação Converter.",
+        "activationLabel": "Ativo",
+        "activeHint": "A tua carteira mantém USD via USDB.",
+        "inactiveHint": "A tua carteira só mantém BTC.",
+        "deactivateWarningBody": "Ainda tens {amount:string}. Converte primeiro para BTC, ou o teu saldo em USD ficará oculto até reativares o Stable Balance.",
+        "toggleFailedToast": "Não foi possível atualizar o Stable Balance. Tenta novamente.",
+        "toggleModal": {
+            "activateTitle": "Ativar saldo estável",
+            "activateBody": "Seu saldo em BTC será convertido em USDB. Esta é a taxa de conversão estimada.",
+            "activateConfirm": "Ativar",
+            "deactivateTitle": "Desativar saldo estável",
+            "deactivateBody": "Seu saldo em USDB será convertido de volta em BTC. Esta é a taxa de conversão estimada.",
+            "deactivateConfirm": "Desativar",
+            "cancel": "Cancelar"
+        },
+        "minimumConversion": "Transferência mínima: {amount:string}",
+        "conversionUnavailable": "As transferências estão temporariamente indisponíveis. Tenta novamente."
+    },
+    "BackendFeatureGate": {
+        "title": "Recurso indisponível",
+        "description": "Este recurso requer uma conta custodial.",
+        "signInTitle": "Login necessário",
+        "signInDescription": "Faça login na sua conta custodial para usar {featureName}.",
+        "noAccountTitle": "Conta custodial necessária",
+        "noAccountDescription": "{featureName} requer uma conta custodial da Blink.",
+        "unreachableTitle": "O Blink está inacessível",
+        "unreachableDescription": "{featureName} precisa dos servidores da Blink, que não estão a responder neste momento. A sua carteira e os seus fundos não são afetados.",
+        "featureCircles": "Círculos",
+        "featureEarn": "Aprender",
+        "featureCard": "Cartão"
+    },
+    "WalletCreationScreen": {
+        "creating": "Criando sua carteira...",
+        "errorTitle": "Falha ao criar carteira",
+        "errorDescription": "Algo deu errado. Por favor, tente novamente.",
+        "retry": "Tentar novamente"
+    },
+    "TransactionDescription": {
+        "sparkTransfer": "Transferência Spark",
+        "lightningPayment": "Pagamento Lightning",
+        "onchainDeposit": "Depósito On-chain",
+        "onchainWithdrawal": "Saque On-chain",
+        "transferFromBitcoinBalance": "Transferência do saldo de Bitcoin",
+        "transferToBitcoinBalance": "Transferência para o saldo de Bitcoin",
+        "transferFromTokenBalance": "Transferência do saldo de {token}",
+        "transferToTokenBalance": "Transferência para o saldo de {token}",
+        "tokenTransfer": "Transferência {token}",
+        "payTo": "Pagar a {address}",
+        "payment": "Pagamento"
+    },
+    "SelfCustodialStaleRate": {
+        "satsOnly": "A mostrar sats — nenhuma taxa de câmbio disponível"
+    },
+    "SelfCustodialOffline": {
+        "title": "A carteira está offline",
+        "description": "A sua carteira não custodial não consegue alcançar a rede neste momento. Tente novamente quando voltar a estar online.",
+        "retry": "Tentar novamente"
+    },
+    "SelfCustodialError": {
+        "insufficientFunds": "Fundos insuficientes para cobrir o valor e as taxas de rede. Tente um valor menor.",
+        "belowMinimum": "O valor está abaixo do mínimo exigido para este pagamento. Tente um valor maior.",
+        "networkError": "Problema de conexão de rede. Verifique sua conexão e tente novamente.",
+        "invalidInput": "Os detalhes do pagamento parecem inválidos. Por favor, revise e tente novamente.",
+        "generic": "Não foi possível concluir o pagamento. Tente novamente em um momento, ou use um valor menor.",
+        "outcomeUnknown": "Este pagamento pode já ter sido realizado. Verifique o seu histórico de transações antes de enviá-lo novamente.",
+        "earlierConversionPending": "A sua conversão anterior ainda está sendo confirmada. Tente novamente em alguns minutos.",
+        "earlierPaymentFound": "O seu pagamento anterior para este destino já foi realizado, com um valor diferente. Verifique-o antes de enviar novamente.",
+        "earlierConversionFound": "A sua conversão anterior já foi realizada, com um valor diferente. Verifique-a no seu histórico de transações antes de converter novamente.",
+        "convertedMeanwhile": "Acabou de ser realizada uma conversão de um valor semelhante a este. Verifique o seu saldo antes de confirmar esta novamente."
+    },
+    "SelfCustodialNetworkMismatch": {
+        "toast": "Esta conta foi criada em {network}. Mude para {network} para usá-la."
+    },
+    "UnclaimedDeposit": {
+        "title": "Você tem {count} depósito(s) não reclamado(s)",
+        "description": "Total: {sats} sats disponíveis para reivindicar",
+        "claim": "Reivindicar agora",
+        "claiming": "Reivindicando...",
+        "screenTitle": "Depósitos não reclamados",
+        "cardTitle": "Reclamar {sats} sats",
+        "claimWithFee": "Reclamar (taxa máx: {fee} sats)",
+        "refund": "Reembolsar",
+        "refunding": "Reembolsando...",
+        "immature": "Aguardando confirmações...",
+        "feeExceeded": "As taxas de rede estão muito altas para reclamar ({requiredFee} sats necessários). Tente novamente mais tarde ou reembolse para um endereço on-chain.",
+        "missingUtxo": "Este depósito não está mais disponível na rede.",
+        "belowDustLimit": "Este depósito é muito pequeno para reclamar após as taxas. Aguarde taxas mais baixas ou reembolse para um endereço on-chain.",
+        "genericError": "Não foi possível reclamar: {error}",
+        "claimFailed": "Reclamo falhou: {error}",
+        "refundFailed": "Reembolso falhou: {error}",
+        "refundAddress": "Endereço Bitcoin para reembolso",
+        "feeRate": "Taxa de rede",
+        "feeRateUnit": "{rate} sat/vB",
+        "feeRateUnavailable": "Não foi possível carregar as taxas de rede. Verifique a conexão e tente novamente.",
+        "refundNow": "Reembolsar agora",
+        "refundSuccess": "Reembolso iniciado com sucesso",
+        "claimSuccess": "Depósito reclamado com sucesso",
+        "error": "Não é possível reclamar este depósito"
+    },
+    "FeatureUnavailable": {
+        "SelfCustodial": {
+            "title": "Temporariamente indisponível",
+            "description": "Os recursos de carteira autocustodial estão temporariamente desativados. Sua carteira e fundos estão seguros. Volte mais tarde."
+        }
+    },
+    "NetworkStatus": {
+        "degradedBanner": "A rede Spark está degradada no momento. Os pagamentos podem demorar mais."
+    },
+    "SelfCustodialDelete": {
+        "dangerZoneImportantTitle": "Importante",
+        "dangerZoneBulletReinstated": "A conta excluída não pode ser restabelecida",
+        "dangerZoneBulletPermanent": "A exclusão da conta é permanente",
+        "dangerZoneBulletEmpty": "Certifique-se de que a conta esteja vazia",
+        "dangerZoneDeleteButton": "Excluir conta e dados",
+        "confirmModalTitle": "Confirmar exclusão da conta",
+        "confirmModalTypeToConfirm": "Digite \"{delete: string}\" para confirmar",
+        "hasFundsWarningTitle": "Atenção",
+        "hasFundsWarningBody": "Sua carteira tem um saldo de {balance}. Para sua segurança, não permitimos a exclusão de contas com fundos.",
+        "hasFundsWarningHelper": "Para prosseguir com a exclusão, esvazie sua conta ou faça uma doação a economias circulares.",
+        "hasFundsWarningButton": "Voltar",
+        "removalFailed": "Não foi possível remover a conta {identifier: string}. Tente novamente.",
+        "removalIncomplete": "Não foi possível remover completamente a conta {identifier: string}. Entre em contato com {email: string} para obter ajuda."
     }
 }

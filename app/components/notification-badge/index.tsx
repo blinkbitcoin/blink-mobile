@@ -1,8 +1,10 @@
 import React from "react"
 import { Text as RNText, ViewStyle } from "react-native"
+import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 import Animated, { useSharedValue, useAnimatedStyle } from "react-native-reanimated"
 import { makeStyles } from "@rn-vui/themed"
 import { useIsFocused } from "@react-navigation/native"
+import { fonts } from "@app/rne-theme/fonts"
 
 import { useBounceInAnimation } from "../animations/bounce-in-animation"
 
@@ -55,7 +57,12 @@ export const NotificationBadge: React.FC<NotificationProps> = ({
 
   return (
     <Animated.View pointerEvents="none" style={[styles.pill, animatedStyle, style]}>
-      <RNText numberOfLines={1} ellipsizeMode="tail" style={styles.pillText}>
+      <RNText
+        maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+        numberOfLines={1}
+        ellipsizeMode="tail"
+        style={styles.pillText}
+      >
         {text}
       </RNText>
     </Animated.View>
@@ -79,8 +86,8 @@ const useStyles = makeStyles(
       width: size,
       height: size,
       borderRadius: size / 2,
-      backgroundColor: colors.black,
-      borderColor: colors.black,
+      backgroundColor: colors.textOnBackground,
+      borderColor: colors.textOnBackground,
       borderWidth: 1,
     },
     pill: {
@@ -94,14 +101,14 @@ const useStyles = makeStyles(
       borderRadius: size / 2,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.black,
-      borderColor: colors.black,
+      backgroundColor: colors.textOnBackground,
+      borderColor: colors.textOnBackground,
       borderWidth: 1,
     },
     pillText: {
-      color: colors.white,
+      color: colors.backgroundDefault,
       fontSize: 11,
-      fontWeight: "700",
+      fontFamily: fonts.bold,
       includeFontPadding: false,
     },
   }),

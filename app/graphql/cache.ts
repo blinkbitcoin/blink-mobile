@@ -23,6 +23,22 @@ gql`
       }
     }
   }
+
+  query realtimePriceUnauthed($currency: DisplayCurrency) {
+    realtimePrice(currency: $currency) {
+      btcSatPrice {
+        base
+        offset
+      }
+      denominatorCurrency
+      id
+      timestamp
+      usdCentPrice {
+        base
+        offset
+      }
+    }
+  }
 `
 
 export const createCache = () =>
@@ -39,9 +55,6 @@ export const createCache = () =>
       },
       RealtimePrice: {
         keyFields: [],
-      },
-      MapMarker: {
-        keyFields: ["mapInfo", ["title", "coordinates"]],
       },
       Contact: {
         fields: {
@@ -67,32 +80,51 @@ export const createCache = () =>
       TxLastSeen: {
         keyFields: ["accountId"],
       },
+      CardTransaction: {
+        /** What blink-card added later. A transaction an older app cached lacks these,
+         *  which reads as unknown, so the cached list and details still show. */
+        fields: {
+          satsAmount: {
+            read: (value) => value ?? null,
+          },
+          btcRate: {
+            read: (value) => value ?? null,
+          },
+          cardLastFour: {
+            read: (value) => value ?? null,
+          },
+          paymentMethod: {
+            read: (value) => value ?? null,
+          },
+          declineReason: {
+            read: (value) => value ?? null,
+          },
+        },
+      },
+      Card: {
+        /** A card's limits and toggles come as whole lists without ids, so the latest
+         *  list replaces the cached one, a lifted limit included. */
+        fields: {
+          spendingLimits: { merge: false },
+          spendingToggles: { merge: false },
+        },
+      },
       Query: {
         fields: {
           // local only fields
+          // Legacy: the setting lives in PersistentState now, this is read once on
+          // upgrade so users who set it on an older build keep it.
           hideBalance: {
-            read: (value) => value ?? false,
-          },
-          hiddenBalanceToolTip: {
             read: (value) => value ?? false,
           },
           beta: {
             read: (value) => value ?? false,
-          },
-          colorScheme: {
-            read: (value) => value ?? "system",
           },
           countryCode: {
             read: (value) => value ?? "SV",
           },
           region: {
             read: (value) => value ?? null,
-          },
-          feedbackModalShown: {
-            read: (value) => value ?? false,
-          },
-          hasPromptedSetDefaultAccount: {
-            read: (value) => value ?? false,
           },
           introducingCirclesModalShown: {
             read: (value) => value ?? false,
@@ -103,9 +135,13 @@ export const createCache = () =>
           upgradeModalLastShownAt: {
             read: (value) => value ?? null,
           },
+          preferredAmountCurrency: {
+            read: (value) => value ?? null,
+          },
           deviceSessionCount: {
             read: (value) => value ?? 0,
           },
+          cardTransactionsPaginated: relayStylePagination(["cardId"]),
           txLastSeen: {
             keyArgs: ["accountId"],
             read(value, { args }) {

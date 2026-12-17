@@ -6,15 +6,13 @@ import React, {
   useRef,
   useState,
 } from "react"
-import { ActivityIndicator, TouchableOpacity, View } from "react-native"
+import { ActivityIndicator, TextInput, TouchableOpacity, View } from "react-native"
 import { FlatList } from "react-native-gesture-handler"
-import Icon from "react-native-vector-icons/Ionicons"
-
 import { gql } from "@apollo/client"
+import { radius } from "@app/rne-theme/radius"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { Screen } from "@app/components/screen"
-import { LNURL_DOMAINS } from "@app/config"
-import { useAppConfig } from "@app/hooks"
+import { useAppConfig, useDisplayCurrency } from "@app/hooks"
 import {
   UserContact,
   useAccountDefaultWalletLazyQuery,
@@ -25,23 +23,36 @@ import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { logParseDestinationResult } from "@app/utils/analytics"
+import { reportError } from "@app/utils/error-logging"
 import { toastShow } from "@app/utils/toast"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 import Clipboard from "@react-native-clipboard/clipboard"
 import { CountryCode, PhoneNumber } from "libphonenumber-js/mobile"
-import crashlytics from "@react-native-firebase/crashlytics"
 import { RouteProp, useNavigation } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { SearchBar } from "@rn-vui/base"
+import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 import { makeStyles, useTheme, Text, ListItem } from "@rn-vui/themed"
 
+import { useActiveWallet } from "@app/hooks/use-active-wallet"
+import { useInitialAccessibilityFocus } from "@app/hooks/use-initial-accessibility-focus"
+import { useScanContext } from "@app/hooks/use-scan-context"
+import { ActiveWalletStatus } from "@app/types/wallet"
+import { useSelfCustodialContactList } from "@app/self-custodial/hooks/use-contact-list"
+import { useSparkNetwork } from "@app/self-custodial/hooks/use-spark-network"
+import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
+
+import { useDestinationErrorFeedback } from "./hooks/use-destination-error-feedback"
+import { toWalletBalances } from "./hooks/use-send-wallets"
 import { testProps } from "../../utils/testProps"
 import { ConfirmDestinationModal } from "./confirm-destination-modal"
 import { DestinationInformation } from "./destination-information"
-import { parseDestination } from "./payment-destination"
+import { SingleLinePlaceholderInput } from "./single-line-placeholder-input"
+import { resolveDestination } from "./payment-destination/resolve-destination"
 import {
   DestinationDirection,
   InvalidDestinationReason,
+  isMerchantChoiceDestination,
 } from "./payment-destination/index.types"
 import {
   DestinationState,
@@ -53,8 +64,14 @@ import {
 import { PhoneInput, PhoneInputInfo } from "@app/components/phone-input"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { normalizeString } from "@app/utils/helper"
-import { isPhoneNumber, parseValidPhoneNumber } from "@app/utils/phone"
+import {
+  isPhoneNumber,
+  parseValidPhoneNumber,
+  sanitizePhoneNumber,
+} from "@app/utils/phone"
 import { isInt } from "validator"
+import { groupTitleGap } from "@app/rne-theme/tokens"
+import { fonts } from "@app/rne-theme/fonts"
 
 gql`
   query sendBitcoinDestination {
@@ -119,6 +136,10 @@ const wordMatchesContact = (searchWord: string, contact: UserContact): boolean =
   return contactNameMatchesSearchWord || contactPrettyNameMatchesSearchWord
 }
 
+/** A contact's handle as an address: a bare username gets this instance's host. */
+const toContactAddress = (handle: string, lnAddressHostname: string): string =>
+  handle && !handle.includes("@") ? `${handle}@${lnAddressHostname}` : handle
+
 const matchCheck = (
   newSearchText: string,
   allContacts: UserContact[],
@@ -149,8 +170,14 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   } = useTheme()
 
   const navigation =
-    useNavigation<StackNavigationProp<RootStackParamList, "sendBitcoinDestination">>()
+    useNavigation<
+      NativeStackNavigationProp<RootStackParamList, "sendBitcoinDestination">
+    >()
   const isAuthed = useIsAuthed()
+  const activeWallet = useActiveWallet()
+  const { isSelfCustodial, isReady: isWalletReady } = activeWallet
+  const { sdk, connectedAccountId } = useSelfCustodialWallet()
+  const sparkNetwork = useSparkNetwork()
 
   const [destinationState, dispatchDestinationStateAction] = useReducer(
     sendBitcoinDestinationReducer,
@@ -158,6 +185,8 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   )
 
   const activeInputRef = useRef<TInputType>(InputType.Search)
+  const destinationFieldRef = useRef<TextInput>(null)
+  useInitialAccessibilityFocus(destinationFieldRef)
 
   const [rawPhoneNumber, setRawPhoneNumber] = useState<string>("")
   const [keepCountryCode, setKeepCountryCode] = useState<boolean>(true)
@@ -169,21 +198,27 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   const { loading, data } = useSendBitcoinDestinationQuery({
     fetchPolicy: "cache-and-network",
     returnPartialData: true,
-    skip: !isAuthed,
+    skip: !isAuthed || isSelfCustodial,
   })
 
-  // forcing price refresh
-  useRealtimePriceQuery({
-    fetchPolicy: "network-only",
-    skip: !isAuthed,
-  })
+  const { myWalletIds, bitcoinNetwork, lnurlDomains } = useScanContext()
+  const { displayCurrency } = useDisplayCurrency()
 
-  const wallets = useMemo(
-    () => data?.me?.defaultAccount.wallets,
-    [data?.me?.defaultAccount.wallets],
+  /** Custodial only: a self-custodial sender is priced from the SDK feed instead. */
+  const isPriceRefreshSkipped = !isAuthed || isSelfCustodial
+  useRealtimePriceQuery({ fetchPolicy: "network-only", skip: isPriceRefreshSkipped })
+
+  const wallets = useMemo(() => {
+    if (isSelfCustodial) {
+      return toWalletBalances(activeWallet.wallets)
+    }
+    return data?.me?.defaultAccount.wallets
+  }, [isSelfCustodial, activeWallet.wallets, data?.me?.defaultAccount.wallets])
+  const selfCustodialContacts = useSelfCustodialContactList(isSelfCustodial)
+  const contacts = useMemo(
+    () => (isSelfCustodial ? selfCustodialContacts : data?.me?.contacts ?? []),
+    [isSelfCustodial, selfCustodialContacts, data?.me?.contacts],
   )
-  const bitcoinNetwork = useMemo(() => data?.globals?.network, [data?.globals?.network])
-  const contacts = useMemo(() => data?.me?.contacts ?? [], [data?.me?.contacts])
   const contactHandleSet = useMemo(
     () => new Set(contacts.map((contact) => normalizeString(contact.handle))),
     [contacts],
@@ -216,40 +251,12 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     setSelectedId((currentId) => (currentId === id ? "" : id))
   }, [])
 
-  let ListEmptyContent: React.ReactNode
-
-  if (loading) {
-    ListEmptyContent = (
-      <View style={styles.activityIndicatorContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    )
-  } else if (
-    // TODO: refactor: ideally this should come from destinationState.destination
-    // but currently this is not validated when the user is typing,
-    // only validated on paste, or when the user is pressing the send button
-    // so there is no way to dynamically know if this is a bitcoin or lightning or lnurl
-    // until a refactor is done
-    destinationState.unparsedDestination.startsWith("bc1") ||
-    destinationState.unparsedDestination.startsWith("tb1") ||
-    destinationState.unparsedDestination.startsWith("lnurl") ||
-    destinationState.unparsedDestination.startsWith("lightning:") ||
-    destinationState.unparsedDestination.startsWith("bitcoin:") ||
-    destinationState.unparsedDestination.startsWith("1") ||
-    destinationState.unparsedDestination.startsWith("3") ||
-    destinationState.unparsedDestination.startsWith("lnbc1") ||
-    // if the user is typing a lightning address
-    // ideally we should filter from the rules below contact from the same instance
-    // ie: test and test@blink.sv are the same user
-    // but anyhow, more refactor is needed for contacts to have extenral contacts
-    destinationState.unparsedDestination.includes("@")
-  ) {
-    ListEmptyContent = <></>
-  } else if (allContacts.length > 0) {
-    ListEmptyContent = <></>
-  } else {
-    ListEmptyContent = <></>
-  }
+  // The list shows nothing when no contact matches; only loading has something to show.
+  const ListEmptyContent = loading ? (
+    <View style={styles.activityIndicatorContainer}>
+      <ActivityIndicator size="large" color={colors.accent} />
+    </View>
+  ) : null
 
   const updateMatchingContacts = useCallback(
     (newSearchText: string) => {
@@ -321,17 +328,34 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
         }
       }
 
-      const destination = await parseDestination({
-        rawInput,
-        myWalletIds: wallets.map((wallet) => wallet.id),
-        bitcoinNetwork,
-        lnurlDomains: [lnAddressHostname, ...LNURL_DOMAINS],
-        accountDefaultWalletQuery,
-      })
-      logParseDestinationResult(destination)
+      const wrappedDestination = await resolveDestination(
+        {
+          rawInput,
+          myWalletIds,
+          bitcoinNetwork,
+          lnurlDomains,
+          accountDefaultWalletQuery,
+          displayCurrency,
+        },
+        { sdk, network: sparkNetwork, accountId: connectedAccountId },
+        lnAddressHostname,
+      )
+      logParseDestinationResult(wrappedDestination)
 
-      if (destination.valid === false) {
-        if (destination.invalidReason === InvalidDestinationReason.SelfPayment) {
+      if (isMerchantChoiceDestination(wrappedDestination)) {
+        setGoToNextScreenWhenValid(false)
+        dispatchDestinationStateAction({
+          type: SendBitcoinActions.SetUnparsedDestination,
+          payload: { unparsedDestination: rawInput },
+        })
+        navigation.navigate("merchantSelection", {
+          merchants: wrappedDestination.validDestination.merchants,
+        })
+        return
+      }
+
+      if (wrappedDestination.valid === false) {
+        if (wrappedDestination.invalidReason === InvalidDestinationReason.SelfPayment) {
           dispatchDestinationStateAction({
             type: SendBitcoinActions.SetUnparsedDestination,
             payload: {
@@ -345,7 +369,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
         dispatchDestinationStateAction({
           type: SendBitcoinActions.SetInvalid,
           payload: {
-            invalidDestination: destination,
+            invalidDestination: wrappedDestination,
             unparsedDestination: rawInput,
           },
         })
@@ -353,10 +377,12 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
       }
 
       if (
-        destination.destinationDirection === DestinationDirection.Send &&
-        destination.validDestination.paymentType === PaymentType.Intraledger
+        wrappedDestination.destinationDirection === DestinationDirection.Send &&
+        wrappedDestination.validDestination.paymentType === PaymentType.Intraledger
       ) {
-        const normalizedHandle = normalizeString(destination.validDestination.handle)
+        const normalizedHandle = normalizeString(
+          wrappedDestination.validDestination.handle,
+        )
         const hasConfirmedUsername =
           normalizeString(destinationState.confirmationUsernameType?.username) ===
             normalizedHandle && destinationState.unparsedDestination === rawInput
@@ -365,11 +391,11 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           dispatchDestinationStateAction({
             type: SendBitcoinActions.SetRequiresUsernameConfirmation,
             payload: {
-              validDestination: destination,
+              validDestination: wrappedDestination,
               unparsedDestination: rawInput,
               confirmationUsernameType: {
                 type: "new-username",
-                username: destination.validDestination.handle,
+                username: wrappedDestination.validDestination.handle,
               },
             },
           })
@@ -378,11 +404,11 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
       }
 
       if (
-        destination.destinationDirection === DestinationDirection.Send &&
-        destination.validDestination.paymentType === PaymentType.Lnurl &&
+        wrappedDestination.destinationDirection === DestinationDirection.Send &&
+        wrappedDestination.validDestination.paymentType === PaymentType.Lnurl &&
         activeInputRef.current === InputType.Phone
       ) {
-        const identifier = destination.validDestination.lnurlParams.identifier
+        const identifier = wrappedDestination.validDestination.lnurlParams.identifier
         const normalizedHandle = normalizeString(identifier)
         const hasConfirmedUsername =
           normalizeString(destinationState.confirmationUsernameType?.username) ===
@@ -392,11 +418,13 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           dispatchDestinationStateAction({
             type: SendBitcoinActions.SetRequiresUsernameConfirmation,
             payload: {
-              validDestination: destination,
+              validDestination: wrappedDestination,
               unparsedDestination: rawInput,
               confirmationUsernameType: {
                 type: "new-username",
-                username: identifier,
+                username: identifier.includes("@")
+                  ? identifier.split("@")[0]
+                  : identifier,
               },
             },
           })
@@ -407,7 +435,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
       dispatchDestinationStateAction({
         type: SendBitcoinActions.SetValid,
         payload: {
-          validDestination: destination,
+          validDestination: wrappedDestination,
           unparsedDestination: rawInput,
         },
       })
@@ -418,11 +446,17 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
       dispatchDestinationStateAction,
       destinationState,
       contactHandleSet,
+      myWalletIds,
       bitcoinNetwork,
+      lnurlDomains,
       wallets,
       contacts,
       parseValidPhone,
+      sdk,
+      connectedAccountId,
+      sparkNetwork,
       lnAddressHostname,
+      displayCurrency,
     ],
   )
 
@@ -459,6 +493,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
       setGoToNextScreenWhenValid(false)
       navigation.navigate("sendBitcoinDetails", {
         paymentDestination: destinationState.destination,
+        sendingWalletId: route.params?.sendingWalletId,
       })
       return
     }
@@ -471,7 +506,13 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
         receiveDestination: destinationState.destination,
       })
     }
-  }, [destinationState, goToNextScreenWhenValid, navigation, setGoToNextScreenWhenValid])
+  }, [
+    destinationState,
+    goToNextScreenWhenValid,
+    navigation,
+    setGoToNextScreenWhenValid,
+    route.params?.sendingWalletId,
+  ])
 
   // setTimeout here allows for the main JS thread to update the UI before the long validateDestination call
   const waitAndValidateDestination = useCallback(
@@ -506,9 +547,12 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     [resetInput],
   )
 
+  const processedPaymentRef = useRef<string | null>(null)
+
   useEffect(() => {
-    if (route.params?.payment) {
-      const text = route.params?.payment
+    if (route.params?.payment && route.params.payment !== processedPaymentRef.current) {
+      processedPaymentRef.current = route.params.payment
+      const text = route.params.payment
       const isPhoneNumberValid = parseValidPhone(text)
       if (isPhoneNumberValid && isPhoneNumberValid?.isValid()) {
         onFocusedInput(InputType.Phone)
@@ -516,8 +560,8 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
         return
       }
       onFocusedInput(InputType.Search)
-      handleChangeText(route.params?.payment)
-      initiateGoToNextScreen(route.params?.payment)
+      handleChangeText(route.params.payment)
+      initiateGoToNextScreen(route.params.payment)
     }
   }, [
     route.params?.payment,
@@ -563,7 +607,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     if (destinationState.destinationState === DestinationState.Validating) return
     onFocusedInput(InputType.Search)
     try {
-      const clipboard = await Clipboard.getString()
+      const clipboard = (await Clipboard.getString()).trim()
       updateMatchingContacts(clipboard)
       dispatchDestinationStateAction({
         type: SendBitcoinActions.SetUnparsedPastedDestination,
@@ -575,9 +619,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
         waitAndValidateDestination(clipboard)
       }
     } catch (err) {
-      if (err instanceof Error) {
-        crashlytics().recordError(err)
-      }
+      reportError("send-bitcoin-destination", err)
       toastShow({
         type: "error",
         message: (translations) =>
@@ -598,9 +640,13 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     async (item: UserContact) => {
       if (destinationState.destinationState === DestinationState.Validating) return
       const handle = item?.handle?.trim() ?? ""
-      const displayHandle =
-        handle && !handle.includes("@") ? `${handle}@${lnAddressHostname}` : handle
-      const parsePhone = parseValidPhone(displayHandle)
+      const displayHandle = toContactAddress(handle, lnAddressHostname)
+      /**
+       * parse the raw handle: a phone contact should enter the phone flow, but a
+       * handle that is already a lightning address never should, even when its
+       * local part looks like a phone number
+       */
+      const parsePhone = parseValidPhone(handle)
 
       if (parsePhone?.isValid() && activeInputRef.current === InputType.Search) {
         onFocusedInput(InputType.Phone)
@@ -644,12 +690,15 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     ],
   )
 
+  const isDestinationError = useDestinationErrorFeedback(
+    destinationState.destinationState,
+  )
+
   const inputContainerStyle = useMemo(() => {
+    if (isDestinationError) return styles.errorInputContainer
     switch (destinationState.destinationState) {
       case DestinationState.Validating:
         return styles.enteringInputContainer
-      case DestinationState.Invalid:
-        return styles.errorInputContainer
       case DestinationState.RequiresUsernameConfirmation:
         return styles.warningInputContainer
       case DestinationState.Valid:
@@ -657,18 +706,33 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           return styles.validInputContainer
         }
         return styles.warningInputContainer
-      case DestinationState.PhoneInvalid:
-        return styles.errorInputContainer
-      case DestinationState.PhoneNotAllowed:
-        return styles.errorInputContainer
       default:
         return {}
     }
   }, [
+    isDestinationError,
     destinationState.destinationState,
     destinationState.confirmationUsernameType,
     styles,
   ])
+
+  if (isSelfCustodial && !isWalletReady) {
+    const isOfflineOrError =
+      activeWallet.status === ActiveWalletStatus.Error ||
+      activeWallet.status === ActiveWalletStatus.Unavailable
+
+    return (
+      <Screen>
+        <View style={styles.sendBitcoinDestinationContainer}>
+          {isOfflineOrError ? (
+            <Text style={styles.offlineText}>{LL.SendBitcoinScreen.walletOffline()}</Text>
+          ) : (
+            <ActivityIndicator size="large" />
+          )}
+        </View>
+      </Screen>
+    )
+  }
 
   return (
     <Screen keyboardOffset="navigationHeader" keyboardShouldPersistTaps="handled">
@@ -687,8 +751,11 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           onResponderRelease={() => onFocusedInput(InputType.Search)}
         >
           <SearchBar
+            maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             {...testProps(LL.SendBitcoinScreen.placeholder())}
             placeholder={LL.SendBitcoinScreen.placeholder()}
+            InputComponent={SingleLinePlaceholderInput}
+            {...{ fieldRef: destinationFieldRef }}
             value={
               activeInputRef.current === InputType.Search
                 ? destinationState.unparsedDestination
@@ -716,20 +783,13 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           />
           {destinationState.unparsedDestination &&
           activeInputRef.current === InputType.Search ? (
-            <Icon
-              name="close"
-              size={24}
-              onPress={resetInput}
-              color={styles.icon.color}
-              style={styles.iconContainer}
-            />
+            <TouchableOpacity onPress={resetInput} style={styles.iconContainer}>
+              <GaloyIcon name="close" size={24} color={styles.icon.color} />
+            </TouchableOpacity>
           ) : (
-            <TouchableOpacity
-              onPress={handlePaste}
-              disabled={activeInputRef.current === InputType.Phone}
-            >
+            <TouchableOpacity onPress={handlePaste}>
               <View style={styles.iconContainer}>
-                <Text color={colors.primary} type="p2">
+                <Text color={colors.accent} type="p2" bold>
                   {LL.common.paste()}
                 </Text>
               </View>
@@ -769,8 +829,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           ListEmptyComponent={ListEmptyContent}
           renderItem={({ item, index }) => {
             const handle = item?.handle?.trim() ?? ""
-            const displayHandle =
-              handle && !handle.includes("@") ? `${handle}@${lnAddressHostname}` : handle
+            const displayHandle = toContactAddress(handle, lnAddressHostname)
 
             return (
               <View
@@ -815,9 +874,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
             }
             loading={destinationState.destinationState === DestinationState.Validating}
             disabled={
-              destinationState.destinationState === DestinationState.Invalid ||
-              destinationState.destinationState === DestinationState.PhoneInvalid ||
-              destinationState.destinationState === DestinationState.PhoneNotAllowed ||
+              isDestinationError ||
               !destinationState.unparsedDestination ||
               (activeInputRef.current === InputType.Phone && rawPhoneNumber === "")
             }
@@ -884,11 +941,12 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
     setKeepCountryCode(false)
 
     try {
-      const clipboard = await Clipboard.getString()
+      const clipboardValue = await Clipboard.getString()
+      const clipboardPhoneNumber = sanitizePhoneNumber(clipboardValue)
 
-      let parsed = null
-      parsed = parseValidPhone(clipboard)
-      const parseNumber = parsed && parsed?.isValid() ? parsed.number : clipboard
+      const parsed = parseValidPhone(clipboardPhoneNumber)
+      const parseNumber =
+        parsed && parsed?.isValid() ? parsed.number : clipboardPhoneNumber
 
       updateMatchingContacts(parseNumber)
       dispatchDestinationStateAction({
@@ -906,9 +964,7 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
         setKeepCountryCode(true)
       }, 100)
     } catch (err) {
-      if (err instanceof Error) {
-        crashlytics().recordError(err)
-      }
+      reportError("send-bitcoin-destination", err)
       toastShow({
         type: "error",
         message: (translations) =>
@@ -925,6 +981,8 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
     waitAndValidateDestination,
     LL,
     setRawPhoneNumber,
+    dispatchDestinationStateAction,
+    setKeepCountryCode,
   ])
 
   useEffect(() => {
@@ -973,6 +1031,7 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
     destinationState.destinationState,
     parseValidPhone,
     setRawPhoneNumber,
+    activeInputRef,
   ])
 
   return (
@@ -990,13 +1049,12 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
         <PhoneInput
           rightIcon={
             rawPhoneNumber && activeInputRef.current === InputType.Phone ? (
-              <Icon name="close" size={24} onPress={resetInput} color={colors.primary} />
+              <TouchableOpacity onPress={resetInput}>
+                <GaloyIcon name="close" size={24} color={colors.accent} />
+              </TouchableOpacity>
             ) : (
-              <TouchableOpacity
-                onPress={handlePastePhone}
-                disabled={activeInputRef.current === InputType.Search}
-              >
-                <Text color={colors.primary} type="p2">
+              <TouchableOpacity onPress={handlePastePhone}>
+                <Text color={colors.accent} type="p2" bold>
                   {LL.common.paste()}
                 </Text>
               </TouchableOpacity>
@@ -1004,7 +1062,7 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
           }
           onChangeText={(text) => {
             onFocusedInput(InputType.Phone)
-            setRawPhoneNumber(text)
+            setRawPhoneNumber(sanitizePhoneNumber(text))
           }}
           onChangeInfo={(e) => {
             setDefaultPhoneInputInfo(e)
@@ -1019,7 +1077,7 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
           inputContainerStyle={
             activeInputRef.current === InputType.Phone && inputContainerStyle
           }
-          bgColor={colors.grey6}
+          bgColor={colors.surfacePressed}
           keepCountryCode={keepCountryCode}
         />
       </View>
@@ -1045,11 +1103,18 @@ const usestyles = makeStyles(({ colors }) => ({
     padding: 20,
     flex: 1,
   },
+  offlineText: {
+    textAlign: "center",
+    marginTop: 40,
+    fontSize: 16,
+    color: colors.error,
+    paddingHorizontal: 20,
+  },
   fieldBackground: {
     flexDirection: "row",
     overflow: "hidden",
-    backgroundColor: colors.grey6,
-    borderRadius: 10,
+    backgroundColor: colors.surfacePressed,
+    borderRadius: radius.default,
     borderColor: colors.transparent,
     borderWidth: 1,
     justifyContent: "center",
@@ -1062,7 +1127,7 @@ const usestyles = makeStyles(({ colors }) => ({
     borderWidth: 1,
   },
   validInputContainer: {
-    borderColor: colors._green,
+    borderColor: colors.success,
     borderWidth: 1,
   },
   warningInputContainer: {
@@ -1077,11 +1142,12 @@ const usestyles = makeStyles(({ colors }) => ({
   input: {
     flex: 1,
     paddingHorizontal: 12,
-    color: colors.black,
+    color: colors.textOnBackground,
   },
   fieldTitleText: {
-    fontWeight: "bold",
-    marginBottom: 5,
+    color: colors.textSecondary,
+    fontFamily: fonts.bold,
+    marginBottom: groupTitleGap,
   },
   iconContainer: {
     justifyContent: "center",
@@ -1100,11 +1166,12 @@ const usestyles = makeStyles(({ colors }) => ({
     marginLeft: -10,
   },
   searchBarText: {
-    color: colors.black,
+    color: colors.textOnBackground,
+    fontFamily: fonts.regular,
     textDecorationLine: "none",
   },
   icon: {
-    color: colors.primary,
+    color: colors.accent,
   },
   activityIndicatorContainer: {
     alignItems: "center",
@@ -1119,18 +1186,18 @@ const usestyles = makeStyles(({ colors }) => ({
     fontSize: 18,
     marginTop: 30,
     textAlign: "center",
-    color: colors.black,
+    color: colors.textOnBackground,
   },
   emptyListTitle: {
     color: colors.warning,
     fontSize: 24,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
     textAlign: "center",
   },
   itemContainer: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.backgroundDefault,
   },
-  itemText: { color: colors.black },
+  itemText: { color: colors.textOnBackground },
   textSeparator: {
     flexDirection: "row",
     justifyContent: "center",
@@ -1142,14 +1209,14 @@ const usestyles = makeStyles(({ colors }) => ({
     marginBottom: 30,
   },
   line: {
-    backgroundColor: colors.grey4,
+    backgroundColor: colors.neutral,
     height: 1,
     borderRadius: 10,
     flex: 1,
     position: "relative",
   },
   textInformationWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.backgroundDefault,
     paddingHorizontal: 20,
     alignItems: "center",
     justifyContent: "center",
@@ -1158,13 +1225,13 @@ const usestyles = makeStyles(({ colors }) => ({
     zIndex: 1,
   },
   textInformation: {
-    color: colors.grey1,
+    color: colors.textSecondary,
     textAlign: "center",
     fontSize: 16,
   },
   disabledInput: { opacity: 0.6 },
   borderFocusedInput: {
-    borderColor: colors._green,
+    borderColor: colors.success,
     borderWidth: 1,
     borderBottomWidth: 1,
   },
@@ -1180,15 +1247,15 @@ const usestyles = makeStyles(({ colors }) => ({
     borderColor: colors.transparent,
     borderWidth: 1,
     marginHorizontal: 32,
-    borderRadius: 8,
+    borderRadius: radius.default,
     overflow: "hidden",
   },
   listContainerSelected: {
-    borderColor: colors.primary,
-    backgroundColor: colors.grey6,
+    borderColor: colors.accent,
+    backgroundColor: colors.surfacePressed,
   },
   listItemContainer: {
-    borderColor: colors.grey4,
+    borderColor: colors.neutral,
     borderBottomWidth: 1,
   },
   listItemContainerBase: {

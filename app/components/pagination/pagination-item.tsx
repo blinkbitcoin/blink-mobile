@@ -3,6 +3,7 @@ import { View } from "react-native"
 import Animated, {
   Extrapolate,
   interpolate,
+  SharedValue,
   useAnimatedStyle,
 } from "react-native-reanimated"
 
@@ -10,7 +11,7 @@ import { makeStyles } from "@rn-vui/themed"
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    backgroundColor: colors._white,
+    backgroundColor: colors.staticWhite,
     borderRadius: 50,
     overflow: "hidden",
   },
@@ -24,7 +25,7 @@ export const PaginationItem: React.FC<{
   index: number
   backgroundColor: string
   length: number
-  animValue: Animated.SharedValue<number>
+  animValue: SharedValue<number>
   isRotate?: boolean
 }> = (props) => {
   const styles = useStyles()

@@ -2,19 +2,22 @@ import { useCallback, useEffect, useState } from "react"
 import { ActivityIndicator, View } from "react-native"
 import { useCountUp } from "use-count-up"
 
+import { radius } from "@app/rne-theme/radius"
 import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
 import { getcBackValue } from "@app/components/circle"
 import { PressableCard } from "@app/components/pressable-card"
 import { useCirclesQuery } from "@app/graphql/generated"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { PeopleStackParamList } from "@app/navigation/stack-param-lists"
+import { cappedFontScale } from "@app/rne-theme/text-scaling"
 import { useFocusEffect, useNavigation } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text } from "@rn-vui/themed"
+import { fonts } from "@app/rne-theme/fonts"
 
 export const CirclesCardPeopleHome = () => {
   const styles = useStyles()
-  const navigation = useNavigation<StackNavigationProp<PeopleStackParamList>>()
+  const navigation = useNavigation<NativeStackNavigationProp<PeopleStackParamList>>()
   const { LL } = useI18nContext()
 
   const { data, loading, refetch } = useCirclesQuery({
@@ -100,11 +103,11 @@ export const CirclesCardPeopleHome = () => {
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     display: "flex",
     flexDirection: "column",
     marginBottom: 20,
-    borderRadius: 12,
+    borderRadius: radius.default,
     padding: 12,
     paddingBottom: 0,
     rowGap: 14,
@@ -129,7 +132,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   separator: {
     height: 1,
-    backgroundColor: colors.grey4,
+    backgroundColor: colors.neutral,
     marginTop: 8,
   },
   textCenter: {
@@ -144,19 +147,21 @@ const useStyles = makeStyles(({ colors }) => ({
     minHeight: 62,
   },
   pointsNumber: {
-    color: colors.black,
-    fontWeight: "700",
+    color: colors.textOnBackground,
+    fontFamily: fonts.bold,
     fontSize: 50,
   },
   pointsText: {
     paddingBottom: 8,
-    maxWidth: 80,
+    /** Wide enough for the label at the default text size; it grows with the text so the
+     *  same words keep wrapping the same way instead of breaking mid-word. */
+    maxWidth: 80 * cappedFontScale(),
   },
   backdropCircle: {
     position: "absolute",
     right: -150,
     bottom: -150,
-    backgroundColor: colors.backdropWhite,
+    backgroundColor: colors.backdrop,
     zIndex: -10,
   },
   viewCirclescta: {

@@ -10,8 +10,8 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated"
-import Icon from "react-native-vector-icons/Ionicons"
 import { makeStyles, useTheme } from "@rn-vui/themed"
+import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 
 const TOUCH_AREA_HEIGHT = 82
 const MAX_SWIPE_DISTANCE = 80
@@ -100,7 +100,7 @@ const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
             <Animated.View
               style={[
                 styles.progressFill,
-                { backgroundColor: colors.grey3 },
+                { backgroundColor: colors.textDisabled },
                 progressBarStyle,
               ]}
             />
@@ -123,9 +123,9 @@ const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
                 ]}
               >
                 {isLoading ? (
-                  <ActivityIndicator size="small" color={colors.grey2} />
+                  <ActivityIndicator size="small" color={colors.textMuted} />
                 ) : (
-                  <Icon name="chevron-up-outline" size={18} color={colors.grey2} />
+                  <GaloyIcon name="caret-up" size={18} color={colors.textMuted} />
                 )}
               </Animated.View>
             )}
@@ -158,7 +158,7 @@ const useStyles = makeStyles(
       width: 46,
       height: 64,
       borderRadius: 23,
-      backgroundColor: colors.grey5,
+      backgroundColor: colors.surfaceInteractive,
       overflow: "hidden",
       alignItems: "center",
       justifyContent: "flex-end",
@@ -177,7 +177,7 @@ const useStyles = makeStyles(
       justifyContent: "center",
     },
     iconPressed: {
-      backgroundColor: colors.grey5,
+      backgroundColor: colors.surfaceInteractive,
       borderRadius: 20,
     },
   }),

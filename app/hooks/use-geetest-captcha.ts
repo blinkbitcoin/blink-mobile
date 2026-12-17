@@ -5,7 +5,7 @@ import { gql } from "@apollo/client"
 import { useCaptchaCreateChallengeMutation } from "@app/graphql/generated"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { logStartCaptcha } from "@app/utils/analytics"
-import GeetestModule from "@galoymoney/react-native-geetest-module"
+import GeetestModule from "@blinkbitcoin/react-native-geetest-module"
 
 type GeetestValidationData = {
   geetestChallenge: string
@@ -43,8 +43,8 @@ export const useGeetestCaptcha = (): GeetestCaptchaReturn => {
     useState<GeetestValidationData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const { LL } = useI18nContext()
-  const onGeeTestDialogResultListener = useRef<EventSubscription>()
-  const onGeeTestFailedListener = useRef<EventSubscription>()
+  const onGeeTestDialogResultListener = useRef<EventSubscription | undefined>(undefined)
+  const onGeeTestFailedListener = useRef<EventSubscription | undefined>(undefined)
 
   const [captchaCreateChallenge, { loading: loadingRegisterCaptcha }] =
     useCaptchaCreateChallengeMutation({
@@ -79,7 +79,7 @@ export const useGeetestCaptcha = (): GeetestCaptchaReturn => {
       // TODO: mock whole hook instead?
       if (
         // those values are part of the Mocked queriies from apollo MockedProvider
-        // used in storybook
+        // used in tests
         result.id === "d5cdc22925d10bc4720d012ba48dd214" &&
         result.challengeCode === "af073125d936ff9e5aa4c1ed44a38d5d"
       ) {

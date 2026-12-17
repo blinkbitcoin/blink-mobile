@@ -1,10 +1,13 @@
 import React, { useState } from "react"
 import { View, TextInput } from "react-native"
+import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 
 import { gql } from "@apollo/client"
+import { radius } from "@app/rne-theme/radius"
 import { useAppConfig, useSaveSessionProfile } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+import { fonts } from "@app/rne-theme/fonts"
 
 import {
   useUserUpdateUsernameMutation,
@@ -104,6 +107,12 @@ export const SetLightningAddressModal = ({
     toggleModal()
   }
 
+  const {
+    appConfig: {
+      galoyInstance: { lnAddressHostname, name: bankName },
+    },
+  } = useAppConfig()
+
   return (
     <SetLightningAddressModalUI
       isVisible={isVisible}
@@ -113,6 +122,8 @@ export const SetLightningAddressModal = ({
       loading={loading}
       setLnAddress={onChangeLnAddress}
       onSetLightningAddress={onSetLightningAddress}
+      hostname={lnAddressHostname}
+      bankName={bankName}
     />
   )
 }
@@ -130,6 +141,8 @@ export type SetLightningAddressModalUIProps = {
   error?: SetUsernameError
   lnAddress: string
   setLnAddress?: (lightningAddress: string) => void
+  hostname: string
+  bankName: string
 }
 
 export const SetLightningAddressModalUI = ({
@@ -140,12 +153,9 @@ export const SetLightningAddressModalUI = ({
   setLnAddress,
   loading,
   error,
+  hostname,
+  bankName,
 }: SetLightningAddressModalUIProps) => {
-  const {
-    appConfig: {
-      galoyInstance: { lnAddressHostname, name: bankName },
-    },
-  } = useAppConfig()
   const {
     theme: { colors },
   } = useTheme()
@@ -171,8 +181,14 @@ export const SetLightningAddressModalUI = ({
     case SetUsernameError.ADDRESS_UNAVAILABLE:
       errorMessage = LL.SetAddressModal.Errors.addressUnavailable()
       break
+    case SetUsernameError.SERVER_UNREACHABLE:
+      errorMessage = LL.SetAddressModal.Errors.serverUnreachable()
+      break
     case SetUsernameError.UNKNOWN_ERROR:
       errorMessage = LL.SetAddressModal.Errors.unknownError()
+      break
+    case SetUsernameError.BACKUP_REQUIRED:
+      errorMessage = LL.SetAddressModal.Errors.backupRequired()
       break
   }
 
@@ -190,15 +206,16 @@ export const SetLightningAddressModalUI = ({
         <View style={styles.bodyStyle}>
           <View style={styles.textInputContainerStyle}>
             <TextInput
+              maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
               autoCorrect={false}
               autoComplete="off"
               style={styles.textInputStyle}
               onChangeText={setLnAddress}
               value={lnAddress}
               placeholder={"SatoshiNakamoto"}
-              placeholderTextColor={colors.grey3}
+              placeholderTextColor={colors.textDisabled}
             />
-            <Text type={"p1"}>{`@${lnAddressHostname}`}</Text>
+            <Text type={"p1"}>{`@${hostname}`}</Text>
           </View>
           {errorMessage && <GaloyErrorBox errorMessage={errorMessage} />}
           <Text type={"p1"} style={styles.centerAlign}>
@@ -227,20 +244,21 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: "row",
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 8,
+    borderRadius: radius.default,
     minHeight: 60,
-    backgroundColor: colors.grey4,
+    backgroundColor: colors.neutral,
     alignItems: "center",
     justifyContent: "space-between",
   },
   textInputStyle: {
+    fontFamily: fonts.regular,
     paddingTop: 0,
     paddingBottom: 0,
     flex: 1,
     textAlignVertical: "center",
     fontSize: 18,
     lineHeight: 24,
-    color: colors.black,
+    color: colors.textOnBackground,
   },
   centerAlign: {
     textAlign: "center",

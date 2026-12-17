@@ -1,4 +1,3 @@
-import { AsyncStorageWrapper, CachePersistor } from "apollo3-cache-persist"
 import { createClient } from "graphql-ws"
 import jsSha256 from "js-sha256"
 import React, { PropsWithChildren, useCallback, useEffect, useRef, useState } from "react"
@@ -19,48 +18,40 @@ import { createPersistedQueryLink } from "@apollo/client/link/persisted-queries"
 import { RetryLink } from "@apollo/client/link/retry"
 import { GraphQLWsLink } from "@apollo/client/link/subscriptions"
 import { getMainDefinition } from "@apollo/client/utilities"
-import { SCHEMA_VERSION_KEY } from "@app/config"
+
 import { useAppConfig } from "@app/hooks"
+import { AccountRegistryProvider } from "@app/hooks/use-account-registry"
+import { useEffectiveLanguage } from "@app/hooks/use-effective-language"
+import { usePhoneLanguageSync } from "@app/hooks/use-phone-language-sync"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { ensureLocaleLoaded } from "@app/i18n/lazy-locale-loader"
 import { getAppCheckToken } from "@app/screens/get-started-screen/use-device-token"
 import { getLanguageFromString, getLocaleFromLanguage } from "@app/utils/locale-detector"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 
 import { isIos } from "../utils/helper"
-import { loadString, saveString } from "../utils/storage"
+
+import { useApolloRebuildLifecycle } from "./hooks/use-apollo-rebuild-lifecycle"
+import { useEffectiveAuthToken } from "./hooks/use-effective-auth-token"
 import { AnalyticsContainer } from "./analytics"
+import {
+  recordBlinkServiceTransportError,
+  resetBlinkServicesStatus,
+} from "./blink-services-status"
 import { createCache } from "./cache"
-import { useLanguageQuery, useRealtimePriceQuery } from "./generated"
+import { createPersistedCache, PersistedCache } from "./cache-persistence"
+import { useRealtimePriceQuery } from "./generated"
+import { createServerTimeLink } from "./server-time"
+import { sendFaultInjectionLinksFor } from "./send-fault-injection-link"
 import { HideAmountContainer } from "./hide-amount-component"
 import { IsAuthedContextProvider, useIsAuthed } from "./is-authed-context"
 import { LevelContainer } from "./level-component"
 import { MessagingContainer } from "./messaging"
 import { NetworkErrorContextProvider } from "./network-error-context"
-
-const noRetryOperations = [
-  "intraLedgerPaymentSend",
-  "intraLedgerUsdPaymentSend",
-
-  "lnInvoiceFeeProbe",
-  "lnInvoicePaymentSend",
-  "lnNoAmountInvoiceFeeProbe",
-  "lnNoAmountInvoicePaymentSend",
-  "lnNoAmountUsdInvoiceFeeProbe",
-  "lnUsdInvoiceFeeProbe",
-  "lnNoAmountUsdInvoicePaymentSend",
-
-  "onChainPaymentSend",
-  "onChainUsdPaymentSend",
-  "onChainUsdPaymentSendAsBtcDenominated",
-  "onChainTxFee",
-  "onChainUsdTxFee",
-  "onChainUsdTxFeeAsBtcDenominated",
-
-  // no need to retry to upload the token
-  // specially as it's running on app start
-  // and can create some unwanted loop when token is not valid
-  "deviceNotificationTokenCreate",
-]
+import {
+  createUnauthorizedRetryLink,
+  hasIdempotencyKey,
+  shouldRetryOperation,
+} from "./retry-policy"
 
 const getAuthorizationHeader = (token: string): string => {
   return `Bearer ${token}`
@@ -68,6 +59,7 @@ const getAuthorizationHeader = (token: string): string => {
 
 const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
   const { appConfig } = useAppConfig()
+  const effectiveToken = useEffectiveAuthToken()
 
   const [networkError, setNetworkError] = useState<NetworkError | undefined>(undefined)
   const hasNetworkErrorRef = useRef<boolean>(false)
@@ -82,9 +74,15 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
     isAuthed: boolean
   }>()
 
+  const { registerActiveClient } = useApolloRebuildLifecycle(effectiveToken)
+
   useEffect(() => {
+    /** Set when this client is superseded. Its persisted cache is retired so a late
+     *  write from the outgoing session cannot land in the next session's cache. */
+    let cancelled = false
+    let persistedCache: PersistedCache | undefined
     ;(async () => {
-      const token = appConfig.token
+      const token = effectiveToken
 
       console.log(
         `creating new apollo client, token: ${Boolean(token)}, uri: ${
@@ -160,6 +158,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
         // only network error are managed globally
         if (networkError) {
           console.log(`[Network error]: ${networkError}`)
+          recordBlinkServiceTransportError(networkError)
           if (!hasNetworkErrorRef.current) {
             setNetworkError(networkError)
             hasNetworkErrorRef.current = true
@@ -173,27 +172,14 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
           retryIf: (error, operation) => {
             console.debug(JSON.stringify(error), "retry on error")
             return (
-              Boolean(error) &&
-              !noRetryOperations.includes(operation.operationName) &&
-              error.statusCode !== 401
+              !hasIdempotencyKey(operation) &&
+              shouldRetryOperation(error, operation.operationName)
             )
           },
         },
       })
 
-      const retry401ErrorLink = new RetryLink({
-        attempts: {
-          max: 2,
-          retryIf: (error) => {
-            return error && error.statusCode === 401
-          },
-        },
-        delay: {
-          initial: 5000, // Initial delay in milliseconds (20 seconds)
-          max: Infinity,
-          jitter: false,
-        },
-      })
+      const retry401ErrorLink = createUnauthorizedRetryLink()
 
       let authLink: ApolloLink
       if (token) {
@@ -213,7 +199,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
       }
 
       // persistedQuery provide client side bandwidth optimization by returning a hash
-      // of the uery instead of the whole query
+      // of the query instead of the whole query
       //
       // use the following line if you want to deactivate in dev
       // const persistedQueryLink = httpLink
@@ -229,6 +215,14 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
         uri: appConfig.galoyInstance.graphqlUri,
       })
 
+      /** Records the server clock from each response's Date header, so a migration proof
+       *  the backend later rejects for device clock skew can be told from a real failure. */
+      const serverTimeLink = createServerTimeLink()
+
+      /** Dev builds against staging only: breaks custodial sends on the developer
+       *  screen's say, to try a lost outcome on a real backend. */
+      const sendFaultLinks = sendFaultInjectionLinksFor(appConfig.galoyInstance.id)
+
       const link = split(
         ({ query }) => {
           const definition = getMainDefinition(query)
@@ -240,31 +234,25 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
         wsLink,
         ApolloLink.from([
           errorLink,
+          serverTimeLink,
           retryLink,
           appCheckLink,
           authLink,
           retry401ErrorLink,
+          ...sendFaultLinks,
           persistedQueryLink,
           httpLink,
         ]),
       )
 
+      /** A new client means a new connection, and possibly a new instance or token, so
+       *  what the old one observed says nothing about this one. */
+      resetBlinkServicesStatus()
+
       const cache = createCache()
 
-      const persistor = new CachePersistor({
-        cache,
-        storage: new AsyncStorageWrapper(AsyncStorage),
-        debug: __DEV__,
-
-        persistenceMapper: async (_data) => {
-          // TODO:
-          // we should only store the last 20 transactions to keep the cache small
-          // there could be other data to filter as well
-          // filter your cached data and queries
-          // return filteredData
-          return _data
-        },
-      })
+      const cachePersistence = createPersistedCache(cache)
+      persistedCache = cachePersistence
 
       const readableVersion = DeviceInfo.getReadableVersion()
 
@@ -276,35 +264,26 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
         connectToDevTools: true,
       })
 
-      const SCHEMA_VERSION = "1"
+      await cachePersistence.open(token, () => cancelled)
+      if (cancelled) return
 
-      // Read the current version from AsyncStorage.
-      const currentVersion = await loadString(SCHEMA_VERSION_KEY)
-
-      if (currentVersion === SCHEMA_VERSION) {
-        // If the current version matches the latest version,
-        // we're good to go and can restore the cache.
-        await persistor.restore()
-      } else {
-        // Otherwise, we'll want to purge the outdated persisted cache
-        // and mark ourselves as having updated to the latest version.
-
-        // init the DB. will be override if a cache exists
-        await persistor.purge()
-        await saveString(SCHEMA_VERSION_KEY, SCHEMA_VERSION)
+      if (token) {
+        client.onClearStore(cachePersistence.persistor.purge)
       }
 
-      client.onClearStore(persistor.purge)
-
+      registerActiveClient(client)
       setApolloClient({
         client,
         isAuthed: Boolean(token),
       })
       clearNetworkError()
-
-      return () => client.cache.reset()
     })()
-  }, [appConfig.token, appConfig.galoyInstance, clearNetworkError])
+
+    return () => {
+      cancelled = true
+      persistedCache?.retire()
+    }
+  }, [effectiveToken, appConfig.galoyInstance, clearNetworkError, registerActiveClient])
 
   // Before we show the app, we have to wait for our state to be ready.
   // In the meantime, don't render anything. This will be the background
@@ -321,23 +300,25 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
   return (
     <ApolloProvider client={apolloClient.client}>
       <IsAuthedContextProvider value={apolloClient.isAuthed}>
-        <LevelContainer>
-          <HideAmountContainer>
-            <NetworkErrorContextProvider
-              value={{
-                networkError,
-                clearNetworkError,
-                token: appConfig.token,
-              }}
-            >
-              <MessagingContainer />
-              <LanguageSync />
-              <AnalyticsContainer />
-              <MyPriceUpdates />
-              {children}
-            </NetworkErrorContextProvider>
-          </HideAmountContainer>
-        </LevelContainer>
+        <AccountRegistryProvider>
+          <LevelContainer>
+            <HideAmountContainer>
+              <NetworkErrorContextProvider
+                value={{
+                  networkError,
+                  clearNetworkError,
+                  token: appConfig.token,
+                }}
+              >
+                <MessagingContainer />
+                <LanguageSync />
+                <AnalyticsContainer />
+                <MyPriceUpdates />
+                {children}
+              </NetworkErrorContextProvider>
+            </HideAmountContainer>
+          </LevelContainer>
+        </AccountRegistryProvider>
       </IsAuthedContextProvider>
     </ApolloProvider>
   )
@@ -360,19 +341,21 @@ const MyPriceUpdates = () => {
 }
 
 const LanguageSync = () => {
-  const isAuthed = useIsAuthed()
+  const { language } = useEffectiveLanguage()
+  usePhoneLanguageSync()
 
-  const { data } = useLanguageQuery({ fetchPolicy: "cache-first", skip: !isAuthed })
-
-  const userPreferredLocale = getLocaleFromLanguage(
-    getLanguageFromString(data?.me?.language),
-  )
+  const userPreferredLocale = getLocaleFromLanguage(getLanguageFromString(language))
   const { locale, setLocale } = useI18nContext()
 
   useEffect(() => {
-    if (userPreferredLocale !== locale) {
-      setLocale(userPreferredLocale)
+    // Lazy load locale before switching if needed
+    const switchLocale = async () => {
+      if (userPreferredLocale !== locale) {
+        await ensureLocaleLoaded(userPreferredLocale)
+        setLocale(userPreferredLocale)
+      }
     }
+    switchLocale()
     // setLocale is not set as a dependency because it changes every render
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userPreferredLocale, locale])

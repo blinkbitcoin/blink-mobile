@@ -1,22 +1,29 @@
 import * as React from "react"
 import { useCallback, useMemo, useState } from "react"
-import { ActivityIndicator, Text, View } from "react-native"
+import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native"
+import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 import { FlatList } from "react-native-gesture-handler"
-import Icon from "react-native-vector-icons/Ionicons"
-
 import { gql } from "@apollo/client"
+import { radius } from "@app/rne-theme/radius"
 import { Screen } from "@app/components/screen"
 import { UserContact, useContactsQuery } from "@app/graphql/generated"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
+import { useAccountRegistry } from "@app/hooks/use-account-registry"
+import { useContacts } from "@app/hooks/use-contacts"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { PeopleStackParamList } from "@app/navigation/stack-param-lists"
+import { unifiedContactToUserContact } from "@app/self-custodial/mappers/contact"
+import type { Contact } from "@app/types/contact"
+import { AccountType } from "@app/types/wallet"
 import { testProps } from "@app/utils/testProps"
 import { toastShow } from "@app/utils/toast"
 import { useAppConfig } from "@app/hooks"
-import { useNavigation } from "@react-navigation/native"
-import { StackNavigationProp } from "@react-navigation/stack"
+import { useFocusEffect, useNavigation } from "@react-navigation/native"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { SearchBar } from "@rn-vui/base"
 import { ListItem, makeStyles, useTheme } from "@rn-vui/themed"
+import { GaloyIcon } from "@app/components/atomic/galoy-icon"
+import { fonts } from "@app/rne-theme/fonts"
 
 gql`
   query contacts {
@@ -45,25 +52,60 @@ export const AllContactsScreen: React.FC = () => {
     },
   } = useAppConfig()
 
-  const navigation = useNavigation<StackNavigationProp<PeopleStackParamList>>()
+  const navigation = useNavigation<NativeStackNavigationProp<PeopleStackParamList>>()
 
   const isAuthed = useIsAuthed()
+  const { activeAccount } = useAccountRegistry()
+  const isSelfCustodial = activeAccount?.type === AccountType.SelfCustodial
+  const contactsAdapter = useContacts()
+
+  const [selfCustodialContacts, setSelfCustodialContacts] = useState<Contact[]>([])
+  const [selfCustodialLoading, setSelfCustodialLoading] = useState(false)
+
+  const adapterRef = React.useRef(contactsAdapter)
+  adapterRef.current = contactsAdapter
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!isSelfCustodial) return undefined
+      let cancelled = false
+      setSelfCustodialLoading(true)
+      adapterRef.current
+        .list()
+        .then((result) => {
+          if (!cancelled) setSelfCustodialContacts(result.contacts)
+        })
+        .finally(() => {
+          if (!cancelled) setSelfCustodialLoading(false)
+        })
+      return () => {
+        cancelled = true
+      }
+    }, [isSelfCustodial]),
+  )
 
   const [matchingContacts, setMatchingContacts] = useState<UserContact[]>([])
   const [searchText, setSearchText] = useState("")
   const { LL } = useI18nContext()
-  const { loading, data, error } = useContactsQuery({
-    skip: !isAuthed,
+  const {
+    loading: gqlLoading,
+    data,
+    error,
+  } = useContactsQuery({
+    skip: !isAuthed || isSelfCustodial,
     fetchPolicy: "cache-and-network",
   })
 
-  if (error) {
+  if (error && !isSelfCustodial) {
     toastShow({ message: error.message, LL })
   }
 
+  const loading = isSelfCustodial ? selfCustodialLoading : gqlLoading
+
   const contacts: UserContact[] = useMemo(() => {
+    if (isSelfCustodial) return selfCustodialContacts.map(unifiedContactToUserContact)
     return data?.me?.contacts.slice() ?? []
-  }, [data])
+  }, [isSelfCustodial, selfCustodialContacts, data])
 
   const reset = useCallback(() => {
     setSearchText("")
@@ -118,6 +160,7 @@ export const AllContactsScreen: React.FC = () => {
   if (contacts.length > 0) {
     SearchBarContent = (
       <SearchBar
+        maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
         {...testProps(LL.common.search())}
         placeholder={LL.common.search()}
         value={searchText}
@@ -129,9 +172,13 @@ export const AllContactsScreen: React.FC = () => {
         inputContainerStyle={styles.searchBarInputContainerStyle}
         inputStyle={styles.searchBarText}
         rightIconContainerStyle={styles.searchBarRightIconStyle}
-        searchIcon={<Icon name="search" size={24} color={styles.icon.color} />}
+        searchIcon={
+          <GaloyIcon name="magnifying-glass" size={24} color={styles.icon.color} />
+        }
         clearIcon={
-          <Icon name="close" size={24} onPress={reset} color={styles.icon.color} />
+          <TouchableOpacity onPress={reset}>
+            <GaloyIcon name="close" size={24} color={styles.icon.color} />
+          </TouchableOpacity>
         }
       />
     )
@@ -142,25 +189,36 @@ export const AllContactsScreen: React.FC = () => {
   if (contacts.length > 0) {
     ListEmptyContent = (
       <View style={styles.emptyListNoMatching}>
-        <Text style={styles.emptyListTitle}>{LL.PeopleScreen.noMatchingContacts()}</Text>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+          style={styles.emptyListTitle}
+        >
+          {LL.PeopleScreen.noMatchingContacts()}
+        </Text>
       </View>
     )
   } else if (loading) {
     ListEmptyContent = (
       <View style={styles.activityIndicatorContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     )
   } else {
     ListEmptyContent = (
       <View style={styles.emptyListNoContacts}>
         <Text
+          maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
           {...testProps(LL.PeopleScreen.noContactsTitle())}
           style={styles.emptyListTitle}
         >
           {LL.PeopleScreen.noContactsTitle()}
         </Text>
-        <Text style={styles.emptyListText}>{LL.PeopleScreen.noContactsYet()}</Text>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+          style={styles.emptyListText}
+        >
+          {LL.PeopleScreen.noContactsYet()}
+        </Text>
       </View>
     )
   }
@@ -175,7 +233,9 @@ export const AllContactsScreen: React.FC = () => {
         renderItem={({ item }) => {
           const handle = item?.handle?.trim() ?? ""
           const displayHandle =
-            handle && !handle.includes("@") ? `${handle}@${lnAddressHostname}` : handle
+            isSelfCustodial || !handle || handle.includes("@")
+              ? handle
+              : `${handle}@${lnAddressHostname}`
 
           return (
             <ListItem
@@ -184,7 +244,7 @@ export const AllContactsScreen: React.FC = () => {
               containerStyle={styles.itemContainer}
               onPress={() => navigation.navigate("contactDetail", { contact: item })}
             >
-              <Icon name={"person-outline"} size={24} color={colors.primary} />
+              <GaloyIcon name={"user"} size={24} color={colors.accent} />
               <ListItem.Content>
                 <ListItem.Title style={styles.itemText}>{displayHandle}</ListItem.Title>
               </ListItem.Content>
@@ -215,16 +275,17 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   emptyListText: {
+    fontFamily: fonts.regular,
     fontSize: 18,
     marginTop: 30,
     textAlign: "center",
-    color: colors.black,
+    color: colors.textOnBackground,
   },
 
   emptyListTitle: {
-    color: colors.black,
+    color: colors.textOnBackground,
     fontSize: 24,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
     textAlign: "center",
   },
 
@@ -234,22 +295,22 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   itemContainer: {
-    borderRadius: 8,
-    backgroundColor: colors.grey5,
+    borderRadius: radius.default,
+    backgroundColor: colors.surfaceInteractive,
   },
 
   listContainer: { flexGrow: 1 },
 
   searchBarContainer: {
-    backgroundColor: colors.white,
-    borderBottomColor: colors.white,
-    borderTopColor: colors.white,
+    backgroundColor: colors.backgroundDefault,
+    borderBottomColor: colors.backgroundDefault,
+    borderTopColor: colors.backgroundDefault,
     marginHorizontal: 26,
     marginVertical: 8,
   },
 
   searchBarInputContainerStyle: {
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
   },
 
   searchBarRightIconStyle: {
@@ -257,13 +318,14 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   searchBarText: {
-    color: colors.black,
+    color: colors.textOnBackground,
+    fontFamily: fonts.regular,
     textDecorationLine: "none",
   },
 
-  itemText: { color: colors.black },
+  itemText: { color: colors.textOnBackground },
 
   icon: {
-    color: colors.black,
+    color: colors.textOnBackground,
   },
 }))

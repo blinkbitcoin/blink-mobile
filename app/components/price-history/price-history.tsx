@@ -1,12 +1,14 @@
-import { TextStyle, ViewStyle } from "node_modules/@types/react-native/index"
 import * as React from "react"
 import {
   ActivityIndicator,
   StyleProp,
+  TextStyle,
   View,
+  ViewStyle,
   TextInput,
   type TextInputProps,
 } from "react-native"
+import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 import { CartesianChart, Line, useChartPressState } from "victory-native"
 import Reanimated, {
   useAnimatedProps,
@@ -23,6 +25,7 @@ import { Text, makeStyles, useTheme } from "@rn-vui/themed"
 import { Circle } from "@shopify/react-native-skia"
 import { GaloyErrorBox } from "../atomic/galoy-error-box"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
+import { fonts } from "@app/rne-theme/fonts"
 
 const GraphRange = {
   ONE_DAY: "ONE_DAY",
@@ -68,7 +71,7 @@ export const PriceHistory = () => {
   function ToolTip({ x, y }: { x: SharedValue<number>; y: SharedValue<number> }) {
     return (
       <>
-        <Circle cx={x} cy={y} r={8} color={colors.primary} />
+        <Circle cx={x} cy={y} r={8} color={colors.accent} />
       </>
     )
   }
@@ -99,7 +102,7 @@ export const PriceHistory = () => {
     currentPriceData && startPriceData
       ? (currentPriceData - startPriceData) / startPriceData
       : 0
-  const color = delta > 0 ? { color: colors._green } : { color: colors.red }
+  const color = delta > 0 ? { color: colors.success } : { color: colors.error }
 
   const activePrice = useDerivedValue(() => {
     const price = isActive
@@ -140,16 +143,16 @@ export const PriceHistory = () => {
       : styles.buttonStyleTime
   }
   const titleStyleForRange = (titleGraphRange: GraphRangeType): StyleProp<TextStyle> => {
-    return graphRange === titleGraphRange ? null : styles.titleStyleTime
+    return graphRange === titleGraphRange
+      ? styles.titleStyle
+      : [styles.titleStyle, styles.titleStyleTime]
   }
   return (
     <View style={styles.screen}>
       <View {...testProps(LL.PriceHistoryScreen.satPrice())} style={styles.textView}>
-        <AnimText
-          // @ts-ignore-next-line
+        <AnimatedText
           text={activePrice}
-          style={styles.priceText}
-          color={colors.black}
+          style={[styles.priceText, { color: colors.textOnBackground }]}
         />
         <View style={styles.subtextContainer}>
           {!isActive && !loading ? (
@@ -160,11 +163,9 @@ export const PriceHistory = () => {
               {label()}
             </Text>
           ) : (
-            <AnimText
-              // @ts-ignore-next-line
+            <AnimatedText
               text={activeTimestamp}
-              style={styles.subtext}
-              color={colors.black}
+              style={[styles.subtext, { color: colors.textOnBackground }]}
             />
           )}
         </View>
@@ -178,7 +179,7 @@ export const PriceHistory = () => {
               <>
                 <Line
                   points={points.y}
-                  color={colors.primary}
+                  color={colors.accent}
                   strokeWidth={2}
                   curveType="natural"
                 />
@@ -193,12 +194,13 @@ export const PriceHistory = () => {
           </CartesianChart>
         ) : (
           <View style={styles.verticalAlignment}>
-            <ActivityIndicator animating size="large" color={colors.primary} />
+            <ActivityIndicator animating size="large" color={colors.accent} />
           </View>
         )}
       </View>
       <View style={styles.pricesContainer}>
         <Button
+          titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
           {...testProps(LL.PriceHistoryScreen.oneDay())}
           title={LL.PriceHistoryScreen.oneDay()}
           /* eslint @typescript-eslint/ban-ts-comment: "off" */
@@ -209,6 +211,7 @@ export const PriceHistory = () => {
           onPress={() => setGraphRange(GraphRange.ONE_DAY)}
         />
         <Button
+          titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
           {...testProps(LL.PriceHistoryScreen.oneWeek())}
           title={LL.PriceHistoryScreen.oneWeek()}
           // @ts-ignore-next-line no-implicit-any error
@@ -218,6 +221,7 @@ export const PriceHistory = () => {
           onPress={() => setGraphRange(GraphRange.ONE_WEEK)}
         />
         <Button
+          titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
           {...testProps(LL.PriceHistoryScreen.oneMonth())}
           title={LL.PriceHistoryScreen.oneMonth()}
           // @ts-ignore-next-line no-implicit-any error
@@ -227,6 +231,7 @@ export const PriceHistory = () => {
           onPress={() => setGraphRange(GraphRange.ONE_MONTH)}
         />
         <Button
+          titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
           {...testProps(LL.PriceHistoryScreen.oneYear())}
           title={LL.PriceHistoryScreen.oneYear()}
           // @ts-ignore-next-line no-implicit-any error
@@ -236,6 +241,7 @@ export const PriceHistory = () => {
           onPress={() => setGraphRange(GraphRange.ONE_YEAR)}
         />
         <Button
+          titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
           {...testProps(LL.PriceHistoryScreen.fiveYears())}
           title={LL.PriceHistoryScreen.fiveYears()}
           // @ts-ignore-next-line no-implicit-any error
@@ -258,7 +264,7 @@ type AnimatedTextProps = Omit<TextInputProps, "editable" | "value"> & {
   style?: React.ComponentProps<typeof AnimText>["style"]
 }
 
-export function AnimatedText({ text, ...rest }: AnimatedTextProps) {
+function AnimatedText({ text, ...rest }: AnimatedTextProps) {
   const animProps = useAnimatedProps(() => {
     return {
       text: text.value,
@@ -268,6 +274,7 @@ export function AnimatedText({ text, ...rest }: AnimatedTextProps) {
   return (
     <AnimText
       {...rest}
+      maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
       value={text.value}
       // @ts-ignore
       animatedProps={animProps}
@@ -294,7 +301,7 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 24,
   },
   buttonStyleTimeActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
     borderRadius: 40,
     width: 48,
     height: 48,
@@ -305,7 +312,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   delta: {
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
   },
 
   pricesContainer: {
@@ -318,8 +325,13 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: 16,
     marginBottom: 16,
   },
+  // Imported from @rn-vui/base, so the theme's button face does not reach it.
+  titleStyle: {
+    fontFamily: fonts.regular,
+  },
+
   titleStyleTime: {
-    color: colors.grey3,
+    color: colors.textDisabled,
   },
   screen: {
     paddingVertical: 16,
