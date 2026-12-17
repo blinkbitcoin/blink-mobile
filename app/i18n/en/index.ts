@@ -2455,9 +2455,8 @@ const en: BaseTranslation = {
     enterValidDestination: "Enter a valid destination",
     destinationOptions:
       "You can send to a {bankName: string} address, LN address, LN invoice, or BTC address.",
-    expiredInvoice: "This invoice has expired. Please generate a new invoice.",
-    wrongNetwork:
-      "This invoice is for a different network. Please generate a new invoice.",
+    expiredInvoice: "This invoice has expired. Ask the recipient for a new one.",
+    wrongNetwork: "This is for a different network. Your wallet is on {network: string}.",
     invalidAmount: "This contains an invalid amount.",
     usernameDoesNotExist:
       "{lnAddress: string} doesn't seem to be a {bankName: string} address that exists.",
@@ -2478,8 +2477,8 @@ const en: BaseTranslation = {
       "We could not process this code. It may have expired, or the service may be temporarily unavailable.",
     lnAddressAdvice:
       "Either make sure the spelling is right or ask the recipient for an invoice or BTC address instead.",
-    unknownLightning: "We can't parse this Lightning address. Please try again.",
-    unknownOnchain: "We can't parse this Bitcoin address. Please try again.",
+    unknownLightning: "We can't read this Lightning invoice.",
+    unknownOnchain: "We can't read this Bitcoin address.",
     newBankAddressUsername:
       "{lnAddress: string} exists as a {bankName: string} address, but you've never sent money to it.",
     confirmUsernameModal: {
