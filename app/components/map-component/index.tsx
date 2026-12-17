@@ -703,7 +703,10 @@ const useStyles = makeStyles(({ colors }, { topInset }: { topInset: number }) =>
   // centre — which is the coordinate being submitted — comes out right for the
   // same reason: it is the centre of the map view, whatever height that view
   // currently has.
-  mapArea: { flex: 1 },
+  //
+  // The add-place panel is as tall as its form, so this keeps enough of the
+  // map to aim the pin when the keyboard takes the rest.
+  mapArea: { flex: 1, minHeight: "35%" },
 
   statusPill: {
     position: "absolute",

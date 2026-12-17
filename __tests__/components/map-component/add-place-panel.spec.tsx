@@ -1,9 +1,10 @@
 import React from "react"
 import type { ReactTestInstance } from "react-test-renderer"
 import { AccessibilityInfo, StyleSheet } from "react-native"
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native"
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native"
 
-import { SUBMITTABLE_PLACE_CATEGORIES } from "@app/btcmap"
+import { SUBMITTABLE_PLACE_CATEGORIES, formatCoordinates } from "@app/btcmap"
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { AddPlacePanel } from "@app/components/map-component/add-place-panel"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
@@ -640,6 +641,34 @@ describe("AddPlacePanel", () => {
 })
 
 describe("AddPlacePanel optional details", () => {
+  it("writes every field in Paragraph 3 Regular with a muted example, as the design does", async () => {
+    const { getByTestId } = renderSheet()
+
+    await waitFor(() => expect(getByTestId("place-name-input")).toBeTruthy())
+
+    for (const testID of [
+      "place-name-input",
+      "place-website-input",
+      "place-notes-input",
+    ]) {
+      const input = field(getByTestId, testID)
+      expect(StyleSheet.flatten(input.props.style)).toMatchObject({
+        fontFamily: "SourceSansPro-Regular",
+        fontSize: 14,
+        lineHeight: 18,
+      })
+      expect(input.props.placeholderTextColor).toBe("#8C8C97")
+    }
+    // The read-only location row too, which has no text box of its own.
+    const coordinates = within(getByTestId("place-coordinates")).getByText(
+      formatCoordinates(LOCATION),
+    )
+    expect(StyleSheet.flatten(coordinates.props.style)).toMatchObject({
+      fontFamily: "SourceSansPro-Regular",
+      fontSize: 14,
+    })
+  })
+
   it("asks for a website and notes under the name, with muted examples", async () => {
     const { getByTestId, getByText } = renderSheet()
 
@@ -705,13 +734,17 @@ describe("AddPlacePanel optional details", () => {
   })
 
   it("outlines and explains a website that is not a web link, and holds the form", async () => {
-    const { getByTestId, getByText, queryByText } = renderSheet()
+    const view = renderSheet()
+    const { getByTestId, getByText, queryByText } = view
 
     await waitFor(() => expect(getByTestId("place-name-input")).toBeTruthy())
     fireEvent.changeText(field(getByTestId, "place-name-input"), "Hope House")
     fireEvent.changeText(field(getByTestId, "place-website-input"), "bitcoin:bc1qexample")
 
     expect(getByText("Enter a web address, like example.com")).toBeTruthy()
+    // In the app's error box, as every other form writes a field's error.
+    const [box] = view.UNSAFE_queryAllByType(GaloyErrorBox)
+    expect(box.props.errorMessage).toBe("Enter a web address, like example.com")
     expect(outline(getByTestId, "place-website-input")).toBe("#FF5B5B")
     expect(getByTestId("continue-place").props.accessibilityState).toMatchObject({
       disabled: true,

@@ -10,15 +10,19 @@ import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { radius } from "@app/rne-theme/radius"
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { staticSurface } from "@app/rne-theme/surfaces"
-import { groupTitleGap } from "@app/rne-theme/tokens"
+import { groupTitleGap, spacing } from "@app/rne-theme/tokens"
 import { fonts } from "@app/rne-theme/fonts"
 
 export const ValueStyle = {
   Bold: "bold",
   Regular: "regular",
+  /** Paragraph 3 Regular in the foreground colour: a typed value that reads at
+   *  the weight of the text around it. */
+  Body: "body",
 } as const
 
 export type ValueStyleType = (typeof ValueStyle)[keyof typeof ValueStyle]
@@ -65,6 +69,9 @@ type InputFieldProps = {
    *  writing the error under it. The outline is always there, transparent until
    *  then, so showing it never moves anything. */
   showErrorBorder?: boolean
+  /** Writes an error in the app's `GaloyErrorBox` under the field, in place of the
+   *  helper line, and only while there is one. */
+  errorBox?: boolean
   testID?: string
 } & IconProps
 
@@ -99,6 +106,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   formatDisplay,
   placeholderTextColor,
   showErrorBorder = false,
+  errorBox = false,
   testID,
 }) => {
   const styles = useStyles({ valueStyle, size, showErrorBorder })
@@ -178,7 +186,6 @@ export const InputField: React.FC<InputFieldProps> = ({
             }}
             placeholder={placeholder ?? label}
             placeholderTextColor={placeholderTextColor ?? colors.textDisabled}
-            selectionColor={colors.accent}
             accessibilityLabel={label}
             keyboardType={keyboardType}
             maxLength={maxLength}
@@ -196,19 +203,25 @@ export const InputField: React.FC<InputFieldProps> = ({
             rightIconElement
           )}
         </View>
-        {reserveHelperLine && (
-          <View style={[styles.helperTextContainer, styles.helperSpacing]}>
-            {displayHelperText ? (
-              <View style={styles.helperTextRow}>
-                {isError && (
-                  <GaloyIcon name="warning-circle" size={12} color={colors.error} />
-                )}
-                <Text style={[styles.helperText, isError && styles.helperTextError]}>
-                  {displayHelperText}
-                </Text>
-              </View>
-            ) : null}
+        {errorBox && validationError ? (
+          <View style={styles.errorBoxSpacing}>
+            <GaloyErrorBox errorMessage={validationError} />
           </View>
+        ) : (
+          reserveHelperLine && (
+            <View style={[styles.helperTextContainer, styles.helperSpacing]}>
+              {displayHelperText ? (
+                <View style={styles.helperTextRow}>
+                  {isError && (
+                    <GaloyIcon name="warning-circle" size={12} color={colors.error} />
+                  )}
+                  <Text style={[styles.helperText, isError && styles.helperTextError]}>
+                    {displayHelperText}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          )
         )}
       </View>
     )
@@ -256,6 +269,7 @@ export const InputField: React.FC<InputFieldProps> = ({
 const useStyles = makeStyles(({ colors }, props: StyleProps) => {
   const { valueStyle, size, showErrorBorder } = props
   const isBold = valueStyle === ValueStyle.Bold
+  const isBody = valueStyle === ValueStyle.Body
   const isLarge = size === InputSize.Large
   // The outline takes its width out of the padding, so the text sits exactly
   // where it does without one.
@@ -291,10 +305,10 @@ const useStyles = makeStyles(({ colors }, props: StyleProps) => {
     valueContainerStatic: staticSurface(colors),
     value: {
       flex: 1,
-      color: isLarge || isBold ? colors.textOnBackground : colors.textMuted,
-      fontSize: isLarge ? 18 : isBold ? 14 : 16,
+      color: isLarge || isBold || isBody ? colors.textOnBackground : colors.textMuted,
+      fontSize: isLarge ? 18 : isBold || isBody ? 14 : 16,
       fontFamily: !isLarge && isBold ? fonts.bold : fonts.regular,
-      lineHeight: isLarge ? 24 : isBold ? 20 : 22,
+      lineHeight: isLarge ? 24 : isBold ? 20 : isBody ? 18 : 22,
     },
     editableInput: {
       padding: 0,
@@ -310,6 +324,9 @@ const useStyles = makeStyles(({ colors }, props: StyleProps) => {
     },
     helperSpacing: {
       marginTop: 3,
+    },
+    errorBoxSpacing: {
+      marginTop: spacing.sm,
     },
     helperTextContainer: {
       minHeight: 13,

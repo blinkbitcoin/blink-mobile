@@ -195,6 +195,33 @@ describe("InputField", () => {
 
       expect(JSON.stringify(toJSON())).not.toContain('"minHeight":13')
     })
+
+    it("writes an error in the app's error box when asked, and nothing while there is none", () => {
+      const { getByLabelText, getByText, toJSON } = render(
+        <InputField
+          label="Website"
+          value=""
+          reserveHelperLine={false}
+          errorBox
+          validate={(value) => (value === "nope" ? "Enter a website" : undefined)}
+          onChangeText={jest.fn()}
+        />,
+      )
+
+      fireEvent.changeText(getByLabelText("Website"), "fine")
+      expect(JSON.stringify(toJSON())).not.toContain("Enter a website")
+
+      fireEvent.changeText(getByLabelText("Website"), "nope")
+      expect(getByText("Enter a website")).toBeTruthy()
+    })
+
+    it("leaves the cursor to the platform rather than tinting it", () => {
+      const { getByLabelText } = render(
+        <InputField label="Website" value="" onChangeText={jest.fn()} />,
+      )
+
+      expect(getByLabelText("Website").props.selectionColor).toBeUndefined()
+    })
   })
 
   describe("helper text", () => {

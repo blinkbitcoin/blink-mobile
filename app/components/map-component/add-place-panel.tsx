@@ -24,7 +24,7 @@ import {
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { BottomSheet } from "@app/components/bottom-sheet"
-import { InputField } from "@app/components/card-screen/input-field"
+import { InputField, ValueStyle } from "@app/components/card-screen/input-field"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { fonts } from "@app/rne-theme/fonts"
 import { Text, makeStyles, useTheme } from "@rn-vui/themed"
@@ -250,6 +250,7 @@ export const AddPlacePanel: React.FC<Props> = ({
       isVisible={isOpen}
       onClose={onClose}
       presentation="inline"
+      fitsContent
       headerStyle={styles.header}
       contentContainerStyle={styles.content}
       footerStyle={styles.footer}
@@ -331,6 +332,7 @@ export const AddPlacePanel: React.FC<Props> = ({
               label={LL.MapScreen.placeLocation()}
               value={formatCoordinates(location)}
               rightIcon="pencil"
+              valueStyle={ValueStyle.Body}
             />
           </View>
 
@@ -340,11 +342,15 @@ export const AddPlacePanel: React.FC<Props> = ({
             value={name}
             onChangeText={editName}
             placeholder={LL.MapScreen.placeNameHint()}
+            placeholderTextColor={colors.textMuted}
             minLength={PLACE_NAME_MIN_LENGTH}
             maxLength={PLACE_NAME_MAX_LENGTH}
             disabled={isSubmitting}
             rightIcon="pencil"
+            valueStyle={ValueStyle.Body}
+            reserveHelperLine={false}
             showErrorBorder
+            errorBox
           />
 
           <InputField
@@ -361,7 +367,10 @@ export const AddPlacePanel: React.FC<Props> = ({
             maxLength={PLACE_WEBSITE_MAX_LENGTH}
             disabled={isSubmitting}
             rightIcon="pencil"
+            valueStyle={ValueStyle.Body}
+            reserveHelperLine={false}
             showErrorBorder
+            errorBox
           />
 
           <InputField
@@ -374,6 +383,7 @@ export const AddPlacePanel: React.FC<Props> = ({
             maxLength={PLACE_NOTES_MAX_LENGTH}
             disabled={isSubmitting}
             rightIcon="pencil"
+            valueStyle={ValueStyle.Body}
             reserveHelperLine={false}
           />
         </>
@@ -446,19 +456,26 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     justifyContent: "space-between",
     columnGap: 16,
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 12,
+    // The design puts the title 15 under the handle and the first field 14
+    // under the title.
+    paddingTop: 10,
+    paddingBottom: 14,
   },
   title: {
     flex: 1,
     fontSize: 20,
+    lineHeight: 24,
     fontFamily: fonts.bold,
     color: colors.textOnBackground,
   },
   content: {
     paddingHorizontal: 20,
-    paddingBottom: 20,
-    rowGap: 16,
+    // With the footer's 10 above the button, 20 between the last field and it.
+    paddingBottom: 10,
+    // The design's 14 between input groups. The name and website fields draw
+    // their error box only while they have one, so this is the gap whenever
+    // the form is valid.
+    rowGap: 14,
   },
   field: {
     rowGap: groupTitleGap,
@@ -517,7 +534,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
   // sends the place going off the bottom with them.
   footer: {
     paddingHorizontal: 20,
-    paddingTop: 12,
+    paddingTop: 10,
     // The app's standing gap between a call to action and the foot of what it
     // sits on, plus the home indicator. The panel covers the tab bar while it
     // is open, so there is nothing below it left to clear this.
