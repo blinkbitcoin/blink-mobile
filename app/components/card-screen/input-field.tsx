@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   KeyboardTypeOptions,
+  ReturnKeyTypeOptions,
   TextInput,
   TouchableOpacity,
   View,
@@ -57,6 +58,9 @@ type InputFieldProps = {
   loading?: boolean
   disabled?: boolean
   keyboardType?: KeyboardTypeOptions
+  /** Defaults to the platform's. A name or a link is not a word, so it turns this off. */
+  autoCorrect?: boolean
+  returnKeyType?: ReturnKeyTypeOptions
   maxLength?: number
   /** Keeps a line under the field for helper or error text, so the layout doesn't jump
    *  when one appears. Turn it off for a field that never shows either. */
@@ -102,6 +106,8 @@ export const InputField: React.FC<InputFieldProps> = ({
   loading = false,
   disabled = false,
   keyboardType,
+  autoCorrect,
+  returnKeyType,
   maxLength,
   reserveHelperLine = true,
   formatDisplay,
@@ -189,6 +195,8 @@ export const InputField: React.FC<InputFieldProps> = ({
             placeholderTextColor={placeholderTextColor ?? colors.textDisabled}
             accessibilityLabel={label}
             keyboardType={keyboardType}
+            autoCorrect={autoCorrect}
+            returnKeyType={returnKeyType}
             maxLength={maxLength}
             editable={!disabled}
             onFocus={() => setIsFocused(true)}

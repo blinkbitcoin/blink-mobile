@@ -159,6 +159,9 @@ export const AddPlacePanel: React.FC<Props> = ({
   // Why the last send did not go. It is shown here rather than raised as a
   // toast because it belongs beside the button that would retry it.
   const [error, setError] = React.useState<string | null>(null)
+  // Errors wait for Continue rather than going red under the first letter
+  // typed. Once shown they follow the fields, so fixing one takes it down.
+  const [showFieldErrors, setShowFieldErrors] = React.useState(false)
   // A failure on the form is about the place as it stood, so editing the place
   // takes it off: otherwise a refusal keeps accusing a place that no longer
   // exists. Only a typed edit, though — the pin is a pan away at all times
@@ -193,11 +196,19 @@ export const AddPlacePanel: React.FC<Props> = ({
   })
   const isSubmitDisabled = !submission || isSubmitting
   // The name is the only thing the first step requires: the pin always points
-  // somewhere, so there is always a location. A wrong website is held here too,
-  // on the step that shows it — on the next one Submit would just sit disabled
-  // with nothing on screen saying why.
-  const canContinue =
-    name.trim().length >= PLACE_NAME_MIN_LENGTH && isPlaceWebsiteValid(website)
+  // somewhere, so there is always a location.
+  const canContinue = name.trim().length > 0
+  // A name too short for BTC Map, or a website that is not one, is held on the
+  // step that shows it — on the next one Submit would just sit disabled with
+  // nothing on screen saying why. Empty, the name is just not filled in yet.
+  const trimmedName = name.trim()
+  const nameError =
+    trimmedName.length > 0 && trimmedName.length < PLACE_NAME_MIN_LENGTH
+      ? LL.common.validation.minChars({ min: PLACE_NAME_MIN_LENGTH })
+      : undefined
+  const websiteError = isPlaceWebsiteValid(website)
+    ? undefined
+    : LL.MapScreen.placeWebsiteInvalid()
 
   // Back to the details rather than out of the form. Nothing is cleared on the
   // way — a name being corrected is the reason to come back here, and losing
@@ -301,6 +312,10 @@ export const AddPlacePanel: React.FC<Props> = ({
               testID="continue-place"
               title={LL.common.continue()}
               onPress={() => {
+                if (nameError || websiteError) {
+                  setShowFieldErrors(true)
+                  return
+                }
                 setPinnedLocation(location)
                 onPin?.(location)
                 setStep("category")
@@ -343,8 +358,10 @@ export const AddPlacePanel: React.FC<Props> = ({
             onChangeText={editName}
             placeholder={LL.MapScreen.placeNameHint()}
             placeholderTextColor={colors.textMuted}
-            minLength={PLACE_NAME_MIN_LENGTH}
+            errorMessage={showFieldErrors ? nameError : undefined}
             maxLength={PLACE_NAME_MAX_LENGTH}
+            autoCorrect={false}
+            returnKeyType="done"
             disabled={isSubmitting}
             rightIcon="pencil"
             valueStyle={ValueStyle.Body}
@@ -360,10 +377,9 @@ export const AddPlacePanel: React.FC<Props> = ({
             onChangeText={editWebsite}
             placeholder={LL.MapScreen.placeWebsiteHint()}
             placeholderTextColor={colors.textMuted}
-            validate={(value) =>
-              isPlaceWebsiteValid(value) ? undefined : LL.MapScreen.placeWebsiteInvalid()
-            }
+            errorMessage={showFieldErrors ? websiteError : undefined}
             keyboardType="url"
+            autoCorrect={false}
             maxLength={PLACE_WEBSITE_MAX_LENGTH}
             disabled={isSubmitting}
             rightIcon="pencil"

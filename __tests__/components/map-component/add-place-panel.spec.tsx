@@ -733,7 +733,7 @@ describe("AddPlacePanel optional details", () => {
     expect(field(getByTestId, "place-notes-input").props.maxLength).toBe(500)
   })
 
-  it("outlines and explains a website that is not a web link, and holds the form", async () => {
+  it("outlines and explains a website that is not a web link, on Continue", async () => {
     const view = renderSheet()
     const { getByTestId, getByText, queryByText } = view
 
@@ -741,6 +741,12 @@ describe("AddPlacePanel optional details", () => {
     fireEvent.changeText(field(getByTestId, "place-name-input"), "Hope House")
     fireEvent.changeText(field(getByTestId, "place-website-input"), "bitcoin:bc1qexample")
 
+    // Nothing goes red while it is being typed.
+    expect(queryByText("Enter a web address, like example.com")).toBeNull()
+    expect(outline(getByTestId, "place-website-input")).toBe("transparent")
+
+    // Continue is where it is caught, and the form stays on the details.
+    fireEvent.press(getByTestId("continue-place"))
     expect(getByText("Enter a web address, like example.com")).toBeTruthy()
     // In the app's error box, unfilled: a bare red line under the field, with
     // no background, which is the standard for a field's own error.
@@ -748,46 +754,49 @@ describe("AddPlacePanel optional details", () => {
     expect(box.props.errorMessage).toBe("Enter a web address, like example.com")
     expect(box.props.filled).toBe(false)
     expect(outline(getByTestId, "place-website-input")).toBe("#FF5B5B")
-    expect(getByTestId("continue-place").props.accessibilityState).toMatchObject({
-      disabled: true,
-    })
+    expect(view.queryByTestId("submit-place")).toBeNull()
 
     // Cleared, the field is simply optional again.
     fireEvent.changeText(field(getByTestId, "place-website-input"), "")
     expect(queryByText("Enter a web address, like example.com")).toBeNull()
     expect(outline(getByTestId, "place-website-input")).toBe("transparent")
-    expect(getByTestId("continue-place").props.accessibilityState).toMatchObject({
-      disabled: false,
-    })
 
     // And a bare host is a website, not a mistake.
     fireEvent.changeText(field(getByTestId, "place-website-input"), "hopehouse.example")
     expect(queryByText("Enter a web address, like example.com")).toBeNull()
-    expect(getByTestId("continue-place").props.accessibilityState).toMatchObject({
-      disabled: false,
-    })
+    fireEvent.press(getByTestId("continue-place"))
+    expect(getByTestId("submit-place")).toBeTruthy()
   })
-
-  it("outlines a name too short for BTC Map, and holds the form until it is long enough", async () => {
+  it("outlines a name too short for BTC Map on Continue, and moves on once it is long enough", async () => {
     // The backend refuses a name under three characters, and that refusal
     // would reach the user as "it may already be on the map".
-    const { getByTestId } = renderSheet()
+    const { getByTestId, queryByTestId } = renderSheet()
 
     await waitFor(() => expect(getByTestId("place-name-input")).toBeTruthy())
     fireEvent.changeText(field(getByTestId, "place-name-input"), "Ab")
 
-    expect(outline(getByTestId, "place-name-input")).toBe("#FF5B5B")
-    expect(getByTestId("continue-place").props.accessibilityState).toMatchObject({
-      disabled: true,
-    })
-
-    fireEvent.changeText(field(getByTestId, "place-name-input"), "Abc")
     expect(outline(getByTestId, "place-name-input")).toBe("transparent")
     expect(getByTestId("continue-place").props.accessibilityState).toMatchObject({
       disabled: false,
     })
-  })
 
+    fireEvent.press(getByTestId("continue-place"))
+    expect(outline(getByTestId, "place-name-input")).toBe("#FF5B5B")
+    expect(queryByTestId("submit-place")).toBeNull()
+
+    fireEvent.changeText(field(getByTestId, "place-name-input"), "Abc")
+    expect(outline(getByTestId, "place-name-input")).toBe("transparent")
+    fireEvent.press(getByTestId("continue-place"))
+    expect(getByTestId("submit-place")).toBeTruthy()
+  })
+  it("leaves the name and website uncorrected by the keyboard", async () => {
+    // A shop's name and a link are not words: autocorrect would rewrite them.
+    const { getByTestId } = renderSheet()
+
+    await waitFor(() => expect(getByTestId("place-name-input")).toBeTruthy())
+    expect(field(getByTestId, "place-name-input").props.autoCorrect).toBe(false)
+    expect(field(getByTestId, "place-website-input").props.autoCorrect).toBe(false)
+  })
   it("sends once when two taps land in the same frame", async () => {
     // Both taps run before React renders the spinner, so a guard read from
     // state would let both through — and each would mint its own id, which
