@@ -17,4 +17,17 @@ describe("BackupScreen.ManualBackup.Phrase.headerTitle", () => {
       "Backup phrase",
     )
   })
+
+  it("uses 'frase de recuperación' across the Spanish phrase screen and its checks", () => {
+    loadLocale("es")
+    const { Phrase, Alerts } = i18nObject("es").BackupScreen.ManualBackup
+
+    expect(Phrase.yourPhraseTitle()).toBe("Tu frase de recuperación")
+    expect(Phrase.authDescription()).toBe(
+      "Autentifícate para ver tu frase de recuperación",
+    )
+    expect(Alerts.nextScreenSubtitle()).toBe(
+      "En la siguiente pantalla verás tu frase de recuperación",
+    )
+  })
 })

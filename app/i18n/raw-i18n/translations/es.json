@@ -3173,7 +3173,7 @@
         "deleteAccountWarning": "Atención: ¡El cierre de la cuenta es permanente!\nAsegúrate de que las billeteras no tengan fondos antes de cerrarla.\nUna cuenta cerrada no se puede restaurar.\nEs posible que conservemos ciertos registros según lo exija la ley.",
         "downloadLogs": "Descargar logs",
         "exportLogsTitle": "Compartir los logs de tu billetera",
-        "exportLogsBody": "Este archivo ayuda a nuestro equipo de soporte a revisar problemas con tus billeteras. Incluye el historial de pagos (montos, facturas y direcciones) y los identificadores de cada billetera no custodial en este dispositivo, no solo de esta, pero nunca tus frases de respaldo ni tus claves. Compártelo solo con nuestro equipo de soporte.",
+        "exportLogsBody": "Este archivo ayuda a nuestro equipo de soporte a revisar problemas con tus billeteras. Incluye el historial de pagos (montos, facturas y direcciones) y los identificadores de cada billetera no custodial en este dispositivo, no solo de esta, pero nunca tus frases de recuperación ni tus claves. Compártelo solo con nuestro equipo de soporte.",
         "exportLogsConfirm": "Compartir logs",
         "noLogsYet": "Todavía no hay logs para compartir. Abre tu billetera e inténtalo de nuevo.",
         "exportLogsError": "No se pudieron exportar tus logs. Inténtalo de nuevo."
@@ -3920,15 +3920,15 @@
         "ManualBackup": {
             "Alerts": {
                 "loseMoneyTitle": "No pierdas tu dinero",
-                "nextScreenSubtitle": "En la siguiente pantalla verás tu frase de respaldo",
+                "nextScreenSubtitle": "En la siguiente pantalla verás tu frase de recuperación",
                 "losingCheck": "Si la pierdes, pierdes tu dinero",
                 "sharingCheck": "Si la compartes, alguien podría robar tu dinero",
                 "showingCheck": "Si se la muestras a una persona o a una cámara, alguien podría robar tu dinero"
             },
             "Phrase": {
-                "headerTitle": "Frase de respaldo",
-                "yourPhraseTitle": "Tu frase de respaldo",
-                "authDescription": "Autentifícate para ver tu frase de respaldo",
+                "headerTitle": "Frase de recuperación",
+                "yourPhraseTitle": "Tu frase de recuperación",
+                "authDescription": "Autentifícate para ver tu frase de recuperación",
                 "sparkCompatible": "Esta frase de respaldo funciona en cualquier {sparkCompatibleLink}",
                 "sparkCompatibleLink": "billetera compatible con Spark",
                 "copiedToast": "Frase de respaldo copiada al portapapeles",
@@ -3959,7 +3959,7 @@
             "sensitiveTitle": "Sensible",
             "learnMore": "Más información sobre la salida unilateral",
             "sensitiveConfirm": "Descargar",
-            "sensitiveBody": "Este archivo muestra tu saldo y tu historial de pagos, así que mantenlo privado. Para usarlo en una emergencia, también necesitas tu frase de respaldo."
+            "sensitiveBody": "Este archivo muestra tu saldo y tu historial de pagos, así que mantenlo privado. Para usarlo en una emergencia, también necesitas tu frase de recuperación."
         },
         "CloudBackup": {
             "title": "Respaldemos tu billetera",
