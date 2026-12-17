@@ -15,7 +15,7 @@ import {
   Network as NetworkLibGaloy,
 } from "@blinkbitcoin/blink-client"
 
-import type { LedgerLookup } from "./ledger-lookup"
+import { isFoundExactly, type LedgerLookup } from "./ledger-lookup"
 import type { AttemptFinder, CustodialSendAttempt } from "./storage"
 import type { SendAttemptStore } from "./store"
 import type { DestinationTurns } from "./turns"
@@ -252,8 +252,10 @@ const waitForPending = async (
 
 /**
  * Keeps a send whose payment is still on its way, for the next send of the same request
- * to wait for: answered pending (`true`), or found pending in the history, when it is
- * kept with that payment's id, the one transaction its settling is read from.
+ * to wait for: answered pending (`true`), or found pending in the history. Found by its
+ * payment hash, it is kept with that payment's id, the one transaction its settling is
+ * read from. To an address or a Blink user, the payment found may be another one there,
+ * so it is kept without one, and any send there still on its way stands for it.
  */
 const holdIfPending = (
   { deps, store, destination }: SendPlace,
@@ -262,7 +264,8 @@ const holdIfPending = (
 ): Promise<void> => {
   const isPending = typeof pending === "boolean" ? pending : pending.status === "PENDING"
   if (!isPending) return Promise.resolve()
-  const transactionId = typeof pending === "boolean" ? undefined : pending.transactionId
+  const isOwnPayment = typeof pending !== "boolean" && isFoundExactly(attempt)
+  const transactionId = isOwnPayment ? pending.transactionId : undefined
   return store.holdPending(destination, {
     ...attempt,
     answeredPendingAtMs: deps.nowMs(),
@@ -302,6 +305,14 @@ const clearEarlier = async (
   if (lookup.status === "found") {
     const { payment } = lookup
     const isPending = payment.status === "PENDING"
+    /** To an address or a Blink user, a payment there that landed may be another one:
+     *  it stands for the attempt only once the attempt could no longer be landing. Until
+     *  then the attempt is kept, and the send waits as for one not found yet. */
+    const mayBeAnotherPayment =
+      !isPending &&
+      !isFoundExactly(earlier) &&
+      deps.nowMs() - earlier.lastSentAtMs < RULE_OUT_AFTER_MS
+    if (mayBeAnotherPayment) return MAY_STILL_LAND
     await holdIfPending(place, earlier, payment)
     await store.settle(destination, earlier.idempotencyKey)
     const isSame = isSameRequest(earlier.request, request)
@@ -370,7 +381,10 @@ const sendRecorded = async <R>(
   const found = isConflict ? await findAfterConflict(deps, record) : undefined
   if (!found) throw outcome.error
   await holdIfPending(place, record, found)
-  await store.settle(destination, record.idempotencyKey)
+  /** A landed payment to an address or a Blink user may be another one there: the
+   *  attempt stays to be looked for until it could no longer be landing itself. */
+  const isAccountedFor = found.status === "PENDING" || isFoundExactly(record)
+  if (isAccountedFor) await store.settle(destination, record.idempotencyKey)
   return { kind: "foundThisSend", payment: found }
 }
 

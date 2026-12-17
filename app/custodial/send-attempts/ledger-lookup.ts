@@ -157,12 +157,18 @@ const isToUser =
   }
 
 /**
+ * Whether what the history finds for an attempt is its own payment: an invoice is paid
+ * once, so a send found by its payment hash is. An address or a Blink user takes other
+ * payments too, and nothing the history holds ties one of them to this attempt.
+ */
+export const isFoundExactly = (attempt: CustodialSendAttempt): boolean =>
+  attempt.finder.kind === "paymentHash"
+
+/**
  * The send that is the attempt's payment. Only a send that went out or is on its way
- * paid, one that failed was given back; the one that went out wins over one still on its
- * way. A send kept as pending is waited for instead: an address or a Blink user takes
- * other payments too, and one of those that landed is no sign this one did. So its own
- * transaction is read when its id is known, and otherwise any send still on its way
- * stands for it.
+ * paid, one that failed was given back. Found by its payment hash, the one that went out
+ * wins over one still on its way. To an address or a Blink user, a send there that landed
+ * is no sign this one did, so any send still on its way stands for it instead.
  */
 const paymentAmong = (
   attempt: CustodialSendAttempt,
@@ -170,20 +176,21 @@ const paymentAmong = (
 ): SendAttemptTransactionFragment | undefined => {
   const settled = sends.find((tx) => tx.status === TxStatus.Success)
   const onItsWay = sends.find((tx) => tx.status === TxStatus.Pending)
-  const isKeptPending = attempt.answeredPendingAtMs !== undefined
-  if (!isKeptPending) return settled ?? onItsWay
-  const own = attempt.pendingTransactionId
-    ? sends.find((tx) => tx.id === attempt.pendingTransactionId)
-    : undefined
-  if (own) return own.status === TxStatus.Failure ? undefined : own
-  return onItsWay ?? settled
+  return isFoundExactly(attempt) ? settled ?? onItsWay : onItsWay ?? settled
 }
 
 const foundAmong = (
   attempt: CustodialSendAttempt,
   transactions: ReadonlyArray<SendAttemptTransactionFragment>,
 ): LedgerLookup => {
-  const found = paymentAmong(attempt, transactions.filter(isOutgoing))
+  const sends = transactions.filter(isOutgoing)
+  const ownId = attempt.pendingTransactionId
+  /** A send kept with its own transaction is read from that one alone. Missing from the
+   *  history, it is no sign it settled, and another payment there never stands for it. */
+  const own = ownId ? sends.find((tx) => tx.id === ownId) : undefined
+  if (ownId && !own) return UNREADABLE
+  const isOwnGivenBack = own?.status === TxStatus.Failure
+  const found = own ? (isOwnGivenBack ? undefined : own) : paymentAmong(attempt, sends)
   if (!found) return NOT_FOUND
   const hasSettled = found.status === TxStatus.Success
   return {
