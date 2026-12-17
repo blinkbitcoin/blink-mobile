@@ -58,12 +58,20 @@ type InputFieldProps = {
    *  when one appears. Turn it off for a field that never shows either. */
   reserveHelperLine?: boolean
   formatDisplay?: (value: string) => string
+  /** Defaults to textDisabled. An optional field passes textMuted, so its example
+   *  reads as a suggestion rather than as a field that can't be used. */
+  placeholderTextColor?: string
+  /** Outlines the field in the error colour while it holds an error, as well as
+   *  writing the error under it. The outline is always there, transparent until
+   *  then, so showing it never moves anything. */
+  showErrorBorder?: boolean
   testID?: string
 } & IconProps
 
 type StyleProps = {
   valueStyle: ValueStyleType
   size: InputSizeType
+  showErrorBorder: boolean
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
@@ -89,9 +97,11 @@ export const InputField: React.FC<InputFieldProps> = ({
   maxLength,
   reserveHelperLine = true,
   formatDisplay,
+  placeholderTextColor,
+  showErrorBorder = false,
   testID,
 }) => {
-  const styles = useStyles({ valueStyle, size })
+  const styles = useStyles({ valueStyle, size, showErrorBorder })
   const {
     theme: { colors },
   } = useTheme()
@@ -150,7 +160,13 @@ export const InputField: React.FC<InputFieldProps> = ({
     return (
       <View style={styles.container} testID={testID}>
         <Text style={styles.label}>{label}</Text>
-        <View style={[styles.valueContainer, disabled && styles.valueContainerDisabled]}>
+        <View
+          style={[
+            styles.valueContainer,
+            disabled && styles.valueContainerDisabled,
+            isError && showErrorBorder && styles.valueContainerError,
+          ]}
+        >
           <TextInput
             maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             style={[styles.value, styles.editableInput]}
@@ -161,7 +177,7 @@ export const InputField: React.FC<InputFieldProps> = ({
               onChangeText?.(text)
             }}
             placeholder={placeholder ?? label}
-            placeholderTextColor={colors.textDisabled}
+            placeholderTextColor={placeholderTextColor ?? colors.textDisabled}
             selectionColor={colors.accent}
             accessibilityLabel={label}
             keyboardType={keyboardType}
@@ -237,9 +253,13 @@ export const InputField: React.FC<InputFieldProps> = ({
   )
 }
 
-const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
+const useStyles = makeStyles(({ colors }, props: StyleProps) => {
+  const { valueStyle, size, showErrorBorder } = props
   const isBold = valueStyle === ValueStyle.Bold
   const isLarge = size === InputSize.Large
+  // The outline takes its width out of the padding, so the text sits exactly
+  // where it does without one.
+  const border = showErrorBorder ? 1 : 0
 
   return {
     container: {},
@@ -254,12 +274,16 @@ const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
       backgroundColor: colors.surfaceInteractive,
       borderRadius: radius.default,
       minHeight: isLarge ? 52 : 50,
-      paddingLeft: 14,
-      paddingRight: 10,
-      paddingVertical: isLarge ? 14 : 5,
+      paddingLeft: 14 - border,
+      paddingRight: 10 - border,
+      paddingVertical: (isLarge ? 14 : 5) - border,
       justifyContent: "center",
       flexDirection: "row",
       alignItems: "center",
+      ...(showErrorBorder ? { borderWidth: border, borderColor: "transparent" } : {}),
+    },
+    valueContainerError: {
+      borderColor: colors.error,
     },
     valueContainerDisabled: {
       opacity: 0.5,

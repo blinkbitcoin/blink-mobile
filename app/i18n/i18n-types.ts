@@ -6685,13 +6685,13 @@ type RootTranslation = {
 		 */
 		placeNameHint: string
 		/**
-		 * A​d​d​r​e​s​s​ ​o​r​ ​d​i​r​e​c​t​i​o​n​s
-		 */
-		placeAddress: string
-		/**
 		 * W​e​b​s​i​t​e​ ​(​o​p​t​i​o​n​a​l​)
 		 */
 		placeWebsite: string
+		/**
+		 * e​x​a​m​p​l​e​.​c​o​m
+		 */
+		placeWebsiteHint: string
 		/**
 		 * E​n​t​e​r​ ​a​ ​w​e​b​ ​a​d​d​r​e​s​s​,​ ​l​i​k​e​ ​e​x​a​m​p​l​e​.​c​o​m
 		 */
@@ -6700,6 +6700,10 @@ type RootTranslation = {
 		 * E​x​t​r​a​ ​n​o​t​e​s​ ​(​o​p​t​i​o​n​a​l​)
 		 */
 		placeNotes: string
+		/**
+		 * A​c​c​e​p​t​s​ ​L​i​g​h​t​n​i​n​g​ ​p​a​y​m​e​n​t​s​ ​v​i​a​ ​B​l​i​n​k​ ​w​a​l​l​e​t
+		 */
+		placeNotesHint: string
 		/**
 		 * C​a​t​e​g​o​r​y
 		 */
@@ -21442,13 +21446,13 @@ export type TranslationFunctions = {
 		 */
 		placeNameHint: () => LocalizedString
 		/**
-		 * Address or directions
-		 */
-		placeAddress: () => LocalizedString
-		/**
 		 * Website (optional)
 		 */
 		placeWebsite: () => LocalizedString
+		/**
+		 * example.com
+		 */
+		placeWebsiteHint: () => LocalizedString
 		/**
 		 * Enter a web address, like example.com
 		 */
@@ -21457,6 +21461,10 @@ export type TranslationFunctions = {
 		 * Extra notes (optional)
 		 */
 		placeNotes: () => LocalizedString
+		/**
+		 * Accepts Lightning payments via Blink wallet
+		 */
+		placeNotesHint: () => LocalizedString
 		/**
 		 * Category
 		 */

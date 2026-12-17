@@ -45,7 +45,6 @@ describe("useSubmitBtcMapPlace", () => {
       await submitPlace(
         {
           ...submission,
-          address: "Calle Arce 1",
           website: "https://hopehouse.example",
           notes: "Upstairs",
         },
@@ -59,7 +58,6 @@ describe("useSubmitBtcMapPlace", () => {
       category: "cafes",
       latitude: 13.496743,
       longitude: -89.439462,
-      address: "Calle Arce 1",
       website: "https://hopehouse.example",
       notes: "Upstairs",
     })
@@ -77,7 +75,6 @@ describe("useSubmitBtcMapPlace", () => {
 
     const { input } = mockMutate.mock.calls[0][0].variables
     expect(input.notes).toEqual("Upstairs")
-    expect(input).not.toHaveProperty("address")
     expect(input).not.toHaveProperty("website")
   })
 

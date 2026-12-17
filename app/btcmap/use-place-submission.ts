@@ -62,7 +62,6 @@ export const useSubmitBtcMapPlace = (): { submitPlace: SubmitPlace } => {
               longitude: submission.longitude,
               // Left off rather than sent as null when blank, so a place with
               // no details reaches the backend exactly as it did before them.
-              ...(submission.address ? { address: submission.address } : {}),
               ...(submission.website ? { website: submission.website } : {}),
               ...(submission.notes ? { notes: submission.notes } : {}),
             },

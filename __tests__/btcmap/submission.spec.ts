@@ -1,5 +1,4 @@
 import {
-  PLACE_ADDRESS_MAX_LENGTH,
   PLACE_NAME_MAX_LENGTH,
   PLACE_NOTES_MAX_LENGTH,
   PLACE_WEBSITE_MAX_LENGTH,
@@ -77,6 +76,17 @@ describe("buildPlaceSubmission", () => {
     })
   })
 
+  it("refuses a name shorter than BTC Map takes", () => {
+    // The backend turns down anything under three characters, and that
+    // refusal would read as "it may already be on the map".
+    expect(buildPlaceSubmission(draft({ name: "Ab" }))).toBeNull()
+    expect(buildPlaceSubmission(draft({ name: " Abc " }))).toMatchObject({ name: "Abc" })
+  })
+
+  it("caps the name at the backend's 100", () => {
+    expect(PLACE_NAME_MAX_LENGTH).toBe(100)
+  })
+
   it("caps the name", () => {
     const submission = buildPlaceSubmission(draft({ name: "a".repeat(500) }))
 
@@ -89,7 +99,6 @@ describe("buildPlaceSubmission optional details", () => {
     expect(
       buildPlaceSubmission(
         draft({
-          address: "  Calle Arce 1  ",
           website: " hopehouse.example ",
           notes: " Upstairs\nAsk at the bar ",
         }),
@@ -99,29 +108,22 @@ describe("buildPlaceSubmission optional details", () => {
       category: "cafes",
       latitude: LOCATION.latitude,
       longitude: LOCATION.longitude,
-      address: "Calle Arce 1",
       website: "https://hopehouse.example",
       notes: "Upstairs\nAsk at the bar",
     })
   })
 
   it("leaves blank details out rather than sending empty strings", () => {
-    const submission = buildPlaceSubmission(
-      draft({ address: "   ", website: "", notes: "\n" }),
-    )
+    const submission = buildPlaceSubmission(draft({ website: "", notes: "\n" }))
 
     expect(submission).not.toBeNull()
-    expect(submission).not.toHaveProperty("address")
     expect(submission).not.toHaveProperty("website")
     expect(submission).not.toHaveProperty("notes")
   })
 
-  it("caps the address and the notes", () => {
-    const submission = buildPlaceSubmission(
-      draft({ address: "a".repeat(900), notes: "n".repeat(900) }),
-    )
+  it("caps the notes", () => {
+    const submission = buildPlaceSubmission(draft({ notes: "n".repeat(900) }))
 
-    expect(submission?.address).toHaveLength(PLACE_ADDRESS_MAX_LENGTH)
     expect(submission?.notes).toHaveLength(PLACE_NOTES_MAX_LENGTH)
   })
 
@@ -137,7 +139,9 @@ describe("buildPlaceSubmission optional details", () => {
 
   it("keeps the name and category rules as they were", () => {
     expect(buildPlaceSubmission(draft({ name: " ", notes: "Upstairs" }))).toBeNull()
-    expect(buildPlaceSubmission(draft({ category: null, address: "Calle" }))).toBeNull()
+    expect(
+      buildPlaceSubmission(draft({ category: null, website: "example.com" })),
+    ).toBeNull()
   })
 })
 

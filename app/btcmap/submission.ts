@@ -11,7 +11,6 @@ export type PlaceSubmissionDraft = {
   name: string
   category: PlaceCategory | null
   location: LatLng | null
-  address?: string
   website?: string
   notes?: string
 }
@@ -23,18 +22,19 @@ export type PlaceSubmission = {
   latitude: number
   longitude: number
   /** Each optional detail is left out, not sent as "", when it was left blank. */
-  address?: string
   website?: string
   notes?: string
 }
 
-// Long enough for a name with its branch in it, short enough that the field is
-// not a way to write a paragraph onto someone else's map.
-export const PLACE_NAME_MAX_LENGTH = 120
+// The backend's own bounds on a name. Long enough for a name with its branch in
+// it, short enough that the field is not a way to write a paragraph onto
+// someone else's map — and kept in step with the API, so the form never offers
+// a name it would refuse with a sentence about the place being on the map.
+export const PLACE_NAME_MIN_LENGTH = 3
+export const PLACE_NAME_MAX_LENGTH = 100
 
 // The backend refuses anything longer rather than cutting it, so the form stops
 // at the same lengths instead of offering text the API will turn down.
-export const PLACE_ADDRESS_MAX_LENGTH = 200
 export const PLACE_WEBSITE_MAX_LENGTH = 200
 export const PLACE_NOTES_MAX_LENGTH = 500
 
@@ -85,7 +85,12 @@ export const buildPlaceSubmission = (
 ): PlaceSubmission | null => {
   const name = draft.name.trim().slice(0, PLACE_NAME_MAX_LENGTH)
 
-  if (!name || !draft.category || draft.category === "other" || !draft.location) {
+  if (
+    name.length < PLACE_NAME_MIN_LENGTH ||
+    !draft.category ||
+    draft.category === "other" ||
+    !draft.location
+  ) {
     return null
   }
 
@@ -98,7 +103,6 @@ export const buildPlaceSubmission = (
   const website = draft.website?.trim() ? placeWebsite(draft.website) : undefined
   if (draft.website?.trim() && !website) return null
 
-  const address = optionalText(draft.address, PLACE_ADDRESS_MAX_LENGTH)
   const notes = optionalText(draft.notes, PLACE_NOTES_MAX_LENGTH)
 
   return {
@@ -106,7 +110,6 @@ export const buildPlaceSubmission = (
     category: draft.category,
     latitude,
     longitude,
-    ...(address ? { address } : {}),
     ...(website ? { website } : {}),
     ...(notes ? { notes } : {}),
   }
