@@ -226,7 +226,7 @@ type RootTranslation = {
 	}
 	PeopleScreen: {
 		/**
-		 * P​e​o​p​l​e
+		 * C​o​n​t​a​c​t​s
 		 */
 		title: string
 		/**
@@ -6794,7 +6794,7 @@ type RootTranslation = {
 		 */
 		send: string
 		/**
-		 * H​o​m​e
+		 * W​a​l​l​e​t
 		 */
 		title: string
 		/**
@@ -14979,7 +14979,7 @@ export type TranslationFunctions = {
 	}
 	PeopleScreen: {
 		/**
-		 * People
+		 * Contacts
 		 */
 		title: () => LocalizedString
 		/**
@@ -21534,7 +21534,7 @@ export type TranslationFunctions = {
 		 */
 		send: () => LocalizedString
 		/**
-		 * Home
+		 * Wallet
 		 */
 		title: () => LocalizedString
 		/**

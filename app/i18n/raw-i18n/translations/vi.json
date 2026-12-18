@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Không thể xóa một số ví. Vui lòng thử lại."
   },
   "PeopleScreen": {
-    "title": "People",
+    "title": "Danh bạ",
     "copy": "Copy",
     "noContactsTitle": "Không tìm thấy địa chỉ liên hệ",
     "noContactsYet": "Gửi hoặc nhận thanh toán bằng cách sử dụng tên người dùng và thông tin người đó sẽ tự động được lưu lại",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} đang chờ",
     "receive": "Nhận",
     "send": "Gửi",
-    "title": "Nhà",
+    "title": "Ví",
     "scan": "Scan",
     "updateAvailable": "Bản cập nhật mới đã có.\nNhấn để cập nhật ngay",
     "useLightning": "Chúng tôi sử dụng Lightning Network.",

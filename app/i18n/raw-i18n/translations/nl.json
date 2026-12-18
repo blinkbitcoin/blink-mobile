@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Sommige portemonnees konden niet worden verwijderd. Probeer het opnieuw."
   },
   "PeopleScreen": {
-    "title": "Mensen",
+    "title": "Contacten",
     "copy": "Kopiëren",
     "noContactsTitle": "Geen contacten gevonden",
     "noContactsYet": "Contacten worden hier automatisch weergegeven wanneer je met een gebruikersnaam een betaling verzendt of ontvangt ",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} In behandeling",
     "receive": "Ontvang",
     "send": "Verzend",
-    "title": "Thuisscherm",
+    "title": "Wallet",
     "scan": "Scannen",
     "updateAvailable": "Een update is beschikbaar. \nClick om nu te updaten",
     "useLightning": "We gebruiken het Lightning Netwerk.",

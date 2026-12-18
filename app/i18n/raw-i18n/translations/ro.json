@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Unele portofele nu au putut fi eliminate. Încearcă din nou."
   },
   "PeopleScreen": {
-    "title": "Persoane",
+    "title": "Contacte",
     "copy": "Copiați",
     "noContactsTitle": "Nu au fost găsite persoane de contact",
     "noContactsYet": "Trimiteți sau primiți o plată folosind un nume de utilizator și persoanele de contact vor fi adăugate automat aici",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} în aşteptare",
     "receive": "Primește",
     "send": "Trimite",
-    "title": "Acasă",
+    "title": "Portofel",
     "scan": "Scanare",
     "updateAvailable": "Este disponibilă o actualizare.\nAtingeți pentru actualizare",
     "useLightning": "Folosim Lightning Network.",

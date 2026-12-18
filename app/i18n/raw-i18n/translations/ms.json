@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} tergendala",
     "receive": "Terima",
     "send": "Hantar",
-    "title": "Rumah",
+    "title": "Dompet",
     "scan": "Jejak",
     "updateAvailable": "Ada kemaskini terbaharu\ntekan untuk kemaskini sekarang",
     "useLightning": "Kami menggunakan Lightning Network.",

@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Niektoré peňaženky sa nepodarilo odstrániť. Skúste to znova."
   },
   "PeopleScreen": {
-    "title": "Ľudia",
+    "title": "Kontakty",
     "copy": "Kopírovať",
     "noContactsTitle": "Neboli nájdené žiadne kontakty",
     "noContactsYet": "Odoslaním alebo prijatím platby pomocou používateľského mena sa kontakty automaticky pridajú",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} čakajúce",
     "receive": "Prijať",
     "send": "Odoslať",
-    "title": "Domov",
+    "title": "Peňaženka",
     "scan": "Skenovať",
     "updateAvailable": "K dispozícii je aktualizácia.\nKliknite na aktualizáciu",
     "useLightning": "Používame Lightning Network.",

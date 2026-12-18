@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Sommige beursies kon nie verwyder word nie. Probeer asseblief weer."
   },
   "PeopleScreen": {
-    "title": "Mense",
+    "title": "Kontakte",
     "copy": "Dra oor",
     "noContactsTitle": "Geen kontakte gevind nie",
     "noContactsYet": "Stuur of ontvang van betalings deur 'n gebruikersnaam of kontakte te gebruik, sal outomaties hier bygevoeg word",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} hangend",
     "receive": "Ontvang",
     "send": "Stuur",
-    "title": "Tuis",
+    "title": "Beursie",
     "scan": "Skandeer",
     "updateAvailable": "'n Opdatering is beskikbaar.\nTik om nou op te dateer",
     "useLightning": "Ons gebruik die Lightning-network - Bliksemnet ",

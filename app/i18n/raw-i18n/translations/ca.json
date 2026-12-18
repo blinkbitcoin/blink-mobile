@@ -90,7 +90,7 @@
     "removeWalletsFailed": "No s'han pogut eliminar algunes carteres. Torna-ho a provar."
   },
   "PeopleScreen": {
-    "title": "Gent",
+    "title": "Contactes",
     "copy": "Copiar",
     "noContactsTitle": "No s'han trobat contactes",
     "noContactsYet": "Envia o rep un pagament utilitzant un nom d'usuari i el contacte s'afegirà automàticament aquí",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} pendent",
     "receive": "Rebre",
     "send": "Enviar",
-    "title": "Inici",
+    "title": "Moneder",
     "scan": "Escaneja",
     "updateAvailable": "Hi ha una actualització.\nToca per actualitzar ara",
     "useLightning": "Utilitzem la xaxa Lightning.",

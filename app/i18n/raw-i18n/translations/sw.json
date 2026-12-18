@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Baadhi ya mikoba haikuweza kuondolewa. Tafadhali jaribu tena."
   },
   "PeopleScreen": {
-    "title": "Watunzi",
+    "title": "Mawasiliano",
     "copy": "Nakili",
     "noContactsTitle": "Hakuna Mawasiliano Yaliyopatikana",
     "noContactsYet": "Tuma au pokea malipo ukitumia jina la mtumiaji na mawasiliano yataongezwa hapa moja kwa moja",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} inasubiri",
     "receive": "Pokea",
     "send": "Tuma",
-    "title": "Nyumbani",
+    "title": "Pochi",
     "scan": "Skeni",
     "updateAvailable": "Sasisho lipo.\nGusa ili kusasisha sasa",
     "useLightning": "Tunatumia mtandao wa Lighting.",

@@ -90,7 +90,7 @@
         "removeWalletsFailed": "Não foi possível remover algumas carteiras. Tente novamente."
     },
     "PeopleScreen": {
-        "title": "Pessoas",
+        "title": "Contatos",
         "copy": "Copiar",
         "noContactsTitle": "Nenhum contato encontrado",
         "noContactsYet": "Envie ou receba um pagamento usando um nome de usuário e os contatos serão adicionados automaticamente aqui",
@@ -2178,7 +2178,7 @@
         "pendingReceiveBadge": "+{amount: string} pendente",
         "receive": "Receber",
         "send": "Enviar",
-        "title": "Página Inicial",
+        "title": "Carteira",
         "scan": "Scaneie",
         "updateAvailable": "Uma atualização está disponível.\nToque para atualizar agora",
         "useLightning": "Nós utilizamos a Rede Lightning",

@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} Függőben",
     "receive": "Fogadás",
     "send": "Küldés",
-    "title": "Kezdőlap",
+    "title": "Tárca",
     "scan": "Beolvasás",
     "updateAvailable": "Frissítés elérhető.\nKoppints a frissítéshez most",
     "useLightning": "Mi a Lightning Hálózatot használjuk.",

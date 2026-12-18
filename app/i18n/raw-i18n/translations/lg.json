@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Akawunti ezimu tezisobodde kuggyibwawo. Gezaako nate."
   },
   "PeopleScreen": {
-    "title": "Abantu",
+    "title": "Contacts",
     "copy": "Koppa",
     "noContactsTitle": "Tewali bantu B'okwatagana nabo Bazuuliddwa",
     "noContactsYet": "Sindika ona funa okusasula ng'okozea erinnya ly'omukozesa era abantu b'okwatagana nabo bajja kwongerwa wano mu ngeri ey'otoma",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} tekinagwa",
     "receive": "Funa",
     "send": "Sindika",
-    "title": "Ewaka",
+    "title": "Waleti",
     "scan": "Sikaani",
     "updateAvailable": "Ekipya wekiri.\nKoona wano okufuna ekipya kati",
     "useLightning": "Tukozesa Lightning Network.",

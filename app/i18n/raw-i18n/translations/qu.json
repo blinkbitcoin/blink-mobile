@@ -90,7 +90,7 @@
     "removeWalletsFailed": "Wakin qullqikuqkunataqa mana qichuyta atikurqanchu. Huktawan kallpachakuy."
   },
   "PeopleScreen": {
-    "title": "People",
+    "title": "Contactos",
     "copy": "Copy",
     "noContactsTitle": "Mana kanchuqmi tukuytaq runakuna",
     "noContactsYet": "Yachanichu riqsichu kachunpaq paykuna usertapasqa huknanpi huk llaqtanmi kani",
@@ -2178,7 +2178,7 @@
     "pendingReceiveBadge": "+{amount: string} Kanqaqmi",
     "receive": "Allinmi",
     "send": "Kawsaynin",
-    "title": "Ayllu",
+    "title": "Walleta",
     "scan": "Scan",
     "updateAvailable": "Qallarina kani, imapaspaqmi kani.\nTapchuytaqmi, qallarina kani.",
     "useLightning": "\"Lightning Networkpiqa kawsayninkunawan kani.\"",
