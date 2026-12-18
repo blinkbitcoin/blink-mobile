@@ -16,6 +16,6 @@ export type TransactionNoteToSelfStore = {
   load: (txId: string) => Promise<string | undefined>
   /** The note to self without waiting, when the store already holds it in memory; else undefined. */
   cached: (txId: string) => string | undefined
-  /** Whether the note to self was stored. An empty one removes it. */
+  /** Whether the note to self was stored. An empty one clears it. */
   save: (txId: string, noteToSelf: string) => Promise<boolean>
 }
