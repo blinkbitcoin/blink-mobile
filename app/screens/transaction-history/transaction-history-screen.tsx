@@ -21,7 +21,7 @@ import { useActiveWallet } from "@app/hooks/use-active-wallet"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { shouldHighlightById } from "@app/custodial/mappers/transaction-highlight"
 import { useSelfCustodialTransactionFragments } from "@app/self-custodial/hooks/use-self-custodial-transaction-fragments"
-import { NO_TRANSACTIONS } from "@app/types/transaction"
+import { NO_TRANSACTIONS, withoutSettlingOwnTransfers } from "@app/types/transaction"
 import {
   resolveHighlightBaseline,
   shouldHighlightByTimestamp,
@@ -216,6 +216,13 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
     return transactions
   }, [pendingTxs, settledTxs])
 
+  /** A transfer of the user's own still settling is listed, but never marked seen: it
+   *  leaves the list once it settles. */
+  const seenStateTransactions = React.useMemo(
+    () => withoutSettlingOwnTransfers(allTransactions, selfCustodialSourceTransactions),
+    [allTransactions, selfCustodialSourceTransactions],
+  )
+
   const {
     hasUnseenBtcTx,
     hasUnseenUsdTx,
@@ -228,7 +235,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   } = useTransactionSeenState({
     accountId: accountId || "",
     isSelfCustodial: activeWallet.isSelfCustodial,
-    transactions: allTransactions,
+    transactions: seenStateTransactions,
   })
 
   const [seenTxIds, setSeenTxIds] = React.useState<Set<string>>(new Set())

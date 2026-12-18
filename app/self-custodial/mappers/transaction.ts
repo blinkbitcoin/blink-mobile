@@ -171,16 +171,19 @@ export const conversionInfoOf = (payment: Payment) => {
   return undefined
 }
 
-/** Whether a payment is a leg of a transfer of the user's own (`SelfTransfer`), and in
- *  which state the conversion stands. */
-const ownConversionStatusOf = (payment: Payment): ConversionStatus | undefined => {
+/** The conversion a payment is a leg of when it is a transfer of the user's own
+ *  (`SelfTransfer`): which one, and in which state it stands. */
+const ownConversionOf = (payment: Payment) => {
   const info = conversionInfoOf(payment)
   if (!info || !ConversionInfo.Amm.instanceOf(info)) return undefined
   const { purpose } = info.inner
   const isOwn =
     purpose !== undefined && ConversionPurpose.SelfTransfer.instanceOf(purpose)
-  return isOwn ? info.inner.status : undefined
+  return isOwn ? info.inner : undefined
 }
+
+const ownConversionStatusOf = (payment: Payment): ConversionStatus | undefined =>
+  ownConversionOf(payment)?.status
 
 /**
  * Whether a payment is what a transfer of the user's own sent into a conversion that has
@@ -231,12 +234,39 @@ export const isKnownPayment = (payment: Payment): boolean => {
 }
 
 /**
- * Whether a payment shows in the wallet's history and its export. A transfer of the
- * user's own shows as its delivery alone, as it did up to 0.31: the leg it sent is left
- * out while the conversion settles (`isPendingOwnConversionSend`).
+ * Which of a wallet's payments show in its history and its export. A transfer of the
+ * user's own shows as one row: while it settles, the leg it sent, as pending; once what it
+ * delivered is in the wallet, that delivery alone, as up to 0.31. Once the conversion
+ * settles the SDK files the sent leg under its delivery (`link_self_transfer`), but it
+ * labels the delivery first, and one that comes in before the provider settles the order
+ * is labeled as it comes: both are listed until then, and the sent leg is left out.
  */
-export const isShownInHistory = (payment: Payment): boolean =>
-  isKnownPayment(payment) && !isPendingOwnConversionSend(payment)
+export const paymentsShownInHistory = (payments: ReadonlyArray<Payment>): Payment[] => {
+  const isDelivery = (payment: Payment) =>
+    payment.paymentType === SdkPaymentType.Receive &&
+    payment.status !== PaymentStatus.Failed
+  const deliveredConversionIds = new Set(
+    payments.filter(isDelivery).map((payment) => ownConversionOf(payment)?.conversionId),
+  )
+  const isDeliveredAlready = (payment: Payment) => {
+    const conversionId = ownConversionOf(payment)?.conversionId
+    return conversionId !== undefined && deliveredConversionIds.has(conversionId)
+  }
+  return payments.filter(
+    (payment) =>
+      isKnownPayment(payment) &&
+      !(isPendingOwnConversionSend(payment) && isDeliveredAlready(payment)),
+  )
+}
+
+/** A transfer of the user's own is pending until its conversion settles, though the leg it
+ *  sent says it completed: that leg went out to the provider as soon as it was sent. A leg
+ *  that failed stays failed. */
+export const transactionStatusOf = (payment: Payment): TransactionStatus => {
+  const isSettling =
+    isPendingOwnConversionSend(payment) && payment.status !== PaymentStatus.Failed
+  return isSettling ? TransactionStatus.Pending : mapStatus(payment.status)
+}
 
 export const mapSelfCustodialTransaction = (payment: Payment): NormalizedTransaction => {
   const currency = mapCurrency(payment.details)
@@ -253,7 +283,7 @@ export const mapSelfCustodialTransaction = (payment: Payment): NormalizedTransac
     lnAddress: extractLnAddress(payment),
     tokenTicker: extractTokenTicker(payment),
     isConversion: hasConversion(payment),
-    status: mapStatus(payment.status),
+    status: transactionStatusOf(payment),
     timestamp: toNumber(payment.timestamp),
     paymentType: mapPaymentMethod(payment.method, payment.details),
     fee: toWalletMoneyAmount(

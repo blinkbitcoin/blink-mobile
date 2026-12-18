@@ -194,6 +194,27 @@ describe("useUnseenTxBadgeState", () => {
       expect(transactions).toEqual(mapped)
     })
 
+    /** The wallet files it under what the transfer delivered once it settles: announced
+     *  while listed, the transaction before it would be announced again once it left. */
+    it("never announces what a transfer of the user's own sent while it settles", () => {
+      const received = makeSelfCustodialTransaction()
+      const settlingTransfer: NormalizedTransaction = {
+        ...makeSelfCustodialTransaction(),
+        id: "settling-transfer",
+        direction: TransactionDirection.Send,
+        status: TransactionStatus.Pending,
+        paymentType: PaymentType.Spark,
+        isConversion: true,
+      }
+
+      renderBadgeState({
+        isSelfCustodial: true,
+        selfCustodialTransactions: [settlingTransfer, received],
+      })
+
+      expect(mockFragments).toHaveBeenCalledWith([received])
+    })
+
     it("ignores whatever the custodial home query returned", () => {
       mockFragments.mockReturnValue([])
 

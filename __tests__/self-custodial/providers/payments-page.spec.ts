@@ -11,6 +11,7 @@ const mockSparkTokenIdentifier = jest.fn()
 jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
   PaymentMethod: { Token: "Token", Lightning: "Lightning", Spark: "Spark" },
   PaymentType: { Send: 0, Receive: 1 },
+  PaymentStatus: { Completed: 0, Pending: 1, Failed: 2 },
   PaymentDetails: {
     Token: {
       instanceOf: (details: { tag?: string }) => details?.tag === "Token",
@@ -69,7 +70,25 @@ const settlingTransferSend = {
     inner: {
       conversionInfo: {
         tag: "Amm",
-        inner: { status: 0, purpose: { tag: "SelfTransfer" } },
+        inner: { conversionId: "transfer", status: 0, purpose: { tag: "SelfTransfer" } },
+      },
+    },
+  },
+}
+
+/** What that transfer delivered, labeled by the wallet before the sent leg is filed
+ *  under it. */
+const transferDelivery = {
+  id: "rcv-transfer",
+  paymentType: 1,
+  status: 0,
+  method: "Spark",
+  details: {
+    tag: "Spark",
+    inner: {
+      conversionInfo: {
+        tag: "Amm",
+        inner: { conversionId: "transfer", status: 1, purpose: { tag: "SelfTransfer" } },
       },
     },
   },
@@ -118,16 +137,29 @@ describe("fetchAndMapPayments", () => {
     expect(page.hasMore).toBe(false)
   })
 
-  /** Up to 0.31 the SDK filed it under its conversion as soon as the swap answered, so a
-   *  transfer showed as its delivery alone. */
-  it("leaves out what a transfer of the user's own sent while it settles, still counting it", async () => {
+  /** From 0.32 the SDK lists it on its own until the conversion settles: shown, as a
+   *  transfer still settling, rather than nowhere. */
+  it("shows what a transfer of the user's own sent while it settles", async () => {
     mockListPayments.mockResolvedValue({
       payments: [lightningPayment, settlingTransferSend],
     })
 
+    await fetchAndMapPayments(sdk, 0)
+
+    expect(mockMapTransactions).toHaveBeenCalledWith([
+      lightningPayment,
+      settlingTransferSend,
+    ])
+  })
+
+  it("shows it once its delivery is in, as that delivery alone, still counting both", async () => {
+    mockListPayments.mockResolvedValue({
+      payments: [transferDelivery, settlingTransferSend],
+    })
+
     const page = await fetchAndMapPayments(sdk, 0)
 
-    expect(mockMapTransactions).toHaveBeenCalledWith([lightningPayment])
+    expect(mockMapTransactions).toHaveBeenCalledWith([transferDelivery])
     expect(page.rawCount).toBe(2)
   })
 

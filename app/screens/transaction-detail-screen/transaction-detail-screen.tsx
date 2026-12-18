@@ -30,7 +30,11 @@ import { useI18nContext } from "@app/i18n/i18n-react"
 import { useSelfCustodialTransactionFragments } from "@app/self-custodial/hooks/use-self-custodial-transaction-fragments"
 import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
 import { toWalletAmount } from "@app/types/amounts"
-import { NO_TRANSACTIONS, PaymentType } from "@app/types/transaction"
+import {
+  NO_TRANSACTIONS,
+  PaymentType,
+  withoutSettlingOwnTransfers,
+} from "@app/types/transaction"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text } from "@rn-vui/themed"
@@ -231,10 +235,16 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
    * self-custodial has no such cache and must be handed its own transactions, or the
    * screen could never tell that the one being read is the newest and mark it seen.
    */
+  /** A transfer of the user's own still settling is never marked seen: it leaves the
+   *  list once it settles. */
+  const seenStateFragments = React.useMemo(
+    () => withoutSettlingOwnTransfers(selfCustodialFragments, selfCustodialTransactions),
+    [selfCustodialFragments, selfCustodialTransactions],
+  )
   const { latestBtcTxId, latestUsdTxId, markTxSeen } = useTransactionSeenState({
     accountId: homeData?.me?.defaultAccount?.id || "",
     isSelfCustodial,
-    transactions: selfCustodialFragments,
+    transactions: seenStateFragments,
   })
 
   React.useEffect(() => {
