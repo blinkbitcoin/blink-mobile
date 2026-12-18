@@ -69,6 +69,9 @@ export type SyncNotesToSelfParams = {
   accountId: string
   network: Network
   mnemonic: string
+  /** Downloads and merges even when nothing is owed: once per app start, so notes another
+   *  phone on the same wallet added come in. */
+  force?: boolean
 }
 
 /** User or device states, never defects: the same set the bundle's silent sync expects. */
@@ -120,6 +123,7 @@ const runSync = async ({
   accountId,
   network,
   mnemonic,
+  force = false,
 }: SyncNotesToSelfParams): Promise<NotesToSelfSyncResult> => {
   const blockKey = `${accountId}:${networkLabelFor(network)}`
   if (blockedFiles.has(blockKey)) return NotesToSelfSyncResult.Blocked
@@ -129,7 +133,9 @@ const runSync = async ({
 
   const local = await readTransactionNotesToSelf(accountId)
   if (!local) return NotesToSelfSyncResult.Skipped
-  if (!isTransactionNotesToSelfSyncDue(local)) return NotesToSelfSyncResult.NotDue
+  if (!force && !isTransactionNotesToSelfSyncDue(local)) {
+    return NotesToSelfSyncResult.NotDue
+  }
 
   const { publicKey } = await deriveIdentityKeyPair(mnemonic, network)
   const wallet = {
@@ -164,8 +170,11 @@ const runSync = async ({
   const merged = await mergeCloudTransactionNotesToSelf(accountId, cloudNotes, isDeleted)
   if (!merged) return NotesToSelfSyncResult.Skipped
 
+  // Nothing to upload: the cloud already holds these notes, or neither side has any
   const isCloudCurrent =
-    download.content !== null && isSameNotes(cloudNotes, merged.notes)
+    download.content === null
+      ? Object.keys(merged.notes).length === 0
+      : isSameNotes(cloudNotes, merged.notes)
   if (!isCloudCurrent) {
     // Checked right before the notes leave the device: the account may be going.
     if (isDeleted()) return NotesToSelfSyncResult.Skipped
