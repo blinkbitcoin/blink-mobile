@@ -4,6 +4,7 @@ import {
   readTransactionNotesToSelf,
   removeTransactionNotesToSelf,
   resetTransactionNotesToSelfCacheForTests,
+  type TransactionNotesToSelf,
   writeTransactionNoteToSelf,
 } from "@app/self-custodial/storage/transaction-notes-to-self"
 
@@ -44,10 +45,18 @@ jest.mock("@app/utils/storage/secure-store", () => ({
 }))
 
 const files = new Map<string, string>()
+/** Holds the next file read after it has read, so it hands back what was there before. */
+let holdNextFileRead: Promise<void> | undefined
 jest.mock("@react-native-async-storage/async-storage", () => ({
   __esModule: true,
   default: {
-    getItem: async (key: string) => files.get(key) ?? null,
+    getItem: async (key: string) => {
+      const value = files.get(key) ?? null
+      const hold = holdNextFileRead
+      holdNextFileRead = undefined
+      if (hold) await hold
+      return value
+    },
     setItem: async (key: string, value: string) => {
       files.set(key, value)
     },
@@ -61,23 +70,52 @@ const ACCOUNT = "account-1"
 const FILE = `selfCustodialTransactionNotesToSelf:${ACCOUNT}`
 const KEY_SLOT = `selfCustodialTransactionNotesToSelfKey:${ACCOUNT}`
 
+/** The text of each note, markers included, for short assertions. */
+const textsOf = (notesToSelf: TransactionNotesToSelf | undefined) =>
+  notesToSelf &&
+  Object.fromEntries(
+    Object.entries(notesToSelf.notes).map(([id, note]) => [id, note.text]),
+  )
+
+/** What the file holds once decrypted by the stand-in above. */
+const fileContent = () =>
+  JSON.parse(JSON.parse(JSON.parse(files.get(FILE) ?? "{}").data).plainText)
+
+const holdFileRead = () => {
+  let release = () => {}
+  holdNextFileRead = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  return release
+}
+
 describe("self-custodial transaction notes to self", () => {
+  let now = 1_000
   beforeEach(() => {
     keychain.clear()
     files.clear()
     keychainFails = false
     keychainReads = 0
+    holdNextFileRead = undefined
+    now = 1_000
+    jest.spyOn(Date, "now").mockImplementation(() => now)
     mockRecordAppError.mockClear()
     resetTransactionNotesToSelfCacheForTests()
   })
 
+  afterEach(() => jest.restoreAllMocks())
+
   /** What a fresh launch sees: only the device's storage, nothing read yet. */
   const relaunch = () => resetTransactionNotesToSelfCacheForTests()
 
-  it("reads back what it wrote, and never stores the text in the clear", async () => {
+  it("reads back what it wrote, with its time, and never stores the text in the clear", async () => {
     expect(await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")).toBe(true)
+    relaunch()
 
-    expect(await readTransactionNotesToSelf(ACCOUNT)).toEqual({ "tx-1": "Rent" })
+    expect(await readTransactionNotesToSelf(ACCOUNT)).toEqual({
+      version: 1,
+      notes: { "tx-1": { text: "Rent", updatedAt: 1_000 } },
+    })
     expect(keychain.get(KEY_SLOT)).toBe("key-1")
     expect(JSON.parse(files.get(FILE) ?? "{}").iv).toBe("iv")
   })
@@ -86,17 +124,70 @@ describe("self-custodial transaction notes to self", () => {
     await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
     await writeTransactionNoteToSelf("account-2", "tx-1", "Coffee")
 
-    expect(await readTransactionNotesToSelf(ACCOUNT)).toEqual({ "tx-1": "Rent" })
-    expect(await readTransactionNotesToSelf("account-2")).toEqual({ "tx-1": "Coffee" })
+    expect(textsOf(await readTransactionNotesToSelf(ACCOUNT))).toEqual({ "tx-1": "Rent" })
+    expect(textsOf(await readTransactionNotesToSelf("account-2"))).toEqual({
+      "tx-1": "Coffee",
+    })
   })
 
-  it("removes a note to self when it is emptied", async () => {
+  it("keeps a cleared note to self as an empty marker with the time it was cleared", async () => {
     await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
-    await writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Coffee")
+    now = 2_000
 
     await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "")
+    relaunch()
 
-    expect(await readTransactionNotesToSelf(ACCOUNT)).toEqual({ "tx-2": "Coffee" })
+    expect((await readTransactionNotesToSelf(ACCOUNT))?.notes["tx-1"]).toEqual({
+      text: "",
+      updatedAt: 2_000,
+    })
+  })
+
+  it("raises the version with every save, in the same write as the note", async () => {
+    await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+    await writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Coffee")
+    await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "")
+
+    expect(fileContent().version).toBe(3)
+    expect(fileContent().notes["tx-1"]).toEqual({ text: "", updatedAt: 1_000 + 1 })
+  })
+
+  it("writes nothing for an unchanged note to self", async () => {
+    await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+    const before = files.get(FILE)
+
+    expect(await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")).toBe(true)
+
+    expect(files.get(FILE)).toBe(before)
+  })
+
+  it("dates an edit after the last one even when the clock went back", async () => {
+    now = 5_000
+    await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+    now = 4_000
+
+    await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent March")
+
+    expect(fileContent().notes["tx-1"].updatedAt).toBe(5_001)
+  })
+
+  it("reads notes saved without a time as the oldest", async () => {
+    keychain.set(KEY_SLOT, "key-1")
+    files.set(
+      FILE,
+      JSON.stringify({
+        iv: "iv",
+        data: JSON.stringify({
+          key: "key-1",
+          plainText: JSON.stringify({ "tx-1": "Rent" }),
+        }),
+      }),
+    )
+
+    expect(await readTransactionNotesToSelf(ACCOUNT)).toEqual({
+      version: 0,
+      notes: { "tx-1": { text: "Rent", updatedAt: 0 } },
+    })
   })
 
   it("lands two quick edits in order, neither over the other", async () => {
@@ -105,7 +196,7 @@ describe("self-custodial transaction notes to self", () => {
       writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Coffee"),
     ])
 
-    expect(await readTransactionNotesToSelf(ACCOUNT)).toEqual({
+    expect(textsOf(await readTransactionNotesToSelf(ACCOUNT))).toEqual({
       "tx-1": "Rent",
       "tx-2": "Coffee",
     })
@@ -128,11 +219,13 @@ describe("self-custodial transaction notes to self", () => {
     keychain.clear()
     relaunch()
 
-    expect(await readTransactionNotesToSelf(ACCOUNT)).toEqual({})
+    expect(await readTransactionNotesToSelf(ACCOUNT)).toEqual({ version: 0, notes: {} })
     expect(files.has(FILE)).toBe(false)
 
     expect(await writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Coffee")).toBe(true)
-    expect(await readTransactionNotesToSelf(ACCOUNT)).toEqual({ "tx-2": "Coffee" })
+    expect(textsOf(await readTransactionNotesToSelf(ACCOUNT))).toEqual({
+      "tx-2": "Coffee",
+    })
   })
 
   it("records a file that won't decrypt and never writes over it (L8)", async () => {
@@ -147,7 +240,23 @@ describe("self-custodial transaction notes to self", () => {
     expect(files.get(FILE)).toBe(before)
   })
 
-  it("creates no key just to remove a note to self that was never stored", async () => {
+  it("never writes over a file that decrypts to something else", async () => {
+    keychain.set(KEY_SLOT, "key-1")
+    const odd = JSON.stringify({
+      iv: "iv",
+      data: JSON.stringify({
+        key: "key-1",
+        plainText: JSON.stringify({ version: -1, notes: {} }),
+      }),
+    })
+    files.set(FILE, odd)
+
+    expect(await readTransactionNotesToSelf(ACCOUNT)).toBeUndefined()
+    expect(await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")).toBe(false)
+    expect(files.get(FILE)).toBe(odd)
+  })
+
+  it("creates no key just to clear a note to self that was never stored", async () => {
     expect(await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "")).toBe(true)
 
     expect(keychain.size).toBe(0)
@@ -173,7 +282,7 @@ describe("self-custodial transaction notes to self", () => {
 
       await preloadTransactionNotesToSelf(ACCOUNT)
 
-      expect(peekTransactionNotesToSelf(ACCOUNT)).toEqual({ "tx-1": "Rent" })
+      expect(textsOf(peekTransactionNotesToSelf(ACCOUNT))).toEqual({ "tx-1": "Rent" })
     })
 
     it("reads the keychain once a session, however many screens ask", async () => {
@@ -204,11 +313,13 @@ describe("self-custodial transaction notes to self", () => {
       await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
       relaunch()
 
+      const release = holdFileRead()
       const preload = preloadTransactionNotesToSelf(ACCOUNT)
       await writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Coffee")
+      release()
       await preload
 
-      expect(peekTransactionNotesToSelf(ACCOUNT)).toEqual({
+      expect(textsOf(peekTransactionNotesToSelf(ACCOUNT))).toEqual({
         "tx-1": "Rent",
         "tx-2": "Coffee",
       })
@@ -219,7 +330,7 @@ describe("self-custodial transaction notes to self", () => {
       await writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Coffee")
       await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "")
 
-      expect(peekTransactionNotesToSelf(ACCOUNT)).toEqual({ "tx-2": "Coffee" })
+      expect(peekTransactionNotesToSelf(ACCOUNT)).toEqual(fileContent())
     })
 
     it("keeps nothing it couldn't read, and tries again next time", async () => {
@@ -231,7 +342,18 @@ describe("self-custodial transaction notes to self", () => {
       expect(peekTransactionNotesToSelf(ACCOUNT)).toBeUndefined()
 
       keychainFails = false
-      expect(await readTransactionNotesToSelf(ACCOUNT)).toEqual({ "tx-1": "Rent" })
+      expect(textsOf(await readTransactionNotesToSelf(ACCOUNT))).toEqual({
+        "tx-1": "Rent",
+      })
+    })
+
+    it("forgets the notes to self as soon as the erase is asked for", async () => {
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+
+      const removal = removeTransactionNotesToSelf(ACCOUNT)
+
+      expect(peekTransactionNotesToSelf(ACCOUNT)).toBeUndefined()
+      await removal
     })
 
     it("erases after a save still landing, so the save can't bring the notes to self back", async () => {
@@ -248,8 +370,10 @@ describe("self-custodial transaction notes to self", () => {
       await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
       relaunch()
 
+      const release = holdFileRead()
       const preload = preloadTransactionNotesToSelf(ACCOUNT)
       await removeTransactionNotesToSelf(ACCOUNT)
+      release()
       await preload
 
       expect(peekTransactionNotesToSelf(ACCOUNT)).toBeUndefined()

@@ -12,8 +12,13 @@ import { secureRead, secureRemove, secureWrite } from "@app/utils/storage/secure
  * the clear.
  *
  * The key is never synced or restored elsewhere, so the notes to self survive app updates but not
- * a reinstall, and never show on another device. They are deliberately left out of the
- * recovery bundle and cloud backups.
+ * a reinstall, and never show on another device. They are left out of the recovery bundle
+ * and the seed backup; blink-wip#2740 backs them up in a cloud file of their own.
+ *
+ * Each note keeps the time it was last changed, a cleared note stays behind as an empty
+ * marker, and every save raises the account's version in the same write: what a merge with
+ * another copy of the notes (the cloud backup, blink-wip#2740) needs to pick the newer edit
+ * and to tell what is still owed.
  */
 
 const fileKeyFor = (accountId: string) =>
@@ -21,7 +26,16 @@ const fileKeyFor = (accountId: string) =>
 const keySlotFor = (accountId: string) =>
   `selfCustodialTransactionNotesToSelfKey:${accountId}`
 
-export type TransactionNotesToSelf = Record<string, string>
+/** One payment's note to self. Cleared, it keeps "" and its time, so no other copy brings it back. */
+export type StoredNoteToSelf = { text: string; updatedAt: number }
+
+export type TransactionNotesToSelf = {
+  /** Raised by every save, in the same write as the note. */
+  version: number
+  notes: Record<string, StoredNoteToSelf>
+}
+
+const emptyNotesToSelf = (): TransactionNotesToSelf => ({ version: 0, notes: {} })
 
 type EncryptedNotesToSelf = { iv: string; data: string }
 
@@ -31,11 +45,37 @@ const isEncryptedNotesToSelf = (value: unknown): value is EncryptedNotesToSelf =
   typeof (value as Record<string, unknown>).iv === "string" &&
   typeof (value as Record<string, unknown>).data === "string"
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+
+const isStoredNoteToSelf = (value: unknown): value is StoredNoteToSelf =>
+  isRecord(value) &&
+  typeof value.text === "string" &&
+  typeof value.updatedAt === "number" &&
+  Number.isFinite(value.updatedAt)
+
 const isTransactionNotesToSelf = (value: unknown): value is TransactionNotesToSelf =>
-  typeof value === "object" &&
-  value !== null &&
-  !Array.isArray(value) &&
-  Object.values(value).every((noteToSelf) => typeof noteToSelf === "string")
+  isRecord(value) &&
+  typeof value.version === "number" &&
+  Number.isInteger(value.version) &&
+  value.version >= 0 &&
+  isRecord(value.notes) &&
+  Object.values(value.notes).every(isStoredNoteToSelf)
+
+/** Plain text by payment, as saved before notes carried a time: they count as the oldest. */
+const isUntimedNotesToSelf = (value: unknown): value is Record<string, string> =>
+  isRecord(value) && Object.values(value).every((text) => typeof text === "string")
+
+const toNotesToSelf = (value: unknown): TransactionNotesToSelf | undefined => {
+  if (isTransactionNotesToSelf(value)) return value
+  if (!isUntimedNotesToSelf(value)) return undefined
+  return {
+    version: 0,
+    notes: Object.fromEntries(
+      Object.entries(value).map(([txId, text]) => [txId, { text, updatedAt: 0 }]),
+    ),
+  }
+}
 
 const toError = (err: unknown, what: string) =>
   err instanceof Error ? err : new Error(`${what}: ${err}`)
@@ -65,18 +105,20 @@ const readWithKey = async (accountId: string): Promise<NotesToSelfRead> => {
     // A file without its key is unreadable for good (a reinstall on iOS keeps app
     // storage only through a restore): drop it, and the next note to self starts a fresh key.
     if (raw !== null) await AsyncStorage.removeItem(fileKeyFor(accountId)).catch(() => {})
-    return { status: "ok", notesToSelf: {}, key: undefined }
+    return { status: "ok", notesToSelf: emptyNotesToSelf(), key: undefined }
   }
 
-  if (raw === null) return { status: "ok", notesToSelf: {}, key: key.value }
+  if (raw === null)
+    return { status: "ok", notesToSelf: emptyNotesToSelf(), key: key.value }
 
   try {
     const stored: unknown = JSON.parse(raw)
     if (!isEncryptedNotesToSelf(stored))
       throw new Error("Transaction notes to self file malformed")
-    const notesToSelf: unknown = JSON.parse(decryptAesGcm({ ...stored, key: key.value }))
-    if (!isTransactionNotesToSelf(notesToSelf))
-      throw new Error("Transaction notes to self malformed")
+    const notesToSelf = toNotesToSelf(
+      JSON.parse(decryptAesGcm({ ...stored, key: key.value })),
+    )
+    if (!notesToSelf) throw new Error("Transaction notes to self malformed")
     return { status: "ok", notesToSelf, key: key.value }
   } catch (err) {
     recordAppError(toError(err, "Transaction notes to self decrypt failed"))
@@ -148,9 +190,13 @@ const enqueue = <T>(accountId: string, task: () => Promise<T>): Promise<T> => {
   return next
 }
 
+/** Later than the note's last change even if the clock went back, so this edit stays the newer one. */
+const nextUpdatedAt = (previous: StoredNoteToSelf | undefined): number =>
+  Math.max(Date.now(), (previous?.updatedAt ?? 0) + 1)
+
 /**
- * Stores `noteToSelf` for `txId`, or removes it when empty. Whether it was stored; never
- * throws. Expects a sanitised note to self.
+ * Stores `noteToSelf` for `txId`; an empty one clears it, leaving a marker. Whether it was
+ * stored; never throws. Expects a sanitised note to self.
  */
 export const writeTransactionNoteToSelf = (
   accountId: string,
@@ -161,14 +207,25 @@ export const writeTransactionNoteToSelf = (
     const read = await readWithKey(accountId)
     if (read.status === "unavailable") return false
 
-    const notesToSelf = { ...read.notesToSelf }
-    if (noteToSelf) notesToSelf[txId] = noteToSelf
-    else delete notesToSelf[txId]
+    const current = read.notesToSelf
+    const previous = Object.prototype.hasOwnProperty.call(current.notes, txId)
+      ? current.notes[txId]
+      : undefined
+    // Unchanged, or clearing a note that was never written: nothing to store, no key to make
+    if ((previous?.text ?? "") === noteToSelf) return true
+
+    const notesToSelf: TransactionNotesToSelf = {
+      ...current,
+      version: current.version + 1,
+      notes: {
+        ...current.notes,
+        [txId]: { text: noteToSelf, updatedAt: nextUpdatedAt(previous) },
+      },
+    }
 
     try {
       let key = read.key
       if (!key) {
-        if (!noteToSelf) return true
         key = generateRandomHexKey()
         const written = await secureWrite(
           keySlotFor(accountId),
