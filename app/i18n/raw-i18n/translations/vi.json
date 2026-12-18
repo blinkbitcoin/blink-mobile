@@ -2785,7 +2785,8 @@
     "sender": "Người gửi",
     "recipient": "Người nhận",
     "message": "Tin nhắn",
-    "address": "Địa chỉ"
+    "address": "Địa chỉ",
+    "stillPending": "Giao dịch vẫn đang chờ xử lý"
   },
   "FeeRatesScreen": {
     "title": "Biểu phí",

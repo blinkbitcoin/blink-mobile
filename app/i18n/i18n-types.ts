@@ -9267,6 +9267,10 @@ type RootTranslation = {
 		 * A​d​d​r​e​s​s
 		 */
 		address: string
+		/**
+		 * T​r​a​n​s​a​c​t​i​o​n​ ​i​s​ ​s​t​i​l​l​ ​p​e​n​d​i​n​g
+		 */
+		stillPending: string
 	}
 	FeeRatesScreen: {
 		/**
@@ -23980,6 +23984,10 @@ export type TranslationFunctions = {
 		 * Address
 		 */
 		address: () => LocalizedString
+		/**
+		 * Transaction is still pending
+		 */
+		stillPending: () => LocalizedString
 	}
 	FeeRatesScreen: {
 		/**

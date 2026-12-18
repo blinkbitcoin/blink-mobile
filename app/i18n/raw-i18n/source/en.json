@@ -2798,7 +2798,8 @@
         "sender": "Sender",
         "recipient": "Recipient",
         "message": "Message",
-        "address": "Address"
+        "address": "Address",
+        "stillPending": "Transaction is still pending"
     },
     "FeeRatesScreen": {
         "title": "Fee rates",

@@ -2785,7 +2785,8 @@
     "sender": "Apachiq",
     "recipient": "Chaskiq",
     "message": "Willakuy",
-    "address": "Tiyana"
+    "address": "Tiyana",
+    "stillPending": "Kay apachiyqa manaraqmi tukunchu"
   },
   "FeeRatesScreen": {
     "title": "Chaninkuna",

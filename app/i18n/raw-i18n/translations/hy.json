@@ -2785,7 +2785,8 @@
     "sender": "Ուղարկող",
     "recipient": "Ստացող",
     "message": "Հաղորդագրություն",
-    "address": "Հասցե"
+    "address": "Հասցե",
+    "stillPending": "Գործարքը դեռ ընթացքի մեջ է"
   },
   "FeeRatesScreen": {
     "title": "Վճարների սակագներ",

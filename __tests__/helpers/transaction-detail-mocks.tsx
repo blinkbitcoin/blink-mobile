@@ -78,10 +78,18 @@ export const mockGaloyIconButton = () => {
 export const mockGaloyPrimaryButton = () => {
   const { Pressable, Text } = jest.requireActual("react-native")
   return {
-    GaloyPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
+    GaloyPrimaryButton: ({
+      title,
+      onPress,
+      disabled,
+    }: {
+      title: string
+      onPress: () => void
+      disabled?: boolean
+    }) =>
       React.createElement(
         Pressable,
-        { testID: "primary-button", onPress },
+        { testID: "primary-button", onPress, disabled },
         React.createElement(Text, null, title),
       ),
   }
@@ -90,6 +98,7 @@ export const mockGaloyPrimaryButton = () => {
 export const mockGeneratedGraphql = () => ({
   TransactionFragmentDoc: {},
   WalletCurrency: { Btc: "BTC", Usd: "USD" },
+  TxStatus: { Failure: "FAILURE", Pending: "PENDING", Success: "SUCCESS" },
   useTransactionListForDefaultAccountLazyQuery: () => [jest.fn()],
   useHomeAuthedQuery: () => ({ data: undefined }),
 })

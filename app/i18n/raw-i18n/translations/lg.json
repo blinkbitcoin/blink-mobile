@@ -2785,7 +2785,8 @@
     "sender": "Asindika",
     "recipient": "Afuna",
     "message": "Obubaka",
-    "address": "Endagiriro"
+    "address": "Endagiriro",
+    "stillPending": "Okusasula kukyali tekunnaggwa"
   },
   "FeeRatesScreen": {
     "title": "Emiwendo gy'ebisale",

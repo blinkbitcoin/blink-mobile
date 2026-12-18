@@ -1,6 +1,7 @@
 import { PaymentType as ReceiptPaymentType } from "@blinkbitcoin/blink-client"
 
 import {
+  canShareReceipt,
   messageOf,
   receiptContentOf,
 } from "@app/screens/transaction-detail-screen/transaction-receipt-content"
@@ -34,6 +35,15 @@ describe("messageOf", () => {
     expect(messageOf(null)).toBe("")
     expect(messageOf(undefined)).toBe("")
     expect(messageOf("   ")).toBe("")
+  })
+})
+
+describe("canShareReceipt", () => {
+  it("is true only for a settled payment", () => {
+    expect(canShareReceipt("SUCCESS")).toBe(true)
+    expect(canShareReceipt("PENDING")).toBe(false)
+    expect(canShareReceipt("FAILURE")).toBe(false)
+    expect(canShareReceipt(undefined)).toBe(false)
   })
 })
 

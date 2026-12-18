@@ -2785,7 +2785,8 @@
     "sender": "Gönderen",
     "recipient": "Alıcı",
     "message": "Mesaj",
-    "address": "Adres"
+    "address": "Adres",
+    "stillPending": "İşlem hâlâ beklemede"
   },
   "FeeRatesScreen": {
     "title": "Ücret oranları",

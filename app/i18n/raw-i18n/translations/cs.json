@@ -2785,7 +2785,8 @@
     "sender": "Odesílatel",
     "recipient": "Příjemce",
     "message": "Zpráva",
-    "address": "Adresa"
+    "address": "Adresa",
+    "stillPending": "Transakce stále čeká na dokončení"
   },
   "FeeRatesScreen": {
     "title": "Sazby poplatků",

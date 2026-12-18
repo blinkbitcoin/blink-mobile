@@ -2785,7 +2785,8 @@
     "sender": "Remitent",
     "recipient": "Destinatari",
     "message": "Missatge",
-    "address": "Adreça"
+    "address": "Adreça",
+    "stillPending": "La transacció encara està pendent"
   },
   "FeeRatesScreen": {
     "title": "Tarifes de comissions",

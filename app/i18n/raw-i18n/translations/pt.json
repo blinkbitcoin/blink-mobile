@@ -2785,7 +2785,8 @@
         "sender": "Remetente",
         "recipient": "Destinatário",
         "message": "Mensagem",
-        "address": "Endereço"
+        "address": "Endereço",
+        "stillPending": "A transação ainda está pendente"
     },
     "FeeRatesScreen": {
         "title": "Taxas",

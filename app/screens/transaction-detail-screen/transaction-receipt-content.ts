@@ -1,7 +1,7 @@
 import { PaymentType as ReceiptPaymentType } from "@blinkbitcoin/blink-client"
 
 import { DeepPartialObject } from "@app/components/transaction-item/index.types"
-import { InitiationVia, SettlementVia } from "@app/graphql/generated"
+import { InitiationVia, SettlementVia, TxStatus } from "@app/graphql/generated"
 import { PaymentDetailType } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import { PaymentType } from "@app/types/transaction"
 import { ellipsizeMiddle } from "@app/utils/helper"
@@ -11,6 +11,10 @@ import { ellipsizeMiddle } from "@app/utils/helper"
  * one is empty, never the list's "Invoice" or "From <username>" stand-in.
  */
 export const messageOf = (memo?: string | null): string => memo?.trim() ?? ""
+
+/** Only a settled payment has a receipt to share; pending and failed ones don't. */
+export const canShareReceipt = (status?: TxStatus | null): boolean =>
+  status === TxStatus.Success
 
 type ReceiptContentInput = {
   isReceive: boolean

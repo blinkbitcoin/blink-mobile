@@ -2785,7 +2785,8 @@
     "sender": "Umthumeli",
     "recipient": "Umamkeli",
     "message": "Umyalezo",
-    "address": "Idilesi"
+    "address": "Idilesi",
+    "stillPending": "Intengiselwano isalindile"
   },
   "FeeRatesScreen": {
     "title": "Amazinga emirhumo",

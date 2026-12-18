@@ -2785,7 +2785,8 @@
         "sender": "Mittente",
         "recipient": "Destinatario",
         "message": "Messaggio",
-        "address": "Indirizzo"
+        "address": "Indirizzo",
+        "stillPending": "La transazione è ancora in attesa"
     },
     "FeeRatesScreen": {
         "title": "Tariffe delle commissioni",

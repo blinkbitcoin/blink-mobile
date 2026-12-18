@@ -2785,7 +2785,8 @@
     "sender": "Expeditor",
     "recipient": "Destinatar",
     "message": "Mesaj",
-    "address": "Adresă"
+    "address": "Adresă",
+    "stillPending": "Tranzacția este încă în așteptare"
   },
   "FeeRatesScreen": {
     "title": "Ratele taxelor",

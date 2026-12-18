@@ -2785,7 +2785,8 @@
         "sender": "Expéditeur",
         "recipient": "Destinataire",
         "message": "Message",
-        "address": "Adresse"
+        "address": "Adresse",
+        "stillPending": "La transaction est toujours en attente"
     },
     "FeeRatesScreen": {
         "title": "Taux de frais",

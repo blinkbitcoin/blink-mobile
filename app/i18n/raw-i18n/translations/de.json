@@ -2785,7 +2785,8 @@
         "sender": "Absender",
         "recipient": "Empfänger",
         "message": "Nachricht",
-        "address": "Adresse"
+        "address": "Adresse",
+        "stillPending": "Die Transaktion ist noch ausstehend"
     },
     "FeeRatesScreen": {
         "title": "Gebührensätze",

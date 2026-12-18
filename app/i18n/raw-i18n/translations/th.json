@@ -2785,7 +2785,8 @@
     "sender": "ผู้ส่ง",
     "recipient": "ผู้รับ",
     "message": "ข้อความ",
-    "address": "แอดเดรส"
+    "address": "แอดเดรส",
+    "stillPending": "ธุรกรรมยังอยู่ระหว่างดำเนินการ"
   },
   "FeeRatesScreen": {
     "title": "อัตราค่าธรรมเนียม",

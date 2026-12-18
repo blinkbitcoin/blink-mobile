@@ -2785,7 +2785,8 @@
         "sender": "送信者",
         "recipient": "受取人",
         "message": "メッセージ",
-        "address": "アドレス"
+        "address": "アドレス",
+        "stillPending": "取引はまだ保留中です"
     },
     "FeeRatesScreen": {
         "title": "手数料率",

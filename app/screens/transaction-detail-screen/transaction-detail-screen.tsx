@@ -42,10 +42,15 @@ import { staticSurface } from "@app/rne-theme/surfaces"
 import { cappedFontScale } from "@app/rne-theme/text-scaling"
 import type { RootStackParamList } from "../../navigation/stack-param-lists"
 import { testProps } from "@app/utils/testProps"
+import { toastShow } from "@app/utils/toast"
 import { formatTimeToMempool, timeToMempool } from "./format-time"
 import { middleCutToFit } from "./middle-cut"
 import { TransactionReceipt } from "./transaction-receipt"
-import { messageOf, receiptContentOf } from "./transaction-receipt-content"
+import {
+  canShareReceipt,
+  messageOf,
+  receiptContentOf,
+} from "./transaction-receipt-content"
 
 type RowProps = {
   label: string
@@ -500,6 +505,14 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     createdAt,
     memo: tx.memo,
   })
+  // A pending or failed payment keeps Share greyed out; a tap says why
+  const canShare = canShareReceipt(status)
+  const showStillPending = () =>
+    toastShow({
+      message: (translations) => translations.TransactionDetailScreen.stillPending(),
+      LL,
+      type: "warning",
+    })
 
   const hasAdvanced = Boolean(
     onChainAddress ||
@@ -767,11 +780,27 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         </ScrollView>
 
         <View style={[styles.buttonGroup, { paddingBottom: 20 + insets.bottom }]}>
-          <GaloyPrimaryButton
-            title={LL.common.share()}
-            onPress={captureAndShare}
-            loading={isTakingScreenshot}
-          />
+          {/* A disabled button takes no touches, so they reach this wrapper, which is
+              the one element screen readers find while Share is off. No `disabled`
+              here: it would override the state screen readers announce. */}
+          <Pressable
+            {...testProps("transaction-detail-share")}
+            onPress={canShare ? undefined : showStillPending}
+            accessible={!canShare}
+            accessibilityRole="button"
+            accessibilityLabel={LL.common.share()}
+            accessibilityState={{ disabled: !canShare }}
+            accessibilityHint={
+              canShare ? undefined : LL.TransactionDetailScreen.stillPending()
+            }
+          >
+            <GaloyPrimaryButton
+              title={LL.common.share()}
+              onPress={captureAndShare}
+              loading={isTakingScreenshot}
+              disabled={!canShare}
+            />
+          </Pressable>
         </View>
 
         {/* What Share captures: the send receipt, drawn off screen at the size of the

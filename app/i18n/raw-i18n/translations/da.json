@@ -2785,7 +2785,8 @@
     "sender": "Afsender",
     "recipient": "Modtager",
     "message": "Besked",
-    "address": "Adresse"
+    "address": "Adresse",
+    "stillPending": "Transaktionen afventer stadig"
   },
   "FeeRatesScreen": {
     "title": "Gebyrsatser",

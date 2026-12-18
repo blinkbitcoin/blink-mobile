@@ -2785,7 +2785,8 @@
     "sender": "Mtumaji",
     "recipient": "Mpokeaji",
     "message": "Ujumbe",
-    "address": "Anwani"
+    "address": "Anwani",
+    "stillPending": "Muamala bado unasubiri"
   },
   "FeeRatesScreen": {
     "title": "Viwango vya ada",

@@ -2931,6 +2931,7 @@ const en: BaseTranslation = {
     recipient: "Recipient",
     message: "Message",
     address: "Address",
+    stillPending: "Transaction is still pending",
   },
   FeeRatesScreen: {
     title: "Fee rates",

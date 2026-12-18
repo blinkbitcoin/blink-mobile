@@ -2785,7 +2785,8 @@
     "sender": "Penghantar",
     "recipient": "Penerima",
     "message": "Mesej",
-    "address": "Alamat"
+    "address": "Alamat",
+    "stillPending": "Transaksi masih belum selesai"
   },
   "FeeRatesScreen": {
     "title": "Kadar caj",

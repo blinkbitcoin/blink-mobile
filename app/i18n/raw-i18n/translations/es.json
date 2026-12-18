@@ -2785,7 +2785,8 @@
         "sender": "Remitente",
         "recipient": "Destinatario",
         "message": "Mensaje",
-        "address": "Dirección"
+        "address": "Dirección",
+        "stillPending": "La transacción sigue pendiente"
     },
     "FeeRatesScreen": {
         "title": "Tarifas de comisiones",

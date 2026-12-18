@@ -2785,7 +2785,8 @@
     "sender": "Αποστολέας",
     "recipient": "Παραλήπτης",
     "message": "Μήνυμα",
-    "address": "Διεύθυνση"
+    "address": "Διεύθυνση",
+    "stillPending": "Η συναλλαγή είναι ακόμη σε αναμονή"
   },
   "FeeRatesScreen": {
     "title": "Ποσοστά τελών",

@@ -2785,7 +2785,8 @@
     "sender": "Pengirim",
     "recipient": "Penerima",
     "message": "Pesan",
-    "address": "Alamat"
+    "address": "Alamat",
+    "stillPending": "Transaksi masih tertunda"
   },
   "FeeRatesScreen": {
     "title": "Tarif biaya",

@@ -2785,7 +2785,8 @@
     "sender": "Pošiljatelj",
     "recipient": "Primatelj",
     "message": "Poruka",
-    "address": "Adresa"
+    "address": "Adresa",
+    "stillPending": "Transakcija je još u tijeku"
   },
   "FeeRatesScreen": {
     "title": "Stope naknada",

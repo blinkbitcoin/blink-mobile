@@ -2785,7 +2785,8 @@
     "sender": "المُرسِل",
     "recipient": "المستلم",
     "message": "الرسالة",
-    "address": "العنوان"
+    "address": "العنوان",
+    "stillPending": "المعاملة لا تزال قيد الانتظار"
   },
   "FeeRatesScreen": {
     "title": "معدلات الرسوم",
