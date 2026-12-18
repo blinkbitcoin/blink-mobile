@@ -2,10 +2,23 @@ import React from "react"
 import { StyleProp, ViewStyle } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { radius } from "@app/rne-theme/radius"
 import { makeStyles } from "@rn-vui/themed"
 
-/** The bar's own height. The home indicator is cleared on top of it. */
-const BAR_HEIGHT = 60
+/** The bar's own height. The home indicator is cleared below it. */
+export const BAR_HEIGHT = 73
+
+/** The tab content: the 32dp icon circle, a 5dp gap and the 13dp label line. */
+const CONTENT_HEIGHT = 50
+
+/**
+ * Each tab's button already pads its content by 5 at the top, so the bar adds the rest of
+ * the space that centres the content: 11.5 above it and 11.5 below. The border is drawn
+ * inside that space, so it never moves the content.
+ */
+const TAB_BUTTON_PADDING = 5
+const BORDER_WIDTH = 1
+const PADDING_TOP = (BAR_HEIGHT - CONTENT_HEIGHT) / 2 - TAB_BUTTON_PADDING - BORDER_WIDTH
 
 /**
  * The tab bar's style, as a hook rather than an expression written inline in
@@ -35,8 +48,15 @@ export const useBottomTabBarStyle = (): StyleProp<ViewStyle> => {
 
 const useStyles = makeStyles(({ colors }) => ({
   bar: {
-    paddingTop: 4,
+    paddingTop: PADDING_TOP,
+    paddingHorizontal: 10,
     backgroundColor: colors.backgroundDefault,
+    borderTopWidth: BORDER_WIDTH,
     borderTopColor: colors.neutral,
+    // The card radius: the bar reads as the top of a sheet.
+    borderTopLeftRadius: radius.default,
+    borderTopRightRadius: radius.default,
+    // No shadow: the navigator gives the bar an Android elevation of its own.
+    elevation: 0,
   },
 }))

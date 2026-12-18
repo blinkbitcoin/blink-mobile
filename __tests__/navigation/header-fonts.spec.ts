@@ -48,11 +48,22 @@ describe("navigation text faces in root-navigator", () => {
     })
   })
 
-  it("draws tab bar labels in the bold face", () => {
+  // The label itself is pinned in tab-bar-label.spec.
+  it("draws tab bar labels with the app's own label", () => {
     expect(source).toContain("tabBarLabel: renderTabBarLabel")
-    styleBlocks("label").forEach((label) => {
-      expect(label).toContain("fontFamily: fonts.bold")
-      expect(label).not.toContain("fontWeight")
-    })
+  })
+
+  // The label overrides this for itself; the icons keep it.
+  it("tints unselected tab icons textMuted", () => {
+    expect(source).toContain("tabBarInactiveTintColor: colors.textMuted")
+  })
+
+  // The navigator's light background is grey and would show in the bar's rounded corners.
+  it("draws the tab navigator's scene in backgroundDefault", () => {
+    const primary = /name="Primary"[\s\S]*?\n {6}\/>/.exec(source)?.[0]
+
+    expect(primary).toContain(
+      "contentStyle: { backgroundColor: colors.backgroundDefault }",
+    )
   })
 })
