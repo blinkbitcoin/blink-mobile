@@ -8,6 +8,8 @@ import {
   PrepareSendPaymentResponse,
   ReceivePaymentMethod,
   ReceivePaymentRequest,
+  SdkError,
+  SdkError_Tags as SdkErrorTags,
   SendPaymentRequest,
   type BreezSdkInterface,
   type ConversionEstimate,
@@ -64,6 +66,7 @@ import {
 import {
   classifySdkError,
   isPriceMovedRefusal,
+  QuoteMovedError,
   SelfCustodialErrorCode,
 } from "../sdk-error"
 
@@ -337,16 +340,18 @@ const prepareConversion = async (
       : 1n
   const steppedDownTarget = correctedTarget - outputStep
   /** No quote spends more than the input: one that cannot step down, or still asks for
-   *  more once it has, is not offered, and the confirm asks for a new one. */
+   *  more once it has, is not offered, and the confirm asks for a new one. A quote that
+   *  fails is passed on as it failed, as the ones before it are, so a network error is
+   *  told and reported as one rather than as no quote fitting. */
   if (steppedDownTarget <= 0n) throw new Error(NO_QUOTE_WITHIN_INPUT_MESSAGE)
   const steppedDown = await prepareConversionWithDestination(sdk, {
     direction: params.direction,
     destinationAmount: steppedDownTarget,
-  }).catch(() => undefined)
+  })
   const steppedDownAmountIn = BigInt(
-    toNumber(steppedDown?.conversionEstimate?.amountIn ?? 0n),
+    toNumber(steppedDown.conversionEstimate?.amountIn ?? 0n),
   )
-  const isWithinInput = steppedDown !== undefined && steppedDownAmountIn <= inputAmount
+  const isWithinInput = steppedDownAmountIn <= inputAmount
   if (!isWithinInput) throw new Error(NO_QUOTE_WITHIN_INPUT_MESSAGE)
   return { prepared: steppedDown, tokenDecimals }
 }
@@ -658,23 +663,73 @@ const executePrepared = (
   })
 }
 
+/** What a conversion is refused with when sending it again would cost more than the user
+ *  confirmed: told as the price moved, for a new quote. */
+const COSTS_MORE_THAN_CONFIRMED_MESSAGE = "The conversion now costs more than confirmed"
+
+/** A conversion refused as the price moved whose attempt could not be stored ahead again
+ *  before it went out again: nothing went out, and it is told as a first send not stored
+ *  ahead is, with the history unavailable. */
+class NotStoredAheadAgainError extends QuoteMovedError {
+  constructor() {
+    super("The conversion could not be stored before it went out again")
+    this.name = "NotStoredAheadAgainError"
+  }
+}
+
+/** What the same amount costs now, by a new quote: none when no quote comes in time. */
+const amountInNow = async (
+  sdk: BreezSdkInterface,
+  { prepared, params }: Pick<ConversionExecution, "prepared" | "params">,
+): Promise<bigint | undefined> => {
+  const requoted = await withTimeout(
+    prepareConversionWithDestination(sdk, {
+      direction: params.direction,
+      destinationAmount: prepared.amount,
+    }),
+    CONVERSION_QUOTE_TIMEOUT_MS,
+    "Conversion requote",
+  ).catch(() => undefined)
+  const amountIn = requoted?.conversionEstimate?.amountIn
+  return amountIn === undefined ? undefined : BigInt(toNumber(amountIn))
+}
+
 /**
- * Sends a quoted conversion, and once more when the SDK refused its own quote. From 0.32
- * the SDK prices the conversion again at the send, quotes it, and refuses the quote
- * before the deposit when it would deliver less than asked ("The price moved",
- * `token_conversion/orchestra.rs`), so nothing went out. The provider's fee and price
- * move within seconds, which refused two of four transfers on mainnet, where up to 0.31
- * one slide converted. Sent again, it is priced and quoted afresh, as a second slide
- * would be; refused again, the user is told and slides on a new quote.
+ * Sends a quoted conversion, and once more when the SDK refused its own quote, if that
+ * costs no more than the user confirmed. From 0.32 the SDK prices the conversion again at
+ * the send, quotes it, and refuses the quote before the deposit when it would deliver less
+ * than asked ("The price moved", `token_conversion/orchestra.rs`), so nothing went out.
+ * The provider's fee and price move within seconds, which refused two of four transfers on
+ * mainnet, where up to 0.31 one slide converted.
+ *
+ * The send sizes what it pays in afresh, held only by the balance, and a refusal means the
+ * price moved against the user. So the same amount is quoted again first, and sent again
+ * only when that quote pays in no more than the confirmed one. When it costs more, or no
+ * quote comes, nothing more goes out and the user is told the price moved, to confirm the
+ * new amount. A send again that finds the balance short was priced past it since: told
+ * the same way, as the price moved, not as missing funds.
+ *
+ * Nothing went out with the refused send, so the attempt stored ahead of it is taken back
+ * while the amount is quoted again, and stored again before it goes out again: an app
+ * closed meanwhile leaves no conversion to wait for. Not stored again in time, it does not
+ * go out.
  */
+type SendHooks = {
+  /** The SDK refused the quote as the price moved, nothing sent. */
+  onQuoteRefused: (err: unknown) => void
+  takeBackStoredAhead: () => void
+  /** Whether the attempt was stored ahead again in time. */
+  storeAheadAgain: () => Promise<boolean>
+}
+
 const sendConversion = async (
   sdk: BreezSdkInterface,
-  prepared: PrepareSendPaymentResponse,
-  onQuoteRefused: (err: unknown) => void,
+  execution: Pick<ConversionExecution, "prepared" | "estimate" | "params">,
+  { onQuoteRefused, takeBackStoredAhead, storeAheadAgain }: SendHooks,
 ) => {
   const send = () =>
     withTimeout(
-      sdk.sendPayment(SendPaymentRequest.create({ prepareResponse: prepared })),
+      sdk.sendPayment(SendPaymentRequest.create({ prepareResponse: execution.prepared })),
       CONVERSION_SEND_TIMEOUT_MS,
       "Conversion send",
     )
@@ -684,19 +739,74 @@ const sendConversion = async (
     const isQuoteRefused = classifySdkError(err) === SelfCustodialErrorCode.QuoteMoved
     if (!isQuoteRefused) throw err
     onQuoteRefused(err)
-    return send()
+    takeBackStoredAhead()
+    const confirmedAmountIn = BigInt(toNumber(execution.estimate.amountIn))
+    const costNow = await amountInNow(sdk, execution)
+    const isWithinConfirmed = costNow !== undefined && costNow <= confirmedAmountIn
+    if (!isWithinConfirmed) throw new QuoteMovedError(COSTS_MORE_THAN_CONFIRMED_MESSAGE)
+    const isStoredAheadAgain = await storeAheadAgain()
+    if (!isStoredAheadAgain) throw new NotStoredAheadAgainError()
+    return send().catch((resendErr: unknown) => {
+      /** The SDK's own check of the balance (`ensure_balance`), made before anything
+       *  is quoted: never a failure after the deposit, whose words may say the same. */
+      const isBalanceShort =
+        SdkError.instanceOf(resendErr) && resendErr.tag === SdkErrorTags.InsufficientFunds
+      if (isBalanceShort) throw new QuoteMovedError(COSTS_MORE_THAN_CONFIRMED_MESSAGE)
+      throw resendErr
+    })
   }
 }
 
-/** What a conversion refused before it went out is told with: a quote refused again as
- *  the price moved has its own code, for the screen to say so and quote again; the rest
- *  are told in the SDK's words. */
+/** A conversion's attempt stored ahead of its send, which a send refused before anything
+ *  went out takes back and stores again before it goes out again. */
+const storedAheadOf = (attempts: LostAttemptsHandle, lost: LostConversion) => {
+  const writeAhead = () =>
+    attempts.writeAhead((current) => ({ ...current, lostConversion: lost }))
+  let current = writeAhead()
+  return {
+    written: () => current.written,
+    end: () => current.end(),
+    storeAgain: () => {
+      current = writeAhead()
+      return current.written
+    },
+  }
+}
+
+/** How a send that threw is recorded: refused again after the retry as the price moved,
+ *  counted, not reported as an error; not sent again as it would cost more than
+ *  confirmed, counted at the first refusal already; anything else, a storage that failed
+ *  included, reported. */
+const recordSendFailure = (
+  err: unknown,
+  {
+    startedIn,
+    swapTelemetry,
+    params,
+  }: { startedIn: number; swapTelemetry: ScEventParams; params: ConvertParams },
+): void => {
+  if (isPriceMovedRefusal(err)) {
+    reportPriceMoved(startedIn, swapTelemetry, "2")
+    return
+  }
+  const isNotSentAgainAsThePriceMoved =
+    err instanceof QuoteMovedError && !(err instanceof NotStoredAheadAgainError)
+  if (isNotSentAgainAsThePriceMoved) return
+  recordConvertError(err, params, "executePrepared")
+}
+
+/** What a conversion refused before it went out is told with: one the price moved under
+ *  has its own code, for the screen to say so and quote again, whether refused again,
+ *  not sent again as it would cost more, or not quoted again; one not stored ahead again
+ *  is told as the history unavailable; the rest are told in the SDK's words. */
 const refusedBeforeDispatchCodeOf = (
+  err: unknown,
   errorCode: SelfCustodialErrorCode,
-): ConvertErrorCode | undefined =>
-  errorCode === SelfCustodialErrorCode.QuoteMoved
-    ? ConvertErrorCode.PriceMoved
-    : undefined
+): ConvertErrorCode | undefined => {
+  if (err instanceof NotStoredAheadAgainError) return ConvertErrorCode.HistoryUnavailable
+  if (errorCode === SelfCustodialErrorCode.QuoteMoved) return ConvertErrorCode.PriceMoved
+  return undefined
+}
 
 /**
  * Past a lost conversion's window, a conversion the SDK still holds pending may deliver
@@ -783,7 +893,7 @@ const convertAfterEarlierConversions = async (
      *  as the order settles is not. */
     const pendingPastWindow = await pendingOwnConversionPast(sdk, earlier, isWithinWindow)
     if (pendingPastWindow === "pending") {
-      return failed(OUTCOME_UNKNOWN_MESSAGE, ConvertErrorCode.EarlierConversionPending)
+      return failed(OUTCOME_UNKNOWN_MESSAGE, ConvertErrorCode.EarlierConversionInProgress)
     }
     const lookup = await findLostConversion({
       sdk,
@@ -933,18 +1043,21 @@ const convertAfterEarlierConversions = async (
   /** Stored before the conversion goes out, and waited for a moment: the app can be
    *  closed with it in flight, and the next launch must look for it before converting
    *  again. Not stored in time, it does not go out; the end of its turn takes it back. */
-  const writtenAhead = attempts.writeAhead((current) => ({
-    ...current,
-    lostConversion: lost,
-  }))
-  const isStoredAhead = await writtenAhead.written
+  const writtenAhead = storedAheadOf(attempts, lost)
+  const isStoredAhead = await writtenAhead.written()
   if (!isStoredAhead) {
     return failed(HISTORY_UNAVAILABLE_MESSAGE, ConvertErrorCode.HistoryUnavailable)
   }
 
   try {
-    const response = await sendConversion(sdk, prepared, () =>
-      reportPriceMoved(startedIn, swapTelemetry, "1"),
+    const response = await sendConversion(
+      sdk,
+      { prepared, estimate, params },
+      {
+        onQuoteRefused: () => reportPriceMoved(startedIn, swapTelemetry, "1"),
+        takeBackStoredAhead: writtenAhead.end,
+        storeAheadAgain: writtenAhead.storeAgain,
+      },
     )
     /** Answered, it leaves nothing to look for: taken back before anything else is
      *  stored. */
@@ -975,9 +1088,7 @@ const convertAfterEarlierConversions = async (
   } catch (err) {
     /** When its outcome was lost: a swap that ran late in a long call delivers from then. */
     const lostAtLaunchMs = performance.now()
-    /** Refused again after the retry: counted, not reported as an error. */
-    if (isPriceMovedRefusal(err)) reportPriceMoved(startedIn, swapTelemetry, "2")
-    else recordConvertError(err, params, "executePrepared")
+    recordSendFailure(err, { startedIn, swapTelemetry, params })
     const errorCode = classifySdkError(err)
     const reportSwapFailed = () =>
       measureIn(startedIn, ScEvent.SwapFailed, {
@@ -989,7 +1100,7 @@ const convertAfterEarlierConversions = async (
       reportSwapFailed()
       return failed(
         err instanceof Error ? err.message : `Conversion failed: ${err}`,
-        refusedBeforeDispatchCodeOf(errorCode),
+        refusedBeforeDispatchCodeOf(err, errorCode),
       )
     }
 

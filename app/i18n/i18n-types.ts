@@ -14432,6 +14432,10 @@ type RootTranslation = {
 		 */
 		earlierConversionPending: string
 		/**
+		 * Y​o​u​r​ ​e​a​r​l​i​e​r​ ​t​r​a​n​s​f​e​r​ ​i​s​ ​s​t​i​l​l​ ​i​n​ ​p​r​o​g​r​e​s​s​ ​a​n​d​ ​c​a​n​ ​t​a​k​e​ ​u​p​ ​t​o​ ​a​ ​d​a​y​.​ ​Y​o​u​r​ ​m​o​n​e​y​ ​i​s​ ​s​a​f​e​:​ ​i​t​ ​w​i​l​l​ ​a​r​r​i​v​e​ ​o​r​ ​c​o​m​e​ ​b​a​c​k​ ​t​o​ ​y​o​u​.
+		 */
+		earlierConversionInProgress: string
+		/**
 		 * Y​o​u​r​ ​e​a​r​l​i​e​r​ ​p​a​y​m​e​n​t​ ​t​o​ ​t​h​i​s​ ​d​e​s​t​i​n​a​t​i​o​n​ ​a​l​r​e​a​d​y​ ​w​e​n​t​ ​t​h​r​o​u​g​h​,​ ​f​o​r​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​a​m​o​u​n​t​.​ ​C​h​e​c​k​ ​i​t​ ​b​e​f​o​r​e​ ​s​e​n​d​i​n​g​ ​a​g​a​i​n​.
 		 */
 		earlierPaymentFound: string
@@ -28983,6 +28987,10 @@ export type TranslationFunctions = {
 		 * Your earlier transfer is still being confirmed. Try again in a few minutes.
 		 */
 		earlierConversionPending: () => LocalizedString
+		/**
+		 * Your earlier transfer is still in progress and can take up to a day. Your money is safe: it will arrive or come back to you.
+		 */
+		earlierConversionInProgress: () => LocalizedString
 		/**
 		 * Your earlier payment to this destination already went through, for a different amount. Check it before sending again.
 		 */

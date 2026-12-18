@@ -31,6 +31,8 @@ const conversionErrorMessage = (
     [ConvertErrorCode.OutcomeUnknown]: LL.SelfCustodialError.outcomeUnknown,
     [ConvertErrorCode.EarlierConversionPending]:
       LL.SelfCustodialError.earlierConversionPending,
+    [ConvertErrorCode.EarlierConversionInProgress]:
+      LL.SelfCustodialError.earlierConversionInProgress,
     [ConvertErrorCode.EarlierConversionFound]:
       LL.SelfCustodialError.earlierConversionFound,
     [ConvertErrorCode.HistoryUnavailable]: LL.errors.generic,

@@ -196,6 +196,10 @@ export const ConvertErrorCode = {
   /** Nothing was converted: an earlier conversion that may have been lost can still
    *  deliver, so none goes out until it turns up or the time it could take has passed. */
   EarlierConversionPending: "earlier_conversion_pending",
+  /** Nothing was converted: the wallet still holds an earlier conversion of the user's
+   *  pending, past the time a lost one is waited for. The provider settles it or sends it
+   *  back, which can take up to a day, and none goes out until it has. */
+  EarlierConversionInProgress: "earlier_conversion_in_progress",
   /** Nothing was converted: what the wallet's history or its earlier conversions hold
    *  could not be read, and a conversion that went out without it could not be told
    *  apart from what came before. */
@@ -207,7 +211,8 @@ export const ConvertErrorCode = {
    *  it, so it can be tried again. */
   ConversionFailed: "conversion_failed",
   /** Nothing was converted: from 0.32 the SDK refuses its own quote, before anything goes
-   *  out, when the price moved under it, and it did so again when sent once more. The
+   *  out, when the price moved under it. It was refused again when sent once more, or not
+   *  sent again as that would cost more than confirmed, or could not be quoted again. The
    *  user slides again on a new quote. */
   PriceMoved: "price_moved",
   /** Nothing was converted: what it was to convert was converted while it waited for its
