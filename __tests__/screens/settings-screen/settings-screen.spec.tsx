@@ -20,6 +20,14 @@ jest.mock("@app/custodial/providers/two-factor-enforcement", () => ({
   useTwoFactorEnforcement: () => mockTwoFactorEnforcement,
 }))
 
+const mockAppUpdatePrompt = { current: "none" }
+jest.mock("@app/components/app-update/app-update-prompt-provider", () => ({
+  useAppUpdate: () => ({
+    prompt: mockAppUpdatePrompt.current,
+    openStore: jest.fn(),
+  }),
+}))
+
 const mockUseIsAuthed = jest.fn(() => true)
 jest.mock("@app/graphql/is-authed-context", () => ({
   ...jest.requireActual("@app/graphql/is-authed-context"),
@@ -885,6 +893,47 @@ describe("Settings Screen two-factor banner", () => {
   it("keeps the banner off when the provider does not flag it", async () => {
     mockTwoFactorEnforcement.shouldShowSettingsBanner = false
 
+    renderSettings()
+    await flushEffects()
+
+    expect(screen.queryByText(bannerTitle)).toBeNull()
+  })
+})
+
+describe("Settings Screen app update banner", () => {
+  const bannerTitle = "New version available"
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockUseIsAuthed.mockReturnValue(true)
+    mockAccountRegistryOverride.activeAccount = undefined
+    mockIsRestrictedRegion = false
+    mockIsAnonMode = false
+    loadLocale("en")
+    testState = createTestState()
+  })
+
+  afterEach(() => {
+    mockAppUpdatePrompt.current = "none"
+  })
+
+  const renderSettings = () =>
+    render(
+      <ContextForScreen>
+        <LoggedInWithUsername mock={mocksWithUsername} />
+      </ContextForScreen>,
+    )
+
+  it("warns of a mandatory update", async () => {
+    mockAppUpdatePrompt.current = "mandatory"
+    renderSettings()
+    await flushEffects()
+
+    expect(screen.getByText(bannerTitle)).toBeTruthy()
+  })
+
+  it("stays quiet about a suggested update", async () => {
+    mockAppUpdatePrompt.current = "optional"
     renderSettings()
     await flushEffects()
 

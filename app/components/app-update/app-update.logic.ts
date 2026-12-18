@@ -20,6 +20,8 @@ export const isUpdateAvailableOrRequired = ({
     return {
       required: false,
       available: false,
+      minSupported: NaN,
+      currentSupported: NaN,
     }
   }
 
@@ -39,5 +41,77 @@ export const isUpdateAvailableOrRequired = ({
   return {
     required: buildNumberNoAbi < minSupportedVersion,
     available: buildNumberNoAbi < currentSupportedVersion,
+    minSupported: minSupportedVersion,
+    currentSupported: currentSupportedVersion,
   }
 }
+
+export const UpdatePrompt = {
+  None: "none",
+  Optional: "optional",
+  Mandatory: "mandatory",
+} as const
+export type UpdatePrompt = (typeof UpdatePrompt)[keyof typeof UpdatePrompt]
+
+export const resolveUpdatePrompt = ({
+  available,
+  required,
+}: {
+  available: boolean
+  required: boolean
+}): UpdatePrompt => {
+  if (required) return UpdatePrompt.Mandatory
+  if (available) return UpdatePrompt.Optional
+  return UpdatePrompt.None
+}
+
+/** How many times a mandatory update's modal can be waved away, one per session, before
+ *  it stops taking the X, the backdrop and the Android back. */
+export const MANDATORY_UPDATE_GRACE_DISMISSALS = 2
+
+/** The dismissals spent on a mandatory update, for the minimum supported build that made
+ *  it mandatory: a later bump of that build is a new update and starts from zero. */
+export type MandatoryUpdateGrace = {
+  minSupported: number
+  dismissals: number
+}
+
+const isGrace = (value: unknown): value is MandatoryUpdateGrace =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof (value as MandatoryUpdateGrace).minSupported === "number" &&
+  typeof (value as MandatoryUpdateGrace).dismissals === "number"
+
+/** What a stored value spent on this build's update: nothing for another build, or for a
+ *  value that is not a grace record. */
+export const graceDismissalsSpent = (stored: unknown, minSupported: number): number =>
+  isGrace(stored) && stored.minSupported === minSupported
+    ? Math.min(MANDATORY_UPDATE_GRACE_DISMISSALS, Math.max(0, stored.dismissals))
+    : 0
+
+export const remainingGraceDismissals = (spent: number): number =>
+  Math.max(0, MANDATORY_UPDATE_GRACE_DISMISSALS - spent)
+
+/** One more dismissal for this build's update, never past the allowance. */
+export const withGraceDismissal = (
+  spent: number,
+  minSupported: number,
+): MandatoryUpdateGrace => ({
+  minSupported,
+  dismissals: Math.min(MANDATORY_UPDATE_GRACE_DISMISSALS, spent + 1),
+})
+
+/** The release an optional update was dismissed for. Once dismissed, the optional
+ *  update no longer opens at app start, only after a payment, until a later release
+ *  becomes the current one. */
+export type OptionalUpdateDismissal = {
+  currentSupported: number
+}
+
+export const isOptionalDismissedFor = (
+  stored: unknown,
+  currentSupported: number,
+): boolean =>
+  typeof stored === "object" &&
+  stored !== null &&
+  (stored as OptionalUpdateDismissal).currentSupported === currentSupported

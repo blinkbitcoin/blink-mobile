@@ -2180,7 +2180,6 @@
         "send": "Enviar",
         "title": "Página Inicial",
         "scan": "Scaneie",
-        "updateAvailable": "Uma atualização está disponível.\nToque para atualizar agora",
         "useLightning": "Nós utilizamos a Rede Lightning",
         "myAccounts": "Saldos",
         "walletCountNotTwo": "O número de carteiras não é 2. Por favor, utilize o painel para ver todas as carteiras e fundos desta conta."
@@ -3207,9 +3206,13 @@
     },
     "AppUpdate": {
         "needToUpdateSupportMessage": "Eu tenho que atualizar o meu app para a última versão. Eu estou usando a {os: string} app com a versão {version: string}.",
-        "versionNotSupported": "Esta versão não é mais compatível",
-        "updateMandatory": "É obrigatório atualizar",
-        "tapHereUpdate": "Toque aqui para atualizar agora",
+        "versionNotSupported": "Esta versão não é mais compatível.",
+        "title": "Nova versão disponível",
+        "dismissModalTimes": "Você pode dispensar esta janela mais {times}.",
+        "twoMoreTimes": "2 vezes",
+        "optionalDescription": "Recomendamos que você atualize para a versão mais recente.",
+        "updateNow": "Atualizar agora",
+        "dismissLast": "Esta é a última vez que você pode dispensar isto.",
         "contactSupport": "Falar com o suporte"
     },
     "Circles": {

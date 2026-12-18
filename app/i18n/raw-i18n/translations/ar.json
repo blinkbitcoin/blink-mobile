@@ -2180,7 +2180,6 @@
     "send": "إرسال",
     "title": "الرئيسية",
     "scan": "Scan",
-    "updateAvailable": "تحديث متاح.\nانقر للتحديث الآن",
     "useLightning": "نحن نستخدم شبكة البرق.",
     "myAccounts": "أرصدة",
     "walletCountNotTwo": "عدد المحافظ ليس 2. يرجى استخدام لوحة التحكم لعرض جميع المحافظ وأموال هذا الحساب"
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "أحتاج إلى تحديث تطبيقي إلى أحدث إصدار. أنا أستخدم تطبيق {os: string} مع الإصدار {version: string}.",
-    "versionNotSupported": "لم يعد إصدار جوالك هذا مدعومًا",
-    "updateMandatory": "هذا التحديث إلزامي",
-    "tapHereUpdate": "إضغط هنا للتحديث الان",
+    "versionNotSupported": "لم يعد إصدار جوالك هذا مدعومًا.",
+    "title": "يتوفر إصدار جديد",
+    "dismissModalTimes": "يمكنك تجاهل هذه النافذة {times}.",
+    "twoMoreTimes": "مرتين أخريين",
+    "optionalDescription": "ننصحك بالترقية إلى أحدث إصدار.",
+    "updateNow": "حدّث الآن",
+    "dismissLast": "هذه آخر مرة يمكنك فيها تجاهل هذا.",
     "contactSupport": "اتصل بالدعم الفني"
   },
   "Circles": {

@@ -42,6 +42,21 @@ jest.mock("@app/custodial/providers/two-factor-enforcement", () => ({
     useSyncExternalStore(mockSubscribe, () => mockTwoFactor.current),
 }))
 
+/** The update prompt's hold, from the provider the gate mounts: a store like the
+ *  enforcement's, so a change re-renders the gate in place. */
+type AppUpdateState = { isPending: boolean; isHolding: boolean }
+const UPDATE_AT_REST: AppUpdateState = { isPending: false, isHolding: false }
+const mockAppUpdate = { current: UPDATE_AT_REST }
+const setAppUpdate = (next: Partial<AppUpdateState>) => {
+  mockAppUpdate.current = { ...mockAppUpdate.current, ...next }
+  act(() => mockListeners.forEach((listener) => listener()))
+}
+
+jest.mock("@app/components/app-update/app-update-prompt-provider", () => ({
+  AppUpdatePromptProvider: ({ children }: { children: React.ReactNode }) => children,
+  useAppUpdate: () => useSyncExternalStore(mockSubscribe, () => mockAppUpdate.current),
+}))
+
 const mockMigrationBlocker = { isVisible: false }
 jest.mock("@app/screens/account-migration/hooks/use-migration-blocker", () => ({
   useMigrationBlocker: () => mockMigrationBlocker,
@@ -121,6 +136,7 @@ describe("HomeGate", () => {
     jest.clearAllMocks()
     mockMigrationBlocker.isVisible = false
     mockTwoFactor.current = AT_REST
+    mockAppUpdate.current = UPDATE_AT_REST
   })
 
   it("shows the home when nothing stands in for it", async () => {
@@ -161,6 +177,45 @@ describe("HomeGate", () => {
 
     expect(screen.getByText("protection screen")).toBeTruthy()
     expect(screen.queryByText("home tabs")).toBeNull()
+  })
+
+  it("keeps the protection screen away while the update prompt holds the home", async () => {
+    mockTwoFactor.current = { ...AT_REST, isProtectionGateActive: true }
+    mockAppUpdate.current = { isPending: false, isHolding: true }
+    await renderStack()
+
+    expect(screen.getByText("home tabs")).toBeTruthy()
+    expect(screen.queryByText("protection screen")).toBeNull()
+  })
+
+  it("arms the protection screen once the update prompt lets go", async () => {
+    mockTwoFactor.current = { ...AT_REST, isProtectionGateActive: true }
+    mockAppUpdate.current = { isPending: false, isHolding: true }
+    await renderStack()
+
+    setAppUpdate({ isHolding: false })
+
+    expect(screen.getByText("protection screen")).toBeTruthy()
+  })
+
+  it("shows nothing while the update answer is pending before the home has first shown", async () => {
+    mockTwoFactor.current = { ...AT_REST, isProtectionGateActive: true }
+    mockAppUpdate.current = { isPending: true, isHolding: true }
+    await renderStack()
+
+    expect(screen.queryByText("home tabs")).toBeNull()
+    expect(screen.queryByText("protection screen")).toBeNull()
+
+    setAppUpdate({ isPending: false, isHolding: false })
+
+    expect(screen.getByText("protection screen")).toBeTruthy()
+  })
+
+  it("shows the home at once while the update answer is pending and no gate is owed", async () => {
+    mockAppUpdate.current = { isPending: true, isHolding: true }
+    await renderStack()
+
+    expect(screen.getByText("home tabs")).toBeTruthy()
   })
 
   it("lets the home back once the prompt is resolved", async () => {

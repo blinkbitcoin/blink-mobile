@@ -2180,7 +2180,6 @@
     "send": "Verzend",
     "title": "Thuisscherm",
     "scan": "Scannen",
-    "updateAvailable": "Een update is beschikbaar. \nClick om nu te updaten",
     "useLightning": "We gebruiken het Lightning Netwerk.",
     "myAccounts": "Saldi",
     "walletCountNotTwo": "Wallet-aantal is niet 2. Gebruik het dashboard om alle wallets en fondsen van dit account te bekijken"
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Ik moet mijn app bijwerken naar de nieuwste versie. Ik gebruik de app {os: string} met versie {version: string}.",
-    "versionNotSupported": "Deze mobiele versie wordt niet meer ondersteund",
-    "updateMandatory": "Updaten is verplicht",
-    "tapHereUpdate": "Click hier om te updaten",
+    "versionNotSupported": "Deze mobiele versie wordt niet meer ondersteund.",
+    "title": "Nieuwe versie beschikbaar",
+    "dismissModalTimes": "Je kunt dit venster nog {times} wegklikken.",
+    "twoMoreTimes": "2 keer",
+    "optionalDescription": "We raden je aan te updaten naar de nieuwste versie.",
+    "updateNow": "Nu updaten",
+    "dismissLast": "Dit is de laatste keer dat je dit kunt wegklikken.",
     "contactSupport": "Contact Klantenservice"
   },
   "Circles": {

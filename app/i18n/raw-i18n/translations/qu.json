@@ -2180,7 +2180,6 @@
     "send": "Kawsaynin",
     "title": "Ayllu",
     "scan": "Scan",
-    "updateAvailable": "Qallarina kani, imapaspaqmi kani.\nTapchuytaqmi, qallarina kani.",
     "useLightning": "\"Lightning Networkpiqa kawsayninkunawan kani.\"",
     "myAccounts": "Saldo",
     "walletCountNotTwo": "Walleta yupayqa mana 2 kanchu. Ama hina kaspa dashboard nisqata llamk'achiy tukuy walletakunata qullqikunatapas qhawanaykipaq"
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Kaypiyta yachayninta munanichu, hamut'a kachun {os: string} app qallarichkanmi, versiyonqa {version: string} nisqan.",
-    "versionNotSupported": "Kay warmi versiónqa kanmanmi kaypiyta munanki",
-    "updateMandatory": "Yachaynin rurasqanmi hamurqan",
-    "tapHereUpdate": "Chimpuykachun qhipaqa imanallaqachu",
+    "versionNotSupported": "Kay warmi versiónqa kanmanmi kaypiyta munanki.",
+    "title": "Musuq versión kachkan",
+    "dismissModalTimes": "Kay ventanata {times} wichq'ayta atinki.",
+    "twoMoreTimes": "iskay kutita aswan",
+    "optionalDescription": "Qhipa versiónman musuqchanaykita munayku.",
+    "updateNow": "Kunan musuqchay",
+    "dismissLast": "Kayqa qhipa kuti kayta saqiyta atinki.",
     "contactSupport": "Kausaynin yachaykuna"
   },
   "Circles": {

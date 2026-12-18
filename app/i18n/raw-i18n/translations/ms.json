@@ -2180,7 +2180,6 @@
     "send": "Hantar",
     "title": "Rumah",
     "scan": "Jejak",
-    "updateAvailable": "Ada kemaskini terbaharu\ntekan untuk kemaskini sekarang",
     "useLightning": "Kami menggunakan Lightning Network.",
     "myAccounts": "Baki",
     "walletCountNotTwo": "Bilangan dompet bukan 2. Sila gunakan papan pemuka untuk melihat semua dompet dan dana akaun ini"
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Aku perlu kemaskini aplikasi ini kepada yang terkini. Aku gunakan {os: string} dengan versi aplikasi {version: string}",
-    "versionNotSupported": "Telefon pintar ini tidak lagi boleh gunakan aplikasi ini",
-    "updateMandatory": "Kemaskini adalah wajib",
-    "tapHereUpdate": "Tekan sini untuk kemaskini sekarang",
+    "versionNotSupported": "Telefon pintar ini tidak lagi boleh gunakan aplikasi ini.",
+    "title": "Versi baharu tersedia",
+    "dismissModalTimes": "Anda boleh menutup tetingkap ini {times}.",
+    "twoMoreTimes": "2 kali lagi",
+    "optionalDescription": "Kami mengesyorkan anda menaik taraf ke versi terkini.",
+    "updateNow": "Kemas kini sekarang",
+    "dismissLast": "Ini adalah kali terakhir anda boleh menolak ini.",
     "contactSupport": "Hubungi pasukan sokongan"
   },
   "Circles": {

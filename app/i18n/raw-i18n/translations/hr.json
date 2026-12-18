@@ -2180,7 +2180,6 @@
     "send": "Šalji",
     "title": "Doma",
     "scan": "Skeniraj",
-    "updateAvailable": "Ažuriranje je dostupno.\nDodirnite za ažuriranje sada",
     "useLightning": "Koristimo Lightning Network.",
     "myAccounts": "Stanja",
     "walletCountNotTwo": "Broj novčanika nije 2. Molimo koristite nadzornu ploču za pregled svih novčanika i sredstava ovog računa"
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Moram ažurirati svoju aplikaciju na najnoviju verziju. Koristim aplikaciju {os: string} s verzijom {version: string}.",
-    "versionNotSupported": "Ova mobilna verzija više nije podržana",
-    "updateMandatory": "Ažuriranje je obavezno",
-    "tapHereUpdate": "Dodirnite ovdje za ažuriranje sada",
+    "versionNotSupported": "Ova mobilna verzija više nije podržana.",
+    "title": "Dostupna je nova verzija",
+    "dismissModalTimes": "Ovaj prozor možete zatvoriti još {times}.",
+    "twoMoreTimes": "2 puta",
+    "optionalDescription": "Preporučujemo ažuriranje na najnoviju verziju.",
+    "updateNow": "Ažuriraj sada",
+    "dismissLast": "Ovo je zadnji put da ovo možete odbaciti.",
     "contactSupport": "Obratite se podršci"
   },
   "Circles": {

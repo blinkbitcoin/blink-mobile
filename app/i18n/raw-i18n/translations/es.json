@@ -2180,7 +2180,6 @@
         "send": "Enviar",
         "title": "Inicio",
         "scan": "Escanear",
-        "updateAvailable": "Hay una actualización disponible.\nToque para actualizar ahora",
         "useLightning": "Usamos la red Lightning.",
         "myAccounts": "Saldos",
         "walletCountNotTwo": "El recuento de billeteras no es 2. Utilice el panel para ver todas las billeteras y fondos de esta cuenta."
@@ -3207,9 +3206,13 @@
     },
     "AppUpdate": {
         "needToUpdateSupportMessage": "Necesito actualizar la aplicación a la última versión. Utilizo la aplicación para {os: string} con la versión {version: string}.",
-        "versionNotSupported": "Esta versión para móviles ya no es compatible",
-        "updateMandatory": "La actualización es obligatoria",
-        "tapHereUpdate": "Pulse para actualizar ahora",
+        "versionNotSupported": "Esta versión para móviles ya no es compatible.",
+        "title": "Nueva versión disponible",
+        "dismissModalTimes": "Puedes cerrar esta ventana {times}.",
+        "twoMoreTimes": "2 veces más",
+        "optionalDescription": "Te recomendamos actualizar a la última versión.",
+        "updateNow": "Actualizar ahora",
+        "dismissLast": "Esta es la última vez que puedes descartar esto.",
         "contactSupport": "Contacte con soporte"
     },
     "Circles": {

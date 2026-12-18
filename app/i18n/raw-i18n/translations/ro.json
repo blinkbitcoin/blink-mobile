@@ -2180,7 +2180,6 @@
     "send": "Trimite",
     "title": "Acasă",
     "scan": "Scanare",
-    "updateAvailable": "Este disponibilă o actualizare.\nAtingeți pentru actualizare",
     "useLightning": "Folosim Lightning Network.",
     "myAccounts": "Solduri",
     "walletCountNotTwo": "Numărul portofelelor nu este 2. Vă rugăm să utilizați tabloul de bord pentru a vedea toate portofelele și fondurile acestui cont"
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Trebuie să-mi actualizez aplicația la cea mai recentă versiune. Folosesc aplicația {os: string} cu versiunea {version: string}.",
-    "versionNotSupported": "Această versiune mobilă nu mai este acceptată",
-    "updateMandatory": "Actualizarea este obligatorie",
-    "tapHereUpdate": "Atingeți aici pentru a actualiza acum",
+    "versionNotSupported": "Această versiune mobilă nu mai este acceptată.",
+    "title": "Versiune nouă disponibilă",
+    "dismissModalTimes": "Poți închide această fereastră încă {times}.",
+    "twoMoreTimes": "de 2 ori",
+    "optionalDescription": "Îți recomandăm să actualizezi la cea mai nouă versiune.",
+    "updateNow": "Actualizează acum",
+    "dismissLast": "Aceasta este ultima dată când poți respinge asta.",
     "contactSupport": "Contactați asistența"
   },
   "Circles": {

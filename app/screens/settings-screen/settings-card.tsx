@@ -17,6 +17,9 @@ type SettingsCardProps = {
   borderColor?: ThemeColor
   iconColor?: ThemeColor
   titleColor?: ThemeColor
+  /** `row` takes the Figma row's measures: a 16 chevron, 14 between the text and it, 10
+   *  on the right and 18 lines with no gap between them. The default keeps the card's. */
+  density?: "card" | "row"
 }
 
 export const SettingsCard: React.FC<SettingsCardProps> = ({
@@ -27,6 +30,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
   borderColor,
   iconColor,
   titleColor,
+  density = "card",
 }) => {
   const {
     theme: { colors },
@@ -36,7 +40,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
   const resolvedIcon = iconColor ? String(colors[iconColor]) : String(colors.textMuted)
   const resolvedTitle = titleColor ? String(colors[titleColor]) : undefined
 
-  const styles = useStyles({ borderColor: resolvedBorder })
+  const styles = useStyles({ borderColor: resolvedBorder, isRow: density === "row" })
 
   return (
     <Pressable style={styles.container} onPress={onPress}>
@@ -48,39 +52,46 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
           </Text>
           <Text style={styles.description}>{description}</Text>
         </View>
-        <GaloyIcon name="caret-right" size={20} color={String(colors.accent)} />
+        <GaloyIcon
+          name="caret-right"
+          size={density === "row" ? 16 : 20}
+          color={String(colors.accent)}
+        />
       </View>
     </Pressable>
   )
 }
 
-const useStyles = makeStyles(({ colors }, { borderColor }: { borderColor?: string }) => ({
+type StyleProps = { borderColor?: string; isRow: boolean }
+
+const useStyles = makeStyles(({ colors }, { borderColor, isRow }: StyleProps) => ({
   container: {
     borderRadius: radius.default,
     backgroundColor: colors.surfaceInteractive,
     padding: 14,
+    paddingRight: isRow ? 10 : 14,
     borderWidth: borderColor ? 1 : 0,
     borderColor: borderColor ?? "transparent",
   },
   content: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
+    gap: isRow ? 14 : 16,
   },
   textContainer: {
     flex: 1,
-    gap: 2,
+    gap: isRow ? 0 : 2,
   },
   title: {
     fontSize: 14,
     fontFamily: fonts.bold,
-    lineHeight: 20,
+    lineHeight: isRow ? 18 : 20,
     color: colors.textOnBackground,
   },
   description: {
     fontSize: 14,
     fontFamily: fonts.regular,
-    lineHeight: 20,
+    lineHeight: isRow ? 18 : 20,
     color: colors.textOnBackground,
   },
 }))

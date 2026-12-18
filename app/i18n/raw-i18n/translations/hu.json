@@ -2180,7 +2180,6 @@
     "send": "Küldés",
     "title": "Kezdőlap",
     "scan": "Beolvasás",
-    "updateAvailable": "Frissítés elérhető.\nKoppints a frissítéshez most",
     "useLightning": "Mi a Lightning Hálózatot használjuk.",
     "myAccounts": "Egyenlegek",
     "walletCountNotTwo": "A tárca száma nem 2. Kérlek használd az irányítópultot az összes tárca és azok egyenlegeinek megtekintéséhez."
@@ -3207,9 +3206,13 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Frissítenem kell az alkalmazásomat a legújabb verzióra. A(z) {os: string} alkalmazást használom, verziószáma: {version: string}.",
-    "versionNotSupported": "Ez a mobil verzió már nem támogatott",
-    "updateMandatory": "Frissítés kötelező",
-    "tapHereUpdate": "Kattintson ide a frissítéshez",
+    "versionNotSupported": "Ez a mobil verzió már nem támogatott.",
+    "title": "Új verzió érhető el",
+    "dismissModalTimes": "Ezt az ablakot még {times} zárhatod be.",
+    "twoMoreTimes": "2 alkalommal",
+    "optionalDescription": "Javasoljuk, hogy frissíts a legújabb verzióra.",
+    "updateNow": "Frissítés most",
+    "dismissLast": "Ez az utolsó alkalom, hogy elutasíthatod.",
     "contactSupport": "Vegye fel a kapcsolatot az ügyfélszolgálattal"
   },
   "Circles": {

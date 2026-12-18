@@ -14,6 +14,8 @@ type IncomingTransactionSplashContextValue = {
   refresh: (candidate: SplashCandidate) => void
   /** Whether this Lightning payment hash got the splash, so Receive skips its own haptic. */
   isSplashShownForHash: (paymentHash: string) => boolean
+  /** Whether a splash is up, so a modal that would present over it waits for it. */
+  isSplashOnScreen: boolean
 }
 
 export const IncomingTransactionSplashContext =
@@ -22,6 +24,7 @@ export const IncomingTransactionSplashContext =
     showSplashes: () => {},
     refresh: () => {},
     isSplashShownForHash: () => false,
+    isSplashOnScreen: false,
   })
 
 export const useIncomingTransactionSplash = () =>

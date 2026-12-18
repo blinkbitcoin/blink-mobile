@@ -2180,7 +2180,6 @@
         "send": "送金",
         "title": "ホーム",
         "scan": "スキャン",
-        "updateAvailable": "新しいアップデートがあります。\n今すぐ更新をタップして、アップデートしてください",
         "useLightning": "私たちはライトニング・ネットワークを使っています。",
         "myAccounts": "残高",
         "walletCountNotTwo": "ウォレット数が2つではありません。ダッシュボードからこのアカウントのすべてのウォレットと資金を確認してください"
@@ -3207,9 +3206,13 @@
     },
     "AppUpdate": {
         "needToUpdateSupportMessage": "I need to update my app to the latest version. I'm using the {os: string} app with version {version: string}.",
-        "versionNotSupported": "このモバイル版のサポートは終了しました",
-        "updateMandatory": "アプリの更新が必要です",
-        "tapHereUpdate": "タップして今すぐ更新する",
+        "versionNotSupported": "このモバイル版のサポートは終了しました。",
+        "title": "新しいバージョンがあります",
+        "dismissModalTimes": "この画面はあと{times}閉じることができます。",
+        "twoMoreTimes": "2回",
+        "optionalDescription": "最新バージョンへのアップデートをおすすめします。",
+        "updateNow": "今すぐ更新",
+        "dismissLast": "これを閉じられるのはこれが最後です。",
         "contactSupport": "サポートの連絡先"
     },
     "Circles": {

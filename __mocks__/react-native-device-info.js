@@ -1,9 +1,11 @@
 const getReadableVersion = jest.fn(() => "1.0.0")
 const getBuildNumber = jest.fn(() => "1234")
+const getInstallerPackageNameSync = jest.fn(() => "com.android.vending")
 
-export { getReadableVersion, getBuildNumber }
+export { getReadableVersion, getBuildNumber, getInstallerPackageNameSync }
 
 export default {
   getReadableVersion,
   getBuildNumber,
+  getInstallerPackageNameSync,
 }
