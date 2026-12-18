@@ -202,12 +202,11 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     [isSelfCustodial, selfCustodialAllTransactions],
   )
 
-  const selfCustodialPaymentType = React.useMemo(
-    () =>
-      selfCustodialTransactions.find((transaction) => transaction.id === txid)
-        ?.paymentType,
+  const selfCustodialTransaction = React.useMemo(
+    () => selfCustodialTransactions.find((transaction) => transaction.id === txid),
     [selfCustodialTransactions, txid],
   )
+  const selfCustodialPaymentType = selfCustodialTransaction?.paymentType
 
   const selfCustodialFragments = useSelfCustodialTransactionFragments(
     selfCustodialTransactions,
@@ -490,7 +489,10 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     initiationVia?.__typename === "InitiationViaOnChain" ? initiationVia.address : ""
   const typeText = typeDisplay(settlementVia, selfCustodialPaymentType)
 
-  const message = messageOf(tx.memo)
+  // A self-custodial fragment's memo holds the list's description ("Lightning Payment"
+  // without a memo), so the message comes from the payment itself
+  const memo = isSelfCustodial ? selfCustodialTransaction?.memo : tx.memo
+  const message = messageOf(memo)
 
   // The shared receipt is the send receipt, filled from this transaction
   const receipt = receiptContentOf({
@@ -504,7 +506,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     feeAmount: showFee ? formattedPrimaryFeeAmount : undefined,
     secondaryFeeAmount: formattedSecondaryFeeAmount,
     createdAt,
-    memo: tx.memo,
+    memo,
   })
   // A pending or failed payment keeps Share greyed out; a tap says why
   const canShare = canShareReceipt(status)
