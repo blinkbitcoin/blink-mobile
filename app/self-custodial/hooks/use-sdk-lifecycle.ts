@@ -44,6 +44,7 @@ import {
   notePendingPayment,
 } from "../providers/succeeded-payments"
 import { validateStoredNetwork } from "../providers/validate-network"
+import { emitWalletSynced } from "../providers/wallet-synced"
 import {
   getOnlineState,
   getServiceStatus,
@@ -311,6 +312,8 @@ export const useSdkLifecycle = (
           if (eventKey) setLastPaymentEventKey(eventKey)
         }
         await refreshWallets()
+        // Once the synced transactions are refreshed: work that waits for them can start.
+        if (event.tag === SdkEventTags.Synced) emitWalletSynced(accountId)
       })
       if (abortRef.current || !mounted) {
         await teardownSdk(connectedSdk, listenerId)

@@ -114,11 +114,12 @@ const ACCOUNT = "account-1"
 const MNEMONIC = "seed words"
 const CLOUD_FILE = "blink-spark-transaction-notes-regtest-02ab.json"
 
-const sync = () =>
+const sync = (force = false) =>
   syncTransactionNotesToSelf({
     accountId: ACCOUNT,
     network: Network.Regtest,
     mnemonic: MNEMONIC,
+    force,
   })
 
 /** The phone's notes as the app would read them on its next launch. */
@@ -229,9 +230,33 @@ describe("syncTransactionNotesToSelf", () => {
     expect(mockUpload).not.toHaveBeenCalled()
   })
 
-  it("restores normally when the cloud has no notes file", async () => {
+  it("restores normally when the cloud has no notes file, uploading no empty one", async () => {
     expect(await sync()).toBe(NotesToSelfSyncResult.Synced)
-    expect(cloudTexts()).toEqual({})
+
+    expect(mockUpload).not.toHaveBeenCalled()
+    expect(cloud.has(CLOUD_FILE)).toBe(false)
+    expect(await sync()).toBe(NotesToSelfSyncResult.NotDue)
+  })
+
+  it("downloads when asked to even with nothing owed, bringing in another phone's notes", async () => {
+    await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Phone A")
+    await sync()
+    const phoneA = new Map(files)
+    const phoneAKeys = new Map(keychain)
+    newPhone()
+    await sync()
+    await writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Phone B")
+    await sync()
+    files.clear()
+    phoneA.forEach((v, k) => files.set(k, v))
+    keychain.clear()
+    phoneAKeys.forEach((v, k) => keychain.set(k, v))
+    resetTransactionNotesToSelfCacheForTests()
+
+    expect(await sync()).toBe(NotesToSelfSyncResult.NotDue)
+    expect(await sync(true)).toBe(NotesToSelfSyncResult.Synced)
+
+    expect(phoneTexts()).toEqual({ "tx-1": "Phone A", "tx-2": "Phone B" })
   })
 
   it("asks the cloud nothing when no sync is owed", async () => {
