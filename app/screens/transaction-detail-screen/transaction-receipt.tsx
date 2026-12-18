@@ -19,7 +19,10 @@ type TransactionReceiptProps = {
   satAmount?: string
   currencyFeeAmount?: string
   satFeeAmount?: string
-  /** The other side of the payment: a username, an address or an invoice */
+  /**
+   * The other side of the payment: a username, an address or an invoice. On a receive
+   * it's the address or invoice the payer paid to, so it matches the payer's receipt.
+   */
   counterParty?: string
   createdAt: number
   paymentType: PaymentDetailType

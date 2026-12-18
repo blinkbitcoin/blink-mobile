@@ -35,19 +35,17 @@ import { NO_TRANSACTIONS, PaymentType } from "@app/types/transaction"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { PaymentType as ReceiptPaymentType } from "@blinkbitcoin/blink-client"
 
 import { Screen } from "@app/components/screen"
 import { radius } from "@app/rne-theme/radius"
 import { staticSurface } from "@app/rne-theme/surfaces"
 import { cappedFontScale } from "@app/rne-theme/text-scaling"
 import type { RootStackParamList } from "../../navigation/stack-param-lists"
-import { ellipsizeMiddle } from "@app/utils/helper"
 import { testProps } from "@app/utils/testProps"
 import { formatTimeToMempool, timeToMempool } from "./format-time"
 import { middleCutToFit } from "./middle-cut"
 import { TransactionReceipt } from "./transaction-receipt"
-import { messageOf } from "./transaction-receipt-content"
+import { messageOf, receiptContentOf } from "./transaction-receipt-content"
 
 type RowProps = {
   label: string
@@ -489,22 +487,19 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const message = messageOf(tx.memo)
 
   // The shared receipt is the send receipt, filled from this transaction
-  const ellipsize = (value: string) =>
-    ellipsizeMiddle(value, { maxLength: 50, maxResultLeft: 13, maxResultRight: 8 })
-  const otherParty =
-    initiationVia?.__typename === "InitiationViaOnChain" && initiationVia.address
-      ? ellipsize(initiationVia.address)
-      : initiationVia?.__typename === "InitiationViaLn" && initiationVia.paymentRequest
-        ? ellipsize(initiationVia.paymentRequest)
-        : counterParty
-  const receiptPaymentType =
-    selfCustodialPaymentType === PaymentType.Spark
-      ? PaymentType.Spark
-      : settlementVia?.__typename === "SettlementViaOnChain"
-        ? ReceiptPaymentType.Onchain
-        : settlementVia?.__typename === "SettlementViaIntraLedger"
-          ? ReceiptPaymentType.Intraledger
-          : ReceiptPaymentType.Lightning
+  const receipt = receiptContentOf({
+    isReceive,
+    initiationVia,
+    settlementVia,
+    counterParty,
+    selfCustodialPaymentType,
+    displayAmount,
+    secondaryAmount,
+    feeAmount: showFee ? formattedPrimaryFeeAmount : undefined,
+    secondaryFeeAmount: formattedSecondaryFeeAmount,
+    createdAt,
+    memo: tx.memo,
+  })
 
   const hasAdvanced = Boolean(
     onChainAddress ||
@@ -781,20 +776,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
         {/* What Share captures: the send receipt, drawn off screen at the size of the
             screen and only while the capture runs. */}
-        {isTakingScreenshot && (
-          <TransactionReceipt
-            ref={viewRef}
-            isReceive={isReceive}
-            currencyAmount={displayAmount}
-            satAmount={secondaryAmount}
-            currencyFeeAmount={showFee ? formattedPrimaryFeeAmount : undefined}
-            satFeeAmount={showFee ? formattedSecondaryFeeAmount : undefined}
-            counterParty={otherParty}
-            createdAt={createdAt}
-            paymentType={receiptPaymentType}
-            note={tx.memo ?? undefined}
-          />
-        )}
+        {isTakingScreenshot && <TransactionReceipt ref={viewRef} {...receipt} />}
 
         {/* Centred on the close button. */}
         <Pressable
