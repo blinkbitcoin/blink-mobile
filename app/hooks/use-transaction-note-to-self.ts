@@ -96,30 +96,31 @@ export const useTransactionNoteToSelf = (txId: string): TransactionNoteToSelfSta
     })
   }, [store, txId])
 
-  /** Unknown until read, and then shown at most once per install, whatever the account. */
+  /** Unknown until read, and then shown at most once per account on this install. */
   const noticeSeenRef = useRef<boolean | undefined>(undefined)
   const [isNoticeVisible, setIsNoticeVisible] = useState(false)
 
   useEffect(() => {
-    if (!isSelfCustodial) return
+    noticeSeenRef.current = undefined
+    if (!isSelfCustodial || !accountId) return
     let isCurrent = true
-    hasSeenTransactionNoteToSelfNotice().then((seen) => {
+    hasSeenTransactionNoteToSelfNotice(accountId).then((seen) => {
       if (isCurrent) noticeSeenRef.current = seen
     })
     return () => {
       isCurrent = false
     }
-  }, [isSelfCustodial])
+  }, [isSelfCustodial, accountId])
 
   const onFocus = useCallback(() => {
-    if (!isSelfCustodial || noticeSeenRef.current !== false) return
+    if (!isSelfCustodial || !accountId || noticeSeenRef.current !== false) return
     noticeSeenRef.current = true
     // Marked as soon as it shows: closing the app over it must not bring it back.
-    markTransactionNoteToSelfNoticeSeen()
+    markTransactionNoteToSelfNoticeSeen(accountId)
     // Over a rising keyboard the popup has no room left for its title and text.
     Keyboard.dismiss()
     setIsNoticeVisible(true)
-  }, [isSelfCustodial])
+  }, [isSelfCustodial, accountId])
 
   const dismissNotice = useCallback(() => setIsNoticeVisible(false), [])
 

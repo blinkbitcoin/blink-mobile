@@ -21,18 +21,23 @@ jest.mock("@app/self-custodial/adapters/transaction-note-to-self", () => ({
   }),
 }))
 
-let mockNoticeSeen = false
+/** Accounts whose notice has been seen on this install. */
+let mockNoticeSeenBy = new Set<string>()
 const mockMarkNoticeSeen = jest.fn()
 jest.mock("@app/self-custodial/storage/transaction-note-to-self-notice", () => ({
-  hasSeenTransactionNoteToSelfNotice: async () => mockNoticeSeen,
+  hasSeenTransactionNoteToSelfNotice: async (accountId: string) =>
+    mockNoticeSeenBy.has(accountId),
   markTransactionNoteToSelfNoticeSeen: (...args: unknown[]) =>
     mockMarkNoticeSeen(...args),
 }))
 
 describe("useTransactionNoteToSelf", () => {
   beforeEach(() => {
-    mockNoticeSeen = false
-    mockMarkNoticeSeen.mockReset().mockResolvedValue(true)
+    mockNoticeSeenBy = new Set()
+    mockMarkNoticeSeen.mockReset().mockImplementation(async (accountId: string) => {
+      mockNoticeSeenBy.add(accountId)
+      return true
+    })
     mockActiveAccount = { id: "account-1", type: AccountType.SelfCustodial }
     mockLoad.mockReset().mockResolvedValue("")
     mockSave.mockReset().mockResolvedValue(true)
@@ -127,6 +132,7 @@ describe("useTransactionNoteToSelf", () => {
 
       expect(result.current.isNoticeVisible).toBe(true)
       expect(mockMarkNoticeSeen).toHaveBeenCalledTimes(1)
+      expect(mockMarkNoticeSeen).toHaveBeenCalledWith("account-1")
       expect(dismissKeyboard).toHaveBeenCalledTimes(1)
 
       act(() => result.current.dismissNotice())
@@ -136,8 +142,8 @@ describe("useTransactionNoteToSelf", () => {
       expect(mockMarkNoticeSeen).toHaveBeenCalledTimes(1)
     })
 
-    it("never opens again once seen on this install", async () => {
-      mockNoticeSeen = true
+    it("never opens again once seen on this account", async () => {
+      mockNoticeSeenBy.add("account-1")
       const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
       await act(async () => {})
 
@@ -147,11 +153,7 @@ describe("useTransactionNoteToSelf", () => {
       expect(mockMarkNoticeSeen).not.toHaveBeenCalled()
     })
 
-    it("stays seen on every other account of the device", async () => {
-      mockMarkNoticeSeen.mockImplementation(async () => {
-        mockNoticeSeen = true
-        return true
-      })
+    it("opens once more on another account, which backs up on its own", async () => {
       const first = renderHook(() => useTransactionNoteToSelf("tx-1"))
       await act(async () => {})
       act(() => first.result.current.onFocus())
@@ -162,8 +164,8 @@ describe("useTransactionNoteToSelf", () => {
       await act(async () => {})
       act(() => result.current.onFocus())
 
-      expect(result.current.isNoticeVisible).toBe(false)
-      expect(mockMarkNoticeSeen).toHaveBeenCalledTimes(1)
+      expect(result.current.isNoticeVisible).toBe(true)
+      expect(mockMarkNoticeSeen).toHaveBeenLastCalledWith("account-2")
     })
 
     it("waits for the flag before deciding", () => {
