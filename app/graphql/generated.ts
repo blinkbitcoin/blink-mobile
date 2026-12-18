@@ -1017,6 +1017,63 @@ export type CardSpendingToggleSetPayload = {
   readonly toggle: SpendingToggle;
 };
 
+/** One calendar month of the member's statements, in UTC. */
+export type CardStatementMonth = {
+  readonly __typename: 'CardStatementMonth';
+  /** Whether this is the month under way, whose statement isn't made yet. */
+  readonly isCurrentPeriod: Scalars['Boolean']['output'];
+  /** The month, 1 to 12. */
+  readonly month: Scalars['Int']['output'];
+  /**
+   * What the member's card payments that settled in the month came to, at
+   * the amount they settled for, in cents. A payment counts in the month
+   * Rain posted it. Refunds neither count nor subtract, also when they come
+   * on the payment's own transaction.
+   */
+  readonly totalSpentCents: Scalars['Int']['output'];
+  readonly year: Scalars['Int']['output'];
+};
+
+/** A month's statement as Rain's PDF. */
+export type CardStatementPdf = {
+  readonly __typename: 'CardStatementPdf';
+  /** The PDF, base64-encoded; null when not available. */
+  readonly contentBase64?: Maybe<Scalars['String']['output']>;
+  /** The name to save the PDF under; null when not available. */
+  readonly fileName?: Maybe<Scalars['String']['output']>;
+  readonly status: CardStatementPdfStatus;
+};
+
+/** Whether a month's statement can be downloaded. */
+export const CardStatementPdfStatus = {
+  Available: 'AVAILABLE',
+  /**
+   * No statement for the month: it hasn't ended, the member had asked for
+   * no card Rain issued with its Rain user before its end, Rain has none
+   * (always so in Rain's sandbox) or doesn't know the Rain user, or Rain
+   * hasn't made its PDF yet, which may come later.
+   */
+  NotAvailable: 'NOT_AVAILABLE'
+} as const;
+
+export type CardStatementPdfStatus = typeof CardStatementPdfStatus[keyof typeof CardStatementPdfStatus];
+/** The member's monthly statements for one year. */
+export type CardStatements = {
+  readonly __typename: 'CardStatements';
+  /** The month under way, so far; null until the member has a card. */
+  readonly currentPeriod?: Maybe<CardStatementMonth>;
+  /**
+   * The months of the year asked, from the member's first card through the
+   * current month, newest first.
+   */
+  readonly months: ReadonlyArray<CardStatementMonth>;
+  /**
+   * The years from the member's first card through the current one, newest
+   * first; empty until they have a card.
+   */
+  readonly years: ReadonlyArray<Scalars['Int']['output']>;
+};
+
 export const CardStatus = {
   Active: 'ACTIVE',
   Canceled: 'CANCELED',
@@ -1133,6 +1190,12 @@ export type ConsumerAccount = Account & {
   /** The member's card activation; null until they have a card. */
   readonly cardActivation?: Maybe<CardActivation>;
   readonly cardConsumerApplications: ReadonlyArray<ConsumerApplication>;
+  /**
+   * The member's monthly statements: the years they cover, the months of
+   * `year` (the current year when not given) and the month under way so
+   * far. A month runs in UTC.
+   */
+  readonly cardStatements: CardStatements;
   readonly cards: ReadonlyArray<Card>;
   /** return CSV stream, base64 encoded, of the list of transactions in the wallet */
   readonly csvTransactions: Scalars['String']['output'];
@@ -1159,6 +1222,11 @@ export type ConsumerAccount = Account & {
   readonly walletById: Wallet;
   readonly wallets: ReadonlyArray<Wallet>;
   readonly welcomeProfile?: Maybe<WelcomeProfile>;
+};
+
+
+export type ConsumerAccountCardStatementsArgs = {
+  year?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -2876,6 +2944,22 @@ export type Query = {
    * token that can write.
    */
   readonly cardSecretsEncrypted: CardSecretsEncrypted;
+  /**
+   * Rain's PDF of the member's statement for `month` (1 to 12) of `year`,
+   * or NOT_AVAILABLE when there is none. It's the statement of the Rain
+   * user of their newest card asked for before the month ended. In the
+   * month a member who applied again got their new Rain user's first card,
+   * when Rain made none for it or doesn't know it, it's the Rain user
+   * before's. Ask for one month at a time. SERVICE_UNAVAILABLE, worth
+   * trying again, is another of the member's downloads under way, too many
+   * downloads on the server, or Rain failing for a while. Only for a token
+   * that can write: the statement carries the cardholder's name and
+   * address. Fetch it with `fetchPolicy: 'no-cache'`. The app persists
+   * its Apollo cache: a base64 PDF can take it past apollo3-cache-persist's
+   * 1 MB default, which purges the whole persisted cache, and the
+   * statement, with the cardholder's address, would stay in AsyncStorage.
+   */
+  readonly cardStatementPdf: CardStatementPdf;
   readonly cardTransactionsPaginated: CardTransactionConnection;
   readonly countryCode: Scalars['String']['output'];
   /** Returns an estimated conversion rate for the given amount and currency */
@@ -2949,6 +3033,12 @@ export type QueryCardProvisioningDataArgs = {
 export type QueryCardSecretsEncryptedArgs = {
   cardId: Scalars['ID']['input'];
   sessionId: Scalars['String']['input'];
+};
+
+
+export type QueryCardStatementPdfArgs = {
+  month: Scalars['Int']['input'];
+  year: Scalars['Int']['input'];
 };
 
 
@@ -12434,6 +12524,10 @@ export type ResolversTypes = {
   CardSpendingLimitSetPayload: ResolverTypeWrapper<CardSpendingLimitSetPayload>;
   CardSpendingToggleSetInput: CardSpendingToggleSetInput;
   CardSpendingToggleSetPayload: ResolverTypeWrapper<CardSpendingToggleSetPayload>;
+  CardStatementMonth: ResolverTypeWrapper<CardStatementMonth>;
+  CardStatementPdf: ResolverTypeWrapper<CardStatementPdf>;
+  CardStatementPdfStatus: CardStatementPdfStatus;
+  CardStatements: ResolverTypeWrapper<CardStatements>;
   CardStatus: CardStatus;
   CardTransaction: ResolverTypeWrapper<CardTransaction>;
   CardTransactionConnection: ResolverTypeWrapper<CardTransactionConnection>;
@@ -12765,6 +12859,9 @@ export type ResolversParentTypes = {
   CardSpendingLimitSetPayload: CardSpendingLimitSetPayload;
   CardSpendingToggleSetInput: CardSpendingToggleSetInput;
   CardSpendingToggleSetPayload: CardSpendingToggleSetPayload;
+  CardStatementMonth: CardStatementMonth;
+  CardStatementPdf: CardStatementPdf;
+  CardStatements: CardStatements;
   CardTransaction: CardTransaction;
   CardTransactionConnection: CardTransactionConnection;
   CardTransactionEdge: CardTransactionEdge;
@@ -13358,6 +13455,28 @@ export type CardSpendingToggleSetPayloadResolvers<ContextType = any, ParentType 
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type CardStatementMonthResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardStatementMonth'] = ResolversParentTypes['CardStatementMonth']> = {
+  isCurrentPeriod?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  month?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  totalSpentCents?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  year?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type CardStatementPdfResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardStatementPdf'] = ResolversParentTypes['CardStatementPdf']> = {
+  contentBase64?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  fileName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['CardStatementPdfStatus'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type CardStatementsResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardStatements'] = ResolversParentTypes['CardStatements']> = {
+  currentPeriod?: Resolver<Maybe<ResolversTypes['CardStatementMonth']>, ParentType, ContextType>;
+  months?: Resolver<ReadonlyArray<ResolversTypes['CardStatementMonth']>, ParentType, ContextType>;
+  years?: Resolver<ReadonlyArray<ResolversTypes['Int']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export type CardTransactionResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardTransaction'] = ResolversParentTypes['CardTransaction']> = {
   amount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   btcRate?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
@@ -13431,6 +13550,7 @@ export type ConsumerAccountResolvers<ContextType = any, ParentType extends Resol
   callbackPortalUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   cardActivation?: Resolver<Maybe<ResolversTypes['CardActivation']>, ParentType, ContextType>;
   cardConsumerApplications?: Resolver<ReadonlyArray<ResolversTypes['ConsumerApplication']>, ParentType, ContextType>;
+  cardStatements?: Resolver<ResolversTypes['CardStatements'], ParentType, ContextType, Partial<ConsumerAccountCardStatementsArgs>>;
   cards?: Resolver<ReadonlyArray<ResolversTypes['Card']>, ParentType, ContextType>;
   csvTransactions?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<ConsumerAccountCsvTransactionsArgs, 'walletIds'>>;
   defaultWallet?: Resolver<ResolversTypes['PublicWallet'], ParentType, ContextType>;
@@ -14130,6 +14250,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   cardHolder?: Resolver<ResolversTypes['CardHolder'], ParentType, ContextType, RequireFields<QueryCardHolderArgs, 'cardId'>>;
   cardProvisioningData?: Resolver<ResolversTypes['CardProvisioningData'], ParentType, ContextType, RequireFields<QueryCardProvisioningDataArgs, 'cardId'>>;
   cardSecretsEncrypted?: Resolver<ResolversTypes['CardSecretsEncrypted'], ParentType, ContextType, RequireFields<QueryCardSecretsEncryptedArgs, 'cardId' | 'sessionId'>>;
+  cardStatementPdf?: Resolver<ResolversTypes['CardStatementPdf'], ParentType, ContextType, RequireFields<QueryCardStatementPdfArgs, 'month' | 'year'>>;
   cardTransactionsPaginated?: Resolver<ResolversTypes['CardTransactionConnection'], ParentType, ContextType, RequireFields<QueryCardTransactionsPaginatedArgs, 'cardId' | 'first'>>;
   countryCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   currencyConversionEstimation?: Resolver<ResolversTypes['CurrencyConversionEstimation'], ParentType, ContextType, RequireFields<QueryCurrencyConversionEstimationArgs, 'amount' | 'currency'>>;
@@ -14639,6 +14760,9 @@ export type Resolvers<ContextType = any> = {
   CardSpendingLimitRemovePayload?: CardSpendingLimitRemovePayloadResolvers<ContextType>;
   CardSpendingLimitSetPayload?: CardSpendingLimitSetPayloadResolvers<ContextType>;
   CardSpendingToggleSetPayload?: CardSpendingToggleSetPayloadResolvers<ContextType>;
+  CardStatementMonth?: CardStatementMonthResolvers<ContextType>;
+  CardStatementPdf?: CardStatementPdfResolvers<ContextType>;
+  CardStatements?: CardStatementsResolvers<ContextType>;
   CardTransaction?: CardTransactionResolvers<ContextType>;
   CardTransactionConnection?: CardTransactionConnectionResolvers<ContextType>;
   CardTransactionEdge?: CardTransactionEdgeResolvers<ContextType>;
