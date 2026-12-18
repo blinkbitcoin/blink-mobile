@@ -6,4 +6,5 @@ module.exports = {
   IPINFO_API_KEY: "",
   PROXYCHECK_API_KEY: "",
   IPAPI_API_KEY: "",
+  IP2LOCATION_IO_API_KEY: "",
 }
