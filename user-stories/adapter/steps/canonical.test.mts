@@ -22,8 +22,8 @@ import {
   textStartsWith,
   type,
   wait,
-} from '../../../tools/story-contract/src/dsl/index.mts';
-import { i18nStringCatalog, stepTester } from '../../../tools/story-contract/src/testing/index.mts';
+} from '@blinkbitcoin/story-contract/dsl';
+import { i18nStringCatalog, stepTester } from '@blinkbitcoin/story-contract/testing';
 import strings from '../app-strings.mts';
 import canonical from './canonical.mts';
 

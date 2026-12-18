@@ -12,19 +12,19 @@ tags:
 - launchApp:
     clearState: true
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: custodial/security/security-025--closing-the-prompt
       PHASE: setup
 - runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
       FIXTURE_PARAMS: '{"kind":"custodial"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: custodial/security/security-025--closing-the-prompt
       PHASE: steps
@@ -196,7 +196,7 @@ tags:
         text: Biometric
     timeout: 15000
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: custodial/security/security-025--closing-the-prompt
       PHASE: end

@@ -1,6 +1,6 @@
 // Human-readable domain preconditions backed by internal dev-scenario fixtures.
 // Keeps technical `dev-scenario` keys out of user-facing `.feature` files.
-import { Given, runFixture } from '../../../tools/story-contract/src/dsl/index.mts';
+import { Given, runFixture, scenarioPreconditions } from '@blinkbitcoin/story-contract/dsl';
 
 const devScenario = (key: string) => [runFixture('dev-switch', { name: 'dev-scenario', on: key })];
 
@@ -317,9 +317,7 @@ export const PRECONDITION_SCENARIOS: Readonly<Record<string, string>> = {
 };
 
 export default [
-  ...Object.entries(PRECONDITION_SCENARIOS).map(([phrase, key]) =>
-    Given(phrase, () => devScenario(key)),
-  ),
+  ...scenarioPreconditions(PRECONDITION_SCENARIOS, (key) => devScenario(key)),
   Given('the on-chain network fee is {int} sats', (sats) =>
     devScenario(`send:onchain-fee:${sats}`),
   ),

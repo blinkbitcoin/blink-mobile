@@ -11,19 +11,19 @@ tags:
 - launchApp:
     clearState: true
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/map/map-028--cached-places-with-a-failed-refresh
       PHASE: setup
 - runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
       FIXTURE_PARAMS: '{"kind":"non-custodial"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/map/map-028--cached-places-with-a-failed-refresh
       PHASE: steps
@@ -88,7 +88,7 @@ tags:
 - assertNotVisible:
     text: Couldn't load places from BTC Map
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/map/map-028--cached-places-with-a-failed-refresh
       PHASE: end

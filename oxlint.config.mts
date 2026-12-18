@@ -53,8 +53,7 @@ const shared = createOxlintConfig({
     'app/graphql/generated-schema.ts',
     'app/i18n/i18n-*',
     'app/i18n/raw-i18n/**',
-    // A package of its own, with its own lint (tools/story-contract/README.md).
-    'tools/story-contract/**',
+    // User story fixtures & proposals are checked by story-contract.
   ],
   a11y: A11Y_OPTIONS,
 });

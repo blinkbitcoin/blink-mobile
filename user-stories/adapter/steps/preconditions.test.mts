@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { runFixture } from '../../../tools/story-contract/src/dsl/index.mts';
-import { i18nStringCatalog, stepTester } from '../../../tools/story-contract/src/testing/index.mts';
+import { runFixture } from '@blinkbitcoin/story-contract/dsl';
+import { i18nStringCatalog, stepTester } from '@blinkbitcoin/story-contract/testing';
 import strings from '../app-strings.mts';
 import preconditions, { PRECONDITION_SCENARIOS } from './preconditions.mts';
 

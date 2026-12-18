@@ -11,19 +11,19 @@ tags:
 - launchApp:
     clearState: true
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: custodial/send/send-019--switch-to-dollar
       PHASE: setup
 - runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
       FIXTURE_PARAMS: '{"kind":"custodial","contacts":"maria","bitcoinSats":"10000","usdCents":"1000"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: custodial/send/send-019--switch-to-dollar
       PHASE: steps
@@ -202,7 +202,7 @@ tags:
     commands:
       - evalScript: ${true}
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: custodial/send/send-019--switch-to-dollar
       PHASE: end

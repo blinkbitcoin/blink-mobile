@@ -30,7 +30,7 @@ import {
   type,
   When,
   wait,
-} from '../../../tools/story-contract/src/dsl/index.mts';
+} from '@blinkbitcoin/story-contract/dsl';
 
 const absent = (label: string) => [expectNotVisible(text(label))];
 const textContaining = (value: string) =>

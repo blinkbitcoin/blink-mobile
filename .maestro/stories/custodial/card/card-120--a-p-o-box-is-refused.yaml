@@ -11,26 +11,26 @@ tags:
 - launchApp:
     clearState: true
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: custodial/card/card-120--a-p-o-box-is-refused
       PHASE: setup
 - runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
       FIXTURE_PARAMS: '{"kind":"custodial"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: dev-switch
       FIXTURE_PARAMS: '{"name":"dev-scenario","on":"card:no-address"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: custodial/card/card-120--a-p-o-box-is-refused
       PHASE: steps
@@ -287,7 +287,7 @@ tags:
     commands:
       - evalScript: ${true}
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: custodial/card/card-120--a-p-o-box-is-refused
       PHASE: end

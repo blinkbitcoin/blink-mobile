@@ -1,4 +1,4 @@
-import type { FixtureParams } from '../../../tools/story-contract/src/dsl/index.mts';
+import type { FixtureParams } from '@blinkbitcoin/story-contract/dsl';
 
 /*
  * `dev-switch`: a developer switch the scenario needs, such as the non-custodial rollout

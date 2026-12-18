@@ -11,19 +11,19 @@ tags:
 - launchApp:
     clearState: true
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: custodial/receive/receive-038--amount-fixed-on-the-on-chain-dollar-page
       PHASE: setup
 - runScript:
-    file: ../../../../tools/story-contract/maestro/run-fixture.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
       FIXTURE_PARAMS: '{"kind":"custodial"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: custodial/receive/receive-038--amount-fixed-on-the-on-chain-dollar-page
       PHASE: steps
@@ -163,7 +163,7 @@ tags:
     text: Set amount
     enabled: false
 - runScript:
-    file: ../../../../tools/story-contract/maestro/story-start.js
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: custodial/receive/receive-038--amount-fixed-on-the-on-chain-dollar-page
       PHASE: end

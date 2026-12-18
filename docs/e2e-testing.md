@@ -27,7 +27,7 @@ repository holds only the flows.
     taps on the logo), then logs in with a phone number and lands on the home screen.
 
 The flows generated from the user stories live in `.maestro/stories/`: `pnpm stories:compile`
-writes them, and they are separate from this smoke suite ([story-contract](../tools/story-contract/README.md)).
+writes them, and they are separate from this smoke suite (`@blinkbitcoin/story-contract`).
 Their steps reach a screen through the app map, `user-stories/adapter/app-map.json`, which
 `pnpm stories:app-map` generates from `app/navigation/` and the English strings, with the
 hand-written `app-map.overrides.json` on top; `make ci` fails when it is stale, so a change to
@@ -35,7 +35,7 @@ the navigators, a screen's title or a control's label means running it again.
 
 Each story flow starts in a fresh account made for it on the local backend, which its
 account flow logs the app in to by handing the developer screen the account's session token
-([fixtures](../tools/story-contract/docs/fixtures.md)). With `make backend-up` and Metro
+(`@blinkbitcoin/story-contract` fixtures). With `make backend-up` and Metro
 running, `pnpm stories:fixtures` serves the fixtures that make those accounts
 (`user-stories/adapter/fixtures`) and prints its URL. `pnpm stories:run` with
 `STORY_FIXTURES_URL=<url>` then runs every ready story flow on the attached device and
@@ -76,7 +76,7 @@ guessed here (`user-stories/story-contract.config.mts`, `namespaces`).
 ### E2E coverage of the stories
 
 What app code the story flows reach, and what none does
-([tools/story-contract/docs/coverage.md](../tools/story-contract/docs/coverage.md)):
+(`@blinkbitcoin/story-contract` coverage):
 
 1. `STORY_COVERAGE=1 APP_PORT_BASE=8080 pnpm start --reset-cache`: Metro instruments the files
    Jest's coverage counts, and the app sends its counters to the fixture service. No other

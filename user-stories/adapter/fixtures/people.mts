@@ -1,4 +1,4 @@
-import type { FixtureParams } from '../../../tools/story-contract/src/dsl/index.mts';
+import type { FixtureParams } from '@blinkbitcoin/story-contract/dsl';
 import type { Backend } from './backend.mts';
 import { COUNTRY_CODE, login, payload, setUsername } from './blink-api.mts';
 import catalog from './catalog.mts';

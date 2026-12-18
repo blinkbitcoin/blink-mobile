@@ -15,7 +15,7 @@ import {
   tap,
   text,
   wait,
-} from '../../../tools/story-contract/src/dsl/index.mts';
+} from '@blinkbitcoin/story-contract/dsl';
 import { appString } from '../app-strings.mts';
 
 /** The send slider's handle, by its label. */

@@ -54,9 +54,7 @@ const config: MetroConfig = {
       ...([] as RegExp[]).concat(defaultConfig.resolver?.blockList ?? []),
       new RegExp(`^${escapeRegExp(path.join(projectRoot, '.workflows'))}/.*`),
       new RegExp(`^${escapeRegExp(path.join(projectRoot, '.claude'))}/.*`),
-      // The story-contract library (its own package and node_modules) and the stories it
-      // imports: no app code, see tools/story-contract/README.md.
-      new RegExp(`^${escapeRegExp(path.join(projectRoot, 'tools/story-contract'))}/.*`),
+      // The imported stories are not app code.
       new RegExp(`^${escapeRegExp(path.join(projectRoot, 'user-stories'))}/.*`),
     ],
   },
@@ -84,7 +82,7 @@ type WithStoryCoverage = <Config extends MetroConfig>(
 ) => Config;
 
 const withStoryCoverage = <Config extends MetroConfig>(config: Config): Config => {
-  const library = require('./tools/story-contract/src/runtime/metro.mts') as {
+  const library = require('@blinkbitcoin/story-contract/runtime/metro') as {
     withStoryCoverage: WithStoryCoverage;
   };
   const stories = require('./user-stories/story-contract.config.mts') as { default: unknown };

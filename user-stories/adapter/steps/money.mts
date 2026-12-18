@@ -2,7 +2,7 @@
 // backend: a funded wallet (a received transaction), contacts (users it has paid) and other
 // users. A request of the account fixture is folded into the account the variant starts in;
 // every name a story gives is a fresh user each run (fixtures/people.mts).
-import { Given, runFixture } from '../../../tools/story-contract/src/dsl/index.mts';
+import { Given, runFixture } from '@blinkbitcoin/story-contract/dsl';
 
 /** Whole sats as a story writes them, `10000` or `10,000`, as text; null for anything else. */
 const satsOf = (written: string): string | null =>

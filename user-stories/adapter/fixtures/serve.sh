@@ -14,5 +14,5 @@ eval "$(node "$repo/node_modules/@blinkbitcoin/app-tooling/bin/ports.mjs" --sh -
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-blink-mobile-backend-$APP_PORT_BASE}"
 port="${STORY_FIXTURES_PORT:-$((APP_PORT_BASE + 4))}"
 
-exec pnpm --dir "$repo/tools/story-contract" story-contract fixtures \
-  --config ../../user-stories/story-contract.config.mts --port "$port" "$@"
+exec pnpm --dir "$repo" exec story-contract fixtures \
+  --config user-stories/story-contract.config.mts --port "$port" "$@"

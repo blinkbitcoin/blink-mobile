@@ -8,7 +8,7 @@ import type {
   AppScreen,
   ScreenReach,
   Selector,
-} from '../../../tools/story-contract/src/dsl/index.mts';
+} from '@blinkbitcoin/story-contract/dsl';
 import type { NavigationSource, ScreenSource } from './navigators.mts';
 import type { Overrides, ScreenOverride } from './overrides.mts';
 import type { Label, Trigger } from './triggers.mts';

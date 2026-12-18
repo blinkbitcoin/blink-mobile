@@ -1,7 +1,6 @@
 {
   // Type checking of Blink's side of the story contract (the step library, its tests and
-  // the config), with the story-contract library's TypeScript:
-  // `pnpm --dir tools/story-contract exec tsc -p ../../user-stories` (make check-stories-steps).
+  // the config): `pnpm exec tsc -p user-stories` (make check-stories-steps).
   // The app's own tsconfig leaves this directory out.
   "compilerOptions": {
     "target": "esnext",
@@ -9,7 +8,6 @@
     "module": "preserve",
     "moduleResolution": "bundler",
     "types": ["node"],
-    "typeRoots": ["../tools/story-contract/node_modules/@types"],
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,

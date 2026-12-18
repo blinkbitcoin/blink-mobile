@@ -593,6 +593,9 @@ importers:
       '@blinkbitcoin/app-tooling':
         specifier: link:../shared-workflows-init-app/packages/app-tooling
         version: link:../shared-workflows-init-app/packages/app-tooling
+      '@blinkbitcoin/story-contract':
+        specifier: link:../shared-workflows/packages/story-contract
+        version: link:../shared-workflows/packages/story-contract
       '@commitlint/cli':
         specifier: 21.2.4
         version: 21.2.4(conventional-commits-parser@7.1.4)(typescript@7.1.0-beta)

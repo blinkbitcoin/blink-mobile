@@ -34,7 +34,7 @@ export default {
     // Fixtures (tools/story-contract/docs/fixtures.md): every flow runs the library's script,
     // which asks the fixture service (`pnpm stories:fixtures`) to seed the local backend with
     // adapter/fixtures; the account fixture's flow then logs the app in to what it made.
-    fixtureScript: '../tools/story-contract/maestro/run-fixture.js',
+    fixtureScript: '../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js',
     fixtures: 'adapter/fixtures/index.mts',
     // What each fixture makes and takes: what `pnpm stories:propose` tells the model and holds
     // its proposals to (tools/story-contract/docs/llm.md).
@@ -106,7 +106,7 @@ export default {
         '**/*.props.ts',
         '**/*.spec.{ts,tsx}',
       ],
-      storyScript: '../tools/story-contract/maestro/story-start.js',
+      storyScript: '../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js',
       raw: '.cache/coverage',
       out: '../coverage-e2e',
       decisions: 'coverage-decisions.json',

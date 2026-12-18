@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { ScreenReach } from '../../../tools/story-contract/src/dsl/index.mts';
-import { jsonAppMap } from '../../../tools/story-contract/src/testing/index.mts';
+import type { ScreenReach } from '@blinkbitcoin/story-contract/dsl';
+import { jsonAppMap } from '@blinkbitcoin/story-contract/testing';
 import {
   generateAppMap,
   OUTPUT,

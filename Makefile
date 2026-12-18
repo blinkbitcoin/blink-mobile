@@ -46,26 +46,17 @@ backend-update: ## Vendor another core release for the local backend, then re-lo
 emulator: ## Boot the Pixel_API_36 emulator with wiped data
 	emulator -avd Pixel_API_36 -gpu swiftshader -wipe-data -no-boot-anim
 
-# ---------- User stories (tools/story-contract, user-stories/) ----------
+# ---------- User stories (@blinkbitcoin/story-contract, user-stories/) ----------
 
-# The library lints and tests itself, apart from the app; ci gains it here, outside the
-# block sync-tooling rewrites. Both checks are offline. The library's dependencies come from
-# `make setup-stories`, as the app's come from `make install`.
 ci: check-stories
 
-setup-stories: ## Install the story-contract library's own dependencies (tools/story-contract)
-	pnpm --dir tools/story-contract install --frozen-lockfile
-
-check-stories: check-stories-library check-stories-verify check-stories-steps check-stories-app-map check-stories-compile ## The story-contract library's gates, then user-stories/ and .maestro/stories (offline)
-
-check-stories-library: ## The story-contract library's lint, types and tests (100% coverage)
-	pnpm --dir tools/story-contract check
+check-stories: check-stories-verify check-stories-steps check-stories-app-map check-stories-compile ## Validate user-stories/, adapter tests (100% coverage), app-map, and compiled .maestro/stories (offline)
 
 check-stories-verify: ## Every story in user-stories/ parses and matches index.json; nothing missing or stray (offline)
-	pnpm --dir tools/story-contract story-contract verify --config ../../user-stories/story-contract.config.mts
+	pnpm exec story-contract verify --config user-stories/story-contract.config.mts
 
 check-stories-steps: ## Blink's step library (user-stories/adapter): types, then its node:test suite at 100% coverage
-	pnpm --dir tools/story-contract exec tsc -p ../../user-stories
+	pnpm exec tsc -p user-stories
 	node --test --experimental-test-coverage \
 		--test-coverage-include='user-stories/adapter/**/*.mts' --test-coverage-exclude='user-stories/adapter/**/*.test.mts' \
 		--test-coverage-exclude='user-stories/adapter/steps/proposed/**' \
@@ -81,4 +72,4 @@ check-stories-compile: ## .maestro/stories is exactly what the step library comp
 check-stories-import: ## user-stories/ against the blink-stories commit it pins; needs gh and the network, so not in ci
 	pnpm stories:import --check --skip-unavailable
 
-.PHONY: setup-stories check-stories check-stories-library check-stories-verify check-stories-steps check-stories-app-map check-stories-compile check-stories-import
+.PHONY: check-stories check-stories-verify check-stories-steps check-stories-app-map check-stories-compile check-stories-import

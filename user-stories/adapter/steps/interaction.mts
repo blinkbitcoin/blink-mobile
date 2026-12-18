@@ -12,7 +12,7 @@ import {
   text,
   type,
   When,
-} from '../../../tools/story-contract/src/dsl/index.mts';
+} from '@blinkbitcoin/story-contract/dsl';
 import { appString } from '../app-strings.mts';
 
 const tapText = (label: string) => [tap(text(label))];

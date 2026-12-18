@@ -13,13 +13,13 @@ import {
   text,
   textMatches,
   type,
-} from '../../../tools/story-contract/src/dsl/index.mts';
+} from '@blinkbitcoin/story-contract/dsl';
 import {
   emptyAppMap,
   i18nStringCatalog,
   jsonAppMap,
   stepTester,
-} from '../../../tools/story-contract/src/testing/index.mts';
+} from '@blinkbitcoin/story-contract/testing';
 import appMap from '../app-map.mts';
 import strings from '../app-strings.mts';
 import screens from './screens.mts';

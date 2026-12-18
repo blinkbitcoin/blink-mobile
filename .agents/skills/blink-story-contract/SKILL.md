@@ -5,7 +5,7 @@ description: Author, simplify, and canonically express Blink user stories so the
 
 # Blink Story Contract — Authoring & Deterministic Matcher Skill
 
-This skill defines the **canonical Gherkin vocabulary**, **simplification rules**, and **deterministic step-matcher conventions** for `user-stories/` and `tools/story-contract/` in `blink-mobile`.
+This skill extends the shared `story-contract` skill (`blinkbitcoin/shared-workflows/plugins/story-contract`) with Blink Mobile's **canonical Gherkin vocabulary**, **simplification rules**, and **deterministic step-matcher conventions** for `user-stories/` powered by `@blinkbitcoin/story-contract`.
 
 The goal: every user story compiles **1:1 and deterministically** (no LLM guesswork) into a Maestro E2E flow that verifies real app behavior on the Android emulator against the local Galoy backend + Breez Spark regtest.
 

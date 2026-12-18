@@ -1,3 +1,0 @@
-#!/bin/sh
-# A stand-in for git in the end-to-end tests; fake-git.mts holds the behaviour.
-exec node "$(dirname "$0")/fake-git.mts" "$@"

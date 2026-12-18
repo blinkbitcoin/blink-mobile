@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseFixtureCatalog } from '../../../tools/story-contract/src/domain/fixture-catalog.mts';
+import { parseFixtureCatalog } from '@blinkbitcoin/story-contract/fixture-catalog';
 import catalog from './catalog.mts';
 import { blinkFixtures } from './fixtures.mts';
 

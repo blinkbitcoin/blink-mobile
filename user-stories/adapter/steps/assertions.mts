@@ -14,7 +14,7 @@ import {
   tap,
   text,
   textMatches,
-} from '../../../tools/story-contract/src/dsl/index.mts';
+} from '@blinkbitcoin/story-contract/dsl';
 import { appString } from '../app-strings.mts';
 import { composedText } from '../composed-text.mts';
 

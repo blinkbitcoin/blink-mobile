@@ -5,7 +5,7 @@ import {
   Given,
   runFixture,
   setDevSwitch,
-} from '../../../tools/story-contract/src/dsl/index.mts';
+} from '@blinkbitcoin/story-contract/dsl';
 
 const custodial = fixture('account', { kind: 'custodial' });
 /**

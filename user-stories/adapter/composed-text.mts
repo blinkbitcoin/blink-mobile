@@ -2,13 +2,8 @@
 // (`${LL.common.language()}: ${value}`) or a fee tier's "Priority ~ 10m": no one string has
 // it, so a step finds it by its fixed head (textStartsWith) and its value (textMatches),
 // each checked against the app's strings. Text the app has whole is found as it is.
-import {
-  type Selector,
-  text,
-  textMatches,
-  textStartsWith,
-} from '../../tools/story-contract/src/dsl/index.mts';
-import { i18nStringCatalog } from '../../tools/story-contract/src/testing/index.mts';
+import { type Selector, text, textMatches, textStartsWith } from '@blinkbitcoin/story-contract/dsl';
+import { i18nStringCatalog } from '@blinkbitcoin/story-contract/testing';
 import en from './app-strings.mts';
 
 /** How the app joins a label to its value. */

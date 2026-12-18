@@ -3,7 +3,7 @@
 // names stories give a screen, its landmarks, what reaching it needs, and the kinds of
 // account its path holds for (story-contract namespaces). Every route it names must be one
 // the navigators declare, and every text a translation key the app has.
-import type { Action, Selector } from '../../../tools/story-contract/src/dsl/index.mts';
+import type { Action, Selector } from '@blinkbitcoin/story-contract/dsl';
 
 export type ScreenOverride = {
   readonly titles: readonly string[];

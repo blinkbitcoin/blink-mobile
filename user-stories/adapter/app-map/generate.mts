@@ -3,8 +3,8 @@
 // controls each screen hosts, and the hand-written overlay (app-map.overrides.json).
 // `node user-stories/adapter/app-map/main.mts` writes user-stories/adapter/app-map.json;
 // `--check` fails when it is not what the source gives (make ci).
-import type { AppMapData } from '../../../tools/story-contract/src/dsl/index.mts';
-import { jsonAppMap } from '../../../tools/story-contract/src/testing/index.mts';
+import type { AppMapData } from '@blinkbitcoin/story-contract/dsl';
+import { jsonAppMap } from '@blinkbitcoin/story-contract/testing';
 import { parseModule } from './ast.mts';
 import { buildAppMap, edgesOf, hostsOf } from './build.mts';
 import { importDistances, moduleGraph, type SourceReader } from './modules.mts';

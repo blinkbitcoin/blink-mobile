@@ -157,7 +157,7 @@ appId: ${APP_ID}
       true: ${output.account.kind == 'non-custodial'}
     commands:
       - runScript:
-          file: ../../../tools/story-contract/maestro/run-fixture.js
+          file: ../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
           env:
             FIXTURE: dev-switch
             FIXTURE_PARAMS: '{"name":"non-custodial","on":"true"}'
@@ -166,7 +166,7 @@ appId: ${APP_ID}
       # Avoid api.blink.sv regionCheck rate-limiting during parallel E2E runs; stories that
       # test region restrictions override restrictedRegion explicitly afterward.
       - runScript:
-          file: ../../../tools/story-contract/maestro/run-fixture.js
+          file: ../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
           env:
             FIXTURE: dev-switch
             FIXTURE_PARAMS: '{"name":"region-gate","on":"false"}'

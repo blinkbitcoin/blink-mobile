@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { FixtureParams } from '../../../tools/story-contract/src/dsl/index.mts';
+import type { FixtureParams } from '@blinkbitcoin/story-contract/dsl';
 import { accountFixture } from './account.mts';
 import type { Backend } from './backend.mts';
 import { devSwitchFixture } from './dev-switch.mts';
