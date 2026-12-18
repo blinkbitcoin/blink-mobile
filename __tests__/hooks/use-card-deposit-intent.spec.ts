@@ -176,11 +176,13 @@ describe("useCardDepositIntentStatus", () => {
   const mockStartPolling = jest.fn()
   const mockStopPolling = jest.fn()
 
+  const mockRefetch = jest.fn()
   const answerWith = (intent: Record<string, unknown> | null | undefined) =>
     mockUseIntentQuery.mockReturnValue({
       data: intent === undefined ? undefined : { cardCollateralDepositIntent: intent },
       startPolling: mockStartPolling,
       stopPolling: mockStopPolling,
+      refetch: mockRefetch,
     })
 
   const intentAt = (
@@ -205,10 +207,11 @@ describe("useCardDepositIntentStatus", () => {
       expect.objectContaining({ skip: true }),
     )
     expect(mockStartPolling).not.toHaveBeenCalled()
-    expect(result.current).toEqual({
+    expect(result.current).toMatchObject({
       status: undefined,
       creditedSats: undefined,
       isFinal: false,
+      readIntentId: undefined,
     })
   })
 
@@ -269,5 +272,43 @@ describe("useCardDepositIntentStatus", () => {
 
     expect(result.current.creditedSats).toBe(21420)
     expect(mockStartPolling).not.toHaveBeenCalled()
+  })
+
+  it("says which deposit it read", () => {
+    answerWith(intentAt(CardCollateralDepositIntentStatus.Pending))
+
+    const { result } = renderHook(() => useCardDepositIntentStatus("intent-1"))
+
+    expect(result.current.readIntentId).toBe("intent-1")
+  })
+
+  it("reads once more on demand, and answers nothing when the read fails", async () => {
+    answerWith(intentAt(CardCollateralDepositIntentStatus.Pending))
+    mockRefetch.mockResolvedValueOnce({
+      data: {
+        cardCollateralDepositIntent: intentAt(
+          CardCollateralDepositIntentStatus.Consumed,
+          90,
+        ),
+      },
+    })
+    const { result } = renderHook(() => useCardDepositIntentStatus("intent-1"))
+
+    await expect(result.current.read()).resolves.toEqual({
+      intentId: "intent-1",
+      status: CardCollateralDepositIntentStatus.Consumed,
+      creditedSats: 90,
+    })
+
+    mockRefetch.mockRejectedValueOnce(new Error("offline"))
+    await expect(result.current.read()).resolves.toBeUndefined()
+  })
+
+  it("reads nothing on demand while there is no deposit to follow", async () => {
+    answerWith(undefined)
+    const { result } = renderHook(() => useCardDepositIntentStatus(undefined))
+
+    await expect(result.current.read()).resolves.toBeUndefined()
+    expect(mockRefetch).not.toHaveBeenCalled()
   })
 })
