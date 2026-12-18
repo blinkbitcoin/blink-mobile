@@ -1,6 +1,7 @@
 import {
   hasSeenTransactionNoteToSelfNotice,
   markTransactionNoteToSelfNoticeSeen,
+  removeTransactionNoteToSelfNoticeSeen,
 } from "@app/self-custodial/storage/transaction-note-to-self-notice"
 
 const files = new Map<string, string>()
@@ -15,6 +16,9 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
     setItem: async (key: string, value: string) => {
       files.set(key, value)
     },
+    removeItem: async (key: string) => {
+      files.delete(key)
+    },
   },
 }))
 
@@ -25,16 +29,32 @@ describe("transaction note to self notice flag", () => {
   })
 
   it("is unseen on a fresh install, and seen once marked", async () => {
-    expect(await hasSeenTransactionNoteToSelfNotice()).toBe(false)
+    expect(await hasSeenTransactionNoteToSelfNotice("account-1")).toBe(false)
 
-    await markTransactionNoteToSelfNoticeSeen()
+    await markTransactionNoteToSelfNoticeSeen("account-1")
 
-    expect(await hasSeenTransactionNoteToSelfNotice()).toBe(true)
+    expect(await hasSeenTransactionNoteToSelfNotice("account-1")).toBe(true)
+  })
+
+  it("is kept per account", async () => {
+    await markTransactionNoteToSelfNoticeSeen("account-1")
+
+    expect(await hasSeenTransactionNoteToSelfNotice("account-2")).toBe(false)
+  })
+
+  it("is unseen again once the account's flag is removed", async () => {
+    await markTransactionNoteToSelfNoticeSeen("account-1")
+    await markTransactionNoteToSelfNoticeSeen("account-2")
+
+    await removeTransactionNoteToSelfNoticeSeen("account-1")
+
+    expect(await hasSeenTransactionNoteToSelfNotice("account-1")).toBe(false)
+    expect(await hasSeenTransactionNoteToSelfNotice("account-2")).toBe(true)
   })
 
   it("answers seen when storage can't be read, so it never nags", async () => {
     readFails = true
 
-    expect(await hasSeenTransactionNoteToSelfNotice()).toBe(true)
+    expect(await hasSeenTransactionNoteToSelfNotice("account-1")).toBe(true)
   })
 })

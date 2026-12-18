@@ -26,6 +26,8 @@ const mockReadSessionProfiles = jest.fn()
 const mockReadActiveToken = jest.fn()
 const mockRemoveBackupStateFor = jest.fn()
 const mockRemoveLostAttempts = jest.fn()
+const mockRemoveTransactionNotesToSelf = jest.fn()
+const mockRemoveTransactionNoteToSelfNoticeSeen = jest.fn()
 const mockDeleteRecoveryBundleFile = jest.fn()
 const mockRemoveRecoveryBundleState = jest.fn()
 const mockMarkAccountDeletedForRefresh = jest.fn()
@@ -80,6 +82,16 @@ jest.mock("@app/self-custodial/providers/backup-state", () => ({
 jest.mock("@app/self-custodial/storage/lost-attempts", () => ({
   ...jest.requireActual("@app/self-custodial/storage/lost-attempts"),
   removeLostAttempts: (...args: unknown[]) => mockRemoveLostAttempts(...args),
+}))
+
+jest.mock("@app/self-custodial/storage/transaction-notes-to-self", () => ({
+  removeTransactionNotesToSelf: (...args: unknown[]) =>
+    mockRemoveTransactionNotesToSelf(...args),
+}))
+
+jest.mock("@app/self-custodial/storage/transaction-note-to-self-notice", () => ({
+  removeTransactionNoteToSelfNoticeSeen: (...args: unknown[]) =>
+    mockRemoveTransactionNoteToSelfNoticeSeen(...args),
 }))
 
 jest.mock("@app/self-custodial/recovery-bundle/storage", () => ({
@@ -173,6 +185,8 @@ const resetDeleteAccountMocks = () => {
   mockClearToken.mockResolvedValue(true)
   mockRemoveBackupStateFor.mockResolvedValue(undefined)
   mockRemoveLostAttempts.mockResolvedValue(undefined)
+  mockRemoveTransactionNotesToSelf.mockReset().mockResolvedValue(undefined)
+  mockRemoveTransactionNoteToSelfNoticeSeen.mockReset().mockResolvedValue(undefined)
   mockDeleteRecoveryBundleFile.mockResolvedValue(undefined)
   mockRemoveRecoveryBundleState.mockResolvedValue(undefined)
   mockWaitForRefreshesToSettle.mockResolvedValue(undefined)
@@ -1263,5 +1277,49 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
     expect(mockCrashlyticsLog).toHaveBeenCalledWith(
       expect.stringContaining("lost attempts cleanup failed"),
     )
+  })
+})
+
+describe("useDeleteAccount, the wallet's notes to self", () => {
+  beforeEach(resetDeleteAccountMocks)
+
+  const deleteWallet = async () => {
+    const { result } = renderHook(() => useDeleteAccount())
+    let deletion: DeleteAccountResult | undefined
+    await act(async () => {
+      deletion = await result.current.deleteWallet(TEST_SC_ACCOUNT_ID)
+    })
+    return deletion
+  }
+
+  it("erases the notes to self and the popup flag once the seed is gone", async () => {
+    await deleteWallet()
+
+    expect(mockRemoveTransactionNotesToSelf).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID)
+    expect(mockRemoveTransactionNoteToSelfNoticeSeen).toHaveBeenCalledWith(
+      TEST_SC_ACCOUNT_ID,
+    )
+    expect(mockRemoveTransactionNotesToSelf.mock.invocationCallOrder[0]).toBeGreaterThan(
+      mockDeleteMnemonicForAccount.mock.invocationCallOrder[0],
+    )
+  })
+
+  it("keeps them when the seed could not be deleted and the wallet stays", async () => {
+    mockDeleteMnemonicForAccount.mockResolvedValue(false)
+
+    await deleteWallet()
+
+    expect(mockRemoveTransactionNotesToSelf).not.toHaveBeenCalled()
+    expect(mockRemoveTransactionNoteToSelfNoticeSeen).not.toHaveBeenCalled()
+  })
+
+  it("does not fail the delete when the notes to self will not go (best-effort, logged)", async () => {
+    mockRemoveTransactionNotesToSelf.mockRejectedValue(new Error("AsyncStorage down"))
+
+    expect(await deleteWallet()).toEqual({ removed: true, outcome: "logged-out" })
+    expect(mockCrashlyticsLog).toHaveBeenCalledWith(
+      expect.stringContaining("notes to self cleanup failed"),
+    )
+    expect(mockRemoveTransactionNoteToSelfNoticeSeen).toHaveBeenCalled()
   })
 })
