@@ -2787,7 +2787,7 @@
     "message": "Boodskap",
     "address": "Adres",
     "stillPending": "Die transaksie is nog hangend",
-    "failedToSettle": "Hierdie transaksie kon nie afgehandel word nie"
+    "failedToSettle": "Hierdie transaksie kon nie voltooi word nie"
   },
   "FeeRatesScreen": {
     "title": "Fooitariewe",
