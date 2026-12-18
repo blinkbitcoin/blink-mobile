@@ -1,5 +1,6 @@
 /* eslint-disable camelcase */
 import {
+  Bolt11InvoiceDescription,
   ReceivePaymentMethod,
   ReceivePaymentRequest,
   type BreezSdkInterface,
@@ -26,7 +27,8 @@ type Bolt11ReceiveOptions = {
 /**
  * Every BOLT11 invoice this app mints pays the wallet that minted it, so the
  * receiver an invoice can name is never set, and the SDK generates the payment
- * hash itself.
+ * hash and its preimage itself. The description is a plain memo, as every
+ * invoice this app has minted carries.
  */
 export const bolt11ReceiveMethod = ({
   description,
@@ -34,11 +36,12 @@ export const bolt11ReceiveMethod = ({
   expirySecs,
 }: Bolt11ReceiveOptions) =>
   new ReceivePaymentMethod.Bolt11Invoice({
-    description,
+    description: new Bolt11InvoiceDescription.Memo({ memo: description }),
     amountSats,
     expirySecs,
     paymentHash: undefined,
     receiverIdentityPublicKey: undefined,
+    preimage: undefined,
   })
 
 export const createReceiveLightning = (

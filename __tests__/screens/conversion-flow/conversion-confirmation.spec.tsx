@@ -493,6 +493,42 @@ describe("conversion-confirmation-screen — self-custodial submit path", () => 
     })
   })
 
+  /** From 0.32 the provider rounds dollars down to the cent: the quote can deliver a cent
+   *  under the amount at the price, and the confirm shows what it delivers. */
+  it("shows what the self-custodial quote delivers, not the amount at the price", () => {
+    mockSelfCustodialConversion.mockReturnValue({
+      isQuoting: false,
+      hasQuoteError: false,
+      feeText: "",
+      toAmount: { amount: 9990, currency: WalletCurrency.Usd, currencyCode: "USD" },
+      adjustmentText: null,
+      canExecute: true,
+      loading: false,
+      execute: jest.fn(),
+    })
+
+    render(
+      <ContextForScreen>
+        <ConversionConfirmationScreen
+          route={{
+            key: "conversionConfirmation",
+            name: "conversionConfirmation",
+            params: {
+              fromWalletCurrency: WalletCurrency.Btc,
+              moneyAmount: {
+                amount: 10000,
+                currency: WalletCurrency.Btc,
+                currencyCode: WalletCurrency.Btc,
+              },
+            },
+          }}
+        />
+      </ContextForScreen>,
+    )
+
+    expect(screen.getByText("$9990")).toBeTruthy()
+  })
+
   it("renders the self-custodial fee row with the feeText returned by useSelfCustodialConversion", () => {
     mockSelfCustodialConversion.mockReturnValue({
       isQuoting: false,

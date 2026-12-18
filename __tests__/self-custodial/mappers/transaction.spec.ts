@@ -1,3 +1,5 @@
+import { it } from "@jest/globals"
+
 import { WalletCurrency } from "@app/graphql/generated"
 import {
   PaymentType,
@@ -7,6 +9,9 @@ import {
 import { AccountType } from "@app/types/wallet"
 
 import {
+  isCompletedOwnConversionDelivery,
+  isPendingOwnConversionSend,
+  isShownInHistory,
   mapCurrency,
   mapSelfCustodialTransaction,
   mapSelfCustodialTransactions,
@@ -47,6 +52,22 @@ jest.mock("@breeztech/breez-sdk-spark-react-native", () => {
       Token: instanceOf("Token"),
       Deposit: instanceOf("Deposit"),
       Withdraw: instanceOf("Withdraw"),
+    },
+    ConversionInfo: {
+      Amm: instanceOf("Amm"),
+      Orchestra: instanceOf("Orchestra"),
+    },
+    ConversionPurpose: {
+      OngoingPayment: instanceOf("OngoingPayment"),
+      SelfTransfer: instanceOf("SelfTransfer"),
+      AutoConversion: instanceOf("AutoConversion"),
+    },
+    ConversionStatus: {
+      Pending: 0,
+      Completed: 1,
+      Failed: 2,
+      RefundNeeded: 3,
+      Refunded: 4,
     },
   }
 })
@@ -345,5 +366,127 @@ describe("edge cases", () => {
     const result = mapSelfCustodialTransaction(payment)
 
     expect(result.paymentType).toBe(PaymentType.Onchain)
+  })
+})
+
+const SEND = 0
+const RECEIVE = 1
+const CONVERSION = { Pending: 0, Completed: 1, Failed: 2, RefundNeeded: 3, Refunded: 4 }
+
+/** A leg of a conversion as 0.32 lists it: sats sent into it, or what it delivered. */
+const conversionLeg = ({
+  paymentType = SEND,
+  purpose = "SelfTransfer",
+  status = CONVERSION.Pending,
+  provider = "Amm",
+  overallStatus,
+}: {
+  paymentType?: number
+  purpose?: "SelfTransfer" | "AutoConversion" | "OngoingPayment"
+  status?: number
+  provider?: "Amm" | "Orchestra"
+  overallStatus?: number
+} = {}): TestPayment =>
+  createPayment({
+    paymentType,
+    method: 1,
+    details: {
+      tag: "Spark",
+      inner: {
+        conversionInfo: {
+          tag: provider,
+          inner: {
+            poolId: "orchestra:quote",
+            conversionId: "conversion",
+            status,
+            fee: undefined,
+            purpose: { tag: purpose },
+          },
+        },
+      },
+    },
+    conversionDetails:
+      overallStatus === undefined
+        ? undefined
+        : { status: overallStatus, conversions: [] },
+  })
+
+describe("isPendingOwnConversionSend", () => {
+  it.each([
+    ["a transfer of the user's own still settling", conversionLeg(), true],
+    [
+      "one whose conversion settled since",
+      conversionLeg({ overallStatus: CONVERSION.Completed }),
+      false,
+    ],
+    ["one that settled", conversionLeg({ status: CONVERSION.Completed }), false],
+    [
+      "one marked for a refund",
+      conversionLeg({ status: CONVERSION.RefundNeeded }),
+      false,
+    ],
+    ["one refunded", conversionLeg({ status: CONVERSION.Refunded }), false],
+    ["one that failed", conversionLeg({ status: CONVERSION.Failed }), false],
+    [
+      "a Stable Balance sweep still settling",
+      conversionLeg({ purpose: "AutoConversion" }),
+      false,
+    ],
+    [
+      "a payment's conversion still settling",
+      conversionLeg({ purpose: "OngoingPayment" }),
+      false,
+    ],
+    ["a received payment", conversionLeg({ paymentType: RECEIVE }), false],
+    ["a cross-chain transfer", conversionLeg({ provider: "Orchestra" }), false],
+    ["a payment with no conversion", createPayment(), false],
+  ])("is %s: %s", (_label, payment, expected) => {
+    expect(isPendingOwnConversionSend(payment)).toBe(expected)
+  })
+})
+
+describe("isCompletedOwnConversionDelivery", () => {
+  it.each([
+    [
+      "a transfer of the user's own, delivered",
+      conversionLeg({ paymentType: RECEIVE, status: CONVERSION.Completed }),
+      true,
+    ],
+    [
+      "one still settling",
+      conversionLeg({ paymentType: RECEIVE, status: CONVERSION.Pending }),
+      false,
+    ],
+    [
+      "what a transfer sent",
+      conversionLeg({ paymentType: SEND, status: CONVERSION.Completed }),
+      false,
+    ],
+    [
+      "a Stable Balance sweep, delivered",
+      conversionLeg({
+        paymentType: RECEIVE,
+        purpose: "AutoConversion",
+        status: CONVERSION.Completed,
+      }),
+      false,
+    ],
+    ["a payment received from someone", createPayment({ paymentType: RECEIVE }), false],
+  ])("is %s: %s", (_label, payment, expected) => {
+    expect(isCompletedOwnConversionDelivery(payment)).toBe(expected)
+  })
+})
+
+describe("isShownInHistory", () => {
+  it("leaves out what a transfer of the user's own sent while it settles", () => {
+    expect(isShownInHistory(conversionLeg())).toBe(false)
+  })
+
+  it("shows one that settled", () => {
+    expect(isShownInHistory(conversionLeg({ status: CONVERSION.Completed }))).toBe(true)
+  })
+
+  it("shows a payment with no conversion", () => {
+    expect(isShownInHistory(createPayment())).toBe(true)
   })
 })

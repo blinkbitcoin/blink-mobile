@@ -9,5 +9,5 @@ export const useSparkNetwork = (): Network => {
   return networkForInstance(appConfig.galoyInstance.id)
 }
 
-/** False on a network with no dollar token: Staging, unless the build names one. */
+/** False on a network with no dollar token: any but mainnet (Staging runs on regtest). */
 export const useHasSparkToken = (): boolean => hasSparkTokenFor(useSparkNetwork())

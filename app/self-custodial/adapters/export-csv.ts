@@ -5,7 +5,7 @@ import {
 } from "@breeztech/breez-sdk-spark-react-native"
 
 import { getWalletInfo, listAllPayments } from "../bridge"
-import { isKnownPayment } from "../mappers/transaction"
+import { isShownInHistory } from "../mappers/transaction"
 import { buildTransactionsCsv } from "../mappers/transaction-csv"
 
 /** Resolves the base64-encoded CSV, or null when the history has nothing exportable. */
@@ -14,7 +14,7 @@ export type BuildTransactionsCsvBase64 = () => Promise<string | null>
 /** Failed attempts never enter a custodial CSV (the ledger does not record them) and
  *  the history screen hides them, so the export skips them too. */
 const isExportable = (payment: Payment): boolean =>
-  payment.status !== PaymentStatus.Failed && isKnownPayment(payment)
+  payment.status !== PaymentStatus.Failed && isShownInHistory(payment)
 
 /**
  * Self-custodial CSV export: the phone is the source of truth, so the CSV is built

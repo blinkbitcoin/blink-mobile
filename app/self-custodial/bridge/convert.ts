@@ -14,7 +14,7 @@ import {
   type Payment,
 } from "@breeztech/breez-sdk-spark-react-native"
 
-import { toUsdMoneyAmount } from "@app/types/amounts"
+import { toBtcMoneyAmount, toUsdMoneyAmount } from "@app/types/amounts"
 import { reportError } from "@app/utils/error-logging"
 import { logBreadcrumb } from "@app/utils/error-reporting"
 import {
@@ -38,6 +38,7 @@ import {
   measurementGeneration,
   measureSettlement,
   ScEvent,
+  type ScEventParams,
 } from "../measurement"
 import {
   lostAttemptsFor,
@@ -49,6 +50,7 @@ import {
 import {
   CODES_RAISED_BEFORE_DISPATCH,
   findLostConversion,
+  findPendingOwnConversion,
   isDeliveryOfOwnConversion,
   isAboutAmount,
   isAboutDelivered,
@@ -59,7 +61,11 @@ import {
   type LostConversionLook,
   type LostSendLookup,
 } from "../payment-details/lost-send"
-import { classifySdkError } from "../sdk-error"
+import {
+  classifySdkError,
+  isPriceMovedRefusal,
+  SelfCustodialErrorCode,
+} from "../sdk-error"
 
 import { buildConversionType, fetchConversionLimits } from "./limits"
 import { fetchUsdbBalance, fetchUsdbDecimals } from "./token-balance"
@@ -88,6 +94,17 @@ class ConvertError extends Error {
   ) {
     super(message)
   }
+}
+
+/** The SDK refused the quote as the price moved, before anything went out: counted,
+ *  not reported as an error. */
+const reportPriceMoved = (
+  startedIn: number,
+  telemetry: ScEventParams,
+  attempt: "1" | "2",
+): void => {
+  logBreadcrumb(`[Convert] quote refused, price moved (attempt=${attempt})`)
+  measureIn(startedIn, ScEvent.ConversionPriceMoved, { ...telemetry, attempt })
 }
 
 const recordConvertError = (err: unknown, params: ConvertParams, where: string): void => {
@@ -227,6 +244,9 @@ const projectInputMinIntoDestination = (
   return Math.ceil(minFromAmount * uiRate * safetyMultiplier)
 }
 
+/** What a conversion is refused with when no quote fits the amount entered. */
+const NO_QUOTE_WITHIN_INPUT_MESSAGE = "No conversion quote fits the amount entered"
+
 /**
  * Exact-input algorithm: discovery -> final -> optional correction.
  * Breez only accepts a destination amount and rejects `FeesIncluded`
@@ -302,7 +322,33 @@ const prepareConversion = async (
     direction: params.direction,
     destinationAmount: correctedTarget,
   })
-  return { prepared: corrected, tokenDecimals }
+  const correctedAmountIn = BigInt(toNumber(corrected.conversionEstimate?.amountIn ?? 0n))
+  if (correctedAmountIn <= inputAmount) return { prepared: corrected, tokenDecimals }
+
+  /**
+   * From 0.32 the provider rounds a dollar output down to the cent, so a correction can
+   * still ask for one step more than the input holds, which the send then refuses as
+   * insufficient funds. Asking for one output step less lands within it, as the
+   * correction did before.
+   */
+  const outputStep =
+    params.direction === ConvertDirection.BtcToUsd
+      ? BigInt(centsToTokenBaseUnits(1, tokenDecimals))
+      : 1n
+  const steppedDownTarget = correctedTarget - outputStep
+  /** No quote spends more than the input: one that cannot step down, or still asks for
+   *  more once it has, is not offered, and the confirm asks for a new one. */
+  if (steppedDownTarget <= 0n) throw new Error(NO_QUOTE_WITHIN_INPUT_MESSAGE)
+  const steppedDown = await prepareConversionWithDestination(sdk, {
+    direction: params.direction,
+    destinationAmount: steppedDownTarget,
+  }).catch(() => undefined)
+  const steppedDownAmountIn = BigInt(
+    toNumber(steppedDown?.conversionEstimate?.amountIn ?? 0n),
+  )
+  const isWithinInput = steppedDown !== undefined && steppedDownAmountIn <= inputAmount
+  if (!isWithinInput) throw new Error(NO_QUOTE_WITHIN_INPUT_MESSAGE)
+  return { prepared: steppedDown, tokenDecimals }
 }
 
 /**
@@ -310,20 +356,24 @@ const prepareConversion = async (
  * call that sends it. Conversions go out one at a time, so a call that never comes back
  * would otherwise hold every later one, auto-convert's and the user's alike, until the app
  * restarts. Only the wait is bounded: the call is left running, as cancelling SDK work
- * can wedge it. The quote's few calls answer within seconds; the send's waits for the swap
- * to complete, which the SDK itself gives up on after 30 seconds by default
- * (`completionTimeoutSecs`), and one past this bound goes down the path of a conversion
- * whose outcome was lost, looked for before anything converts again.
+ * can wedge it. The quote's few calls answer within seconds; the send's waits for the
+ * conversion to complete, which the SDK gives up on by itself: from 0.32 it waits up to
+ * `completionTimeoutSecs` (60 seconds by default) for the provider to settle the order,
+ * up to 15 seconds to read what was delivered, and up to `completionTimeoutSecs` again for
+ * the delivery, 135 seconds past the work before it. This bound outlasts that by the 45
+ * seconds it left before 0.32, when the SDK waited 30 + 15 seconds, so the SDK still
+ * answers first and one past this bound still goes down the path of a conversion whose
+ * outcome was lost, looked for before anything converts again.
  *
  * The turn ends at this bound while the send may still be running in the SDK. What keeps
  * the next conversion from going out over it is the lost conversion's delivery window
  * (`LOST_CONVERSION_DELIVERY_WINDOW_MS`), counted from here, which has to outlast what
- * is left of that call. It does by far while the SDK gives up its swap wait at 30
- * seconds: a change to this bound, to the window or to `completionTimeoutSecs` has to keep
- * it so.
+ * is left of that call, and past the window a conversion of the user's that the SDK
+ * still holds pending: a change to this bound, to the window or to
+ * `completionTimeoutSecs` has to keep it so.
  */
 const CONVERSION_QUOTE_TIMEOUT_MS = 60_000
-const CONVERSION_SEND_TIMEOUT_MS = 90_000
+const CONVERSION_SEND_TIMEOUT_MS = 180_000
 
 const OUTCOME_UNKNOWN_MESSAGE = "Conversion outcome unknown"
 const HISTORY_UNAVAILABLE_MESSAGE = "Wallet history unavailable"
@@ -608,6 +658,65 @@ const executePrepared = (
   })
 }
 
+/**
+ * Sends a quoted conversion, and once more when the SDK refused its own quote. From 0.32
+ * the SDK prices the conversion again at the send, quotes it, and refuses the quote
+ * before the deposit when it would deliver less than asked ("The price moved",
+ * `token_conversion/orchestra.rs`), so nothing went out. The provider's fee and price
+ * move within seconds, which refused two of four transfers on mainnet, where up to 0.31
+ * one slide converted. Sent again, it is priced and quoted afresh, as a second slide
+ * would be; refused again, the user is told and slides on a new quote.
+ */
+const sendConversion = async (
+  sdk: BreezSdkInterface,
+  prepared: PrepareSendPaymentResponse,
+  onQuoteRefused: (err: unknown) => void,
+) => {
+  const send = () =>
+    withTimeout(
+      sdk.sendPayment(SendPaymentRequest.create({ prepareResponse: prepared })),
+      CONVERSION_SEND_TIMEOUT_MS,
+      "Conversion send",
+    )
+  try {
+    return await send()
+  } catch (err) {
+    const isQuoteRefused = classifySdkError(err) === SelfCustodialErrorCode.QuoteMoved
+    if (!isQuoteRefused) throw err
+    onQuoteRefused(err)
+    return send()
+  }
+}
+
+/** What a conversion refused before it went out is told with: a quote refused again as
+ *  the price moved has its own code, for the screen to say so and quote again; the rest
+ *  are told in the SDK's words. */
+const refusedBeforeDispatchCodeOf = (
+  errorCode: SelfCustodialErrorCode,
+): ConvertErrorCode | undefined =>
+  errorCode === SelfCustodialErrorCode.QuoteMoved
+    ? ConvertErrorCode.PriceMoved
+    : undefined
+
+/**
+ * Past a lost conversion's window, a conversion the SDK still holds pending may deliver
+ * yet: from 0.32 the SDK settles one in the background once it stops waiting for it.
+ * "pending" when it holds one, "unknown" when the history could not be read to tell, and
+ * "none" when it holds none or the window is still open, where the delivery's own look
+ * decides.
+ */
+const pendingOwnConversionPast = async (
+  sdk: BreezSdkInterface,
+  lost: LostConversion,
+  isWithinWindow: boolean,
+): Promise<"none" | "pending" | "unknown"> => {
+  if (isWithinWindow) return "none"
+  const pending = await findPendingOwnConversion({ sdk, lost })
+  if (pending.status === "found") return "pending"
+  if (pending.status === "unreadable") return "unknown"
+  return "none"
+}
+
 /** The conversion itself, alone among the wallet's conversions. */
 const convertAfterEarlierConversions = async (
   sdk: BreezSdkInterface,
@@ -668,6 +777,14 @@ const convertAfterEarlierConversions = async (
      *  in the middle of. Read once, so that what the look takes and what not finding
      *  means agree. */
     const isWithinWindow = canStillDeliver(earlier.lastAttemptAtMs)
+    /** Asked before the delivery is looked for: the SDK labels a delivery it has taken in
+     *  before it marks what was sent settled (`settle_delivered`), so one that settles
+     *  between the two looks is still found. A delivery the wallet has not taken in yet
+     *  as the order settles is not. */
+    const pendingPastWindow = await pendingOwnConversionPast(sdk, earlier, isWithinWindow)
+    if (pendingPastWindow === "pending") {
+      return failed(OUTCOME_UNKNOWN_MESSAGE, ConvertErrorCode.EarlierConversionPending)
+    }
     const lookup = await findLostConversion({
       sdk,
       lost: earlier,
@@ -745,6 +862,11 @@ const convertAfterEarlierConversions = async (
     if (isWithinWindow) {
       return failed(OUTCOME_UNKNOWN_MESSAGE, ConvertErrorCode.EarlierConversionPending)
     }
+    /** Not found past it, while the SDK may still hold it pending, the history unread to
+     *  tell: nothing goes out on that. A delivery found above settles it as before. */
+    if (pendingPastWindow === "unknown") {
+      return failed(OUTCOME_UNKNOWN_MESSAGE, ConvertErrorCode.OutcomeUnknown)
+    }
   }
   /** What was decided before the turn came is asked again now, when no other conversion
    *  in the wallet can go out. The user confirmed theirs against a balance that one of
@@ -821,10 +943,8 @@ const convertAfterEarlierConversions = async (
   }
 
   try {
-    const response = await withTimeout(
-      sdk.sendPayment(SendPaymentRequest.create({ prepareResponse: prepared })),
-      CONVERSION_SEND_TIMEOUT_MS,
-      "Conversion send",
+    const response = await sendConversion(sdk, prepared, () =>
+      reportPriceMoved(startedIn, swapTelemetry, "1"),
     )
     /** Answered, it leaves nothing to look for: taken back before anything else is
      *  stored. */
@@ -855,7 +975,9 @@ const convertAfterEarlierConversions = async (
   } catch (err) {
     /** When its outcome was lost: a swap that ran late in a long call delivers from then. */
     const lostAtLaunchMs = performance.now()
-    recordConvertError(err, params, "executePrepared")
+    /** Refused again after the retry: counted, not reported as an error. */
+    if (isPriceMovedRefusal(err)) reportPriceMoved(startedIn, swapTelemetry, "2")
+    else recordConvertError(err, params, "executePrepared")
     const errorCode = classifySdkError(err)
     const reportSwapFailed = () =>
       measureIn(startedIn, ScEvent.SwapFailed, {
@@ -865,7 +987,10 @@ const convertAfterEarlierConversions = async (
 
     if (CODES_RAISED_BEFORE_DISPATCH.has(errorCode)) {
       reportSwapFailed()
-      return failed(err instanceof Error ? err.message : `Conversion failed: ${err}`)
+      return failed(
+        err instanceof Error ? err.message : `Conversion failed: ${err}`,
+        refusedBeforeDispatchCodeOf(errorCode),
+      )
     }
 
     /** Looked for together with the lost conversion it was let through past, from the
@@ -899,8 +1024,16 @@ const toConvertQuote = (
   const estimate = prepared.conversionEstimate
   if (!estimate) return null
   const feeCents = tokenBaseUnitsToCents(toNumber(estimate.fee), tokenDecimals)
+  /** From 0.32 the provider rounds a dollar output down to the cent, so what the quote
+   *  delivers can be a cent under the amount entered: the confirm shows the quote's. */
+  const amountOut = toNumber(estimate.amountOut)
+  const toAmount =
+    params.direction === ConvertDirection.BtcToUsd
+      ? toUsdMoneyAmount(tokenBaseUnitsToCents(amountOut, tokenDecimals))
+      : toBtcMoneyAmount(amountOut)
   return {
     feeAmount: toUsdMoneyAmount(feeCents),
+    toAmount,
     amountAdjustment: mapAmountAdjustment(estimate.amountAdjustment),
     execute: (options) =>
       executePrepared(sdk, { prepared, estimate, startedIn, params, ...options }),
