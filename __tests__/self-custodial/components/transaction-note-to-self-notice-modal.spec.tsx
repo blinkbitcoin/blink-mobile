@@ -2,6 +2,7 @@ import React from "react"
 import { render } from "@testing-library/react-native"
 
 import { TransactionNoteToSelfNoticeModal } from "@app/self-custodial/components/transaction-note-to-self-notice-modal"
+import { NoteToSelfNotice } from "@app/types/transaction-note-to-self"
 
 jest.mock("@app/i18n/i18n-react", () => ({
   useI18nContext: () => ({
@@ -9,14 +10,24 @@ jest.mock("@app/i18n/i18n-react", () => ({
       TransactionDetailScreen: {
         noteToSelfNoticeTitle: () => "Your note stays on this phone",
         noteToSelfNoticeBody: () => "If you reinstall the app, they will all be lost.",
+        noteToSelfNoticeTurnOnBackup: () => "Turn on backup",
+        noteToSelfNoticeBackedUpTitle: () => "Your notes are backed up",
+        noteToSelfNoticeBackedUpBody: ({ provider }: { provider: string }) =>
+          `They're saved on this phone and in your ${provider} backup, so they come back when you restore your wallet.`,
       },
       common: { okay: () => "Okay", close: () => "Close" },
+      BackupScreen: {
+        BackupMethod: {
+          appleICloud: () => "Apple iCloud",
+          googleDrive: () => "Google Drive",
+        },
+      },
     },
   }),
 }))
 
 jest.mock("@rn-vui/themed", () => {
-  const colors = { accent: "#fc5805", textOnBackground: "#000" }
+  const colors = { accent: "#fc5805", success: "#00a700", textOnBackground: "#000" }
   return {
     makeStyles:
       (fn: (theme: { colors: Record<string, string> }) => Record<string, object>) => () =>
@@ -42,7 +53,10 @@ type ModalProps = {
   image: React.ReactElement
   primaryButtonTitle: string
   primaryButtonOnPress: () => void
+  secondaryButtonTitle?: string
+  secondaryButtonOnPress?: () => void
   toggleModal: () => void
+  onModalHide: () => void
 }
 let mockModalProps: ModalProps | undefined
 jest.mock("@app/components/custom-modal/custom-modal", () => ({
@@ -53,33 +67,106 @@ jest.mock("@app/components/custom-modal/custom-modal", () => ({
   },
 }))
 
+const modal = () => {
+  if (!mockModalProps) throw new Error("not rendered")
+  return mockModalProps
+}
+
 describe("TransactionNoteToSelfNoticeModal", () => {
   const onDismiss = jest.fn()
+  const onTurnOnBackup = jest.fn()
+  const renderNotice = (notice: NoteToSelfNotice | null) =>
+    render(
+      <TransactionNoteToSelfNoticeModal
+        notice={notice}
+        onDismiss={onDismiss}
+        onTurnOnBackup={onTurnOnBackup}
+      />,
+    )
+
   beforeEach(() => {
-    onDismiss.mockClear()
+    jest.clearAllMocks()
     mockModalProps = undefined
   })
 
-  it("is the standard info popup with Figma's copy and a 52 info icon", () => {
-    render(<TransactionNoteToSelfNoticeModal isVisible onDismiss={onDismiss} />)
+  describe("without a cloud backup", () => {
+    it("is Figma's popup: title, body, Turn on backup and Close, a 52 accent info icon", () => {
+      renderNotice(NoteToSelfNotice.OnThisPhone)
 
-    expect(mockModalProps?.isVisible).toBe(true)
-    expect(mockModalProps?.title).toBe("Your note stays on this phone")
-    expect(mockModalProps?.body.props.children).toBe(
-      "If you reinstall the app, they will all be lost.",
-    )
-    expect(mockModalProps?.primaryButtonTitle).toBe("Okay")
-    expect(mockIcon).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "info", size: 52 }),
-    )
+      expect(modal().isVisible).toBe(true)
+      expect(modal().title).toBe("Your note stays on this phone")
+      expect(modal().body.props.children).toBe(
+        "If you reinstall the app, they will all be lost.",
+      )
+      expect(modal().primaryButtonTitle).toBe("Turn on backup")
+      expect(modal().secondaryButtonTitle).toBe("Close")
+      expect(mockIcon).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "info", size: 52, color: "#fc5805" }),
+      )
+    })
+
+    it("closes on Close and on the corner X, opening nothing", () => {
+      renderNotice(NoteToSelfNotice.OnThisPhone)
+
+      modal().secondaryButtonOnPress?.()
+      modal().toggleModal()
+      modal().onModalHide()
+
+      expect(onDismiss).toHaveBeenCalledTimes(2)
+      expect(onTurnOnBackup).not.toHaveBeenCalled()
+    })
+
+    it("closes on Turn on backup, then hands over once the popup has gone", () => {
+      renderNotice(NoteToSelfNotice.OnThisPhone)
+
+      modal().primaryButtonOnPress()
+      expect(onDismiss).toHaveBeenCalledTimes(1)
+      expect(onTurnOnBackup).not.toHaveBeenCalled()
+
+      modal().onModalHide()
+      modal().onModalHide()
+      expect(onTurnOnBackup).toHaveBeenCalledTimes(1)
+    })
   })
 
-  it("closes on Okay and on the corner X", () => {
-    render(<TransactionNoteToSelfNoticeModal isVisible onDismiss={onDismiss} />)
+  describe("with a cloud backup", () => {
+    it("is Figma's popup: title, body with the iOS provider, Okay only, a 52 green cloud", () => {
+      renderNotice(NoteToSelfNotice.BackedUp)
 
-    mockModalProps?.primaryButtonOnPress()
-    mockModalProps?.toggleModal()
+      expect(modal().title).toBe("Your notes are backed up")
+      expect(modal().body.props.children).toBe(
+        "They're saved on this phone and in your Apple iCloud backup, so they come back when you restore your wallet.",
+      )
+      expect(modal().primaryButtonTitle).toBe("Okay")
+      expect(modal().secondaryButtonTitle).toBeUndefined()
+      expect(mockIcon).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "cloud", size: 52, color: "#00a700" }),
+      )
+    })
 
-    expect(onDismiss).toHaveBeenCalledTimes(2)
+    it("closes on Okay", () => {
+      renderNotice(NoteToSelfNotice.BackedUp)
+
+      modal().primaryButtonOnPress()
+      modal().onModalHide()
+
+      expect(onDismiss).toHaveBeenCalledTimes(1)
+      expect(onTurnOnBackup).not.toHaveBeenCalled()
+    })
+  })
+
+  it("is hidden with no popup, keeping the last one's content while it animates out", () => {
+    const { rerender } = renderNotice(NoteToSelfNotice.BackedUp)
+
+    rerender(
+      <TransactionNoteToSelfNoticeModal
+        notice={null}
+        onDismiss={onDismiss}
+        onTurnOnBackup={onTurnOnBackup}
+      />,
+    )
+
+    expect(modal().isVisible).toBe(false)
+    expect(modal().title).toBe("Your notes are backed up")
   })
 })

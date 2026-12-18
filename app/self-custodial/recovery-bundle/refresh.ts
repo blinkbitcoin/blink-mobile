@@ -254,6 +254,31 @@ const withCloudBundleLock = <T>(
   )
 }
 
+/**
+ * Runs other cloud work for the account (the notes to self backup) under the same lock and
+ * deletion barrier as the bundle: one cloud operation at a time per account and network, none
+ * once the account is marked deleted, and deletion waits for it.
+ */
+export const withAccountCloudLock = withCloudBundleLock
+
+/** Whether the account has been marked deleted: work past the lock checks it before writing. */
+export const isAccountDeletedForRefresh = (accountId: string): boolean =>
+  deletedAccounts.has(accountId)
+
+type BundleCloudSyncedListener = (accountId: string, network: Network) => void
+
+const bundleCloudSyncedListeners = new Set<BundleCloudSyncedListener>()
+
+/** Told after each confirmed bundle upload: the cloud is reachable for the account again. */
+export const onRecoveryBundleCloudSynced = (
+  listener: BundleCloudSyncedListener,
+): (() => void) => {
+  bundleCloudSyncedListeners.add(listener)
+  return () => {
+    bundleCloudSyncedListeners.delete(listener)
+  }
+}
+
 const uploadSavedBundle = async (
   accountId: string,
   network: Network,
@@ -285,6 +310,7 @@ const uploadSavedBundle = async (
   }
 
   await markCloudSynced(accountId, network, metadata.bundleCreatedAt)
+  bundleCloudSyncedListeners.forEach((listener) => listener(accountId, network))
   return true
 }
 

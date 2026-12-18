@@ -32,6 +32,9 @@ export type StoredNoteToSelf = { text: string; updatedAt: number }
 export type TransactionNotesToSelf = {
   /** Raised by every save, in the same write as the note. */
   version: number
+  /** The version the cloud backup last confirmed holding. Absent until the first sync, so
+   *  that one downloads whatever an earlier install left there. */
+  cloudSyncedVersion?: number
   notes: Record<string, StoredNoteToSelf>
 }
 
@@ -54,13 +57,20 @@ const isStoredNoteToSelf = (value: unknown): value is StoredNoteToSelf =>
   typeof value.updatedAt === "number" &&
   Number.isFinite(value.updatedAt)
 
+const isVersion = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0
+
 const isTransactionNotesToSelf = (value: unknown): value is TransactionNotesToSelf =>
   isRecord(value) &&
-  typeof value.version === "number" &&
-  Number.isInteger(value.version) &&
-  value.version >= 0 &&
-  isRecord(value.notes) &&
-  Object.values(value.notes).every(isStoredNoteToSelf)
+  isVersion(value.version) &&
+  (value.cloudSyncedVersion === undefined || isVersion(value.cloudSyncedVersion)) &&
+  isRecordOfNotesToSelf(value.notes)
+
+/** A map of payment ids to stored notes, as kept here and in the cloud backup. */
+export const isRecordOfNotesToSelf = (
+  value: unknown,
+): value is Record<string, StoredNoteToSelf> =>
+  isRecord(value) && Object.values(value).every(isStoredNoteToSelf)
 
 /** Plain text by payment, as saved before notes carried a time: they count as the oldest. */
 const isUntimedNotesToSelf = (value: unknown): value is Record<string, string> =>
@@ -190,6 +200,47 @@ const enqueue = <T>(accountId: string, task: () => Promise<T>): Promise<T> => {
   return next
 }
 
+type SavedListener = (accountId: string) => void
+
+const savedListeners = new Set<SavedListener>()
+
+/** Told after each note the user saves, so the cloud backup can follow. */
+export const onTransactionNoteToSelfSaved = (listener: SavedListener): (() => void) => {
+  savedListeners.add(listener)
+  return () => {
+    savedListeners.delete(listener)
+  }
+}
+
+/** Encrypts and stores the account's notes, making the key on the first write. Whether it
+ *  was stored; never throws. Keeps the session copy in step and drops any read in flight. */
+const persist = async (
+  accountId: string,
+  existingKey: string | undefined,
+  notesToSelf: TransactionNotesToSelf,
+): Promise<boolean> => {
+  try {
+    let key = existingKey
+    if (!key) {
+      key = generateRandomHexKey()
+      const written = await secureWrite(
+        keySlotFor(accountId),
+        key,
+        ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+      )
+      if (!written) return false
+    }
+    const encrypted = encryptAesGcm(JSON.stringify(notesToSelf), key)
+    await AsyncStorage.setItem(fileKeyFor(accountId), JSON.stringify(encrypted))
+    pendingReads.delete(accountId)
+    cache.set(accountId, notesToSelf)
+    return true
+  } catch (err) {
+    recordAppError(toError(err, "Transaction notes to self write failed"))
+    return false
+  }
+}
+
 /** Later than the note's last change even if the clock went back, so this edit stays the newer one. */
 const nextUpdatedAt = (previous: StoredNoteToSelf | undefined): number =>
   Math.max(Date.now(), (previous?.updatedAt ?? 0) + 1)
@@ -223,26 +274,72 @@ export const writeTransactionNoteToSelf = (
       },
     }
 
-    try {
-      let key = read.key
-      if (!key) {
-        key = generateRandomHexKey()
-        const written = await secureWrite(
-          keySlotFor(accountId),
-          key,
-          ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-        )
-        if (!written) return false
-      }
-      const encrypted = encryptAesGcm(JSON.stringify(notesToSelf), key)
-      await AsyncStorage.setItem(fileKeyFor(accountId), JSON.stringify(encrypted))
-      pendingReads.delete(accountId)
-      cache.set(accountId, notesToSelf)
-      return true
-    } catch (err) {
-      recordAppError(toError(err, "Transaction notes to self write failed"))
-      return false
-    }
+    const stored = await persist(accountId, read.key, notesToSelf)
+    if (stored) savedListeners.forEach((listener) => listener(accountId))
+    return stored
+  })
+
+/** Whether the cloud backup is owed a sync: never synced on this install, or saved since. */
+export const isTransactionNotesToSelfSyncDue = (notesToSelf: TransactionNotesToSelf) =>
+  notesToSelf.cloudSyncedVersion === undefined ||
+  notesToSelf.version > notesToSelf.cloudSyncedVersion
+
+/** Per payment, the newer edit wins; a tie keeps this device's. Markers count as edits. */
+export const mergeTransactionNotesToSelf = (
+  local: Record<string, StoredNoteToSelf>,
+  remote: Record<string, StoredNoteToSelf>,
+): Record<string, StoredNoteToSelf> => {
+  const merged = { ...local }
+  Object.entries(remote).forEach(([txId, note]) => {
+    const own = Object.prototype.hasOwnProperty.call(local, txId)
+      ? local[txId]
+      : undefined
+    if (!own || note.updatedAt > own.updatedAt) merged[txId] = note
+  })
+  return merged
+}
+
+/**
+ * Merges the cloud backup's notes into this device's and stores the result, raising the
+ * version when the cloud brought something new. Answers what an upload should carry, or
+ * undefined when the notes can't be read or written, or `isCancelled` says to stop (the
+ * account is being deleted). Queued with the saves, so none of them is lost to the merge.
+ */
+export const mergeCloudTransactionNotesToSelf = (
+  accountId: string,
+  cloudNotes: Record<string, StoredNoteToSelf>,
+  isCancelled: () => boolean,
+): Promise<TransactionNotesToSelf | undefined> =>
+  enqueue(accountId, async () => {
+    const read = await readWithKey(accountId)
+    if (read.status === "unavailable" || isCancelled()) return undefined
+
+    const current = read.notesToSelf
+    const notes = mergeTransactionNotesToSelf(current.notes, cloudNotes)
+    const isChanged = Object.keys(notes).some(
+      (txId) => notes[txId] !== current.notes[txId],
+    )
+    if (!isChanged) return current
+
+    const merged = { ...current, version: current.version + 1, notes }
+    return (await persist(accountId, read.key, merged)) ? merged : undefined
+  })
+
+/**
+ * Records that the cloud backup holds `version`. A save made while it uploaded has a higher
+ * version, so it stays owed. Whether it was recorded; never throws.
+ */
+export const markTransactionNotesToSelfCloudSynced = (
+  accountId: string,
+  version: number,
+  isCancelled: () => boolean,
+): Promise<boolean> =>
+  enqueue(accountId, async () => {
+    const read = await readWithKey(accountId)
+    if (read.status === "unavailable" || isCancelled()) return false
+    const current = read.notesToSelf
+    if ((current.cloudSyncedVersion ?? -1) >= version) return true
+    return persist(accountId, read.key, { ...current, cloudSyncedVersion: version })
   })
 
 const forget = (accountId: string) => {

@@ -143,8 +143,9 @@ export const mockTransactionNoteToSelf = () => ({
       setNoteToSelf,
       save: () => {},
       onFocus: () => {},
-      isNoticeVisible: false,
+      notice: null,
       dismissNotice: () => {},
+      turnOnBackup: () => {},
     }
   },
 })

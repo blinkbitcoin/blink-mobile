@@ -82,15 +82,26 @@ export const deriveIdentityKeyPair = async (
  */
 export const RECOVERY_BUNDLE_ENCRYPTION_CONTEXT = "blink:recovery-bundle:aes-128-gcm:v1"
 
-export const deriveBundleEncryptionKeyHex = async (mnemonic: string): Promise<string> => {
+/**
+ * An AES-128-GCM key from the seed for one use, hex-encoded: the first 16 bytes of
+ * HMAC-SHA256(seed, context). Each context gives a key independent of the others and of
+ * every key that controls funds.
+ */
+export const deriveSeedEncryptionKeyHex = async (
+  mnemonic: string,
+  context: string,
+): Promise<string> => {
   const seed = Uint8Array.from(await mnemonicToSeed(mnemonic))
   const digest = Uint8Array.from(
     Crypto.createHmac("sha256", seed)
-      .update(Uint8Array.from(Buffer.from(RECOVERY_BUNDLE_ENCRYPTION_CONTEXT, "utf8")))
+      .update(Uint8Array.from(Buffer.from(context, "utf8")))
       .digest(),
   )
   return Buffer.from(digest.slice(0, 16)).toString("hex")
 }
+
+export const deriveBundleEncryptionKeyHex = (mnemonic: string): Promise<string> =>
+  deriveSeedEncryptionKeyHex(mnemonic, RECOVERY_BUNDLE_ENCRYPTION_CONTEXT)
 
 const derInteger = (value: Uint8Array): Uint8Array => {
   let start = 0

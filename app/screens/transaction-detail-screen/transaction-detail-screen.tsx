@@ -172,8 +172,9 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     setNoteToSelf,
     save: saveNoteToSelf,
     onFocus: onNoteToSelfFocus,
-    isNoticeVisible: isNoteToSelfNoticeVisible,
+    notice: noteToSelfNotice,
     dismissNotice: dismissNoteToSelfNotice,
+    turnOnBackup: turnOnNoteToSelfBackup,
   } = useTransactionNoteToSelf(txid)
 
   const { data: homeData } = useHomeAuthedQuery({ fetchPolicy: "cache-only" })
@@ -821,8 +822,12 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         {isTakingScreenshot && <TransactionReceipt ref={viewRef} {...receipt} />}
 
         <TransactionNoteToSelfNoticeModal
-          isVisible={isNoteToSelfNoticeVisible}
+          notice={noteToSelfNotice}
           onDismiss={dismissNoteToSelfNotice}
+          onTurnOnBackup={() => {
+            turnOnNoteToSelfBackup()
+            navigation.navigate("selfCustodialCloudBackup")
+          }}
         />
 
         {/* Centred on the close button. */}

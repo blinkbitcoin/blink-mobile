@@ -7,8 +7,11 @@ const mockConfigure = jest.fn()
 const mockClearCachedAccessToken = jest.fn()
 const mockDriveFindAppDataFile = jest.fn()
 const mockDriveUploadAppDataFile = jest.fn()
+const mockDriveDownloadAppDataFile = jest.fn()
 const mockAssertICloudAvailable = jest.fn()
 const mockICloudUploadAppDataFile = jest.fn()
+const mockICloudFindAppDataFile = jest.fn()
+const mockICloudDownloadAppDataFile = jest.fn()
 
 jest.mock("react-native", () => ({
   Platform: {
@@ -34,14 +37,18 @@ jest.mock("@app/utils/google-drive-client", () => ({
   DriveError: jest.requireActual("@app/utils/google-drive-client").DriveError,
   findAppDataFile: (...args: unknown[]) => mockDriveFindAppDataFile(...args),
   uploadAppDataFile: (...args: unknown[]) => mockDriveUploadAppDataFile(...args),
+  downloadAppDataFile: (...args: unknown[]) => mockDriveDownloadAppDataFile(...args),
 }))
 
 jest.mock("@app/utils/icloud-client", () => ({
   assertICloudAvailable: (...args: unknown[]) => mockAssertICloudAvailable(...args),
   uploadAppDataFile: (...args: unknown[]) => mockICloudUploadAppDataFile(...args),
+  findAppDataFile: (...args: unknown[]) => mockICloudFindAppDataFile(...args),
+  downloadAppDataFile: (...args: unknown[]) => mockICloudDownloadAppDataFile(...args),
 }))
 
 import {
+  attemptSilentCloudDownload,
   attemptSilentCloudUpload,
   getRecoveryBundleFilename,
   getRecoveryBundleFilenamePrefix,
@@ -197,5 +204,117 @@ describe("attemptSilentCloudUpload on Android", () => {
     expect(result).toEqual({ success: false, reason: "auth", error: forbidden })
     expect(mockClearCachedAccessToken).not.toHaveBeenCalled()
     expect(mockDriveFindAppDataFile).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("attemptSilentCloudUpload with the file id a download found", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockPlatformOS = "android"
+    mockGetCurrentUser.mockReturnValue({ user: { email: "u@example.com" } })
+    mockGetTokens.mockResolvedValue({ accessToken: "token-1" })
+    mockDriveUploadAppDataFile.mockResolvedValue(undefined)
+  })
+
+  it("replaces that file without looking it up again", async () => {
+    await attemptSilentCloudUpload(CONTENT, FILE_NAME, "known-id")
+
+    expect(mockDriveFindAppDataFile).not.toHaveBeenCalled()
+    expect(mockDriveUploadAppDataFile).toHaveBeenCalledWith(
+      expect.objectContaining({ existingId: "known-id" }),
+    )
+  })
+
+  it("creates the file when the download found none", async () => {
+    await attemptSilentCloudUpload(CONTENT, FILE_NAME, null)
+
+    expect(mockDriveFindAppDataFile).not.toHaveBeenCalled()
+    expect(mockDriveUploadAppDataFile).toHaveBeenCalledWith(
+      expect.objectContaining({ existingId: undefined }),
+    )
+  })
+})
+
+describe("attemptSilentCloudDownload on iOS", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockPlatformOS = "ios"
+    mockAssertICloudAvailable.mockResolvedValue(undefined)
+  })
+
+  it("reads the file from iCloud", async () => {
+    mockICloudFindAppDataFile.mockResolvedValue(FILE_NAME)
+    mockICloudDownloadAppDataFile.mockResolvedValue(CONTENT)
+
+    expect(await attemptSilentCloudDownload(FILE_NAME)).toEqual({
+      success: true,
+      content: CONTENT,
+      fileId: FILE_NAME,
+    })
+  })
+
+  it("answers no content when the file isn't there", async () => {
+    mockICloudFindAppDataFile.mockResolvedValue(undefined)
+
+    expect(await attemptSilentCloudDownload(FILE_NAME)).toEqual({
+      success: true,
+      content: null,
+      fileId: null,
+    })
+    expect(mockICloudDownloadAppDataFile).not.toHaveBeenCalled()
+  })
+
+  it("maps a failure to its reason, carrying the original", async () => {
+    const err = Object.assign(new Error("iCloud unavailable"), { reason: "auth" })
+    mockAssertICloudAvailable.mockRejectedValue(err)
+
+    expect(await attemptSilentCloudDownload(FILE_NAME)).toEqual({
+      success: false,
+      reason: "auth",
+      error: err,
+    })
+  })
+})
+
+describe("attemptSilentCloudDownload on Android", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockPlatformOS = "android"
+    mockGetCurrentUser.mockReturnValue({ user: { email: "u@example.com" } })
+    mockGetTokens.mockResolvedValue({ accessToken: "token-1" })
+  })
+
+  it("finds the file by name and downloads it", async () => {
+    mockDriveFindAppDataFile.mockResolvedValue("file-id")
+    mockDriveDownloadAppDataFile.mockResolvedValue(CONTENT)
+
+    expect(await attemptSilentCloudDownload(FILE_NAME)).toEqual({
+      success: true,
+      content: CONTENT,
+      fileId: "file-id",
+    })
+    expect(mockDriveDownloadAppDataFile).toHaveBeenCalledWith("file-id", "token-1")
+  })
+
+  it("answers no content when Drive has no such file", async () => {
+    mockDriveFindAppDataFile.mockResolvedValue(undefined)
+
+    expect(await attemptSilentCloudDownload(FILE_NAME)).toEqual({
+      success: true,
+      content: null,
+      fileId: null,
+    })
+    expect(mockDriveDownloadAppDataFile).not.toHaveBeenCalled()
+  })
+
+  it("reports an auth failure without popping UI when the silent sign-in fails", async () => {
+    mockGetCurrentUser.mockReturnValue(null)
+    mockSignInSilently.mockResolvedValue({ type: "noSavedCredentialFound" })
+
+    expect(await attemptSilentCloudDownload(FILE_NAME)).toEqual({
+      success: false,
+      reason: "auth",
+    })
+    expect(mockDriveFindAppDataFile).not.toHaveBeenCalled()
   })
 })

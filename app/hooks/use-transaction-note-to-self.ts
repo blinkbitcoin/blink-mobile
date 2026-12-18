@@ -3,25 +3,41 @@ import { AppState, Keyboard } from "react-native"
 
 import { createSelfCustodialTransactionNoteToSelfStore } from "@app/self-custodial/adapters/transaction-note-to-self"
 import {
-  hasSeenTransactionNoteToSelfNotice,
-  markTransactionNoteToSelfNoticeSeen,
+  isCloudSeedBackupCompleted,
+  useBackupState,
+} from "@app/self-custodial/providers/backup-state"
+import {
+  markTransactionNoteToSelfNotice,
+  NoteToSelfNoticeState,
+  readTransactionNoteToSelfNotice,
 } from "@app/self-custodial/storage/transaction-note-to-self-notice"
-import { type TransactionNoteToSelfStore } from "@app/types/transaction-note-to-self"
+import {
+  NoteToSelfNotice,
+  type TransactionNoteToSelfStore,
+} from "@app/types/transaction-note-to-self"
 import { AccountType } from "@app/types/wallet"
 import { sanitizeTransactionNoteToSelf } from "@app/utils/transaction-note-to-self"
 
 import { useAccountRegistry } from "./use-account-registry"
+
+/** Accounts whose "on this phone" popup has shown this app session: once a session is enough. */
+const shownThisSession = new Set<string>()
+
+export const resetNoteToSelfNoticeSessionForTests = (): void => shownThisSession.clear()
 
 export type TransactionNoteToSelfState = {
   noteToSelf: string
   setNoteToSelf: (noteToSelf: string) => void
   /** Stores the note to self as it stands, cleaned. Safe to call often: an unchanged one is skipped. */
   save: () => void
-  /** For the field's focus: the first one on a self-custodial account opens the notice. */
+  /** For the field's focus: on a self-custodial account it may open the popup. */
   onFocus: () => void
-  /** The one-time notice that a self-custodial note stays on this phone. */
-  isNoticeVisible: boolean
+  /** The popup open now, if any. */
+  notice: NoteToSelfNotice | null
+  /** Close, Okay or the corner X. */
   dismissNotice: () => void
+  /** "Turn on backup": records the tap; the caller opens the cloud backup screen. */
+  turnOnBackup: () => void
 }
 
 /**
@@ -102,33 +118,54 @@ export const useTransactionNoteToSelf = (txId: string): TransactionNoteToSelfSta
 
   const save = useCallback(() => persist(true), [persist])
 
-  /** Unknown until read, and then shown at most once per account on this install. */
-  const noticeSeenRef = useRef<boolean | undefined>(undefined)
-  const [isNoticeVisible, setIsNoticeVisible] = useState(false)
+  const { backupState } = useBackupState()
+  const isCloudBackedUp = isCloudSeedBackupCompleted(backupState)
+
+  /** The account's recorded popup state: unknown until read. */
+  const noticeStateRef = useRef<NoteToSelfNoticeState | undefined>(undefined)
+  const [notice, setNotice] = useState<NoteToSelfNotice | null>(null)
 
   useEffect(() => {
-    noticeSeenRef.current = undefined
+    noticeStateRef.current = undefined
     if (!isSelfCustodial || !accountId) return
     let isCurrent = true
-    hasSeenTransactionNoteToSelfNotice(accountId).then((seen) => {
-      if (isCurrent) noticeSeenRef.current = seen
+    readTransactionNoteToSelfNotice(accountId).then((state) => {
+      if (isCurrent) noticeStateRef.current = state
     })
     return () => {
       isCurrent = false
     }
   }, [isSelfCustodial, accountId])
 
+  /**
+   * With a cloud backup: "backed up", once, and never after "Turn on backup" led to it.
+   * Without one: "on this phone", once each app session, until a cloud backup is on;
+   * "Turn on backup" cancelled or failed counts as closing it.
+   */
   const onFocus = useCallback(() => {
-    if (!isSelfCustodial || !accountId || noticeSeenRef.current !== false) return
-    noticeSeenRef.current = true
-    // Marked as soon as it shows: closing the app over it must not bring it back.
-    markTransactionNoteToSelfNoticeSeen(accountId)
+    const state = noticeStateRef.current
+    if (!isSelfCustodial || !accountId || state === undefined) return
+    if (isCloudBackedUp) {
+      if (state !== NoteToSelfNoticeState.Unseen) return
+      // Recorded as soon as it shows: closing the app over it must not bring it back.
+      noticeStateRef.current = NoteToSelfNoticeState.Seen
+      markTransactionNoteToSelfNotice(accountId, NoteToSelfNoticeState.Seen)
+    } else {
+      if (shownThisSession.has(accountId)) return
+      shownThisSession.add(accountId)
+    }
     // Over a rising keyboard the popup has no room left for its title and text.
     Keyboard.dismiss()
-    setIsNoticeVisible(true)
-  }, [isSelfCustodial, accountId])
+    setNotice(isCloudBackedUp ? NoteToSelfNotice.BackedUp : NoteToSelfNotice.OnThisPhone)
+  }, [isSelfCustodial, accountId, isCloudBackedUp])
 
-  const dismissNotice = useCallback(() => setIsNoticeVisible(false), [])
+  const dismissNotice = useCallback(() => setNotice(null), [])
+
+  const turnOnBackup = useCallback(() => {
+    if (!accountId) return
+    noticeStateRef.current = NoteToSelfNoticeState.TurnOnBackup
+    markTransactionNoteToSelfNotice(accountId, NoteToSelfNoticeState.TurnOnBackup)
+  }, [accountId])
 
   // Leaving the screen or the app while typing never fires a blur: keep what was typed. The
   // field is left as typed, since the user may come back to it mid-word. Inactive counts too:
@@ -145,5 +182,13 @@ export const useTransactionNoteToSelf = (txId: string): TransactionNoteToSelfSta
     }
   }, [])
 
-  return { noteToSelf, setNoteToSelf, save, onFocus, isNoticeVisible, dismissNotice }
+  return {
+    noteToSelf,
+    setNoteToSelf,
+    save,
+    onFocus,
+    notice,
+    dismissNotice,
+    turnOnBackup,
+  }
 }

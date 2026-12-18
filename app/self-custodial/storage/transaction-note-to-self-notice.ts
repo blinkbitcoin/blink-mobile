@@ -1,26 +1,44 @@
 import { readString, remove, saveString } from "@app/utils/storage"
 
 /**
- * Whether an account has told the user that its notes to self stay on this phone. One flag
- * per account: each account backs up on its own, so what the notice says differs between
- * them (blink-wip#2740). App storage, so a reinstall clears it along with the notes it warns
- * about.
+ * What an account has seen of the note to self popup. One flag per account: each account
+ * backs up on its own, so the popup differs between them (blink-wip#2740). App storage, so a
+ * reinstall clears it along with the notes it warns about.
+ *
+ * The "on this phone" version, shown without a cloud backup, is never recorded: it comes back
+ * once per app session until a cloud backup is on.
  */
-const noticeSeenKeyFor = (accountId: string) =>
+export const NoteToSelfNoticeState = {
+  Unseen: "unseen",
+  /** "Turn on backup" was tapped. Once that backup completes, the popup is done. */
+  TurnOnBackup: "turn-on-backup",
+  /** The "backed up" version was shown: the popup never opens again. */
+  Seen: "seen",
+} as const
+
+export type NoteToSelfNoticeState =
+  (typeof NoteToSelfNoticeState)[keyof typeof NoteToSelfNoticeState]
+
+const noticeKeyFor = (accountId: string) =>
   `selfCustodialTransactionNoteToSelfNoticeSeen:${accountId}`
 
-/** A read that fails answers "seen": the notice is a courtesy, never worth repeating. */
-export const hasSeenTransactionNoteToSelfNotice = async (
+/** A read that fails answers "seen": the popup is a courtesy, never worth repeating. */
+export const readTransactionNoteToSelfNotice = async (
   accountId: string,
-): Promise<boolean> => {
-  const read = await readString(noticeSeenKeyFor(accountId))
-  return read.status !== "absent"
+): Promise<NoteToSelfNoticeState> => {
+  const read = await readString(noticeKeyFor(accountId))
+  if (read.status === "failed") return NoteToSelfNoticeState.Seen
+  if (read.status === "absent") return NoteToSelfNoticeState.Unseen
+  if (read.value === NoteToSelfNoticeState.TurnOnBackup) return read.value
+  if (read.value === NoteToSelfNoticeState.Seen) return read.value
+  return NoteToSelfNoticeState.Unseen
 }
 
-export const markTransactionNoteToSelfNoticeSeen = (
+export const markTransactionNoteToSelfNotice = (
   accountId: string,
-): Promise<boolean> => saveString(noticeSeenKeyFor(accountId), "1")
+  state: typeof NoteToSelfNoticeState.TurnOnBackup | typeof NoteToSelfNoticeState.Seen,
+): Promise<boolean> => saveString(noticeKeyFor(accountId), state)
 
 /** Forgets the flag when the account leaves the device. Never throws. */
 export const removeTransactionNoteToSelfNoticeSeen = (accountId: string): Promise<void> =>
-  remove(noticeSeenKeyFor(accountId))
+  remove(noticeKeyFor(accountId))
