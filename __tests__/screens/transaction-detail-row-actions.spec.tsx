@@ -50,11 +50,6 @@ jest.mock("@app/components/atomic/galoy-info", () => ({
   GaloyInfo: () => null,
 }))
 
-let mockDescription = "some description"
-jest.mock("@app/components/transaction-item", () => ({
-  useDescriptionDisplay: () => mockDescription,
-}))
-
 // These specs always render with a populated fragment; the multi-account
 // resolver (#3826) is exercised in transaction-detail-fallback.spec.tsx.
 jest.mock("@app/hooks/use-resolve-transaction-account", () => ({
@@ -126,6 +121,7 @@ const baseTx = {
   settlementDisplayFee: "0.01",
   settlementDisplayAmount: "-1.00",
   settlementDisplayCurrency: "USD",
+  memo: "some description",
 }
 
 const broadcastedOnChainTx = (transactionHash: string, address = "") => ({
@@ -195,7 +191,6 @@ describe("TransactionDetailScreen row actions", () => {
     openURLSpy.mockClear()
     mockCopyToClipboard.mockClear()
     mockIsSelfCustodial = false
-    mockDescription = "some description"
   })
 
   const renderExpanded = (tx: unknown) => {
@@ -298,6 +293,18 @@ describe("TransactionDetailScreen row actions", () => {
   })
 
   describe("lightning transaction", () => {
+    it('shows a dash, not "Invoice", for an invoice paid without a memo', () => {
+      const { getByTestId, getByText, queryByText } = renderScreenWithTx({
+        data: { ...lightningTx.data, memo: null },
+      })
+
+      expect(getByText("-")).toBeTruthy()
+      expect(queryByText("Invoice")).toBeNull()
+      fireEvent.press(getByTestId("message"))
+
+      expect(copiedContents()).toEqual([])
+    })
+
     it("opens the payment request in the lightning decoder", () => {
       const { getByLabelText, queryByLabelText } = renderExpanded(lightningTx)
 
@@ -353,15 +360,20 @@ describe("TransactionDetailScreen row actions", () => {
       expect(copiedContents()).toEqual(["some description"])
     })
 
-    it("shows a dash for a payment without a message, and copies nothing", () => {
-      mockDescription = ""
-      const { getByTestId, getByText } = renderScreenWithTx(intraLedgerTx)
+    // The list's stand-ins ("To alice", "Invoice") are never a message
+    ;[null, "", "   "].forEach((memo) =>
+      it(`shows a dash for a payment whose memo is ${JSON.stringify(memo)}, and copies nothing`, () => {
+        const { getByTestId, getByText, queryByText } = renderScreenWithTx({
+          data: { ...intraLedgerTx.data, memo },
+        })
 
-      expect(getByText("-")).toBeTruthy()
-      fireEvent.press(getByTestId("message"))
+        expect(getByText("-")).toBeTruthy()
+        expect(queryByText(/to alice/i)).toBeNull()
+        fireEvent.press(getByTestId("message"))
 
-      expect(copiedContents()).toEqual([])
-    })
+        expect(copiedContents()).toEqual([])
+      }),
+    )
   })
 
   describe("row surface", () => {

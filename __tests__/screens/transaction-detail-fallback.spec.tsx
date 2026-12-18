@@ -38,10 +38,6 @@ jest.mock("@app/components/atomic/galoy-primary-button", () =>
   jest.requireActual("../helpers/transaction-detail-mocks").mockGaloyPrimaryButton(),
 )
 
-jest.mock("@app/components/transaction-item", () => ({
-  useDescriptionDisplay: () => "some description",
-}))
-
 const mockUseFragment = jest.fn()
 jest.mock("@apollo/client", () => ({
   ...jest.requireActual("@apollo/client"),

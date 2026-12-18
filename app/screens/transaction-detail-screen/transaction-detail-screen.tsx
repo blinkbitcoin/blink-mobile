@@ -12,7 +12,6 @@ import { IconTextButton } from "@app/components/icon-text-button"
 import { HiddenBalancePlaceholder } from "@app/components/hidden-balance-placeholder/hidden-balance-placeholder"
 import { NoteInput } from "@app/components/note-input"
 import { TransactionDate } from "@app/components/transaction-date"
-import { useDescriptionDisplay } from "@app/components/transaction-item"
 import { DeepPartialObject } from "@app/components/transaction-item/index.types"
 import { useActiveWallet } from "@app/hooks/use-active-wallet"
 import { useResolveTransactionAccount } from "@app/hooks/use-resolve-transaction-account"
@@ -48,6 +47,7 @@ import { testProps } from "@app/utils/testProps"
 import { formatTimeToMempool, timeToMempool } from "./format-time"
 import { middleCutToFit } from "./middle-cut"
 import { TransactionReceipt } from "./transaction-receipt"
+import { messageOf } from "./transaction-receipt-content"
 
 type RowProps = {
   label: string
@@ -214,11 +214,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     txid,
     hasTx: hasTxData || Boolean(selfCustodialPaymentType),
     recipientUserId: route.params.recipientUserId,
-  })
-
-  const description = useDescriptionDisplay({
-    tx,
-    bankName: galoyInstance.name,
   })
 
   const onChainTxBroadcasted =
@@ -491,6 +486,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     initiationVia?.__typename === "InitiationViaOnChain" ? initiationVia.address : ""
   const typeText = typeDisplay(settlementVia, selfCustodialPaymentType)
 
+  const message = messageOf(tx.memo)
+
   // The shared receipt is the send receipt, filled from this transaction
   const ellipsize = (value: string) =>
     ellipsizeMiddle(value, { maxLength: 50, maxResultLeft: 13, maxResultRight: 8 })
@@ -642,10 +639,10 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               {showMessage ? (
                 <Row
                   label={LL.TransactionDetailScreen.message()}
-                  value={description || EMPTY_VALUE}
+                  value={message || EMPTY_VALUE}
                   onCopy={
-                    description
-                      ? copyRow(LL.TransactionDetailScreen.message(), description)
+                    message
+                      ? copyRow(LL.TransactionDetailScreen.message(), message)
                       : undefined
                   }
                 />

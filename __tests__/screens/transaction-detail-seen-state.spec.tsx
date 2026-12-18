@@ -55,10 +55,6 @@ jest.mock("@app/components/atomic/galoy-icon-button", () => ({
 jest.mock("@app/components/atomic/galoy-primary-button", () => ({
   GaloyPrimaryButton: () => null,
 }))
-jest.mock("@app/components/transaction-item", () => ({
-  useDescriptionDisplay: () => "some description",
-}))
-
 const mockUseFragment = jest.fn()
 const mockApolloClient = { readQuery: jest.fn() }
 jest.mock("@apollo/client", () => ({

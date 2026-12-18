@@ -71,9 +71,6 @@ jest.mock("@app/components/wallet-summary", () => ({
 }))
 jest.mock("@app/components/transaction-date", () => ({ TransactionDate: () => null }))
 jest.mock("@app/components/atomic/galoy-info", () => ({ GaloyInfo: () => null }))
-jest.mock("@app/components/transaction-item", () => ({
-  useDescriptionDisplay: () => "some description",
-}))
 let mockIsSelfCustodial = false
 jest.mock("@app/hooks/use-active-wallet", () => ({
   useActiveWallet: () => ({ isSelfCustodial: mockIsSelfCustodial, wallets: [] }),
