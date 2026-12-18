@@ -714,6 +714,45 @@ export const CardCollateralLateCreditStatus = {
 } as const;
 
 export type CardCollateralLateCreditStatus = typeof CardCollateralLateCreditStatus[keyof typeof CardCollateralLateCreditStatus];
+export type CardCollateralWithdrawInput = {
+  /** The sats to move from the Card Balance to the member's Bitcoin wallet. */
+  readonly amountSats: Scalars['Int']['input'];
+  /**
+   * A key the app makes for this withdrawal, such as a UUID, and sends again
+   * when it retries it. The same key returns the same withdrawal instead of
+   * moving the sats twice.
+   */
+  readonly idempotencyKey: Scalars['String']['input'];
+};
+
+/**
+ * Sats moved from the Card Balance to the member's Bitcoin wallet, and how far
+ * they got.
+ */
+export type CardCollateralWithdrawal = {
+  readonly __typename: 'CardCollateralWithdrawal';
+  readonly amountSats: Scalars['Int']['output'];
+  readonly id: Scalars['ID']['output'];
+  readonly requestedAt: Scalars['DateTime']['output'];
+  readonly status: CardCollateralWithdrawalStatus;
+};
+
+export const CardCollateralWithdrawalStatus = {
+  /** The sats reached the member's Bitcoin wallet. */
+  Completed: 'COMPLETED',
+  /**
+   * It isn't known whether the Card Balance was debited or the member's
+   * wallet was paid, so support looks at it. The Card Balance may have been
+   * debited.
+   */
+  InReview: 'IN_REVIEW',
+  /** On its way from the Card Balance to the Bitcoin wallet. */
+  Processing: 'PROCESSING',
+  /** The Card Balance couldn't cover it; nothing moved. */
+  Refused: 'REFUSED'
+} as const;
+
+export type CardCollateralWithdrawalStatus = typeof CardCollateralWithdrawalStatus[keyof typeof CardCollateralWithdrawalStatus];
 export type CardConsumerApplicationCreateInput = {
   readonly accountPurpose: Scalars['String']['input'];
   readonly annualSalary: Scalars['String']['input'];
@@ -1957,6 +1996,8 @@ export type Mutation = {
    */
   readonly cardActivationStepUpdate: CardActivation;
   readonly cardCollateralDepositIntentCreate: CardCollateralDepositIntentCreatePayload;
+  /** Moves sats from the member's Card Balance to their Bitcoin wallet. */
+  readonly cardCollateralWithdraw: CardCollateralWithdrawal;
   readonly cardConsumerApplicationCreate: ConsumerApplication;
   readonly cardConsumerApplicationManualCreate: ConsumerApplication;
   readonly cardConsumerApplicationUpdate: ConsumerApplication;
@@ -2229,6 +2270,11 @@ export type MutationCardActivationStepUpdateArgs = {
 
 export type MutationCardCollateralDepositIntentCreateArgs = {
   input: CardCollateralDepositIntentCreateInput;
+};
+
+
+export type MutationCardCollateralWithdrawArgs = {
+  input: CardCollateralWithdrawInput;
 };
 
 
@@ -2856,6 +2902,11 @@ export type Query = {
    */
   readonly cardCollateralDepositIntent?: Maybe<CardCollateralDepositIntent>;
   /**
+   * Where the member's withdrawal from the Card Balance stands; null when
+   * the member has no withdrawal with this id.
+   */
+  readonly cardCollateralWithdrawal?: Maybe<CardCollateralWithdrawal>;
+  /**
    * Rain's public key, which encrypts the secret the app sends as
    * `cardSecretsEncrypted`'s `sessionId`; only for a token that can write.
    */
@@ -2933,6 +2984,11 @@ export type QueryCardBalanceArgs = {
 
 export type QueryCardCollateralDepositIntentArgs = {
   intentId: Scalars['ID']['input'];
+};
+
+
+export type QueryCardCollateralWithdrawalArgs = {
+  withdrawalId: Scalars['ID']['input'];
 };
 
 
@@ -4086,6 +4142,20 @@ export type CardQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type CardQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly lastFour: string, readonly cardType: CardType, readonly status: CardStatus, readonly createdAt: string, readonly dailyLimitCents?: number | null, readonly monthlyLimitCents?: number | null }>, readonly cardConsumerApplications: ReadonlyArray<{ readonly __typename: 'ConsumerApplication', readonly id: string, readonly applicationStatus: ApplicationStatus }> } } | null };
 
+export type CardCollateralDepositIntentCreateMutationVariables = Exact<{
+  input: CardCollateralDepositIntentCreateInput;
+}>;
+
+
+export type CardCollateralDepositIntentCreateMutation = { readonly __typename: 'Mutation', readonly cardCollateralDepositIntentCreate: { readonly __typename: 'CardCollateralDepositIntentCreatePayload', readonly intentId: string, readonly method: CardCollateralDepositMethod, readonly destination: string, readonly expiresAt: string } };
+
+export type CardCollateralDepositIntentQueryVariables = Exact<{
+  intentId: Scalars['ID']['input'];
+}>;
+
+
+export type CardCollateralDepositIntentQuery = { readonly __typename: 'Query', readonly cardCollateralDepositIntent?: { readonly __typename: 'CardCollateralDepositIntent', readonly id: string, readonly status: CardCollateralDepositIntentStatus, readonly creditedSats?: number | null } | null };
+
 export type CardHolderQueryVariables = Exact<{
   cardId: Scalars['ID']['input'];
 }>;
@@ -4373,6 +4443,13 @@ export type ConversionScreenQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type ConversionScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency } | { readonly __typename: 'UsdWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency }> } } | null };
+
+export type CardCollateralWithdrawMutationVariables = Exact<{
+  input: CardCollateralWithdrawInput;
+}>;
+
+
+export type CardCollateralWithdrawMutation = { readonly __typename: 'Mutation', readonly cardCollateralWithdraw: { readonly __typename: 'CardCollateralWithdrawal', readonly id: string, readonly amountSats: number, readonly status: CardCollateralWithdrawalStatus, readonly requestedAt: string } };
 
 export type DebugScreenQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6649,6 +6726,84 @@ export type CardQueryHookResult = ReturnType<typeof useCardQuery>;
 export type CardLazyQueryHookResult = ReturnType<typeof useCardLazyQuery>;
 export type CardSuspenseQueryHookResult = ReturnType<typeof useCardSuspenseQuery>;
 export type CardQueryResult = Apollo.QueryResult<CardQuery, CardQueryVariables>;
+export const CardCollateralDepositIntentCreateDocument = gql`
+    mutation cardCollateralDepositIntentCreate($input: CardCollateralDepositIntentCreateInput!) {
+  cardCollateralDepositIntentCreate(input: $input) {
+    intentId
+    method
+    destination
+    expiresAt
+  }
+}
+    `;
+export type CardCollateralDepositIntentCreateMutationFn = Apollo.MutationFunction<CardCollateralDepositIntentCreateMutation, CardCollateralDepositIntentCreateMutationVariables>;
+
+/**
+ * __useCardCollateralDepositIntentCreateMutation__
+ *
+ * To run a mutation, you first call `useCardCollateralDepositIntentCreateMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardCollateralDepositIntentCreateMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardCollateralDepositIntentCreateMutation, { data, loading, error }] = useCardCollateralDepositIntentCreateMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardCollateralDepositIntentCreateMutation(baseOptions?: Apollo.MutationHookOptions<CardCollateralDepositIntentCreateMutation, CardCollateralDepositIntentCreateMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CardCollateralDepositIntentCreateMutation, CardCollateralDepositIntentCreateMutationVariables>(CardCollateralDepositIntentCreateDocument, options);
+      }
+export type CardCollateralDepositIntentCreateMutationHookResult = ReturnType<typeof useCardCollateralDepositIntentCreateMutation>;
+export type CardCollateralDepositIntentCreateMutationResult = Apollo.MutationResult<CardCollateralDepositIntentCreateMutation>;
+export type CardCollateralDepositIntentCreateMutationOptions = Apollo.BaseMutationOptions<CardCollateralDepositIntentCreateMutation, CardCollateralDepositIntentCreateMutationVariables>;
+export const CardCollateralDepositIntentDocument = gql`
+    query cardCollateralDepositIntent($intentId: ID!) {
+  cardCollateralDepositIntent(intentId: $intentId) {
+    id
+    status
+    creditedSats
+  }
+}
+    `;
+
+/**
+ * __useCardCollateralDepositIntentQuery__
+ *
+ * To run a query within a React component, call `useCardCollateralDepositIntentQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCardCollateralDepositIntentQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCardCollateralDepositIntentQuery({
+ *   variables: {
+ *      intentId: // value for 'intentId'
+ *   },
+ * });
+ */
+export function useCardCollateralDepositIntentQuery(baseOptions: Apollo.QueryHookOptions<CardCollateralDepositIntentQuery, CardCollateralDepositIntentQueryVariables> & ({ variables: CardCollateralDepositIntentQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<CardCollateralDepositIntentQuery, CardCollateralDepositIntentQueryVariables>(CardCollateralDepositIntentDocument, options);
+      }
+export function useCardCollateralDepositIntentLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardCollateralDepositIntentQuery, CardCollateralDepositIntentQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<CardCollateralDepositIntentQuery, CardCollateralDepositIntentQueryVariables>(CardCollateralDepositIntentDocument, options);
+        }
+export function useCardCollateralDepositIntentSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardCollateralDepositIntentQuery, CardCollateralDepositIntentQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<CardCollateralDepositIntentQuery, CardCollateralDepositIntentQueryVariables>(CardCollateralDepositIntentDocument, options);
+        }
+export type CardCollateralDepositIntentQueryHookResult = ReturnType<typeof useCardCollateralDepositIntentQuery>;
+export type CardCollateralDepositIntentLazyQueryHookResult = ReturnType<typeof useCardCollateralDepositIntentLazyQuery>;
+export type CardCollateralDepositIntentSuspenseQueryHookResult = ReturnType<typeof useCardCollateralDepositIntentSuspenseQuery>;
+export type CardCollateralDepositIntentQueryResult = Apollo.QueryResult<CardCollateralDepositIntentQuery, CardCollateralDepositIntentQueryVariables>;
 export const CardHolderDocument = gql`
     query cardHolder($cardId: ID!) {
   cardHolder(cardId: $cardId) {
@@ -8590,6 +8745,42 @@ export type ConversionScreenQueryHookResult = ReturnType<typeof useConversionScr
 export type ConversionScreenLazyQueryHookResult = ReturnType<typeof useConversionScreenLazyQuery>;
 export type ConversionScreenSuspenseQueryHookResult = ReturnType<typeof useConversionScreenSuspenseQuery>;
 export type ConversionScreenQueryResult = Apollo.QueryResult<ConversionScreenQuery, ConversionScreenQueryVariables>;
+export const CardCollateralWithdrawDocument = gql`
+    mutation cardCollateralWithdraw($input: CardCollateralWithdrawInput!) {
+  cardCollateralWithdraw(input: $input) {
+    id
+    amountSats
+    status
+    requestedAt
+  }
+}
+    `;
+export type CardCollateralWithdrawMutationFn = Apollo.MutationFunction<CardCollateralWithdrawMutation, CardCollateralWithdrawMutationVariables>;
+
+/**
+ * __useCardCollateralWithdrawMutation__
+ *
+ * To run a mutation, you first call `useCardCollateralWithdrawMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardCollateralWithdrawMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardCollateralWithdrawMutation, { data, loading, error }] = useCardCollateralWithdrawMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardCollateralWithdrawMutation(baseOptions?: Apollo.MutationHookOptions<CardCollateralWithdrawMutation, CardCollateralWithdrawMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CardCollateralWithdrawMutation, CardCollateralWithdrawMutationVariables>(CardCollateralWithdrawDocument, options);
+      }
+export type CardCollateralWithdrawMutationHookResult = ReturnType<typeof useCardCollateralWithdrawMutation>;
+export type CardCollateralWithdrawMutationResult = Apollo.MutationResult<CardCollateralWithdrawMutation>;
+export type CardCollateralWithdrawMutationOptions = Apollo.BaseMutationOptions<CardCollateralWithdrawMutation, CardCollateralWithdrawMutationVariables>;
 export const DebugScreenDocument = gql`
     query debugScreen {
   me {
@@ -12658,6 +12849,9 @@ export type ResolversTypes = {
   CardCollateralDepositMethod: CardCollateralDepositMethod;
   CardCollateralLateCredit: ResolverTypeWrapper<CardCollateralLateCredit>;
   CardCollateralLateCreditStatus: CardCollateralLateCreditStatus;
+  CardCollateralWithdrawInput: CardCollateralWithdrawInput;
+  CardCollateralWithdrawal: ResolverTypeWrapper<CardCollateralWithdrawal>;
+  CardCollateralWithdrawalStatus: CardCollateralWithdrawalStatus;
   CardConsumerApplicationCreateInput: CardConsumerApplicationCreateInput;
   CardConsumerApplicationManualCreateInput: CardConsumerApplicationManualCreateInput;
   CardConsumerApplicationUpdateInput: CardConsumerApplicationUpdateInput;
@@ -12994,6 +13188,8 @@ export type ResolversParentTypes = {
   CardCollateralDepositIntentCreateInput: CardCollateralDepositIntentCreateInput;
   CardCollateralDepositIntentCreatePayload: CardCollateralDepositIntentCreatePayload;
   CardCollateralLateCredit: CardCollateralLateCredit;
+  CardCollateralWithdrawInput: CardCollateralWithdrawInput;
+  CardCollateralWithdrawal: CardCollateralWithdrawal;
   CardConsumerApplicationCreateInput: CardConsumerApplicationCreateInput;
   CardConsumerApplicationManualCreateInput: CardConsumerApplicationManualCreateInput;
   CardConsumerApplicationUpdateInput: CardConsumerApplicationUpdateInput;
@@ -13527,6 +13723,14 @@ export type CardCollateralLateCreditResolvers<ContextType = any, ParentType exte
   amountSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   creditedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['CardCollateralLateCreditStatus'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type CardCollateralWithdrawalResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralWithdrawal'] = ResolversParentTypes['CardCollateralWithdrawal']> = {
+  amountSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  requestedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['CardCollateralWithdrawalStatus'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -14117,6 +14321,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   cardActivationComplete?: Resolver<ResolversTypes['CardActivation'], ParentType, ContextType>;
   cardActivationStepUpdate?: Resolver<ResolversTypes['CardActivation'], ParentType, ContextType, RequireFields<MutationCardActivationStepUpdateArgs, 'input'>>;
   cardCollateralDepositIntentCreate?: Resolver<ResolversTypes['CardCollateralDepositIntentCreatePayload'], ParentType, ContextType, RequireFields<MutationCardCollateralDepositIntentCreateArgs, 'input'>>;
+  cardCollateralWithdraw?: Resolver<ResolversTypes['CardCollateralWithdrawal'], ParentType, ContextType, RequireFields<MutationCardCollateralWithdrawArgs, 'input'>>;
   cardConsumerApplicationCreate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationCreateArgs, 'input'>>;
   cardConsumerApplicationManualCreate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationManualCreateArgs, 'input'>>;
   cardConsumerApplicationUpdate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationUpdateArgs, 'input'>>;
@@ -14375,6 +14580,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   cardBalance?: Resolver<ResolversTypes['CardBalance'], ParentType, ContextType, RequireFields<QueryCardBalanceArgs, 'cardId'>>;
   cardCollateralBalance?: Resolver<ResolversTypes['CardCollateralBalance'], ParentType, ContextType>;
   cardCollateralDepositIntent?: Resolver<Maybe<ResolversTypes['CardCollateralDepositIntent']>, ParentType, ContextType, RequireFields<QueryCardCollateralDepositIntentArgs, 'intentId'>>;
+  cardCollateralWithdrawal?: Resolver<Maybe<ResolversTypes['CardCollateralWithdrawal']>, ParentType, ContextType, RequireFields<QueryCardCollateralWithdrawalArgs, 'withdrawalId'>>;
   cardEncryptionPublicKey?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   cardHolder?: Resolver<ResolversTypes['CardHolder'], ParentType, ContextType, RequireFields<QueryCardHolderArgs, 'cardId'>>;
   cardProvisioningData?: Resolver<ResolversTypes['CardProvisioningData'], ParentType, ContextType, RequireFields<QueryCardProvisioningDataArgs, 'cardId'>>;
@@ -14879,6 +15085,7 @@ export type Resolvers<ContextType = any> = {
   CardCollateralDepositIntent?: CardCollateralDepositIntentResolvers<ContextType>;
   CardCollateralDepositIntentCreatePayload?: CardCollateralDepositIntentCreatePayloadResolvers<ContextType>;
   CardCollateralLateCredit?: CardCollateralLateCreditResolvers<ContextType>;
+  CardCollateralWithdrawal?: CardCollateralWithdrawalResolvers<ContextType>;
   CardHolder?: CardHolderResolvers<ContextType>;
   CardMerchant?: CardMerchantResolvers<ContextType>;
   CardProvisioningData?: CardProvisioningDataResolvers<ContextType>;
