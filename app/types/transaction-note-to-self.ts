@@ -19,3 +19,11 @@ export type TransactionNoteToSelfStore = {
   /** Whether the note to self was stored. An empty one clears it. */
   save: (txId: string, noteToSelf: string) => Promise<boolean>
 }
+
+/** The self-custodial note popup's two versions: without a cloud backup, and with one (cloud restores included). */
+export const NoteToSelfNotice = {
+  OnThisPhone: "on-this-phone",
+  BackedUp: "backed-up",
+} as const
+
+export type NoteToSelfNotice = (typeof NoteToSelfNotice)[keyof typeof NoteToSelfNotice]

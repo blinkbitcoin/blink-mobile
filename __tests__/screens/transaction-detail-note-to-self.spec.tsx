@@ -27,16 +27,18 @@ const mockSetNoteToSelf = jest.fn()
 const mockSaveNoteToSelf = jest.fn()
 const mockOnNoteToSelfFocus = jest.fn()
 const mockDismissNotice = jest.fn()
+const mockTurnOnBackup = jest.fn()
 let mockNoteToSelf = ""
-let mockIsNoticeVisible = false
+let mockNotice: string | null = null
 jest.mock("@app/hooks/use-transaction-note-to-self", () => ({
   useTransactionNoteToSelf: () => ({
     noteToSelf: mockNoteToSelf,
     setNoteToSelf: mockSetNoteToSelf,
     save: mockSaveNoteToSelf,
     onFocus: mockOnNoteToSelfFocus,
-    isNoticeVisible: mockIsNoticeVisible,
+    notice: mockNotice,
     dismissNotice: mockDismissNotice,
+    turnOnBackup: mockTurnOnBackup,
   }),
 }))
 const mockNoticeModal = jest.fn()
@@ -49,9 +51,14 @@ jest.mock("@app/self-custodial/components/transaction-note-to-self-notice-modal"
 jest.mock("@app/hooks/use-display-currency", () =>
   jest.requireActual("../helpers/transaction-detail-mocks").mockDisplayCurrency(),
 )
-jest.mock("@react-navigation/native", () =>
-  jest.requireActual("../helpers/transaction-detail-mocks").mockNavigation(),
-)
+const mockNavigate = jest.fn()
+jest.mock("@react-navigation/native", () => ({
+  useNavigation: () => ({
+    navigate: mockNavigate,
+    goBack: jest.fn(),
+    popToTop: jest.fn(),
+  }),
+}))
 jest.mock("@app/hooks", () =>
   jest.requireActual("../helpers/transaction-detail-mocks").mockAppHooks({
     getCopyToClipboard: () => jest.fn(),
@@ -127,7 +134,7 @@ describe("TransactionDetailScreen note to self field", () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockNoteToSelf = ""
-    mockIsNoticeVisible = false
+    mockNotice = null
   })
 
   it("hands typing to the hook without saving on every key", () => {
@@ -165,12 +172,25 @@ describe("TransactionDetailScreen note to self field", () => {
     expect(mockOnNoteToSelfFocus).toHaveBeenCalledTimes(1)
   })
 
-  it.each([false, true])("draws the popup as the hook says (visible: %s)", (visible) => {
-    mockIsNoticeVisible = visible
+  it.each([null, "on-this-phone", "backed-up"])(
+    "draws the popup the hook asks for (%s)",
+    (notice) => {
+      mockNotice = notice
+      renderScreen()
+
+      expect(mockNoticeModal).toHaveBeenLastCalledWith(
+        expect.objectContaining({ notice, onDismiss: mockDismissNotice }),
+      )
+    },
+  )
+
+  it("records Turn on backup and opens the cloud backup screen", () => {
+    mockNotice = "on-this-phone"
     renderScreen()
 
-    expect(mockNoticeModal).toHaveBeenLastCalledWith(
-      expect.objectContaining({ isVisible: visible, onDismiss: mockDismissNotice }),
-    )
+    mockNoticeModal.mock.lastCall[0].onTurnOnBackup()
+
+    expect(mockTurnOnBackup).toHaveBeenCalledTimes(1)
+    expect(mockNavigate).toHaveBeenCalledWith("selfCustodialCloudBackup")
   })
 })
