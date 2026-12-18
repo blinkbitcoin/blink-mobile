@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Keyboard } from "react-native"
+import { AppState, Keyboard } from "react-native"
 
 import { createSelfCustodialTransactionNoteToSelfStore } from "@app/self-custodial/adapters/transaction-note-to-self"
 import {
@@ -81,20 +81,26 @@ export const useTransactionNoteToSelf = (txId: string): TransactionNoteToSelfSta
     setNoteToSelfState(next)
   }, [])
 
-  const save = useCallback(() => {
-    if (!store || storedRef.current === undefined) return
-    const cleaned = sanitizeTransactionNoteToSelf(noteToSelfRef.current)
-    if (cleaned !== noteToSelfRef.current) {
-      noteToSelfRef.current = cleaned
-      setNoteToSelfState(cleaned)
-    }
-    if (cleaned === storedRef.current) return
-    storedRef.current = cleaned
-    store.save(txId, cleaned).then((stored) => {
-      // Not stored: let the next save try again.
-      if (!stored && storedRef.current === cleaned) storedRef.current = null
-    })
-  }, [store, txId])
+  /** Stores the cleaned note to self; `showCleaned` also puts the cleaned text in the field. */
+  const persist = useCallback(
+    (showCleaned: boolean) => {
+      if (!store || storedRef.current === undefined) return
+      const cleaned = sanitizeTransactionNoteToSelf(noteToSelfRef.current)
+      if (showCleaned && cleaned !== noteToSelfRef.current) {
+        noteToSelfRef.current = cleaned
+        setNoteToSelfState(cleaned)
+      }
+      if (cleaned === storedRef.current) return
+      storedRef.current = cleaned
+      store.save(txId, cleaned).then((stored) => {
+        // Not stored: let the next save try again.
+        if (!stored && storedRef.current === cleaned) storedRef.current = null
+      })
+    },
+    [store, txId],
+  )
+
+  const save = useCallback(() => persist(true), [persist])
 
   /** Unknown until read, and then shown at most once per account on this install. */
   const noticeSeenRef = useRef<boolean | undefined>(undefined)
@@ -124,10 +130,20 @@ export const useTransactionNoteToSelf = (txId: string): TransactionNoteToSelfSta
 
   const dismissNotice = useCallback(() => setIsNoticeVisible(false), [])
 
-  // Leaving the screen while typing never fires a blur: keep what was typed.
-  const saveRef = useRef(save)
-  saveRef.current = save
-  useEffect(() => () => saveRef.current(), [])
+  // Leaving the screen or the app while typing never fires a blur: keep what was typed. The
+  // field is left as typed, since the user may come back to it mid-word. Inactive counts too:
+  // iOS can kill the app from the app switcher without ever sending it to the background.
+  const persistRef = useRef(persist)
+  persistRef.current = persist
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") persistRef.current(false)
+    })
+    return () => {
+      subscription.remove()
+      persistRef.current(false)
+    }
+  }, [])
 
   return { noteToSelf, setNoteToSelf, save, onFocus, isNoticeVisible, dismissNotice }
 }

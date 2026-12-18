@@ -1,5 +1,6 @@
-import { Keyboard } from "react-native"
+import { AppState, type AppStateStatus, Keyboard } from "react-native"
 
+import { it } from "@jest/globals"
 import { act, renderHook, waitFor } from "@testing-library/react-native"
 
 import { useTransactionNoteToSelf } from "@app/hooks/use-transaction-note-to-self"
@@ -31,8 +32,16 @@ jest.mock("@app/self-custodial/storage/transaction-note-to-self-notice", () => (
     mockMarkNoticeSeen(...args),
 }))
 
+let changeApp: (state: AppStateStatus) => void = () => {}
+const removeListener = jest.fn()
+
 describe("useTransactionNoteToSelf", () => {
   beforeEach(() => {
+    removeListener.mockClear()
+    jest.spyOn(AppState, "addEventListener").mockImplementation((_, handler) => {
+      changeApp = handler as (state: AppStateStatus) => void
+      return { remove: removeListener } as ReturnType<typeof AppState.addEventListener>
+    })
     mockNoticeSeenBy = new Set()
     mockMarkNoticeSeen.mockReset().mockImplementation(async (accountId: string) => {
       mockNoticeSeenBy.add(accountId)
@@ -46,9 +55,14 @@ describe("useTransactionNoteToSelf", () => {
 
   it("shows a note to self already in memory on the first frame, without reading", async () => {
     mockCached.mockReturnValue("Rent")
-    const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
+    const frames: string[] = []
+    const { result } = renderHook(() => {
+      const state = useTransactionNoteToSelf("tx-1")
+      frames.push(state.noteToSelf)
+      return state
+    })
 
-    expect(result.current.noteToSelf).toBe("Rent")
+    expect(frames[0]).toBe("Rent")
     await act(async () => {})
     expect(mockLoad).not.toHaveBeenCalled()
 
@@ -106,6 +120,71 @@ describe("useTransactionNoteToSelf", () => {
     unmount()
 
     expect(mockSave).toHaveBeenCalledWith("tx-1", "Rent")
+  })
+
+  it("keeps what was typed while the store was loading, over the stored one", async () => {
+    let finishLoad: (noteToSelf: string) => void = () => {}
+    mockLoad.mockReturnValue(
+      new Promise<string>((resolve) => {
+        finishLoad = resolve
+      }),
+    )
+    const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
+
+    act(() => result.current.setNoteToSelf("Coffee"))
+    await act(async () => finishLoad("Rent"))
+
+    expect(result.current.noteToSelf).toBe("Coffee")
+    act(() => result.current.save())
+    expect(mockSave).toHaveBeenCalledWith("tx-1", "Coffee")
+  })
+
+  it("tries a save again after one that wasn't stored", async () => {
+    mockSave.mockResolvedValueOnce(false)
+    const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
+    await act(async () => {})
+
+    act(() => result.current.setNoteToSelf("Rent"))
+    await act(async () => result.current.save())
+    act(() => result.current.save())
+
+    expect(mockSave).toHaveBeenCalledTimes(2)
+    expect(mockSave).toHaveBeenLastCalledWith("tx-1", "Rent")
+  })
+
+  describe("leaving the app", () => {
+    it.each<AppStateStatus>(["background", "inactive"])(
+      "keeps what was typed when the app goes %s, leaving the field as typed",
+      async (state) => {
+        const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
+        await act(async () => {})
+
+        act(() => result.current.setNoteToSelf("Rent "))
+        act(() => changeApp(state))
+
+        expect(mockSave).toHaveBeenCalledWith("tx-1", "Rent")
+        expect(result.current.noteToSelf).toBe("Rent ")
+      },
+    )
+
+    it("saves nothing when the app comes back", async () => {
+      const { result } = renderHook(() => useTransactionNoteToSelf("tx-1"))
+      await act(async () => {})
+
+      act(() => result.current.setNoteToSelf("Rent"))
+      act(() => changeApp("active"))
+
+      expect(mockSave).not.toHaveBeenCalled()
+    })
+
+    it("stops listening when the screen closes", async () => {
+      const { unmount } = renderHook(() => useTransactionNoteToSelf("tx-1"))
+      await act(async () => {})
+
+      unmount()
+
+      expect(removeListener).toHaveBeenCalledTimes(1)
+    })
   })
 
   it("keeps a custodial note to self only on screen", async () => {
