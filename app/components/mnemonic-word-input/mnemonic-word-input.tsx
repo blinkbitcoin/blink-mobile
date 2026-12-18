@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle, useRef } from "react"
+import React, { forwardRef, useImperativeHandle, useRef, useState } from "react"
 import { TextInput, View } from "react-native"
 import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 
@@ -34,13 +34,21 @@ export const MnemonicWordInput = forwardRef<
     theme: { colors },
   } = useTheme()
   const inputRef = useRef<TextInput | null>(null)
+  const [isFocused, setIsFocused] = useState(false)
 
   useImperativeHandle(ref, () => ({
     focus: () => inputRef.current?.focus(),
   }))
 
   return (
-    <View style={[styles.container, correct && styles.correct, wrong && styles.error]}>
+    <View
+      style={[
+        styles.container,
+        isFocused && styles.focused,
+        correct && styles.correct,
+        wrong && styles.error,
+      ]}
+    >
       <View style={styles.word}>
         {/* Only once there's a word: an empty field shows its placeholder from the left
          *  edge, as the design does, and the word moves over on the first keystroke. */}
@@ -53,7 +61,11 @@ export const MnemonicWordInput = forwardRef<
           placeholderTextColor={colors.textMuted}
           value={value}
           onChangeText={onChangeText}
-          onFocus={onFocus}
+          onFocus={() => {
+            setIsFocused(true)
+            onFocus()
+          }}
+          onBlur={() => setIsFocused(false)}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="visible-password"
@@ -93,6 +105,9 @@ const useStyles = makeStyles(({ colors }) => ({
   wordNumber: {
     fontSize: 14,
     color: colors.textMuted,
+  },
+  focused: {
+    backgroundColor: colors.surfaceFocused,
   },
   correct: {
     borderColor: colors.success,

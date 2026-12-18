@@ -102,4 +102,29 @@ describe("MnemonicWordInput", () => {
     expect(() => ref.current?.focus()).not.toThrow()
     expect(ref.current).not.toBeNull()
   })
+
+  it("fills the field with surfaceFocused while it is typed in", () => {
+    const { getByTestId, toJSON } = renderInput({ testID: "word" })
+    const fill = () =>
+      StyleSheet.flatten((toJSON() as ReactTestRendererJSON).props.style).backgroundColor
+
+    expect(fill()).toBe(theme.lightColors?.surfaceInteractive)
+
+    fireEvent(getByTestId("word"), "focus")
+    expect(fill()).toBe(theme.lightColors?.surfaceFocused)
+    expect(defaultProps.onFocus).toHaveBeenCalledTimes(1)
+
+    fireEvent(getByTestId("word"), "blur")
+    expect(fill()).toBe(theme.lightColors?.surfaceInteractive)
+  })
+
+  it("keeps the wrong-word border while focused", () => {
+    const { getByTestId, toJSON } = renderInput({ testID: "word", wrong: true })
+
+    fireEvent(getByTestId("word"), "focus")
+
+    const style = StyleSheet.flatten((toJSON() as ReactTestRendererJSON).props.style)
+    expect(style.borderColor).toBe(theme.lightColors?.error)
+    expect(style.borderWidth).toBe(1)
+  })
 })

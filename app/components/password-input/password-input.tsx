@@ -30,6 +30,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
   disabled = false,
 }) => {
   const [secure, setSecure] = useState(true)
+  const [isFocused, setIsFocused] = useState(false)
   const styles = useStyles()
   const {
     theme: { colors },
@@ -38,13 +39,17 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.inputContainer}>
+      <View style={[styles.inputContainer, isFocused && styles.inputContainerFocused]}>
         <TextInput
           maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
           style={styles.input}
           value={value}
           onChangeText={onChangeText}
-          onBlur={onBlur}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => {
+            setIsFocused(false)
+            onBlur?.()
+          }}
           placeholder={placeholder}
           placeholderTextColor={colors.textMuted}
           accessibilityLabel={label}
@@ -89,6 +94,9 @@ const useStyles = makeStyles(({ colors }) => ({
     minHeight: 50,
     paddingLeft: 14,
     paddingRight: 10,
+  },
+  inputContainerFocused: {
+    backgroundColor: colors.surfaceFocused,
   },
   input: {
     fontFamily: fonts.regular,

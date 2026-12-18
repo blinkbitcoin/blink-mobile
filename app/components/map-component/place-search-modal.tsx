@@ -78,6 +78,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
   const styles = useStyles({ topInset: insets.top, bottomInset: insets.bottom })
 
   const [query, setQuery] = React.useState("")
+  const [isFocused, setIsFocused] = React.useState(false)
   const inputRef = React.useRef<TextInput>(null)
 
   const { places, isLoading, hasError, retry } = useBtcMapPlaceSearch({
@@ -184,7 +185,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
       onDismiss={onDismiss}
     >
       <View style={styles.screen}>
-        <View style={styles.field}>
+        <View style={[styles.field, isFocused && styles.fieldFocused]}>
           <TextInput
             maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             testID="place-search-input"
@@ -192,6 +193,8 @@ export const PlaceSearchModal: React.FC<Props> = ({
             style={styles.input}
             value={query}
             onChangeText={setQuery}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
             placeholder={LL.common.search()}
             placeholderTextColor={colors.textMuted}
             autoCorrect={false}
@@ -243,6 +246,9 @@ const useStyles = makeStyles(({ colors }, { topInset, bottomInset }: StyleProps)
     borderRadius: radius.default,
     minHeight: 48,
     backgroundColor: colors.surfaceInteractive,
+  },
+  fieldFocused: {
+    backgroundColor: colors.surfaceFocused,
   },
   input: {
     fontFamily: fonts.regular,

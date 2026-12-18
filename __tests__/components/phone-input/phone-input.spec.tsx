@@ -4,6 +4,7 @@ import { Input, ThemeProvider, createTheme } from "@rn-vui/themed"
 import { act, fireEvent, render } from "@testing-library/react-native"
 
 import { PhoneInput } from "@app/components/phone-input/phone-input"
+import theme from "@app/rne-theme/theme"
 
 const mockCountryCodePicker = jest.fn()
 jest.mock("@app/components/phone-input/country-code-picker", () => ({
@@ -250,5 +251,29 @@ describe("PhoneInput", () => {
     expect(onChangeInfo).toHaveBeenLastCalledWith(
       expect.objectContaining({ countryCode: "SV" }),
     )
+  })
+
+  it("fills the number field with surfaceFocused while it is typed in", () => {
+    const onFocus = jest.fn()
+    const onBlur = jest.fn()
+    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
+    const { getByTestId, UNSAFE_getByType } = render(
+      <ThemeProvider theme={theme}>
+        <PhoneInput value="" onChangeText={jest.fn()} onFocus={onFocus} onBlur={onBlur} />
+      </ThemeProvider>,
+    )
+    const fill = () =>
+      StyleSheet.flatten(UNSAFE_getByType(ThemedInput).props.inputContainerStyle)
+        .backgroundColor
+
+    expect(fill()).toBe(theme.lightColors?.surfaceInteractive)
+
+    fireEvent(getByTestId("telephoneNumber"), "focus")
+    expect(fill()).toBe(theme.lightColors?.surfaceFocused)
+    expect(onFocus).toHaveBeenCalledTimes(1)
+
+    fireEvent(getByTestId("telephoneNumber"), "blur")
+    expect(fill()).toBe(theme.lightColors?.surfaceInteractive)
+    expect(onBlur).toHaveBeenCalledTimes(1)
   })
 })

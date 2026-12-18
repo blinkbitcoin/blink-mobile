@@ -4,6 +4,7 @@ import { Input, Text, makeStyles, useTheme } from "@rn-vui/themed"
 import { gql } from "@apollo/client"
 
 import { Screen } from "@app/components/screen"
+import { radius } from "@app/rne-theme/radius"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { ContactSupportButton } from "@app/components/contact-support-button/contact-support-button"
 
@@ -38,6 +39,7 @@ export const FullOnboardingFlowScreen: React.FC = () => {
 
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
+  const [focusedField, setFocusedField] = useState<"firstName" | "lastName" | null>(null)
 
   const { startKyc, loading: loadingKyc } = useKycFlow({ firstName, lastName })
 
@@ -110,11 +112,17 @@ export const FullOnboardingFlowScreen: React.FC = () => {
             placeholder={LL.FullOnboarding.firstName()}
             value={firstName}
             onChangeText={(text) => setFirstName(text)}
+            inputContainerStyle={focusedField === "firstName" && styles.inputFocused}
+            onFocus={() => setFocusedField("firstName")}
+            onBlur={() => setFocusedField(null)}
           />
           <Input
             placeholder={LL.FullOnboarding.lastName()}
             value={lastName}
             onChangeText={(text) => setLastName(text)}
+            inputContainerStyle={focusedField === "lastName" && styles.inputFocused}
+            onFocus={() => setFocusedField("lastName")}
+            onBlur={() => setFocusedField(null)}
           />
         </>
         <View style={styles.buttonContainer}>
@@ -130,7 +138,7 @@ export const FullOnboardingFlowScreen: React.FC = () => {
   )
 }
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
     flex: 1,
   },
@@ -142,6 +150,11 @@ const useStyles = makeStyles(() => ({
 
   textStyle: {
     marginBottom: 32,
+  },
+
+  inputFocused: {
+    backgroundColor: colors.surfaceFocused,
+    borderRadius: radius.default,
   },
 
   buttonContainer: {

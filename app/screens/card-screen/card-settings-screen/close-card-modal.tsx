@@ -28,6 +28,7 @@ export const CloseCardModal: React.FC<CloseCardModalProps> = ({
   const { LL } = useI18nContext()
 
   const [confirmText, setConfirmText] = useState("")
+  const [isFocused, setIsFocused] = useState(false)
 
   const handleClose = () => {
     setConfirmText("")
@@ -71,8 +72,10 @@ export const CloseCardModal: React.FC<CloseCardModalProps> = ({
           <TextInput
             maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             autoCapitalize="none"
-            style={styles.textInput}
+            style={[styles.textInput, isFocused && styles.textInputFocused]}
             onChangeText={setConfirmText}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
             value={confirmText}
             placeholder={LL.CardFlow.CardSettings.closeCardClose()}
             placeholderTextColor={colors.textDisabled}
@@ -110,5 +113,8 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 12,
     color: colors.textOnBackground,
     borderRadius: radius.default,
+  },
+  textInputFocused: {
+    backgroundColor: colors.surfaceFocused,
   },
 }))

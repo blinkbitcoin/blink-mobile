@@ -44,6 +44,7 @@ export const UnclaimedDepositsScreen: React.FC = () => {
 
   const [refundDepositId, setRefundDepositId] = useState<string | null>(null)
   const [refundAddress, setRefundAddress] = useState("")
+  const [isRefundAddressFocused, setIsRefundAddressFocused] = useState(false)
   const [feeTier, setFeeTier] = useState<FeeTierOption>(FeeTierOption.Medium)
 
   const {
@@ -155,7 +156,12 @@ export const UnclaimedDepositsScreen: React.FC = () => {
                     <Text style={styles.fieldLabel}>
                       {LL.UnclaimedDeposit.refundAddress()}
                     </Text>
-                    <View style={styles.fieldInput}>
+                    <View
+                      style={[
+                        styles.fieldInput,
+                        isRefundAddressFocused && styles.fieldInputFocused,
+                      ]}
+                    >
                       <TextInput
                         maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
                         style={styles.fieldInputText}
@@ -163,6 +169,8 @@ export const UnclaimedDepositsScreen: React.FC = () => {
                         placeholderTextColor={colors.textMuted}
                         value={refundAddress}
                         onChangeText={setRefundAddress}
+                        onFocus={() => setIsRefundAddressFocused(true)}
+                        onBlur={() => setIsRefundAddressFocused(false)}
                         autoCapitalize="none"
                         autoCorrect={false}
                         {...testProps("refund-address-input")}
@@ -285,6 +293,9 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: 14,
     minHeight: 48,
     justifyContent: "center",
+  },
+  fieldInputFocused: {
+    backgroundColor: colors.surfaceFocused,
   },
   fieldInputText: {
     fontSize: 14,

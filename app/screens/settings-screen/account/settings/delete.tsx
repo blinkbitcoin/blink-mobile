@@ -54,6 +54,7 @@ export const Delete = () => {
   const { LL } = useI18nContext()
 
   const [text, setText] = useState("")
+  const [isFocused, setIsFocused] = useState(false)
   const [modalVisible, setModalVisible] = useState(false)
   const closeModal = () => {
     setModalVisible(false)
@@ -217,8 +218,10 @@ export const Delete = () => {
         <TextInput
           maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
           autoCapitalize="none"
-          style={styles.textInput}
+          style={[styles.textInput, isFocused && styles.textInputFocused]}
           onChangeText={setText}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
           value={text}
           placeholder={LL.support.delete()}
           placeholderTextColor={colors.textDisabled}
@@ -278,6 +281,9 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 12,
     color: colors.textOnBackground,
     borderRadius: radius.default,
+  },
+  textInputFocused: {
+    backgroundColor: colors.surfaceFocused,
   },
   actionButtons: {
     display: "flex",

@@ -1,7 +1,9 @@
 import React from "react"
+import { StyleSheet } from "react-native"
 import { render, fireEvent } from "@testing-library/react-native"
 
 import { PasswordInput } from "@app/components/password-input"
+import theme from "@app/rne-theme/theme"
 import { ContextForScreen } from "../screens/helper"
 
 describe("PasswordInput", () => {
@@ -81,5 +83,26 @@ describe("PasswordInput", () => {
 
     fireEvent.changeText(getByPlaceholderText("Enter password"), "mypassword")
     expect(onChangeText).not.toHaveBeenCalled()
+  })
+
+  it("fills the field with surfaceFocused while it is typed in", () => {
+    const onBlur = jest.fn()
+    const { getByPlaceholderText } = render(
+      <ContextForScreen>
+        <PasswordInput {...defaultProps} onBlur={onBlur} />
+      </ContextForScreen>,
+    )
+    const input = getByPlaceholderText("Enter password")
+    const fill = () =>
+      StyleSheet.flatten(input.parent?.parent?.props.style).backgroundColor
+
+    expect(fill()).toBe(theme.lightColors?.surfaceInteractive)
+
+    fireEvent(input, "focus")
+    expect(fill()).toBe(theme.lightColors?.surfaceFocused)
+
+    fireEvent(input, "blur")
+    expect(fill()).toBe(theme.lightColors?.surfaceInteractive)
+    expect(onBlur).toHaveBeenCalledTimes(1)
   })
 })

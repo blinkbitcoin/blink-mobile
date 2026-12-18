@@ -162,6 +162,7 @@ export const SetLightningAddressModalUI = ({
   const { LL } = useI18nContext()
 
   const styles = useStyles()
+  const [isFieldFocused, setIsFieldFocused] = useState(false)
 
   const setLightningAddress = () => {
     onSetLightningAddress()
@@ -204,13 +205,20 @@ export const SetLightningAddressModalUI = ({
       primaryButtonDisabled={!lnAddress}
       body={
         <View style={styles.bodyStyle}>
-          <View style={styles.textInputContainerStyle}>
+          <View
+            style={[
+              styles.textInputContainerStyle,
+              isFieldFocused && styles.fieldFocused,
+            ]}
+          >
             <TextInput
               maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
               autoCorrect={false}
               autoComplete="off"
               style={styles.textInputStyle}
               onChangeText={setLnAddress}
+              onFocus={() => setIsFieldFocused(true)}
+              onBlur={() => setIsFieldFocused(false)}
               value={lnAddress}
               placeholder={"SatoshiNakamoto"}
               placeholderTextColor={colors.textDisabled}
@@ -249,6 +257,9 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.neutral,
     alignItems: "center",
     justifyContent: "space-between",
+  },
+  fieldFocused: {
+    backgroundColor: colors.surfaceFocused,
   },
   textInputStyle: {
     fontFamily: fonts.regular,

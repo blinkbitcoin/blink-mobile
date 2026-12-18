@@ -60,6 +60,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   const { data } = useSupportedCountriesQuery()
 
   const [countryCode, setCountryCode] = useState<PhoneNumberCountryCode | undefined>()
+  const [isFocused, setIsFocused] = useState(false)
   const phoneInputRef = useRef<InputRef>(null)
   const { countryCode: detectedCountryCode, loading: loadingLocation } =
     useDeviceLocation()
@@ -154,6 +155,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
         containerStyle={styles.inputComponentContainerStyle}
         inputContainerStyle={[
           styles.inputContainerStyle,
+          isFocused && styles.inputContainerFocused,
           isDisabled && styles.disabledInput,
           inputContainerStyle,
         ]}
@@ -165,8 +167,14 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
         onChangeText={setPhoneNumber}
         autoFocus={false}
         rightIcon={rightIcon}
-        onFocus={onFocus}
-        onBlur={onBlur}
+        onFocus={() => {
+          setIsFocused(true)
+          onFocus?.()
+        }}
+        onBlur={() => {
+          setIsFocused(false)
+          onBlur?.()
+        }}
         onSubmitEditing={onSubmitEditing}
       />
     </View>
@@ -200,6 +208,9 @@ const useStyles = makeStyles(({ colors }, props: { bgColor?: string }) => ({
     paddingHorizontal: 10,
     backgroundColor: props.bgColor || colors.surfaceInteractive,
     borderRadius: radius.default,
+  },
+  inputContainerFocused: {
+    backgroundColor: colors.surfaceFocused,
   },
   /** The paste control shares the row with the number, and the field only clips at its own
    *  edge: without a gap the two read as one string once the OS text size grows the number

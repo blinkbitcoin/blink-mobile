@@ -150,7 +150,13 @@ export const InputField: React.FC<InputFieldProps> = ({
     return (
       <View style={styles.container} testID={testID}>
         <Text style={styles.label}>{label}</Text>
-        <View style={[styles.valueContainer, disabled && styles.valueContainerDisabled]}>
+        <View
+          style={[
+            styles.valueContainer,
+            isFocused && styles.valueContainerFocused,
+            disabled && styles.valueContainerDisabled,
+          ]}
+        >
           <TextInput
             maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             style={[styles.value, styles.editableInput]}
@@ -260,6 +266,9 @@ const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
       justifyContent: "center",
       flexDirection: "row",
       alignItems: "center",
+    },
+    valueContainerFocused: {
+      backgroundColor: colors.surfaceFocused,
     },
     valueContainerDisabled: {
       opacity: 0.5,

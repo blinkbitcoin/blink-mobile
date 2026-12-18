@@ -287,6 +287,7 @@ export const SplashMinimumRow: React.FC = () => {
   const styles = useStyles()
   const { enabled, minSats, setMinSats } = useSplashSettings()
   const [draft, setDraft] = React.useState(String(minSats))
+  const [isFocused, setIsFocused] = React.useState(false)
   /** The text when the field took focus, or null while it has none. */
   const focusedDraft = React.useRef<string | null>(null)
 
@@ -337,12 +338,14 @@ export const SplashMinimumRow: React.FC = () => {
         </ListItem.Title>
       </ListItem.Content>
       <TextInput
-        style={styles.minimumInput}
+        style={[styles.minimumInput, isFocused && styles.minimumInputFocused]}
         value={draft}
         onChangeText={setDraft}
         onFocus={() => {
           focusedDraft.current = draft
+          setIsFocused(true)
         }}
+        onBlur={() => setIsFocused(false)}
         onEndEditing={commit}
         keyboardType="number-pad"
         returnKeyType="done"
@@ -374,6 +377,9 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textOnBackground,
     fontSize: 16,
     textAlign: "right",
+  },
+  minimumInputFocused: {
+    backgroundColor: colors.surfaceFocused,
   },
 }))
 
