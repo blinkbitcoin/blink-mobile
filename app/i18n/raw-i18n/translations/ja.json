@@ -2779,6 +2779,8 @@
         "receivedTo": "受取先",
         "sentFrom": "送金元",
         "addNoteToSelf": "自分用メモを追加",
+        "noteToSelfNoticeTitle": "メモはこのスマートフォンにのみ保存されます",
+        "noteToSelfNoticeBody": "アプリを再インストールすると、すべて失われます。",
         "openInExplorer": "エクスプローラーで開く",
         "openInDecoder": "デコーダーで開く",
         "sparkTransferId": "SparkトランスファーID",

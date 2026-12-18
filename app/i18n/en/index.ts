@@ -2924,6 +2924,8 @@ const en: BaseTranslation = {
     receivedTo: "Received to",
     sentFrom: "Sent from",
     addNoteToSelf: "Add note to self",
+    noteToSelfNoticeTitle: "Your note stays on this phone",
+    noteToSelfNoticeBody: "If you reinstall the app, they will all be lost.",
     openInExplorer: "Open in explorer",
     openInDecoder: "Open in decoder",
     sparkTransferId: "Spark transfer ID",

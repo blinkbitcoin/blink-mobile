@@ -2779,6 +2779,8 @@
     "receivedTo": "Λήφθηκε σε",
     "sentFrom": "Στάλθηκε από",
     "addNoteToSelf": "Προσθήκη προσωπικής σημείωσης",
+    "noteToSelfNoticeTitle": "Η σημείωσή σας μένει σε αυτό το τηλέφωνο",
+    "noteToSelfNoticeBody": "Αν επανεγκαταστήσετε την εφαρμογή, θα χαθούν όλες.",
     "openInExplorer": "Άνοιγμα στον explorer",
     "openInDecoder": "Άνοιγμα στον αποκωδικοποιητή",
     "sparkTransferId": "Αναγνωριστικό μεταφοράς Spark",

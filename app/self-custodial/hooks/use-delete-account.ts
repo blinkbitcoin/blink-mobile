@@ -36,6 +36,8 @@ import {
   removeSelfCustodialAccountId,
   StoredWalletPresence,
 } from "@app/self-custodial/storage/account-index"
+import { removeTransactionNoteToSelfNoticeSeen } from "@app/self-custodial/storage/transaction-note-to-self-notice"
+import { removeTransactionNotesToSelf } from "@app/self-custodial/storage/transaction-notes-to-self"
 import {
   markStorageForRemoval,
   removeMarkedStorage,
@@ -117,6 +119,12 @@ export const eraseWalletFromDevice = async (
     if (isSeedGone) {
       await removeSelfCustodialAccountId(accountId)
       await forgetLostAttemptsFor(accountId)
+      await removeTransactionNotesToSelf(accountId).catch((err) => {
+        logBreadcrumb(
+          `[self-custodial delete] notes to self cleanup failed (${errorKind(err)})`,
+        )
+      })
+      await removeTransactionNoteToSelfNoticeSeen(accountId)
       await removeWalletStorage(storageDir, isSdkIdle)
     } else {
       await keepWalletStorage(storageDir)

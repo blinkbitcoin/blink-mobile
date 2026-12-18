@@ -2779,6 +2779,8 @@
     "receivedTo": "Ontvangen op",
     "sentFrom": "Verzonden vanaf",
     "addNoteToSelf": "Persoonlijke notitie toevoegen",
+    "noteToSelfNoticeTitle": "Uw notitie blijft op deze telefoon",
+    "noteToSelfNoticeBody": "Als u de app opnieuw installeert, gaan ze allemaal verloren.",
     "openInExplorer": "Openen in explorer",
     "openInDecoder": "Openen in decoder",
     "sparkTransferId": "Spark-transfer-ID",

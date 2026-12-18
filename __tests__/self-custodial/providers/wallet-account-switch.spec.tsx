@@ -75,6 +75,11 @@ jest.mock("@app/self-custodial/storage/account-index", () => ({
 
 jest.mock("@app/utils/error-reporting", () => ({ recordAppError: jest.fn() }))
 
+const mockPreloadTransactionNotesToSelf = jest.fn().mockResolvedValue(undefined)
+jest.mock("@app/self-custodial/storage/transaction-notes-to-self", () => ({
+  preloadTransactionNotesToSelf: (id: string) => mockPreloadTransactionNotesToSelf(id),
+}))
+
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <SelfCustodialWalletProvider>{children}</SelfCustodialWalletProvider>
 )
@@ -247,5 +252,44 @@ describe("SelfCustodialWalletProvider — the transactions across an account swi
     const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper })
 
     await waitFor(() => expect(result.current.allTransactions).toEqual([]))
+  })
+})
+
+describe("SelfCustodialWalletProvider — notes to self read ahead of the details screen", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockActiveAccountId = ACCOUNT_A
+    mockActiveAccountType = "self-custodial"
+    mockConnection = { sdk: sdkA, connectedAccountId: ACCOUNT_A }
+    mockGetSelfCustodialLightningAddress.mockResolvedValue(null)
+  })
+
+  it("reads the active account's notes to self as soon as it is active", async () => {
+    renderHook(() => useSelfCustodialWallet(), { wrapper })
+
+    await waitFor(() =>
+      expect(mockPreloadTransactionNotesToSelf).toHaveBeenCalledWith(ACCOUNT_A),
+    )
+  })
+
+  it("reads the next account's after a switch", async () => {
+    const { rerender } = renderHook(() => useSelfCustodialWallet(), { wrapper })
+    await waitFor(() => expect(mockPreloadTransactionNotesToSelf).toHaveBeenCalled())
+
+    mockActiveAccountId = ACCOUNT_B
+    mockConnection = { sdk: sdkB, connectedAccountId: ACCOUNT_B }
+    rerender({})
+
+    await waitFor(() =>
+      expect(mockPreloadTransactionNotesToSelf).toHaveBeenLastCalledWith(ACCOUNT_B),
+    )
+  })
+
+  it("reads none while a custodial account is active", async () => {
+    mockActiveAccountType = "custodial"
+    renderHook(() => useSelfCustodialWallet(), { wrapper })
+    await act(async () => {})
+
+    expect(mockPreloadTransactionNotesToSelf).not.toHaveBeenCalled()
   })
 })

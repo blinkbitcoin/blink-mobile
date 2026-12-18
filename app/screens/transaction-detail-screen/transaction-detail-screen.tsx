@@ -26,12 +26,15 @@ import {
 import { useHideAmount } from "@app/graphql/hide-amount-context"
 import { useAppConfig, useClipboard, useTransactionSeenState } from "@app/hooks"
 import { useScreenshot } from "@app/hooks/use-screenshot"
+import { useTransactionNoteToSelf } from "@app/hooks/use-transaction-note-to-self"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { useSelfCustodialTransactionFragments } from "@app/self-custodial/hooks/use-self-custodial-transaction-fragments"
 import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
+import { TransactionNoteToSelfNoticeModal } from "@app/self-custodial/components/transaction-note-to-self-notice-modal"
 import { toWalletAmount } from "@app/types/amounts"
 import { NO_TRANSACTIONS, PaymentType } from "@app/types/transaction"
+import { TRANSACTION_NOTE_TO_SELF_MAX_LENGTH } from "@app/types/transaction-note-to-self"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
@@ -142,7 +145,6 @@ type Props = {
   route: RouteProp<RootStackParamList, "transactionDetail">
 }
 
-const NOTE_TO_SELF_MAX_LENGTH = 140
 const LIGHTNING_DECODER_URL = "https://dev.blink.sv/decode?invoice="
 const EMPTY_VALUE = "-"
 
@@ -155,8 +157,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
   const viewRef = React.useRef<ViewShotRef>(null)
   const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef)
-  // Not saved yet: the note to self lives only while the screen is open
-  const [noteToSelf, setNoteToSelf] = React.useState("")
   const [advancedOpen, setAdvancedOpen] = React.useState(false)
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
@@ -166,6 +166,15 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     appConfig: { galoyInstance },
   } = useAppConfig()
   const { txid } = route.params
+  // Saved on this device for self-custodial; custodial keeps it only while the screen is open
+  const {
+    noteToSelf,
+    setNoteToSelf,
+    save: saveNoteToSelf,
+    onFocus: onNoteToSelfFocus,
+    isNoticeVisible: isNoteToSelfNoticeVisible,
+    dismissNotice: dismissNoteToSelfNotice,
+  } = useTransactionNoteToSelf(txid)
 
   const { data: homeData } = useHomeAuthedQuery({ fetchPolicy: "cache-only" })
 
@@ -659,7 +668,13 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
             <NoteInput
               value={noteToSelf}
-              onChangeText={setNoteToSelf}
+              onChangeText={(text) => {
+                setNoteToSelf(text)
+                // The clear icon empties the field without a blur
+                if (!text) saveNoteToSelf()
+              }}
+              onBlur={saveNoteToSelf}
+              onFocus={onNoteToSelfFocus}
               editable
               big={false}
               fontSize={14}
@@ -669,7 +684,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               limitBorder
               placeholder={LL.TransactionDetailScreen.addNoteToSelf()}
               placeholderTextColor={colors.textMuted}
-              maxLength={NOTE_TO_SELF_MAX_LENGTH}
+              maxLength={TRANSACTION_NOTE_TO_SELF_MAX_LENGTH}
               style={styles.noteToSelfField}
             />
           </View>
@@ -804,6 +819,11 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         {/* What Share captures: the send receipt, drawn off screen at the size of the
             screen and only while the capture runs. */}
         {isTakingScreenshot && <TransactionReceipt ref={viewRef} {...receipt} />}
+
+        <TransactionNoteToSelfNoticeModal
+          isVisible={isNoteToSelfNoticeVisible}
+          onDismiss={dismissNoteToSelfNotice}
+        />
 
         {/* Centred on the close button. */}
         <Pressable

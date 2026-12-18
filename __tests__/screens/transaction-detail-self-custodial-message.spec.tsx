@@ -37,6 +37,9 @@ jest.mock("@app/graphql/generated", () => ({
   useTransactionListForDefaultAccountLazyQuery: () => [jest.fn()],
   useHomeAuthedQuery: () => ({ data: undefined }),
 }))
+jest.mock("@app/hooks/use-transaction-note-to-self", () =>
+  jest.requireActual("../helpers/transaction-detail-mocks").mockTransactionNoteToSelf(),
+)
 jest.mock("@app/hooks/use-display-currency", () =>
   jest.requireActual("../helpers/transaction-detail-mocks").mockDisplayCurrency(),
 )

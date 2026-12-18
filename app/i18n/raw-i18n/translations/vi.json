@@ -2779,6 +2779,8 @@
     "receivedTo": "Nhận vào",
     "sentFrom": "Gửi từ",
     "addNoteToSelf": "Thêm ghi chú cá nhân",
+    "noteToSelfNoticeTitle": "Ghi chú của bạn chỉ ở trên điện thoại này",
+    "noteToSelfNoticeBody": "Nếu bạn cài lại ứng dụng, tất cả sẽ bị mất.",
     "openInExplorer": "Mở trong trình khám phá",
     "openInDecoder": "Mở trong trình giải mã",
     "sparkTransferId": "Mã chuyển Spark",
