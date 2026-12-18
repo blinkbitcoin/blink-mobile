@@ -1,7 +1,7 @@
 import React, { useState } from "react"
 import { View } from "react-native"
 
-import { makeStyles, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { IconHero } from "@app/components/icon-hero"
@@ -24,9 +24,9 @@ export const BackupPhraseSecurityChecks: React.FC<Props> = ({ onContinue }) => {
   const [areAllChecked, setAreAllChecked] = useState(false)
 
   const checkLabels = [
-    LL.BackupScreen.ManualBackup.Alerts.check1(),
-    LL.BackupScreen.ManualBackup.Alerts.check2(),
-    LL.BackupScreen.ManualBackup.Alerts.check3(),
+    LL.BackupScreen.ManualBackup.Alerts.losingCheck(),
+    LL.BackupScreen.ManualBackup.Alerts.sharingCheck(),
+    LL.BackupScreen.ManualBackup.Alerts.showingCheck(),
   ]
 
   return (
@@ -34,9 +34,15 @@ export const BackupPhraseSecurityChecks: React.FC<Props> = ({ onContinue }) => {
       <View style={styles.container}>
         <View style={styles.content}>
           <IconHero
-            icon="eye-slash"
+            icon="warning"
             iconColor={colors.accent}
-            title={LL.BackupScreen.ManualBackup.Alerts.title()}
+            iconSize={32}
+            title={LL.BackupScreen.ManualBackup.Alerts.loseMoneyTitle()}
+            subtitle={
+              <Text type="p2" color={colors.textSecondary} style={styles.subtitle}>
+                {LL.BackupScreen.ManualBackup.Alerts.nextScreenSubtitle()}
+              </Text>
+            }
           />
           <RevealedCheckboxList
             labels={checkLabels}
@@ -65,6 +71,9 @@ const useStyles = makeStyles(() => ({
   },
   content: {
     flex: 1,
+  },
+  subtitle: {
+    textAlign: "center",
   },
   buttonsContainer: {
     gap: 10,

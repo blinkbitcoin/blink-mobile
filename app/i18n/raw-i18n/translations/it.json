@@ -3919,13 +3919,15 @@
         },
         "ManualBackup": {
             "Alerts": {
-                "title": "Mantieni segreta la tua frase di backup!",
-                "check1": "Capisco che nessuno può recuperare il mio portafoglio se perdo questa frase",
-                "check2": "Capisco che se qualcuno ottiene questa frase, può rubare tutti i miei fondi.",
-                "check3": "Nessuno mi sta chiedendo queste informazioni tramite messaggio o chiamata"
+                "loseMoneyTitle": "Non perdere i tuoi soldi",
+                "nextScreenSubtitle": "Nella schermata successiva vedrai la tua frase di recupero",
+                "losingCheck": "Se la perdi, perdi i tuoi soldi",
+                "sharingCheck": "Se la condividi, qualcuno potrebbe rubarti i soldi",
+                "showingCheck": "Se la mostri a una persona o a una fotocamera, qualcuno potrebbe rubarti i soldi"
             },
             "Phrase": {
                 "headerTitle": "Frase di recupero",
+                "yourPhraseTitle": "La tua frase di recupero",
                 "authDescription": "Autenticati per vedere la tua frase di recupero",
                 "sparkCompatible": "Questa frase di backup funziona in qualsiasi {sparkCompatibleLink}",
                 "sparkCompatibleLink": "portafoglio compatibile con Spark",
@@ -3935,7 +3937,7 @@
                 "copy": "Copia",
                 "continueButton": "Continua",
                 "testBackup": "Verifica il tuo backup",
-                "doNotShareWarning": "Non mostrarlo a nessuno, nemmeno all'assistenza"
+                "doNotShare": "Non condividerla con nessuno"
             },
             "Confirm": {
                 "headerTitle": "Conferma frase di backup",
@@ -4175,8 +4177,9 @@
         "wrongPassword": "Password errata. Riprova.",
         "pickBackupTitle": "Scegli un portafoglio",
         "pickBackupDescription": "Seleziona un backup da ripristinare",
-        "recognizePhraseTitle": "Riconosci questa frase di backup?",
-        "recognizePhraseBody": "Non inserire mai parole che ti ha inviato qualcun altro."
+        "alertTitle": "Non perdere i tuoi soldi",
+        "alertBody": "Non ripristinare mai un portafoglio con una frase di recupero che ti ha dato qualcun altro",
+        "alertConfirm": "Ho capito"
     },
     "EmergencyRecovery": {
         "outageTitle": "Operatore irraggiungibile",

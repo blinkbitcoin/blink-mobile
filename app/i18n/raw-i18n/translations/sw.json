@@ -3919,13 +3919,15 @@
     },
     "ManualBackup": {
       "Alerts": {
-        "title": "Weka maneno yako ya nakala siri!",
-        "check1": "Naelewa hakuna mtu anayeweza kurejesha pochi yangu nikipoteza maneno haya",
-        "check2": "Naelewa ikiwa mtu atapata maneno haya, anaweza kuiba fedha zangu zote.",
-        "check3": "Hakuna mtu anayeniomba taarifa hizi kupitia ujumbe au simu"
+        "loseMoneyTitle": "Usipoteze pesa zako",
+        "nextScreenSubtitle": "Kwenye skrini inayofuata, utaona kifungu chako cha akiba",
+        "losingCheck": "Ukikipoteza, unapoteza pesa zako",
+        "sharingCheck": "Ukikishiriki, mtu anaweza kuiba pesa zako",
+        "showingCheck": "Ukikionyesha kwa mtu au kamera, mtu anaweza kuiba pesa zako"
       },
       "Phrase": {
         "headerTitle": "Kifungu cha akiba",
+        "yourPhraseTitle": "Kifungu chako cha akiba",
         "authDescription": "Thibitisha ili kuona kifungu chako cha akiba",
         "sparkCompatible": "Maneno haya ya nakala yanafanya kazi katika {sparkCompatibleLink} yoyote",
         "sparkCompatibleLink": "pochi inayoendana na Spark",
@@ -3935,7 +3937,7 @@
         "copy": "Nakili",
         "continueButton": "Endelea",
         "testBackup": "Jaribu hifadhi yako",
-        "doNotShareWarning": "Usimwonyeshe mtu yeyote ikiwa ni pamoja na timu ya usaidizi"
+        "doNotShare": "Usikishiriki na mtu yeyote"
       },
       "Confirm": {
         "headerTitle": "Thibitisha maneno ya nakala",
@@ -4175,8 +4177,9 @@
     "wrongPassword": "Nenosiri si sahihi. Tafadhali jaribu tena.",
     "pickBackupTitle": "Chagua pochi",
     "pickBackupDescription": "Chagua nakala rudufu ya kurejesha",
-    "recognizePhraseTitle": "Je, unaitambua kaulisiri hii ya nakala rudufu?",
-    "recognizePhraseBody": "Kamwe usiweke maneno uliyotumiwa na mtu mwingine."
+    "alertTitle": "Usipoteze pesa zako",
+    "alertBody": "Kamwe usirejeshe mkoba kwa kifungu cha akiba ulichopewa na mtu mwingine",
+    "alertConfirm": "Nimeelewa"
   },
   "EmergencyRecovery": {
     "outageTitle": "Mwendeshaji hapatikani",

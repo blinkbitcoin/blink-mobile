@@ -4166,14 +4166,17 @@ const en: BaseTranslation = {
     },
     ManualBackup: {
       Alerts: {
-        title: "Keep your backup phrase secret!",
-        check1: "I understand nobody can recover my wallet if I lose this phrase",
-        check2:
-          "I understand if somebody gets this phrase, they can steal all my funds.",
-        check3: "Nobody is asking me for this information via message or a call",
+        // Shown before the words: what losing or sharing the phrase costs.
+        loseMoneyTitle: "Don't lose your money",
+        nextScreenSubtitle: "On the next screen, you will see your backup phrase",
+        losingCheck: "Losing it means losing your money",
+        sharingCheck: "Sharing it means someone could steal your money",
+        showingCheck: "Showing it to a person or camera means someone could steal your money",
       },
       Phrase: {
         headerTitle: "Backup phrase",
+        // Onboarding header; Settings keeps headerTitle.
+        yourPhraseTitle: "Your backup phrase",
         authDescription: "Authenticate to view your backup phrase",
         sparkCompatible:
           "This backup phrase works in any {sparkCompatibleLink: string}",
@@ -4184,7 +4187,8 @@ const en: BaseTranslation = {
         savedConfirm: "I have saved it",
         copy: "Copy",
         testBackup: "Test your backup",
-        doNotShareWarning: "Do not show this to anyone, including support",
+        // One-line warning card above the words and the SeedQR.
+        doNotShare: "Do not share with anyone",
       },
       Confirm: {
         headerTitle: "Confirm backup phrase",
@@ -4425,8 +4429,10 @@ const en: BaseTranslation = {
     wrongPassword: "Incorrect password. Please try again.",
     pickBackupTitle: "Choose a wallet",
     pickBackupDescription: "Select a backup to restore",
-    recognizePhraseTitle: "Do you recognize this backup phrase?",
-    recognizePhraseBody: "Never enter words someone else sent you.",
+    // Shown before the manual restore words: a phrase handed over by someone else is a scam.
+    alertTitle: "Don't lose your money",
+    alertBody: "Never restore from a backup phrase someone gave you",
+    alertConfirm: "Got it",
   },
   EmergencyRecovery: {
     // Restore could not reach the Spark operators.

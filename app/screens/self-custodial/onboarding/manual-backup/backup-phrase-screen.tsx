@@ -90,7 +90,7 @@ const BackupPhraseContent: React.FC<BackupPhraseContentProps> = ({
   return (
     <Screen preset="fixed">
       <ScrollView contentContainerStyle={styles.content}>
-        <WarningCard title={LL.BackupScreen.ManualBackup.Phrase.doNotShareWarning()} />
+        <WarningCard title={LL.BackupScreen.ManualBackup.Phrase.doNotShare()} />
 
         <View style={styles.seedWords}>
           <SettingsGroup

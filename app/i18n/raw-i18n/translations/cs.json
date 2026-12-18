@@ -3919,13 +3919,15 @@
     },
     "ManualBackup": {
       "Alerts": {
-        "title": "Udržujte záložní frázi v tajnosti!",
-        "check1": "Chápu, že nikdo nemůže obnovit mou peněženku, pokud ztratím tuto frázi",
-        "check2": "Chápu, že pokud někdo získá tuto frázi, může ukrást všechny mé prostředky.",
-        "check3": "Nikdo mě nežádá o tyto informace prostřednictvím zprávy nebo hovoru"
+        "loseMoneyTitle": "Nepřijďte o své peníze",
+        "nextScreenSubtitle": "Na další obrazovce uvidíte svou záložní frázi",
+        "losingCheck": "Když ji ztratíte, přijdete o své peníze",
+        "sharingCheck": "Když ji budete sdílet, někdo vám může ukrást peníze",
+        "showingCheck": "Když ji ukážete jiné osobě nebo kameře, někdo vám může ukrást peníze"
       },
       "Phrase": {
         "headerTitle": "Záložní fráze",
+        "yourPhraseTitle": "Vaše záložní fráze",
         "authDescription": "Ověřte se, chcete-li zobrazit svou záložní frázi",
         "sparkCompatible": "Tato záložní fráze funguje v jakékoli {sparkCompatibleLink}",
         "sparkCompatibleLink": "peněžence kompatibilní se Spark",
@@ -3935,7 +3937,7 @@
         "copy": "Kopírovat",
         "continueButton": "Pokračovat",
         "testBackup": "Otestujte zálohu",
-        "doNotShareWarning": "Neukazujte to nikomu, ani podpoře"
+        "doNotShare": "Nesdílejte s nikým"
       },
       "Confirm": {
         "headerTitle": "Potvrďte záložní frázi",
@@ -4175,8 +4177,9 @@
     "wrongPassword": "Nesprávné heslo. Zkuste to prosím znovu.",
     "pickBackupTitle": "Vyberte peněženku",
     "pickBackupDescription": "Vyberte zálohu k obnovení",
-    "recognizePhraseTitle": "Poznáváte tuto zálohovací frázi?",
-    "recognizePhraseBody": "Nikdy nezadávejte slova, která vám poslal někdo jiný."
+    "alertTitle": "Nepřijďte o své peníze",
+    "alertBody": "Nikdy neobnovujte peněženku ze záložní fráze, kterou vám někdo dal",
+    "alertConfirm": "Rozumím"
   },
   "EmergencyRecovery": {
     "outageTitle": "Operátor je nedostupný",

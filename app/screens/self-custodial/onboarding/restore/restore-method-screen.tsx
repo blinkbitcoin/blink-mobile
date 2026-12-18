@@ -10,7 +10,7 @@ import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-but
 import { IconHero } from "@app/components/icon-hero"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { TranslationFunctions } from "@app/i18n/i18n-types"
-import { PhraseStep, RootStackParamList } from "@app/navigation/stack-param-lists"
+import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { reportError } from "@app/utils/error-logging"
 import { testProps } from "@app/utils/testProps"
 import { toastShow } from "@app/utils/toast"
@@ -96,11 +96,7 @@ export const RestoreMethodScreen: React.FC = () => {
           )}
           <GaloySecondaryButton
             title={LL.BackupScreen.BackupMethod.manualBackup()}
-            onPress={() =>
-              navigation.navigate("selfCustodialRestorePhrase", {
-                step: PhraseStep.First,
-              })
-            }
+            onPress={() => navigation.navigate("selfCustodialRestoreAlert")}
             {...testProps("restore-manual-button")}
           />
         </>

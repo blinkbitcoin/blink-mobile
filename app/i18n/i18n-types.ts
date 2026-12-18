@@ -13199,27 +13199,35 @@ type RootTranslation = {
 		ManualBackup: {
 			Alerts: {
 				/**
-				 * K​e​e​p​ ​y​o​u​r​ ​b​a​c​k​u​p​ ​p​h​r​a​s​e​ ​s​e​c​r​e​t​!
+				 * D​o​n​'​t​ ​l​o​s​e​ ​y​o​u​r​ ​m​o​n​e​y
 				 */
-				title: string
+				loseMoneyTitle: string
 				/**
-				 * I​ ​u​n​d​e​r​s​t​a​n​d​ ​n​o​b​o​d​y​ ​c​a​n​ ​r​e​c​o​v​e​r​ ​m​y​ ​w​a​l​l​e​t​ ​i​f​ ​I​ ​l​o​s​e​ ​t​h​i​s​ ​p​h​r​a​s​e
+				 * O​n​ ​t​h​e​ ​n​e​x​t​ ​s​c​r​e​e​n​,​ ​y​o​u​ ​w​i​l​l​ ​s​e​e​ ​y​o​u​r​ ​b​a​c​k​u​p​ ​p​h​r​a​s​e
 				 */
-				check1: string
+				nextScreenSubtitle: string
 				/**
-				 * I​ ​u​n​d​e​r​s​t​a​n​d​ ​i​f​ ​s​o​m​e​b​o​d​y​ ​g​e​t​s​ ​t​h​i​s​ ​p​h​r​a​s​e​,​ ​t​h​e​y​ ​c​a​n​ ​s​t​e​a​l​ ​a​l​l​ ​m​y​ ​f​u​n​d​s​.
+				 * L​o​s​i​n​g​ ​i​t​ ​m​e​a​n​s​ ​l​o​s​i​n​g​ ​y​o​u​r​ ​m​o​n​e​y
 				 */
-				check2: string
+				losingCheck: string
 				/**
-				 * N​o​b​o​d​y​ ​i​s​ ​a​s​k​i​n​g​ ​m​e​ ​f​o​r​ ​t​h​i​s​ ​i​n​f​o​r​m​a​t​i​o​n​ ​v​i​a​ ​m​e​s​s​a​g​e​ ​o​r​ ​a​ ​c​a​l​l
+				 * S​h​a​r​i​n​g​ ​i​t​ ​m​e​a​n​s​ ​s​o​m​e​o​n​e​ ​c​o​u​l​d​ ​s​t​e​a​l​ ​y​o​u​r​ ​m​o​n​e​y
 				 */
-				check3: string
+				sharingCheck: string
+				/**
+				 * S​h​o​w​i​n​g​ ​i​t​ ​t​o​ ​a​ ​p​e​r​s​o​n​ ​o​r​ ​c​a​m​e​r​a​ ​m​e​a​n​s​ ​s​o​m​e​o​n​e​ ​c​o​u​l​d​ ​s​t​e​a​l​ ​y​o​u​r​ ​m​o​n​e​y
+				 */
+				showingCheck: string
 			}
 			Phrase: {
 				/**
 				 * B​a​c​k​u​p​ ​p​h​r​a​s​e
 				 */
 				headerTitle: string
+				/**
+				 * Y​o​u​r​ ​b​a​c​k​u​p​ ​p​h​r​a​s​e
+				 */
+				yourPhraseTitle: string
 				/**
 				 * A​u​t​h​e​n​t​i​c​a​t​e​ ​t​o​ ​v​i​e​w​ ​y​o​u​r​ ​b​a​c​k​u​p​ ​p​h​r​a​s​e
 				 */
@@ -13258,9 +13266,9 @@ type RootTranslation = {
 				 */
 				testBackup: string
 				/**
-				 * D​o​ ​n​o​t​ ​s​h​o​w​ ​t​h​i​s​ ​t​o​ ​a​n​y​o​n​e​,​ ​i​n​c​l​u​d​i​n​g​ ​s​u​p​p​o​r​t
+				 * D​o​ ​n​o​t​ ​s​h​a​r​e​ ​w​i​t​h​ ​a​n​y​o​n​e
 				 */
-				doNotShareWarning: string
+				doNotShare: string
 			}
 			Confirm: {
 				/**
@@ -13983,13 +13991,17 @@ type RootTranslation = {
 		 */
 		pickBackupDescription: string
 		/**
-		 * D​o​ ​y​o​u​ ​r​e​c​o​g​n​i​z​e​ ​t​h​i​s​ ​b​a​c​k​u​p​ ​p​h​r​a​s​e​?
+		 * D​o​n​'​t​ ​l​o​s​e​ ​y​o​u​r​ ​m​o​n​e​y
 		 */
-		recognizePhraseTitle: string
+		alertTitle: string
 		/**
-		 * N​e​v​e​r​ ​e​n​t​e​r​ ​w​o​r​d​s​ ​s​o​m​e​o​n​e​ ​e​l​s​e​ ​s​e​n​t​ ​y​o​u​.
+		 * N​e​v​e​r​ ​r​e​s​t​o​r​e​ ​f​r​o​m​ ​a​ ​b​a​c​k​u​p​ ​p​h​r​a​s​e​ ​s​o​m​e​o​n​e​ ​g​a​v​e​ ​y​o​u
 		 */
-		recognizePhraseBody: string
+		alertBody: string
+		/**
+		 * G​o​t​ ​i​t
+		 */
+		alertConfirm: string
 	}
 	EmergencyRecovery: {
 		/**
@@ -27772,27 +27784,35 @@ export type TranslationFunctions = {
 		ManualBackup: {
 			Alerts: {
 				/**
-				 * Keep your backup phrase secret!
+				 * Don't lose your money
 				 */
-				title: () => LocalizedString
+				loseMoneyTitle: () => LocalizedString
 				/**
-				 * I understand nobody can recover my wallet if I lose this phrase
+				 * On the next screen, you will see your backup phrase
 				 */
-				check1: () => LocalizedString
+				nextScreenSubtitle: () => LocalizedString
 				/**
-				 * I understand if somebody gets this phrase, they can steal all my funds.
+				 * Losing it means losing your money
 				 */
-				check2: () => LocalizedString
+				losingCheck: () => LocalizedString
 				/**
-				 * Nobody is asking me for this information via message or a call
+				 * Sharing it means someone could steal your money
 				 */
-				check3: () => LocalizedString
+				sharingCheck: () => LocalizedString
+				/**
+				 * Showing it to a person or camera means someone could steal your money
+				 */
+				showingCheck: () => LocalizedString
 			}
 			Phrase: {
 				/**
 				 * Backup phrase
 				 */
 				headerTitle: () => LocalizedString
+				/**
+				 * Your backup phrase
+				 */
+				yourPhraseTitle: () => LocalizedString
 				/**
 				 * Authenticate to view your backup phrase
 				 */
@@ -27830,9 +27850,9 @@ export type TranslationFunctions = {
 				 */
 				testBackup: () => LocalizedString
 				/**
-				 * Do not show this to anyone, including support
+				 * Do not share with anyone
 				 */
-				doNotShareWarning: () => LocalizedString
+				doNotShare: () => LocalizedString
 			}
 			Confirm: {
 				/**
@@ -28540,13 +28560,17 @@ export type TranslationFunctions = {
 		 */
 		pickBackupDescription: () => LocalizedString
 		/**
-		 * Do you recognize this backup phrase?
+		 * Don't lose your money
 		 */
-		recognizePhraseTitle: () => LocalizedString
+		alertTitle: () => LocalizedString
 		/**
-		 * Never enter words someone else sent you.
+		 * Never restore from a backup phrase someone gave you
 		 */
-		recognizePhraseBody: () => LocalizedString
+		alertBody: () => LocalizedString
+		/**
+		 * Got it
+		 */
+		alertConfirm: () => LocalizedString
 	}
 	EmergencyRecovery: {
 		/**

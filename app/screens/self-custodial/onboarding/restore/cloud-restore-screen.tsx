@@ -10,7 +10,7 @@ import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-but
 import { PasswordInput } from "@app/components/password-input"
 import { useScreenSecurity } from "@app/hooks/use-screen-security"
 import { useI18nContext } from "@app/i18n/i18n-react"
-import { PhraseStep, RootStackParamList } from "@app/navigation/stack-param-lists"
+import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { testProps } from "@app/utils/testProps"
 
 import { OnboardingScreenLayout } from "../layouts"
@@ -75,11 +75,7 @@ export const CloudRestoreScreen: React.FC = () => {
           <>
             <GaloyPrimaryButton
               title={LL.RestoreScreen.restore()}
-              onPress={() =>
-                navigation.navigate("selfCustodialRestorePhrase", {
-                  step: PhraseStep.First,
-                })
-              }
+              onPress={() => navigation.navigate("selfCustodialRestoreAlert")}
               {...testProps("try-manual-button")}
             />
             <GaloySecondaryButton

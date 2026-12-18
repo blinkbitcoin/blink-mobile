@@ -42,9 +42,9 @@ const renderScreen = async () => {
 }
 
 const tickAllChecks = (getByText: ReturnType<typeof render>["getByText"]) => {
-  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()))
-  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check2()))
-  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check3()))
+  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.losingCheck()))
+  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.sharingCheck()))
+  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.showingCheck()))
 }
 
 describe("BackupSecurityChecksScreen onboarding flow", () => {
@@ -54,8 +54,8 @@ describe("BackupSecurityChecksScreen onboarding flow", () => {
 
   it("renders the security checks content (delegates UI to BackupPhraseSecurityChecks)", async () => {
     const { getByText } = await renderScreen()
-    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.title())).toBeTruthy()
-    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.check1())).toBeTruthy()
+    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.loseMoneyTitle())).toBeTruthy()
+    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.losingCheck())).toBeTruthy()
   })
 
   it("delegates the BackupAlerts checkpoint to the migration backup hook", async () => {

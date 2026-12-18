@@ -486,9 +486,7 @@ describe("BackupPhraseScreen", () => {
       )
       await flushEffects()
 
-      expect(
-        getByText(LL.BackupScreen.ManualBackup.Phrase.doNotShareWarning()),
-      ).toBeTruthy()
+      expect(getByText(LL.BackupScreen.ManualBackup.Phrase.doNotShare())).toBeTruthy()
     })
   })
 

@@ -3919,13 +3919,15 @@
     },
     "ManualBackup": {
       "Alerts": {
-        "title": "Rahsiakan frasa sandaran anda!",
-        "check1": "Saya faham tiada sesiapa boleh memulihkan dompet saya jika saya kehilangan frasa ini",
-        "check2": "Saya faham jika seseorang mendapat frasa ini, mereka boleh mencuri semua dana saya.",
-        "check3": "Tiada sesiapa meminta maklumat ini melalui mesej atau panggilan"
+        "loseMoneyTitle": "Jangan hilang wang anda",
+        "nextScreenSubtitle": "Di skrin seterusnya, anda akan melihat frasa sandaran anda",
+        "losingCheck": "Jika frasa ini hilang, wang anda turut hilang",
+        "sharingCheck": "Jika dikongsi, seseorang boleh mencuri wang anda",
+        "showingCheck": "Jika ditunjukkan kepada orang lain atau kamera, seseorang boleh mencuri wang anda"
       },
       "Phrase": {
         "headerTitle": "Frasa sandaran",
+        "yourPhraseTitle": "Frasa sandaran anda",
         "authDescription": "Sahkan untuk melihat frasa sandaran anda",
         "sparkCompatible": "Frasa sandaran ini berfungsi dalam mana-mana {sparkCompatibleLink}",
         "sparkCompatibleLink": "dompet serasi Spark",
@@ -3935,7 +3937,7 @@
         "copy": "Salin",
         "continueButton": "Teruskan",
         "testBackup": "Uji sandaran anda",
-        "doNotShareWarning": "Jangan tunjukkan ini kepada sesiapa termasuk sokongan"
+        "doNotShare": "Jangan kongsi dengan sesiapa"
       },
       "Confirm": {
         "headerTitle": "Sahkan frasa sandaran",
@@ -4175,8 +4177,9 @@
     "wrongPassword": "Kata laluan salah. Sila cuba lagi.",
     "pickBackupTitle": "Pilih dompet",
     "pickBackupDescription": "Pilih sandaran untuk dipulihkan",
-    "recognizePhraseTitle": "Adakah anda mengenali frasa sandaran ini?",
-    "recognizePhraseBody": "Jangan sekali-kali masukkan perkataan yang dihantar oleh orang lain."
+    "alertTitle": "Jangan hilang wang anda",
+    "alertBody": "Jangan sekali-kali pulihkan dompet dengan frasa sandaran yang diberi oleh orang lain",
+    "alertConfirm": "Faham"
   },
   "EmergencyRecovery": {
     "outageTitle": "Pengendali tidak dapat dihubungi",

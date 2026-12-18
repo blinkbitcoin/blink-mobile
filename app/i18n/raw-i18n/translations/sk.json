@@ -3173,7 +3173,7 @@
     "deleteAccountWarning": "Pozor: Zatvorenie účtu je trvalé!\nPred zatvorením sa uistite, že peňaženky nemajú žiadne prostriedky.\nZatvorený účet nie je možné obnoviť.\nNiektoré záznamy môžeme uchovávať, ak to vyžaduje zákon.",
     "downloadLogs": "Stiahnuť logy",
     "exportLogsTitle": "Zdieľať logy peňaženky",
-    "exportLogsBody": "Tento súbor pomáha nášmu tímu podpory preskúmať problémy s tvojimi peňaženkami. Obsahuje históriu platieb (sumy, faktúry a adresy) a identifikátory každej non-custodial peňaženky v tomto zariadení, nielen tejto, ale nikdy tvoje zálohovacie frázy ani kľúče. Zdieľaj ho len s naším tímom podpory.",
+    "exportLogsBody": "Tento súbor pomáha nášmu tímu podpory preskúmať problémy s tvojimi peňaženkami. Obsahuje históriu platieb (sumy, faktúry a adresy) a identifikátory každej non-custodial peňaženky v tomto zariadení, nielen tejto, ale nikdy tvoje záložné frázy ani kľúče. Zdieľaj ho len s naším tímom podpory.",
     "exportLogsConfirm": "Zdieľať logy",
     "noLogsYet": "Zatiaľ nie sú žiadne logy na zdieľanie. Otvor peňaženku a skús to znova.",
     "exportLogsError": "Logy sa nepodarilo exportovať. Skús to znova."
@@ -3919,14 +3919,16 @@
     },
     "ManualBackup": {
       "Alerts": {
-        "title": "Udržujte svoju záložnú frázu v tajnosti!",
-        "check1": "Chápem, že nikto nemôže obnoviť moju peňaženku, ak stratím túto frázu",
-        "check2": "Chápem, že ak niekto získa túto frázu, môže ukradnúť všetky moje prostriedky.",
-        "check3": "Nikto ma nežiada o tieto informácie prostredníctvom správy alebo hovoru"
+        "loseMoneyTitle": "Neprídite o svoje peniaze",
+        "nextScreenSubtitle": "Na ďalšej obrazovke uvidíte svoju záložnú frázu",
+        "losingCheck": "Ak ju stratíte, prídete o svoje peniaze",
+        "sharingCheck": "Ak ju zdieľate, niekto vám môže ukradnúť peniaze",
+        "showingCheck": "Ak ju ukážete inej osobe alebo kamere, niekto vám môže ukradnúť peniaze"
       },
       "Phrase": {
-        "headerTitle": "Zálohovacia fráza",
-        "authDescription": "Overte sa, aby ste zobrazili svoju zálohovaciu frázu",
+        "headerTitle": "Záložná fráza",
+        "yourPhraseTitle": "Vaša záložná fráza",
+        "authDescription": "Overte sa, aby ste zobrazili svoju záložnú frázu",
         "sparkCompatible": "Táto záložná fráza funguje v akejkoľvek {sparkCompatibleLink}",
         "sparkCompatibleLink": "peňaženke kompatibilnej so Spark",
         "copiedToast": "Záložná fráza skopírovaná do schránky",
@@ -3935,7 +3937,7 @@
         "copy": "Kopírovať",
         "continueButton": "Pokračovať",
         "testBackup": "Otestujte zálohu",
-        "doNotShareWarning": "Neukazujte to nikomu, ani podpore"
+        "doNotShare": "Nezdieľajte s nikým"
       },
       "Confirm": {
         "headerTitle": "Potvrďte záložnú frázu",
@@ -3957,7 +3959,7 @@
       "sensitiveTitle": "Citlivé",
       "learnMore": "Viac o jednostrannom odchode",
       "sensitiveConfirm": "Stiahnuť",
-      "sensitiveBody": "Tento súbor ukazuje tvoj zostatok a históriu platieb, preto ho uchovaj v súkromí. Aby si ho mohol v núdzi použiť, budeš potrebovať aj svoju zálohovaciu frázu."
+      "sensitiveBody": "Tento súbor ukazuje tvoj zostatok a históriu platieb, preto ho uchovaj v súkromí. Aby si ho mohol v núdzi použiť, budeš potrebovať aj svoju záložnú frázu."
     },
     "CloudBackup": {
       "title": "Zálohujme vašu peňaženku",
@@ -4156,27 +4158,28 @@
     "title": "Obnoviť peňaženku",
     "description": "Obnovte peňaženku zo zálohy",
     "phraseTitle": "Obnoviť peňaženku",
-    "phraseSubtitleStep1": "Zadajte prvých 6 slov vašej zálohovacej frázy",
-    "phraseSubtitleStep2": "Zadajte zvyšok vašej zálohovacej frázy",
+    "phraseSubtitleStep1": "Zadajte prvých 6 slov vašej záložnej frázy",
+    "phraseSubtitleStep2": "Zadajte zvyšok vašej záložnej frázy",
     "nextWords": "Ďalších 6 slov",
     "paste": "Prilepiť",
-    "pasteFailed": "Nepodarilo sa čítať zo schránky. Zadajte prosím zálohovaciu frázu ručne.",
+    "pasteFailed": "Nepodarilo sa čítať zo schránky. Zadajte prosím záložnú frázu ručne.",
     "enterWord": "Slovo",
-    "invalidMnemonic": "Neplatná zálohovacia fráza. Skontroluj, či je poradie slov správne.",
-    "invalidPhrase": "Neplatná zálohovacia fráza. Skontroluj, či je poradie slov správne. Ak problém pretrváva, kontaktujte <link>podporu</link>.",
+    "invalidMnemonic": "Neplatná záložná fráza. Skontroluj, či je poradie slov správne.",
+    "invalidPhrase": "Neplatná záložná fráza. Skontroluj, či je poradie slov správne. Ak problém pretrváva, kontaktujte <link>podporu</link>.",
     "invalidWord": "Neplatné slovo, skontroluj pravopis",
     "restoring": "Obnovovanie peňaženky...",
     "restoreSuccess": "Peňaženka úspešne obnovená",
     "restoreFailed": "Obnova peňaženky zlyhala. Skúste znova.",
     "restore": "Obnoviť peňaženku",
     "noBackupFound": "Záloha nenájdená",
-    "noBackupDescription": "Nenašli sme zálohu. Môžete zadať zálohovaciu frázu ručne.",
+    "noBackupDescription": "Nenašli sme zálohu. Môžete zadať záložnú frázu ručne.",
     "enterPassword": "Zadajte šifrovacie heslo",
     "wrongPassword": "Nesprávne heslo. Skúste znova.",
     "pickBackupTitle": "Vyberte peňaženku",
     "pickBackupDescription": "Vyberte zálohu na obnovenie",
-    "recognizePhraseTitle": "Spoznávate túto zálohovaciu frázu?",
-    "recognizePhraseBody": "Nikdy nezadávajte slová, ktoré vám poslal niekto iný."
+    "alertTitle": "Neprídite o svoje peniaze",
+    "alertBody": "Nikdy neobnovujte peňaženku zo záložnej frázy, ktorú vám niekto dal",
+    "alertConfirm": "Rozumiem"
   },
   "EmergencyRecovery": {
     "outageTitle": "Operátor je nedostupný",

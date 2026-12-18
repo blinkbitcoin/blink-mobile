@@ -3919,13 +3919,15 @@
         },
         "ManualBackup": {
             "Alerts": {
-                "title": "Gardez votre phrase de sauvegarde secrète !",
-                "check1": "Je comprends que personne ne peut récupérer mon portefeuille si je perds cette phrase",
-                "check2": "Je comprends que si quelqu'un obtient cette phrase, il peut voler tous mes fonds.",
-                "check3": "Personne ne me demande ces informations par message ou appel"
+                "loseMoneyTitle": "Ne perdez pas votre argent",
+                "nextScreenSubtitle": "Sur l'écran suivant, vous verrez votre phrase de sauvegarde",
+                "losingCheck": "La perdre, c'est perdre votre argent",
+                "sharingCheck": "La partager, c'est risquer de vous faire voler votre argent",
+                "showingCheck": "La montrer à une personne ou à une caméra, c'est risquer de vous faire voler votre argent"
             },
             "Phrase": {
                 "headerTitle": "Phrase de sauvegarde",
+                "yourPhraseTitle": "Votre phrase de sauvegarde",
                 "authDescription": "Authentifiez-vous pour voir votre phrase de sauvegarde",
                 "sparkCompatible": "Cette phrase de sauvegarde fonctionne dans tout {sparkCompatibleLink}",
                 "sparkCompatibleLink": "portefeuille compatible Spark",
@@ -3935,7 +3937,7 @@
                 "copy": "Copier",
                 "continueButton": "Continuer",
                 "testBackup": "Tester votre sauvegarde",
-                "doNotShareWarning": "Ne montrez ceci à personne, y compris au support"
+                "doNotShare": "Ne la partagez avec personne"
             },
             "Confirm": {
                 "headerTitle": "Confirmer la phrase de sauvegarde",
@@ -4175,8 +4177,9 @@
         "wrongPassword": "Mot de passe incorrect. Veuillez réessayer.",
         "pickBackupTitle": "Choisissez un portefeuille",
         "pickBackupDescription": "Sélectionnez une sauvegarde à restaurer",
-        "recognizePhraseTitle": "Reconnaissez-vous cette phrase de sauvegarde ?",
-        "recognizePhraseBody": "N'entrez jamais des mots qu'une autre personne vous a envoyés."
+        "alertTitle": "Ne perdez pas votre argent",
+        "alertBody": "Ne restaurez jamais un portefeuille avec une phrase de sauvegarde donnée par quelqu'un d'autre",
+        "alertConfirm": "J'ai compris"
     },
     "EmergencyRecovery": {
         "outageTitle": "Opérateur injoignable",

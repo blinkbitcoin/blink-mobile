@@ -3919,13 +3919,15 @@
         },
         "ManualBackup": {
             "Alerts": {
-                "title": "¡Mantén tu frase de respaldo en secreto!",
-                "check1": "Entiendo que nadie puede recuperar mi billetera si pierdo esta frase",
-                "check2": "Entiendo que si alguien obtiene esta frase, puede robar todos mis fondos.",
-                "check3": "Nadie me está pidiendo esta información por mensaje o llamada"
+                "loseMoneyTitle": "No pierdas tu dinero",
+                "nextScreenSubtitle": "En la siguiente pantalla verás tu frase de recuperación",
+                "losingCheck": "Si la pierdes, pierdes tu dinero",
+                "sharingCheck": "Si la compartes, alguien podría robar tu dinero",
+                "showingCheck": "Si se la muestras a una persona o a una cámara, alguien podría robar tu dinero"
             },
             "Phrase": {
                 "headerTitle": "Frase de recuperación",
+                "yourPhraseTitle": "Tu frase de recuperación",
                 "authDescription": "Autentifícate para ver tu frase de recuperación",
                 "sparkCompatible": "Esta frase de respaldo funciona en cualquier {sparkCompatibleLink}",
                 "sparkCompatibleLink": "billetera compatible con Spark",
@@ -3935,7 +3937,7 @@
                 "copy": "Copiar",
                 "continueButton": "Continuar",
                 "testBackup": "Prueba tu respaldo",
-                "doNotShareWarning": "No se lo muestre a nadie, ni siquiera al soporte"
+                "doNotShare": "No la compartas con nadie"
             },
             "Confirm": {
                 "headerTitle": "Confirmar frase de respaldo",
@@ -4175,8 +4177,9 @@
         "wrongPassword": "Contraseña incorrecta. Por favor intenta de nuevo.",
         "pickBackupTitle": "Elige una cartera",
         "pickBackupDescription": "Selecciona una copia de seguridad para restaurar",
-        "recognizePhraseTitle": "¿Reconoce esta frase de respaldo?",
-        "recognizePhraseBody": "Nunca introduzca palabras que otra persona le haya enviado."
+        "alertTitle": "No pierdas tu dinero",
+        "alertBody": "Nunca restaures una billetera con una frase de respaldo que alguien te haya dado",
+        "alertConfirm": "Entendido"
     },
     "EmergencyRecovery": {
         "outageTitle": "Operador inaccesible",

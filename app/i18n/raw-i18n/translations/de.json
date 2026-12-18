@@ -3919,13 +3919,15 @@
         },
         "ManualBackup": {
             "Alerts": {
-                "title": "Halte deine Sicherungswörter geheim!",
-                "check1": "Ich verstehe, dass niemand meine Wallet wiederherstellen kann, wenn ich diese Wörter verliere",
-                "check2": "Ich verstehe, dass jemand alle meine Gelder stehlen kann, wenn er diese Wörter erhält.",
-                "check3": "Niemand fragt mich nach diesen Informationen per Nachricht oder Anruf"
+                "loseMoneyTitle": "Pass auf dein Geld auf",
+                "nextScreenSubtitle": "Auf dem nächsten Bildschirm siehst du deine Wiederherstellungsphrase",
+                "losingCheck": "Verlierst du sie, ist dein Geld weg",
+                "sharingCheck": "Teilst du sie, kann jemand dein Geld stehlen",
+                "showingCheck": "Zeigst du sie einer Person oder Kamera, kann jemand dein Geld stehlen"
             },
             "Phrase": {
                 "headerTitle": "Wiederherstellungsphrase",
+                "yourPhraseTitle": "Deine Wiederherstellungsphrase",
                 "authDescription": "Authentifizieren, um die Wiederherstellungsphrase anzuzeigen",
                 "sparkCompatible": "Diese Sicherungswörter funktionieren in jeder {sparkCompatibleLink}",
                 "sparkCompatibleLink": "Spark-kompatiblen Wallet",
@@ -3935,7 +3937,7 @@
                 "copy": "Kopieren",
                 "continueButton": "Weiter",
                 "testBackup": "Sicherung testen",
-                "doNotShareWarning": "Zeige dies niemandem, auch nicht dem Support"
+                "doNotShare": "Mit niemandem teilen"
             },
             "Confirm": {
                 "headerTitle": "Sicherungswörter bestätigen",
@@ -4175,8 +4177,9 @@
         "wrongPassword": "Falsches Passwort. Bitte versuche es erneut.",
         "pickBackupTitle": "Wallet auswählen",
         "pickBackupDescription": "Wähle ein Backup zum Wiederherstellen",
-        "recognizePhraseTitle": "Erkennst du diese Backup-Phrase?",
-        "recognizePhraseBody": "Gib niemals Wörter ein, die dir jemand anderes geschickt hat."
+        "alertTitle": "Pass auf dein Geld auf",
+        "alertBody": "Stelle nie eine Wallet mit einer Wiederherstellungsphrase wieder her, die dir jemand gegeben hat",
+        "alertConfirm": "Verstanden"
     },
     "EmergencyRecovery": {
         "outageTitle": "Betreiber nicht erreichbar",

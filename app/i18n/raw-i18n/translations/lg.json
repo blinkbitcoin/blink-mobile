@@ -3919,13 +3919,15 @@
     },
     "ManualBackup": {
       "Alerts": {
-        "title": "Kuma ekigambo kyo eky'okukoppa mu kyama!",
-        "check1": "Ntegeeza nti tewali muntu ayinza kuddamu ensawo yange bwe nfiirwa ekigambo kino",
-        "check2": "Ntegeeza nti omuntu bw'afuna ekigambo kino, ayinza okubba ssente zange zonna.",
-        "check3": "Tewali muntu ansaba ebikwata ku bino ku bubaka oba ku ssimu"
+        "loseMoneyTitle": "Tofiirwa ssente zo",
+        "nextScreenSubtitle": "Ku lupapula oluddako ojja kulaba ebigambo byo eby'enkalakkalira",
+        "losingCheck": "Bw'obibuza, ofiirwa ssente zo",
+        "sharingCheck": "Bw'obigabana, omuntu ayinza okubba ssente zo",
+        "showingCheck": "Bw'obiraga omuntu oba kkamera, omuntu ayinza okubba ssente zo"
       },
       "Phrase": {
         "headerTitle": "Ebigambo by'enkalakkalira",
+        "yourPhraseTitle": "Ebigambo byo eby'enkalakkalira",
         "authDescription": "Kakasa okulaba ebigambo byo eby'enkalakkalira",
         "sparkCompatible": "Ekigambo kino eky'okukoppa kikola mu {sparkCompatibleLink} yonna",
         "sparkCompatibleLink": "nsawo eyekuvaanyizibwa ne Spark",
@@ -3935,7 +3937,7 @@
         "copy": "Koppa",
         "continueButton": "Weyongerawo",
         "testBackup": "Gezza okukuumako",
-        "doNotShareWarning": "Tokiraga muntu yenna, n'abawagizi ba support"
+        "doNotShare": "Tobigabana na muntu yenna"
       },
       "Confirm": {
         "headerTitle": "Kakasa ekigambo eky'okukoppa",
@@ -4175,8 +4177,9 @@
     "wrongPassword": "Password si ntuufu. Gezaako nate.",
     "pickBackupTitle": "Londa wallet",
     "pickBackupDescription": "Londa kopiyo y'okuzzaawo",
-    "recognizePhraseTitle": "Omanyi ebigambo bino eby'okukuuma?",
-    "recognizePhraseBody": "Toteekangamu bigambo omuntu omulala by'akuweereza."
+    "alertTitle": "Tofiirwa ssente zo",
+    "alertBody": "Tozzaawo wallet n'ebigambo omuntu omulala by'akuwadde",
+    "alertConfirm": "Ntegedde"
   },
   "EmergencyRecovery": {
     "outageTitle": "Omukugu tatuukibwako",

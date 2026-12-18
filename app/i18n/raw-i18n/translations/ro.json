@@ -3919,13 +3919,15 @@
     },
     "ManualBackup": {
       "Alerts": {
-        "title": "Păstrează-ți fraza de backup secretă!",
-        "check1": "Înțeleg că nimeni nu poate recupera portofelul meu dacă pierd această frază",
-        "check2": "Înțeleg că dacă cineva obține această frază, poate fura toate fondurile mele.",
-        "check3": "Nimeni nu îmi cere aceste informații prin mesaj sau apel"
+        "loseMoneyTitle": "Nu-ți pierde banii",
+        "nextScreenSubtitle": "Pe ecranul următor vei vedea fraza de recuperare",
+        "losingCheck": "Dacă o pierzi, îți pierzi banii",
+        "sharingCheck": "Dacă o dai mai departe, cineva îți poate fura banii",
+        "showingCheck": "Dacă o arăți unei persoane sau unei camere, cineva îți poate fura banii"
       },
       "Phrase": {
         "headerTitle": "Frază de recuperare",
+        "yourPhraseTitle": "Fraza ta de recuperare",
         "authDescription": "Autentificați-vă pentru a vedea fraza de recuperare",
         "sparkCompatible": "Această frază de backup funcționează în orice {sparkCompatibleLink}",
         "sparkCompatibleLink": "portofel compatibil Spark",
@@ -3935,7 +3937,7 @@
         "copy": "Copiază",
         "continueButton": "Continuă",
         "testBackup": "Testează-ți copia de rezervă",
-        "doNotShareWarning": "Nu arăta acest lucru nimănui, inclusiv asistenței"
+        "doNotShare": "Nu o împărtăși cu nimeni"
       },
       "Confirm": {
         "headerTitle": "Confirmă fraza de backup",
@@ -4175,8 +4177,9 @@
     "wrongPassword": "Parolă incorectă. Încercați din nou.",
     "pickBackupTitle": "Alege un portofel",
     "pickBackupDescription": "Selectează o copie de rezervă pentru restaurare",
-    "recognizePhraseTitle": "Recunoști această frază de backup?",
-    "recognizePhraseBody": "Nu introduce niciodată cuvinte trimise de altcineva."
+    "alertTitle": "Nu-ți pierde banii",
+    "alertBody": "Nu restaura niciodată un portofel dintr-o frază de recuperare primită de la altcineva",
+    "alertConfirm": "Am înțeles"
   },
   "EmergencyRecovery": {
     "outageTitle": "Operator inaccesibil",

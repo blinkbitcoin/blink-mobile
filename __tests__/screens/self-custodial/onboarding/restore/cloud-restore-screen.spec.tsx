@@ -143,10 +143,7 @@ describe("CloudRestoreScreen", () => {
 
     fireEvent.press(getByTestId("try-manual-button"))
 
-    expect(mockNavigate).toHaveBeenCalledWith(
-      "selfCustodialRestorePhrase",
-      expect.anything(),
-    )
+    expect(mockNavigate).toHaveBeenCalledWith("selfCustodialRestoreAlert")
   })
 
   it("lists the backups on the picker step", async () => {

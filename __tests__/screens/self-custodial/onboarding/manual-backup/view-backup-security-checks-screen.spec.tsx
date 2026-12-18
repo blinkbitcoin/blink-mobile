@@ -34,9 +34,9 @@ const renderScreen = () =>
   )
 
 const tickAllChecks = (getByText: ReturnType<typeof render>["getByText"]) => {
-  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()))
-  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check2()))
-  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check3()))
+  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.losingCheck()))
+  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.sharingCheck()))
+  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.showingCheck()))
 }
 
 describe("ViewBackupSecurityChecksScreen (Settings flow)", () => {
@@ -47,8 +47,8 @@ describe("ViewBackupSecurityChecksScreen (Settings flow)", () => {
   it("renders the same alerts content as the onboarding flow (shared component)", async () => {
     const { getByText } = renderScreen()
     await flushEffects()
-    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.title())).toBeTruthy()
-    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.check1())).toBeTruthy()
+    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.loseMoneyTitle())).toBeTruthy()
+    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.losingCheck())).toBeTruthy()
   })
 
   it("does not depend on the migration-checkpoint hook, a responsibility of the onboarding screen alone", () => {

@@ -7,6 +7,7 @@ import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { i18nObject } from "@app/i18n/i18n-util"
 import { HEADER_ICON_TOUCH_SIZE } from "@app/components/header-no-glass"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
+import { WarningCard } from "@app/components/warning-card"
 import theme from "@app/rne-theme/theme"
 
 import { ContextForScreen, ContextForScreenWithTheme } from "../../../helper"
@@ -633,31 +634,22 @@ describe("RestorePhraseScreen", () => {
     expect(updateWord).toHaveBeenCalledWith(0, "aba")
   })
 
-  it("renders the recognize-phrase warning card on step 1", async () => {
-    mockUseRestorePhrase.mockReturnValue({
-      ...defaultHookReturn,
-      isStep1: true,
+  /** The warning lives on the alert screen before step 1, so the words screens open on
+   *  the inputs. */
+  ;[true, false].forEach((isStep1) => {
+    it(`renders no warning card (step 1: ${isStep1})`, async () => {
+      mockUseRestorePhrase.mockReturnValue({
+        ...defaultHookReturn,
+        isStep1,
+      })
+
+      const view = renderScreen()
+      await flushEffects()
+
+      // The gate has mounted the step's content, so the card's absence is not the gate's.
+      expect(mockMnemonicWordInput).toHaveBeenCalled()
+      expect(view.UNSAFE_queryAllByType(WarningCard)).toHaveLength(0)
     })
-
-    const { getByText } = renderScreen()
-    await flushEffects()
-
-    expect(getByText(LL.RestoreScreen.recognizePhraseTitle())).toBeTruthy()
-    expect(getByText(LL.RestoreScreen.recognizePhraseBody())).toBeTruthy()
-  })
-
-  it("does not render the recognize-phrase warning card on step 2", async () => {
-    mockUseRestorePhrase.mockReturnValue({
-      ...defaultHookReturn,
-      isStep1: false,
-    })
-
-    const { queryByText } = renderScreen()
-    await flushEffects()
-
-    // The gate has mounted the step's content, so the card's absence is not the gate's.
-    expect(mockMnemonicWordInput).toHaveBeenCalled()
-    expect(queryByText(LL.RestoreScreen.recognizePhraseTitle())).toBeNull()
   })
 
   it("installs the header Paste button on step 1 and wires it to the clipboard", async () => {

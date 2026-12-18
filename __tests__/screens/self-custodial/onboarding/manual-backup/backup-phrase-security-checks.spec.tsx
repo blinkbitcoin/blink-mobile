@@ -9,9 +9,22 @@ import { ContextForScreen } from "../../../helper"
 import { flushEffects } from "../../../../helpers/flush-effects"
 
 jest.mock("@app/components/icon-hero", () => {
-  const { Text } = jest.requireActual("react-native")
+  const { Text, View } = jest.requireActual("react-native")
   return {
-    IconHero: ({ title }: { title: string }) => <Text>{title}</Text>,
+    IconHero: ({
+      title,
+      subtitle,
+      icon,
+    }: {
+      title: string
+      subtitle?: React.ReactNode
+      icon: string
+    }) => (
+      <View testID={`icon-hero-${icon}`}>
+        <Text>{title}</Text>
+        {subtitle}
+      </View>
+    ),
   }
 })
 
@@ -19,6 +32,20 @@ loadLocale("en")
 const LL = i18nObject("en")
 
 describe("BackupPhraseSecurityChecks", () => {
+  it("leads with the warning hero and says the phrase is on the next screen", async () => {
+    const { getByTestId, getByText } = render(
+      <ContextForScreen>
+        <BackupPhraseSecurityChecks onContinue={jest.fn()} />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+
+    expect(getByTestId("icon-hero-warning")).toBeTruthy()
+    expect(
+      getByText(LL.BackupScreen.ManualBackup.Alerts.nextScreenSubtitle()),
+    ).toBeTruthy()
+  })
+
   it("renders the title and only the first checkbox on mount", async () => {
     const { getByText, queryByText } = render(
       <ContextForScreen>
@@ -27,10 +54,10 @@ describe("BackupPhraseSecurityChecks", () => {
     )
     await flushEffects()
 
-    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.title())).toBeTruthy()
-    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.check1())).toBeTruthy()
-    expect(queryByText(LL.BackupScreen.ManualBackup.Alerts.check2())).toBeNull()
-    expect(queryByText(LL.BackupScreen.ManualBackup.Alerts.check3())).toBeNull()
+    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.loseMoneyTitle())).toBeTruthy()
+    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.losingCheck())).toBeTruthy()
+    expect(queryByText(LL.BackupScreen.ManualBackup.Alerts.sharingCheck())).toBeNull()
+    expect(queryByText(LL.BackupScreen.ManualBackup.Alerts.showingCheck())).toBeNull()
   })
 
   it("reveals the second checkbox after checking the first", async () => {
@@ -41,8 +68,8 @@ describe("BackupPhraseSecurityChecks", () => {
     )
     await flushEffects()
 
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()))
-    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.check2())).toBeTruthy()
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.losingCheck()))
+    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.sharingCheck())).toBeTruthy()
   })
 
   it("reveals the third checkbox after checking the second", async () => {
@@ -53,9 +80,9 @@ describe("BackupPhraseSecurityChecks", () => {
     )
     await flushEffects()
 
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()))
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check2()))
-    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.check3())).toBeTruthy()
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.losingCheck()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.sharingCheck()))
+    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.showingCheck())).toBeTruthy()
   })
 
   it("does not call onContinue while any checkbox is unchecked", async () => {
@@ -80,9 +107,9 @@ describe("BackupPhraseSecurityChecks", () => {
     )
     await flushEffects()
 
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()))
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check2()))
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check3()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.losingCheck()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.sharingCheck()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.showingCheck()))
 
     fireEvent.press(getByText(LL.common.continue()))
     expect(onContinue).toHaveBeenCalledTimes(1)
@@ -96,12 +123,12 @@ describe("BackupPhraseSecurityChecks", () => {
     )
     await flushEffects()
 
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()))
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check2()))
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.losingCheck()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.sharingCheck()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.losingCheck()))
 
-    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.check2())).toBeTruthy()
-    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.check3())).toBeTruthy()
+    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.sharingCheck())).toBeTruthy()
+    expect(getByText(LL.BackupScreen.ManualBackup.Alerts.showingCheck())).toBeTruthy()
   })
 
   it("re-enables the Continue button after re-checking the toggled-off box, and onContinue fires (Bug guard)", async () => {
@@ -113,14 +140,14 @@ describe("BackupPhraseSecurityChecks", () => {
     )
     await flushEffects()
 
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()))
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check2()))
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check3()))
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.losingCheck()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.sharingCheck()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.showingCheck()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.losingCheck()))
     fireEvent.press(getByText(LL.common.continue()))
     expect(onContinue).not.toHaveBeenCalled()
 
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.losingCheck()))
     fireEvent.press(getByText(LL.common.continue()))
     expect(onContinue).toHaveBeenCalledTimes(1)
   })

@@ -320,9 +320,7 @@ describe("ViewBackupPhraseScreen", () => {
     )
 
     await waitFor(() => expect(getByText("youth")).toBeTruthy())
-    expect(
-      getByText(LL.BackupScreen.ManualBackup.Phrase.doNotShareWarning()),
-    ).toBeTruthy()
+    expect(getByText(LL.BackupScreen.ManualBackup.Phrase.doNotShare())).toBeTruthy()
   })
 
   it("copies the full mnemonic to the clipboard", async () => {
