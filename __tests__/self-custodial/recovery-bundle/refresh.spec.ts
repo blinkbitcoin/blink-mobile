@@ -69,8 +69,11 @@ jest.mock("@app/self-custodial/providers/backup-state", () => {
 
 import { BackupMethod, BackupStatus } from "@app/self-custodial/providers/backup-state"
 import {
+  isAccountDeletedForRefresh,
   isBundleFresh,
   markAccountDeletedForRefresh,
+  onRecoveryBundleCloudSynced,
+  withAccountCloudLock,
   markRecoveryBundleStale,
   refreshRecoveryBundle,
   syncExistingBundleToCloud,
@@ -1063,5 +1066,62 @@ describe("isBundleFresh", () => {
 
   it("is false when the bundle is older than the max age", () => {
     expect(isBundleFresh(stateSavedAt(NOW - MAX_AGE_MS - 1), NOW, MAX_AGE_MS)).toBe(false)
+  })
+})
+
+describe("other cloud work riding on the bundle's lock (notes to self backup)", () => {
+  it("tells listeners after a confirmed bundle upload only", async () => {
+    mockReadBackupStateFor.mockResolvedValue(cloudBackupState)
+    mockLoadEncryptedBundleFile.mockResolvedValue(savedPayload)
+    mockReadRecoveryBundleState.mockResolvedValue(testState)
+    const listener = jest.fn()
+    const stop = onRecoveryBundleCloudSynced(listener)
+
+    await syncExistingBundleToCloud(ACCOUNT_ID, Network.Mainnet)
+    mockAttemptSilentCloudUpload.mockResolvedValue({ success: false, reason: "auth" })
+    await syncExistingBundleToCloud(ACCOUNT_ID, Network.Mainnet)
+    stop()
+    mockAttemptSilentCloudUpload.mockResolvedValue({ success: true })
+    await syncExistingBundleToCloud(ACCOUNT_ID, Network.Mainnet)
+
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect(listener).toHaveBeenCalledWith(ACCOUNT_ID, Network.Mainnet)
+  })
+
+  it("runs no work for an account marked deleted, and says so", async () => {
+    const accountId = "deleted-for-notes"
+    const operation = jest.fn()
+    markAccountDeletedForRefresh(accountId)
+
+    expect(isAccountDeletedForRefresh(accountId)).toBe(true)
+    expect(
+      await withAccountCloudLock(accountId, Network.Mainnet, operation),
+    ).toBeUndefined()
+    expect(operation).not.toHaveBeenCalled()
+
+    unmarkAccountDeletedForRefresh(accountId)
+    expect(isAccountDeletedForRefresh(accountId)).toBe(false)
+  })
+
+  it("makes account deletion wait for that work too", async () => {
+    let finish: () => void = () => {}
+    const work = withAccountCloudLock(
+      ACCOUNT_ID,
+      Network.Mainnet,
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve
+        }),
+    )
+    let settled = false
+    const waiting = waitForRefreshesToSettle(ACCOUNT_ID).then(() => {
+      settled = true
+    })
+
+    await Promise.resolve()
+    expect(settled).toBe(false)
+    finish()
+    await Promise.all([work, waiting])
+    expect(settled).toBe(true)
   })
 })

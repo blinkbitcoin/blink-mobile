@@ -1,4 +1,9 @@
 import {
+  isTransactionNotesToSelfSyncDue,
+  markTransactionNotesToSelfCloudSynced,
+  mergeCloudTransactionNotesToSelf,
+  mergeTransactionNotesToSelf,
+  onTransactionNoteToSelfSaved,
   peekTransactionNotesToSelf,
   preloadTransactionNotesToSelf,
   readTransactionNotesToSelf,
@@ -377,6 +382,166 @@ describe("self-custodial transaction notes to self", () => {
       await preload
 
       expect(peekTransactionNotesToSelf(ACCOUNT)).toBeUndefined()
+    })
+  })
+
+  describe("the cloud backup's side", () => {
+    const notCancelled = () => false
+
+    it("merges per payment: the newer edit wins, markers count, a tie keeps this device's", () => {
+      const local = {
+        a: { text: "phone", updatedAt: 5 },
+        b: { text: "phone", updatedAt: 5 },
+        c: { text: "kept", updatedAt: 5 },
+      }
+      const cloud = {
+        a: { text: "cloud", updatedAt: 9 },
+        b: { text: "", updatedAt: 6 },
+        c: { text: "cloud", updatedAt: 5 },
+        d: { text: "only in cloud", updatedAt: 1 },
+      }
+
+      expect(mergeTransactionNotesToSelf(local, cloud)).toEqual({
+        a: { text: "cloud", updatedAt: 9 },
+        b: { text: "", updatedAt: 6 },
+        c: { text: "kept", updatedAt: 5 },
+        d: { text: "only in cloud", updatedAt: 1 },
+      })
+    })
+
+    it("owes a sync until one is confirmed, and again after every save", async () => {
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+      expect(isTransactionNotesToSelfSyncDue(fileContent())).toBe(true)
+
+      await markTransactionNotesToSelfCloudSynced(ACCOUNT, 1, notCancelled)
+      expect(isTransactionNotesToSelfSyncDue(fileContent())).toBe(false)
+
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Coffee")
+      expect(isTransactionNotesToSelfSyncDue(fileContent())).toBe(true)
+    })
+
+    it("owes the first sync on a fresh install, so a restore pulls the cloud's notes", () => {
+      expect(isTransactionNotesToSelfSyncDue({ version: 0, notes: {} })).toBe(true)
+    })
+
+    it("keeps a save made during an upload owed", async () => {
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+      const uploadedVersion = fileContent().version
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Coffee")
+
+      await markTransactionNotesToSelfCloudSynced(ACCOUNT, uploadedVersion, notCancelled)
+
+      expect(fileContent().cloudSyncedVersion).toBe(1)
+      expect(isTransactionNotesToSelfSyncDue(fileContent())).toBe(true)
+    })
+
+    it("never moves the synced version back", async () => {
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Coffee")
+      await markTransactionNotesToSelfCloudSynced(ACCOUNT, 2, notCancelled)
+
+      await markTransactionNotesToSelfCloudSynced(ACCOUNT, 1, notCancelled)
+
+      expect(fileContent().cloudSyncedVersion).toBe(2)
+    })
+
+    it("stores what the cloud adds, raising the version, and answers what to upload", async () => {
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+
+      const merged = await mergeCloudTransactionNotesToSelf(
+        ACCOUNT,
+        { "tx-9": { text: "From the cloud", updatedAt: 1 } },
+        notCancelled,
+      )
+
+      expect(textsOf(merged)).toEqual({ "tx-1": "Rent", "tx-9": "From the cloud" })
+      expect(merged?.version).toBe(2)
+      expect(fileContent()).toEqual(merged)
+      expect(peekTransactionNotesToSelf(ACCOUNT)).toEqual(merged)
+    })
+
+    it("writes nothing when the cloud adds nothing", async () => {
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+      const before = files.get(FILE)
+
+      const merged = await mergeCloudTransactionNotesToSelf(
+        ACCOUNT,
+        { "tx-1": { text: "Older", updatedAt: 1 } },
+        notCancelled,
+      )
+
+      expect(merged?.version).toBe(1)
+      expect(files.get(FILE)).toBe(before)
+    })
+
+    it("queues the merge with the saves, so neither is lost", async () => {
+      await Promise.all([
+        writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent"),
+        mergeCloudTransactionNotesToSelf(
+          ACCOUNT,
+          { "tx-9": { text: "From the cloud", updatedAt: 1 } },
+          notCancelled,
+        ),
+        writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Coffee"),
+      ])
+
+      expect(textsOf(fileContent())).toEqual({
+        "tx-1": "Rent",
+        "tx-2": "Coffee",
+        "tx-9": "From the cloud",
+      })
+    })
+
+    it("writes nothing once cancelled (the account is being deleted)", async () => {
+      expect(
+        await mergeCloudTransactionNotesToSelf(
+          ACCOUNT,
+          { "tx-9": { text: "From the cloud", updatedAt: 1 } },
+          () => true,
+        ),
+      ).toBeUndefined()
+      expect(await markTransactionNotesToSelfCloudSynced(ACCOUNT, 0, () => true)).toBe(
+        false,
+      )
+
+      expect(files.size).toBe(0)
+      expect(keychain.size).toBe(0)
+    })
+
+    it("merges nothing and records nothing while the keychain can't be read", async () => {
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+      const before = files.get(FILE)
+      keychainFails = true
+
+      expect(
+        await mergeCloudTransactionNotesToSelf(
+          ACCOUNT,
+          { "tx-9": { text: "x", updatedAt: 1 } },
+          notCancelled,
+        ),
+      ).toBeUndefined()
+      expect(await markTransactionNotesToSelfCloudSynced(ACCOUNT, 1, notCancelled)).toBe(
+        false,
+      )
+      expect(files.get(FILE)).toBe(before)
+    })
+
+    it("tells listeners about each saved note, never about a merge or a skipped save", async () => {
+      const saved = jest.fn()
+      const stop = onTransactionNoteToSelfSaved(saved)
+
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+      await mergeCloudTransactionNotesToSelf(
+        ACCOUNT,
+        { "tx-9": { text: "x", updatedAt: 1 } },
+        notCancelled,
+      )
+      stop()
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Coffee")
+
+      expect(saved).toHaveBeenCalledTimes(1)
+      expect(saved).toHaveBeenCalledWith(ACCOUNT)
     })
   })
 })
