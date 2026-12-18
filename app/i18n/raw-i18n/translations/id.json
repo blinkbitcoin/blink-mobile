@@ -3318,14 +3318,10 @@
       "monthlySpending": "Pengeluaran bulanan",
       "spendingLimitsTitle": "Batas pengeluaran",
       "dailyLimit": "Batas harian",
-      "dailyLimitHelper": "Jumlah maksimum yang dapat Anda belanjakan per hari",
       "monthlyLimit": "Batas pengeluaran bulanan",
-      "monthlyLimitHelper": "Jumlah maksimum yang dapat Anda belanjakan per bulan",
       "atmLimitsTitle": "Batas penarikan ATM",
       "dailyAtmLimit": "Batas ATM harian",
-      "dailyAtmLimitHelper": "Penarikan ATM maksimum per hari",
       "monthlyAtmLimit": "Batas ATM bulanan",
-      "monthlyAtmLimitHelper": "Penarikan ATM maksimum per bulan",
       "transactionTypesTitle": "Jenis transaksi",
       "TransactionTypes": {
         "ecommerce": "Pembelian online",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Batas berhasil diperbarui",
       "limitUpdateError": "Gagal memperbarui batas",
       "limitMustBePositive": "Batas harus lebih besar dari nol",
-      "atmToggleError": "Gagal memperbarui penarikan ATM",
-      "atmControlsLoadError": "Gagal memuat batas ATM Anda",
-      "invalidLimitAmount": "Masukkan jumlah yang valid dengan maksimal 2 desimal"
+      "invalidLimitAmount": "Masukkan jumlah yang valid dengan maksimal 2 desimal",
+      "spentLast24Hours": "Terpakai dalam 24 jam terakhir: {spent}",
+      "spentLast30Days": "Terpakai dalam 30 hari terakhir: {spent}",
+      "maximumAmount": "Maksimum {maximum}",
+      "limitAboveMaximum": "Batas paling tinggi {maximum}",
+      "toggleUpdateError": "Gagal memperbarui pengaturan ini",
+      "controlsLoadError": "Gagal memuat batas kartu Anda"
     },
     "CardFeeSchedule": {
       "title": "Jadwal biaya Kartu Blink",

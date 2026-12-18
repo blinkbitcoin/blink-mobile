@@ -3393,14 +3393,10 @@
             "monthlySpending": "Gasto mensual",
             "spendingLimitsTitle": "Límites de gasto",
             "dailyLimit": "Límite diario",
-            "dailyLimitHelper": "Monto máximo que puedes gastar por día",
             "monthlyLimit": "Límites de gasto mensual",
-            "monthlyLimitHelper": "Monto máximo que puedes gastar por mes",
             "atmLimitsTitle": "Límites de retiro en cajero",
             "dailyAtmLimit": "Límites diarios de cajero",
-            "dailyAtmLimitHelper": "Retiro máximo en cajero por día",
             "monthlyAtmLimit": "Límite mensual en cajero",
-            "monthlyAtmLimitHelper": "Retiro máximo en cajero por mes",
             "transactionTypesTitle": "Tipos de transacción",
             "TransactionTypes": {
                 "ecommerce": "Compras en línea",
@@ -3415,9 +3411,13 @@
             "limitUpdateSuccess": "Límite actualizado correctamente",
             "limitUpdateError": "No se pudo actualizar el límite",
             "limitMustBePositive": "El límite debe ser mayor que cero",
-            "atmToggleError": "No se pudieron actualizar los retiros en cajero",
-            "atmControlsLoadError": "No se pudieron cargar tus límites de cajero",
-            "invalidLimitAmount": "Ingresa un monto válido con hasta 2 decimales"
+            "invalidLimitAmount": "Ingresa un monto válido con hasta 2 decimales",
+            "spentLast24Hours": "Gastado en las últimas 24 horas: {spent}",
+            "spentLast30Days": "Gastado en los últimos 30 días: {spent}",
+            "maximumAmount": "Máximo {maximum}",
+            "limitAboveMaximum": "El límite puede ser como máximo {maximum}",
+            "toggleUpdateError": "No se pudo actualizar esta opción",
+            "controlsLoadError": "No se pudieron cargar los límites de tu tarjeta"
         },
         "CardStatements": {
             "title": "Movimientos",

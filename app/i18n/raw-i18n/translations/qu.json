@@ -3318,14 +3318,10 @@
       "monthlySpending": "Sapa killa gastuy",
       "spendingLimitsTitle": "Gastuy limitkuna",
       "dailyLimit": "Sapa p'unchaw limit",
-      "dailyLimitHelper": "Aswan hatun qullqi gastanayki sapa p'unchaw",
       "monthlyLimit": "Killa gastukuna límites",
-      "monthlyLimitHelper": "Aswan hatun qullqi gastanayki sapa killa",
       "atmLimitsTitle": "ATM hurquy limitkuna",
       "dailyAtmLimit": "Punchaw ATM límites",
-      "dailyAtmLimitHelper": "Aswan hatun ATM hurquy sapa p'unchaw",
       "monthlyAtmLimit": "Sapa killa ATM limit",
-      "monthlyAtmLimitHelper": "Aswan hatun ATM hurquy sapa killa",
       "transactionTypesTitle": "Transacción laya",
       "TransactionTypes": {
         "ecommerce": "Arnlayn rantikuna",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Limite allinlla musuqyachisqa",
       "limitUpdateError": "Mana atikurqanchu limite musuqyachiyta",
       "limitMustBePositive": "Limite nisqaqa cero nisqamanta hatunraq kanan",
-      "atmToggleError": "Mana atikurqanchu ATM hurquykunata musuqyachiyta",
-      "atmControlsLoadError": "Mana atikurqanchu ATM limitekunata apamuyta",
-      "invalidLimitAmount": "Allin qullqita qillqay, 2 decimalkama"
+      "invalidLimitAmount": "Allin qullqita qillqay, 2 decimalkama",
+      "spentLast24Hours": "Qhipa 24 horakunapi gastasqa: {spent}",
+      "spentLast30Days": "Qhipa 30 p'unchawkunapi gastasqa: {spent}",
+      "maximumAmount": "Aswan hatun {maximum}",
+      "limitAboveMaximum": "Limiteqa {maximum} kamallam kanman",
+      "toggleUpdateError": "Mana atikurqanchu kay churasqata musuqyachiyta",
+      "controlsLoadError": "Mana atikurqanchu tarjetapa limitenkunata apamuyta"
     },
     "CardFeeSchedule": {
       "title": "Blink tarjeta pagana lista",

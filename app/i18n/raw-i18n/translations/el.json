@@ -3318,14 +3318,10 @@
       "monthlySpending": "Μηνιαίες δαπάνες",
       "spendingLimitsTitle": "Όρια δαπανών",
       "dailyLimit": "Ημερήσιο όριο",
-      "dailyLimitHelper": "Μέγιστο ποσό που μπορείτε να ξοδέψετε ανά ημέρα",
       "monthlyLimit": "Μηνιαία όρια δαπανών",
-      "monthlyLimitHelper": "Μέγιστο ποσό που μπορείτε να ξοδέψετε ανά μήνα",
       "atmLimitsTitle": "Όρια ανάληψης ATM",
       "dailyAtmLimit": "Ημερήσια όρια ATM",
-      "dailyAtmLimitHelper": "Μέγιστη ανάληψη ATM ανά ημέρα",
       "monthlyAtmLimit": "Μηνιαίο όριο ATM",
-      "monthlyAtmLimitHelper": "Μέγιστη ανάληψη ATM ανά μήνα",
       "transactionTypesTitle": "Τύποι συναλλαγών",
       "TransactionTypes": {
         "ecommerce": "Διαδικτυακές αγορές",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Το όριο ενημερώθηκε επιτυχώς",
       "limitUpdateError": "Αποτυχία ενημέρωσης ορίου",
       "limitMustBePositive": "Το όριο πρέπει να είναι μεγαλύτερο από μηδέν",
-      "atmToggleError": "Αποτυχία ενημέρωσης αναλήψεων ATM",
-      "atmControlsLoadError": "Δεν ήταν δυνατή η φόρτωση των ορίων ATM",
-      "invalidLimitAmount": "Εισάγετε ένα έγκυρο ποσό με έως 2 δεκαδικά"
+      "invalidLimitAmount": "Εισάγετε ένα έγκυρο ποσό με έως 2 δεκαδικά",
+      "spentLast24Hours": "Δαπανήθηκαν τις τελευταίες 24 ώρες: {spent}",
+      "spentLast30Days": "Δαπανήθηκαν τις τελευταίες 30 ημέρες: {spent}",
+      "maximumAmount": "Μέγιστο {maximum}",
+      "limitAboveMaximum": "Το όριο μπορεί να είναι έως {maximum}",
+      "toggleUpdateError": "Δεν ήταν δυνατή η ενημέρωση αυτής της ρύθμισης",
+      "controlsLoadError": "Δεν ήταν δυνατή η φόρτωση των ορίων της κάρτας"
     },
     "CardFeeSchedule": {
       "title": "Πρόγραμμα χρεώσεων κάρτας Blink",

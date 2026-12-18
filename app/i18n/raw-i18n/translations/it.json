@@ -3393,14 +3393,10 @@
             "monthlySpending": "Spesa mensile",
             "spendingLimitsTitle": "Limiti di spesa",
             "dailyLimit": "Limite giornaliero",
-            "dailyLimitHelper": "Importo massimo che puoi spendere al giorno",
             "monthlyLimit": "Limiti di spesa mensili",
-            "monthlyLimitHelper": "Importo massimo che puoi spendere al mese",
             "atmLimitsTitle": "Limiti prelievo bancomat",
             "dailyAtmLimit": "Limiti bancomat giornalieri",
-            "dailyAtmLimitHelper": "Prelievo massimo al bancomat al giorno",
             "monthlyAtmLimit": "Limite bancomat mensile",
-            "monthlyAtmLimitHelper": "Prelievo massimo al bancomat al mese",
             "transactionTypesTitle": "Tipi di transazione",
             "TransactionTypes": {
                 "ecommerce": "Acquisti online",
@@ -3415,9 +3411,13 @@
             "limitUpdateSuccess": "Limite aggiornato con successo",
             "limitUpdateError": "Impossibile aggiornare il limite",
             "limitMustBePositive": "Il limite deve essere maggiore di zero",
-            "atmToggleError": "Impossibile aggiornare i prelievi bancomat",
-            "atmControlsLoadError": "Impossibile caricare i limiti bancomat",
-            "invalidLimitAmount": "Inserisci un importo valido con al massimo 2 decimali"
+            "invalidLimitAmount": "Inserisci un importo valido con al massimo 2 decimali",
+            "spentLast24Hours": "Speso nelle ultime 24 ore: {spent}",
+            "spentLast30Days": "Speso negli ultimi 30 giorni: {spent}",
+            "maximumAmount": "Massimo {maximum}",
+            "limitAboveMaximum": "Il limite può essere al massimo {maximum}",
+            "toggleUpdateError": "Impossibile aggiornare questa impostazione",
+            "controlsLoadError": "Impossibile caricare i limiti della carta"
         },
         "CardStatements": {
             "title": "Movimenti",

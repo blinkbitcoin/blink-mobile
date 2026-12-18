@@ -3393,14 +3393,10 @@
             "monthlySpending": "月間支出",
             "spendingLimitsTitle": "支出限度額",
             "dailyLimit": "1日の限度額",
-            "dailyLimitHelper": "1日に使える最大金額",
             "monthlyLimit": "月間支出限度額",
-            "monthlyLimitHelper": "1ヶ月に使える最大金額",
             "atmLimitsTitle": "ATM引き出し限度額",
             "dailyAtmLimit": "日次ATM限度額",
-            "dailyAtmLimitHelper": "1日のATM引き出し最大額",
             "monthlyAtmLimit": "月間ATM限度額",
-            "monthlyAtmLimitHelper": "1ヶ月のATM引き出し最大額",
             "transactionTypesTitle": "取引タイプ",
             "TransactionTypes": {
                 "ecommerce": "オンライン購入",
@@ -3415,9 +3411,13 @@
             "limitUpdateSuccess": "制限が正常に更新されました",
             "limitUpdateError": "制限の更新に失敗しました",
             "limitMustBePositive": "制限はゼロより大きい必要があります",
-            "atmToggleError": "ATM引き出しの更新に失敗しました",
-            "atmControlsLoadError": "ATMの制限を読み込めませんでした",
-            "invalidLimitAmount": "小数点以下2桁までの有効な金額を入力してください"
+            "invalidLimitAmount": "小数点以下2桁までの有効な金額を入力してください",
+            "spentLast24Hours": "過去24時間の利用額: {spent}",
+            "spentLast30Days": "過去30日間の利用額: {spent}",
+            "maximumAmount": "上限 {maximum}",
+            "limitAboveMaximum": "限度額は最大 {maximum} です",
+            "toggleUpdateError": "この設定を更新できませんでした",
+            "controlsLoadError": "カードの限度額を読み込めませんでした"
         },
         "CardStatements": {
             "title": "明細",
