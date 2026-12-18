@@ -38,6 +38,7 @@ import {
   measurementGeneration,
   measureSettlement,
   ScEvent,
+  type ScEventParams,
 } from "../measurement"
 import {
   lostAttemptsFor,
@@ -60,7 +61,11 @@ import {
   type LostConversionLook,
   type LostSendLookup,
 } from "../payment-details/lost-send"
-import { classifySdkError, SelfCustodialErrorCode } from "../sdk-error"
+import {
+  classifySdkError,
+  isPriceMovedRefusal,
+  SelfCustodialErrorCode,
+} from "../sdk-error"
 
 import { buildConversionType, fetchConversionLimits } from "./limits"
 import { fetchUsdbBalance, fetchUsdbDecimals } from "./token-balance"
@@ -89,6 +94,17 @@ class ConvertError extends Error {
   ) {
     super(message)
   }
+}
+
+/** The SDK refused the quote as the price moved, before anything went out: counted,
+ *  not reported as an error. */
+const reportPriceMoved = (
+  startedIn: number,
+  telemetry: ScEventParams,
+  attempt: "1" | "2",
+): void => {
+  logBreadcrumb(`[Convert] quote refused, price moved (attempt=${attempt})`)
+  measureIn(startedIn, ScEvent.ConversionPriceMoved, { ...telemetry, attempt })
 }
 
 const recordConvertError = (err: unknown, params: ConvertParams, where: string): void => {
@@ -927,8 +943,8 @@ const convertAfterEarlierConversions = async (
   }
 
   try {
-    const response = await sendConversion(sdk, prepared, (err) =>
-      recordConvertError(err, params, "sendConversion quote refused"),
+    const response = await sendConversion(sdk, prepared, () =>
+      reportPriceMoved(startedIn, swapTelemetry, "1"),
     )
     /** Answered, it leaves nothing to look for: taken back before anything else is
      *  stored. */
@@ -959,7 +975,9 @@ const convertAfterEarlierConversions = async (
   } catch (err) {
     /** When its outcome was lost: a swap that ran late in a long call delivers from then. */
     const lostAtLaunchMs = performance.now()
-    recordConvertError(err, params, "executePrepared")
+    /** Refused again after the retry: counted, not reported as an error. */
+    if (isPriceMovedRefusal(err)) reportPriceMoved(startedIn, swapTelemetry, "2")
+    else recordConvertError(err, params, "executePrepared")
     const errorCode = classifySdkError(err)
     const reportSwapFailed = () =>
       measureIn(startedIn, ScEvent.SwapFailed, {

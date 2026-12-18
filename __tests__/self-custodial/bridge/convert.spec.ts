@@ -843,6 +843,56 @@ describe("swap telemetry", () => {
 
     expect(loggedEvents()).toEqual(["sc_swap_completed"])
   })
+
+  describe("a quote the SDK refused as the price moved", () => {
+    const priceMoved = {
+      tag: "Generic",
+      inner: [
+        "The price moved: the quote delivers at least 860000, below the 870000 required",
+      ],
+    }
+
+    it("counts the refusal before the retry converts, and reports no error", async () => {
+      const sdk = createSdk()
+      sdk.sendPayment
+        .mockRejectedValueOnce(priceMoved)
+        .mockResolvedValueOnce({ payment: { id: "cv-1", status: COMPLETED } })
+
+      const quote = await createGetConversionQuote(sdk as never)(params)
+      await quote!.execute()
+
+      expect(loggedEvents()).toEqual(["sc_conversion_price_moved", "sc_swap_completed"])
+      expect(mockLogEvent).toHaveBeenCalledWith("sc_conversion_price_moved", {
+        network: "mainnet",
+        direction: ConvertDirection.BtcToUsd,
+        source: "manual",
+        attempt: "1",
+      })
+      expect(mockRecordError).not.toHaveBeenCalled()
+    })
+
+    it("counts both refusals when the retry is refused too, and reports no error", async () => {
+      const sdk = createSdk()
+      sdk.sendPayment.mockRejectedValue(priceMoved)
+
+      const quote = await createGetConversionQuote(sdk as never)({
+        ...params,
+        source: "auto_convert",
+      })
+      await quote!.execute()
+
+      expect(loggedEvents()).toEqual([
+        "sc_conversion_price_moved",
+        "sc_conversion_price_moved",
+        "sc_swap_failed",
+      ])
+      expect(mockLogEvent).toHaveBeenCalledWith(
+        "sc_conversion_price_moved",
+        expect.objectContaining({ source: "auto_convert", attempt: "2" }),
+      )
+      expect(mockRecordError).not.toHaveBeenCalled()
+    })
+  })
 })
 
 // eslint-disable-next-line max-lines-per-function -- one suite, sharing the lost conversion fixtures below

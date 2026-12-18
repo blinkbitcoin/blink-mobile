@@ -1569,10 +1569,26 @@ describe("send telemetry", () => {
     const result = await sendBolt11()
 
     expect(result.status).toBe(PaymentSendResult.Failure)
-    expect(mockLogEvent).toHaveBeenLastCalledWith(
+    expect(mockLogEvent).toHaveBeenCalledWith(
       "sc_payment_send_failed",
       expect.objectContaining({ error_code: SelfCustodialErrorCode.QuoteMoved }),
     )
+  })
+
+  it("counts a send whose conversion quote the SDK refused, and reports no error", async () => {
+    mockSendPayment.mockRejectedValue(
+      sdkError("Generic", [
+        "The price moved: the quote delivers at least 1900, below the 1913 required",
+      ]),
+    )
+
+    await sendBolt11()
+
+    expect(mockLogEvent).toHaveBeenCalledWith(
+      "sc_conversion_price_moved",
+      expect.objectContaining({ source: "payment", attempt: "1" }),
+    )
+    expect(mockRecordError).not.toHaveBeenCalled()
   })
 
   /** A throw after dispatch leaves the outcome unknown: the payment may have gone out, and

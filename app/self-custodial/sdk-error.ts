@@ -164,6 +164,15 @@ export const sdkErrorTagOf = (err: SdkError): SdkErrorTags => {
   return isUnreachableSparkWallet ? SdkErrorTags.SparkError : err.tag
 }
 
+/** Whether an error is the SDK's own refusal of a conversion quote as the price moved
+ *  (0.32), as opposed to the app's own `QuoteMovedError`. */
+export const isPriceMovedRefusal = (err: unknown): boolean => {
+  if (!SdkError.instanceOf(err)) return false
+  if (!INNER_REFINEMENT_TAGS.has(sdkErrorTagOf(err))) return false
+  const inner = readStringInner(err)?.toLowerCase()
+  return inner?.startsWith(PRICE_MOVED_REFUSAL) ?? false
+}
+
 export const classifySdkError = (err: unknown): SelfCustodialErrorCode => {
   if (err instanceof BalanceMovedError) return SelfCustodialErrorCode.BalanceMoved
   if (err instanceof QuoteMovedError) return SelfCustodialErrorCode.QuoteMoved
@@ -171,12 +180,11 @@ export const classifySdkError = (err: unknown): SelfCustodialErrorCode => {
   const isConversionTooSmall =
     err.tag === SdkErrorTags.ConversionAmountOutOfRange && err.inner.tooSmall
   if (isConversionTooSmall) return SelfCustodialErrorCode.BelowMinimum
+  if (isPriceMovedRefusal(err)) return SelfCustodialErrorCode.QuoteMoved
   const tag = sdkErrorTagOf(err)
   if (INNER_REFINEMENT_TAGS.has(tag)) {
     const inner = readStringInner(err)?.toLowerCase()
     if (inner) {
-      const isQuoteRefusedAsPriceMoved = inner.startsWith(PRICE_MOVED_REFUSAL)
-      if (isQuoteRefusedAsPriceMoved) return SelfCustodialErrorCode.QuoteMoved
       for (const [hint, code] of INNER_HINTS) {
         if (inner.includes(hint)) return code
       }

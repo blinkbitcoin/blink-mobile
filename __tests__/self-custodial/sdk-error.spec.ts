@@ -3,6 +3,7 @@ import { it } from "@jest/globals"
 import {
   classifySdkError,
   getSdkErrorReason,
+  isPriceMovedRefusal,
   BalanceMovedError,
   QuoteMovedError,
   SelfCustodialErrorCode,
@@ -201,6 +202,19 @@ describe("classifySdkError", () => {
         sdkError("Generic", ["Conversion failed: The price moved beyond the slippage"]),
       ),
     ).toBe(SelfCustodialErrorCode.Generic)
+  })
+
+  it("tells the SDK's price-moved refusal apart from the app's own moved quote", () => {
+    const refusal = sdkError("Generic", [
+      "The price moved: the quote delivers at least 860000, below the 870000 required",
+    ])
+    expect(isPriceMovedRefusal(refusal)).toBe(true)
+    expect(isPriceMovedRefusal(new QuoteMovedError())).toBe(false)
+    expect(
+      isPriceMovedRefusal(
+        sdkError("Generic", ["Conversion failed: The price moved beyond the slippage"]),
+      ),
+    ).toBe(false)
   })
 
   it.each([
