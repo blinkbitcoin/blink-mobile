@@ -555,17 +555,19 @@ describe("createGetConversionQuote — error handling", () => {
     expect(quote).toBeDefined()
   })
 
-  /** No quote is offered that spends more than the input: the confirm asks for a new one. */
-  it("offers no quote when the one a cent less cannot be had", async () => {
+  /** No quote is offered that spends more than the input: the confirm asks for a new one.
+   *  The one a cent less failing is told as it failed, not as no quote fitting. */
+  it("passes on why the quote a cent less could not be had, offering none", async () => {
     mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: null })
     const sdk = convertAllSdk(
       quoteEstimate(2500, 900_000),
       quoteEstimate(5100, 1_800_000),
       quoteEstimate(5001, 1_764_705),
     )
-    sdk.prepareSendPayment.mockRejectedValueOnce(new Error("provider unavailable"))
+    const unreachable = { tag: "NetworkError", inner: ["connection refused"] }
+    sdk.prepareSendPayment.mockRejectedValueOnce(unreachable)
 
-    await expect(convertAll(sdk)).rejects.toThrow("No conversion quote fits")
+    await expect(convertAll(sdk)).rejects.toBe(unreachable)
     expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(4)
   })
 
@@ -851,9 +853,23 @@ describe("swap telemetry", () => {
         "The price moved: the quote delivers at least 860000, below the 870000 required",
       ],
     }
+    /** Quoted again before it is sent again, at the price it was confirmed at. */
+    const steadyPriceSdk = () => {
+      const sdk = createSdk()
+      sdk.prepareSendPayment.mockResolvedValue({
+        paymentMethod: {},
+        conversionEstimate: {
+          fee: BigInt(50000),
+          amountIn: BigInt(5000),
+          amountOut: BigInt(1_370_000),
+          amountAdjustment: undefined,
+        },
+      })
+      return sdk
+    }
 
     it("counts the refusal before the retry converts, and reports no error", async () => {
-      const sdk = createSdk()
+      const sdk = steadyPriceSdk()
       sdk.sendPayment
         .mockRejectedValueOnce(priceMoved)
         .mockResolvedValueOnce({ payment: { id: "cv-1", status: COMPLETED } })
@@ -872,7 +888,7 @@ describe("swap telemetry", () => {
     })
 
     it("counts both refusals when the retry is refused too, and reports no error", async () => {
-      const sdk = createSdk()
+      const sdk = steadyPriceSdk()
       sdk.sendPayment.mockRejectedValue(priceMoved)
 
       const quote = await createGetConversionQuote(sdk as never)({
@@ -1109,6 +1125,129 @@ describe("createGetConversionQuote — a conversion whose response is lost", () 
       expect(mockFindLostConversion).not.toHaveBeenCalled()
     })
 
+    /** The send sizes what it pays in afresh, held only by the balance: the same amount
+     *  is quoted again before it goes out again. */
+    it("quotes the amount confirmed again before sending it again", async () => {
+      const sdk = throwingSdk()
+      sdk.prepareSendPayment.mockResolvedValue({
+        ...quotedOut(PAID_IN, 1_370_000),
+        amount: BigInt(1_370_000),
+      })
+      sdk.sendPayment.mockRejectedValueOnce(priceMoved).mockResolvedValueOnce(converted)
+      const quote = await quoteFor(sdk)
+      sdk.prepareSendPayment.mockClear()
+
+      await quote!.execute()
+
+      expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(1)
+      expect(sdk.prepareSendPayment.mock.calls[0][0].amount).toBe(BigInt(1_370_000))
+      const [requotedAt] = sdk.prepareSendPayment.mock.invocationCallOrder
+      const [, sentAgainAt] = sdk.sendPayment.mock.invocationCallOrder
+      expect(requotedAt).toBeLessThan(sentAgainAt)
+    })
+
+    /** Nothing went out with the refused send: an app closed while the amount is quoted
+     *  again leaves no conversion for the next launch to wait for. */
+    it("keeps nothing stored while it quotes again, storing the attempt again before it goes out again", async () => {
+      const stored: Array<LostAttempts | undefined> = []
+      scopeLostAttemptsTo("wallet-requoting", {
+        ...noStoredAttempts,
+        save: async (_walletId, attempts) => {
+          stored.push(attempts.get(OWN_CONVERSIONS))
+        },
+      })
+      const sdk = throwingSdk()
+      const quote = await quoteFor(sdk)
+      let storedWhileRequoting: LostAttempts | undefined
+      sdk.prepareSendPayment.mockImplementationOnce(async () => {
+        await nextTurn()
+        storedWhileRequoting = stored.at(-1)
+        return quotedOut(PAID_IN, 1_370_000)
+      })
+      let storedAsItGoesOutAgain: LostAttempts | undefined
+      sdk.sendPayment
+        .mockRejectedValueOnce(priceMoved)
+        .mockImplementationOnce(async () => {
+          storedAsItGoesOutAgain = stored.at(-1)
+          return converted
+        })
+
+      const result = await quote!.execute()
+
+      expect(result.status).toBe("success")
+      expect(storedWhileRequoting?.lostConversion).toBeUndefined()
+      expect(storedAsItGoesOutAgain?.lostConversion?.expectedDeliveries).toHaveLength(1)
+    })
+
+    /** Told and reported as a first send not stored ahead is. */
+    it("does not send again when the attempt cannot be stored again", async () => {
+      let hasStoredTheAttempt = false
+      let wasTakenBack = false
+      scopeLostAttemptsTo("wallet-storage-full", {
+        ...noStoredAttempts,
+        save: async (_walletId, attempts) => {
+          const isStoringTheAttempt =
+            attempts.get(OWN_CONVERSIONS)?.lostConversion !== undefined
+          if (isStoringTheAttempt && wasTakenBack) throw new Error("storage full")
+          if (isStoringTheAttempt) hasStoredTheAttempt = true
+          else if (hasStoredTheAttempt) wasTakenBack = true
+        },
+      })
+      const sdk = throwingSdk()
+      sdk.sendPayment.mockRejectedValueOnce(priceMoved).mockResolvedValueOnce(converted)
+
+      const result = await (await quoteFor(sdk))!.execute()
+
+      expect(result.errors?.[0].code).toBe(ConvertErrorCode.HistoryUnavailable)
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(1)
+      expect(wasTakenBack).toBe(true)
+      expect(mockRecordError).toHaveBeenCalled()
+    })
+
+    it("does not send again what would now cost more than confirmed, telling the price moved", async () => {
+      const sdk = throwingSdk()
+      sdk.sendPayment.mockRejectedValueOnce(priceMoved).mockResolvedValueOnce(converted)
+      const quote = await quoteFor(sdk)
+      sdk.prepareSendPayment.mockResolvedValueOnce(quotedOut(PAID_IN + 1, 1_370_000))
+
+      const result = await quote!.execute()
+
+      expect(result.status).toBe("failed")
+      expect(result.errors?.[0].code).toBe(ConvertErrorCode.PriceMoved)
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(1)
+      expect(mockFindLostConversion).not.toHaveBeenCalled()
+      expect(mockRecordError).not.toHaveBeenCalled()
+    })
+
+    it("does not send again when the amount cannot be quoted again", async () => {
+      const sdk = throwingSdk()
+      sdk.sendPayment.mockRejectedValueOnce(priceMoved).mockResolvedValueOnce(converted)
+      const quote = await quoteFor(sdk)
+      sdk.prepareSendPayment.mockRejectedValueOnce(new Error("provider unavailable"))
+
+      const result = await quote!.execute()
+
+      expect(result.errors?.[0].code).toBe(ConvertErrorCode.PriceMoved)
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(1)
+      expect(mockFindLostConversion).not.toHaveBeenCalled()
+    })
+
+    /** Priced past the balance in the seconds since the new quote: the price moved, which
+     *  is what the user is told, not that their funds are short. */
+    it("tells the price moved when the send again finds the balance short", async () => {
+      const sdk = throwingSdk()
+      sdk.sendPayment.mockRejectedValueOnce(priceMoved).mockRejectedValueOnce({
+        tag: "InsufficientFunds",
+        inner: { tokenIdentifier: undefined },
+      })
+
+      const result = await (await quoteFor(sdk))!.execute()
+
+      expect(result.errors?.[0].code).toBe(ConvertErrorCode.PriceMoved)
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(2)
+      expect(mockFindLostConversion).not.toHaveBeenCalled()
+    })
+
     it("tells the price moved when refused again, and looks for nothing", async () => {
       const sdk = throwingSdk()
       sdk.sendPayment.mockRejectedValue(priceMoved)
@@ -1321,7 +1460,8 @@ describe("createGetConversionQuote — a conversion whose response is lost", () 
     realTimePasses(PAST_THE_WINDOW_MS)
     const retry = await (await quoteFor(sdk))!.execute()
 
-    expect(retry.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionPending)
+    /** Told apart from one that may deliver within minutes: this one can take a day. */
+    expect(retry.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionInProgress)
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1)
     expect(mockFindPendingOwnConversion).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -1394,7 +1534,9 @@ describe("createGetConversionQuote — a conversion whose response is lost", () 
     })
     const next = await (await quoteFor(sdk))!.execute()
 
-    expect(whilePending.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionPending)
+    expect(whilePending.errors?.[0].code).toBe(
+      ConvertErrorCode.EarlierConversionInProgress,
+    )
     expect(next).toEqual({ status: "success", deliveredPaymentId: "rcv-next" })
     expect(mockFindLostConversion).not.toHaveBeenCalled()
     expect(mockFindPendingOwnConversion).not.toHaveBeenCalled()

@@ -114,15 +114,48 @@ describe("createBuildTransactionsCsvBase64", () => {
     expect(csv).not.toContain("unknown-token-1")
   })
 
-  /** As the history screen leaves it out: a transfer shows as its delivery alone. */
-  it("excludes what a transfer of the user's own sent while it settles", async () => {
+  /** As the history screen shows it: a transfer still settling, pending. */
+  it("exports what a transfer of the user's own sent while it settles, as pending", async () => {
     const buildCsv = createBuildTransactionsCsvBase64(
       createSdkStub([completedReceive, settlingTransferSend]) as never,
     )
 
     const csv = decodeCsv(await buildCsv())
+    const settlingRow = csv
+      .split("\n")
+      .find((row) => row.startsWith("settling-transfer-1"))
 
     expect(csv).toContain("keep-1")
+    expect(settlingRow?.split(",")[8]).toBe("true")
+  })
+
+  /** As the history screen shows it once its delivery is in: that delivery alone. */
+  it("exports a transfer whose delivery is in as that delivery alone", async () => {
+    const delivery = {
+      ...settlingTransferSend,
+      id: "transfer-delivery-1",
+      paymentType: PaymentType.Receive,
+      details: {
+        ...settlingTransferSend.details,
+        inner: {
+          ...settlingTransferSend.details.inner,
+          conversionInfo: {
+            tag: "Amm",
+            inner: {
+              ...settlingTransferSend.details.inner.conversionInfo.inner,
+              status: ConversionStatus.Completed,
+            },
+          },
+        },
+      },
+    }
+    const buildCsv = createBuildTransactionsCsvBase64(
+      createSdkStub([delivery, settlingTransferSend]) as never,
+    )
+
+    const csv = decodeCsv(await buildCsv())
+
+    expect(csv).toContain("transfer-delivery-1")
     expect(csv).not.toContain("settling-transfer-1")
   })
 

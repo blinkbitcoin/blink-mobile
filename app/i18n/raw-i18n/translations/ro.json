@@ -4361,6 +4361,7 @@
     "generic": "Plata nu a putut fi finalizată. Încearcă din nou într-un moment, sau folosește o sumă mai mică.",
     "outcomeUnknown": "Este posibil ca această plată să fi fost deja efectuată. Verifică istoricul tranzacțiilor înainte de a o trimite din nou.",
     "earlierConversionPending": "Conversia ta anterioară este încă în curs de confirmare. Încearcă din nou peste câteva minute.",
+    "earlierConversionInProgress": "Conversia ta anterioară este încă în desfășurare și poate dura până la o zi. Banii tăi sunt în siguranță: vor ajunge sau se vor întoarce la tine.",
     "earlierPaymentFound": "Plata ta anterioară către această destinație a fost deja efectuată, pentru o altă sumă. Verifică-o înainte de a trimite din nou.",
     "earlierConversionFound": "Conversia ta anterioară a fost deja efectuată, pentru o altă sumă. Verific-o în istoricul tranzacțiilor înainte de a converti din nou.",
     "convertedMeanwhile": "Tocmai a fost efectuată o conversie de aproximativ aceeași sumă. Verifică-ți soldul înainte de a o confirma din nou pe aceasta."

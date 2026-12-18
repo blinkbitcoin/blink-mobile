@@ -4,7 +4,11 @@ import { TransactionFragment, WalletCurrency } from "@app/graphql/generated"
 import { toCustodialTransactions } from "@app/hooks/use-account-transactions"
 import { useTransactionSeenState } from "@app/hooks/use-transaction-seen-state"
 import { useSelfCustodialTransactionFragments } from "@app/self-custodial/hooks/use-self-custodial-transaction-fragments"
-import { NormalizedTransaction, NO_TRANSACTIONS } from "@app/types/transaction"
+import {
+  NormalizedTransaction,
+  NO_TRANSACTIONS,
+  withoutSettlingOwnTransfers,
+} from "@app/types/transaction"
 
 import { useIncomingBadgeAutoSeen } from "./use-incoming-badge-auto-seen"
 import { useOutgoingBadgeVisibility } from "./use-outgoing-badge-visibility"
@@ -38,9 +42,18 @@ export const useUnseenTxBadgeState = ({
   pendingIncomingTransactions,
   transactionEdges,
 }: UnseenTxBadgeStateParams) => {
-  const selfCustodialSource = isSelfCustodial
-    ? selfCustodialTransactions
-    : NO_TRANSACTIONS
+  /** A transfer of the user's own still settling leaves the list once it settles, so it
+   *  is never announced. */
+  const selfCustodialSource = useMemo(
+    () =>
+      isSelfCustodial
+        ? withoutSettlingOwnTransfers(
+            selfCustodialTransactions,
+            selfCustodialTransactions,
+          )
+        : NO_TRANSACTIONS,
+    [isSelfCustodial, selfCustodialTransactions],
+  )
 
   const selfCustodialFragments = useSelfCustodialTransactionFragments(selfCustodialSource)
 

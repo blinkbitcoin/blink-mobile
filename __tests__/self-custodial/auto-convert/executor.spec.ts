@@ -440,6 +440,11 @@ describe("executeAutoConvert", () => {
   const waitsBehindEarlierConversion: Array<[string, string, number]> = [
     ["turns up as another one", ConvertErrorCode.EarlierConversionFound, 0],
     ["may still deliver", ConvertErrorCode.EarlierConversionPending, DELIVERY_WINDOW_MS],
+    [
+      "is still held pending by the wallet",
+      ConvertErrorCode.EarlierConversionInProgress,
+      DELIVERY_WINDOW_MS,
+    ],
   ]
   for (const [why, code, retryAfterMs] of waitsBehindEarlierConversion) {
     it(`returns Deferred when an earlier conversion ${why}, as nothing went out`, async () => {
@@ -456,9 +461,9 @@ describe("executeAutoConvert", () => {
     })
   }
 
-  /** 0.32: the SDK refused its quote at the send and once more. Nothing went out, so the
-   *  receive keeps its attempts and is tried again on a new quote after the cooldown. */
-  it("returns Deferred when the SDK refused its quote as the price moved", async () => {
+  /** 0.32: the SDK refused its quote as the price moved. Nothing went out, so the receive
+   *  keeps its attempts and the listener tries it again on a new quote, a few times. */
+  it("tells the price moved when the SDK refused its quote so", async () => {
     mockGetConversionQuote.mockResolvedValue({
       execute: jest.fn().mockResolvedValue({
         status: PaymentResultStatus.Failed,
@@ -468,7 +473,7 @@ describe("executeAutoConvert", () => {
 
     const outcome = await executeAutoConvert(sdkWith([]), baseParams)
 
-    expect(outcome).toEqual({ status: "deferred", retryAfterMs: 0 })
+    expect(outcome).toEqual({ status: "price-moved" })
   })
 
   /** A conversion that went out and whose outcome was lost is an attempt of its own. */

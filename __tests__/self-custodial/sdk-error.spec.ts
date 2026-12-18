@@ -1,4 +1,7 @@
 /* eslint-disable camelcase */
+import { readFileSync } from "fs"
+import { join } from "path"
+
 import { it } from "@jest/globals"
 import {
   classifySdkError,
@@ -322,6 +325,32 @@ describe("classifySdkError", () => {
     expect(classifySdkError(sdkError("SparkError", [""]))).toBe(
       SelfCustodialErrorCode.Generic,
     )
+  })
+})
+
+/**
+ * The SDK's refusal of a quote as the price moved, read from the native library
+ * installed: a release that words it otherwise fails here, rather than reading on a
+ * device as another failure, whose conversion would not be sent again.
+ */
+describe("the installed SDK's price-moved refusal", () => {
+  const nativeLibrary = join(
+    __dirname,
+    "../../node_modules/@breeztech/breez-sdk-spark-react-native",
+    "android/src/main/jniLibs/arm64-v8a/libbreez_sdk_spark_bindings.so",
+  )
+  /** What comes before the amounts, as `token_conversion/orchestra.rs` formats it. */
+  const REFUSAL_START = "The price moved: the quote delivers at least "
+
+  it("is worded in the installed SDK as the app reads it", () => {
+    const isInTheSdk = readFileSync(nativeLibrary).includes(REFUSAL_START)
+    const refusal = sdkError("Generic", [
+      `${REFUSAL_START}860000, below the 870000 required`,
+    ])
+
+    expect(isInTheSdk).toBe(true)
+    expect(isPriceMovedRefusal(refusal)).toBe(true)
+    expect(classifySdkError(refusal)).toBe(SelfCustodialErrorCode.QuoteMoved)
   })
 })
 

@@ -4361,6 +4361,7 @@
     "generic": "Plaćanje nije moglo biti dovršeno. Pokušajte ponovno za trenutak ili upotrijebite manji iznos.",
     "outcomeUnknown": "Ovo plaćanje je možda već izvršeno. Provjerite povijest transakcija prije ponovnog slanja.",
     "earlierConversionPending": "Vaša prethodna konverzija još se potvrđuje. Pokušajte ponovno za nekoliko minuta.",
+    "earlierConversionInProgress": "Vaša prethodna konverzija još je u tijeku i može potrajati do jednog dana. Vaš novac je siguran: stići će ili će vam se vratiti.",
     "earlierPaymentFound": "Vaše prethodno plaćanje na ovo odredište već je izvršeno, na drugi iznos. Provjerite ga prije ponovnog slanja.",
     "earlierConversionFound": "Vaša prethodna konverzija već je izvršena, na drugi iznos. Provjerite je u povijesti transakcija prije ponovne konverzije.",
     "convertedMeanwhile": "Upravo je izvršena konverzija približno ovog iznosa. Provjerite stanje prije nego što ponovno potvrdite ovu."

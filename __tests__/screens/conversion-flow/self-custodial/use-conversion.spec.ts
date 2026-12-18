@@ -64,6 +64,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
       SelfCustodialError: {
         outcomeUnknown: () => "Check your history",
         earlierConversionPending: () => "Still being confirmed",
+        earlierConversionInProgress: () => "Still in progress, up to a day",
         earlierConversionFound: () => "Your earlier transfer went through",
         convertedMeanwhile: () => "A transfer of about this amount went through",
       },
@@ -591,6 +592,29 @@ describe("useSelfCustodialConversion", () => {
       })
 
       expect(result.current.errorMessage).toBe("Still being confirmed")
+    })
+
+    /** The wallet still holds the earlier transfer pending: it can take up to a day, and
+     *  the user is told so rather than to try again in minutes. */
+    it("tells the user an earlier transfer the wallet still holds pending can take up to a day", async () => {
+      mockGetQuote.mockResolvedValue(
+        makeQuote({
+          execute: jest.fn().mockResolvedValue({
+            status: PaymentResultStatus.Failed,
+            errors: [
+              { message: "raw", code: ConvertErrorCode.EarlierConversionInProgress },
+            ],
+          }),
+        }),
+      )
+
+      const { result } = renderHook(() => useSelfCustodialConversion(defaultParams))
+      await waitFor(() => expect(result.current.canExecute).toBe(true))
+      await act(async () => {
+        await result.current.execute()
+      })
+
+      expect(result.current.errorMessage).toBe("Still in progress, up to a day")
     })
 
     it("points the user at an earlier transfer that turned out to have gone through", async () => {

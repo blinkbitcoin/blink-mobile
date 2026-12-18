@@ -11,10 +11,10 @@ import { AccountType } from "@app/types/wallet"
 import {
   isCompletedOwnConversionDelivery,
   isPendingOwnConversionSend,
-  isShownInHistory,
   mapCurrency,
   mapSelfCustodialTransaction,
   mapSelfCustodialTransactions,
+  paymentsShownInHistory,
 } from "@app/self-custodial/mappers/transaction"
 
 const mockRecordError = jest.fn()
@@ -380,14 +380,19 @@ const conversionLeg = ({
   status = CONVERSION.Pending,
   provider = "Amm",
   overallStatus,
+  conversionId = "conversion",
+  id,
 }: {
   paymentType?: number
   purpose?: "SelfTransfer" | "AutoConversion" | "OngoingPayment"
   status?: number
   provider?: "Amm" | "Orchestra"
   overallStatus?: number
+  conversionId?: string
+  id?: string
 } = {}): TestPayment =>
   createPayment({
+    ...(id === undefined ? {} : { id }),
     paymentType,
     method: 1,
     details: {
@@ -397,7 +402,7 @@ const conversionLeg = ({
           tag: provider,
           inner: {
             poolId: "orchestra:quote",
-            conversionId: "conversion",
+            conversionId,
             status,
             fee: undefined,
             purpose: { tag: purpose },
@@ -477,16 +482,91 @@ describe("isCompletedOwnConversionDelivery", () => {
   })
 })
 
-describe("isShownInHistory", () => {
-  it("leaves out what a transfer of the user's own sent while it settles", () => {
-    expect(isShownInHistory(conversionLeg())).toBe(false)
+/** 0.32 lists what a transfer of the user's own sent on its own until its conversion
+ *  settles, and labels its delivery before it files that leg under it. */
+describe("paymentsShownInHistory", () => {
+  const idsOf = (payments: ReadonlyArray<{ id: string }>) => payments.map(({ id }) => id)
+
+  it("shows what a transfer of the user's own sent while it settles", () => {
+    const sent = conversionLeg({ id: "sent" })
+
+    expect(idsOf(paymentsShownInHistory([sent]))).toEqual(["sent"])
   })
 
-  it("shows one that settled", () => {
-    expect(isShownInHistory(conversionLeg({ status: CONVERSION.Completed }))).toBe(true)
+  it("shows it once when its delivery is in the wallet already: the delivery alone", () => {
+    const sent = conversionLeg({ id: "sent" })
+    const delivered = conversionLeg({
+      id: "delivered",
+      paymentType: RECEIVE,
+      status: CONVERSION.Completed,
+    })
+
+    expect(idsOf(paymentsShownInHistory([delivered, sent]))).toEqual(["delivered"])
   })
 
-  it("shows a payment with no conversion", () => {
-    expect(isShownInHistory(createPayment())).toBe(true)
+  /** Labeled as it comes, by what the SDK cached for it, before the order settles. */
+  it("shows it once when its delivery came in before the provider settled the order", () => {
+    const sent = conversionLeg({ id: "sent" })
+    const delivered = conversionLeg({ id: "delivered", paymentType: RECEIVE })
+
+    expect(idsOf(paymentsShownInHistory([delivered, sent]))).toEqual(["delivered"])
+  })
+
+  it("keeps a settling transfer whose delivery is another transfer's", () => {
+    const sent = conversionLeg({ id: "sent", conversionId: "this-one" })
+    const otherDelivered = conversionLeg({
+      id: "other-delivered",
+      paymentType: RECEIVE,
+      status: CONVERSION.Completed,
+      conversionId: "another-one",
+    })
+
+    expect(idsOf(paymentsShownInHistory([otherDelivered, sent]))).toEqual([
+      "other-delivered",
+      "sent",
+    ])
+  })
+
+  /** A delivery that failed delivered nothing: the transfer still shows as settling. */
+  it("keeps a settling transfer whose delivery failed", () => {
+    const sent = conversionLeg({ id: "sent" })
+    const failedDelivery = {
+      ...conversionLeg({ id: "failed-delivery", paymentType: RECEIVE }),
+      status: 2,
+    }
+
+    expect(idsOf(paymentsShownInHistory([failedDelivery, sent]))).toEqual([
+      "failed-delivery",
+      "sent",
+    ])
+  })
+
+  it("shows one that settled, and a payment with no conversion", () => {
+    const settled = conversionLeg({ id: "settled", status: CONVERSION.Completed })
+    const plain = createPayment({ id: "plain" })
+
+    expect(idsOf(paymentsShownInHistory([settled, plain]))).toEqual(["settled", "plain"])
+  })
+})
+
+describe("the status of what a transfer of the user's own sent", () => {
+  /** The leg went out to the provider at once, and says so of itself: the transfer is
+   *  still pending until the conversion settles. */
+  it("is pending while its conversion settles, whatever the leg says of itself", () => {
+    const sent = { ...conversionLeg(), status: 0 }
+
+    expect(mapSelfCustodialTransaction(sent).status).toBe(TransactionStatus.Pending)
+  })
+
+  it("stays failed when the leg it sent failed", () => {
+    const failedLeg = { ...conversionLeg(), status: 2 }
+
+    expect(mapSelfCustodialTransaction(failedLeg).status).toBe(TransactionStatus.Failed)
+  })
+
+  it("is what the leg says once its conversion settled", () => {
+    const settled = { ...conversionLeg({ status: CONVERSION.Completed }), status: 0 }
+
+    expect(mapSelfCustodialTransaction(settled).status).toBe(TransactionStatus.Completed)
   })
 })

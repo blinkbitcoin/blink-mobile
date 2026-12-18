@@ -2,16 +2,21 @@ import {
   PaymentDetails,
   PaymentDetails_Tags as PaymentDetailsTags,
   PaymentMethod,
-  PaymentStatus,
   PaymentType as SdkPaymentType,
   type Payment,
 } from "@breeztech/breez-sdk-spark-react-native"
 
 import { WalletCurrency } from "@app/graphql/generated"
+import { TransactionStatus } from "@app/types/transaction"
 import { tokenBaseUnitsToCents } from "@app/utils/amounts"
 import { toNumber } from "@app/utils/helper"
 
-import { extractMemo, hasConversion, mapCurrency } from "./transaction"
+import {
+  extractMemo,
+  hasConversion,
+  mapCurrency,
+  transactionStatusOf,
+} from "./transaction"
 
 /**
  * Replicates the backend ledger CSV (services/ledger/csv-wallet-export.ts) so exports
@@ -181,6 +186,7 @@ const toCsvRow = (
   const amounts = isUsd
     ? usdAmounts(payment, isSend, tokenDecimals)
     : btcAmounts(payment, isSend)
+  const isPending = transactionStatusOf(payment) === TransactionStatus.Pending
 
   return [
     payment.id,
@@ -191,7 +197,7 @@ const toCsvRow = (
     amounts.fee,
     currency,
     String(new Date(toNumber(payment.timestamp) * 1000)),
-    payment.status === PaymentStatus.Pending ? "true" : "false",
+    String(isPending),
     "", // journalId — ledger bookkeeping identity, no self-custodial analogue
     extractMemo(payment) ?? "",
     amounts.usd,
