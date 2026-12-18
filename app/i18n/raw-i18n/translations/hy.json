@@ -2786,7 +2786,8 @@
     "recipient": "Ստացող",
     "message": "Հաղորդագրություն",
     "address": "Հասցե",
-    "stillPending": "Գործարքը դեռ ընթացքի մեջ է"
+    "stillPending": "Գործարքը դեռ ընթացքի մեջ է",
+    "failedToSettle": "Այս գործարքը չհաջողվեց ավարտել"
   },
   "FeeRatesScreen": {
     "title": "Վճարների սակագներ",

@@ -2786,7 +2786,8 @@
     "recipient": "Afuna",
     "message": "Obubaka",
     "address": "Endagiriro",
-    "stillPending": "Okusasula kukyali tekunnaggwa"
+    "stillPending": "Okusasula kukyali tekunnaggwa",
+    "failedToSettle": "Okusasula kuno kulemeddwa okuggwa"
   },
   "FeeRatesScreen": {
     "title": "Emiwendo gy'ebisale",

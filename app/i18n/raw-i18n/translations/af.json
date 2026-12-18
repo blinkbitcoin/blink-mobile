@@ -2786,7 +2786,8 @@
     "recipient": "Ontvanger",
     "message": "Boodskap",
     "address": "Adres",
-    "stillPending": "Die transaksie is nog hangend"
+    "stillPending": "Die transaksie is nog hangend",
+    "failedToSettle": "Hierdie transaksie kon nie afgehandel word nie"
   },
   "FeeRatesScreen": {
     "title": "Fooitariewe",

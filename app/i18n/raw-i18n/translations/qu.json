@@ -2786,7 +2786,8 @@
     "recipient": "Chaskiq",
     "message": "Willakuy",
     "address": "Tiyana",
-    "stillPending": "Kay apachiyqa manaraqmi tukunchu"
+    "stillPending": "Kay apachiyqa manaraqmi tukunchu",
+    "failedToSettle": "Kay apachiyqa manam tukunchu"
   },
   "FeeRatesScreen": {
     "title": "Chaninkuna",

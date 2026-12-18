@@ -9271,6 +9271,10 @@ type RootTranslation = {
 		 * T​r​a​n​s​a​c​t​i​o​n​ ​i​s​ ​s​t​i​l​l​ ​p​e​n​d​i​n​g
 		 */
 		stillPending: string
+		/**
+		 * T​h​i​s​ ​t​r​a​n​s​a​c​t​i​o​n​ ​h​a​s​ ​f​a​i​l​e​d​ ​t​o​ ​s​e​t​t​l​e
+		 */
+		failedToSettle: string
 	}
 	FeeRatesScreen: {
 		/**
@@ -23988,6 +23992,10 @@ export type TranslationFunctions = {
 		 * Transaction is still pending
 		 */
 		stillPending: () => LocalizedString
+		/**
+		 * This transaction has failed to settle
+		 */
+		failedToSettle: () => LocalizedString
 	}
 	FeeRatesScreen: {
 		/**

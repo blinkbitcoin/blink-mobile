@@ -2786,7 +2786,8 @@
         "recipient": "Empfänger",
         "message": "Nachricht",
         "address": "Adresse",
-        "stillPending": "Die Transaktion ist noch ausstehend"
+        "stillPending": "Die Transaktion ist noch ausstehend",
+        "failedToSettle": "Diese Transaktion konnte nicht abgeschlossen werden"
     },
     "FeeRatesScreen": {
         "title": "Gebührensätze",

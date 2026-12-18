@@ -2932,6 +2932,7 @@ const en: BaseTranslation = {
     message: "Message",
     address: "Address",
     stillPending: "Transaction is still pending",
+    failedToSettle: "This transaction has failed to settle",
   },
   FeeRatesScreen: {
     title: "Fee rates",

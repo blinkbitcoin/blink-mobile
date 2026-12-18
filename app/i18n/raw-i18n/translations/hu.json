@@ -2786,7 +2786,8 @@
     "recipient": "Címzett",
     "message": "Üzenet",
     "address": "Cím",
-    "stillPending": "A tranzakció még függőben van"
+    "stillPending": "A tranzakció még függőben van",
+    "failedToSettle": "A tranzakciót nem sikerült teljesíteni"
   },
   "FeeRatesScreen": {
     "title": "Díjszabás",

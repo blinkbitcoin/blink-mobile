@@ -2786,7 +2786,8 @@
     "recipient": "Прималац",
     "message": "Порука",
     "address": "Адреса",
-    "stillPending": "Трансакција је још на чекању"
+    "stillPending": "Трансакција је још на чекању",
+    "failedToSettle": "Ова трансакција није успела"
   },
   "FeeRatesScreen": {
     "title": "Стопе накнада",

@@ -2,6 +2,7 @@ import { PaymentType as ReceiptPaymentType } from "@blinkbitcoin/blink-client"
 
 import {
   canShareReceipt,
+  shareUnavailableMessage,
   messageOf,
   receiptContentOf,
 } from "@app/screens/transaction-detail-screen/transaction-receipt-content"
@@ -44,6 +45,27 @@ describe("canShareReceipt", () => {
     expect(canShareReceipt("PENDING")).toBe(false)
     expect(canShareReceipt("FAILURE")).toBe(false)
     expect(canShareReceipt(undefined)).toBe(false)
+  })
+})
+
+describe("shareUnavailableMessage", () => {
+  const translations = {
+    TransactionDetailScreen: {
+      stillPending: () => "Transaction is still pending",
+      failedToSettle: () => "This transaction has failed to settle",
+    },
+  } as never
+
+  it("says a failed payment failed to settle", () => {
+    expect(shareUnavailableMessage("FAILURE")(translations)).toBe(
+      "This transaction has failed to settle",
+    )
+  })
+
+  it("says any other unsettled payment is still pending", () => {
+    expect(shareUnavailableMessage("PENDING")(translations)).toBe(
+      "Transaction is still pending",
+    )
   })
 })
 

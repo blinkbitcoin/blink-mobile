@@ -2786,7 +2786,8 @@
     "recipient": "Modtager",
     "message": "Besked",
     "address": "Adresse",
-    "stillPending": "Transaktionen afventer stadig"
+    "stillPending": "Transaktionen afventer stadig",
+    "failedToSettle": "Denne transaktion kunne ikke gennemføres"
   },
   "FeeRatesScreen": {
     "title": "Gebyrsatser",

@@ -50,6 +50,7 @@ import {
   canShareReceipt,
   messageOf,
   receiptContentOf,
+  shareUnavailableMessage,
 } from "./transaction-receipt-content"
 
 type RowProps = {
@@ -507,12 +508,9 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   })
   // A pending or failed payment keeps Share greyed out; a tap says why
   const canShare = canShareReceipt(status)
-  const showStillPending = () =>
-    toastShow({
-      message: (translations) => translations.TransactionDetailScreen.stillPending(),
-      LL,
-      type: "warning",
-    })
+  const shareUnavailable = shareUnavailableMessage(status)
+  const showShareUnavailable = () =>
+    toastShow({ message: shareUnavailable, LL, type: "warning" })
 
   const hasAdvanced = Boolean(
     onChainAddress ||
@@ -785,14 +783,12 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               here: it would override the state screen readers announce. */}
           <Pressable
             {...testProps("transaction-detail-share")}
-            onPress={canShare ? undefined : showStillPending}
+            onPress={canShare ? undefined : showShareUnavailable}
             accessible={!canShare}
             accessibilityRole="button"
             accessibilityLabel={LL.common.share()}
             accessibilityState={{ disabled: !canShare }}
-            accessibilityHint={
-              canShare ? undefined : LL.TransactionDetailScreen.stillPending()
-            }
+            accessibilityHint={canShare ? undefined : shareUnavailable(LL)}
           >
             <GaloyPrimaryButton
               title={LL.common.share()}

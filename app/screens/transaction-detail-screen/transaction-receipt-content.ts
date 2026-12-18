@@ -2,6 +2,7 @@ import { PaymentType as ReceiptPaymentType } from "@blinkbitcoin/blink-client"
 
 import { DeepPartialObject } from "@app/components/transaction-item/index.types"
 import { InitiationVia, SettlementVia, TxStatus } from "@app/graphql/generated"
+import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { PaymentDetailType } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import { PaymentType } from "@app/types/transaction"
 import { ellipsizeMiddle } from "@app/utils/helper"
@@ -15,6 +16,14 @@ export const messageOf = (memo?: string | null): string => memo?.trim() ?? ""
 /** Only a settled payment has a receipt to share; pending and failed ones don't. */
 export const canShareReceipt = (status?: TxStatus | null): boolean =>
   status === TxStatus.Success
+
+/** Why Share is greyed out: a failed payment never settles, any other is still pending. */
+export const shareUnavailableMessage =
+  (status?: TxStatus | null) =>
+  (translations: TranslationFunctions): string =>
+    status === TxStatus.Failure
+      ? translations.TransactionDetailScreen.failedToSettle()
+      : translations.TransactionDetailScreen.stillPending()
 
 type ReceiptContentInput = {
   isReceive: boolean

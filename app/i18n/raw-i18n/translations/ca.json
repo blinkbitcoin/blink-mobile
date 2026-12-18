@@ -2786,7 +2786,8 @@
     "recipient": "Destinatari",
     "message": "Missatge",
     "address": "Adreça",
-    "stillPending": "La transacció encara està pendent"
+    "stillPending": "La transacció encara està pendent",
+    "failedToSettle": "Aquesta transacció no s'ha pogut completar"
   },
   "FeeRatesScreen": {
     "title": "Tarifes de comissions",

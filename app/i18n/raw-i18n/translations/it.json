@@ -2786,7 +2786,8 @@
         "recipient": "Destinatario",
         "message": "Messaggio",
         "address": "Indirizzo",
-        "stillPending": "La transazione è ancora in attesa"
+        "stillPending": "La transazione è ancora in attesa",
+        "failedToSettle": "Questa transazione non è andata a buon fine"
     },
     "FeeRatesScreen": {
         "title": "Tariffe delle commissioni",

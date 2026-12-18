@@ -2786,7 +2786,8 @@
     "recipient": "Příjemce",
     "message": "Zpráva",
     "address": "Adresa",
-    "stillPending": "Transakce stále čeká na dokončení"
+    "stillPending": "Transakce stále čeká na dokončení",
+    "failedToSettle": "Tuto transakci se nepodařilo dokončit"
   },
   "FeeRatesScreen": {
     "title": "Sazby poplatků",

@@ -2786,7 +2786,8 @@
         "recipient": "Destinatario",
         "message": "Mensaje",
         "address": "Dirección",
-        "stillPending": "La transacción sigue pendiente"
+        "stillPending": "La transacción sigue pendiente",
+        "failedToSettle": "Esta transacción no se pudo completar"
     },
     "FeeRatesScreen": {
         "title": "Tarifas de comisiones",

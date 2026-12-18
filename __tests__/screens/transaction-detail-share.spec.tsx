@@ -37,6 +37,7 @@ jest.mock("@app/i18n/i18n-react", () =>
   jest.requireActual("../helpers/transaction-detail-mocks").mockI18n({
     "common.share": "share",
     "TransactionDetailScreen.stillPending": "still-pending",
+    "TransactionDetailScreen.failedToSettle": "failed-to-settle",
   }),
 )
 
@@ -125,7 +126,7 @@ const renderWith = (tx: unknown) => {
 }
 
 // Only a settled payment has a receipt. Until then Share is greyed out, and a tap says
-// the payment is still pending instead of sharing a receipt that reads as paid.
+// why instead of sharing a receipt that reads as paid: still pending, or failed.
 describe("TransactionDetailScreen Share", () => {
   beforeEach(() => {
     jest.useFakeTimers()
@@ -147,29 +148,38 @@ describe("TransactionDetailScreen Share", () => {
     expect(mockToastShow).not.toHaveBeenCalled()
   })
 
-  const unsettled: Array<[string, ReturnType<typeof txWith>]> = [
-    ["a pending Lightning send", txWith("PENDING", lightning)],
-    ["a queued on-chain send", txWith("PENDING", queuedOnChain)],
-    ["an unconfirmed on-chain receive", txWith("PENDING", unconfirmedOnChain, "RECEIVE")],
-    ["a failed send", txWith("FAILURE", lightning)],
+  const unsettled: Array<[string, ReturnType<typeof txWith>, string]> = [
+    ["a pending Lightning send", txWith("PENDING", lightning), "still-pending"],
+    ["a queued on-chain send", txWith("PENDING", queuedOnChain), "still-pending"],
+    [
+      "an unconfirmed on-chain receive",
+      txWith("PENDING", unconfirmedOnChain, "RECEIVE"),
+      "still-pending",
+    ],
+    ["a failed send", txWith("FAILURE", lightning), "failed-to-settle"],
   ]
 
-  unsettled.forEach(([name, tx]) =>
-    it(`greys Share out on ${name} and says it is still pending`, () => {
+  const translations = {
+    TransactionDetailScreen: {
+      stillPending: () => "still-pending",
+      failedToSettle: () => "failed-to-settle",
+    },
+  }
+
+  unsettled.forEach(([name, tx, reason]) =>
+    it(`greys Share out on ${name} and says ${reason}`, () => {
       const { getByTestId } = renderWith(tx)
 
       const share = getByTestId("transaction-detail-share")
       expect(share.props.accessibilityState).toEqual({ disabled: true })
-      expect(share.props.accessibilityHint).toBe("still-pending")
+      expect(share.props.accessibilityHint).toBe(reason)
       fireEvent.press(getByTestId("primary-button"))
 
       expect(mockCaptureAndShare).not.toHaveBeenCalled()
       expect(mockToastShow).toHaveBeenCalledTimes(1)
       const [{ message, type }] = mockToastShow.mock.calls[0]
       expect(type).toBe("warning")
-      expect(
-        message({ TransactionDetailScreen: { stillPending: () => "still-pending" } }),
-      ).toBe("still-pending")
+      expect(message(translations)).toBe(reason)
     }),
   )
 })

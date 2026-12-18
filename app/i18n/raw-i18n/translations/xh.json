@@ -2786,7 +2786,8 @@
     "recipient": "Umamkeli",
     "message": "Umyalezo",
     "address": "Idilesi",
-    "stillPending": "Intengiselwano isalindile"
+    "stillPending": "Intengiselwano isalindile",
+    "failedToSettle": "Le ntengiselwano ayiphumelelanga"
   },
   "FeeRatesScreen": {
     "title": "Amazinga emirhumo",

@@ -2786,7 +2786,8 @@
     "recipient": "Mpokeaji",
     "message": "Ujumbe",
     "address": "Anwani",
-    "stillPending": "Muamala bado unasubiri"
+    "stillPending": "Muamala bado unasubiri",
+    "failedToSettle": "Muamala huu umeshindwa kukamilika"
   },
   "FeeRatesScreen": {
     "title": "Viwango vya ada",

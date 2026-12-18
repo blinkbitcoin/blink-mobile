@@ -2786,7 +2786,8 @@
     "recipient": "Ontvanger",
     "message": "Bericht",
     "address": "Adres",
-    "stillPending": "De transactie is nog in behandeling"
+    "stillPending": "De transactie is nog in behandeling",
+    "failedToSettle": "Deze transactie kon niet worden voltooid"
   },
   "FeeRatesScreen": {
     "title": "Kostentarieven",

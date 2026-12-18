@@ -2786,7 +2786,8 @@
     "recipient": "Destinatar",
     "message": "Mesaj",
     "address": "Adresă",
-    "stillPending": "Tranzacția este încă în așteptare"
+    "stillPending": "Tranzacția este încă în așteptare",
+    "failedToSettle": "Această tranzacție nu a putut fi finalizată"
   },
   "FeeRatesScreen": {
     "title": "Ratele taxelor",

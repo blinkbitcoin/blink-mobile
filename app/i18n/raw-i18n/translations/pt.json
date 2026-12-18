@@ -2786,7 +2786,8 @@
         "recipient": "Destinatário",
         "message": "Mensagem",
         "address": "Endereço",
-        "stillPending": "A transação ainda está pendente"
+        "stillPending": "A transação ainda está pendente",
+        "failedToSettle": "Esta transação não foi concluída"
     },
     "FeeRatesScreen": {
         "title": "Taxas",
