@@ -294,9 +294,11 @@ export const executeAutoConvert = async (
    *  once the wait is over, where it is looked for before anything goes out, and one of
    *  these sats that completed is taken for this receive's by `hasAlreadyConverted`
    *  before any quote. One that can still deliver does so within its window, which this
-   *  launch counts from no earlier than now; one that turned up as another is settled. */
+   *  launch counts from no earlier than now; one that turned up as another is settled.
+   *  One the wallet still holds pending past it is asked for again after the same wait. */
   const isWaitingForEarlierDelivery =
-    errorCode === ConvertErrorCode.EarlierConversionPending
+    errorCode === ConvertErrorCode.EarlierConversionPending ||
+    errorCode === ConvertErrorCode.EarlierConversionInProgress
   if (isWaitingForEarlierDelivery) {
     return {
       status: AutoConvertStatus.Deferred,
@@ -307,12 +309,10 @@ export const executeAutoConvert = async (
   if (isEarlierSettledNow) {
     return { status: AutoConvertStatus.Deferred, retryAfterMs: 0 }
   }
-  /** Nothing went out: the SDK refused its quote as the price moved, at the send and once
-   *  more (0.32). Tried again after the cooldown on a new quote, as the user slides again
-   *  on theirs, rather than spend one of the receive's attempts. */
+  /** Nothing went out: the SDK refused its quote as the price moved (0.32). Tried again
+   *  on a new quote, as the user slides again on theirs, rather than spend one of the
+   *  receive's attempts; how often is the listener's to bound. */
   const isPriceMoved = errorCode === ConvertErrorCode.PriceMoved
-  if (isPriceMoved) {
-    return { status: AutoConvertStatus.Deferred, retryAfterMs: 0 }
-  }
+  if (isPriceMoved) return { status: AutoConvertStatus.PriceMoved }
   return { status: AutoConvertStatus.Failed }
 }

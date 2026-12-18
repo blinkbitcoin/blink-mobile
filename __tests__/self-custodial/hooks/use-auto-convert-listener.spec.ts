@@ -26,6 +26,7 @@ jest.mock("@app/self-custodial/auto-convert", () => ({
     SkippedBelowMin: "skipped-below-min",
     SkippedStableBalanceActive: "skipped-stable-balance-active",
     Deferred: "deferred",
+    PriceMoved: "price-moved",
     Failed: "failed",
   },
   executeAutoConvert: (...args: unknown[]) => mockExecuteAutoConvert(...args),
@@ -50,6 +51,7 @@ const AutoConvertStatus = {
   SkippedBelowMin: "skipped-below-min",
   SkippedStableBalanceActive: "skipped-stable-balance-active",
   Deferred: "deferred",
+  PriceMoved: "price-moved",
   Failed: "failed",
 } as const
 
@@ -1646,6 +1648,75 @@ describe("useAutoConvertListener — trying a waiting receive again", () => {
     )
     expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(4)
     expect(mockListPendingAutoConverts).toHaveBeenCalledTimes(1)
+  })
+
+  /** 0.32: the SDK refused the quote as the price moved, which sent nothing. Tried again
+   *  after a wait that doubles each time, and no more than four times in a launch, rather
+   *  than every cooldown while prices keep moving. */
+  describe("when the price moved under the conversion", () => {
+    const PRICE_MOVED_FIRST_WAIT_MS = 30_000
+    const MAX_PRICE_MOVED_RETRIES = 4
+
+    it("keeps the receive's attempts and tries it again after the first wait", async () => {
+      pendingReceive()
+      mockExecuteAutoConvert
+        .mockReset()
+        .mockResolvedValueOnce({ status: AutoConvertStatus.PriceMoved })
+        .mockResolvedValue({ status: AutoConvertStatus.Converted })
+      renderHook(() => useAutoConvertListener())
+      await waitFor(() => expect(mockReleaseAutoConvertAttempt).toHaveBeenCalledTimes(1))
+
+      await advance(PRICE_MOVED_FIRST_WAIT_MS + RETRY_COOLDOWN_MS - 1000)
+      expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1)
+      await advance(1000)
+
+      await waitFor(() =>
+        expect(mockRemovePendingAutoConvert).toHaveBeenCalledWith("lnbc1waiting"),
+      )
+      expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(2)
+    })
+
+    it("waits twice as long before each try after that", async () => {
+      pendingReceive()
+      mockExecuteAutoConvert
+        .mockReset()
+        .mockResolvedValueOnce({ status: AutoConvertStatus.PriceMoved })
+        .mockResolvedValueOnce({ status: AutoConvertStatus.PriceMoved })
+        .mockResolvedValue({ status: AutoConvertStatus.Converted })
+      renderHook(() => useAutoConvertListener())
+      await waitFor(() => expect(mockReleaseAutoConvertAttempt).toHaveBeenCalledTimes(1))
+      await advance(PRICE_MOVED_FIRST_WAIT_MS + RETRY_COOLDOWN_MS)
+      await waitFor(() => expect(mockReleaseAutoConvertAttempt).toHaveBeenCalledTimes(2))
+
+      await advance(2 * PRICE_MOVED_FIRST_WAIT_MS + RETRY_COOLDOWN_MS - 1000)
+      expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(2)
+      await advance(1000)
+
+      await waitFor(() => expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(3))
+    })
+
+    it("stops trying in this launch after the last retry, keeping the receive for the next", async () => {
+      pendingReceive()
+      mockExecuteAutoConvert
+        .mockReset()
+        .mockResolvedValue({ status: AutoConvertStatus.PriceMoved })
+      renderHook(() => useAutoConvertListener())
+      await waitFor(() => expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1))
+
+      for (let retry = 1; retry <= MAX_PRICE_MOVED_RETRIES; retry += 1) {
+        await advance(PRICE_MOVED_FIRST_WAIT_MS * 2 ** (retry - 1) + RETRY_COOLDOWN_MS)
+        await waitFor(() =>
+          expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(retry + 1),
+        )
+      }
+      await advance(24 * 60 * 60 * 1000)
+
+      expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(MAX_PRICE_MOVED_RETRIES + 1)
+      expect(mockReleaseAutoConvertAttempt).toHaveBeenCalledTimes(
+        MAX_PRICE_MOVED_RETRIES + 1,
+      )
+      expect(mockRemovePendingAutoConvert).not.toHaveBeenCalled()
+    })
   })
 
   /** The bridge settles a lost transfer of the user's it finds, for their next transfer

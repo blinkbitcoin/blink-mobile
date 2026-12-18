@@ -29,10 +29,14 @@ export const AutoConvertStatus = {
   AlreadyConverted: "already-converted",
   SkippedBelowMin: "skipped-below-min",
   SkippedStableBalanceActive: "skipped-stable-balance-active",
-  /** Nothing went out: it waits behind an earlier conversion that may have been lost, or
-   *  for a new quote once the SDK refused its own as the price moved, so the wait is no
-   *  attempt of its own, and is tried again once the wait is over. */
+  /** Nothing went out: it waits behind an earlier conversion that may have been lost, so
+   *  the wait is no attempt of its own, and is tried again once the wait is over. */
   Deferred: "deferred",
+  /** Nothing went out: the SDK refused its quote as the price moved (0.32), and sending
+   *  it again would have cost more than quoted, or was refused too. No attempt of its own
+   *  either, and tried again on a new quote after a wait that grows each time, a few times
+   *  a launch. */
+  PriceMoved: "price-moved",
   Failed: "failed",
 } as const
 
@@ -47,6 +51,7 @@ export type AutoConvertOutcome =
   | { status: typeof AutoConvertStatus.SkippedStableBalanceActive }
   /** With how long, at most, until it can go out. */
   | { status: typeof AutoConvertStatus.Deferred; retryAfterMs: number }
+  | { status: typeof AutoConvertStatus.PriceMoved }
   | { status: typeof AutoConvertStatus.Failed }
 
 /** Links a receive paymentId to the conversion paymentId performed for it. */

@@ -49,6 +49,19 @@ const RETRY_COOLDOWN_MS = 30_000
 /** Long enough to not race a slow convert; short enough to recover crashes. */
 const ORPHAN_TIMEOUT_MS = 2 * 60 * 1000
 
+/**
+ * How a receive whose conversion the price moved under is tried again: after a wait that
+ * doubles each time, from this one, and no more than this many times in a launch. Prices
+ * that keep moving would otherwise send a try, two sends each, every cooldown for as long
+ * as the app stays open. Past the last one it waits, unconverted and with its attempts
+ * kept, for the next launch.
+ */
+const PRICE_MOVED_FIRST_WAIT_MS = 30_000
+const MAX_PRICE_MOVED_RETRIES_PER_LAUNCH = 4
+
+const priceMovedWaitMs = (retry: number): number =>
+  PRICE_MOVED_FIRST_WAIT_MS * 2 ** (retry - 1)
+
 const MAX_PROCESSED_PAYMENT_IDS = 200
 const MAX_IN_FLIGHT_INVOICES = 50
 
@@ -144,6 +157,8 @@ type RunAutoConvertParams = {
   onConverted?: () => void
   /** Asks for this receive to be tried again after the given wait. */
   onDeferred?: (retryAfterMs: number) => void
+  /** Tells that the price moved under this receive's conversion, which sent nothing. */
+  onPriceMoved?: () => void
 }
 
 const runAutoConvert = async ({
@@ -160,6 +175,7 @@ const runAutoConvert = async ({
   onSettled,
   onConverted,
   onDeferred,
+  onPriceMoved,
 }: RunAutoConvertParams): Promise<void> => {
   /** Converted already, with its pairing still to store: stored in its turn before
    *  anything else, the attempt cap included, since storing a pairing is no attempt to
@@ -237,6 +253,11 @@ const runAutoConvert = async ({
     if (outcome.status === AutoConvertStatus.Deferred) {
       await releaseAutoConvertAttempt(record.paymentRequest)
       onDeferred?.(outcome.retryAfterMs)
+      return
+    }
+    if (outcome.status === AutoConvertStatus.PriceMoved) {
+      await releaseAutoConvertAttempt(record.paymentRequest)
+      onPriceMoved?.()
       return
     }
 
@@ -341,6 +362,19 @@ export const useAutoConvertListener = (): void => {
     }
   }, [])
 
+  /** By receive, how many times in this launch it was tried again as the price moved. */
+  const priceMovedRetriesRef = useRef(new Map<string, number>())
+  const retryAfterPriceMoved = useCallback(
+    (receive: PaidReceive) => {
+      const retries = (priceMovedRetriesRef.current.get(receive.invoice) ?? 0) + 1
+      priceMovedRetriesRef.current.set(receive.invoice, retries)
+      const isOverTheCap = retries > MAX_PRICE_MOVED_RETRIES_PER_LAUNCH
+      if (isOverTheCap) return
+      retryAfterWait(receive, priceMovedWaitMs(retries))
+    },
+    [retryAfterWait],
+  )
+
   const waitOptions = useMemo<WaitForPaymentOptions>(
     () => ({
       maxAttempts: autoConvertPollMaxAttempts,
@@ -364,6 +398,11 @@ export const useAutoConvertListener = (): void => {
         record.paymentRequest,
         MAX_IN_FLIGHT_INVOICES,
       )
+      const receive: PaidReceive = {
+        invoice: record.paymentRequest,
+        paymentId: params.paymentId,
+        satsReceived: params.satsReceived,
+      }
       try {
         await runAutoConvert({
           sdk: params.sdk,
@@ -378,15 +417,8 @@ export const useAutoConvertListener = (): void => {
           onConverting: markConverting,
           onSettled: markSettled,
           onConverted: handleConverted,
-          onDeferred: (retryAfterMs) =>
-            retryAfterWait(
-              {
-                invoice: record.paymentRequest,
-                paymentId: params.paymentId,
-                satsReceived: params.satsReceived,
-              },
-              retryAfterMs,
-            ),
+          onDeferred: (retryAfterMs) => retryAfterWait(receive, retryAfterMs),
+          onPriceMoved: () => retryAfterPriceMoved(receive),
         })
       } finally {
         inFlightInvoicesRef.current.delete(record.paymentRequest)
@@ -401,6 +433,7 @@ export const useAutoConvertListener = (): void => {
       markSettled,
       handleConverted,
       retryAfterWait,
+      retryAfterPriceMoved,
     ],
   )
 
