@@ -3,26 +3,28 @@ import {
   AccessibilityInfo,
   Text as NativeText,
   Pressable,
-  TextInput,
   TextProps,
   View,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 
 import {
   LatLng,
   PLACE_NAME_MAX_LENGTH,
+  PLACE_NAME_MIN_LENGTH,
+  PLACE_NOTES_MAX_LENGTH,
+  PLACE_WEBSITE_MAX_LENGTH,
   PlaceCategory,
   PlaceSubmission,
   SUBMITTABLE_PLACE_CATEGORIES,
   buildPlaceSubmission,
   formatCoordinates,
+  isPlaceWebsiteValid,
 } from "@app/btcmap"
-import { radius } from "@app/rne-theme/radius"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { BottomSheet } from "@app/components/bottom-sheet"
+import { InputField, ValueStyle } from "@app/components/card-screen/input-field"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { fonts } from "@app/rne-theme/fonts"
 import { Text, makeStyles, useTheme } from "@rn-vui/themed"
@@ -111,6 +113,9 @@ export const AddPlacePanel: React.FC<Props> = ({
   // The first thing on whichever step is showing. The button that changed the
   // step is gone from the step it leads to, so a screen reader's focus has
   // nowhere to stay: it is put here instead, and the step reads from its top.
+  // The details step starts with the location row and the categories step
+  // with its label, so each has its own target.
+  const detailsStartRef = React.useRef<View>(null)
   const stepStartRef = React.useRef<NativeText>(null)
   // A types-only gap: `@rn-vui/themed` declares Text's ref as a ref to its
   // props, and forwards the ref to the native Text, which is what the focus
@@ -123,9 +128,8 @@ export const AddPlacePanel: React.FC<Props> = ({
       hasChangedStep.current = true
       return
     }
-    if (stepStartRef.current) {
-      AccessibilityInfo.sendAccessibilityEvent(stepStartRef.current, "focus")
-    }
+    const target = step === "details" ? detailsStartRef.current : stepStartRef.current
+    if (target) AccessibilityInfo.sendAccessibilityEvent(target, "focus")
   }, [step])
   // The pin as it stood when Continue was pressed. The map above stays
   // pannable the whole time this is open — that is the reason it is a panel —
@@ -137,13 +141,27 @@ export const AddPlacePanel: React.FC<Props> = ({
   // that shows the pin is back on screen and following the map again.
   const [pinnedLocation, setPinnedLocation] = React.useState<LatLng | null>(null)
   const [name, setName] = React.useState("")
+  // Optional details for BTC Map's reviewer. They go with the place but never
+  // decide whether it can be sent — except a website that is not one, which
+  // holds the form until it is fixed or cleared.
+  const [website, setWebsite] = React.useState("")
+  const [notes, setNotes] = React.useState("")
   const [category, setCategory] = React.useState<PlaceCategory | null>(null)
   // Sending is a round trip. The guard keeps a second tap from firing a
   // concurrent mutation, and the spinner is what tells the first tap landed.
   const [isSubmitting, setSubmitting] = React.useState(false)
+  // The same guard, read synchronously. State only changes on the next render,
+  // so two taps landing in one frame would both read `false` and both send —
+  // and the map screen mints the attempt's id on its first send, so both would
+  // mint one and BTC Map would take the same shop twice. The ref is set before
+  // anything is awaited, which the second tap then sees.
+  const isSubmittingRef = React.useRef(false)
   // Why the last send did not go. It is shown here rather than raised as a
   // toast because it belongs beside the button that would retry it.
   const [error, setError] = React.useState<string | null>(null)
+  // Errors wait for Continue rather than going red under the first letter
+  // typed. Once shown they follow the fields, so fixing one takes it down.
+  const [showFieldErrors, setShowFieldErrors] = React.useState(false)
   // A failure on the form is about the place as it stood, so editing the place
   // takes it off: otherwise a refusal keeps accusing a place that no longer
   // exists. Only a typed edit, though — the pin is a pan away at all times
@@ -151,6 +169,14 @@ export const AddPlacePanel: React.FC<Props> = ({
   // reading. It goes on the next send instead.
   const editName = (text: string) => {
     setName(text)
+    setError(null)
+  }
+  const editWebsite = (text: string) => {
+    setWebsite(text)
+    setError(null)
+  }
+  const editNotes = (text: string) => {
+    setNotes(text)
     setError(null)
   }
   // Tapping the chip that is already on takes it back off, so a category
@@ -165,16 +191,33 @@ export const AddPlacePanel: React.FC<Props> = ({
     name,
     category,
     location: pinnedLocation ?? location,
+    website,
+    notes,
   })
   const isSubmitDisabled = !submission || isSubmitting
-  // The name is the only thing the first step asks for that it can be missing:
-  // the pin always points somewhere, so there is always a location.
+  // The name is the only thing the first step requires: the pin always points
+  // somewhere, so there is always a location.
   const canContinue = name.trim().length > 0
+  // A name too short for BTC Map, or a website that is not one, is held on the
+  // step that shows it — on the next one Submit would just sit disabled with
+  // nothing on screen saying why. Empty, the name is just not filled in yet.
+  const trimmedName = name.trim()
+  const nameError =
+    trimmedName.length > 0 && trimmedName.length < PLACE_NAME_MIN_LENGTH
+      ? LL.common.validation.minChars({ min: PLACE_NAME_MIN_LENGTH })
+      : undefined
+  const websiteError = isPlaceWebsiteValid(website)
+    ? undefined
+    : LL.MapScreen.placeWebsiteInvalid()
 
   // Back to the details rather than out of the form. Nothing is cleared on the
   // way — a name being corrected is the reason to come back here, and losing
   // the category to fix a typo would be its own annoyance.
   const goBack = () => {
+    // While a send is out, what it carries is fixed: a correction typed now
+    // could not reach the request, and the answer would be read against a
+    // form that no longer matches it.
+    if (isSubmitting) return
     setStep("details")
     setPinnedLocation(null)
     onPin?.(null)
@@ -182,7 +225,8 @@ export const AddPlacePanel: React.FC<Props> = ({
   }
 
   const submit = async () => {
-    if (!submission || isSubmitting) return
+    if (!submission || isSubmittingRef.current) return
+    isSubmittingRef.current = true
     setSubmitting(true)
     setError(null)
     let isSent = false
@@ -199,8 +243,15 @@ export const AddPlacePanel: React.FC<Props> = ({
       // stays sending as far as the button is concerned while it goes: the
       // attempt is open until the slide-out reports, and a second tap in that
       // window would reach BTC Map as an edit of the place it has just taken.
-      if (isSent) setOpen(false)
-      else setSubmitting(false)
+      if (isSent) {
+        setOpen(false)
+      } else {
+        // Only this send can be between setting the guard and here: it is what
+        // keeps a second one out.
+        // eslint-disable-next-line require-atomic-updates
+        isSubmittingRef.current = false
+        setSubmitting(false)
+      }
     }
   }
 
@@ -210,6 +261,7 @@ export const AddPlacePanel: React.FC<Props> = ({
       isVisible={isOpen}
       onClose={onClose}
       presentation="inline"
+      fitsContent
       headerStyle={styles.header}
       contentContainerStyle={styles.content}
       footerStyle={styles.footer}
@@ -219,7 +271,9 @@ export const AddPlacePanel: React.FC<Props> = ({
             <Pressable
               testID="back-to-place-details"
               onPress={goBack}
+              disabled={isSubmitting}
               accessibilityRole="button"
+              accessibilityState={{ disabled: isSubmitting }}
               accessibilityLabel={LL.common.back()}
               hitSlop={HEADER_ICON_HIT_SLOP.back}
             >
@@ -258,6 +312,10 @@ export const AddPlacePanel: React.FC<Props> = ({
               testID="continue-place"
               title={LL.common.continue()}
               onPress={() => {
+                if (nameError || websiteError) {
+                  setShowFieldErrors(true)
+                  return
+                }
                 setPinnedLocation(location)
                 onPin?.(location)
                 setStep("category")
@@ -278,49 +336,72 @@ export const AddPlacePanel: React.FC<Props> = ({
     >
       {step === "details" ? (
         <>
-          <View style={styles.field}>
-            <Text
-              ref={stepStartLabelRef}
-              testID="place-details-start"
-              style={styles.label}
-            >
-              {LL.MapScreen.placeLocation()}
-            </Text>
-            {/* Nothing to tap: the map above is the control for this row, and it
-              is on screen. The pencil says the row can still change — moving
-              the map changes it. */}
-            <View style={styles.locationRow}>
-              <GaloyIcon name="map-pin" size={16} color={colors.textSecondary} />
-              <Text
-                testID="place-coordinates"
-                style={styles.coordinates}
-                numberOfLines={1}
-              >
-                {formatCoordinates(location)}
-              </Text>
-              <GaloyIcon name="pencil" size={16} color={colors.accent} />
-            </View>
+          {/* Read-only: the map above is the control for this row, and it is
+              on screen. The pencil says the row can still change — moving the
+              map changes it. Wrapped so a screen reader reads the label and
+              the coordinates as one element, and so a step change has
+              something to put focus on. */}
+          <View ref={detailsStartRef} testID="place-details-start" accessible>
+            <InputField
+              testID="place-coordinates"
+              label={LL.MapScreen.placeLocation()}
+              value={formatCoordinates(location)}
+              rightIcon="pencil"
+              valueStyle={ValueStyle.Body}
+            />
           </View>
 
-          <View style={styles.field}>
-            <Text style={styles.label}>{LL.MapScreen.placeName()}</Text>
-            <View style={styles.inputRow}>
-              <TextInput
-                maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-                testID="place-name-input"
-                style={styles.input}
-                value={name}
-                onChangeText={editName}
-                placeholder={LL.MapScreen.placeNameHint()}
-                placeholderTextColor={colors.textMuted}
-                maxLength={PLACE_NAME_MAX_LENGTH}
-                autoCorrect={false}
-                returnKeyType="done"
-                accessibilityLabel={LL.MapScreen.placeName()}
-              />
-              <GaloyIcon name="pencil" size={16} color={colors.accent} />
-            </View>
-          </View>
+          <InputField
+            testID="place-name-input"
+            label={LL.MapScreen.placeName()}
+            value={name}
+            onChangeText={editName}
+            placeholder={LL.MapScreen.placeNameHint()}
+            placeholderTextColor={colors.textMuted}
+            errorMessage={showFieldErrors ? nameError : undefined}
+            maxLength={PLACE_NAME_MAX_LENGTH}
+            autoCorrect={false}
+            returnKeyType="done"
+            disabled={isSubmitting}
+            rightIcon="pencil"
+            valueStyle={ValueStyle.Body}
+            reserveHelperLine={false}
+            showErrorBorder
+            errorBox
+          />
+
+          <InputField
+            testID="place-website-input"
+            label={LL.MapScreen.placeWebsite()}
+            value={website}
+            onChangeText={editWebsite}
+            placeholder={LL.MapScreen.placeWebsiteHint()}
+            placeholderTextColor={colors.textMuted}
+            errorMessage={showFieldErrors ? websiteError : undefined}
+            keyboardType="url"
+            autoCorrect={false}
+            maxLength={PLACE_WEBSITE_MAX_LENGTH}
+            disabled={isSubmitting}
+            rightIcon="pencil"
+            valueStyle={ValueStyle.Body}
+            reserveHelperLine={false}
+            showErrorBorder
+            errorBox
+          />
+
+          <InputField
+            testID="place-notes-input"
+            label={LL.MapScreen.placeNotes()}
+            value={notes}
+            onChangeText={editNotes}
+            placeholder={LL.MapScreen.placeNotesHint()}
+            placeholderTextColor={colors.textMuted}
+            maxLength={PLACE_NOTES_MAX_LENGTH}
+            disabled={isSubmitting}
+            rightIcon="pencil"
+            valueStyle={ValueStyle.Body}
+            reserveHelperLine={false}
+          />
         </>
       ) : (
         <>
@@ -391,19 +472,26 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     justifyContent: "space-between",
     columnGap: 16,
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 12,
+    // The design puts the title 15 under the handle and the first field 14
+    // under the title.
+    paddingTop: 10,
+    paddingBottom: 14,
   },
   title: {
     flex: 1,
     fontSize: 20,
+    lineHeight: 24,
     fontFamily: fonts.bold,
     color: colors.textOnBackground,
   },
   content: {
     paddingHorizontal: 20,
-    paddingBottom: 20,
-    rowGap: 16,
+    // With the footer's 10 above the button, 20 between the last field and it.
+    paddingBottom: 10,
+    // The design's 14 between input groups. The name and website fields draw
+    // their error box only while they have one, so this is the gap whenever
+    // the form is valid.
+    rowGap: 14,
   },
   field: {
     rowGap: groupTitleGap,
@@ -411,42 +499,6 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
   label: {
     fontSize: 14,
     color: colors.textSecondary,
-  },
-  // The two rows of the first step, on one measurement so they read as a pair,
-  // each ending in the design's pencil on `galoy-input`'s right-icon inset.
-  inputRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    columnGap: 12,
-    backgroundColor: colors.surfaceInteractive,
-    borderRadius: radius.default,
-    minHeight: 60,
-    paddingLeft: 14,
-    paddingRight: 10,
-  },
-  input: {
-    fontFamily: fonts.regular,
-    flex: 1,
-    alignSelf: "stretch",
-    fontSize: 16,
-    color: colors.textOnBackground,
-    // Android gives inputs their own vertical padding on top of the row's.
-    paddingVertical: 0,
-  },
-  locationRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    columnGap: 10,
-    backgroundColor: colors.surfaceInteractive,
-    borderRadius: radius.default,
-    minHeight: 60,
-    paddingLeft: 14,
-    paddingRight: 10,
-  },
-  coordinates: {
-    flex: 1,
-    fontSize: 16,
-    color: colors.textOnBackground,
   },
   // Taken from `percentage-selector`, which is where the app already draws a
   // one-of-many choice as chips: grey5 ground, the primary as the selected
@@ -498,7 +550,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
   // sends the place going off the bottom with them.
   footer: {
     paddingHorizontal: 20,
-    paddingTop: 12,
+    paddingTop: 10,
     // The app's standing gap between a call to action and the foot of what it
     // sits on, plus the home indicator. The panel covers the tab bar while it
     // is open, so there is nothing below it left to clear this.

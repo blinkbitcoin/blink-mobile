@@ -216,7 +216,6 @@ const TOKEN_CORNERS: Record<string, number> = {
   "app/components/info-banner/info-banner.tsx": 1,
   "app/components/invite-modal/invite-modal.tsx": 1,
   "app/components/june-challenge/card.tsx": 1,
-  "app/components/map-component/add-place-panel.tsx": 2,
   "app/components/map-component/place-search-modal.tsx": 1,
   "app/components/may-challenge/card.tsx": 1,
   "app/components/mnemonic-word-input/mnemonic-word-input.tsx": 1,

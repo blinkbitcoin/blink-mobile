@@ -2149,6 +2149,12 @@ const en: BaseTranslation = {
     placePinHint: "Move the map to put the pin on the place",
     placeName: "Name",
     placeNameHint: "What the place is called",
+    placeWebsite: "Website (optional)",
+    // A literal example host, not a word: kept as it is in every language.
+    placeWebsiteHint: "example.com",
+    placeWebsiteInvalid: "Enter a web address, like example.com",
+    placeNotes: "Extra notes (optional)",
+    placeNotesHint: "Accepts Lightning payments via Blink wallet",
     placeCategory: "Category",
     placeCategoryHint: "Choose a category",
     placeLocation: "Location",

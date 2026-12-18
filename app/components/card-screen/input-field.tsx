@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   KeyboardTypeOptions,
+  ReturnKeyTypeOptions,
   TextInput,
   TouchableOpacity,
   View,
@@ -10,15 +11,19 @@ import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { radius } from "@app/rne-theme/radius"
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { staticSurface } from "@app/rne-theme/surfaces"
-import { groupTitleGap } from "@app/rne-theme/tokens"
+import { groupTitleGap, spacing } from "@app/rne-theme/tokens"
 import { fonts } from "@app/rne-theme/fonts"
 
 export const ValueStyle = {
   Bold: "bold",
   Regular: "regular",
+  /** Paragraph 3 Regular in the foreground colour: a typed value that reads at
+   *  the weight of the text around it. */
+  Body: "body",
 } as const
 
 export type ValueStyleType = (typeof ValueStyle)[keyof typeof ValueStyle]
@@ -53,17 +58,32 @@ type InputFieldProps = {
   loading?: boolean
   disabled?: boolean
   keyboardType?: KeyboardTypeOptions
+  /** Defaults to the platform's. A name or a link is not a word, so it turns this off. */
+  autoCorrect?: boolean
+  returnKeyType?: ReturnKeyTypeOptions
   maxLength?: number
   /** Keeps a line under the field for helper or error text, so the layout doesn't jump
    *  when one appears. Turn it off for a field that never shows either. */
   reserveHelperLine?: boolean
   formatDisplay?: (value: string) => string
+  /** Defaults to textDisabled. An optional field passes textMuted, so its example
+   *  reads as a suggestion rather than as a field that can't be used. */
+  placeholderTextColor?: string
+  /** Outlines the field in the error colour while it holds an error, as well as
+   *  writing the error under it. The outline is always there, transparent until
+   *  then, so showing it never moves anything. */
+  showErrorBorder?: boolean
+  /** Writes an error under the field with the app's `GaloyErrorBox`, in place of the
+   *  helper line, and only while there is one. The unfilled variant: a bare red line
+   *  with no background, which is the app's standard for a field's own error. */
+  errorBox?: boolean
   testID?: string
 } & IconProps
 
 type StyleProps = {
   valueStyle: ValueStyleType
   size: InputSizeType
+  showErrorBorder: boolean
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
@@ -86,12 +106,17 @@ export const InputField: React.FC<InputFieldProps> = ({
   loading = false,
   disabled = false,
   keyboardType,
+  autoCorrect,
+  returnKeyType,
   maxLength,
   reserveHelperLine = true,
   formatDisplay,
+  placeholderTextColor,
+  showErrorBorder = false,
+  errorBox = false,
   testID,
 }) => {
-  const styles = useStyles({ valueStyle, size })
+  const styles = useStyles({ valueStyle, size, showErrorBorder })
   const {
     theme: { colors },
   } = useTheme()
@@ -150,7 +175,13 @@ export const InputField: React.FC<InputFieldProps> = ({
     return (
       <View style={styles.container} testID={testID}>
         <Text style={styles.label}>{label}</Text>
-        <View style={[styles.valueContainer, disabled && styles.valueContainerDisabled]}>
+        <View
+          style={[
+            styles.valueContainer,
+            disabled && styles.valueContainerDisabled,
+            isError && showErrorBorder && styles.valueContainerError,
+          ]}
+        >
           <TextInput
             maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             style={[styles.value, styles.editableInput]}
@@ -161,10 +192,11 @@ export const InputField: React.FC<InputFieldProps> = ({
               onChangeText?.(text)
             }}
             placeholder={placeholder ?? label}
-            placeholderTextColor={colors.textDisabled}
-            selectionColor={colors.accent}
+            placeholderTextColor={placeholderTextColor ?? colors.textDisabled}
             accessibilityLabel={label}
             keyboardType={keyboardType}
+            autoCorrect={autoCorrect}
+            returnKeyType={returnKeyType}
             maxLength={maxLength}
             editable={!disabled}
             onFocus={() => setIsFocused(true)}
@@ -180,19 +212,25 @@ export const InputField: React.FC<InputFieldProps> = ({
             rightIconElement
           )}
         </View>
-        {reserveHelperLine && (
-          <View style={[styles.helperTextContainer, styles.helperSpacing]}>
-            {displayHelperText ? (
-              <View style={styles.helperTextRow}>
-                {isError && (
-                  <GaloyIcon name="warning-circle" size={12} color={colors.error} />
-                )}
-                <Text style={[styles.helperText, isError && styles.helperTextError]}>
-                  {displayHelperText}
-                </Text>
-              </View>
-            ) : null}
+        {errorBox && validationError ? (
+          <View style={styles.errorBoxSpacing}>
+            <GaloyErrorBox errorMessage={validationError} filled={false} />
           </View>
+        ) : (
+          reserveHelperLine && (
+            <View style={[styles.helperTextContainer, styles.helperSpacing]}>
+              {displayHelperText ? (
+                <View style={styles.helperTextRow}>
+                  {isError && (
+                    <GaloyIcon name="warning-circle" size={12} color={colors.error} />
+                  )}
+                  <Text style={[styles.helperText, isError && styles.helperTextError]}>
+                    {displayHelperText}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          )
         )}
       </View>
     )
@@ -237,9 +275,14 @@ export const InputField: React.FC<InputFieldProps> = ({
   )
 }
 
-const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
+const useStyles = makeStyles(({ colors }, props: StyleProps) => {
+  const { valueStyle, size, showErrorBorder } = props
   const isBold = valueStyle === ValueStyle.Bold
+  const isBody = valueStyle === ValueStyle.Body
   const isLarge = size === InputSize.Large
+  // The outline takes its width out of the padding, so the text sits exactly
+  // where it does without one.
+  const border = showErrorBorder ? 1 : 0
 
   return {
     container: {},
@@ -254,12 +297,16 @@ const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
       backgroundColor: colors.surfaceInteractive,
       borderRadius: radius.default,
       minHeight: isLarge ? 52 : 50,
-      paddingLeft: 14,
-      paddingRight: 10,
-      paddingVertical: isLarge ? 14 : 5,
+      paddingLeft: 14 - border,
+      paddingRight: 10 - border,
+      paddingVertical: (isLarge ? 14 : 5) - border,
       justifyContent: "center",
       flexDirection: "row",
       alignItems: "center",
+      ...(showErrorBorder ? { borderWidth: border, borderColor: "transparent" } : {}),
+    },
+    valueContainerError: {
+      borderColor: colors.error,
     },
     valueContainerDisabled: {
       opacity: 0.5,
@@ -267,10 +314,10 @@ const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
     valueContainerStatic: staticSurface(colors),
     value: {
       flex: 1,
-      color: isLarge || isBold ? colors.textOnBackground : colors.textMuted,
-      fontSize: isLarge ? 18 : isBold ? 14 : 16,
+      color: isLarge || isBold || isBody ? colors.textOnBackground : colors.textMuted,
+      fontSize: isLarge ? 18 : isBold || isBody ? 14 : 16,
       fontFamily: !isLarge && isBold ? fonts.bold : fonts.regular,
-      lineHeight: isLarge ? 24 : isBold ? 20 : 22,
+      lineHeight: isLarge ? 24 : isBold ? 20 : isBody ? 18 : 22,
     },
     editableInput: {
       padding: 0,
@@ -286,6 +333,10 @@ const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
     },
     helperSpacing: {
       marginTop: 3,
+    },
+    // Figma's field-to-error-line gap; the line carries its own 3 above the text.
+    errorBoxSpacing: {
+      marginTop: spacing.xs,
     },
     helperTextContainer: {
       minHeight: 13,

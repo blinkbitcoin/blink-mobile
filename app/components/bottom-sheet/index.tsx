@@ -114,6 +114,7 @@ type ModalProps = SharedProps & {
    * this sheet is opened from here rather than alongside the close.
    */
   onHidden?: () => void
+  fitsContent?: never
 }
 
 /**
@@ -131,6 +132,12 @@ type ModalProps = SharedProps & {
  */
 type InlineProps = SharedProps & {
   presentation: "inline"
+  /**
+   * As tall as what is on it rather than an even share of the slot, so a form
+   * that fits opens in full instead of scrolling. It still gives way, and
+   * scrolls, when the slot is shorter than the form.
+   */
+  fitsContent?: boolean
   heightRatio?: never
   restsOnHeader?: never
   expandable?: never
@@ -181,6 +188,7 @@ export const BottomSheet: React.FC<Props> = ({
   scrollTestID,
   testID,
   outline = "topAndSides",
+  fitsContent = false,
 }) => {
   const styles = useStyles()
   const { height: windowHeight } = useWindowDimensions()
@@ -487,7 +495,9 @@ export const BottomSheet: React.FC<Props> = ({
           styles.sheet,
           outline === "top" && styles.sheetTopOutline,
           isInline
-            ? styles.sheetInline
+            ? fitsContent
+              ? styles.sheetInlineFit
+              : styles.sheetInline
             : { height: sheetHeight + BOTTOM_OVERHANG, marginBottom: -BOTTOM_OVERHANG },
           sheetStyle,
         ]}
@@ -522,7 +532,7 @@ export const BottomSheet: React.FC<Props> = ({
         <Animated.ScrollView
           testID={scrollTestID}
           ref={scrollRef}
-          style={styles.scroll}
+          style={fitsContent ? styles.scrollFit : styles.scroll}
           contentContainerStyle={contentContainerStyle}
           showsVerticalScrollIndicator={false}
           // Below full height the sheet itself takes the drag; a list that
@@ -623,6 +633,11 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     marginBottom: -BOTTOM_OVERHANG,
   },
+  // The same, sized by its content and shrinking only when the slot can't hold it.
+  sheetInlineFit: {
+    flexShrink: 1,
+    marginBottom: -BOTTOM_OVERHANG,
+  },
   handle: {
     alignSelf: "center",
     width: 40,
@@ -633,5 +648,9 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   scroll: {
     flex: 1,
+  },
+  scrollFit: {
+    flexGrow: 0,
+    flexShrink: 1,
   },
 }))

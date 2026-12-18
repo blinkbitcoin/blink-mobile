@@ -705,6 +705,27 @@ describe("BottomSheet", () => {
       expect(style.marginBottom).toBe(-BOTTOM_OVERHANG)
     })
 
+    it("is as tall as its content when asked to fit it, scrolling only when the slot is shorter", async () => {
+      const { getByTestId } = renderSheet({
+        presentation: "inline",
+        fitsContent: true,
+        scrollTestID: "sheet-scroll",
+      })
+
+      const sheet = await waitFor(() => getByTestId(SHEET_TEST_ID))
+      const style = StyleSheet.flatten(sheet.props.style)
+      const scrollStyle = StyleSheet.flatten(getByTestId("sheet-scroll").props.style)
+
+      // No `flex` share, so a form that fits opens in full rather than in half
+      // the slot with the rest scrolled away.
+      expect(style.flex).toBeUndefined()
+      expect(style.flexShrink).toBe(1)
+      expect(style.marginBottom).toBe(-BOTTOM_OVERHANG)
+      expect(scrollStyle.flex).toBeUndefined()
+      expect(scrollStyle.flexGrow).toBe(0)
+      expect(scrollStyle.flexShrink).toBe(1)
+    })
+
     it("closes on the Android back button, the way the modal one does", async () => {
       const onClose = jest.fn()
       const addListener = jest.spyOn(BackHandler, "addEventListener")
