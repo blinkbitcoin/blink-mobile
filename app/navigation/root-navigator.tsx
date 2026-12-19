@@ -181,6 +181,7 @@ import {
 import {
   MigrationBalancesOverviewScreen,
   MigrationContactSupportScreen,
+  MigrationDollarBalanceAlertScreen,
   MigrationDownloadHistoryScreen,
   MigrationEntryScreen,
   MigrationExplainerScreen,
@@ -1166,6 +1167,11 @@ export const RootStack = () => {
       <RootNavigator.Screen
         name="accountMigrationExplainer"
         component={MigrationExplainerScreen}
+        options={{ title: "" }}
+      />
+      <RootNavigator.Screen
+        name="accountMigrationDollarBalanceAlert"
+        component={MigrationDollarBalanceAlertScreen}
         options={{ title: "" }}
       />
       <RootNavigator.Screen

@@ -4070,6 +4070,11 @@
     "apiServiceBody": "Jou rekening het aktiewe API-sleutels. Die API sal nie beskikbaar wees nadat jy na nie-bewaarend oorskakel nie.\n\nBlink het nie-bewaarende programme wat die meeste funksies van die API vervang, behalwe stuur. Jy sal hulle in die Verstellings-kieslys vind.\n\nAs jy die API gebruik om te stuur, sal dit ongelukkig nie meer moontlik wees nie.",
     "apiServiceContactCta": "Kontak ons",
     "apiServiceContinueCta": "Gaan voort met die migrasie",
+    "dollarBalanceAlert": {
+      "title": "Dollar-saldo nie beskikbaar nie",
+      "body": "Gebruikers in El Salvador het nie toegang tot die Dollar-saldo in die nie-bewaar-modus nie",
+      "cta": "Ek het dit"
+    },
     "merchantTools": {
       "title": "Ons het aan alles gedink",
       "body": "Alle gereedskap vir inkomende betalings werk steeds. Voeg net jou Lightning-adres by.",

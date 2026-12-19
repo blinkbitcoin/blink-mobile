@@ -4070,6 +4070,11 @@
     "apiServiceBody": "Kuentaykipi API llaves activo kashan. Non-custodial modoman pasaspaqa, API manaña kanqachu.\n\nBlinkqa non-custodial aplicacionesniyoq, chaykunaqa API ruwayninkunata rantinku, apachiyllatam mana. Rikch'a menupi tarinki.\n\nSichus API-ta apachinaykipaq llamk'achinki, llakikuywan, manaña atikunqachu.",
     "apiServiceContactCta": "Ñoqaykuwan rimanakuy",
     "apiServiceContinueCta": "Migracionta qatiy",
+    "dollarBalanceAlert": {
+      "title": "Dólar saldo mana kapunchu",
+      "body": "El Salvadorpi runakunaqa mana waqaychasqa kuentapiqa Dólar saldota mana apaykachayta atinkuchu",
+      "cta": "Allinmi"
+    },
     "merchantTools": {
       "title": "Ama llakikuychu",
       "body": "Chaskina llapa herramientakuna llamk'achkanraqmi. Lightning tinkunaykillata yapay.",

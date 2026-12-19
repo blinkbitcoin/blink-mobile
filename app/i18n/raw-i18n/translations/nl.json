@@ -4070,6 +4070,11 @@
     "apiServiceBody": "Je account heeft actieve API-sleutels. De API is niet meer beschikbaar nadat je overstapt naar non-custodial.\n\nBlink heeft non-custodial apps die de meeste functies van de API vervangen, behalve verzenden. Je vindt ze in het menu Instellingen.\n\nAls je de API gebruikt om te verzenden, is dat helaas niet langer mogelijk.",
     "apiServiceContactCta": "Neem contact op",
     "apiServiceContinueCta": "Doorgaan met de migratie",
+    "dollarBalanceAlert": {
+      "title": "Dollarsaldo niet beschikbaar",
+      "body": "Gebruikers in El Salvador hebben in de niet-bewaarde modus geen toegang tot het dollarsaldo",
+      "cta": "Begrepen"
+    },
     "merchantTools": {
       "title": "We hebben aan alles gedacht",
       "body": "Alle tools voor inkomende betalingen blijven werken. Voeg gewoon je Lightning-adres toe.",

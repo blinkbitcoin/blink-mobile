@@ -4070,6 +4070,11 @@
     "apiServiceBody": "Váš účet má aktívne API kľúče. Po prechode na non-custodial nebude API dostupné.\n\nBlink má non-custodial aplikácie, ktoré nahrádzajú väčšinu funkcií API, okrem odosielania. Nájdete ich v ponuke Nastavenia.\n\nAk používate API na odosielanie, žiaľ to už nebude možné.",
     "apiServiceContactCta": "Kontaktujte nás",
     "apiServiceContinueCta": "Pokračovať v migrácii",
+    "dollarBalanceAlert": {
+      "title": "Zostatok v dolároch nie je k dispozícii",
+      "body": "Používatelia zo Salvádoru nemajú v režime non-custodial prístup k zostatku v dolároch",
+      "cta": "Rozumiem"
+    },
     "merchantTools": {
       "title": "Mysleli sme na všetko",
       "body": "Všetky nástroje na prichádzajúce platby fungujú ďalej. Stačí pridať vašu Lightning adresu.",

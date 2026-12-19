@@ -1,5 +1,6 @@
 export { MigrationBalancesOverviewScreen } from "./to-non-custodial/balances-overview-screen"
 export { MigrationContactSupportScreen } from "./to-non-custodial/contact-support-screen"
+export { MigrationDollarBalanceAlertScreen } from "./to-non-custodial/dollar-balance-alert-screen"
 export { MigrationDownloadHistoryScreen } from "./to-non-custodial/download-history-screen"
 export { MigrationEntryScreen } from "./to-non-custodial/migration-entry-screen"
 export { MigrationExplainerScreen } from "./to-non-custodial/explainer-screen"

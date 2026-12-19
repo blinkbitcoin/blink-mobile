@@ -42,3 +42,19 @@ export const isPhoneNumber = (phoneNumber: string): boolean => {
     return false
   }
 }
+
+const EL_SALVADOR_CALLING_CODE = "503"
+
+/** Reads the calling code rather than the country, which libphonenumber leaves unset for a
+ *  number it cannot place; +503 belongs to El Salvador alone. */
+export const isSalvadoranPhoneNumber = (
+  phoneNumber: string | null | undefined,
+): boolean => {
+  if (!phoneNumber) return false
+  try {
+    const parsed = parsePhoneNumber(phoneNumber, { extract: false })
+    return parsed?.countryCallingCode === EL_SALVADOR_CALLING_CODE
+  } catch {
+    return false
+  }
+}

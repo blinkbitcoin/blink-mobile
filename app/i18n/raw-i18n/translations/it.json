@@ -4070,6 +4070,11 @@
         "apiServiceBody": "Il tuo account ha chiavi API attive. L'API non sarà disponibile dopo il passaggio al non-custodial.\n\nBlink offre app non-custodial che sostituiscono la maggior parte delle funzioni dell'API, tranne l'invio. Le trovi nel menu Impostazioni.\n\nSe usi l'API per inviare, purtroppo non sarà più possibile.",
         "apiServiceContactCta": "Contattaci",
         "apiServiceContinueCta": "Continua la migrazione",
+        "dollarBalanceAlert": {
+            "title": "Saldo in dollari non disponibile",
+            "body": "Gli utenti di El Salvador non hanno accesso al saldo in dollari in modalità non custodiale",
+            "cta": "Ho capito"
+        },
         "merchantTools": {
             "title": "Abbiamo pensato a tutto",
             "body": "Tutti gli strumenti per i pagamenti in entrata continuano a funzionare. Aggiungi solo il tuo indirizzo Lightning.",

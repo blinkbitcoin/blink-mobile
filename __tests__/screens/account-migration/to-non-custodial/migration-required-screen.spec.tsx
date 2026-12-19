@@ -18,12 +18,14 @@ loadLocale("en")
 const LL = i18nObject("en")
 
 const KEEP_RECEIVING_ROUTE = "accountMigrationKeepReceiving"
+const DOLLAR_BALANCE_ALERT_ROUTE = "accountMigrationDollarBalanceAlert"
 const CONTACT_EMAIL = "support@blink.sv"
 
 const mockNavigate = jest.fn()
 const mockGoBack = jest.fn()
 const mockUseWalletOverviewScreenQuery = jest.fn()
 const mockUseAddressScreenQuery = jest.fn()
+const mockUseGetUsernamesQuery = jest.fn()
 
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
@@ -34,6 +36,7 @@ jest.mock("@app/graphql/generated", () => ({
   ...jest.requireActual("@app/graphql/generated"),
   useWalletOverviewScreenQuery: () => mockUseWalletOverviewScreenQuery(),
   useAddressScreenQuery: () => mockUseAddressScreenQuery(),
+  useGetUsernamesQuery: () => mockUseGetUsernamesQuery(),
 }))
 
 jest.mock("@app/config/feature-flags-context", () => ({
@@ -118,6 +121,7 @@ describe("MigrationRequiredScreen", () => {
       walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 2500 }),
     )
     mockUseAddressScreenQuery.mockReturnValue({ data: undefined })
+    mockUseGetUsernamesQuery.mockReturnValue({ data: { me: { phone: "+14155550100" } } })
     jest.spyOn(Linking, "openURL").mockImplementation(() => Promise.resolve())
   })
 
@@ -310,6 +314,59 @@ describe("MigrationRequiredScreen", () => {
 
       expect(mockNavigate).toHaveBeenCalledWith(KEEP_RECEIVING_ROUTE)
       expect(mockGoToNextStep).not.toHaveBeenCalled()
+    })
+
+    it("shows the Dollar balance notice first for a Salvadoran phone number", async () => {
+      mockUseGetUsernamesQuery.mockReturnValue({
+        data: { me: { phone: "+50378662557" } },
+      })
+      mockUseAddressScreenQuery.mockReturnValue({
+        data: { me: { username: "satoshin21" } },
+      })
+      renderScreen("voluntary")
+      await flushEffects()
+
+      fireEvent.press(screen.getByText(LL.common.continue()))
+
+      expect(mockNavigate).toHaveBeenCalledWith(DOLLAR_BALANCE_ALERT_ROUTE)
+      expect(mockNavigate).not.toHaveBeenCalledWith(KEEP_RECEIVING_ROUTE)
+      expect(mockGoToNextStep).not.toHaveBeenCalled()
+    })
+
+    it("shows the Dollar balance notice when the phone lookup errored (cannot rule +503 out)", async () => {
+      mockUseGetUsernamesQuery.mockReturnValue({
+        data: undefined,
+        loading: false,
+        error: new Error("offline"),
+      })
+      renderScreen("voluntary")
+      await flushEffects()
+
+      fireEvent.press(screen.getByText(LL.common.continue()))
+
+      expect(mockNavigate).toHaveBeenCalledWith(DOLLAR_BALANCE_ALERT_ROUTE)
+      expect(mockGoToNextStep).not.toHaveBeenCalled()
+    })
+
+    it("skips the Dollar balance notice for an account with no phone number", async () => {
+      mockUseGetUsernamesQuery.mockReturnValue({ data: { me: { phone: null } } })
+      renderScreen("voluntary")
+      await flushEffects()
+
+      fireEvent.press(screen.getByText(LL.common.continue()))
+
+      expect(mockNavigate).not.toHaveBeenCalledWith(DOLLAR_BALANCE_ALERT_ROUTE)
+      expect(mockGoToNextStep).toHaveBeenCalledTimes(1)
+    })
+
+    it("holds the CTA until the phone query settles, so a fast tap can't skip the notice", async () => {
+      mockUseGetUsernamesQuery.mockReturnValue({ data: undefined, loading: true })
+      renderScreen("voluntary")
+      await flushEffects()
+
+      expect(
+        screen.getByTestId("migration-required-cta").props.accessibilityState?.busy,
+      ).toBe(true)
     })
 
     it("marks the CTA as loading while the next-step checks load", async () => {

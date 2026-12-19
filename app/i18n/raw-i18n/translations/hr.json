@@ -4070,6 +4070,11 @@
     "apiServiceBody": "Vaš račun ima aktivne API ključeve. API neće biti dostupan nakon prelaska na način rada bez skrbništva.\n\nBlink ima aplikacije bez skrbništva koje zamjenjuju većinu funkcija API-ja, osim slanja. Pronaći ćete ih u izborniku Postavke.\n\nAko koristite API za slanje, nažalost to više neće biti moguće.",
     "apiServiceContactCta": "Kontaktirajte nas",
     "apiServiceContinueCta": "Nastavi migraciju",
+    "dollarBalanceAlert": {
+      "title": "Stanje u dolarima nije dostupno",
+      "body": "Korisnici u Salvadoru nemaju pristup stanju u dolarima u načinu bez skrbništva",
+      "cta": "Razumijem"
+    },
     "merchantTools": {
       "title": "Mislili smo na sve",
       "body": "Svi alati za dolazne uplate i dalje rade. Samo dodajte svoju Lightning adresu.",

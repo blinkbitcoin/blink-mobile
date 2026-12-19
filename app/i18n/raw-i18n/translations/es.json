@@ -4070,6 +4070,11 @@
         "apiServiceBody": "Tu cuenta tiene claves API activas. La API no estará disponible después de pasar al modo no custodial.\n\nBlink tiene aplicaciones no custodiales que reemplazan la mayoría de las funciones de la API, excepto enviar. Las encontrarás en el menú de Configuración.\n\nSi usas la API para enviar, lamentablemente ya no será posible.",
         "apiServiceContactCta": "Contáctanos",
         "apiServiceContinueCta": "Continuar la migración",
+        "dollarBalanceAlert": {
+            "title": "Saldo Dólar no disponible",
+            "body": "Los usuarios en El Salvador no tienen acceso al Saldo Dólar en modo no custodiado",
+            "cta": "Entendido"
+        },
         "merchantTools": {
             "title": "Te tenemos cubierto",
             "body": "Todas las herramientas para pagos entrantes siguen funcionando. Solo agrega tu dirección Lightning.",

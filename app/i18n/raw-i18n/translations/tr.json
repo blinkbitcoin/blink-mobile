@@ -4070,6 +4070,11 @@
     "apiServiceBody": "Hesabınızda etkin API anahtarları var. Non-custodial moda geçtikten sonra API kullanılamayacak.\n\nBlink'in, gönderme dışında API'nin çoğu işlevinin yerini alan non-custodial uygulamaları var. Bunları Ayarlar menüsünde bulabilirsiniz.\n\nAPI'yi göndermek için kullanıyorsanız, maalesef bu artık mümkün olmayacak.",
     "apiServiceContactCta": "Bize ulaşın",
     "apiServiceContinueCta": "Geçişe devam et",
+    "dollarBalanceAlert": {
+      "title": "Dolar bakiyesi kullanılamıyor",
+      "body": "El Salvador'daki kullanıcılar saklamasız modda Dolar bakiyesine erişemez",
+      "cta": "Anladım"
+    },
     "merchantTools": {
       "title": "Her şeyi düşündük",
       "body": "Gelen ödemeler için tüm araçlar çalışmaya devam ediyor. Sadece Lightning adresini ekle.",
