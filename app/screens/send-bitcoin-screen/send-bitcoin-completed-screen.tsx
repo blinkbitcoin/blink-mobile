@@ -12,12 +12,12 @@ import {
 } from "@app/components/success-animation"
 import { SuccessActionComponent } from "@app/components/success-action"
 import { useSettingsScreenQuery } from "@app/graphql/generated"
-import { useScreenshot } from "@app/hooks"
+import { useClipboard, useScreenshot } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { Divider, makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { testProps } from "../../utils/testProps"
 import { PaymentSendCompletedStatus } from "./use-send-payment"
@@ -32,13 +32,22 @@ import {
   formatTimeToMempool,
   timeToMempool,
 } from "../transaction-detail-screen/format-time"
-import { GaloyIconButton } from "@app/components/atomic/galoy-icon-button"
+import { CloseHeader } from "@app/components/close-header"
 import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { useRemoteConfig } from "@app/config/feature-flags-context"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import { PaymentDetailType } from "./payment-details/index.types"
 import { receiptDestination } from "./receipt-destination"
+
+/** The logo's artwork inside both logo files, so it draws at Figma's 176 x 53.4
+ *  without the files' own padding. */
+const LOGO_ARTWORK_VIEW_BOX = "112.4 93.73 769 233.44"
+
+/** The shared image's margin above the logo and below the card, equal so the image is
+ *  framed evenly however tall the card grows. On screen it is also Figma's 30 between
+ *  the card and Share. */
+const SHARE_IMAGE_MARGIN = 30
 
 type StatusProcessed = "SUCCESS" | "QUEUED"
 
@@ -163,6 +172,7 @@ const PaymentDetailsSection: React.FC<{
   destination?: string
   createdAt?: number
   paymentType?: PaymentDetailType
+  noteMessage: string
   LL: TranslationFunctions
 }> = ({
   currencyAmount,
@@ -173,101 +183,107 @@ const PaymentDetailsSection: React.FC<{
   destination,
   createdAt,
   paymentType,
+  noteMessage,
   LL,
 }) => {
   const styles = useStyles()
+  const {
+    theme: { colors },
+  } = useTheme()
+  const { copyToClipboard } = useClipboard()
 
   const formattedTime = createdAt
     ? formatUnixTimestampYMDHM({ timestampSeconds: createdAt })
     : ""
 
-  return (
-    <>
-      <View style={styles.successActionFieldContainer}>
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.amount()}
-          text={currencyAmount}
-          subValue={satAmount}
-          key="amount"
-          visible={Boolean(currencyAmount)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.feeLabel()}
-          text={currencyFeeAmount}
-          subValue={satFeeAmount}
-          key="fee"
-          visible={Boolean(currencyFeeAmount)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.sender()}
-          text={usernameTitle}
-          key="sender"
-          visible={Boolean(usernameTitle)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.recipient()}
-          text={
-            destination && paymentType
-              ? receiptDestination(paymentType, destination)
-              : destination
-          }
-          key="recipient"
-          visible={Boolean(destination)}
-        />
-      </View>
+  /** Sats lead only when there is no display amount to lead with. With no fiat price the
+   *  display currency is sats too, so a second line that repeats the first is dropped. */
+  const amountTitle = currencyAmount || satAmount
+  const amountSubtitle =
+    currencyAmount && satAmount !== currencyAmount ? satAmount : undefined
+  const feeText = currencyFeeAmount || satFeeAmount
+  const feeSubValue =
+    currencyFeeAmount && satFeeAmount !== currencyFeeAmount ? satFeeAmount : undefined
 
-      <View style={styles.successActionFieldContainer}>
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.time()}
-          text={formattedTime}
-          key="time"
-          visible={Boolean(createdAt)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.type()}
-          text={formatPaymentType({
-            blinkToBlinkLabel: LL.common.blinkToBlink(),
-            paymentType,
-          })}
-          key="type"
-          visible={Boolean(paymentType)}
-        />
-      </View>
-    </>
-  )
-}
-
-const NoteSection: React.FC<{
-  noteMessage: string
-  LL: TranslationFunctions
-}> = ({ noteMessage, LL }) => {
-  const styles = useStyles()
-
-  if (!noteMessage) return null
+  /** Tapping Recipient copies it in full, with no hint on the row. */
+  const copyRecipient = destination
+    ? () =>
+        copyToClipboard({
+          content: destination,
+          message: LL.SendBitcoinConfirmationScreen.copiedDestination(),
+        })
+    : undefined
 
   return (
-    <View style={styles.successActionFieldContainer}>
+    <View style={styles.receiptCard}>
+      {amountTitle ? (
+        <>
+          <View style={styles.amountHeader} {...testProps("Receipt Amount")}>
+            <Text type="h1" bold style={styles.amountText}>
+              {amountTitle}
+            </Text>
+            {amountSubtitle ? (
+              <Text type="p3" style={styles.amountText}>
+                {amountSubtitle}
+              </Text>
+            ) : null}
+          </View>
+          <Divider color={colors.neutral} width={1} style={styles.divider} />
+        </>
+      ) : null}
+
+      <SuccessActionComponent
+        title={LL.SendBitcoinScreen.feeLabel()}
+        text={feeText}
+        subValue={feeSubValue}
+        inlineSubValue
+        titleStyle={styles.rowTitle}
+        key="fee"
+        visible={Boolean(feeText)}
+      />
+      <SuccessActionComponent
+        title={LL.SendBitcoinScreen.sender()}
+        text={usernameTitle}
+        titleStyle={styles.rowTitle}
+        key="sender"
+        visible={Boolean(usernameTitle)}
+      />
+      <SuccessActionComponent
+        title={LL.SendBitcoinScreen.recipient()}
+        text={
+          destination && paymentType
+            ? receiptDestination(paymentType, destination)
+            : destination
+        }
+        titleStyle={styles.rowTitle}
+        onPress={copyRecipient}
+        key="recipient"
+        visible={Boolean(destination)}
+      />
+      <SuccessActionComponent
+        title={LL.SendBitcoinScreen.time()}
+        text={formattedTime}
+        titleStyle={styles.rowTitle}
+        key="time"
+        visible={Boolean(createdAt)}
+      />
+      <SuccessActionComponent
+        title={LL.SendBitcoinScreen.type()}
+        text={formatPaymentType({
+          blinkToBlinkLabel: LL.common.blinkToBlink(),
+          paymentType,
+        })}
+        titleStyle={styles.rowTitle}
+        key="type"
+        visible={Boolean(paymentType)}
+      />
       <SuccessActionComponent
         title={LL.SendBitcoinScreen.noteLabel()}
         text={noteMessage}
+        titleStyle={styles.rowTitle}
         key="note"
         visible={Boolean(noteMessage)}
       />
-    </View>
-  )
-}
-
-const HeaderSection: React.FC<{
-  isTakingScreenshot: boolean
-  onClose: () => void
-}> = ({ isTakingScreenshot, onClose }) => {
-  const styles = useStyles()
-
-  if (isTakingScreenshot) return null
-
-  return (
-    <View style={styles.headerContainer}>
-      <GaloyIconButton iconOnly size="large" name="close" onPress={onClose} />
     </View>
   )
 }
@@ -309,7 +325,7 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
   const noteMessage = successActionMessage || note?.trim() || ""
   const Logo = mode === "dark" ? LogoDarkMode : LogoLightMode
 
-  const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef)
+  const { captureAndShare } = useScreenshot(viewRef)
 
   useEffect(() => {
     if (!showSuccessIcon) return
@@ -366,93 +382,96 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
 
   return (
     <Screen headerShown={false}>
-      <HeaderSection
-        isTakingScreenshot={isTakingScreenshot}
-        onClose={handleNavigateHome}
-      />
+      <CloseHeader testID="close" onClose={handleNavigateHome} />
 
-      <ViewShot ref={viewRef} style={styles.viewShot}>
-        <View style={styles.screenContainer}>
-          <Logo height={110} />
-
-          <View style={styles.container}>
-            <ScrollView>
-              <PaymentDetailsSection
-                currencyAmount={currencyAmount}
-                satAmount={satAmount}
-                satFeeAmount={satFeeAmount}
-                currencyFeeAmount={currencyFeeAmount}
-                usernameTitle={usernameTitle}
-                destination={destination}
-                createdAt={createdAt}
-                paymentType={paymentType}
-                LL={LL}
-              />
-
-              <NoteSection noteMessage={noteMessage} LL={LL} />
-            </ScrollView>
+      {/* The shared image is the logo and the card only, captured in place: nothing on
+          screen hides or moves for it, and a receipt taller than the screen is shared
+          whole. */}
+      <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+        <ViewShot ref={viewRef} style={styles.viewShot}>
+          <View style={styles.logoWrap}>
+            <Logo width={176} height={53.4} viewBox={LOGO_ARTWORK_VIEW_BOX} />
           </View>
+          <PaymentDetailsSection
+            currencyAmount={currencyAmount}
+            satAmount={satAmount}
+            satFeeAmount={satFeeAmount}
+            currencyFeeAmount={currencyFeeAmount}
+            usernameTitle={usernameTitle}
+            destination={destination}
+            createdAt={createdAt}
+            paymentType={paymentType}
+            noteMessage={noteMessage}
+            LL={LL}
+          />
+        </ViewShot>
+      </ScrollView>
 
-          {!isTakingScreenshot && (
-            <View style={styles.actions}>
-              <GaloyPrimaryButton
-                onPress={captureAndShare}
-                title={LL.common.share()}
-                underlayColor="transparent"
-              />
-              <GaloySecondaryButton
-                title={LL.common.close()}
-                onPress={handleNavigateHome}
-              />
-            </View>
-          )}
-        </View>
-      </ViewShot>
+      <View style={styles.actions}>
+        <GaloyPrimaryButton
+          onPress={captureAndShare}
+          title={LL.common.share()}
+          underlayColor="transparent"
+        />
+        <GaloySecondaryButton title={LL.common.close()} onPress={handleNavigateHome} />
+      </View>
     </Screen>
   )
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  headerContainer: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    alignItems: "center",
-    padding: 16,
-    paddingBottom: 6,
-  },
-  screenContainer: {
-    flexGrow: 1,
-    marginHorizontal: 20,
-  },
   viewShot: {
-    flexGrow: 1,
     backgroundColor: colors.backgroundDefault,
+    paddingHorizontal: 20,
+    paddingBottom: SHARE_IMAGE_MARGIN,
   },
   completedText: {
     textAlign: "center",
     marginTop: 20,
     marginHorizontal: 28,
   },
+  logoWrap: {
+    alignItems: "center",
+    paddingTop: SHARE_IMAGE_MARGIN,
+    paddingBottom: 40,
+  },
   container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 20,
+  },
+  /** Figma's logo sits 30 under a 60-high header; the shared close row is 44, so the
+   *  other 16 go above the shared image rather than into it. */
+  scrollContent: {
+    paddingTop: 16,
   },
   actions: {
     gap: 10,
-    marginTop: 10,
+    marginHorizontal: 20,
     marginBottom: 20,
   },
-  successActionFieldContainer: {
-    overflow: "hidden",
-    gap: 20,
+  receiptCard: {
+    gap: 14,
     ...staticSurface(colors),
     borderRadius: radius.default,
-    alignItems: "center",
-    paddingHorizontal: 10,
-    paddingVertical: 14,
-    marginBottom: 12,
+    paddingTop: 14,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+  },
+  amountHeader: {
+    gap: 5,
+    paddingBottom: 5,
+  },
+  amountText: {
+    color: colors.textOnBackground,
+    textAlign: "center",
+  },
+  divider: {
+    marginTop: -0.5,
+    marginBottom: 9.5,
+  },
+  rowTitle: {
+    color: colors.textSecondary,
+    width: 100,
+    marginRight: 5,
   },
   successViewContainer: {
     flex: 1,
