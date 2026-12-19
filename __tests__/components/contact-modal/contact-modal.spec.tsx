@@ -70,8 +70,12 @@ jest.mock("@app/hooks/use-clipboard", () => ({
   useClipboard: () => ({ copyToClipboard: mockCopyToClipboard }),
 }))
 
+const mockOpenSupport = jest.fn()
 jest.mock("@app/hooks/use-contact-support", () => ({
-  useContactSupport: () => ({ supportEmailAddress: "support@blink.sv" }),
+  useContactSupport: () => ({
+    supportEmailAddress: "support@blink.sv",
+    openSupport: mockOpenSupport,
+  }),
 }))
 
 jest.mock("@app/i18n/i18n-react", () => ({
@@ -97,8 +101,6 @@ import ContactModal, {
 const defaultProps = {
   isVisible: true,
   toggleModal: jest.fn(),
-  messageBody: "test body",
-  messageSubject: "test subject",
 }
 
 describe("ContactModal", () => {
@@ -127,19 +129,22 @@ describe("ContactModal", () => {
     expect(toggleModal).toHaveBeenCalled()
   })
 
-  it("keeps the mailto behavior for the Email channel", () => {
+  it("opens a blank support email for the Email channel, with nothing pre-filled", () => {
+    const toggleModal = jest.fn()
     const { getByText } = render(
-      <ContactModal {...defaultProps} supportChannels={[SupportChannels.Email]} />,
+      <ContactModal
+        {...defaultProps}
+        toggleModal={toggleModal}
+        supportChannels={[SupportChannels.Email]}
+      />,
     )
 
     fireEvent.press(getByText("Email"))
 
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      `mailto:support@blink.sv?subject=${encodeURIComponent(
-        "test subject",
-      )}&body=${encodeURIComponent("test body")}`,
-    )
+    expect(mockOpenSupport).toHaveBeenCalledWith()
+    expect(Linking.openURL).not.toHaveBeenCalled()
     expect(mockCopyToClipboard).not.toHaveBeenCalled()
+    expect(toggleModal).toHaveBeenCalled()
   })
 
   type LinkChannelCase = { channel: SupportChannels; label: string; url: string }
@@ -169,14 +174,14 @@ describe("ContactModal", () => {
     })
   })
 
-  it("opens WhatsApp with the support number and message body", () => {
+  it("opens WhatsApp with the support number and no pre-filled message", () => {
     const { getByText } = render(
       <ContactModal {...defaultProps} supportChannels={[SupportChannels.WhatsApp]} />,
     )
 
     fireEvent.press(getByText("WhatsApp"))
 
-    expect(mockOpenWhatsApp).toHaveBeenCalledWith("+50365555555", "test body")
+    expect(mockOpenWhatsApp).toHaveBeenCalledWith("+50365555555", "")
   })
 
   it("renders only the requested channels", () => {

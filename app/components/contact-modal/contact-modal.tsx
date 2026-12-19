@@ -2,7 +2,7 @@ import React from "react"
 import { Linking } from "react-native"
 import ReactNativeModal from "react-native-modal"
 
-import { CONTACT_EMAIL_ADDRESS, WHATSAPP_CONTACT_NUMBER } from "@app/config"
+import { WHATSAPP_CONTACT_NUMBER } from "@app/config"
 import { useClipboard } from "@app/hooks/use-clipboard"
 import { useContactSupport } from "@app/hooks/use-contact-support"
 import { useI18nContext } from "@app/i18n/i18n-react"
@@ -27,27 +27,19 @@ export type SupportChannels = (typeof SupportChannels)[keyof typeof SupportChann
 type Props = {
   isVisible: boolean
   toggleModal: () => void
-  messageBody: string
-  messageSubject: string
   supportChannels: SupportChannels[]
 }
 
 /*
 A modal component that displays contact options at the bottom of the screen.
 */
-const ContactModal: React.FC<Props> = ({
-  isVisible,
-  toggleModal,
-  messageBody,
-  messageSubject,
-  supportChannels,
-}) => {
+const ContactModal: React.FC<Props> = ({ isVisible, toggleModal, supportChannels }) => {
   const { LL } = useI18nContext()
   const styles = useStyles()
   const {
     theme: { colors },
   } = useTheme()
-  const { supportEmailAddress } = useContactSupport()
+  const { supportEmailAddress, openSupport } = useContactSupport()
   const { copyToClipboard } = useClipboard()
 
   const contactOptionList: {
@@ -103,7 +95,7 @@ const ContactModal: React.FC<Props> = ({
         />
       ),
       action: () => {
-        openWhatsAppAction(messageBody)
+        openWhatsAppAction()
         toggleModal()
       },
     },
@@ -119,11 +111,7 @@ const ContactModal: React.FC<Props> = ({
         />
       ),
       action: () => {
-        Linking.openURL(
-          `mailto:${CONTACT_EMAIL_ADDRESS}?subject=${encodeURIComponent(
-            messageSubject,
-          )}&body=${encodeURIComponent(messageBody)}`,
-        )
+        openSupport()
         toggleModal()
       },
     },
@@ -192,8 +180,8 @@ const ContactModal: React.FC<Props> = ({
 
 export default ContactModal
 
-export const openWhatsAppAction = (message: string) => {
-  openWhatsApp(WHATSAPP_CONTACT_NUMBER, message)
+export const openWhatsAppAction = () => {
+  openWhatsApp(WHATSAPP_CONTACT_NUMBER, "")
 }
 
 const useStyles = makeStyles(({ colors }) => ({

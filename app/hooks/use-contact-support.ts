@@ -4,22 +4,16 @@ import { Linking } from "react-native"
 import { useRemoteConfig } from "@app/config/feature-flags-context"
 import { useClipboard } from "@app/hooks/use-clipboard"
 
-type SupportEmailDraft = {
-  subject: string
-  body: string
-}
-
 type UseContactSupport = {
   supportEmailAddress: string
   openSupport: () => void
-  composeSupport: (draft: SupportEmailDraft) => void
 }
 
 /**
  * Opens the configured support inbox and exposes the address for display. It centralizes
  * the `mailto:` action that several screens would otherwise inline against
- * useRemoteConfig().supportEmailAddress. composeSupport opens the same inbox with a
- * pre-filled subject and body, for flows that attach diagnostics.
+ * useRemoteConfig().supportEmailAddress. The mail opens blank: the app never pre-fills a
+ * subject or body, so every support email starts with the user's own words.
  */
 export const useContactSupport = (): UseContactSupport => {
   const { supportEmailAddress } = useRemoteConfig()
@@ -45,15 +39,5 @@ export const useContactSupport = (): UseContactSupport => {
     [openMailto, supportEmailAddress],
   )
 
-  const composeSupport = useCallback(
-    ({ subject, body }: SupportEmailDraft) =>
-      openMailto(
-        `mailto:${supportEmailAddress}?subject=${encodeURIComponent(
-          subject,
-        )}&body=${encodeURIComponent(body)}`,
-      ),
-    [openMailto, supportEmailAddress],
-  )
-
-  return { supportEmailAddress, openSupport, composeSupport }
+  return { supportEmailAddress, openSupport }
 }
