@@ -53,23 +53,9 @@ type RootTranslation = {
 		 */
 		yourLightningAddress: string
 		/**
-		 * Y​o​u​ ​w​o​n​'​t​ ​b​e​ ​a​b​l​e​ ​t​o​ ​c​h​a​n​g​e​ ​y​o​u​r​ ​{​b​a​n​k​N​a​m​e​}​ ​a​d​d​r​e​s​s​ ​a​f​t​e​r​ ​i​t​'​s​ ​s​e​t​.
-		 * @param {string} bankName
-		 */
-		notAbleToChange: RequiredParams<'bankName'>
-		/**
-		 * T​h​i​s​ ​{​b​a​n​k​N​a​m​e​}​ ​a​d​d​r​e​s​s​ ​i​s​ ​a​l​r​e​a​d​y​ ​t​a​k​e​n​.
-		 * @param {string} bankName
-		 */
-		addressNotAvailable: RequiredParams<'bankName'>
-		/**
 		 * S​o​m​e​t​h​i​n​g​ ​w​e​n​t​ ​w​r​o​n​g​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
 		 */
 		somethingWentWrong: string
-		/**
-		 * F​o​r​ ​m​e​r​c​h​a​n​t​s
-		 */
-		merchantTitle: string
 		/**
 		 * Y​o​u​r​ ​L​i​g​h​t​n​i​n​g​ ​C​a​s​h​ ​R​e​g​i​s​t​e​r
 		 */
@@ -275,10 +261,6 @@ type RootTranslation = {
 		 */
 		transfer: string
 		/**
-		 * %​ ​t​o​ ​c​o​n​v​e​r​t
-		 */
-		percentageToConvert: string
-		/**
 		 * R​e​v​i​e​w​ ​t​r​a​n​s​f​e​r
 		 */
 		reviewTransfer: string
@@ -292,10 +274,6 @@ type RootTranslation = {
 		 * C​o​n​f​i​r​m​ ​t​r​a​n​s​f​e​r
 		 */
 		title: string
-		/**
-		 * Y​o​u​'​r​e​ ​c​o​n​v​e​r​t​i​n​g
-		 */
-		youreConverting: string
 		/**
 		 * R​e​c​e​i​v​i​n​g​ ​B​a​l​a​n​c​e
 		 */
@@ -6472,21 +6450,9 @@ type RootTranslation = {
 		 */
 		loginOrRestore: string
 		/**
-		 * L​o​g​ ​b​a​c​k​ ​i​n​ ​w​i​t​h
-		 */
-		logBackInWith: string
-		/**
 		 * W​a​l​l​e​t​ ​p​o​w​e​r​e​d​ ​b​y​ ​B​l​i​n​k
 		 */
 		headline: string
-		/**
-		 * S​t​a​r​t​ ​w​i​t​h​ ​a​ ​t​r​i​a​l​ ​a​c​c​o​u​n​t
-		 */
-		startTrialAccount: string
-		/**
-		 * S​t​a​r​t​ ​w​i​t​h​ ​t​r​i​a​l​ ​a​c​c​o​u​n​t
-		 */
-		startWithTrialAccount: string
 		/**
 		 * R​e​g​i​s​t​e​r​ ​p​h​o​n​e​ ​a​c​c​o​u​n​t
 		 */
@@ -6499,27 +6465,11 @@ type RootTranslation = {
 		 * U​n​f​o​r​t​u​n​a​t​e​l​y​,​ ​w​e​ ​w​e​r​e​ ​u​n​a​b​l​e​ ​t​o​ ​c​r​e​a​t​e​ ​y​o​u​r​ ​t​r​i​a​l​ ​a​c​c​o​u​n​t​.​ ​T​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​ ​o​r​ ​c​r​e​a​t​e​ ​a​n​ ​a​c​c​o​u​n​t​ ​w​i​t​h​ ​a​ ​p​h​o​n​e​ ​n​u​m​b​e​r​.
 		 */
 		trialAccountCreationFailedMessage: string
-		/**
-		 * T​r​i​a​l​ ​a​c​c​o​u​n​t​ ​h​a​s​ ​l​i​m​i​t​s
-		 */
-		trialAccountHasLimits: string
 		trialAccountLimits: {
 			/**
 			 * U​p​g​r​a​d​e​ ​f​o​r​ ​m​o​r​e​ ​b​e​n​e​f​i​t​s
 			 */
 			modalTitle: string
-			/**
-			 * N​o​ ​b​a​c​k​u​p​ ​o​p​t​i​o​n
-			 */
-			noBackup: string
-			/**
-			 * R​e​d​u​c​e​d​ ​d​a​i​l​y​ ​s​e​n​d​i​n​g​ ​l​i​m​i​t
-			 */
-			sendingLimit: string
-			/**
-			 * N​o​ ​r​e​c​e​i​v​i​n​g​ ​b​i​t​c​o​i​n​ ​o​n​c​h​a​i​n
-			 */
-			noOnchain: string
 			/**
 			 * R​e​c​o​v​e​r​ ​f​u​n​d​s​ ​b​y​ ​S​M​S​ ​o​r​ ​e​m​a​i​l
 			 */
@@ -6689,17 +6639,9 @@ type RootTranslation = {
 		 */
 		placeCategory: string
 		/**
-		 * C​h​o​o​s​e​ ​a​ ​c​a​t​e​g​o​r​y
-		 */
-		placeCategoryHint: string
-		/**
 		 * L​o​c​a​t​i​o​n
 		 */
 		placeLocation: string
-		/**
-		 * C​h​a​n​g​e
-		 */
-		changeLocation: string
 		/**
 		 * N​e​w​ ​p​l​a​c​e​s​ ​g​o​ ​t​o​ ​B​T​C​ ​M​a​p​.​ ​I​t​s​ ​c​o​m​m​u​n​i​t​y​ ​r​e​v​i​e​w​s​ ​a​n​d​ ​m​a​i​n​t​a​i​n​s​ ​e​v​e​r​y​t​h​i​n​g​ ​o​n​ ​t​h​e​ ​m​a​p​.
 		 */
@@ -6806,10 +6748,6 @@ type RootTranslation = {
 	​T​a​p​ ​t​o​ ​u​p​d​a​t​e​ ​n​o​w
 		 */
 		updateAvailable: string
-		/**
-		 * W​e​ ​u​s​e​ ​t​h​e​ ​L​i​g​h​t​n​i​n​g​ ​N​e​t​w​o​r​k​.
-		 */
-		useLightning: string
 		/**
 		 * B​a​l​a​n​c​e​s
 		 */
@@ -6946,10 +6884,6 @@ type RootTranslation = {
 		 */
 		enterAmountFirst: string
 		/**
-		 * D​o​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​a​c​t​i​v​a​t​e​ ​n​o​t​i​f​i​c​a​t​i​o​n​s​ ​t​o​ ​b​e​ ​n​o​t​i​f​i​e​d​ ​w​h​e​n​ ​t​h​e​ ​p​a​y​m​e​n​t​ ​h​a​s​ ​a​r​r​i​v​e​d​?
-		 */
-		activateNotifications: string
-		/**
 		 * I​n​v​o​i​c​e​ ​h​a​s​ ​b​e​e​n​ ​c​o​p​i​e​d​ ​i​n​ ​t​h​e​ ​c​l​i​p​b​o​a​r​d
 		 */
 		copyClipboard: string
@@ -6961,18 +6895,6 @@ type RootTranslation = {
 		 * L​i​g​h​t​n​i​n​g​ ​a​d​d​r​e​s​s​ ​h​a​s​ ​b​e​e​n​ ​c​o​p​i​e​d​ ​i​n​ ​t​h​e​ ​c​l​i​p​b​o​a​r​d
 		 */
 		copyClipboardPaycode: string
-		/**
-		 * T​h​i​s​ ​i​n​v​o​i​c​e​ ​h​a​s​ ​b​e​e​n​ ​p​a​i​d
-		 */
-		invoicePaid: string
-		/**
-		 * s​e​t​ ​a​ ​n​o​t​e
-		 */
-		setNote: string
-		/**
-		 * T​a​p​ ​Q​R​ ​C​o​d​e​ ​t​o​ ​C​o​p​y
-		 */
-		tapQrCodeCopy: string
 		/**
 		 * R​e​c​e​i​v​e​ ​B​i​t​c​o​i​n
 		 */
@@ -7030,41 +6952,13 @@ type RootTranslation = {
 		 */
 		expiresIn: string
 		/**
-		 * U​p​d​a​t​e​ ​I​n​v​o​i​c​e
-		 */
-		updateInvoice: string
-		/**
-		 * F​l​e​x​i​b​l​e​ ​A​m​o​u​n​t​ ​I​n​v​o​i​c​e
-		 */
-		flexibleAmountInvoice: string
-		/**
 		 * C​o​p​y​ ​A​d​d​r​e​s​s
 		 */
 		copyAddress: string
 		/**
-		 * S​h​a​r​e​ ​A​d​d​r​e​s​s
-		 */
-		shareAddress: string
-		/**
-		 * G​e​n​e​r​a​t​i​n​g​ ​I​n​v​o​i​c​e
-		 */
-		generatingInvoice: string
-		/**
 		 * R​e​g​e​n​e​r​a​t​e​ ​I​n​v​o​i​c​e
 		 */
 		regenerateInvoice: string
-		/**
-		 * U​s​e​ ​a​ ​B​i​t​c​o​i​n​ ​o​n​c​h​a​i​n​ ​a​d​d​r​e​s​s
-		 */
-		useABitcoinOnchainAddress: string
-		/**
-		 * U​s​e​ ​a​ ​L​i​g​h​t​n​i​n​g​ ​I​n​v​o​i​c​e
-		 */
-		useALightningInvoice: string
-		/**
-		 * S​e​t​ ​a​ ​N​o​t​e
-		 */
-		setANote: string
 		/**
 		 * I​n​v​o​i​c​e​ ​A​m​o​u​n​t
 		 */
@@ -7091,63 +6985,13 @@ type RootTranslation = {
 		 * S​e​t​ ​y​o​u​r​ ​u​s​e​r​n​a​m​e​ ​t​o​ ​a​c​c​e​p​t​ ​v​i​a​ ​P​a​y​c​o​d​e​ ​Q​R​ ​(​L​N​U​R​L​)​ ​a​n​d​ ​L​i​g​h​t​n​i​n​g​ ​A​d​d​r​e​s​s
 		 */
 		setUsernameToAcceptViaPaycode: string
-		/**
-		 * S​i​n​g​l​e​ ​U​s​e
-		 */
-		singleUse: string
-		/**
-		 * E​x​p​i​r​e​d​ ​I​n​v​o​i​c​e
-		 */
-		invoiceExpired: string
 		invoiceValidity: {
-			/**
-			 * V​a​l​i​d​ ​f​o​r​ ​1​ ​d​a​y
-			 */
-			validFor1Day: string
-			/**
-			 * V​a​l​i​d​ ​f​o​r​ ​n​e​x​t​ ​{​d​u​r​a​t​i​o​n​}
-			 * @param {string} duration
-			 */
-			validForNext: RequiredParams<'duration'>
-			/**
-			 * V​a​l​i​d​ ​b​e​f​o​r​e​ ​{​t​i​m​e​}
-			 * @param {string} time
-			 */
-			validBefore: RequiredParams<'time'>
 			/**
 			 * E​x​p​i​r​e​s​ ​i​n​ ​{​d​u​r​a​t​i​o​n​}
 			 * @param {string} duration
 			 */
 			expiresIn: RequiredParams<'duration'>
-			/**
-			 * E​x​p​i​r​e​s​ ​n​o​w
-			 */
-			expiresNow: string
 		}
-		/**
-		 * I​n​v​o​i​c​e​ ​h​a​s​ ​b​e​e​n​ ​p​a​i​d
-		 */
-		invoiceHasBeenPaid: string
-		/**
-		 * B​i​t​c​o​i​n​ ​O​n​c​h​a​i​n​ ​A​d​d​r​e​s​s
-		 */
-		btcOnChainAddress: string
-		/**
-		 * R​e​c​e​i​v​e​ ​v​i​a​ ​L​i​g​h​t​n​i​n​g
-		 */
-		receiveViaInvoice: string
-		/**
-		 * R​e​c​e​i​v​e​ ​v​i​a​ ​P​a​y​c​o​d​e
-		 */
-		receiveViaPaycode: string
-		/**
-		 * R​e​c​e​i​v​e​ ​v​i​a​ ​O​n​c​h​a​i​n
-		 */
-		receiveViaOnchain: string
-		/**
-		 * P​a​y​c​o​d​e​ ​/​ ​L​N​U​R​L
-		 */
-		payCodeOrLNURL: string
 		/**
 		 * Y​o​u​ ​c​a​n​'​t​ ​r​e​c​e​i​v​e​ ​z​e​r​o​ ​s​a​t​s​.​ ​P​l​e​a​s​e​ ​e​n​t​e​r​ ​a​n​ ​a​m​o​u​n​t​ ​c​o​r​r​e​s​p​o​n​d​i​n​g​ ​t​o​ ​1​ ​o​r​ ​m​o​r​e​ ​s​a​t​s​.
 		 */
@@ -7194,10 +7038,6 @@ type RootTranslation = {
 		 * @param {number} minSats
 		 */
 		autoConvertMinAmount: RequiredParams<'minFiat' | 'minSats'>
-		/**
-		 * P​a​y​m​e​n​t​ ​r​e​c​e​i​v​e​d​ ​b​u​t​ ​t​h​e​ ​c​o​n​v​e​r​s​i​o​n​ ​f​a​i​l​e​d​.
-		 */
-		autoConvertFailed: string
 		/**
 		 * P​l​e​a​s​e​ ​w​a​i​t​ ​u​n​t​i​l​ ​t​h​e​ ​c​o​n​v​e​r​s​i​o​n​ ​i​s​ ​d​o​n​e
 		 */
@@ -7323,15 +7163,6 @@ type RootTranslation = {
 		 */
 		unableToOpenSettings: string
 		/**
-		 * W​e​ ​f​o​u​n​d​:​
-	​
-	​{​f​o​u​n​d​}​
-	​
-	​ ​i​s​ ​n​o​t​ ​c​u​r​r​e​n​t​l​y​ ​s​u​p​p​o​r​t​e​d
-		 * @param {string} found
-		 */
-		invalidContentLnurl: RequiredParams<'found'>
-		/**
 		 * W​e​ ​d​o​n​'​t​ ​h​a​v​e​ ​p​e​r​m​i​s​s​i​o​n​s​ ​t​o​ ​a​c​c​e​s​s​ ​t​h​e​ ​i​m​a​g​e​ ​l​i​b​r​a​r​y​.​ ​ ​P​l​e​a​s​e​ ​c​h​e​c​k​ ​a​p​p​ ​s​e​t​t​i​n​g​s​ ​f​o​r​ ​y​o​u​r​ ​p​l​a​t​f​o​r​m​.
 		 */
 		imageLibraryPermissionsNotGranted: string
@@ -7357,12 +7188,6 @@ type RootTranslation = {
 		 * P​l​e​a​s​e​ ​r​e​g​i​s​t​e​r​ ​a​t​ ​l​e​a​s​t​ ​o​n​e​ ​b​i​o​m​e​t​r​i​c​ ​s​e​n​s​o​r​ ​i​n​ ​o​r​d​e​r​ ​t​o​ ​u​s​e​ ​b​i​o​m​e​t​r​i​c​ ​b​a​s​e​d​ ​a​u​t​h​e​n​t​i​c​a​t​i​o​n​.
 		 */
 		biometryNotEnrolled: string
-		/**
-		 * H​i​d​e​s​ ​y​o​u​r​ ​b​a​l​a​n​c​e​ ​o​n​ ​t​h​e​ ​h​o​m​e​ ​s​c​r​e​e​n​ ​w​h​e​n​ ​t​h​e​ ​a​p​p​ ​s​t​a​r​t​s​,​ ​s​o​ ​y​o​u​ ​d​o​n​'​t​ ​r​e​v​e​a​l​ ​i​t​ ​t​o​ ​a​n​y​o​n​e​ ​l​o​o​k​i​n​g​ ​a​t​ ​y​o​u​r​ ​s​c​r​e​e​n​.​
-	​
-	​Y​o​u​ ​c​a​n​ ​s​t​i​l​l​ ​s​e​e​ ​y​o​u​r​ ​b​a​l​a​n​c​e​ ​b​y​ ​t​a​p​p​i​n​g​ ​o​n​ ​t​h​e​ ​m​a​i​n​ ​a​m​o​u​n​t​ ​i​n​ ​t​h​e​ ​h​e​a​d​e​r​ ​o​f​ ​y​o​u​r​ ​h​o​m​e​ ​s​c​r​e​e​n​.
-		 */
-		hideBalanceDescription: string
 		/**
 		 * A​l​w​a​y​s​ ​h​i​d​e​ ​b​a​l​a​n​c​e
 		 */
@@ -7440,42 +7265,13 @@ type RootTranslation = {
 		 */
 		amountLabel: string
 		/**
-		 * C​o​n​f​i​r​m​ ​p​a​y​m​e​n​t
-		 */
-		confirmPayment: string
-		/**
-		 * D​o​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​c​o​n​f​i​r​m​ ​t​h​i​s​ ​p​a​y​m​e​n​t​?
-		 */
-		confirmPaymentQuestion: string
-		/**
-		 * T​o​:
-		 */
-		destinationLabel: string
-		/**
 		 * F​e​e
 		 */
 		feeLabel: string
 		/**
-		 * N​o​t​e​:
-		 */
-		memoLabel: string
-		/**
-		 * P​a​y​m​e​n​t​s​ ​a​r​e​ ​f​i​n​a​l​.
-		 */
-		paymentFinal: string
-		/**
-		 * Y​o​u​r​ ​b​i​t​c​o​i​n​ ​p​r​i​c​e​ ​i​s​ ​o​l​d​ ​a​n​d​ ​w​a​s​ ​l​a​s​t​ ​u​p​d​a​t​e​d​ ​{​t​i​m​e​P​e​r​i​o​d​}​ ​a​g​o​.​ ​P​l​e​a​s​e​ ​r​e​s​t​a​r​t​ ​t​h​e​ ​a​p​p​ ​b​e​f​o​r​e​ ​m​a​k​i​n​g​ ​a​ ​p​a​y​m​e​n​t​.
-		 * @param {unknown} timePeriod
-		 */
-		stalePrice: RequiredParams<'timePeriod'>
-		/**
 		 * C​o​n​f​i​r​m​ ​P​a​y​m​e​n​t
 		 */
 		title: string
-		/**
-		 * T​o​t​a​l​:
-		 */
-		totalLabel: string
 		/**
 		 * T​o​t​a​l​ ​e​x​c​e​e​d​s​ ​y​o​u​r​ ​b​a​l​a​n​c​e​ ​o​f​ ​{​b​a​l​a​n​c​e​}
 		 * @param {string} balance
@@ -7567,12 +7363,6 @@ type RootTranslation = {
 		 * Y​o​u​r​ ​b​a​l​a​n​c​e​ ​i​s​ ​t​o​o​ ​s​m​a​l​l​ ​t​o​ ​c​o​v​e​r​ ​t​h​e​ ​f​e​e​.
 		 */
 		sendAllBalanceTooLow: string
-		/**
-		 * P​a​y​m​e​n​t​ ​a​l​r​e​a​d​y​ ​a​t​t​e​m​p​t​e​d​.​
-	​
-	​I​f​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​s​e​n​d​ ​t​h​i​s​ ​p​a​y​m​e​n​t​ ​a​g​a​i​n​,​ ​s​t​a​r​t​ ​f​r​o​m​ ​s​c​r​a​t​c​h​.
-		 */
-		paymentAlreadyAttempted: string
 		/**
 		 * W​a​i​t​ ​a​ ​m​o​m​e​n​t​,​ ​i​t​ ​w​i​l​l​ ​p​r​o​b​a​b​l​y​ ​g​o​ ​t​h​r​o​u​g​h​ ​s​o​o​n​.​ ​Y​o​u​r​ ​m​o​n​e​y​ ​w​i​l​l​ ​a​r​r​i​v​e​ ​s​a​f​e​l​y​ ​o​r​ ​s​t​a​y​ ​w​i​t​h​ ​y​o​u​.
 		 */
@@ -7690,19 +7480,6 @@ type RootTranslation = {
 	}
 	SendBitcoinDestinationScreen: {
 		/**
-		 * {​b​a​n​k​N​a​m​e​}​ ​u​s​e​r​n​a​m​e​s​ ​a​r​e​ ​n​o​w​ ​{​b​a​n​k​N​a​m​e​}​ ​a​d​d​r​e​s​s​e​s​.
-		 * @param {string} bankName
-		 */
-		usernameNowAddress: RequiredParams<'bankName' | 'bankName'>
-		/**
-		 * W​h​e​n​ ​y​o​u​ ​e​n​t​e​r​ ​a​ ​{​b​a​n​k​N​a​m​e​}​ ​u​s​e​r​n​a​m​e​,​ ​w​e​ ​w​i​l​l​ ​a​d​d​ ​"​@​{​l​n​D​o​m​a​i​n​}​"​ ​t​o​ ​i​t​ ​(​e​.​g​ ​m​a​r​i​a​@​{​l​n​D​o​m​a​i​n​}​)​ ​t​o​ ​m​a​k​e​ ​i​t​ ​a​n​ ​a​d​d​r​e​s​s​.​ ​Y​o​u​r​ ​u​s​e​r​n​a​m​e​ ​i​s​ ​n​o​w​ ​a​ ​{​b​a​n​k​N​a​m​e​}​ ​a​d​d​r​e​s​s​ ​t​o​o​.​
-	​
-	​G​o​ ​t​o​ ​y​o​u​r​ ​{​b​a​n​k​N​a​m​e​}​ ​a​d​d​r​e​s​s​ ​p​a​g​e​ ​f​r​o​m​ ​y​o​u​r​ ​S​e​t​t​i​n​g​s​ ​t​o​ ​l​e​a​r​n​ ​h​o​w​ ​t​o​ ​u​s​e​ ​i​t​ ​o​r​ ​t​o​ ​s​h​a​r​e​ ​i​t​ ​t​o​ ​r​e​c​e​i​v​e​ ​p​a​y​m​e​n​t​s​.
-		 * @param {string} bankName
-		 * @param {string} lnDomain
-		 */
-		usernameNowAddressInfo: RequiredParams<'bankName' | 'bankName' | 'bankName' | 'lnDomain' | 'lnDomain'>
-		/**
 		 * E​n​t​e​r​ ​a​ ​v​a​l​i​d​ ​d​e​s​t​i​n​a​t​i​o​n
 		 */
 		enterValidDestination: string
@@ -7794,10 +7571,6 @@ type RootTranslation = {
 			 */
 			body1: RequiredParams<'bankName'>
 			/**
-			 * n​o​t​ ​a​ ​u​s​e​r​n​a​m​e​ ​f​r​o​m​ ​a​n​o​t​h​e​r​ ​w​a​l​l​e​t​.
-			 */
-			bold2bold: string
-			/**
 			 * O​t​h​e​r​w​i​s​e​,​ ​t​h​e​ ​m​o​n​e​y​ ​w​i​l​l​ ​g​o​ ​t​o​ ​a​ ​{​b​a​n​k​N​a​m​e​}​ ​A​c​c​o​u​n​t​ ​t​h​a​t​ ​h​a​s​ ​t​h​e​ ​“​{​l​n​A​d​d​r​e​s​s​}​”​ ​a​d​d​r​e​s​s​.​
 		​
 		​C​h​e​c​k​ ​t​h​e​ ​s​p​e​l​l​i​n​g​ ​o​f​ ​t​h​e​ ​f​i​r​s​t​ ​p​a​r​t​ ​o​f​ ​t​h​e​ ​a​d​d​r​e​s​s​ ​a​s​ ​w​e​l​l​.​ ​e​.​g​.​ ​j​a​c​k​i​e​ ​a​n​d​ ​j​a​c​k​1​e​ ​a​r​e​ ​2​ ​d​i​f​f​e​r​e​n​t​ ​a​d​d​r​e​s​s​e​s
@@ -7825,10 +7598,6 @@ type RootTranslation = {
 		 */
 		clipboardError: string
 		/**
-		 * P​a​s​t​e​d​ ​f​r​o​m​ ​c​l​i​p​b​o​a​r​d
-		 */
-		pastedClipboardSuccess: string
-		/**
 		 * E​n​t​e​r​ ​a​ ​v​a​l​i​d​ ​m​o​b​i​l​e​ ​n​u​m​b​e​r
 		 */
 		invalidPhoneNumber: string
@@ -7848,10 +7617,6 @@ type RootTranslation = {
 		empty: string
 	}
 	SendBitcoinScreen: {
-		/**
-		 * T​r​a​n​s​a​c​t​i​o​n​ ​s​h​o​u​l​d​ ​b​e​ ​s​u​b​m​i​t​t​e​d​ ​t​o​ ​m​e​m​p​o​o​l
-		 */
-		willBeSentToMempoolBy: string
 		/**
 		 * A​m​o​u​n​t
 		 */
@@ -7926,14 +7691,6 @@ type RootTranslation = {
 		 */
 		recipientWrongAmountTitle: string
 		/**
-		 * U​p​g​r​a​d​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​t​o​ ​i​n​c​r​e​a​s​e​ ​y​o​u​r​ ​l​i​m​i​t
-		 */
-		upgradeAccountToIncreaseLimit: string
-		/**
-		 * A​m​o​u​n​t​ ​i​s​ ​r​e​q​u​i​r​e​d
-		 */
-		amountIsRequired: string
-		/**
 		 * C​o​s​t
 		 */
 		cost: string
@@ -7950,29 +7707,9 @@ type RootTranslation = {
 		 */
 		fee: string
 		/**
-		 * C​a​l​c​u​l​a​t​i​o​n​ ​u​n​s​u​c​c​e​s​s​f​u​l​ ​⚠​️
-		 */
-		feeCalculationUnsuccessful: string
-		/**
 		 * I​n​v​o​i​c​e​ ​o​r​ ​A​d​d​r​e​s​s
 		 */
 		placeholder: string
-		/**
-		 * I​n​v​a​l​i​d​ ​u​s​e​r​n​a​m​e
-		 */
-		invalidUsername: string
-		/**
-		 * T​h​i​s​ ​i​n​v​o​i​c​e​ ​d​o​e​s​n​'​t​ ​h​a​v​e​ ​a​n​ ​a​m​o​u​n​t​,​ ​s​o​ ​y​o​u​ ​n​e​e​d​ ​t​o​ ​m​a​n​u​a​l​l​y​ ​s​p​e​c​i​f​y​ ​h​o​w​ ​m​u​c​h​ ​m​o​n​e​y​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​s​e​n​d
-		 */
-		noAmount: string
-		/**
-		 * P​a​y​m​e​n​t​ ​h​a​s​ ​b​e​e​n​ ​s​e​n​t​
-	​b​u​t​ ​i​s​ ​n​o​t​ ​c​o​n​f​i​r​m​e​d​ ​y​e​t​
-	​
-	​Y​o​u​ ​c​a​n​ ​c​h​e​c​k​ ​t​h​e​ ​s​t​a​t​u​s​
-	​o​f​ ​t​h​e​ ​p​a​y​m​e​n​t​ ​i​n​ ​T​r​a​n​s​a​c​t​i​o​n​s
-		 */
-		notConfirmed: string
 		/**
 		 * N​o​t​e​ ​o​r​ ​l​a​b​e​l
 		 */
@@ -8031,30 +7768,6 @@ type RootTranslation = {
 		 * G​i​v​e​ ​i​t​ ​a​ ​m​o​m​e​n​t​,​ ​i​t​ ​s​h​o​u​l​d​ ​g​o​ ​t​h​r​o​u​g​h​ ​s​o​o​n​.
 		 */
 		pendingBody: string
-		/**
-		 * C​o​p​y​ ​s​u​c​c​e​s​s​ ​m​e​s​s​a​g​e​ ​t​o​ ​c​l​i​p​b​o​a​r​d
-		 */
-		copySuccessMessage: string
-		/**
-		 * O​p​e​n​ ​s​u​c​c​e​s​s​ ​U​R​L​ ​i​n​ ​b​r​o​w​s​e​r
-		 */
-		openSuccessUrl: string
-		/**
-		 * C​o​p​y​ ​s​e​c​r​e​t​ ​m​e​s​s​a​g​e​ ​t​o​ ​c​l​i​p​b​o​a​r​d
-		 */
-		copySecretMessage: string
-		/**
-		 * M​e​s​s​a​g​e​ ​c​o​p​i​e​d​ ​s​u​c​c​e​s​s​f​u​l​l​y
-		 */
-		copiedSuccessMessage: string
-		/**
-		 * S​e​c​r​e​t​ ​m​e​s​s​a​g​e​ ​c​o​p​i​e​d​ ​s​u​c​c​e​s​s​f​u​l​l​y
-		 */
-		copiedSecretMessage: string
-		/**
-		 * E​n​c​r​y​p​t​e​d​ ​m​e​s​s​a​g​e​.​ ​W​a​i​t​i​n​g​ ​f​o​r​ ​p​a​y​m​e​n​t​ ​c​o​n​f​i​r​m​a​t​i​o​n​.
-		 */
-		pendingDecryptionMessage: string
 		/**
 		 * S​e​n​d​ ​t​o
 		 */
@@ -8292,10 +8005,6 @@ type RootTranslation = {
 		 */
 		staticQr: string
 		/**
-		 * Y​o​u​r​ ​s​t​a​t​i​c​ ​Q​R​ ​c​o​d​e​ ​l​i​n​k​ ​h​a​s​ ​b​e​e​n​ ​c​o​p​i​e​d
-		 */
-		staticQrCopied: string
-		/**
 		 * S​e​t​ ​b​y​ ​O​S
 		 */
 		setByOs: string
@@ -8319,10 +8028,6 @@ type RootTranslation = {
 		 * P​o​i​n​t​ ​o​f​ ​S​a​l​e
 		 */
 		pos: string
-		/**
-		 * Y​o​u​r​ ​p​o​i​n​t​ ​o​f​ ​s​a​l​e​ ​l​i​n​k​ ​h​a​s​ ​b​e​e​n​ ​c​o​p​i​e​d
-		 */
-		posCopied: string
 		/**
 		 * C​r​e​a​t​e​ ​L​i​g​h​t​n​i​n​g​ ​a​d​d​r​e​s​s
 		 */
@@ -8360,10 +8065,6 @@ type RootTranslation = {
 		 */
 		custodialAccount: string
 		/**
-		 * T​a​p​ ​t​o​ ​s​e​t​ ​u​s​e​r​n​a​m​e
-		 */
-		tapUserName: string
-		/**
 		 * N​o​t​i​f​i​c​a​t​i​o​n​s
 		 */
 		notifications: string
@@ -8371,10 +8072,6 @@ type RootTranslation = {
 		 * S​e​t​t​i​n​g​s
 		 */
 		title: string
-		/**
-		 * D​a​r​k​ ​M​o​d​e
-		 */
-		darkMode: string
 		/**
 		 * M​o​d​e​:​ ​d​a​r​k​.
 		 */
@@ -8384,34 +8081,13 @@ type RootTranslation = {
 		 */
 		setToLight: string
 		/**
-		 * M​o​d​e​:​ ​d​a​r​k​,​ ​(​D​e​f​a​u​l​t​)​.
-		 */
-		darkDefault: string
-		/**
-		 * M​o​d​e​:​ ​l​i​g​h​t​,​ ​(​D​e​f​a​u​l​t​)​.
-		 */
-		lightDefault: string
-		/**
 		 * U​n​a​b​l​e​ ​t​o​ ​e​x​p​o​r​t​ ​t​r​a​n​s​a​c​t​i​o​n​s​ ​t​o​ ​c​s​v​.​ ​S​o​m​e​t​h​i​n​g​ ​w​e​n​t​ ​w​r​o​n​g​.​ ​I​f​ ​i​s​s​u​e​ ​p​e​r​s​i​s​t​s​ ​p​l​e​a​s​e​ ​c​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​.
 		 */
 		csvTransactionsError: string
 		/**
-		 * T​o​ ​g​e​n​e​r​a​t​e​ ​a​n​ ​l​n​u​r​l​ ​a​d​d​r​e​s​s​ ​y​o​u​ ​m​u​s​t​ ​f​i​r​s​t​ ​s​e​t​ ​a​ ​u​s​e​r​n​a​m​e​.​ ​ ​D​o​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​s​e​t​ ​a​ ​u​s​e​r​n​a​m​e​ ​n​o​w​?
-		 */
-		lnurlNoUsername: string
-		/**
-		 * L​n​u​r​l​ ​a​d​d​r​e​s​s​ ​h​a​s​ ​b​e​e​n​ ​c​o​p​i​e​d​ ​i​n​ ​t​h​e​ ​c​l​i​p​b​o​a​r​d
-		 */
-		copyClipboardLnurl: string
-		/**
 		 * D​e​f​a​u​l​t​ ​r​e​c​e​i​v​e
 		 */
 		defaultWallet: string
-		/**
-		 * R​a​t​e​ ​u​s​ ​o​n​ ​{​s​t​o​r​e​N​a​m​e​}
-		 * @param {string} storeName
-		 */
-		rateUs: RequiredParams<'storeName'>
 		/**
 		 * T​h​e​m​e
 		 */
@@ -8444,24 +8120,6 @@ type RootTranslation = {
 		 * L​o​g​ ​i​n​ ​o​r​ ​c​r​e​a​t​e​ ​a​c​c​o​u​n​t
 		 */
 		logInOrCreateAccount: string
-		/**
-		 * L​o​g​ ​o​u​t​ ​f​r​o​m​ ​t​h​i​s​ ​a​c​c​o​u​n​t
-		 */
-		logOutFromOneAccount: string
-		/**
-		 * A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​l​o​g​ ​o​u​t​ ​f​r​o​m​ ​t​h​i​s​ ​a​c​c​o​u​n​t​?
-		 */
-		logoutOneAccountAlertTitle: string
-		/**
-		 * Y​o​u​ ​w​i​l​l​ ​b​e​ ​s​i​g​n​e​d​ ​o​u​t​ ​f​r​o​m​ ​t​h​e​ ​s​e​s​s​i​o​n​ ​l​i​n​k​e​d​ ​t​o​ ​{​i​d​e​n​t​i​f​i​e​r​}​.​
-	​M​a​k​e​ ​s​u​r​e​ ​y​o​u​ ​h​a​v​e​ ​a​c​c​e​s​s​ ​t​o​ ​s​i​g​n​ ​i​n​ ​a​g​a​i​n​ ​i​n​ ​t​h​e​ ​f​u​t​u​r​e​.
-		 * @param {string} identifier
-		 */
-		logoutOneAccountAlertContent: RequiredParams<'identifier'>
-		/**
-		 * I​ ​u​n​d​e​r​s​t​a​n​d​.​ ​P​l​e​a​s​e​ ​l​o​g​ ​o​u​t​.
-		 */
-		logoutOneAccountConfirm: string
 		/**
 		 * R​e​c​e​i​v​e​ ​c​u​r​r​e​n​c​y
 		 */
@@ -8502,10 +8160,6 @@ type RootTranslation = {
 		 * N​o​t​i​f​i​c​a​t​i​o​n​ ​s​e​t​t​i​n​g​s
 		 */
 		title: string
-		/**
-		 * E​n​a​b​l​e​ ​a​l​l
-		 */
-		pushNotifications: string
 		/**
 		 * A​l​l
 		 */
@@ -8721,14 +8375,6 @@ type RootTranslation = {
 		 */
 		btcBalanceWarning: RequiredParams<'balance'>
 		/**
-		 * R​e​g​i​s​t​e​r​ ​t​o​ ​s​e​c​u​r​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t
-		 */
-		secureYourAccount: string
-		/**
-		 * T​a​p​ ​t​o​ ​a​d​d
-		 */
-		tapToAdd: string
-		/**
 		 * T​a​p​ ​t​o​ ​a​d​d​ ​e​m​a​i​l
 		 */
 		tapToAddEmail: string
@@ -8744,10 +8390,6 @@ type RootTranslation = {
 		 * E​m​a​i​l​ ​d​e​l​e​t​e​d​ ​s​u​c​c​e​s​s​f​u​l​l​y
 		 */
 		emailDeletedSuccessfully: string
-		/**
-		 * U​n​v​e​r​i​f​i​e​d​ ​e​m​a​i​l​s​ ​c​a​n​'​t​ ​b​e​ ​u​s​e​d​ ​t​o​ ​l​o​g​i​n​.​ ​Y​o​u​ ​s​h​o​u​l​d​ ​r​e​-​v​e​r​i​f​y​ ​y​o​u​r​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​.
-		 */
-		unverifiedEmailAdvice: string
 		/**
 		 * D​e​l​e​t​e​ ​e​m​a​i​l
 		 */
@@ -8765,26 +8407,6 @@ type RootTranslation = {
 		 */
 		deletePhonePromptContent: string
 		/**
-		 * A​d​d​ ​a​n​ ​e​m​a​i​l​ ​f​i​r​s​t
-		 */
-		addEmailFirst: string
-		/**
-		 * A​d​d​ ​a​ ​p​h​o​n​e​ ​f​i​r​s​t
-		 */
-		addPhoneFirst: string
-		/**
-		 * P​h​o​n​e​ ​n​u​m​b​e​r​ ​(​f​o​r​ ​l​o​g​i​n​)
-		 */
-		phoneNumberAuthentication: string
-		/**
-		 * E​m​a​i​l​ ​(​f​o​r​ ​l​o​g​i​n​)
-		 */
-		emailAuthentication: string
-		/**
-		 * R​e​m​o​v​e​ ​p​h​o​n​e
-		 */
-		removePhone: string
-		/**
 		 * R​e​m​o​v​e​ ​e​m​a​i​l
 		 */
 		removeEmail: string
@@ -8792,14 +8414,6 @@ type RootTranslation = {
 		 * E​m​a​i​l​ ​i​s​ ​u​n​v​e​r​i​f​i​e​d
 		 */
 		unverified: string
-		/**
-		 * S​e​c​u​r​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​b​y​ ​v​e​r​i​f​y​i​n​g​ ​y​o​u​r​ ​e​m​a​i​l​.
-		 */
-		unverifiedContent: string
-		/**
-		 * C​o​n​f​i​r​m​ ​e​m​a​i​l
-		 */
-		confirmEmail: string
 		/**
 		 * Y​o​u​r​ ​e​m​a​i​l​ ​i​s​ ​u​n​v​e​r​i​f​i​e​d
 		 */
@@ -8820,10 +8434,6 @@ type RootTranslation = {
 		 * C​o​p​i​e​d​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​I​D​ ​t​o​ ​c​l​i​p​b​o​a​r​d
 		 */
 		copiedAccountId: string
-		/**
-		 * Y​o​u​r​ ​A​c​c​o​u​n​t​ ​I​D
-		 */
-		yourAccountId: string
 		/**
 		 * A​c​c​o​u​n​t​ ​I​D
 		 */
@@ -9362,10 +8972,6 @@ type RootTranslation = {
 		 */
 		title: string
 		/**
-		 * R​e​c​e​n​t​ ​t​r​a​n​s​a​c​t​i​o​n​s
-		 */
-		recentTransactions: string
-		/**
 		 * T​r​a​n​s​a​c​t​i​o​n​ ​H​i​s​t​o​r​y
 		 */
 		transactionHistoryTitle: string
@@ -9375,10 +8981,6 @@ type RootTranslation = {
 		 * T​r​a​n​s​f​e​r
 		 */
 		title: string
-		/**
-		 * %​ ​t​o​ ​c​o​n​v​e​r​t
-		 */
-		percentageToConvert: string
 	}
 	UpgradeAccountModal: {
 		/**
@@ -9386,39 +8988,14 @@ type RootTranslation = {
 		 */
 		title: string
 		/**
-		 * B​a​c​k​ ​u​p​ ​y​o​u​r​ ​f​u​n​d​s
-		 */
-		backUpFunds: string
-		/**
-		 * I​n​c​r​e​a​s​e​ ​y​o​u​r​ ​t​r​a​n​s​a​c​t​i​o​n​ ​l​i​m​i​t​s
-		 */
-		higherLimits: string
-		/**
 		 * R​e​c​e​i​v​e​ ​b​i​t​c​o​i​n​ ​o​n​c​h​a​i​n
 		 */
 		receiveOnchain: string
-		/**
-		 * Q​u​i​c​k​ ​a​n​d​ ​e​a​s​y​ ​p​h​o​n​e​ ​n​u​m​b​e​r​ ​v​e​r​i​f​i​c​a​t​i​o​n
-		 */
-		onlyAPhoneNumber: string
-		/**
-		 * L​e​t​'​s​ ​g​o​!
-		 */
-		letsGo: string
-		/**
-		 * S​t​a​y​ ​i​n​ ​t​r​i​a​l​ ​m​o​d​e
-		 */
-		stayInTrialMode: string
 		/**
 		 * U​p​g​r​a​d​e​ ​t​o​ ​L​e​v​e​l​ ​{​l​e​v​e​l​}
 		 * @param {number} level
 		 */
 		upgradeToLevel: RequiredParams<'level'>
-		/**
-		 * S​e​t​ ​u​p​ ​L​e​v​e​l​ ​{​l​e​v​e​l​}​ ​a​c​c​o​u​n​t
-		 * @param {number} level
-		 */
-		setUpLevelAccount: RequiredParams<'level'>
 	}
 	SetAddressModal: {
 		/**
@@ -9488,17 +9065,9 @@ type RootTranslation = {
 		 */
 		before: string
 		/**
-		 * W​h​y​ ​s​h​o​u​l​d​ ​I​ ​c​a​r​e​?
-		 */
-		care: string
-		/**
 		 * I​ ​d​o​n​'​t​ ​m​e​a​n​ ​t​o​ ​b​a​d​g​e​r​ ​y​o​u​,​ ​b​u​t​ ​t​h​e​r​e​'​s​ ​l​o​t​ ​m​o​r​e​ ​t​o​ ​l​e​a​r​n​,​ ​d​i​g​ ​i​n​.​.​.
 		 */
 		learn: string
-		/**
-		 * L​e​a​r​n​ ​t​o​ ​E​a​r​n
-		 */
-		learnToEarn: string
 	}
 	PhoneLoginInitiateScreen: {
 		/**
@@ -9509,10 +9078,6 @@ type RootTranslation = {
 		 * E​n​t​e​r​ ​y​o​u​r​ ​p​h​o​n​e​ ​n​u​m​b​e​r​,​ ​a​n​d​ ​w​e​'​l​l​ ​t​e​x​t​ ​y​o​u​ ​a​n​ ​a​c​c​e​s​s​ ​c​o​d​e​.
 		 */
 		header: string
-		/**
-		 * V​e​r​i​f​y​ ​y​o​u​ ​a​r​e​ ​h​u​m​a​n
-		 */
-		headerVerify: string
 		/**
 		 * S​o​m​e​t​h​i​n​g​ ​w​e​n​t​ ​w​r​o​n​g​ ​v​e​r​i​f​y​i​n​g​ ​y​o​u​ ​a​r​e​ ​h​u​m​a​n​,​ ​p​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
 		 */
@@ -9778,10 +9343,6 @@ type RootTranslation = {
 		 */
 		header: string
 		/**
-		 * V​e​r​i​f​y​ ​y​o​u​ ​a​r​e​ ​h​u​m​a​n
-		 */
-		headerVerify: string
-		/**
 		 * S​o​m​e​t​h​i​n​g​ ​w​e​n​t​ ​w​r​o​n​g​ ​r​e​q​u​e​s​t​i​n​g​ ​t​h​e​ ​p​h​o​n​e​ ​c​o​d​e​,​ ​p​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
 		 */
 		errorRequestingCode: string
@@ -9964,10 +9525,6 @@ type RootTranslation = {
 		 */
 		blinkUser: string
 		/**
-		 * A​n​o​n​y​m​o​u​s
-		 */
-		anonymous: string
-		/**
 		 * A​n​o​n​ ​u​s​e​r
 		 */
 		anonymousUser: string
@@ -9988,10 +9545,6 @@ type RootTranslation = {
 		 */
 		activateWallet: string
 		/**
-		 * A​m​o​u​n​t​ ​i​s​ ​r​e​q​u​i​r​e​d
-		 */
-		amountRequired: string
-		/**
 		 * B​a​c​k
 		 */
 		back: string
@@ -10003,10 +9556,6 @@ type RootTranslation = {
 		 * B​a​n​k
 		 */
 		bank: string
-		/**
-		 * C​a​s​h​ ​A​c​c​o​u​n​t
-		 */
-		bankAccount: string
 		/**
 		 * {​b​a​n​k​N​a​m​e​}​ ​A​d​v​i​c​e
 		 * @param {string} bankName
@@ -10214,10 +9763,6 @@ type RootTranslation = {
 		 */
 		or: string
 		/**
-		 * O​p​e​n​ ​W​a​l​l​e​t
-		 */
-		openWallet: string
-		/**
 		 * O​n​c​h​a​i​n
 		 */
 		onchain: string
@@ -10273,10 +9818,6 @@ type RootTranslation = {
 		 * S​e​n​d
 		 */
 		send: string
-		/**
-		 * s​e​t​ ​a​n​ ​a​m​o​u​n​t
-		 */
-		setAnAmount: string
 		/**
 		 * S​h​a​r​e
 		 */
@@ -10346,10 +9887,6 @@ type RootTranslation = {
 		 */
 		username: string
 		/**
-		 * U​s​e​r​n​a​m​e​ ​i​s​ ​r​e​q​u​i​r​e​d
-		 */
-		usernameRequired: string
-		/**
 		 * B​a​c​k​u​p​/​u​p​g​r​a​d​e​ ​a​c​c​o​u​n​t
 		 */
 		backupAccount: string
@@ -10377,14 +9914,6 @@ type RootTranslation = {
 		 * T​h​i​s​ ​m​o​n​t​h
 		 */
 		thisMonth: string
-		/**
-		 * P​r​e​v​i​o​u​s​ ​m​o​n​t​h​s
-		 */
-		prevMonths: string
-		/**
-		 * T​h​e​r​e​ ​w​a​s​ ​a​ ​p​r​o​b​l​e​m​ ​w​i​t​h​ ​y​o​u​r​ ​r​e​q​u​e​s​t​.​ ​P​l​e​a​s​e​ ​r​e​t​r​y​ ​i​n​ ​o​n​e​ ​m​i​n​u​t​e​.​ ​I​f​ ​t​h​e​ ​p​r​o​b​l​e​m​ ​p​e​r​s​i​s​t​,​ ​w​e​ ​r​e​c​o​m​m​e​n​d​ ​t​h​a​t​ ​y​o​u​ ​l​o​g​ ​o​u​t​ ​a​n​d​ ​l​o​g​ ​b​a​c​k​ ​i​n​.​ ​Y​o​u​ ​c​a​n​ ​l​o​g​ ​o​u​t​ ​b​y​ ​g​o​i​n​g​ ​i​n​t​o​ ​S​e​t​t​i​n​g​s​ ​>​ ​A​c​c​o​u​n​t​ ​>​ ​L​o​g​ ​o​u​t
-		 */
-		problemMaybeReauth: string
 		/**
 		 * W​a​r​n​i​n​g
 		 */
@@ -10529,14 +10058,6 @@ type RootTranslation = {
 		 */
 		unexpectedError: string
 		/**
-		 * P​l​e​a​s​e​ ​r​e​s​t​a​r​t​ ​t​h​e​ ​a​p​p​l​i​c​a​t​i​o​n​.
-		 */
-		restartApp: string
-		/**
-		 * I​f​ ​p​r​o​b​l​e​m​ ​p​e​r​s​i​s​t​s​ ​c​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​.
-		 */
-		problemPersists: string
-		/**
 		 * S​o​r​r​y​ ​w​e​ ​a​p​p​e​a​r​ ​t​o​ ​b​e​ ​h​a​v​i​n​g​ ​i​s​s​u​e​s​ ​l​o​a​d​i​n​g​ ​t​h​e​ ​a​p​p​l​i​c​a​t​i​o​n​ ​d​a​t​a​.​ ​ ​I​f​ ​p​r​o​b​l​e​m​s​ ​p​e​r​s​i​s​t​ ​p​l​e​a​s​e​ ​c​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​.
 		 */
 		fatalError: string
@@ -10648,11 +10169,6 @@ type RootTranslation = {
 		 */
 		deleteAccountConfirmation: string
 		/**
-		 * H​e​y​ ​t​h​e​r​e​!​,​ ​p​l​e​a​s​e​ ​c​l​o​s​e​ ​m​y​ ​a​c​c​o​u​n​t​.​ ​M​y​ ​p​h​o​n​e​ ​n​u​m​b​e​r​ ​i​s​ ​{​p​h​o​n​e​N​u​m​b​e​r​}​.
-		 * @param {string} phoneNumber
-		 */
-		deleteAccountFromPhone: RequiredParams<'phoneNumber'>
-		/**
 		 * S​o​m​e​t​h​i​n​g​ ​w​e​n​t​ ​w​r​o​n​g​.​ ​C​o​n​t​a​c​t​ ​{​e​m​a​i​l​}​ ​f​o​r​ ​f​u​r​t​h​e​r​ ​a​s​s​i​s​t​a​n​c​e​.
 		 * @param {string} email
 		 */
@@ -10693,24 +10209,6 @@ type RootTranslation = {
 		 */
 		exportLogsError: string
 	}
-	lnurl: {
-		/**
-		 * Y​o​u​ ​c​a​n​'​t​ ​s​e​n​d​ ​m​o​r​e​ ​t​h​a​n​ ​m​a​x​ ​a​m​o​u​n​t
-		 */
-		overLimit: string
-		/**
-		 * Y​o​u​ ​c​a​n​'​t​ ​s​e​n​d​ ​l​e​s​s​ ​t​h​a​n​ ​m​i​n​ ​a​m​o​u​n​t
-		 */
-		underLimit: string
-		/**
-		 * C​o​m​m​e​n​t​ ​r​e​q​u​i​r​e​d
-		 */
-		commentRequired: string
-		/**
-		 * V​i​e​w​ ​P​r​i​n​t​a​b​l​e​ ​V​e​r​s​i​o​n
-		 */
-		viewPrintable: string
-	}
 	DisplayCurrencyScreen: {
 		/**
 		 * E​r​r​o​r​ ​l​o​a​d​i​n​g​ ​l​i​s​t​ ​o​f​ ​c​u​r​r​e​n​c​i​e​s
@@ -10718,10 +10216,6 @@ type RootTranslation = {
 		errorLoading: string
 	}
 	AmountInputScreen: {
-		/**
-		 * E​n​t​e​r​ ​A​m​o​u​n​t
-		 */
-		enterAmount: string
 		/**
 		 * S​e​t​ ​A​m​o​u​n​t
 		 */
@@ -10776,12 +10270,6 @@ type RootTranslation = {
 		switchToWallet: RequiredParams<'wallet'>
 	}
 	AppUpdate: {
-		/**
-		 * I​ ​n​e​e​d​ ​t​o​ ​u​p​d​a​t​e​ ​m​y​ ​a​p​p​ ​t​o​ ​t​h​e​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n​.​ ​I​'​m​ ​u​s​i​n​g​ ​t​h​e​ ​{​o​s​}​ ​a​p​p​ ​w​i​t​h​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​.
-		 * @param {string} os
-		 * @param {string} version
-		 */
-		needToUpdateSupportMessage: RequiredParams<'os' | 'version'>
 		/**
 		 * T​h​i​s​ ​m​o​b​i​l​e​ ​v​e​r​s​i​o​n​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​s​u​p​p​o​r​t​e​d
 		 */
@@ -10855,10 +10343,6 @@ type RootTranslation = {
 			grow: string
 		}
 		/**
-		 * Y​o​u​r​ ​c​i​r​c​l​e​s​ ​g​r​o​w​ ​a​s​ ​y​o​u​ ​w​e​l​c​o​m​e​ ​p​e​o​p​l​e​ ​t​o​ ​B​l​i​n​k​ ​–​ ​k​e​e​p​ ​g​o​i​n​g​!
-		 */
-		circlesGrowingKeepGoing: string
-		/**
 		 * p​o​i​n​t​s
 		 */
 		points: string
@@ -10866,10 +10350,6 @@ type RootTranslation = {
 		 * Y​o​u​r​ ​i​n​n​e​r​ ​c​i​r​c​l​e​ ​g​r​o​w​s​ ​w​h​e​n​ ​y​o​u​ ​s​e​n​d​ ​a​ ​B​l​i​n​k​ ​u​s​e​r​ ​t​h​e​i​r​ ​f​i​r​s​t​ ​s​a​t​s​!
 		 */
 		innerCircleGrow: string
-		/**
-		 * C​a​l​c​u​l​a​t​i​n​g​ ​y​o​u​r​ ​c​i​r​c​l​e​s​.​.​.
-		 */
-		calculatingYourCircles: string
 		/**
 		 * Y​o​u​'​r​e​ ​d​r​i​v​i​n​g​ ​B​i​t​c​o​i​n​ ​a​d​o​p​t​i​o​n​ ​w​i​t​h​ ​B​l​i​n​k​,​ ​k​e​e​p​ ​i​t​ ​u​p​!
 		 */
@@ -10907,14 +10387,6 @@ type RootTranslation = {
 		 * p​e​o​p​l​e​ ​w​e​l​c​o​m​e​d​ ​b​y​ ​m​y​ ​c​i​r​c​l​e
 		 */
 		peopleWelcomedByMyCircle: string
-		/**
-		 * Y​o​u​r​ ​S​p​h​e​r​e
-		 */
-		yourSphere: string
-		/**
-		 * M​y​ ​S​p​h​e​r​e
-		 */
-		mySphere: string
 		/**
 		 * Y​o​u​'​r​e​ ​#​{​t​h​i​s​M​o​n​t​h​R​a​n​k​}​ ​t​h​i​s​ ​m​o​n​t​h​ ​a​n​d​ ​#​{​a​l​l​T​i​m​e​R​a​n​k​}​ ​a​l​l​ ​t​i​m​e​!
 		 * @param {number} allTimeRank
@@ -11327,10 +10799,6 @@ type RootTranslation = {
 			 * F​r​o​z​e​n
 			 */
 			statusFrozen: string
-			/**
-			 * I​n​a​c​t​i​v​e
-			 */
-			statusInactive: string
 			/**
 			 * C​a​n​c​e​l​l​e​d
 			 */
@@ -12220,10 +11688,6 @@ type RootTranslation = {
 				title: string
 				steps: {
 					/**
-					 * C​u​r​r​e​n​t​ ​P​I​N
-					 */
-					currentPin: string
-					/**
 					 * N​e​w​ ​P​I​N
 					 */
 					newPin: string
@@ -12232,14 +11696,6 @@ type RootTranslation = {
 					 */
 					confirm: string
 				}
-				/**
-				 * E​n​t​e​r​ ​c​u​r​r​e​n​t​ ​P​I​N
-				 */
-				enterCurrentPin: string
-				/**
-				 * P​l​e​a​s​e​ ​e​n​t​e​r​ ​y​o​u​r​ ​c​u​r​r​e​n​t​ ​4​-​d​i​g​i​t​ ​P​I​N​ ​t​o​ ​c​o​n​t​i​n​u​e​.
-				 */
-				enterCurrentPinSubtitle: string
 				/**
 				 * E​n​t​e​r​ ​n​e​w​ ​P​I​N
 				 */
@@ -12252,14 +11708,6 @@ type RootTranslation = {
 				 * V​e​r​i​f​y​ ​y​o​u​r​ ​i​d​e​n​t​i​t​y​ ​t​o​ ​c​h​a​n​g​e​ ​P​I​N
 				 */
 				biometricDescription: string
-				/**
-				 * P​I​N​ ​c​h​a​n​g​e​d
-				 */
-				pinChangedTitle: string
-				/**
-				 * Y​o​u​r​ ​P​I​N​ ​h​a​s​ ​b​e​e​n​ ​c​h​a​n​g​e​d​ ​s​u​c​c​e​s​s​f​u​l​l​y​.
-				 */
-				pinChangedSubtitle: string
 				/**
 				 * P​I​N​ ​h​a​s​ ​b​e​e​n​ ​c​h​a​n​g​e​d​ ​s​u​c​c​e​s​s​f​u​l​l​y
 				 */
@@ -13823,14 +13271,6 @@ type RootTranslation = {
 		 */
 		selfCustodialDisabled: string
 		/**
-		 * C​o​m​i​n​g​ ​s​o​o​n
-		 */
-		restoreComingSoonTitle: string
-		/**
-		 * R​e​s​t​o​r​e​ ​f​l​o​w​ ​w​i​l​l​ ​b​e​ ​a​v​a​i​l​a​b​l​e​ ​i​n​ ​a​ ​f​u​t​u​r​e​ ​u​p​d​a​t​e​.
-		 */
-		restoreComingSoonDescription: string
-		/**
 		 * F​a​i​l​e​d​ ​t​o​ ​c​r​e​a​t​e​ ​w​a​l​l​e​t​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
 		 */
 		createFailed: string
@@ -13946,10 +13386,6 @@ type RootTranslation = {
 		 * R​e​s​t​o​r​i​n​g​ ​y​o​u​r​ ​w​a​l​l​e​t​.​.​.
 		 */
 		restoring: string
-		/**
-		 * W​a​l​l​e​t​ ​r​e​s​t​o​r​e​d​ ​s​u​c​c​e​s​s​f​u​l​l​y
-		 */
-		restoreSuccess: string
 		/**
 		 * F​a​i​l​e​d​ ​t​o​ ​r​e​s​t​o​r​e​ ​w​a​l​l​e​t​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
 		 */
@@ -14476,11 +13912,6 @@ type RootTranslation = {
 		 */
 		claim: string
 		/**
-		 * C​l​a​i​m​ ​(​m​a​x​ ​f​e​e​:​ ​{​f​e​e​}​ ​s​a​t​s​)
-		 * @param {unknown} fee
-		 */
-		claimWithFee: RequiredParams<'fee'>
-		/**
 		 * C​l​a​i​m​i​n​g​.​.​.
 		 */
 		claiming: string
@@ -14488,10 +13919,6 @@ type RootTranslation = {
 		 * R​e​f​u​n​d
 		 */
 		refund: string
-		/**
-		 * R​e​f​u​n​d​i​n​g​.​.​.
-		 */
-		refunding: string
 		/**
 		 * W​a​i​t​i​n​g​ ​f​o​r​ ​c​o​n​f​i​r​m​a​t​i​o​n​s​.​.​.
 		 */
@@ -14809,21 +14236,9 @@ export type TranslationFunctions = {
 		 */
 		yourLightningAddress: () => LocalizedString
 		/**
-		 * You won't be able to change your {bankName} address after it's set.
-		 */
-		notAbleToChange: (arg: { bankName: string }) => LocalizedString
-		/**
-		 * This {bankName} address is already taken.
-		 */
-		addressNotAvailable: (arg: { bankName: string }) => LocalizedString
-		/**
 		 * Something went wrong. Please try again later.
 		 */
 		somethingWentWrong: () => LocalizedString
-		/**
-		 * For merchants
-		 */
-		merchantTitle: () => LocalizedString
 		/**
 		 * Your Lightning Cash Register
 		 */
@@ -15027,10 +14442,6 @@ export type TranslationFunctions = {
 		 */
 		transfer: () => LocalizedString
 		/**
-		 * % to convert
-		 */
-		percentageToConvert: () => LocalizedString
-		/**
 		 * Review transfer
 		 */
 		reviewTransfer: () => LocalizedString
@@ -15044,10 +14455,6 @@ export type TranslationFunctions = {
 		 * Confirm transfer
 		 */
 		title: () => LocalizedString
-		/**
-		 * You're converting
-		 */
-		youreConverting: () => LocalizedString
 		/**
 		 * Receiving Balance
 		 */
@@ -21218,21 +20625,9 @@ export type TranslationFunctions = {
 		 */
 		loginOrRestore: () => LocalizedString
 		/**
-		 * Log back in with
-		 */
-		logBackInWith: () => LocalizedString
-		/**
 		 * Wallet powered by Blink
 		 */
 		headline: () => LocalizedString
-		/**
-		 * Start with a trial account
-		 */
-		startTrialAccount: () => LocalizedString
-		/**
-		 * Start with trial account
-		 */
-		startWithTrialAccount: () => LocalizedString
 		/**
 		 * Register phone account
 		 */
@@ -21245,27 +20640,11 @@ export type TranslationFunctions = {
 		 * Unfortunately, we were unable to create your trial account. Try again later or create an account with a phone number.
 		 */
 		trialAccountCreationFailedMessage: () => LocalizedString
-		/**
-		 * Trial account has limits
-		 */
-		trialAccountHasLimits: () => LocalizedString
 		trialAccountLimits: {
 			/**
 			 * Upgrade for more benefits
 			 */
 			modalTitle: () => LocalizedString
-			/**
-			 * No backup option
-			 */
-			noBackup: () => LocalizedString
-			/**
-			 * Reduced daily sending limit
-			 */
-			sendingLimit: () => LocalizedString
-			/**
-			 * No receiving bitcoin onchain
-			 */
-			noOnchain: () => LocalizedString
 			/**
 			 * Recover funds by SMS or email
 			 */
@@ -21430,17 +20809,9 @@ export type TranslationFunctions = {
 		 */
 		placeCategory: () => LocalizedString
 		/**
-		 * Choose a category
-		 */
-		placeCategoryHint: () => LocalizedString
-		/**
 		 * Location
 		 */
 		placeLocation: () => LocalizedString
-		/**
-		 * Change
-		 */
-		changeLocation: () => LocalizedString
 		/**
 		 * New places go to BTC Map. Its community reviews and maintains everything on the map.
 		 */
@@ -21546,10 +20917,6 @@ export type TranslationFunctions = {
 	Tap to update now
 		 */
 		updateAvailable: () => LocalizedString
-		/**
-		 * We use the Lightning Network.
-		 */
-		useLightning: () => LocalizedString
 		/**
 		 * Balances
 		 */
@@ -21683,10 +21050,6 @@ export type TranslationFunctions = {
 		 */
 		enterAmountFirst: () => LocalizedString
 		/**
-		 * Do you want to activate notifications to be notified when the payment has arrived?
-		 */
-		activateNotifications: () => LocalizedString
-		/**
 		 * Invoice has been copied in the clipboard
 		 */
 		copyClipboard: () => LocalizedString
@@ -21698,18 +21061,6 @@ export type TranslationFunctions = {
 		 * Lightning address has been copied in the clipboard
 		 */
 		copyClipboardPaycode: () => LocalizedString
-		/**
-		 * This invoice has been paid
-		 */
-		invoicePaid: () => LocalizedString
-		/**
-		 * set a note
-		 */
-		setNote: () => LocalizedString
-		/**
-		 * Tap QR Code to Copy
-		 */
-		tapQrCodeCopy: () => LocalizedString
 		/**
 		 * Receive Bitcoin
 		 */
@@ -21767,41 +21118,13 @@ export type TranslationFunctions = {
 		 */
 		expiresIn: () => LocalizedString
 		/**
-		 * Update Invoice
-		 */
-		updateInvoice: () => LocalizedString
-		/**
-		 * Flexible Amount Invoice
-		 */
-		flexibleAmountInvoice: () => LocalizedString
-		/**
 		 * Copy Address
 		 */
 		copyAddress: () => LocalizedString
 		/**
-		 * Share Address
-		 */
-		shareAddress: () => LocalizedString
-		/**
-		 * Generating Invoice
-		 */
-		generatingInvoice: () => LocalizedString
-		/**
 		 * Regenerate Invoice
 		 */
 		regenerateInvoice: () => LocalizedString
-		/**
-		 * Use a Bitcoin onchain address
-		 */
-		useABitcoinOnchainAddress: () => LocalizedString
-		/**
-		 * Use a Lightning Invoice
-		 */
-		useALightningInvoice: () => LocalizedString
-		/**
-		 * Set a Note
-		 */
-		setANote: () => LocalizedString
 		/**
 		 * Invoice Amount
 		 */
@@ -21826,60 +21149,12 @@ export type TranslationFunctions = {
 		 * Set your username to accept via Paycode QR (LNURL) and Lightning Address
 		 */
 		setUsernameToAcceptViaPaycode: () => LocalizedString
-		/**
-		 * Single Use
-		 */
-		singleUse: () => LocalizedString
-		/**
-		 * Expired Invoice
-		 */
-		invoiceExpired: () => LocalizedString
 		invoiceValidity: {
-			/**
-			 * Valid for 1 day
-			 */
-			validFor1Day: () => LocalizedString
-			/**
-			 * Valid for next {duration}
-			 */
-			validForNext: (arg: { duration: string }) => LocalizedString
-			/**
-			 * Valid before {time}
-			 */
-			validBefore: (arg: { time: string }) => LocalizedString
 			/**
 			 * Expires in {duration}
 			 */
 			expiresIn: (arg: { duration: string }) => LocalizedString
-			/**
-			 * Expires now
-			 */
-			expiresNow: () => LocalizedString
 		}
-		/**
-		 * Invoice has been paid
-		 */
-		invoiceHasBeenPaid: () => LocalizedString
-		/**
-		 * Bitcoin Onchain Address
-		 */
-		btcOnChainAddress: () => LocalizedString
-		/**
-		 * Receive via Lightning
-		 */
-		receiveViaInvoice: () => LocalizedString
-		/**
-		 * Receive via Paycode
-		 */
-		receiveViaPaycode: () => LocalizedString
-		/**
-		 * Receive via Onchain
-		 */
-		receiveViaOnchain: () => LocalizedString
-		/**
-		 * Paycode / LNURL
-		 */
-		payCodeOrLNURL: () => LocalizedString
 		/**
 		 * You can't receive zero sats. Please enter an amount corresponding to 1 or more sats.
 		 */
@@ -21916,10 +21191,6 @@ export type TranslationFunctions = {
 		 * Amounts below {minSats} SAT / {minFiat} can't be converted to Dollar automatically. You'll receive Bitcoin instead.
 		 */
 		autoConvertMinAmount: (arg: { minFiat: string, minSats: number }) => LocalizedString
-		/**
-		 * Payment received but the conversion failed.
-		 */
-		autoConvertFailed: () => LocalizedString
 		/**
 		 * Please wait until the conversion is done
 		 */
@@ -22037,14 +21308,6 @@ export type TranslationFunctions = {
 		 */
 		unableToOpenSettings: () => LocalizedString
 		/**
-		 * We found:
-
-	{found}
-
-	 is not currently supported
-		 */
-		invalidContentLnurl: (arg: { found: string }) => LocalizedString
-		/**
 		 * We don't have permissions to access the image library.  Please check app settings for your platform.
 		 */
 		imageLibraryPermissionsNotGranted: () => LocalizedString
@@ -22070,12 +21333,6 @@ export type TranslationFunctions = {
 		 * Please register at least one biometric sensor in order to use biometric based authentication.
 		 */
 		biometryNotEnrolled: () => LocalizedString
-		/**
-		 * Hides your balance on the home screen when the app starts, so you don't reveal it to anyone looking at your screen.
-
-	You can still see your balance by tapping on the main amount in the header of your home screen.
-		 */
-		hideBalanceDescription: () => LocalizedString
 		/**
 		 * Always hide balance
 		 */
@@ -22151,41 +21408,13 @@ export type TranslationFunctions = {
 		 */
 		amountLabel: () => LocalizedString
 		/**
-		 * Confirm payment
-		 */
-		confirmPayment: () => LocalizedString
-		/**
-		 * Do you want to confirm this payment?
-		 */
-		confirmPaymentQuestion: () => LocalizedString
-		/**
-		 * To:
-		 */
-		destinationLabel: () => LocalizedString
-		/**
 		 * Fee
 		 */
 		feeLabel: () => LocalizedString
 		/**
-		 * Note:
-		 */
-		memoLabel: () => LocalizedString
-		/**
-		 * Payments are final.
-		 */
-		paymentFinal: () => LocalizedString
-		/**
-		 * Your bitcoin price is old and was last updated {timePeriod} ago. Please restart the app before making a payment.
-		 */
-		stalePrice: (arg: { timePeriod: unknown }) => LocalizedString
-		/**
 		 * Confirm Payment
 		 */
 		title: () => LocalizedString
-		/**
-		 * Total:
-		 */
-		totalLabel: () => LocalizedString
 		/**
 		 * Total exceeds your balance of {balance}
 		 */
@@ -22274,12 +21503,6 @@ export type TranslationFunctions = {
 		 * Your balance is too small to cover the fee.
 		 */
 		sendAllBalanceTooLow: () => LocalizedString
-		/**
-		 * Payment already attempted.
-
-	If you want to send this payment again, start from scratch.
-		 */
-		paymentAlreadyAttempted: () => LocalizedString
 		/**
 		 * Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you.
 		 */
@@ -22393,16 +21616,6 @@ export type TranslationFunctions = {
 	}
 	SendBitcoinDestinationScreen: {
 		/**
-		 * {bankName} usernames are now {bankName} addresses.
-		 */
-		usernameNowAddress: (arg: { bankName: string }) => LocalizedString
-		/**
-		 * When you enter a {bankName} username, we will add "@{lnDomain}" to it (e.g maria@{lnDomain}) to make it an address. Your username is now a {bankName} address too.
-
-	Go to your {bankName} address page from your Settings to learn how to use it or to share it to receive payments.
-		 */
-		usernameNowAddressInfo: (arg: { bankName: string, lnDomain: string }) => LocalizedString
-		/**
 		 * Enter a valid destination
 		 */
 		enterValidDestination: () => LocalizedString
@@ -22484,10 +21697,6 @@ export type TranslationFunctions = {
 			 */
 			body1: (arg: { bankName: string }) => LocalizedString
 			/**
-			 * not a username from another wallet.
-			 */
-			bold2bold: () => LocalizedString
-			/**
 			 * Otherwise, the money will go to a {bankName} Account that has the “{lnAddress}” address.
 	
 		Check the spelling of the first part of the address as well. e.g. jackie and jack1e are 2 different addresses
@@ -22511,10 +21720,6 @@ export type TranslationFunctions = {
 		 */
 		clipboardError: () => LocalizedString
 		/**
-		 * Pasted from clipboard
-		 */
-		pastedClipboardSuccess: () => LocalizedString
-		/**
 		 * Enter a valid mobile number
 		 */
 		invalidPhoneNumber: () => LocalizedString
@@ -22534,10 +21739,6 @@ export type TranslationFunctions = {
 		empty: () => LocalizedString
 	}
 	SendBitcoinScreen: {
-		/**
-		 * Transaction should be submitted to mempool
-		 */
-		willBeSentToMempoolBy: () => LocalizedString
 		/**
 		 * Amount
 		 */
@@ -22607,14 +21808,6 @@ export type TranslationFunctions = {
 		 */
 		recipientWrongAmountTitle: () => LocalizedString
 		/**
-		 * Upgrade your account to increase your limit
-		 */
-		upgradeAccountToIncreaseLimit: () => LocalizedString
-		/**
-		 * Amount is required
-		 */
-		amountIsRequired: () => LocalizedString
-		/**
 		 * Cost
 		 */
 		cost: () => LocalizedString
@@ -22631,29 +21824,9 @@ export type TranslationFunctions = {
 		 */
 		fee: () => LocalizedString
 		/**
-		 * Calculation unsuccessful ⚠️
-		 */
-		feeCalculationUnsuccessful: () => LocalizedString
-		/**
 		 * Invoice or Address
 		 */
 		placeholder: () => LocalizedString
-		/**
-		 * Invalid username
-		 */
-		invalidUsername: () => LocalizedString
-		/**
-		 * This invoice doesn't have an amount, so you need to manually specify how much money you want to send
-		 */
-		noAmount: () => LocalizedString
-		/**
-		 * Payment has been sent
-	but is not confirmed yet
-
-	You can check the status
-	of the payment in Transactions
-		 */
-		notConfirmed: () => LocalizedString
 		/**
 		 * Note or label
 		 */
@@ -22712,30 +21885,6 @@ export type TranslationFunctions = {
 		 * Give it a moment, it should go through soon.
 		 */
 		pendingBody: () => LocalizedString
-		/**
-		 * Copy success message to clipboard
-		 */
-		copySuccessMessage: () => LocalizedString
-		/**
-		 * Open success URL in browser
-		 */
-		openSuccessUrl: () => LocalizedString
-		/**
-		 * Copy secret message to clipboard
-		 */
-		copySecretMessage: () => LocalizedString
-		/**
-		 * Message copied successfully
-		 */
-		copiedSuccessMessage: () => LocalizedString
-		/**
-		 * Secret message copied successfully
-		 */
-		copiedSecretMessage: () => LocalizedString
-		/**
-		 * Encrypted message. Waiting for payment confirmation.
-		 */
-		pendingDecryptionMessage: () => LocalizedString
 		/**
 		 * Send to
 		 */
@@ -22969,10 +22118,6 @@ export type TranslationFunctions = {
 		 */
 		staticQr: () => LocalizedString
 		/**
-		 * Your static QR code link has been copied
-		 */
-		staticQrCopied: () => LocalizedString
-		/**
 		 * Set by OS
 		 */
 		setByOs: () => LocalizedString
@@ -22996,10 +22141,6 @@ export type TranslationFunctions = {
 		 * Point of Sale
 		 */
 		pos: () => LocalizedString
-		/**
-		 * Your point of sale link has been copied
-		 */
-		posCopied: () => LocalizedString
 		/**
 		 * Create Lightning address
 		 */
@@ -23037,10 +22178,6 @@ export type TranslationFunctions = {
 		 */
 		custodialAccount: () => LocalizedString
 		/**
-		 * Tap to set username
-		 */
-		tapUserName: () => LocalizedString
-		/**
 		 * Notifications
 		 */
 		notifications: () => LocalizedString
@@ -23048,10 +22185,6 @@ export type TranslationFunctions = {
 		 * Settings
 		 */
 		title: () => LocalizedString
-		/**
-		 * Dark Mode
-		 */
-		darkMode: () => LocalizedString
 		/**
 		 * Mode: dark.
 		 */
@@ -23061,33 +22194,13 @@ export type TranslationFunctions = {
 		 */
 		setToLight: () => LocalizedString
 		/**
-		 * Mode: dark, (Default).
-		 */
-		darkDefault: () => LocalizedString
-		/**
-		 * Mode: light, (Default).
-		 */
-		lightDefault: () => LocalizedString
-		/**
 		 * Unable to export transactions to csv. Something went wrong. If issue persists please contact support.
 		 */
 		csvTransactionsError: () => LocalizedString
 		/**
-		 * To generate an lnurl address you must first set a username.  Do you want to set a username now?
-		 */
-		lnurlNoUsername: () => LocalizedString
-		/**
-		 * Lnurl address has been copied in the clipboard
-		 */
-		copyClipboardLnurl: () => LocalizedString
-		/**
 		 * Default receive
 		 */
 		defaultWallet: () => LocalizedString
-		/**
-		 * Rate us on {storeName}
-		 */
-		rateUs: (arg: { storeName: string }) => LocalizedString
 		/**
 		 * Theme
 		 */
@@ -23120,23 +22233,6 @@ export type TranslationFunctions = {
 		 * Log in or create account
 		 */
 		logInOrCreateAccount: () => LocalizedString
-		/**
-		 * Log out from this account
-		 */
-		logOutFromOneAccount: () => LocalizedString
-		/**
-		 * Are you sure you want to log out from this account?
-		 */
-		logoutOneAccountAlertTitle: () => LocalizedString
-		/**
-		 * You will be signed out from the session linked to {identifier}.
-	Make sure you have access to sign in again in the future.
-		 */
-		logoutOneAccountAlertContent: (arg: { identifier: string }) => LocalizedString
-		/**
-		 * I understand. Please log out.
-		 */
-		logoutOneAccountConfirm: () => LocalizedString
 		/**
 		 * Receive currency
 		 */
@@ -23177,10 +22273,6 @@ export type TranslationFunctions = {
 		 * Notification settings
 		 */
 		title: () => LocalizedString
-		/**
-		 * Enable all
-		 */
-		pushNotifications: () => LocalizedString
 		/**
 		 * All
 		 */
@@ -23387,14 +22479,6 @@ export type TranslationFunctions = {
 		 */
 		btcBalanceWarning: (arg: { balance: string }) => LocalizedString
 		/**
-		 * Register to secure your account
-		 */
-		secureYourAccount: () => LocalizedString
-		/**
-		 * Tap to add
-		 */
-		tapToAdd: () => LocalizedString
-		/**
 		 * Tap to add email
 		 */
 		tapToAddEmail: () => LocalizedString
@@ -23410,10 +22494,6 @@ export type TranslationFunctions = {
 		 * Email deleted successfully
 		 */
 		emailDeletedSuccessfully: () => LocalizedString
-		/**
-		 * Unverified emails can't be used to login. You should re-verify your email address.
-		 */
-		unverifiedEmailAdvice: () => LocalizedString
 		/**
 		 * Delete email
 		 */
@@ -23431,26 +22511,6 @@ export type TranslationFunctions = {
 		 */
 		deletePhonePromptContent: () => LocalizedString
 		/**
-		 * Add an email first
-		 */
-		addEmailFirst: () => LocalizedString
-		/**
-		 * Add a phone first
-		 */
-		addPhoneFirst: () => LocalizedString
-		/**
-		 * Phone number (for login)
-		 */
-		phoneNumberAuthentication: () => LocalizedString
-		/**
-		 * Email (for login)
-		 */
-		emailAuthentication: () => LocalizedString
-		/**
-		 * Remove phone
-		 */
-		removePhone: () => LocalizedString
-		/**
 		 * Remove email
 		 */
 		removeEmail: () => LocalizedString
@@ -23458,14 +22518,6 @@ export type TranslationFunctions = {
 		 * Email is unverified
 		 */
 		unverified: () => LocalizedString
-		/**
-		 * Secure your account by verifying your email.
-		 */
-		unverifiedContent: () => LocalizedString
-		/**
-		 * Confirm email
-		 */
-		confirmEmail: () => LocalizedString
 		/**
 		 * Your email is unverified
 		 */
@@ -23486,10 +22538,6 @@ export type TranslationFunctions = {
 		 * Copied your account ID to clipboard
 		 */
 		copiedAccountId: () => LocalizedString
-		/**
-		 * Your Account ID
-		 */
-		yourAccountId: () => LocalizedString
 		/**
 		 * Account ID
 		 */
@@ -24011,10 +23059,6 @@ export type TranslationFunctions = {
 		 */
 		title: () => LocalizedString
 		/**
-		 * Recent transactions
-		 */
-		recentTransactions: () => LocalizedString
-		/**
 		 * Transaction History
 		 */
 		transactionHistoryTitle: () => LocalizedString
@@ -24024,10 +23068,6 @@ export type TranslationFunctions = {
 		 * Transfer
 		 */
 		title: () => LocalizedString
-		/**
-		 * % to convert
-		 */
-		percentageToConvert: () => LocalizedString
 	}
 	UpgradeAccountModal: {
 		/**
@@ -24035,37 +23075,13 @@ export type TranslationFunctions = {
 		 */
 		title: () => LocalizedString
 		/**
-		 * Back up your funds
-		 */
-		backUpFunds: () => LocalizedString
-		/**
-		 * Increase your transaction limits
-		 */
-		higherLimits: () => LocalizedString
-		/**
 		 * Receive bitcoin onchain
 		 */
 		receiveOnchain: () => LocalizedString
 		/**
-		 * Quick and easy phone number verification
-		 */
-		onlyAPhoneNumber: () => LocalizedString
-		/**
-		 * Let's go!
-		 */
-		letsGo: () => LocalizedString
-		/**
-		 * Stay in trial mode
-		 */
-		stayInTrialMode: () => LocalizedString
-		/**
 		 * Upgrade to Level {level}
 		 */
 		upgradeToLevel: (arg: { level: number }) => LocalizedString
-		/**
-		 * Set up Level {level} account
-		 */
-		setUpLevelAccount: (arg: { level: number }) => LocalizedString
 	}
 	SetAddressModal: {
 		/**
@@ -24133,17 +23149,9 @@ export type TranslationFunctions = {
 		 */
 		before: () => LocalizedString
 		/**
-		 * Why should I care?
-		 */
-		care: () => LocalizedString
-		/**
 		 * I don't mean to badger you, but there's lot more to learn, dig in...
 		 */
 		learn: () => LocalizedString
-		/**
-		 * Learn to Earn
-		 */
-		learnToEarn: () => LocalizedString
 	}
 	PhoneLoginInitiateScreen: {
 		/**
@@ -24154,10 +23162,6 @@ export type TranslationFunctions = {
 		 * Enter your phone number, and we'll text you an access code.
 		 */
 		header: () => LocalizedString
-		/**
-		 * Verify you are human
-		 */
-		headerVerify: () => LocalizedString
 		/**
 		 * Something went wrong verifying you are human, please try again later.
 		 */
@@ -24417,10 +23421,6 @@ export type TranslationFunctions = {
 		 */
 		header: () => LocalizedString
 		/**
-		 * Verify you are human
-		 */
-		headerVerify: () => LocalizedString
-		/**
 		 * Something went wrong requesting the phone code, please try again later.
 		 */
 		errorRequestingCode: () => LocalizedString
@@ -24599,10 +23599,6 @@ export type TranslationFunctions = {
 		 */
 		blinkUser: () => LocalizedString
 		/**
-		 * Anonymous
-		 */
-		anonymous: () => LocalizedString
-		/**
 		 * Anon user
 		 */
 		anonymousUser: () => LocalizedString
@@ -24623,10 +23619,6 @@ export type TranslationFunctions = {
 		 */
 		activateWallet: () => LocalizedString
 		/**
-		 * Amount is required
-		 */
-		amountRequired: () => LocalizedString
-		/**
 		 * Back
 		 */
 		back: () => LocalizedString
@@ -24638,10 +23630,6 @@ export type TranslationFunctions = {
 		 * Bank
 		 */
 		bank: () => LocalizedString
-		/**
-		 * Cash Account
-		 */
-		bankAccount: () => LocalizedString
 		/**
 		 * {bankName} Advice
 		 */
@@ -24847,10 +23835,6 @@ export type TranslationFunctions = {
 		 */
 		or: () => LocalizedString
 		/**
-		 * Open Wallet
-		 */
-		openWallet: () => LocalizedString
-		/**
 		 * Onchain
 		 */
 		onchain: () => LocalizedString
@@ -24906,10 +23890,6 @@ export type TranslationFunctions = {
 		 * Send
 		 */
 		send: () => LocalizedString
-		/**
-		 * set an amount
-		 */
-		setAnAmount: () => LocalizedString
 		/**
 		 * Share
 		 */
@@ -24979,10 +23959,6 @@ export type TranslationFunctions = {
 		 */
 		username: () => LocalizedString
 		/**
-		 * Username is required
-		 */
-		usernameRequired: () => LocalizedString
-		/**
 		 * Backup/upgrade account
 		 */
 		backupAccount: () => LocalizedString
@@ -25010,14 +23986,6 @@ export type TranslationFunctions = {
 		 * This month
 		 */
 		thisMonth: () => LocalizedString
-		/**
-		 * Previous months
-		 */
-		prevMonths: () => LocalizedString
-		/**
-		 * There was a problem with your request. Please retry in one minute. If the problem persist, we recommend that you log out and log back in. You can log out by going into Settings > Account > Log out
-		 */
-		problemMaybeReauth: () => LocalizedString
 		/**
 		 * Warning
 		 */
@@ -25158,14 +24126,6 @@ export type TranslationFunctions = {
 		 */
 		unexpectedError: () => LocalizedString
 		/**
-		 * Please restart the application.
-		 */
-		restartApp: () => LocalizedString
-		/**
-		 * If problem persists contact support.
-		 */
-		problemPersists: () => LocalizedString
-		/**
 		 * Sorry we appear to be having issues loading the application data.  If problems persist please contact support.
 		 */
 		fatalError: () => LocalizedString
@@ -25270,10 +24230,6 @@ export type TranslationFunctions = {
 		 */
 		deleteAccountConfirmation: () => LocalizedString
 		/**
-		 * Hey there!, please close my account. My phone number is {phoneNumber}.
-		 */
-		deleteAccountFromPhone: (arg: { phoneNumber: string }) => LocalizedString
-		/**
 		 * Something went wrong. Contact {email} for further assistance.
 		 */
 		deleteAccountError: (arg: { email: string }) => LocalizedString
@@ -25313,24 +24269,6 @@ export type TranslationFunctions = {
 		 */
 		exportLogsError: () => LocalizedString
 	}
-	lnurl: {
-		/**
-		 * You can't send more than max amount
-		 */
-		overLimit: () => LocalizedString
-		/**
-		 * You can't send less than min amount
-		 */
-		underLimit: () => LocalizedString
-		/**
-		 * Comment required
-		 */
-		commentRequired: () => LocalizedString
-		/**
-		 * View Printable Version
-		 */
-		viewPrintable: () => LocalizedString
-	}
 	DisplayCurrencyScreen: {
 		/**
 		 * Error loading list of currencies
@@ -25338,10 +24276,6 @@ export type TranslationFunctions = {
 		errorLoading: () => LocalizedString
 	}
 	AmountInputScreen: {
-		/**
-		 * Enter Amount
-		 */
-		enterAmount: () => LocalizedString
 		/**
 		 * Set Amount
 		 */
@@ -25392,10 +24326,6 @@ export type TranslationFunctions = {
 		switchToWallet: (arg: { wallet: string }) => LocalizedString
 	}
 	AppUpdate: {
-		/**
-		 * I need to update my app to the latest version. I'm using the {os} app with version {version}.
-		 */
-		needToUpdateSupportMessage: (arg: { os: string, version: string }) => LocalizedString
 		/**
 		 * This mobile version is no longer supported
 		 */
@@ -25469,10 +24399,6 @@ export type TranslationFunctions = {
 			grow: () => LocalizedString
 		}
 		/**
-		 * Your circles grow as you welcome people to Blink – keep going!
-		 */
-		circlesGrowingKeepGoing: () => LocalizedString
-		/**
 		 * points
 		 */
 		points: () => LocalizedString
@@ -25480,10 +24406,6 @@ export type TranslationFunctions = {
 		 * Your inner circle grows when you send a Blink user their first sats!
 		 */
 		innerCircleGrow: () => LocalizedString
-		/**
-		 * Calculating your circles...
-		 */
-		calculatingYourCircles: () => LocalizedString
 		/**
 		 * You're driving Bitcoin adoption with Blink, keep it up!
 		 */
@@ -25521,14 +24443,6 @@ export type TranslationFunctions = {
 		 * people welcomed by my circle
 		 */
 		peopleWelcomedByMyCircle: () => LocalizedString
-		/**
-		 * Your Sphere
-		 */
-		yourSphere: () => LocalizedString
-		/**
-		 * My Sphere
-		 */
-		mySphere: () => LocalizedString
 		/**
 		 * You're #{thisMonthRank} this month and #{allTimeRank} all time!
 		 */
@@ -25933,10 +24847,6 @@ export type TranslationFunctions = {
 			 * Frozen
 			 */
 			statusFrozen: () => LocalizedString
-			/**
-			 * Inactive
-			 */
-			statusInactive: () => LocalizedString
 			/**
 			 * Cancelled
 			 */
@@ -26816,10 +25726,6 @@ export type TranslationFunctions = {
 				title: () => LocalizedString
 				steps: {
 					/**
-					 * Current PIN
-					 */
-					currentPin: () => LocalizedString
-					/**
 					 * New PIN
 					 */
 					newPin: () => LocalizedString
@@ -26828,14 +25734,6 @@ export type TranslationFunctions = {
 					 */
 					confirm: () => LocalizedString
 				}
-				/**
-				 * Enter current PIN
-				 */
-				enterCurrentPin: () => LocalizedString
-				/**
-				 * Please enter your current 4-digit PIN to continue.
-				 */
-				enterCurrentPinSubtitle: () => LocalizedString
 				/**
 				 * Enter new PIN
 				 */
@@ -26848,14 +25746,6 @@ export type TranslationFunctions = {
 				 * Verify your identity to change PIN
 				 */
 				biometricDescription: () => LocalizedString
-				/**
-				 * PIN changed
-				 */
-				pinChangedTitle: () => LocalizedString
-				/**
-				 * Your PIN has been changed successfully.
-				 */
-				pinChangedSubtitle: () => LocalizedString
 				/**
 				 * PIN has been changed successfully
 				 */
@@ -28380,14 +27270,6 @@ export type TranslationFunctions = {
 		 */
 		selfCustodialDisabled: () => LocalizedString
 		/**
-		 * Coming soon
-		 */
-		restoreComingSoonTitle: () => LocalizedString
-		/**
-		 * Restore flow will be available in a future update.
-		 */
-		restoreComingSoonDescription: () => LocalizedString
-		/**
 		 * Failed to create wallet. Please try again.
 		 */
 		createFailed: () => LocalizedString
@@ -28503,10 +27385,6 @@ export type TranslationFunctions = {
 		 * Restoring your wallet...
 		 */
 		restoring: () => LocalizedString
-		/**
-		 * Wallet restored successfully
-		 */
-		restoreSuccess: () => LocalizedString
 		/**
 		 * Failed to restore wallet. Please try again.
 		 */
@@ -29024,10 +27902,6 @@ export type TranslationFunctions = {
 		 */
 		claim: () => LocalizedString
 		/**
-		 * Claim (max fee: {fee} sats)
-		 */
-		claimWithFee: (arg: { fee: unknown }) => LocalizedString
-		/**
 		 * Claiming...
 		 */
 		claiming: () => LocalizedString
@@ -29035,10 +27909,6 @@ export type TranslationFunctions = {
 		 * Refund
 		 */
 		refund: () => LocalizedString
-		/**
-		 * Refunding...
-		 */
-		refunding: () => LocalizedString
 		/**
 		 * Waiting for confirmations...
 		 */
