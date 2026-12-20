@@ -3165,7 +3165,7 @@
     "typeDelete": "Vui lòng nhập \"{delete: string}\" để xác nhận đóng tài khoản",
     "finalConfirmationAccountDeletionTitle": "Final Confirmation Required",
     "finalConfirmationAccountDeletionMessage": "Sau khi đóng, bạn sẽ không thể truy cập hoặc sử dụng tài khoản của mình. Chúng tôi có thể lưu giữ một số hồ sơ theo yêu cầu của pháp luật và nghĩa vụ lưu trữ của chúng tôi. Bạn có chắc chắn muốn đóng tài khoản của mình không?",
-    "deleteAccountBalanceWarning": "Việc đóng tài khoản sẽ khiến bạn mất quyền truy cập vào số dư hiện tại. Bạn có chắc chắn muốn tiếp tục không?",
+    "deleteAccountBalanceWarning": "Hãy chuyển hết số dư trước khi đóng tài khoản. Nếu không thể, hãy liên hệ {email: string}.",
     "deleteAccountConfirmation": "Tài khoản của bạn đã được đóng.\n\nChúng tôi có thể lưu giữ một số hồ sơ theo yêu cầu của pháp luật và nghĩa vụ lưu trữ của chúng tôi.",
     "deleteAccountFromPhone": "Xin chào!, vui lòng đóng tài khoản của tôi. Số điện thoại của tôi là {phoneNumber: string}.",
     "deleteAccountError": "Something went wrong. Contact {email: string} for further assistance.",

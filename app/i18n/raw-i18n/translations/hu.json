@@ -3165,7 +3165,7 @@
     "typeDelete": "Írd be: \"{delete: string}\" a fiók lezárásának megerősítéséhez",
     "finalConfirmationAccountDeletionTitle": "Végleges megerősítés szükséges",
     "finalConfirmationAccountDeletionMessage": "A lezárás után nem fogsz tudni hozzáférni a fiókodhoz, és nem tudod használni. Előfordulhat, hogy bizonyos adatokat a törvény és az adatmegőrzési kötelezettségeink által megkövetelt módon megőrzünk. Biztosan lezárod a fiókodat?",
-    "deleteAccountBalanceWarning": "A fiók lezárásával elveszíted a hozzáférést a jelenlegi egyenlegedhez. Biztosan folytatod?",
+    "deleteAccountBalanceWarning": "Utald ki a teljes egyenlegedet, mielőtt bezárod a fiókodat. Ha nem tudod, írj ide: {email: string}.",
     "deleteAccountConfirmation": "A fiókod lezárásra került.\n\nElőfordulhat, hogy bizonyos adatokat a törvény és az adatmegőrzési kötelezettségeink által megkövetelt módon megőrzünk.",
     "deleteAccountFromPhone": "Szia! Kérem, zárják le a fiókomat. A telefonszámom: {phoneNumber: string}.",
     "deleteAccountError": "Valami hiba történt. További segítségért lépj kapcsolatba az alábbi email címen: {email: string}.",

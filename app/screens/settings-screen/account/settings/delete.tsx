@@ -17,6 +17,7 @@ import useLogout from "@app/hooks/use-logout"
 import { useLogoutAndRoute } from "@app/hooks/use-logout-and-route"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { toBtcMoneyAmount, toUsdMoneyAmount } from "@app/types/amounts"
+import { reportError } from "@app/utils/error-logging"
 import { useTheme, Text, makeStyles } from "@rn-vui/themed"
 
 import {
@@ -68,51 +69,56 @@ export const Delete = () => {
 
   const [deleteAccount] = useAccountDeleteMutation({ fetchPolicy: "no-cache" })
 
-  const { data, loading } = useSettingsScreenQuery()
+  const { loading, refetch } = useSettingsScreenQuery()
+  const [isCheckingBalance, setIsCheckingBalance] = useState(false)
   const { formatMoneyAmount } = useDisplayCurrency()
 
-  const btcWallet = getBtcWallet(data?.me?.defaultAccount?.wallets)
-  const usdWallet = getUsdWallet(data?.me?.defaultAccount?.wallets)
+  /** One line per balance that still holds money. Throws when the balances can't be read:
+   *  not knowing is not the same as empty. */
+  const readRemainingBalances = async (): Promise<string[]> => {
+    const { data } = await refetch()
+    const wallets = data?.me?.defaultAccount?.wallets
+    if (!wallets) throw new Error("Balances unavailable")
 
-  const usdWalletBalance = toUsdMoneyAmount(usdWallet?.balance)
-  const btcWalletBalance = toBtcMoneyAmount(btcWallet?.balance)
+    const usdBalance = toUsdMoneyAmount(getUsdWallet(wallets)?.balance)
+    const btcBalance = toBtcMoneyAmount(getBtcWallet(wallets)?.balance)
 
-  let usdBalanceWarning = ""
-  let btcBalanceWarning = ""
-  let balancePositive = false
-  if (usdWalletBalance.amount > 0) {
-    const balance =
-      formatMoneyAmount && formatMoneyAmount({ moneyAmount: usdWalletBalance })
-    usdBalanceWarning = LL.AccountScreen.usdBalanceWarning({ balance })
-    balancePositive = true
+    const remaining: string[] = []
+    if (usdBalance.amount > 0) {
+      const balance = formatMoneyAmount?.({ moneyAmount: usdBalance }) ?? ""
+      remaining.push(LL.AccountScreen.usdBalanceWarning({ balance }))
+    }
+    if (btcBalance.amount > 0) {
+      const balance = formatMoneyAmount?.({ moneyAmount: btcBalance }) ?? ""
+      remaining.push(LL.AccountScreen.btcBalanceWarning({ balance }))
+    }
+    return remaining
   }
 
-  if (btcWalletBalance.amount > 0) {
-    const balance =
-      formatMoneyAmount && formatMoneyAmount({ moneyAmount: btcWalletBalance })
-    btcBalanceWarning = LL.AccountScreen.btcBalanceWarning({ balance })
-    balancePositive = true
-  }
-
-  const fullMessage = (
-    usdBalanceWarning +
-    "\n" +
-    btcBalanceWarning +
-    "\n" +
-    LL.support.deleteAccountBalanceWarning()
-  ).trim()
-
+  /** An account that still holds money can't be closed, so the only way on from here is an
+   *  empty one. The balances are read again on every press, since the cached ones can
+   *  predate a payment. */
   const deleteAccountAction = async () => {
-    if (balancePositive) {
-      Alert.alert(LL.common.warning(), fullMessage, [
-        { text: LL.common.cancel(), onPress: () => {} },
-        {
-          text: LL.common.yes(),
-          onPress: async () => setModalVisible(true),
-        },
-      ])
-    } else {
-      setModalVisible(true)
+    setIsCheckingBalance(true)
+    try {
+      const remaining = await readRemainingBalances()
+      if (remaining.length === 0) {
+        setModalVisible(true)
+        return
+      }
+      Alert.alert(
+        LL.common.warning(),
+        [
+          ...remaining,
+          LL.support.deleteAccountBalanceWarning({ email: CONTACT_EMAIL_ADDRESS }),
+        ].join("\n"),
+        [{ text: LL.common.ok(), onPress: () => {} }],
+      )
+    } catch (err) {
+      reportError("close-account-balance-check", err)
+      Alert.alert(LL.common.error(), LL.AccountScreen.probeBalanceFailed())
+    } finally {
+      setIsCheckingBalance(false)
     }
   }
 
@@ -248,7 +254,7 @@ export const Delete = () => {
   return (
     <>
       <SettingsButton
-        loading={loading}
+        loading={loading || isCheckingBalance}
         title={LL.support.deleteAccount()}
         variant="critical"
         onPress={deleteAccountAction}

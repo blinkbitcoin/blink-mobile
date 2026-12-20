@@ -3165,7 +3165,7 @@
     "typeDelete": "Zavření účtu potvrdíte zadáním \"{delete: string}\".",
     "finalConfirmationAccountDeletionTitle": "Požadováno závěrečné potvrzení",
     "finalConfirmationAccountDeletionMessage": "Po zavření nebudete mít ke svému účtu přístup ani jej nebudete moci používat. Některé záznamy můžeme uchovávat, pokud to vyžaduje zákon a naše povinnosti uchovávání údajů. Opravdu chcete svůj účet zavřít?",
-    "deleteAccountBalanceWarning": "Zavřením účtu ztratíte přístup k aktuálnímu zůstatku. Jste si jisti, že chcete pokračovat?",
+    "deleteAccountBalanceWarning": "Než účet zavřete, převeďte z něj celý zůstatek. Pokud to nejde, napište na {email: string}.",
     "deleteAccountConfirmation": "Váš účet byl zavřen.\n\nNěkteré záznamy můžeme uchovávat, pokud to vyžaduje zákon a naše povinnosti uchovávání údajů.",
     "deleteAccountFromPhone": "Ahoj!, prosím, zavřete můj účet. Moje telefonní číslo je {phoneNumber: string}.",
     "deleteAccountError": "Něco se pokazilo. Pro další pomoc kontaktujte {email: string}.",

@@ -3165,7 +3165,7 @@
     "typeDelete": "Indtast venligst \"{delete: string}\" for at bekræfte lukning af kontoen",
     "finalConfirmationAccountDeletionTitle": "Endelig bekræftelse påkrævet",
     "finalConfirmationAccountDeletionMessage": "Efter lukning vil du ikke kunne få adgang til eller bruge din konto. Vi kan opbevare visse oplysninger, som påkrævet af loven og vores opbevaringsforpligtelser. Er du sikker på, at du vil lukke din konto?",
-    "deleteAccountBalanceWarning": "Hvis du lukker din konto, mister du adgangen til din nuværende saldo. Er du sikker på, at du vil fortsætte?",
+    "deleteAccountBalanceWarning": "Flyt hele din saldo ud, før du lukker din konto. Hvis du ikke kan, så kontakt {email: string}.",
     "deleteAccountConfirmation": "Din konto er blevet lukket.\n\nVi kan opbevare visse oplysninger, som påkrævet af loven og vores opbevaringsforpligtelser.",
     "deleteAccountFromPhone": "Hej! Luk venligst min konto. Mit telefonnummer er {phoneNumber: string}.",
     "deleteAccountError": "Noget gik galt. Kontakt {email: string} for yderligere assistance.",

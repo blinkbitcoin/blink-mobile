@@ -3165,7 +3165,7 @@
         "typeDelete": "アカウントの閉鎖を確認するには「{delete: string}」と入力してください",
         "finalConfirmationAccountDeletionTitle": "アカウントを削除して、本当によろしいでしょうか？",
         "finalConfirmationAccountDeletionMessage": "閉鎖後は、アカウントへのアクセスや利用ができなくなります。法令および当社の保管義務により、特定の記録を保持する場合があります。本当にアカウントを閉じますか？",
-        "deleteAccountBalanceWarning": "アカウントを閉じると、現在の残高へのアクセスを失います。続行してもよろしいですか？",
+        "deleteAccountBalanceWarning": "アカウントを閉鎖する前に、残高をすべて移してください。移せない場合は{email: string}までご連絡ください。",
         "deleteAccountConfirmation": "アカウントが閉じられました。\n\n法令および当社の保管義務により、特定の記録を保持する場合があります。",
         "deleteAccountFromPhone": "こんにちは！アカウントを閉じてください。私の電話番号は {phoneNumber: string} です。",
         "deleteAccountError": "エラーが発生しました。お問い合わせは{email: string}までお願いします。",

@@ -3165,7 +3165,7 @@
     "typeDelete": "Te rugăm să tastezi \"{delete: string}\" pentru a confirma închiderea contului",
     "finalConfirmationAccountDeletionTitle": "Este necesară confirmarea finală",
     "finalConfirmationAccountDeletionMessage": "După închidere, nu veți putea accesa sau utiliza contul. Este posibil să păstrăm anumite înregistrări conform cerințelor legale și obligațiilor noastre de păstrare. Sigur doriți să închideți contul?",
-    "deleteAccountBalanceWarning": "Închiderea contului vă va face să pierdeți accesul la soldul curent. Sigur doriți să continuați?",
+    "deleteAccountBalanceWarning": "Mută-ți tot soldul înainte să închizi contul. Dacă nu poți, scrie la {email: string}.",
     "deleteAccountConfirmation": "Contul dvs. a fost închis.\n\nEste posibil să păstrăm anumite înregistrări conform cerințelor legale și obligațiilor noastre de păstrare.",
     "deleteAccountFromPhone": "Bună!, vă rugăm să închideți contul meu. Numărul meu de telefon este {phoneNumber: string}.",
     "deleteAccountError": "Ceva nu a mers bine. Contactați {email: string} pentru asistență suplimentară.",

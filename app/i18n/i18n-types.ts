@@ -10638,9 +10638,10 @@ type RootTranslation = {
 		 */
 		finalConfirmationAccountDeletionMessage: string
 		/**
-		 * C​l​o​s​i​n​g​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​w​i​l​l​ ​c​a​u​s​e​ ​y​o​u​ ​t​o​ ​l​o​s​e​ ​a​c​c​e​s​s​ ​t​o​ ​y​o​u​r​ ​c​u​r​r​e​n​t​ ​b​a​l​a​n​c​e​.​ ​A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​p​r​o​c​e​e​d​?
+		 * M​o​v​e​ ​y​o​u​r​ ​f​u​l​l​ ​b​a​l​a​n​c​e​ ​o​u​t​ ​b​e​f​o​r​e​ ​y​o​u​ ​c​l​o​s​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.​ ​I​f​ ​y​o​u​ ​c​a​n​'​t​,​ ​c​o​n​t​a​c​t​ ​{​e​m​a​i​l​}​.
+		 * @param {string} email
 		 */
-		deleteAccountBalanceWarning: string
+		deleteAccountBalanceWarning: RequiredParams<'email'>
 		/**
 		 * Y​o​u​r​ ​a​c​c​o​u​n​t​ ​h​a​s​ ​b​e​e​n​ ​c​l​o​s​e​d​.​
 	​
@@ -25260,9 +25261,9 @@ export type TranslationFunctions = {
 		 */
 		finalConfirmationAccountDeletionMessage: () => LocalizedString
 		/**
-		 * Closing your account will cause you to lose access to your current balance. Are you sure you want to proceed?
+		 * Move your full balance out before you close your account. If you can't, contact {email}.
 		 */
-		deleteAccountBalanceWarning: () => LocalizedString
+		deleteAccountBalanceWarning: (arg: { email: string }) => LocalizedString
 		/**
 		 * Your account has been closed.
 

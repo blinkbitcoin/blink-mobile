@@ -3331,7 +3331,7 @@ const en: BaseTranslation = {
     finalConfirmationAccountDeletionMessage:
       "After closing, you won't be able to access or use your account. We may retain certain records as required by law and our retention obligations. Are you sure you want to close your account?",
     deleteAccountBalanceWarning:
-      "Closing your account will cause you to lose access to your current balance. Are you sure you want to proceed?",
+      "Move your full balance out before you close your account. If you can't, contact {email: string}.",
     deleteAccountConfirmation:
       "Your account has been closed.\n\nWe may retain certain records as required by law and our retention obligations.",
     deleteAccountFromPhone:

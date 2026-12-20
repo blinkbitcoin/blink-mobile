@@ -3165,7 +3165,7 @@
     "typeDelete": "\"{delete: string}\" nisqata qillqay cuenta wichq'asqanpaq",
     "finalConfirmationAccountDeletionTitle": "Final Confirmation Required",
     "finalConfirmationAccountDeletionMessage": "Wichq'asqa qhipaqa manam cuentaykiqman yaykuyta ni llamk'achiyta atinkiñachu. Icha wakin willakuykunata waqaychasunmi leywan hinallataq waqaychay obligacionniykuwan kamasqa. Cheqaqchu cuentaykita wichq'ayta munanki?",
-    "deleteAccountBalanceWarning": "Cuentaykita wichq'ayqa qullqiykimanta yaykuyta chinkachinqa. Cheqaqchu hinallata ruwayta munanki?",
+    "deleteAccountBalanceWarning": "Cuentaykita manaraq wichq'achkaspa, llapa qullqiykita hurquy. Mana atispaqa, {email: string}man qillqay.",
     "deleteAccountConfirmation": "Cuentayki wichq'asqañam.\n\nIcha wakin willakuykunata waqaychaykuymi leywan waqaychay obligacionniykuwan kamasqa.",
     "deleteAccountFromPhone": "Napaykuy!, ama hina kaspa cuentayta wichq'ay. Teléfono numeroyqa {phoneNumber: string}.",
     "deleteAccountError": "Something went wrong. Contact {email: string} for further assistance.",

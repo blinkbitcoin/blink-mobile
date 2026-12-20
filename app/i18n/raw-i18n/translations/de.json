@@ -3165,7 +3165,7 @@
         "typeDelete": "Bitte gib \"{delete: string}\" ein, um die Schließung deines Accounts zu bestätigen",
         "finalConfirmationAccountDeletionTitle": "Erneute Bestätigung erforderlich",
         "finalConfirmationAccountDeletionMessage": "Nach der Schließung kannst du nicht mehr auf deinen Account zugreifen oder ihn nutzen. Wir können bestimmte Daten aufbewahren, soweit dies gesetzlich vorgeschrieben ist oder unseren Aufbewahrungspflichten entspricht. Bist du sicher, dass du deinen Account schließen willst?",
-        "deleteAccountBalanceWarning": "Wenn du deinen Account schließt, verlierst du den Zugriff auf dein aktuelles Guthaben. Bist du sicher, dass du fortfahren willst?",
+        "deleteAccountBalanceWarning": "Übertrage dein gesamtes Guthaben, bevor du dein Konto schließt. Wenn das nicht geht, schreibe an {email: string}.",
         "deleteAccountConfirmation": "Dein Account wurde geschlossen.\n\nWir können bestimmte Daten aufbewahren, soweit dies gesetzlich vorgeschrieben ist oder unseren Aufbewahrungspflichten entspricht.",
         "deleteAccountFromPhone": "Hey, bitte schließt meinen Account. Meine Telefonnummer ist {phoneNumber: string}.",
         "deleteAccountError": "Etwas ist schief gelaufen. Bitte kontaktiere {email: string}, um weitere Hilfe zu erhalten.",

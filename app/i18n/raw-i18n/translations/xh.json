@@ -3165,7 +3165,7 @@
     "typeDelete": "Nceda chwetheza \"{delete: string}\" ukuze uqinisekise ukuvalwa kwe-akhawunti",
     "finalConfirmationAccountDeletionTitle": "Final Confirmation Required",
     "finalConfirmationAccountDeletionMessage": "Emva kokuvalwa, awukwazi ukufikelela okanye usebenzise i-akhawunti yakho. Sinokugcina iirekhodi ezithile njengoko kufunwa yil umthetho kunye neembopheleko zethu zokugcina. Uqinisekile ukuba ufuna ukuvala i-akhawunti yakho?",
-    "deleteAccountBalanceWarning": "Ukuvala i-akhawunti yakho kuya kukwenza ulahlekelwe ukufikelela kwibhalansi yakho yangoku. Uqinisekile ukuba ufuna ukuqhubeka?",
+    "deleteAccountBalanceWarning": "Khupha yonke ibhalansi yakho ngaphambi kokuba uvale i-akhawunti yakho. Ukuba awukwazi, qhagamshelana no-{email: string}.",
     "deleteAccountConfirmation": "I-akhawunti yakho ivaliwe.\n\nSinokugcina iirekhodi ezithile njengoko kufunwa yil umthetho kunye neembopheleko zethu zokugcina.",
     "deleteAccountFromPhone": "Molo!, nceda uvale i-akhawunti yam. Inombolo yam yefowuni ngu {phoneNumber: string}.",
     "deleteAccountError": "Something went wrong. Contact {email: string} for further assistance.",

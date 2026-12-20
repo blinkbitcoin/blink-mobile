@@ -3165,7 +3165,7 @@
     "typeDelete": "Hesap kapatma işlemini onaylamak için lütfen \"{delete: string}\" yazın",
     "finalConfirmationAccountDeletionTitle": "Son Onay Gerekli",
     "finalConfirmationAccountDeletionMessage": "Hesabınız kapandıktan sonra hesabınıza erişemez veya hesabınızı kullanamazsınız. Yasalar ve saklama yükümlülüklerimiz gereği belirli kayıtları saklayabiliriz. Hesabınızı kapatmak istediğinizden emin misiniz?",
-    "deleteAccountBalanceWarning": "Hesabınızı kapatmak, mevcut bakiyenize erişiminizi kaybetmenize neden olacaktır. Devam etmek istediğinizden emin misiniz?",
+    "deleteAccountBalanceWarning": "Hesabınızı kapatmadan önce bakiyenizin tamamını aktarın. Aktaramıyorsanız {email: string} ile iletişime geçin.",
     "deleteAccountConfirmation": "Hesabınız kapatıldı.\n\nYasalar ve saklama yükümlülüklerimiz gereği belirli kayıtları saklayabiliriz.",
     "deleteAccountFromPhone": "Merhaba!, lütfen hesabımı kapatın. Telefon numaram {phoneNumber: string}.",
     "deleteAccountError": "Bir şeyler yanlış gitti. Daha fazla yardım için {email: string} ile iletişime geçin.",

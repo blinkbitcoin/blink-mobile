@@ -3165,7 +3165,7 @@
     "typeDelete": "Wandika \"{delete: string}\" okukakasa okuggalawo akawunti",
     "finalConfirmationAccountDeletionTitle": "Okukakasa Okusembayo Kwetaagisa",
     "finalConfirmationAccountDeletionMessage": "Oluvanyuma lw'okuggalawo, tojjakuba na kufuna akawunti yo wadde okugikozesa. Tuyinza kukuuma ebiwandiiko ebimu nga amateeka n'obuvunaanyizibwa bwaffe mu kukuuma ebiwandiiko bwe bitawaana. Okakasa nti oyagala okuggalawo akawunti yo?",
-    "deleteAccountBalanceWarning": "Okuggalawo akawunti yo kujjakukufiirwa okufuna ssente zo ez'omu kaseera kano. Okakasa nti oyagala okweyongerayo?",
+    "deleteAccountBalanceWarning": "Ggyayo ssente zo zonna nga tonnaggalawo akawunti yo. Bw'oba tosobola, tuukirira {email: string}.",
     "deleteAccountConfirmation": "Akawunti yo egaaziddwawo.\n\nTuyinza kukuuma ebiwandiiko ebimu nga amateeka n'obuvunaanyizibwa bwaffe mu kukuuma ebiwandiiko bwe bitawaana.",
     "deleteAccountFromPhone": "Nkulamusizza! Nkusaba oggalawo akawunti yange. Ennamba yange ey'essimu ye {phoneNumber: string}.",
     "deleteAccountError": "Waliwo ekitatambudde bulungi. Tukirira {email: string} okufuna obuyambi.",

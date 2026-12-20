@@ -3165,7 +3165,7 @@
     "typeDelete": "Upišite \"{delete: string}\" za potvrdu zatvaranja računa",
     "finalConfirmationAccountDeletionTitle": "Potrebna konačna potvrda",
     "finalConfirmationAccountDeletionMessage": "Nakon zatvaranja nećete moći pristupiti svom računu niti ga koristiti. Možemo zadržati određene zapise kako zahtijevaju zakon i naše obveze čuvanja podataka. Jeste li sigurni da želite zatvoriti svoj račun?",
-    "deleteAccountBalanceWarning": "Zatvaranjem računa izgubit ćete pristup trenutnom stanju. Jeste li sigurni da želite nastaviti?",
+    "deleteAccountBalanceWarning": "Prebacite cijelo stanje prije zatvaranja računa. Ako ne možete, javite se na {email: string}.",
     "deleteAccountConfirmation": "Vaš račun je zatvoren.\n\nMožemo zadržati određene zapise kako zahtijevaju zakon i naše obveze čuvanja podataka.",
     "deleteAccountFromPhone": "Pozdrav!, molim vas zatvorite moj račun. Moj broj telefona je {phoneNumber: string}.",
     "deleteAccountError": "Nešto je pošlo po zlu. Kontaktirajte {email: string} za dodatnu pomoć.",
