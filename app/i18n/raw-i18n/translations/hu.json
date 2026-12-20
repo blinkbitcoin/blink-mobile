@@ -2185,6 +2185,12 @@
     "myAccounts": "Egyenlegek",
     "walletCountNotTwo": "A tárca száma nem 2. Kérlek használd az irányítópultot az összes tárca és azok egyenlegeinek megtekintéséhez."
   },
+  "AppLockSetup": {
+    "title": "Védd meg a fiókodat",
+    "body": "Állíts be PIN-kódot vagy biometrikus azonosítást a Blink megnyitásához ezen a telefonon. Később a Beállításokban módosíthatod.",
+    "useBiometrics": "Biometrikus azonosítás használata",
+    "setPin": "PIN-kód beállítása"
+  },
   "PinScreen": {
     "attemptUnrecorded": "A próbálkozást nem sikerült biztonságosan rögzíteni.",
     "attemptsLeft": "{attemptsRemaining: number} próbálkozás maradt.",

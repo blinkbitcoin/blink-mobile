@@ -6819,6 +6819,24 @@ type RootTranslation = {
 		 */
 		walletCountNotTwo: string
 	}
+	AppLockSetup: {
+		/**
+		 * P​r​o​t​e​c​t​ ​y​o​u​r​ ​a​c​c​o​u​n​t
+		 */
+		title: string
+		/**
+		 * S​e​t​ ​a​ ​P​I​N​ ​o​r​ ​b​i​o​m​e​t​r​i​c​s​ ​t​o​ ​o​p​e​n​ ​B​l​i​n​k​ ​o​n​ ​t​h​i​s​ ​p​h​o​n​e​.​ ​Y​o​u​ ​c​a​n​ ​c​h​a​n​g​e​ ​i​t​ ​l​a​t​e​r​ ​i​n​ ​S​e​t​t​i​n​g​s​.
+		 */
+		body: string
+		/**
+		 * U​s​e​ ​b​i​o​m​e​t​r​i​c​s
+		 */
+		useBiometrics: string
+		/**
+		 * S​e​t​ ​a​ ​P​I​N
+		 */
+		setPin: string
+	}
 	PinScreen: {
 		/**
 		 * T​o​o​ ​m​a​n​y​ ​f​a​i​l​e​d​ ​a​t​t​e​m​p​t​s​.
@@ -21558,6 +21576,24 @@ export type TranslationFunctions = {
 		 * Wallet count is not 2. Please use the dashboard to see all the wallets and funds of this account
 		 */
 		walletCountNotTwo: () => LocalizedString
+	}
+	AppLockSetup: {
+		/**
+		 * Protect your account
+		 */
+		title: () => LocalizedString
+		/**
+		 * Set a PIN or biometrics to open Blink on this phone. You can change it later in Settings.
+		 */
+		body: () => LocalizedString
+		/**
+		 * Use biometrics
+		 */
+		useBiometrics: () => LocalizedString
+		/**
+		 * Set a PIN
+		 */
+		setPin: () => LocalizedString
 	}
 	PinScreen: {
 		/**

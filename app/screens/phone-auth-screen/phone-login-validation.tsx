@@ -23,6 +23,7 @@ import {
 import { reportError } from "@app/utils/error-logging"
 import { testProps } from "@app/utils/testProps"
 import { useAppConfig, useSaveSessionProfile } from "@app/hooks"
+import { useRequestAppLockSetup } from "@app/hooks/use-app-lock-setup"
 import analytics from "@react-native-firebase/analytics"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
@@ -34,6 +35,7 @@ import type {
   RootStackParamList,
 } from "../../navigation/stack-param-lists"
 import { parseTimer } from "../../utils/timer"
+import { PhoneLoginInitiateType } from "./phone-login-initiate-type"
 import { PhoneCodeChannelToFriendlyName } from "./request-phone-code-login"
 
 gql`
@@ -185,6 +187,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
 
   const { appConfig } = useAppConfig()
   const { saveProfile } = useSaveSessionProfile()
+  const requestAppLockSetup = useRequestAppLockSetup()
 
   const { LL } = useI18nContext()
 
@@ -205,7 +208,8 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
   const [isFieldFocused, setIsFieldFocused] = useState(true)
   // Wait 2.5 minutes before allowing another code request
   const [secondsRemaining, setSecondsRemaining] = useState<number>(150)
-  const { phone, channel, onboarding } = route.params
+  const { phone, channel, onboarding, type } = route.params
+  const isOpeningAccount = type === PhoneLoginInitiateType.CreateAccount
   const {
     theme: { colors },
   } = useTheme()
@@ -268,6 +272,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
             }
             analytics().logLogin({ method: "phone" })
             saveProfile(authToken)
+            if (isOpeningAccount) requestAppLockSetup()
             navigation.replace("Primary")
             return
           }
@@ -308,6 +313,8 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
       navigation,
       isUpgradeFlow,
       onboarding,
+      isOpeningAccount,
+      requestAppLockSetup,
     ],
   )
 

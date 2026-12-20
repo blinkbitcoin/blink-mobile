@@ -2185,6 +2185,12 @@
     "myAccounts": "Bbalansi",
     "walletCountNotTwo": "Embala ya waleti teri 2. Nsaba okozese dashboard olabe waleti zonna ne ssente za akawunti eno"
   },
+  "AppLockSetup": {
+    "title": "Kuuma akawunti yo",
+    "body": "Teekawo PIN oba biometrics okuggulawo Blink ku ssimu eno. Osobola okukikyusa oluvannyuma mu Settings.",
+    "useBiometrics": "Kozesa biometrics",
+    "setPin": "Teekawo PIN"
+  },
   "PinScreen": {
     "attemptUnrecorded": "Tetusobodde kuwandiika kugezaako mu bukuumi.",
     "attemptsLeft": "{attemptsRemaining: number} okugezaako okusigaddewo.",

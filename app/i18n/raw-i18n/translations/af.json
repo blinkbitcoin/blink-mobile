@@ -2185,6 +2185,12 @@
     "myAccounts": "Saldo's",
     "walletCountNotTwo": "Beursietelling is nie 2 nie. Gebruik asseblief die kontroleskerm om al die beursies en fondse van hierdie rekening te sien"
   },
+  "AppLockSetup": {
+    "title": "Beskerm jou rekening",
+    "body": "Stel 'n PIN of biometrie om Blink op hierdie foon oop te maak. Jy kan dit later in Instellings verander.",
+    "useBiometrics": "Gebruik biometrie",
+    "setPin": "Stel 'n PIN"
+  },
   "PinScreen": {
     "attemptUnrecorded": "Kon nie die poging veilig aanteken nie.",
     "attemptsLeft": "{attemptsRemaining: number} probeerslae oor.",

@@ -2185,6 +2185,12 @@
     "myAccounts": "Saldi",
     "walletCountNotTwo": "Wallet-aantal is niet 2. Gebruik het dashboard om alle wallets en fondsen van dit account te bekijken"
   },
+  "AppLockSetup": {
+    "title": "Bescherm je account",
+    "body": "Stel een pincode of biometrie in om Blink op deze telefoon te openen. Je kunt dit later wijzigen in Instellingen.",
+    "useBiometrics": "Biometrie gebruiken",
+    "setPin": "Pincode instellen"
+  },
   "PinScreen": {
     "attemptUnrecorded": "Kon de poging niet veilig vastleggen.",
     "attemptsLeft": "{attemptsRemaining: number} resterende pogingen.",

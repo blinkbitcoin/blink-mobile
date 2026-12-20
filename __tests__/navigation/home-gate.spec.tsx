@@ -70,6 +70,30 @@ jest.mock("@app/screens/two-factor-enforcement", () => {
   return { TwoFactorProtectionRequiredScreen }
 })
 
+const mockRefreshLock = jest.fn()
+const mockAppLock = { status: "notNeeded" }
+jest.mock("@app/hooks/use-app-lock-setup", () => ({
+  AppLockSetupStatus: {
+    NotNeeded: "notNeeded",
+    Checking: "checking",
+    Required: "required",
+  },
+  useAppLockSetup: () => ({ status: mockAppLock.status, refresh: mockRefreshLock }),
+}))
+
+jest.mock("@app/screens/app-lock-setup", () => {
+  const ReactActual = jest.requireActual("react")
+  const { Text: TextActual } = jest.requireActual("react-native")
+  return {
+    AppLockSetupScreen: ({ onBiometricsEnabled }: { onBiometricsEnabled: () => void }) =>
+      ReactActual.createElement(
+        TextActual,
+        { onPress: onBiometricsEnabled },
+        "app lock setup",
+      ),
+  }
+})
+
 const Stack = createNativeStackNavigator<RootStackParamList>()
 const navigationRef = createNavigationContainerRef<RootStackParamList>()
 
@@ -121,6 +145,7 @@ describe("HomeGate", () => {
     jest.clearAllMocks()
     mockMigrationBlocker.isVisible = false
     mockTwoFactor.current = AT_REST
+    mockAppLock.status = "notNeeded"
   })
 
   it("shows the home when nothing stands in for it", async () => {
@@ -135,6 +160,41 @@ describe("HomeGate", () => {
     await renderStack()
 
     expect(screen.getByText("migration gate")).toBeTruthy()
+    expect(screen.queryByText("protection screen")).toBeNull()
+  })
+
+  it("asks for an app lock in place of the home, and reads it again once set", async () => {
+    mockAppLock.status = "required"
+    await renderStack()
+
+    expect(screen.queryByText("home tabs")).toBeNull()
+    fireEvent.press(screen.getByText("app lock setup"))
+    expect(mockRefreshLock).toHaveBeenCalledTimes(1)
+  })
+
+  it("shows nothing while the device's lock is read", async () => {
+    mockAppLock.status = "checking"
+    await renderStack()
+
+    expect(screen.queryByText("home tabs")).toBeNull()
+    expect(screen.queryByText("app lock setup")).toBeNull()
+  })
+
+  it("puts the account-closed gate before the app lock", async () => {
+    mockMigrationBlocker.isVisible = true
+    mockAppLock.status = "required"
+    await renderStack()
+
+    expect(screen.getByText("migration gate")).toBeTruthy()
+    expect(screen.queryByText("app lock setup")).toBeNull()
+  })
+
+  it("puts the app lock before the two-factor gate", async () => {
+    mockTwoFactor.current = { ...AT_REST, isProtectionGateActive: true }
+    mockAppLock.status = "required"
+    await renderStack()
+
+    expect(screen.getByText("app lock setup")).toBeTruthy()
     expect(screen.queryByText("protection screen")).toBeNull()
   })
 

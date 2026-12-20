@@ -379,6 +379,10 @@ type PersistentState_24 = Omit<PersistentState_23, "schemaVersion"> & {
   // so core holding it still reads as Default rather than as a pick. Optional and unset
   // reads as "nothing sent", so it needs no schema bump.
   phoneLanguageSentByUserId?: Record<string, string>
+  // An account was opened on this device and no PIN or biometrics has been set since. The
+  // home asks for one while the requirement is on. Optional and unset reads as "nothing
+  // owed", which is every install from before it existed, so it needs no schema bump.
+  isAppLockSetupPending?: boolean
 }
 
 const migrate24ToCurrent = (state: PersistentState_24): Promise<PersistentState> =>

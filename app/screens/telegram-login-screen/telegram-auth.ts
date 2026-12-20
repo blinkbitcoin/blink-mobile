@@ -10,6 +10,7 @@ import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { BLINK_DEEP_LINK_PREFIX, TELEGRAM_CALLBACK_PATH } from "@app/config"
 import { formatPublicKey } from "@app/utils/format-public-key"
 import { useAppConfig, useSaveSessionProfile } from "@app/hooks"
+import { useRequestAppLockSetup } from "@app/hooks/use-app-lock-setup"
 import { gql } from "@apollo/client"
 import { AccountLevel, useLevel } from "@app/graphql/level-context"
 import { useUserLoginUpgradeTelegramMutation } from "@app/graphql/generated"
@@ -41,9 +42,19 @@ gql`
   }
 `
 
-export const useTelegramLogin = (phone: string, onboarding: boolean = false) => {
+type UseTelegramLoginOptions = {
+  onboarding?: boolean
+  /** The user came in to open an account, so it owes the device a lock. */
+  isOpeningAccount?: boolean
+}
+
+export const useTelegramLogin = (
+  phone: string,
+  { onboarding = false, isOpeningAccount = false }: UseTelegramLoginOptions = {},
+) => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const { saveProfile, updateCurrentProfile } = useSaveSessionProfile()
+  const requestAppLockSetup = useRequestAppLockSetup()
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<ErrorType | string | null>(null)
@@ -121,6 +132,7 @@ export const useTelegramLogin = (phone: string, onboarding: boolean = false) => 
         ? () => saveProfile(authToken)
         : updateCurrentProfile
       createOrUpdateProfile()
+      if (isOpeningAccount) requestAppLockSetup()
 
       if (onboarding) {
         navigation.replace("onboarding", {
@@ -131,7 +143,14 @@ export const useTelegramLogin = (phone: string, onboarding: boolean = false) => 
       }
       navigation.replace("Primary")
     },
-    [navigation, onboarding, saveProfile, updateCurrentProfile],
+    [
+      navigation,
+      onboarding,
+      isOpeningAccount,
+      requestAppLockSetup,
+      saveProfile,
+      updateCurrentProfile,
+    ],
   )
 
   const upgradeLoginWithTelegram = useCallback(

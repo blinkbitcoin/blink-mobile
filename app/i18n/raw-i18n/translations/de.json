@@ -2185,6 +2185,12 @@
         "myAccounts": "Guthaben",
         "walletCountNotTwo": "Die Anzahl der Wallets ist nicht zwei. Bitte verwenden Sie das Dashboard, um alle Wallets und Guthaben dieses Kontos zu sehen"
     },
+    "AppLockSetup": {
+        "title": "Schütze dein Konto",
+        "body": "Richte eine PIN oder Biometrie ein, um Blink auf diesem Handy zu öffnen. Du kannst das später in den Einstellungen ändern.",
+        "useBiometrics": "Biometrie verwenden",
+        "setPin": "PIN festlegen"
+    },
     "PinScreen": {
         "attemptUnrecorded": "Der Versuch konnte nicht sicher gespeichert werden.",
         "attemptsLeft": "{attemptsRemaining: string} verbleibende Versuche.",

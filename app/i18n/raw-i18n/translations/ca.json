@@ -2185,6 +2185,12 @@
     "myAccounts": "Saldos",
     "walletCountNotTwo": "El recompte de moneders no és 2. Utilitza el tauler per veure tots els moneders i els fons d'aquest compte"
   },
+  "AppLockSetup": {
+    "title": "Protegeix el teu compte",
+    "body": "Configura un PIN o la biometria per obrir Blink en aquest telèfon. Ho pots canviar més tard a Configuració.",
+    "useBiometrics": "Utilitza la biometria",
+    "setPin": "Configura un PIN"
+  },
   "PinScreen": {
     "attemptUnrecorded": "No s'ha pogut registrar l'intent de manera segura.",
     "attemptsLeft": "Queden {attemptsRemaining: string} intents.",

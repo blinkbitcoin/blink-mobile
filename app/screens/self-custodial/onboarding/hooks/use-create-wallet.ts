@@ -12,6 +12,7 @@ import { useProvisionSelfCustodialAccount } from "@app/self-custodial/hooks/use-
 import { measureFor, ScEvent } from "@app/self-custodial/measurement"
 import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
 import { usePersistentStateContext } from "@app/store/persistent-state"
+import { withAppLockSetupPending } from "@app/store/persistent-state/app-lock-setup"
 import { withSelfCustodialAccountMode } from "@app/store/persistent-state/self-custodial-account-mode"
 import { AccountMode } from "@app/types/account"
 import { reportError } from "@app/utils/error-logging"
@@ -43,10 +44,14 @@ export const useCreateWallet = () => {
           const accountId = await provision()
           reinitSdk()
           /** The mode was chosen before the account existed; store it against the freshly
-           *  provisioned id alongside making it active, in a single write. */
+           *  provisioned id alongside making it active and the app lock the new account owes,
+           *  in a single write. */
           updateState((prev) => {
             if (!prev) return prev
-            const withActive = { ...prev, activeAccountId: accountId }
+            const withActive = withAppLockSetupPending(
+              { ...prev, activeAccountId: accountId },
+              true,
+            )
             return mode
               ? withSelfCustodialAccountMode(withActive, accountId, mode)
               : withActive

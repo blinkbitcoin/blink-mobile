@@ -2185,6 +2185,12 @@
     "myAccounts": "Saldi",
     "walletCountNotTwo": "Antallet af tegnebøger er ikke 2. Brug venligst kontrolpanelet for at se alle tegnebøger og midler på denne konto"
   },
+  "AppLockSetup": {
+    "title": "Beskyt din konto",
+    "body": "Vælg en PIN-kode eller biometri til at åbne Blink på denne telefon. Du kan ændre det senere i Indstillinger.",
+    "useBiometrics": "Brug biometri",
+    "setPin": "Vælg en PIN-kode"
+  },
   "PinScreen": {
     "attemptUnrecorded": "Forsøget kunne ikke registreres sikkert.",
     "attemptsLeft": "{attemptsRemaining: number} forsøg tilbage.",

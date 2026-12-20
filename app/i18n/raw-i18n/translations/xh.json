@@ -2185,6 +2185,12 @@
     "myAccounts": "Ibhalansi",
     "walletCountNotTwo": "Inani lezipaji asizizo ezi-2. Nceda usebenzise idashbhodi ukubona zonke izipaji nemali yeli akhawunti"
   },
+  "AppLockSetup": {
+    "title": "Khusela i-akhawunti yakho",
+    "body": "Seta i-PIN okanye i-biometrics yokuvula i-Blink kule fowuni. Ungayitshintsha kamva kwiiSetingi.",
+    "useBiometrics": "Sebenzisa i-biometrics",
+    "setPin": "Seta i-PIN"
+  },
   "PinScreen": {
     "attemptUnrecorded": "Akukwazekanga ukurekhoda umzamo ngokukhuselekileyo.",
     "attemptsLeft": "{attemptsRemaining: number} imizamo eseleyo.",

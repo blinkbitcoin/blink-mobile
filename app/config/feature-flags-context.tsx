@@ -77,6 +77,7 @@ const CustodialTwoFactorEnforcementEnabledKey = "custodialTwoFactorEnforcementEn
 const CustodialTwoFactorThresholdsKey = "custodialTwoFactorThresholds"
 const FeeRatesConfigKey = "feeRatesConfig"
 const InactivityFeeEnabledKey = "inactivityFeeEnabled"
+const AppLockAtAccountOpeningEnabledKey = "appLockAtAccountOpeningEnabled"
 const CloudBundleStaleAfterMsKey = "cloudBundleStaleAfterMs"
 const IncomingTransactionSplashMinSatsKey = "incomingTransactionSplashMinSats"
 
@@ -160,6 +161,7 @@ type RemoteConfig = {
   [CustodialTwoFactorThresholdsKey]: TwoFactorThresholds
   [FeeRatesConfigKey]: FeeRatesConfig
   [InactivityFeeEnabledKey]: boolean
+  [AppLockAtAccountOpeningEnabledKey]: boolean
   [CloudBundleStaleAfterMsKey]: number
   [IncomingTransactionSplashMinSatsKey]: number
 }
@@ -320,6 +322,10 @@ export const defaultRemoteConfig: RemoteConfig = {
    *  amount comes from `globals.feesInformation.inactivityFee`, the same config the
    *  backend charges from, so it is never priced here (blink-wip#1200). */
   inactivityFeeEnabled: true,
+  /** Whether a newly opened account has to set a PIN or biometrics before its home shows.
+   *  Off by default so it reaches users only once the console turns it on, and can be
+   *  pulled back the same way without a release. */
+  appLockAtAccountOpeningEnabled: false,
   /** How long the cloud copy of the emergency bundle may trail the one on the device
    *  before the home says so. An upload lands within seconds, so a week behind means
    *  uploads stopped: a lapsed sign-in, or the cloud drive turned off (#4337). */
@@ -798,6 +804,11 @@ const readRemoteConfig = (): RemoteConfig => {
     defaultRemoteConfig.inactivityFeeEnabled,
   )
 
+  const appLockAtAccountOpeningEnabled = readBoolean(
+    AppLockAtAccountOpeningEnabledKey,
+    defaultRemoteConfig.appLockAtAccountOpeningEnabled,
+  )
+
   const cloudBundleStaleAfterMs = getRemoteConfigPositiveNumber(
     CloudBundleStaleAfterMsKey,
     defaultRemoteConfig.cloudBundleStaleAfterMs,
@@ -854,6 +865,7 @@ const readRemoteConfig = (): RemoteConfig => {
     custodialTwoFactorThresholds,
     feeRatesConfig,
     inactivityFeeEnabled,
+    appLockAtAccountOpeningEnabled,
     cloudBundleStaleAfterMs,
     incomingTransactionSplashMinSats,
   }
