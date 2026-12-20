@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "Tid til at opgradere",
     "keepReceivingTitle": "Fortsæt med at modtage som sædvanligt",
     "keepReceivingBody": "Din Lightning-adresse vil blive overført til din nye non-custodial konto.",
-    "keepReceivingLnAddressLabel": "Din LN-adresse",
+    "keepReceivingLnAddressLabel": "Din Lightning-adresse",
     "keepReceivingCta": "Fint",
     "receivingDisabledToast": "Modtagelse er i øjeblikket deaktiveret.",
     "downloadHistoryTitle": "Download din transaktionshistorik",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "Det er tid til at migrere din depotkonto til en ikke-depotkonto. Det er påkrævet af regulatoriske årsager.\n\nIngen grund til bekymring, non-custodial vil være bedre for dig i det lange løb.",
     "migrationRequiredForcedBodyLevelZero": "Blink lukker prøvekonti. Flyt din saldo til en ikke-depotkonto. Det tager kun få tryk.",
     "migrationGateTitle": "Konto ikke tilgængelig",
-    "migrationGateBody": "Af regulatoriske årsager kan vi ikke tilbyde custodial konti i din region. Overfør dine midler til en non-custodial konto hos Blink ved at følge de næste trin, eller kontakt os på <link>{email}</link>",
+    "migrationGateBody": "Af regulatoriske årsager kan vi ikke tilbyde custodial konti i din region. Din saldo er stadig din. Overfør dine midler til en non-custodial konto hos Blink ved at følge de næste trin, uden Blink-gebyrer og uden tidsfrist, eller kontakt os på <link>{email}</link>",
     "migrationGateBodyLevelZero": "Prøvekonti er nu lukket. Din saldo er sikker. Flyt den til en ikke-depotkonto ved at følge de næste trin, gratis og uden tidsfrist, eller kontakt os på <link>{email}</link>",
     "bitcoinBalance": "Bitcoin-saldo",
     "dollarBalance": "Dollar-saldo",
     "moveToNonCustodial": "Flyt til non-custodial",
     "explainerTitle": "Hvad betyder det at flytte til non-custodial?",
     "explainerCheck1": "Du opretter en non-custodial konto på Spark-protokollen",
-    "explainerCheck2": "Vi overfører dine midler til din nye non-custodial konto",
+    "explainerCheck2": "Du overfører dine midler til din nye non-custodial konto",
     "explainerCheck3": "Din nuværende konto og alle dens data, herunder transaktionshistorik, vil blive lukket",
     "explainerCheck4": "Blink API vil ikke være tilgængelig",
     "explainerCheck5": "Din konto vil blive trukket et Spark-netværksgebyr",
@@ -4119,7 +4119,8 @@
       "body": "Din enheds dato og klokkeslæt er ude af synkronisering. Indstil dem til automatisk for at fortsætte.",
       "retryCta": "Prøv igen"
     },
-    "closeUnavailable": "Dine midler er sikre i din nye tegnebog. Vi er stadig ved at lukke din gamle konto, prøv venligst igen om et øjeblik."
+    "closeUnavailable": "Dine midler er sikre i din nye tegnebog. Vi er stadig ved at lukke din gamle konto, prøv venligst igen om et øjeblik.",
+    "explainerCheck6": "Hvis du mister din backupfrase, kan Blink ikke gendanne dine midler"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "Forvaltet",

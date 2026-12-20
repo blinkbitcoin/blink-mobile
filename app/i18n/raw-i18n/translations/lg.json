@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "Ekiseera ky'okuzza omu maaso",
     "keepReceivingTitle": "Weyongere okufuna nga bulijjo",
     "keepReceivingBody": "Endagiriro yo eya Lightning ejja kusengulwa mu kawunti yo empya eya non-custodial.",
-    "keepReceivingLnAddressLabel": "Endagiriro yo eya LN",
+    "keepReceivingLnAddressLabel": "Endagiriro yo eya Lightning",
     "keepReceivingCta": "Kirungi",
     "receivingDisabledToast": "Okufuna kaakati tekusoboka.",
     "downloadHistoryTitle": "Sika ebyafaayo by'ensimbi zo",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "Kiseera ky'okujja akawunti yo ekuumibwa ogigirre mu akawunti etakuumibwa. Kyetaagisa olw'ensonga z'amateeka.\n\nTeweeraliikirira, non-custodial ejja kuba nnungi gy'oli mu kiseera ekiwanvu.",
     "migrationRequiredForcedBodyLevelZero": "Blink eggala akawunti z'okugezesebwa. Tambuza ssente zo ku akawunti etakuumibwa. Kitwala kunyiga emirundi mitono bwokka.",
     "migrationGateTitle": "Akawunti tesobola kutuukirirwa",
-    "migrationGateBody": "Olw'ensonga z'amateeka tetusobola kuwa bakawunti za custodial mu kitundu kyo. Tambuza ssente zo ku kawunti eya non-custodial ne Blink ng'ogoberera emitendera egiddako oba otuukirire ku <link>{email}</link>",
+    "migrationGateBody": "Olw'ensonga z'amateeka tetusobola kuwa bakawunti za custodial mu kitundu kyo. Ssente zo zisigala zizo. Tambuza ssente zo ku kawunti eya non-custodial ne Blink ng'ogoberera emitendera egiddako, awatali kisale kya Blink era awatali kkomo ku budde, oba otuukirire ku <link>{email}</link>",
     "migrationGateBodyLevelZero": "Akawunti z'okugezesebwa kati ziggaddwa. Ssente zo tezirina bulabe. Zitambuze ku akawunti etakuumibwa ng'ogoberera emitendera egiddako, bwereere era awatali kkomo ku budde, oba otuukirire ku <link>{email}</link>",
     "bitcoinBalance": "Bbalansi ya Bitcoin",
     "dollarBalance": "Bbalansi ya doola",
     "moveToNonCustodial": "Tuuka ku non-custodial",
     "explainerTitle": "Kitegeeza ki okutuuka ku non-custodial?",
     "explainerCheck1": "Ojja okukola akawunti ya non-custodial ku Spark protocol",
-    "explainerCheck2": "Tutambuza ssente zo mu kawunti yo empya eya non-custodial",
+    "explainerCheck2": "Otambuza ssente zo mu kawunti yo empya eya non-custodial",
     "explainerCheck3": "Akawunti yo eya kati n'ebiwandiiko byayo byonna omuli n'ebyafaayo by'ensimbi bijja kuggalwa",
     "explainerCheck4": "Blink API tejja kubaawo",
     "explainerCheck5": "Ku kawunti yo kujja kusalibwako ssente z'omukutu gwa Spark",
@@ -4119,7 +4119,8 @@
       "body": "Ennaku n'obudde bw'ekyuma kyo tebituukagana. Bisseeko ku otomatiki osobole okweyongerayo.",
       "retryCta": "Ddamu ogezaako"
     },
-    "closeUnavailable": "Ssente zo ziri bulungi mu walletiyo empya. Tukyaggalawo akawunti yo eyedda, ddamu ogezaako mu kaseera katono."
+    "closeUnavailable": "Ssente zo ziri bulungi mu walletiyo empya. Tukyaggalawo akawunti yo eyedda, ddamu ogezaako mu kaseera katono.",
+    "explainerCheck6": "Singa obuzaako ebigambo byo eby'enkalakkalira, Blink tesobola kuzzaawo ssente zo"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "Eterekeddwa",

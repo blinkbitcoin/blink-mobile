@@ -4060,7 +4060,7 @@
         "migrationRequiredTitle": "アップグレードの時間です",
         "keepReceivingTitle": "これまで通り受け取りを続けられます",
         "keepReceivingBody": "あなたのLightningアドレスは、新しいノンカストディアルアカウントに引き継がれます。",
-        "keepReceivingLnAddressLabel": "あなたのLNアドレス",
+        "keepReceivingLnAddressLabel": "あなたのLightningアドレス",
         "keepReceivingCta": "いいね",
         "receivingDisabledToast": "現在、受け取りは無効になっています。",
         "downloadHistoryTitle": "取引履歴をダウンロード",
@@ -4088,14 +4088,14 @@
         "migrationRequiredForcedBody": "カストディアルアカウントを非カストディアルアカウントに移行する時です。これは規制上の理由により必須です。\n\nご心配なく。長期的にはノンカストディアルの方があなたにとって良い選択です。",
         "migrationRequiredForcedBodyLevelZero": "Blinkはトライアルアカウントを終了します。残高を非カストディアルアカウントに移してください。数回タップするだけで完了します。",
         "migrationGateTitle": "アカウントにアクセスできません",
-        "migrationGateBody": "規制上の理由により、お住まいの地域ではカストディアルアカウントを提供できません。次の手順に従って資金をBlinkのノンカストディアルアカウントに移すか、<link>{email}</link>までお問い合わせください。",
+        "migrationGateBody": "規制上の理由により、お住まいの地域ではカストディアルアカウントを提供できません。残高は引き続きお客様のものです。次の手順に従って、Blinkの手数料なし・期限なしで資金をBlinkのノンカストディアルアカウントに移すか、<link>{email}</link>までお問い合わせください。",
         "migrationGateBodyLevelZero": "トライアルアカウントは終了しました。残高は安全です。次の手順に従って、無料・期限なしで非カストディアルアカウントに移すか、<link>{email}</link>までお問い合わせください。",
         "bitcoinBalance": "ビットコイン残高",
         "dollarBalance": "ドル残高",
         "moveToNonCustodial": "ノンカストディアルに移行",
         "explainerTitle": "ノンカストディアルへの移行とは？",
         "explainerCheck1": "Sparkプロトコル上にノンカストディアルアカウントを作成します",
-        "explainerCheck2": "資金を新しいノンカストディアルアカウントに移します",
+        "explainerCheck2": "ご自身で資金を新しいノンカストディアルアカウントに移します",
         "explainerCheck3": "現在のアカウントと、取引履歴を含むすべてのデータは閉鎖されます",
         "explainerCheck4": "Blink APIは利用できなくなります",
         "explainerCheck5": "アカウントからSparkネットワーク手数料が差し引かれます",
@@ -4119,7 +4119,8 @@
             "body": "デバイスの日付と時刻がずれています。続けるには自動設定にしてください。",
             "retryCta": "再試行"
         },
-        "closeUnavailable": "資金は新しいウォレットで安全に保管されています。以前のアカウントをまだ閉鎖しています。少し経ってからもう一度お試しください。"
+        "closeUnavailable": "資金は新しいウォレットで安全に保管されています。以前のアカウントをまだ閉鎖しています。少し経ってからもう一度お試しください。",
+        "explainerCheck6": "バックアップフレーズを紛失すると、Blinkは資金を復元できません"
     },
     "AccountTypeSelectionScreen": {
         "custodialLabel": "カストディアル",

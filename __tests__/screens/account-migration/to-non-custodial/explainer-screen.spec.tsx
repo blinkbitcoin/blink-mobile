@@ -75,14 +75,22 @@ describe("MigrationExplainerScreen", () => {
 
     fireEvent.press(screen.getByText(LL.AccountMigration.explainerCheck4()))
     expect(screen.getAllByRole("checkbox")).toHaveLength(5)
+
+    fireEvent.press(screen.getByText(LL.AccountMigration.explainerCheck5()))
+    expect(screen.getAllByRole("checkbox")).toHaveLength(6)
   })
 
-  const acceptAllChecks = () => {
+  const acceptAllButBackup = () => {
     fireEvent.press(screen.getByText(LL.AccountMigration.explainerCheck1()))
     fireEvent.press(screen.getByText(LL.AccountMigration.explainerCheck2()))
     fireEvent.press(screen.getByText(LL.AccountMigration.explainerCheck3()))
     fireEvent.press(screen.getByText(LL.AccountMigration.explainerCheck4()))
     fireEvent.press(screen.getByText(LL.AccountMigration.explainerCheck5()))
+  }
+
+  const acceptAllChecks = () => {
+    acceptAllButBackup()
+    fireEvent.press(screen.getByText(LL.AccountMigration.explainerCheck6()))
   }
 
   it("keeps the CTA inert until every checkbox is accepted, then provisions and navigates to the terms screen", async () => {
@@ -104,6 +112,16 @@ describe("MigrationExplainerScreen", () => {
       }),
     )
     expect(mockEnsureAccount).toHaveBeenCalledTimes(1)
+  })
+
+  it("needs the user to accept that Blink cannot recover a lost backup phrase", async () => {
+    renderScreen()
+    await flushEffects()
+
+    acceptAllButBackup()
+    fireEvent.press(screen.getByText(LL.AccountMigration.explainerCta()))
+
+    expect(mockEnsureAccount).not.toHaveBeenCalled()
   })
 
   it("re-disables the CTA when a box is unchecked after all were accepted", async () => {

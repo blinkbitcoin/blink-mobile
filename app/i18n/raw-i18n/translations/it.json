@@ -4060,7 +4060,7 @@
         "migrationRequiredTitle": "È ora di aggiornare",
         "keepReceivingTitle": "Continua a ricevere come sempre",
         "keepReceivingBody": "Il tuo indirizzo Lightning verrà trasferito sul tuo nuovo account non-custodial.",
-        "keepReceivingLnAddressLabel": "Il tuo indirizzo LN",
+        "keepReceivingLnAddressLabel": "Il tuo indirizzo Lightning",
         "keepReceivingCta": "Ottimo",
         "receivingDisabledToast": "La ricezione è attualmente disattivata.",
         "downloadHistoryTitle": "Scarica la cronologia delle transazioni",
@@ -4088,14 +4088,14 @@
         "migrationRequiredForcedBody": "È ora di migrare il tuo account custodiale verso un account non custodiale. È obbligatorio per motivi normativi.\n\nNon preoccuparti, il non-custodial sarà migliore per te nel lungo periodo.",
         "migrationRequiredForcedBodyLevelZero": "Blink sta chiudendo gli account di prova. Sposta il tuo saldo su un account non custodiale. Bastano pochi tocchi.",
         "migrationGateTitle": "Account non accessibile",
-        "migrationGateBody": "Per motivi normativi non possiamo fornire account custodial nella tua regione. Trasferisci i tuoi fondi su un account non-custodial con Blink seguendo i passaggi successivi o contattaci su <link>{email}</link>",
+        "migrationGateBody": "Per motivi normativi non possiamo fornire account custodial nella tua regione. Il tuo saldo resta tuo. Trasferisci i tuoi fondi su un account non-custodial con Blink seguendo i passaggi successivi, senza commissioni di Blink e senza limiti di tempo, o contattaci su <link>{email}</link>",
         "migrationGateBodyLevelZero": "Gli account di prova sono ora chiusi. Il tuo saldo è al sicuro. Spostalo su un account non custodiale seguendo i passaggi successivi, gratuitamente e senza limiti di tempo, oppure contattaci su <link>{email}</link>",
         "bitcoinBalance": "Saldo Bitcoin",
         "dollarBalance": "Saldo in dollari",
         "moveToNonCustodial": "Passa a non-custodial",
         "explainerTitle": "Cosa significa passare a non-custodial?",
         "explainerCheck1": "Creerai un account non-custodial sul protocollo Spark",
-        "explainerCheck2": "Trasferiamo i tuoi fondi sul tuo nuovo account non-custodial",
+        "explainerCheck2": "Trasferisci i tuoi fondi sul tuo nuovo account non-custodial",
         "explainerCheck3": "Il tuo account attuale e tutti i suoi dati, inclusa la cronologia delle transazioni, verranno chiusi",
         "explainerCheck4": "L'API di Blink non sarà disponibile",
         "explainerCheck5": "Verrà addebitata una commissione di rete Spark sul tuo account",
@@ -4119,7 +4119,8 @@
             "body": "La data e l'ora del tuo dispositivo non sono sincronizzate. Impostale su automatico per continuare.",
             "retryCta": "Riprova"
         },
-        "closeUnavailable": "I tuoi fondi sono al sicuro nel tuo nuovo portafoglio. Stiamo ancora chiudendo il tuo vecchio account, riprova tra un momento."
+        "closeUnavailable": "I tuoi fondi sono al sicuro nel tuo nuovo portafoglio. Stiamo ancora chiudendo il tuo vecchio account, riprova tra un momento.",
+        "explainerCheck6": "Se perdi la frase di backup, Blink non può recuperare i tuoi fondi"
     },
     "AccountTypeSelectionScreen": {
         "custodialLabel": "Custodito",
