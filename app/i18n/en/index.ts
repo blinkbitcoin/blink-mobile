@@ -7,11 +7,7 @@ const en: BaseTranslation = {
     title: "Receive payment by using:",
     buttonTitle: "Set your address",
     yourLightningAddress: "Your Lightning address",
-    notAbleToChange:
-      "You won't be able to change your {bankName: string} address after it's set.",
-    addressNotAvailable: "This {bankName: string} address is already taken.",
     somethingWentWrong: "Something went wrong. Please try again later.",
-    merchantTitle: "For merchants",
     yourCashRegister: "Your Lightning Cash Register",
     yourPaycode: "Your Paycode",
     copiedLightningAddressToClipboard: "Copied Lightning address to clipboard",
@@ -79,13 +75,11 @@ const en: BaseTranslation = {
   ConversionDetailsScreen: {
     title: "Transfer funds",
     transfer: "Transfer",
-    percentageToConvert: "% to convert",
     reviewTransfer: "Review transfer",
     dustError: "Full balance has to be transferred.",
   },
   ConversionConfirmationScreen: {
     title: "Confirm transfer",
-    youreConverting: "You're converting",
     receivingAccount: "Receiving Balance",
     infoBitcoin: "Bitcoin amount is only approximate. It can vary by a small amount.",
     infoDollar: "Dollar amount is only approximate. It can vary by a small amount.",
@@ -2092,20 +2086,13 @@ const en: BaseTranslation = {
     exploreWallet: "Explore wallet",
     login: "Login",
     loginOrRestore: "Log in / Restore",
-    logBackInWith: "Log back in with",
     headline: "Wallet powered by Blink",
-    startTrialAccount: "Start with a trial account",
-    startWithTrialAccount: "Start with trial account",
     registerPhoneAccount: "Register phone account",
     trialAccountCreationFailed: "Trial account creation failed",
     trialAccountCreationFailedMessage:
       "Unfortunately, we were unable to create your trial account. Try again later or create an account with a phone number.",
-    trialAccountHasLimits: "Trial account has limits",
     trialAccountLimits: {
       modalTitle: "Upgrade for more benefits",
-      noBackup: "No backup option",
-      sendingLimit: "Reduced daily sending limit",
-      noOnchain: "No receiving bitcoin onchain",
       recoveryOption: "Recover funds by SMS or email",
       dailyLimit: "USD {limit: string} daily transaction limit",
       onchainReceive: "Receive bitcoin onchain",
@@ -2150,9 +2137,7 @@ const en: BaseTranslation = {
     placeName: "Name",
     placeNameHint: "What the place is called",
     placeCategory: "Category",
-    placeCategoryHint: "Choose a category",
     placeLocation: "Location",
-    changeLocation: "Change",
     placeReviewNote:
       "New places go to BTC Map. Its community reviews and maintains everything on the map.",
     placeSubmitted:
@@ -2189,7 +2174,6 @@ const en: BaseTranslation = {
     title: "Home",
     scan: "Scan",
     updateAvailable: "An update is available.\nTap to update now",
-    useLightning: "We use the Lightning Network.",
     myAccounts: "Balances",
     walletCountNotTwo:
       "Wallet count is not 2. Please use the dashboard to see all the wallets and funds of this account",
@@ -2230,14 +2214,9 @@ const en: BaseTranslation = {
   ReceiveScreen: {
     nfc: "NFC",
     enterAmountFirst: "Please enter an amount first",
-    activateNotifications:
-      "Do you want to activate notifications to be notified when the payment has arrived?",
     copyClipboard: "Invoice has been copied in the clipboard",
     copyClipboardBitcoin: "Bitcoin address has been copied in the clipboard",
     copyClipboardPaycode: "Lightning address has been copied in the clipboard",
-    invoicePaid: "This invoice has been paid",
-    setNote: "set a note",
-    tapQrCodeCopy: "Tap QR Code to Copy",
     title: "Receive Bitcoin",
     usdTitle: "Receive to Dollar Balance",
     error: "Failed to generate invoice. Please contact support if this problem persists.",
@@ -2252,15 +2231,8 @@ const en: BaseTranslation = {
     addAmount: "Request Specific Amount",
     expired: "The invoice has expired",
     expiresIn: "Expires in",
-    updateInvoice: "Update Invoice",
-    flexibleAmountInvoice: "Flexible Amount Invoice",
     copyAddress: "Copy Address",
-    shareAddress: "Share Address",
-    generatingInvoice: "Generating Invoice",
     regenerateInvoice: "Regenerate Invoice",
-    useABitcoinOnchainAddress: "Use a Bitcoin onchain address",
-    useALightningInvoice: "Use a Lightning Invoice",
-    setANote: "Set a Note",
     invoiceAmount: "Invoice Amount",
     fees: "{minBankFee: string} sats fees for onchain payment below {minBankFeeThreshold: string} sats",
     regenerateInvoiceButtonTitle: "Regenerate Invoice",
@@ -2268,21 +2240,9 @@ const en: BaseTranslation = {
     invoiceHasExpired: "Invoice has expired",
     setUsernameToAcceptViaPaycode:
       "Set your username to accept via Paycode QR (LNURL) and Lightning Address",
-    singleUse: "Single Use",
-    invoiceExpired: "Expired Invoice",
     invoiceValidity: {
-      validFor1Day: "Valid for 1 day",
-      validForNext: "Valid for next {duration: string}",
-      validBefore: "Valid before {time: string}",
       expiresIn: "Expires in {duration: string}",
-      expiresNow: "Expires now",
     },
-    invoiceHasBeenPaid: "Invoice has been paid",
-    btcOnChainAddress: "Bitcoin Onchain Address",
-    receiveViaInvoice: "Receive via Lightning",
-    receiveViaPaycode: "Receive via Paycode",
-    receiveViaOnchain: "Receive via Onchain",
-    payCodeOrLNURL: "Paycode / LNURL",
     cantReceiveZeroSats:
       "You can't receive zero sats. Please enter an amount corresponding to 1 or more sats.",
     lightningAddress: "Lightning address",
@@ -2295,7 +2255,6 @@ const en: BaseTranslation = {
     depositFeeTierAbove: "{fee: string} SAT above {min: string} SAT",
     autoConvertMinAmount:
       "Amounts below {minSats: number} SAT / {minFiat: string} can't be converted to Dollar automatically. You'll receive Bitcoin instead.",
-    autoConvertFailed: "Payment received but the conversion failed.",
     pleaseWaitForConversion: "Please wait until the conversion is done",
   },
   RedeemBitcoinScreen: {
@@ -2331,7 +2290,6 @@ const en: BaseTranslation = {
     noCamera: "No camera found",
     openSettings: "Open Settings",
     unableToOpenSettings: "Unable to open settings",
-    invalidContentLnurl: "We found:\n\n{found: string}\n\n is not currently supported",
     imageLibraryPermissionsNotGranted:
       "We don't have permissions to access the image library.  Please check app settings for your platform.",
   },
@@ -2342,8 +2300,6 @@ const en: BaseTranslation = {
     biometryNotAvailable: "Biometric sensor is not available.",
     biometryNotEnrolled:
       "Please register at least one biometric sensor in order to use biometric based authentication.",
-    hideBalanceDescription:
-      "Hides your balance on the home screen when the app starts, so you don't reveal it to anyone looking at your screen.\n\nYou can still see your balance by tapping on the main amount in the header of your home screen.",
     hideBalanceTitle: "Always hide balance",
     pinDescription:
       "Set a 4-digit numerical PIN to unlock",
@@ -2368,16 +2324,8 @@ const en: BaseTranslation = {
   },
   SendBitcoinConfirmationScreen: {
     amountLabel: "Amount:",
-    confirmPayment: "Confirm payment",
-    confirmPaymentQuestion: "Do you want to confirm this payment?",
-    destinationLabel: "To:",
     feeLabel: "Fee",
-    memoLabel: "Note:",
-    paymentFinal: "Payments are final.",
-    stalePrice:
-      "Your bitcoin price is old and was last updated {timePeriod} ago. Please restart the app before making a payment.",
     title: "Confirm Payment",
-    totalLabel: "Total:",
     totalExceed: "Total exceeds your balance of {balance: string}",
     feeExceedsAmount: "The network fee is more than the amount you're sending",
     maxFeeSelected:
@@ -2411,8 +2359,6 @@ const en: BaseTranslation = {
     sendAllBelowMinimum:
       "After the fee, the amount left to send is below this address's minimum of {minAmount: string}.",
     sendAllBalanceTooLow: "Your balance is too small to cover the fee.",
-    paymentAlreadyAttempted:
-      "Payment already attempted.\n\nIf you want to send this payment again, start from scratch.",
     paymentMayStillLand:
       "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you.",
     slideConfirming: "Confirming...",
@@ -2448,10 +2394,6 @@ const en: BaseTranslation = {
     sendAnyway: "I checked my history, send anyway",
   },
   SendBitcoinDestinationScreen: {
-    usernameNowAddress:
-      "{bankName: string} usernames are now {bankName: string} addresses.",
-    usernameNowAddressInfo:
-      'When you enter a {bankName: string} username, we will add "@{lnDomain: string}" to it (e.g maria@{lnDomain: string}) to make it an address. Your username is now a {bankName: string} address too.\n\nGo to your {bankName: string} address page from your Settings to learn how to use it or to share it to receive payments.',
     enterValidDestination: "Enter a valid destination",
     destinationOptions:
       "You can send to a {bankName: string} address, LN address, LN invoice, or BTC address.",
@@ -2486,7 +2428,6 @@ const en: BaseTranslation = {
     confirmUsernameModal: {
       title: "You've never sent money to this address",
       body1: "Please make sure the recipient gave you a {bankName: string} address,",
-      bold2bold: "not a username from another wallet.",
       body3:
         "Otherwise, the money will go to a {bankName: string} Account that has the “{lnAddress: string}” address.\n\nCheck the spelling of the first part of the address as well. e.g. jackie and jack1e are 2 different addresses",
       warning:
@@ -2495,7 +2436,6 @@ const en: BaseTranslation = {
       confirmButton: "I'm 100% sure",
     },
     clipboardError: "Error getting value from clipboard",
-    pastedClipboardSuccess: "Pasted from clipboard",
     invalidPhoneNumber: "Enter a valid mobile number",
     phoneNotAllowed: "This field does not accept phone numbers",
   },
@@ -2504,7 +2444,6 @@ const en: BaseTranslation = {
     empty: "No payment options are available.",
   },
   SendBitcoinScreen: {
-    willBeSentToMempoolBy: "Transaction should be submitted to mempool",
     amount: "Amount",
     addAmount: "Add amount",
     slideToSelectAmount: "Slide to select amount",
@@ -2524,19 +2463,11 @@ const en: BaseTranslation = {
     changeDestination: "Change destination",
     recipientUnreachableTitle: "Couldn't reach the recipient",
     recipientWrongAmountTitle: "Recipient sent the wrong amount",
-    upgradeAccountToIncreaseLimit: "Upgrade your account to increase your limit",
-    amountIsRequired: "Amount is required",
     cost: "Cost",
     destination: "Destination",
     destinationRequired: "Destination required",
     fee: "network fee",
-    feeCalculationUnsuccessful: "Calculation unsuccessful ⚠️",
     placeholder: "Invoice or Address",
-    invalidUsername: "Invalid username",
-    noAmount:
-      "This invoice doesn't have an amount, so you need to manually specify how much money you want to send",
-    notConfirmed:
-      "Payment has been sent\nbut is not confirmed yet\n\nYou can check the status\nof the payment in Transactions",
     note: "Note or label",
     success: "Payment successful",
     max: "Max",
@@ -2554,12 +2485,6 @@ const en: BaseTranslation = {
     copiedDestination: "Copied destination to clipboard",
     pendingTitle: "Transaction pending",
     pendingBody: "Give it a moment, it should go through soon.",
-    copySuccessMessage: "Copy success message to clipboard",
-    openSuccessUrl: "Open success URL in browser",
-    copySecretMessage: "Copy secret message to clipboard",
-    copiedSuccessMessage: "Message copied successfully",
-    copiedSecretMessage: "Secret message copied successfully",
-    pendingDecryptionMessage: "Encrypted message. Waiting for payment confirmation.",
     destinationScreenTitle: "Send to",
     orBySMS: "Or Mobile Number",
     orSaved: "Or Saved",
@@ -2633,14 +2558,12 @@ const en: BaseTranslation = {
   },
   SettingsScreen: {
     staticQr: "Printable static QR",
-    staticQrCopied: "Your static QR code link has been copied",
     setByOs: "Set by OS",
     apiAcess: "API integration",
     apiDocumentation: "API documentation",
     apiDashboard: "API access and dashboard",
     mode: "Mode",
     pos: "Point of Sale",
-    posCopied: "Your point of sale link has been copied",
     createAddress: "Create Lightning address",
     addressDisabled: "(disabled)",
     donationButton: "Donate Button",
@@ -2650,21 +2573,13 @@ const en: BaseTranslation = {
     addressScreen: "Ways to get paid",
     nonCustodialAccount: "Non-custodial account",
     custodialAccount: "Custodial account",
-    tapUserName: "Tap to set username",
     notifications: "Notifications",
     title: "Settings",
-    darkMode: "Dark Mode",
     setToDark: "Mode: dark.",
     setToLight: "Mode: light.",
-    darkDefault: "Mode: dark, (Default).",
-    lightDefault: "Mode: light, (Default).",
     csvTransactionsError:
       "Unable to export transactions to csv. Something went wrong. If issue persists please contact support.",
-    lnurlNoUsername:
-      "To generate an lnurl address you must first set a username.  Do you want to set a username now?",
-    copyClipboardLnurl: "Lnurl address has been copied in the clipboard",
     defaultWallet: "Default receive",
-    rateUs: "Rate us on {storeName: string}",
     theme: "Theme",
     nfc: "Receive from NFC",
     nfcError: "Error reading NFC tag. Please try again.",
@@ -2674,10 +2589,6 @@ const en: BaseTranslation = {
     nfcScanNow: "Scan NFC Now",
     nfcNotSupported: "NFC is not supported on this device",
     logInOrCreateAccount: "Log in or create account",
-    logOutFromOneAccount: "Log out from this account",
-    logoutOneAccountAlertTitle: "Are you sure you want to log out from this account?",
-    logoutOneAccountAlertContent: "You will be signed out from the session linked to {identifier: string}.\nMake sure you have access to sign in again in the future.",
-    logoutOneAccountConfirm: "I understand. Please log out.",
     receiveCurrency: "Receive currency",
     displayCurrency: "Display currency",
     AccountInformation: {
@@ -2691,7 +2602,6 @@ const en: BaseTranslation = {
   },
   NotificationSettingsScreen: {
     title: "Notification settings",
-    pushNotifications: "Enable all",
     statusAll: "All",
     statusNone: "None",
     statusSome: "Some",
@@ -2757,36 +2667,24 @@ const en: BaseTranslation = {
       "You will need to re-enter either your phone number or email to log back in.\nyour phone number is {phoneNumber: string} and your email is {email: string} so make sure you have access to those to log back in",
     usdBalanceWarning: "You have a Dollar balance of {balance: string}.",
     btcBalanceWarning: "You have a bitcoin balance of {balance: string}.",
-    secureYourAccount: "Register to secure your account",
-    tapToAdd: "Tap to add",
     tapToAddEmail: "Tap to add email",
     unverifiedEmail: "Email (Unverified)",
     email: "Email",
     emailDeletedSuccessfully: "Email deleted successfully",
-    unverifiedEmailAdvice:
-      "Unverified emails can't be used to login. You should re-verify your email address.",
     deleteEmailPromptTitle: "Delete email",
     deleteEmailPromptContent:
       "Are you sure you want to delete your email address? you will only be able to log back in with your phone number.",
     deletePhonePromptTitle: "Delete phone",
     deletePhonePromptContent:
       "Are you sure you want to delete your phone number? you will only be able to log in back with your email.",
-    addEmailFirst: "Add an email first",
-    addPhoneFirst: "Add a phone first",
-    phoneNumberAuthentication: "Phone number (for login)",
-    emailAuthentication: "Email (for login)",
-    removePhone: "Remove phone",
     removeEmail: "Remove email",
     unverified: "Email is unverified",
-    unverifiedContent: "Secure your account by verifying your email.",
-    confirmEmail: "Confirm email",
     emailUnverified: "Your email is unverified",
     emailUnverifiedContent:
       "Ensure you can log back into your account by verifying your email. Do you want to do the verification now?",
     totp: "Two-factor authentication",
     totpDeactivated: "Two-factor authentication has been deactivated",
     copiedAccountId: "Copied your account ID to clipboard",
-    yourAccountId: "Your Account ID",
     accountId: "Account ID",
     publicKey: "Public key",
     copiedPublicKey: "Copied your public key to clipboard",
@@ -2957,23 +2855,15 @@ const en: BaseTranslation = {
   TransactionScreen: {
     noTransaction: "No transaction to show",
     title: "All transactions",
-    recentTransactions: "Recent transactions",
     transactionHistoryTitle: "Transaction History",
   },
   TransferScreen: {
     title: "Transfer",
-    percentageToConvert: "% to convert",
   },
   UpgradeAccountModal: {
     title: "Upgrade your account",
-    backUpFunds: "Back up your funds",
-    higherLimits: "Increase your transaction limits",
     receiveOnchain: "Receive bitcoin onchain",
-    onlyAPhoneNumber: "Quick and easy phone number verification",
-    letsGo: "Let's go!",
-    stayInTrialMode: "Stay in trial mode",
     upgradeToLevel: "Upgrade to Level {level: number}",
-    setUpLevelAccount: "Set up Level {level: number} account",
   },
   SetAddressModal: {
     title: "Set {bankName: string} address",
@@ -2997,14 +2887,11 @@ const en: BaseTranslation = {
     bank: "Bitcoin is designed to let you store, send and receive money, without relying on a bank or credit card.",
     before:
       "Before Bitcoin, people had to rely on banks or credit card providers, to spend, send and receive money.",
-    care: "Why should I care?",
     learn: "I don't mean to badger you, but there's lot more to learn, dig in...",
-    learnToEarn: "Learn to Earn",
   },
   PhoneLoginInitiateScreen: {
     title: "Account set up",
     header: "Enter your phone number, and we'll text you an access code.",
-    headerVerify: "Verify you are human",
     errorRequestingCaptcha:
       "Something went wrong verifying you are human, please try again later.",
     errorRequestingCode:
@@ -3091,7 +2978,6 @@ const en: BaseTranslation = {
   PhoneRegistrationInitiateScreen: {
     title: "Phone set up",
     header: "Enter your phone number, and we'll text you an access code.",
-    headerVerify: "Verify you are human",
     errorRequestingCode:
       "Something went wrong requesting the phone code, please try again later.",
     errorInvalidPhoneNumber:
@@ -3149,17 +3035,14 @@ const en: BaseTranslation = {
     accountInformation: "Account Information",
     trialAccount: "Trial Account",
     blinkUser: "Blink User",
-    anonymous: "Anonymous",
     anonymousUser: "Anon user",
     blinkToBlink: "Blink to Blink",
     transactionLimits: "Transaction limits",
     feeRates: "Fee rates",
     activateWallet: "Activate Wallet",
-    amountRequired: "Amount is required",
     back: "Back",
     backHome: "Back home",
     bank: "Bank",
-    bankAccount: "Cash Account",
     bankAdvice: "{bankName: string} Advice",
     bankInfo: "{bankName: string} Info",
     beta: "beta",
@@ -3211,7 +3094,6 @@ const en: BaseTranslation = {
     ok: "OK",
     okay: "Okay",
     or: "or",
-    openWallet: "Open Wallet",
     onchain: "Onchain",
     spark: "Spark",
     paymentRequest: "Payment Request",
@@ -3226,7 +3108,6 @@ const en: BaseTranslation = {
     search: "Search",
     security: "Security",
     send: "Send",
-    setAnAmount: "set an amount",
     share: "Share",
     shareBitcoin: "Share Bitcoin Address",
     shareLightning: "Share Lightning Invoice",
@@ -3244,7 +3125,6 @@ const en: BaseTranslation = {
     type: "Type",
     usdAccount: "Dollar Balance",
     username: "Username",
-    usernameRequired: "Username is required",
     backupAccount: "Backup/upgrade account",
     viewTransaction: "View transaction",
     yes: "Yes",
@@ -3252,9 +3132,6 @@ const en: BaseTranslation = {
     today: "Today",
     yesterday: "Yesterday",
     thisMonth: "This month",
-    prevMonths: "Previous months",
-    problemMaybeReauth:
-      "There was a problem with your request. Please retry in one minute. If the problem persist, we recommend that you log out and log back in. You can log out by going into Settings > Account > Log out",
     warning: "Warning",
     continue: "Continue",
     skip: "Skip",
@@ -3296,8 +3173,6 @@ const en: BaseTranslation = {
       errorCode: "Error code: {errorCode: string}",
     },
     unexpectedError: "Unexpected error occurred",
-    restartApp: "Please restart the application.",
-    problemPersists: "If problem persists contact support.",
     fatalError:
       "Sorry we appear to be having issues loading the application data.  If problems persist please contact support.",
     showError: "Show Error",
@@ -3334,8 +3209,6 @@ const en: BaseTranslation = {
       "Closing your account will cause you to lose access to your current balance. Are you sure you want to proceed?",
     deleteAccountConfirmation:
       "Your account has been closed.\n\nWe may retain certain records as required by law and our retention obligations.",
-    deleteAccountFromPhone:
-      "Hey there!, please close my account. My phone number is {phoneNumber: string}.",
     deleteAccountError:
       "Something went wrong. Contact {email: string} for further assistance.",
     bye: "Bye!",
@@ -3348,17 +3221,10 @@ const en: BaseTranslation = {
     noLogsYet: "There are no logs to share yet. Open your wallet and try again.",
     exportLogsError: "Couldn't export your logs. Please try again.",
   },
-  lnurl: {
-    overLimit: "You can't send more than max amount",
-    underLimit: "You can't send less than min amount",
-    commentRequired: "Comment required",
-    viewPrintable: "View Printable Version",
-  },
   DisplayCurrencyScreen: {
     errorLoading: "Error loading list of currencies",
   },
   AmountInputScreen: {
-    enterAmount: "Enter Amount",
     setAmount: "Set Amount",
     maxAmountExceeded: "Amount must not exceed {maxAmount: string}.",
     exceedsAvailableBalance: "Exceeds available balance: {maxAmount: string}",
@@ -3376,8 +3242,6 @@ const en: BaseTranslation = {
     switchToWallet: "Switch to {wallet: string}",
   },
   AppUpdate: {
-    needToUpdateSupportMessage:
-      "I need to update my app to the latest version. I'm using the {os: string} app with version {version: string}.",
     versionNotSupported: "This mobile version is no longer supported",
     updateMandatory: "Update is mandatory",
     tapHereUpdate: "Tap here to update now",
@@ -3400,12 +3264,9 @@ const en: BaseTranslation = {
       your: "Your",
       grow: "grow when you send a new Blink user their first sats!",
     },
-    circlesGrowingKeepGoing:
-      "Your circles grow as you welcome people to Blink – keep going!",
     points: "points",
     innerCircleGrow:
       "Your inner circle grows when you send a Blink user their first sats!",
-    calculatingYourCircles: "Calculating your circles...",
     innerCircleExplainer: "You're driving Bitcoin adoption with Blink, keep it up!",
     innerCircleExplainerCard: "I'm driving Bitcoin adoption with Blink!",
     innerCircle: "Inner Circle",
@@ -3415,8 +3276,6 @@ const en: BaseTranslation = {
     outerCircle: "Outer Circle",
     peopleWelcomedByYourCircle: "people welcomed by your circle",
     peopleWelcomedByMyCircle: "people welcomed by my circle",
-    yourSphere: "Your Sphere",
-    mySphere: "My Sphere",
     yourRankMessage:
       "You're #{thisMonthRank: number} this month and #{allTimeRank: number} all time!",
     rankMessage:
@@ -3556,7 +3415,6 @@ const en: BaseTranslation = {
       status: "Status",
       statusActive: "Active",
       statusFrozen: "Frozen",
-      statusInactive: "Inactive",
       statusCancelled: "Cancelled",
       statusNotActivated: "Not activated",
       statusPending: "Pending",
@@ -3824,17 +3682,12 @@ const en: BaseTranslation = {
       ChangeFlow: {
         title: "Change PIN",
         steps: {
-          currentPin: "Current PIN",
           newPin: "New PIN",
           confirm: "Confirm",
         },
-        enterCurrentPin: "Enter current PIN",
-        enterCurrentPinSubtitle: "Please enter your current 4-digit PIN to continue.",
         enterNewPin: "Enter new PIN",
         enterNewPinSubtitle: "Please enter your new 4-digit PIN.",
         biometricDescription: "Verify your identity to change PIN",
-        pinChangedTitle: "PIN changed",
-        pinChangedSubtitle: "Your PIN has been changed successfully.",
         pinChangedToast: "PIN has been changed successfully",
       },
     },
@@ -4372,9 +4225,6 @@ const en: BaseTranslation = {
     chooseMethod: "Choose method",
     continueButton: "Continue",
     selfCustodialDisabled: "Non-custodial is temporarily unavailable.",
-    restoreComingSoonTitle: "Coming soon",
-    restoreComingSoonDescription:
-      "Restore flow will be available in a future update.",
     createFailed: "Failed to create wallet. Please try again.",
   },
   ChooseExperienceScreen: {
@@ -4415,7 +4265,6 @@ const en: BaseTranslation = {
       "Invalid backup phrase. Please check if the word order is correct. Contact <link>Support</link> if problem persists.",
     invalidWord: "Invalid word, please check the spelling",
     restoring: "Restoring your wallet...",
-    restoreSuccess: "Wallet restored successfully",
     restoreFailed: "Failed to restore wallet. Please try again.",
     restore: "Restore wallet",
     noBackupFound: "No backup found",
@@ -4599,10 +4448,8 @@ const en: BaseTranslation = {
     title: "You have {count} unclaimed deposit(s)",
     description: "Total: {sats} sats available to claim",
     claim: "Claim now",
-    claimWithFee: "Claim (max fee: {fee} sats)",
     claiming: "Claiming...",
     refund: "Refund",
-    refunding: "Refunding...",
     immature: "Waiting for confirmations...",
     feeExceeded: "Network fees are too high to claim ({requiredFee} sats required). Try again later or refund to an on-chain address.",
     missingUtxo: "This deposit is no longer available on the network.",
