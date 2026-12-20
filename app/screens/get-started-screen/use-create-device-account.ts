@@ -6,6 +6,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import analytics from "@react-native-firebase/analytics"
 
 import { useAppConfig, useSaveSessionProfile } from "@app/hooks"
+import { useRequestAppLockSetup } from "@app/hooks/use-app-lock-setup"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import {
   logAttemptCreateDeviceAccount,
@@ -28,6 +29,7 @@ export const useCreateDeviceAccount = () => {
   } = useAppConfig()
 
   const { saveProfile } = useSaveSessionProfile()
+  const requestAppLockSetup = useRequestAppLockSetup()
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList, "Primary">>()
@@ -83,6 +85,7 @@ export const useCreateDeviceAccount = () => {
         logCreatedDeviceAccount()
         analytics().logLogin({ method: "device" })
         await saveProfile(authToken)
+        requestAppLockSetup()
         navigation.replace("Primary")
         onClose?.()
       } catch (err) {
@@ -97,7 +100,7 @@ export const useCreateDeviceAccount = () => {
         setLoading(false)
       }
     },
-    [authUrl, navigation, saveProfile],
+    [authUrl, navigation, saveProfile, requestAppLockSetup],
   )
 
   return {

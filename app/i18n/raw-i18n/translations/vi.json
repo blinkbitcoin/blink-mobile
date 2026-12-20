@@ -2185,6 +2185,12 @@
     "myAccounts": "Số dư",
     "walletCountNotTwo": "Số ví không phải là 2. Vui lòng sử dụng bảng điều khiển để xem tất cả các ví và tiền trong tài khoản này"
   },
+  "AppLockSetup": {
+    "title": "Bảo vệ tài khoản của bạn",
+    "body": "Đặt mã PIN hoặc sinh trắc học để mở Blink trên điện thoại này. Bạn có thể thay đổi sau trong Cài đặt.",
+    "useBiometrics": "Dùng sinh trắc học",
+    "setPin": "Đặt mã PIN"
+  },
   "PinScreen": {
     "attemptUnrecorded": "Không thể ghi lại lần thử một cách an toàn.",
     "attemptsLeft": "Còn lại {attemptsRemaining: number} lần thử.",

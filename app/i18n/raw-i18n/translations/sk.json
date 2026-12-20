@@ -2185,6 +2185,12 @@
     "myAccounts": "Zostatky",
     "walletCountNotTwo": "Počet peňaženiek nie je 2. Na zobrazenie všetkých peňaženiek a prostriedkov tohto účtu použite informačný panel"
   },
+  "AppLockSetup": {
+    "title": "Ochráňte svoj účet",
+    "body": "Nastavte PIN alebo biometriu na otváranie Blinku v tomto telefóne. Neskôr to môžete zmeniť v Nastaveniach.",
+    "useBiometrics": "Použiť biometriu",
+    "setPin": "Nastaviť PIN"
+  },
   "PinScreen": {
     "attemptUnrecorded": "Pokus sa nepodarilo bezpečne zaznamenať.",
     "attemptsLeft": "Zostávajú {attemptsRemaining: number} pokusy.",

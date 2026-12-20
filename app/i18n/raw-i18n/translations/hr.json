@@ -2185,6 +2185,12 @@
     "myAccounts": "Stanja",
     "walletCountNotTwo": "Broj novčanika nije 2. Molimo koristite nadzornu ploču za pregled svih novčanika i sredstava ovog računa"
   },
+  "AppLockSetup": {
+    "title": "Zaštitite svoj račun",
+    "body": "Postavite PIN ili biometriju za otvaranje Blinka na ovom telefonu. To kasnije možete promijeniti u Postavkama.",
+    "useBiometrics": "Koristi biometriju",
+    "setPin": "Postavi PIN"
+  },
   "PinScreen": {
     "attemptUnrecorded": "Pokušaj nije moguće sigurno zabilježiti.",
     "attemptsLeft": "{attemptsRemaining: number} preostalih pokušaja.",

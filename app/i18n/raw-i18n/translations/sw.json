@@ -2185,6 +2185,12 @@
     "myAccounts": "Salio",
     "walletCountNotTwo": "Idadi ya mifuko haitoshi. Tafadhali tumia kiolesura ili kuona mifuko yote na fedha za akaunti hii"
   },
+  "AppLockSetup": {
+    "title": "Linda akaunti yako",
+    "body": "Weka PIN au bayometriki ya kufungua Blink kwenye simu hii. Unaweza kubadilisha baadaye katika Mipangilio.",
+    "useBiometrics": "Tumia bayometriki",
+    "setPin": "Weka PIN"
+  },
   "PinScreen": {
     "attemptUnrecorded": "Imeshindwa kurekodi jaribio kwa usalama.",
     "attemptsLeft": "Majaribio {attemptsRemaining: number} yamesalia.",

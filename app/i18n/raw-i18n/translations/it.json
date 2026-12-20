@@ -2185,6 +2185,12 @@
         "myAccounts": "Saldo",
         "walletCountNotTwo": "Il conteggio del portafoglio non è 2. Si prega di utilizzare la dashboard per visualizzare tutti i portafogli e i fondi di questo account"
     },
+    "AppLockSetup": {
+        "title": "Proteggi il tuo account",
+        "body": "Imposta un PIN o la biometria per aprire Blink su questo telefono. Puoi cambiarlo più tardi nelle Impostazioni.",
+        "useBiometrics": "Usa la biometria",
+        "setPin": "Imposta un PIN"
+    },
     "PinScreen": {
         "attemptUnrecorded": "Impossibile registrare in modo sicuro il tentativo.",
         "attemptsLeft": "Hai {attemptsRemaining: number} tentativi rimanenti.",

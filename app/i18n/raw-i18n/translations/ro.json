@@ -2185,6 +2185,12 @@
     "myAccounts": "Solduri",
     "walletCountNotTwo": "Numărul portofelelor nu este 2. Vă rugăm să utilizați tabloul de bord pentru a vedea toate portofelele și fondurile acestui cont"
   },
+  "AppLockSetup": {
+    "title": "Protejează-ți contul",
+    "body": "Setează un PIN sau biometria pentru a deschide Blink pe acest telefon. Poți schimba asta mai târziu în Setări.",
+    "useBiometrics": "Folosește biometria",
+    "setPin": "Setează un PIN"
+  },
   "PinScreen": {
     "attemptUnrecorded": "Încercarea nu a putut fi înregistrată în siguranță.",
     "attemptsLeft": "{attemptsRemaining: number} încercări rămase.",

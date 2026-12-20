@@ -103,6 +103,7 @@ describe("useCreateWallet", () => {
     expect(updater({ galoyAuthToken: "t" })).toEqual({
       galoyAuthToken: "t",
       activeAccountId: TEST_ACCOUNT_ID,
+      isAppLockSetupPending: true,
     })
   })
 
@@ -117,6 +118,7 @@ describe("useCreateWallet", () => {
     expect(updater({ galoyAuthToken: "t" })).toEqual({
       galoyAuthToken: "t",
       activeAccountId: TEST_ACCOUNT_ID,
+      isAppLockSetupPending: true,
       selfCustodialAccountModeByAccountId: { [TEST_ACCOUNT_ID]: AccountMode.Anon },
     })
   })

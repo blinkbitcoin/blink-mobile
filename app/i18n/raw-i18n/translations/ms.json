@@ -2185,6 +2185,12 @@
     "myAccounts": "Baki",
     "walletCountNotTwo": "Bilangan dompet bukan 2. Sila gunakan papan pemuka untuk melihat semua dompet dan dana akaun ini"
   },
+  "AppLockSetup": {
+    "title": "Lindungi akaun anda",
+    "body": "Tetapkan PIN atau biometrik untuk membuka Blink pada telefon ini. Anda boleh menukarnya kemudian dalam Tetapan.",
+    "useBiometrics": "Gunakan biometrik",
+    "setPin": "Tetapkan PIN"
+  },
   "PinScreen": {
     "attemptUnrecorded": "Tidak dapat merekod percubaan dengan selamat.",
     "attemptsLeft": "{attemptsRemaining: number} kali lagi percubaan.",

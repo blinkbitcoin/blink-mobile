@@ -2185,6 +2185,12 @@
         "myAccounts": "Saldos",
         "walletCountNotTwo": "El recuento de billeteras no es 2. Utilice el panel para ver todas las billeteras y fondos de esta cuenta."
     },
+    "AppLockSetup": {
+        "title": "Protege tu cuenta",
+        "body": "Configura un PIN o biometría para abrir Blink en este teléfono. Puedes cambiarlo más tarde en Configuración.",
+        "useBiometrics": "Usar biometría",
+        "setPin": "Configurar un PIN"
+    },
     "PinScreen": {
         "attemptUnrecorded": "No se ha podido registrar el intento de forma segura.",
         "attemptsLeft": "Quedan {attemptsRemaining: string} intentos.",

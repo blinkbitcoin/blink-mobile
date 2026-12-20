@@ -2185,6 +2185,12 @@
     "myAccounts": "أرصدة",
     "walletCountNotTwo": "عدد المحافظ ليس 2. يرجى استخدام لوحة التحكم لعرض جميع المحافظ وأموال هذا الحساب"
   },
+  "AppLockSetup": {
+    "title": "احمِ حسابك",
+    "body": "عيّن رمز PIN أو المقاييس الحيوية لفتح Blink على هذا الهاتف. يمكنك تغيير ذلك لاحقًا في الإعدادات.",
+    "useBiometrics": "استخدام المقاييس الحيوية",
+    "setPin": "تعيين رمز PIN"
+  },
   "PinScreen": {
     "attemptUnrecorded": "تعذّر تسجيل المحاولة بشكل آمن.",
     "attemptsLeft": "بقي {attemptsRemaining: string} محاولات.",

@@ -2185,6 +2185,12 @@
         "myAccounts": "Saldos",
         "walletCountNotTwo": "O número de carteiras não é 2. Por favor, utilize o painel para ver todas as carteiras e fundos desta conta."
     },
+    "AppLockSetup": {
+        "title": "Proteja sua conta",
+        "body": "Defina um PIN ou biometria para abrir o Blink neste telefone. Você pode mudar isso depois em Configurações.",
+        "useBiometrics": "Usar biometria",
+        "setPin": "Definir um PIN"
+    },
     "PinScreen": {
         "attemptUnrecorded": "Não foi possível registar a tentativa em segurança.",
         "attemptsLeft": "{attemptsRemaining: string} tentativas restantes.",

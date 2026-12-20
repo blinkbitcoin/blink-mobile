@@ -2185,6 +2185,12 @@
     "myAccounts": "Bakiyeler",
     "walletCountNotTwo": "Cüzdan sayısı 2 değil. Bu hesabın tüm cüzdanlarını ve fonlarını görmek için lütfen kontrol panelini kullanın"
   },
+  "AppLockSetup": {
+    "title": "Hesabınızı koruyun",
+    "body": "Blink'i bu telefonda açmak için bir PIN veya biyometri ayarlayın. Bunu daha sonra Ayarlar'dan değiştirebilirsiniz.",
+    "useBiometrics": "Biyometri kullan",
+    "setPin": "PIN belirle"
+  },
   "PinScreen": {
     "attemptUnrecorded": "Deneme güvenli şekilde kaydedilemedi.",
     "attemptsLeft": "Kalan deneme hakkınız: {attemptsRemaining: number}",

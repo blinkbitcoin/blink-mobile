@@ -2185,6 +2185,12 @@
     "myAccounts": "Saldo",
     "walletCountNotTwo": "Walleta yupayqa mana 2 kanchu. Ama hina kaspa dashboard nisqata llamk'achiy tukuy walletakunata qullqikunatapas qhawanaykipaq"
   },
+  "AppLockSetup": {
+    "title": "Cuentaykita waqaychay",
+    "body": "Kay telefonopi Blinkta kichanaykipaq PINta utaq biometriata churay. Qhipaman Configuraciónpi tikrayta atinki.",
+    "useBiometrics": "Biometriata llamk'achiy",
+    "setPin": "PINta churay"
+  },
   "PinScreen": {
     "attemptUnrecorded": "Manam allinta waqaychayta atirqanchu kutita.",
     "attemptsLeft": "{attemptsRemaining: number} rantiq kani.",

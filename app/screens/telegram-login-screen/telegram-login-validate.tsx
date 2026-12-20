@@ -9,6 +9,7 @@ import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyInfo } from "@app/components/atomic/galoy-info"
 import { TelegramLoginButton } from "@app/components/telegram-login"
 import { PhoneValidationStackParamList } from "@app/navigation/stack-param-lists"
+import { PhoneLoginInitiateType } from "@app/screens/phone-auth-screen/phone-login-initiate-type"
 
 import { useTelegramLogin, ErrorType } from "./telegram-auth"
 
@@ -20,7 +21,10 @@ export const TelegramLoginScreen: React.FC<{
 
   const { loading, error, isPollingForAuth, handleTelegramLogin } = useTelegramLogin(
     route.params.phone,
-    route.params.onboarding,
+    {
+      onboarding: route.params.onboarding,
+      isOpeningAccount: route.params.type === PhoneLoginInitiateType.CreateAccount,
+    },
   )
 
   // Map useTelegramLogin errors
