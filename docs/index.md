@@ -61,7 +61,7 @@ pnpm ios             # iOS (terminal 2)
 | [Universal busy-state screen](./universal-busy-state-screen.md)                 | Shared pending/error screen (`BusyStateScreen`): caller API, route options, lifecycle, design rulings                                                              |
 | [Haptics](./haptics.md)                                                         | The `haptics` helper: intent vocabulary, per-platform feel and silent-mode rules, call sites, the import lint rule, how to add and test one                        |
 | [README](../README.md)                                                          | Project overview and basic instructions                                                                                                                            |
-| [Contributing](../CONTRIBUTING.MD)                                              | Contribution guidelines                                                                                                                                            |
+| [Contributing](../CONTRIBUTING.md)                                              | Contribution guidelines                                                                                                                                            |
 
 ### Quick Reference
 

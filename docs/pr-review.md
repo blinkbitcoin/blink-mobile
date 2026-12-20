@@ -7,7 +7,7 @@ self-custodial stack). PR numbers are cited throughout as precedent — read the
 reviews when in doubt about how a rule is applied.
 
 Companion docs: [AGENTS.md](../AGENTS.md) (critical always-apply rules),
-[CONTRIBUTING.MD](../CONTRIBUTING.MD) (contributor workflow),
+[CONTRIBUTING.md](../CONTRIBUTING.md) (contributor workflow),
 [architecture.md](./architecture.md), [e2e-testing.md](./e2e-testing.md).
 
 ---

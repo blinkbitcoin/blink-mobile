@@ -21,7 +21,7 @@ The development docs are in [DEV.md](./docs/dev.md)
 
 ## Contributing
 
-If you wish to contribute see [CONTRIBUTING.MD](./CONTRIBUTING.MD)
+If you wish to contribute see [CONTRIBUTING.md](./CONTRIBUTING.md)
 
 ### _Notes for Running on M1 Mac:_
 

@@ -1,5 +1,5 @@
 # The shell scripts check-ci's shellcheck reads (the shared default is scripts/).
-SHELLCHECK_PATHS := scripts dev/bin supergraph.sh
+SHELLCHECK_PATHS := scripts dev/bin
 
 # The family's shared targets: setup, every check CI runs, the security scanners,
 # the test targets and `make help`. The app's own targets follow.
@@ -15,8 +15,7 @@ ci: check test-coverage test-scripts ## Everything CI runs except E2E
 
 # ---------- This app ----------
 
-codegen: ## Fetch the supergraph, then regenerate the GraphQL types and the translations
-	./supergraph.sh
+codegen: ## Regenerate the GraphQL types and the translations
 	pnpm dev:codegen
 	pnpm update-translations
 

@@ -71,7 +71,7 @@
             # them) would match cache.nixos.org and each would compile from source.
             nodejs_26
             # Keep in step with .ruby-version and ruby in .mise.toml.
-            pkgs."ruby-3.3.12"
+            pkgs."ruby-3.3.14"
             bundler
             scrcpy
 
