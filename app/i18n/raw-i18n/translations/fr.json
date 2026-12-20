@@ -3165,7 +3165,7 @@
         "typeDelete": "Merci de taper \"{delete: string}\" pour confirmer la clôture du compte.",
         "finalConfirmationAccountDeletionTitle": "Confirmation finale requise",
         "finalConfirmationAccountDeletionMessage": "Après la clôture, vous ne pourrez plus accéder à votre compte ni l'utiliser. Nous pouvons conserver certains dossiers comme l'exigent la loi et nos obligations de conservation. Êtes-vous sûr de vouloir clôturer votre compte ?",
-        "deleteAccountBalanceWarning": "Clôturer votre compte entraînera la perte de l'accès à votre solde actuel. Êtes-vous sûr de vouloir continuer ?",
+        "deleteAccountBalanceWarning": "Transférez la totalité de votre solde avant de fermer votre compte. Si vous ne pouvez pas, contactez {email: string}.",
         "deleteAccountConfirmation": "Votre compte a été clôturé.\n\nNous pouvons conserver certains dossiers comme l'exigent la loi et nos obligations de conservation.",
         "deleteAccountFromPhone": "Bonjour ! Merci de clôturer mon compte. Mon numéro de téléphone est le {phoneNumber: string}.",
         "deleteAccountError": "Une erreur est survenue. Contacter {email: string} pour recevoir une aide supplémentaire.",

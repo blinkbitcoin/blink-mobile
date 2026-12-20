@@ -1,3 +1,4 @@
+import { it } from "@jest/globals"
 import React from "react"
 import { Alert, AlertButton, StyleSheet } from "react-native"
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native"
@@ -19,6 +20,8 @@ const mockSwitchToNextProfile = jest.fn()
 
 let mockSettingsData: unknown = { me: { defaultAccount: { wallets: [] } } }
 let mockSettingsLoading = false
+const mockRefetch = jest.fn()
+const mockReportError = jest.fn()
 
 jest.mock("@app/graphql/generated", () => ({
   ...jest.requireActual("@app/graphql/generated"),
@@ -26,7 +29,13 @@ jest.mock("@app/graphql/generated", () => ({
   useSettingsScreenQuery: () => ({
     data: mockSettingsData,
     loading: mockSettingsLoading,
+    refetch: mockRefetch,
   }),
+}))
+
+jest.mock("@app/utils/error-logging", () => ({
+  ...jest.requireActual("@app/utils/error-logging"),
+  reportError: (...args: unknown[]) => mockReportError(...args),
 }))
 
 jest.mock("@react-navigation/native", () => ({
@@ -108,7 +117,8 @@ jest.mock("@app/i18n/i18n-react", () => ({
         bye: () => "Bye",
         delete: () => "delete",
         deleteAccount: () => "Delete account",
-        deleteAccountBalanceWarning: () => "You still hold a balance",
+        deleteAccountBalanceWarning: ({ email }: { email: string }) =>
+          `Move your balance out or write to ${email}`,
         deleteAccountConfirmation: () => "Your account has been deleted",
         deleteAccountError: ({ email }: { email: string }) => `Write to ${email}`,
         deleteAccountWarning: () => "This cannot be undone",
@@ -117,6 +127,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
         typeDelete: ({ delete: word }: { delete: string }) => `Type ${word}`,
       },
       AccountScreen: {
+        probeBalanceFailed: () => "Could not read the balance",
         btcBalanceWarning: ({ balance }: { balance: string }) => `BTC ${balance}`,
         usdBalanceWarning: ({ balance }: { balance: string }) => `USD ${balance}`,
       },
@@ -178,6 +189,7 @@ describe("Delete", () => {
     alertCalls.length = 0
     mockSettingsData = { me: { defaultAccount: { wallets: [] } } }
     mockSettingsLoading = false
+    mockRefetch.mockImplementation(async () => ({ data: mockSettingsData }))
     mockDeleteAccount.mockResolvedValue({
       data: { accountDelete: { success: true, errors: [] } },
     })
@@ -208,27 +220,62 @@ describe("Delete", () => {
     expect(alertCalls).toHaveLength(0)
   })
 
-  /** Deleting an account with money in it burns the balance, so the warning names what is
-   *  about to be lost before the modal is even reachable. */
-  it("warns about the balances before opening the modal", async () => {
+  /** Closing an account takes away the way to its money, so one that still holds any is
+   *  refused: the alert names what is left and offers no way past it. */
+  it("refuses to close an account that still holds money", async () => {
     mockSettingsData = walletsWith(1500, 200)
     await openDeletionModal()
 
     expect(screen.queryByTestId("delete-modal")).toBeNull()
+    expect(alertCalls).toHaveLength(1)
     expect(alertCalls[0]?.title).toBe("Warning")
-    expect(alertCalls[0]?.body).toBe("USD $200\nBTC $1500\nYou still hold a balance")
+    expect(alertCalls[0]?.body).toBe(
+      "USD $200\nBTC $1500\nMove your balance out or write to support@blink.sv",
+    )
+    expect(alertCalls[0]?.buttons?.map(({ text }) => text)).toEqual(["OK"])
 
-    await pressAlertButton(0, "Yes")
-
-    expect(screen.getByTestId("delete-modal")).toBeTruthy()
-  })
-
-  it("stays put when the balance warning is dismissed", async () => {
-    mockSettingsData = walletsWith(1500, 0)
-    await openDeletionModal()
-    await pressAlertButton(0, "cancel-from-ll")
+    await pressAlertButton(0, "OK")
 
     expect(screen.queryByTestId("delete-modal")).toBeNull()
+    expect(mockDeleteAccount).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { kept: "bitcoin", wallets: walletsWith(1, 0), line: "BTC $1" },
+    { kept: "dollars", wallets: walletsWith(0, 1), line: "USD $1" },
+  ])("refuses when only $kept are left", async ({ wallets, line }) => {
+    mockSettingsData = wallets
+    await openDeletionModal()
+
+    expect(screen.queryByTestId("delete-modal")).toBeNull()
+    expect(alertCalls[0]?.body).toBe(
+      `${line}\nMove your balance out or write to support@blink.sv`,
+    )
+  })
+
+  it("decides on a fresh balance, not on the cached one", async () => {
+    mockSettingsData = walletsWith(0, 0)
+    mockRefetch.mockResolvedValue({ data: walletsWith(1500, 0) })
+    await openDeletionModal()
+
+    expect(screen.queryByTestId("delete-modal")).toBeNull()
+    expect(alertCalls[0]?.title).toBe("Warning")
+  })
+
+  it.each([
+    { reason: "the request fails", answer: () => Promise.reject(new Error("offline")) },
+    { reason: "no wallets come back", answer: async () => ({ data: undefined }) },
+  ])("does not open the modal when $reason", async ({ answer }) => {
+    mockRefetch.mockImplementation(answer)
+    await openDeletionModal()
+
+    expect(screen.queryByTestId("delete-modal")).toBeNull()
+    expect(alertCalls[0]).toMatchObject({
+      title: "Error",
+      body: "Could not read the balance",
+    })
+    expect(mockReportError).toHaveBeenCalledTimes(1)
+    expect(screen.getByText("Delete account")).toBeTruthy()
   })
 
   it("stacks the confirm and cancel buttons in their own column", async () => {

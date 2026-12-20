@@ -3165,7 +3165,7 @@
     "typeDelete": "Sila taip \"{delete: string}\" untuk mengesahkan penutupan akaun",
     "finalConfirmationAccountDeletionTitle": "Pengsahan Akhir Diperlukan",
     "finalConfirmationAccountDeletionMessage": "Selepas ditutup, anda tidak akan dapat mengakses atau menggunakan akaun anda. Kami mungkin menyimpan rekod tertentu sebagaimana yang dikehendaki oleh undang-undang dan kewajipan penyimpanan kami. Adakah anda pasti mahu menutup akaun anda?",
-    "deleteAccountBalanceWarning": "Menutup akaun anda akan menyebabkan anda kehilangan akses kepada baki semasa anda. Adakah anda pasti mahu meneruskan?",
+    "deleteAccountBalanceWarning": "Pindahkan semua baki anda sebelum menutup akaun. Jika tidak dapat, hubungi {email: string}.",
     "deleteAccountConfirmation": "Akaun anda telah ditutup.\n\nKami mungkin menyimpan rekod tertentu sebagaimana yang dikehendaki oleh undang-undang dan kewajipan penyimpanan kami.",
     "deleteAccountFromPhone": "Hai!, sila tutup akaun saya. Nombor telefon saya adalah {phoneNumber: string}.",
     "deleteAccountError": "Sesuatu yang salah telah berlaku  Hubungi {email: string} untuk bantuan lanjut.",

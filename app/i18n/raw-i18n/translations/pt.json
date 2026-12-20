@@ -3165,7 +3165,7 @@
         "typeDelete": "Por favor digite \"{delete: string}\" para confirmar o encerramento da conta",
         "finalConfirmationAccountDeletionTitle": "Confirmação Final Requerida",
         "finalConfirmationAccountDeletionMessage": "Após o encerramento, você não poderá acessar nem usar sua conta. Podemos reter certos registros conforme exigido por lei e por nossas obrigações de retenção. Tem certeza de que deseja encerrar sua conta?",
-        "deleteAccountBalanceWarning": "Encerrar sua conta fará com que você perca o acesso ao seu saldo atual. Tem certeza de que deseja continuar?",
+        "deleteAccountBalanceWarning": "Transfira todo o seu saldo antes de encerrar sua conta. Se não conseguir, fale com {email: string}.",
         "deleteAccountConfirmation": "Sua conta foi encerrada.\n\nPodemos reter certos registros conforme exigido por lei e por nossas obrigações de retenção.",
         "deleteAccountFromPhone": "Olá! Por favor, encerre a minha conta. Meu contato telefônico é {phoneNumber: string}.",
         "deleteAccountError": "Algo deu errado. Fale com {email: string}  para mais assistência.",

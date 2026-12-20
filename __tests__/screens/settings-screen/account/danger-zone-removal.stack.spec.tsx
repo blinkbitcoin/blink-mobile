@@ -135,6 +135,7 @@ jest.mock("@app/graphql/generated", () => ({
   useSettingsScreenQuery: () => ({
     data: { me: { defaultAccount: { wallets: [] } } },
     loading: false,
+    refetch: async () => ({ data: { me: { defaultAccount: { wallets: [] } } } }),
   }),
 }))
 

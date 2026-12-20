@@ -3165,7 +3165,7 @@
     "typeDelete": "Typ '{delete: string}' om het sluiten van het account te bevestigen",
     "finalConfirmationAccountDeletionTitle": "Definitieve bevestiging vereist",
     "finalConfirmationAccountDeletionMessage": "Na het sluiten heeft u geen toegang meer tot uw account en kunt u het niet meer gebruiken. Wij kunnen bepaalde gegevens bewaren voor zover dit wettelijk vereist is of voortvloeit uit onze bewaarplicht. Weet u zeker dat u uw account wilt sluiten?",
-    "deleteAccountBalanceWarning": "Als u uw account sluit, verliest u de toegang tot uw huidige saldo. Weet u zeker dat u verder wilt gaan?",
+    "deleteAccountBalanceWarning": "Haal je volledige saldo weg voordat je je account sluit. Lukt dat niet, neem dan contact op met {email: string}.",
     "deleteAccountConfirmation": "Uw account is gesloten.\n\nWij kunnen bepaalde gegevens bewaren voor zover dit wettelijk vereist is of voortvloeit uit onze bewaarplicht.",
     "deleteAccountFromPhone": "Hallo daar!, sluit alstublieft mijn account. Mijn telefoonnummer is {phoneNumber: string}.",
     "deleteAccountError": "Er is iets fout gegaan. Neem contact op met {email: string} voor verdere hulp.",

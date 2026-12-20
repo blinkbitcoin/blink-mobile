@@ -3165,7 +3165,7 @@
     "typeDelete": "يرجى كتابة \"{delete: string}\" لتأكيد إغلاق الحساب",
     "finalConfirmationAccountDeletionTitle": "Final Confirmation Required",
     "finalConfirmationAccountDeletionMessage": "بعد الإغلاق، لن تتمكن من الوصول إلى حسابك أو استخدامه. قد نحتفظ ببعض السجلات وفقًا لما يقتضيه القانون والتزاماتنا المتعلقة بالاحتفاظ بالسجلات. هل أنت متأكد أنك تريد إغلاق حسابك؟",
-    "deleteAccountBalanceWarning": "سيؤدي إغلاق حسابك إلى فقدان الوصول إلى رصيدك الحالي. هل أنت متأكد أنك تريد المتابعة؟",
+    "deleteAccountBalanceWarning": "انقل رصيدك بالكامل قبل إغلاق حسابك. إذا لم تتمكن من ذلك، فتواصل مع {email: string}.",
     "deleteAccountConfirmation": "تم إغلاق حسابك.\n\nقد نحتفظ ببعض السجلات وفقًا لما يقتضيه القانون والتزاماتنا بالاحتفاظ بالسجلات.",
     "deleteAccountFromPhone": "مرحبًا! يرجى إغلاق حسابي. رقم هاتفي هو {phoneNumber: string}.",
     "deleteAccountError": "Something went wrong. Contact {email: string} for further assistance.",

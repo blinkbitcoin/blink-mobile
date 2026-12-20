@@ -3165,7 +3165,7 @@
     "typeDelete": "Tafadhali andika \"{delete: string}\" kuthibitisha kufungwa kwa akaunti",
     "finalConfirmationAccountDeletionTitle": "Thibitisho la Mwisho Linalohitajika",
     "finalConfirmationAccountDeletionMessage": "Baada ya kufungwa, hutaweza kufikia au kutumia akaunti yako. Tunaweza kuhifadhi rekodi fulani kama inavyohitajika na sheria na wajibu wetu wa kuhifadhi. Una uhakika unataka kufunga akaunti yako?",
-    "deleteAccountBalanceWarning": "Kufunga akaunti yako kutakufanya upoteze ufikiaji wa salio lako la sasa. Una uhakika unataka kuendelea?",
+    "deleteAccountBalanceWarning": "Hamisha salio lako lote kabla ya kufunga akaunti yako. Usipoweza, wasiliana na {email: string}.",
     "deleteAccountConfirmation": "Akaunti yako imefungwa.\n\nTunaweza kuhifadhi rekodi fulani kama inavyohitajika na sheria na wajibu wetu wa kuhifadhi.",
     "deleteAccountFromPhone": "Habari!, tafadhali funga akaunti yangu. Nambari yangu ya simu ni {phoneNumber: string}.",
     "deleteAccountError": "Kuna kitu kimeenda kombo. Wasiliana na {email: string} kwa msaada zaidi.",
