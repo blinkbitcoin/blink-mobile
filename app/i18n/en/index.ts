@@ -33,7 +33,7 @@ const en: BaseTranslation = {
     accept: "Accept",
     termsAndConditions: "View Terms and Conditions",
     prohibitedCountry: "View prohibited countries",
-    text: "By clicking 'Accept', you agree to our Terms And Conditions. You also agree that you are not a resident or citizen from one of the prohibited countries.",
+    text: "By tapping Accept, you agree to the Terms and Conditions. Blink isn't available in restricted regions.",
   },
   SetAccountModal: {
     title: "Set up your default Balance",
@@ -2108,7 +2108,7 @@ const en: BaseTranslation = {
       noOnchain: "No receiving bitcoin onchain",
       recoveryOption: "Recover funds by SMS or email",
       dailyLimit: "USD {limit: string} daily transaction limit",
-      onchainReceive: "Receive bitcoin onchain",
+      onchainReceive: "Receive bitcoin on-chain",
     },
   },
   MapScreen: {
@@ -2232,9 +2232,9 @@ const en: BaseTranslation = {
     enterAmountFirst: "Please enter an amount first",
     activateNotifications:
       "Do you want to activate notifications to be notified when the payment has arrived?",
-    copyClipboard: "Invoice has been copied in the clipboard",
-    copyClipboardBitcoin: "Bitcoin address has been copied in the clipboard",
-    copyClipboardPaycode: "Lightning address has been copied in the clipboard",
+    copyClipboard: "Invoice has been copied to the clipboard",
+    copyClipboardBitcoin: "Bitcoin address has been copied to the clipboard",
+    copyClipboardPaycode: "Lightning address has been copied to the clipboard",
     invoicePaid: "This invoice has been paid",
     setNote: "set a note",
     tapQrCodeCopy: "Tap QR Code to Copy",
@@ -2267,7 +2267,7 @@ const en: BaseTranslation = {
     setUsernameButtonTitle: "Set Username",
     invoiceHasExpired: "Invoice has expired",
     setUsernameToAcceptViaPaycode:
-      "Set your username to accept via Paycode QR (LNURL) and Lightning Address",
+      "Set your username to accept via Paycode QR (LNURL) and Lightning address",
     singleUse: "Single Use",
     invoiceExpired: "Expired Invoice",
     invoiceValidity: {
@@ -2287,16 +2287,16 @@ const en: BaseTranslation = {
       "You can't receive zero sats. Please enter an amount corresponding to 1 or more sats.",
     lightningAddress: "Lightning address",
     lightningInvoice: "Lightning invoice",
-    bitcoinOnchain: "Bitcoin onchain",
+    bitcoinOnchain: "Bitcoin on-chain",
     depositFee:
-      "Deposit fee: {fee: string} SAT for amounts under {threshold: string} SAT or {overFee: string} SAT for deposits over {threshold} SAT",
-    depositFeeTiers: "Deposit fees: {tiers: string}",
+      "Receiving fee: {fee: string} SAT for amounts under {threshold: string} SAT or {overFee: string} SAT for amounts over {threshold} SAT",
+    depositFeeTiers: "Receiving fees: {tiers: string}",
     depositFeeTierUpTo: "{fee: string} SAT up to {max: string} SAT",
     depositFeeTierAbove: "{fee: string} SAT above {min: string} SAT",
     autoConvertMinAmount:
-      "Amounts below {minSats: number} SAT / {minFiat: string} can't be converted to Dollar automatically. You'll receive Bitcoin instead.",
-    autoConvertFailed: "Payment received but the conversion failed.",
-    pleaseWaitForConversion: "Please wait until the conversion is done",
+      "Amounts below {minSats: number} SAT / {minFiat: string} can't be moved to your Dollar Balance automatically. You'll receive Bitcoin instead.",
+    autoConvertFailed: "Payment received in your Bitcoin Balance. The transfer to your Dollar Balance failed.",
+    pleaseWaitForConversion: "Please wait until the transfer is done",
   },
   RedeemBitcoinScreen: {
     title: "Redeem Bitcoin",
@@ -2390,9 +2390,9 @@ const en: BaseTranslation = {
     priceMovedAction: "Check new amount",
     unpaidConversionTitle: "Payment didn't go through",
     unpaidConversionBody:
-      "Nothing was sent. Your dollars are now bitcoin in your Bitcoin wallet.",
+      "Nothing was sent. The amount is now in your Bitcoin Balance.",
     unpaidConversionConvertingBackBody:
-      "Nothing was sent. Your dollars are being converted back, less a few cents.",
+      "Nothing was sent. Your dollars are being transferred back, less a few cents.",
     convertToDollars: "Convert to dollars",
     // Design decision (blink-wip#2048 SA8): the two send-all requote toasts are shortened
     // and reworded for clarity. They name what moved and drop "Check them before you
@@ -2414,7 +2414,7 @@ const en: BaseTranslation = {
     paymentAlreadyAttempted:
       "Payment already attempted.\n\nIf you want to send this payment again, start from scratch.",
     paymentMayStillLand:
-      "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you.",
+      "This is taking longer than usual. Check your transactions before you send it again.",
     slideConfirming: "Confirming...",
     slideToSend: "Slide to send",
     calculatingFee: "Calculating fee…",
@@ -2444,7 +2444,7 @@ const en: BaseTranslation = {
     home: "Home",
     dustSweepSheetTitle: "Before you send",
     usdRemainderSweep:
-      "Remaining {remaining: string} ({remainingSats: string}) will be converted to Bitcoin. USD minimum: {minimum: string}.",
+      "Remaining {remaining: string} ({remainingSats: string}) will be transferred to your Bitcoin Balance. USD minimum: {minimum: string}.",
     sendAnyway: "I checked my history, send anyway",
   },
   SendBitcoinDestinationScreen: {
@@ -2454,7 +2454,7 @@ const en: BaseTranslation = {
       'When you enter a {bankName: string} username, we will add "@{lnDomain: string}" to it (e.g maria@{lnDomain: string}) to make it an address. Your username is now a {bankName: string} address too.\n\nGo to your {bankName: string} address page from your Settings to learn how to use it or to share it to receive payments.',
     enterValidDestination: "Enter a valid destination",
     destinationOptions:
-      "You can send to a {bankName: string} address, LN address, LN invoice, or BTC address.",
+      "You can send to a {bankName: string} address, Lightning address, Lightning invoice, or BTC address.",
     expiredInvoice: "This invoice has expired. Please generate a new invoice.",
     wrongNetwork:
       "This invoice is for a different network. Please generate a new invoice.",
@@ -2470,7 +2470,7 @@ const en: BaseTranslation = {
       "The address may well be fine. Try again in a moment, or ask the recipient for an LN invoice or BTC address instead.",
     selfPaymentError: "{lnAddress: string} is your {bankName: string} address.",
     selfPaymentAdvice:
-      "If you want to send money to another account that you own, you can use an invoice, LN or BTC address instead.",
+      "If you want to send money to another account that you own, you can use an invoice, Lightning address or BTC address instead.",
     ownOnchainAddress:
       "This is your own wallet's address. You can't send an on-chain payment to yourself.",
     lnAddressError:
@@ -2662,7 +2662,7 @@ const en: BaseTranslation = {
       "Unable to export transactions to csv. Something went wrong. If issue persists please contact support.",
     lnurlNoUsername:
       "To generate an lnurl address you must first set a username.  Do you want to set a username now?",
-    copyClipboardLnurl: "Lnurl address has been copied in the clipboard",
+    copyClipboardLnurl: "Lnurl address has been copied to the clipboard",
     defaultWallet: "Default receive",
     rateUs: "Rate us on {storeName: string}",
     theme: "Theme",
@@ -2719,14 +2719,14 @@ const en: BaseTranslation = {
   },
   IncomingTransactionSplash: {
     youReceived: "You received",
-    pendingOnchain: "Pending OnChain",
+    pendingOnchain: "Pending on-chain",
     note: "Note",
     dontShowAgain: "Don’t show me this again",
     details: "Details",
     announcement: "You received {amount: string}",
     tapToShow: "Tap to show",
     announcementHidden: "Payment received",
-    announcementPending: "Pending OnChain, {amount: string}",
+    announcementPending: "Pending on-chain, {amount: string}",
     toastOn: "Splash screen is on",
     toastOff: "Splash screen is off",
   },
@@ -2755,8 +2755,8 @@ const en: BaseTranslation = {
       "You will need to re-enter your email to log back in.\nyour email is {email: string} so make sure you have access to it to log back in",
     logoutAlertContentPhoneEmail:
       "You will need to re-enter either your phone number or email to log back in.\nyour phone number is {phoneNumber: string} and your email is {email: string} so make sure you have access to those to log back in",
-    usdBalanceWarning: "You have a Dollar balance of {balance: string}.",
-    btcBalanceWarning: "You have a bitcoin balance of {balance: string}.",
+    usdBalanceWarning: "Your Dollar Balance is {balance: string}.",
+    btcBalanceWarning: "Your Bitcoin Balance is {balance: string}.",
     secureYourAccount: "Register to secure your account",
     tapToAdd: "Tap to add",
     tapToAddEmail: "Tap to add email",
@@ -2767,10 +2767,10 @@ const en: BaseTranslation = {
       "Unverified emails can't be used to login. You should re-verify your email address.",
     deleteEmailPromptTitle: "Delete email",
     deleteEmailPromptContent:
-      "Are you sure you want to delete your email address? you will only be able to log back in with your phone number.",
+      "Are you sure you want to delete your email address? You will only be able to log back in with your phone number.",
     deletePhonePromptTitle: "Delete phone",
     deletePhonePromptContent:
-      "Are you sure you want to delete your phone number? you will only be able to log in back with your email.",
+      "Are you sure you want to delete your phone number? You will only be able to log back in with your email.",
     addEmailFirst: "Add an email first",
     addPhoneFirst: "Add a phone first",
     phoneNumberAuthentication: "Phone number (for login)",
@@ -2822,7 +2822,7 @@ const en: BaseTranslation = {
     title: "Default receive",
     titleSelfCustodial: "Default receive",
     infoBtc: "Your Bitcoin Balance is for stacking sats, where the value moves with the market.",
-    infoUsd: "Your Dollar Balance is powered by Stablesats — it holds Bitcoin that is hedged to stay stable in USD terms. You're always holding Bitcoin, but the USD value doesn't change.",
+    infoUsd: "In Custodial Mode, your Dollar Balance is powered by Stablesats. It is designed to maintain the same value in USD terms. See the Terms and Conditions for risks.",
     infoUsdSelfCustodial: "Dollar receive is not available as a default receive option for non-custodial accounts.",
   },
   ThemeScreen: {
@@ -2844,7 +2844,7 @@ const en: BaseTranslation = {
     learnMore: "Learn more about Dollar Balance",
     headerSelfCustodial: "About your Dollar Balance",
     bodySelfCustodial:
-      "In Non-Custodial Mode, your Dollar Balance uses supported stablecoins, designed to maintain the same value in USD terms.",
+      "In Non-Custodial Mode, your Dollar Balance is held in USDB, a stablecoin issued by Brale and designed to maintain the same value in USD terms. It is not available in Incognito Mode.",
     learnMoreSelfCustodial: "Learn more",
   },
   StablesatsRestriction: {
@@ -2892,8 +2892,8 @@ const en: BaseTranslation = {
   TransactionDescription: {
     sparkTransfer: "Spark Transfer",
     lightningPayment: "Lightning Payment",
-    onchainDeposit: "On-chain Deposit",
-    onchainWithdrawal: "On-chain Withdrawal",
+    onchainDeposit: "On-chain payment",
+    onchainWithdrawal: "On-chain payment",
     transferFromBitcoinBalance: "Transfer from Bitcoin Balance",
     transferToBitcoinBalance: "Transfer to Bitcoin Balance",
     transferFromTokenBalance: "Transfer from {token: string} Balance",
@@ -2919,21 +2919,21 @@ const en: BaseTranslation = {
     switchedForPayment: "Switched to {identifier: string} to show this payment",
   },
   FeeRatesScreen: {
-    title: "Fee rates",
+    title: "Wallet fee schedule",
     send: "Send",
     receive: "Receive",
     transfer: "Transfer",
     lightning: "Lightning",
     lightningBelowThreshold: "Lightning below {threshold: string} SAT",
     intraledger: "Intraledger",
-    onchainPriority: "Onchain Priority (~10m)",
-    onchainStandard: "Onchain Standard (~4h)",
-    onchainEconomy: "Onchain Economy (~24h)",
+    onchainPriority: "On-chain Priority (~10m)",
+    onchainStandard: "On-chain Standard (~4h)",
+    onchainEconomy: "On-chain Economy (~24h)",
     lightningTransactions: "Lightning transactions",
-    onchainBelowThreshold: "Onchain below {threshold: string} SAT",
-    onchainAboveThreshold: "Onchain above {threshold: string} SAT",
+    onchainBelowThreshold: "On-chain below {threshold: string} SAT",
+    onchainAboveThreshold: "On-chain above {threshold: string} SAT",
     onchainBetweenThresholds:
-      "Onchain between {lower: string} and {upper: string} SAT",
+      "On-chain between {lower: string} and {upper: string} SAT",
     transferFee: "Transfer fee",
     noFee: "no fee",
     fromApprox: "from ~{fee: string}",
@@ -2941,6 +2941,7 @@ const en: BaseTranslation = {
     error: "Unable to fetch fees at this time",
     inactivity: "Inactivity >{months: number} months",
     usdPerMonth: "{amount: string}/month",
+    inactivityRefund: "If we charge this fee, we refund it in full when you ask at {email: string}.",
   },
   TransactionLimitsScreen: {
     receive: "Receive",
@@ -2962,13 +2963,13 @@ const en: BaseTranslation = {
   },
   TransferScreen: {
     title: "Transfer",
-    percentageToConvert: "% to convert",
+    percentageToConvert: "% to transfer",
   },
   UpgradeAccountModal: {
     title: "Upgrade your account",
     backUpFunds: "Back up your funds",
     higherLimits: "Increase your transaction limits",
-    receiveOnchain: "Receive bitcoin onchain",
+    receiveOnchain: "Receive bitcoin on-chain",
     onlyAPhoneNumber: "Quick and easy phone number verification",
     letsGo: "Let's go!",
     stayInTrialMode: "Stay in trial mode",
@@ -2977,7 +2978,7 @@ const en: BaseTranslation = {
   },
   SetAddressModal: {
     title: "Set {bankName: string} address",
-    mainTitle: "Choose Lightning Address",
+    mainTitle: "Choose Lightning address",
     setLightningAddress: "Set Lightning address",
     addressSet: "Lightning address set",
     Errors: {
@@ -3048,8 +3049,8 @@ const en: BaseTranslation = {
       primaryButton: "Set up email login",
     },
     lightningBenefits: {
-      mainTitle: "Set up Custom Lightning Address",
-      title: "Lightning Address benefits:",
+      mainTitle: "Set up Custom Lightning address",
+      title: "Lightning address benefits:",
       staticAddressDescription: "A static address to receive payments",
       easyToShareDescription: "Easy to memorize and share publicly or privately",
       blinkToolsDescription: "Unlocks various Blink tools useful for commerce",
@@ -3150,10 +3151,10 @@ const en: BaseTranslation = {
     trialAccount: "Trial Account",
     blinkUser: "Blink User",
     anonymous: "Anonymous",
-    anonymousUser: "Anon user",
+    anonymousUser: "Blink user",
     blinkToBlink: "Blink to Blink",
     transactionLimits: "Transaction limits",
-    feeRates: "Fee rates",
+    feeRates: "Wallet fee schedule",
     activateWallet: "Activate Wallet",
     amountRequired: "Amount is required",
     back: "Back",
@@ -3233,8 +3234,6 @@ const en: BaseTranslation = {
     soon: "Coming soon!",
     submit: "Submit",
     success: "Success!",
-    dollarStablesats: "Dollar (Stablesats)",
-    dollarStablecoin: "Dollar (Stablecoin)",
     to: "To",
     total: "Total",
     transactions: "Transactions",
@@ -3343,7 +3342,7 @@ const en: BaseTranslation = {
     downloadLogs: "Download logs",
     exportLogsTitle: "Share your wallet logs",
     exportLogsBody:
-      "This file helps our support team look into problems with your wallets. It includes the payment history (amounts, invoices and addresses) and wallet identifiers of every self-custodial wallet on this device, not only this one, but never your backup phrases or keys. Only share it with our support team.",
+      "This file helps our support team look into problems with your wallets. It includes the payment history (amounts, invoices and addresses) and wallet identifiers of every non-custodial wallet on this device, not only this one, but never your backup phrases or keys. Only share it with our support team.",
     exportLogsConfirm: "Share logs",
     noLogsYet: "There are no logs to share yet. Open your wallet and try again.",
     exportLogsError: "Couldn't export your logs. Please try again.",
@@ -3454,9 +3453,9 @@ const en: BaseTranslation = {
     confirmNameContent:
       "Is the spelling of your name correct?\n\n{firstName: string} {lastName: string}\n\nIt must match the name on your ID.",
     requirements:
-      "Upgrading your account will increase your limits and give you additional functionality such as transfer to bank accounts in selected countries.\n\nYou will have to provide your name, a governement issued ID and a selfie. We'll start with your name.",
+      "Upgrading raises your limits. Availability depends on your country of residence.\n\nYou will need your name, a government-issued ID and a selfie. We'll start with your name.",
     success:
-      "Documents has been successfully received and will be processed shortly. you can come back to this page to have an update on the status of your onboarding",
+      "Documents have been successfully received and will be processed shortly. You can come back to this page for an update on the status of your onboarding",
     error:
       "There has been an error with the submission of your documents. You can contact the support if the problem persists.",
     status: "Your onboarding status is: ",
@@ -3561,8 +3560,8 @@ const en: BaseTranslation = {
       statusNotActivated: "Not activated",
       statusPending: "Pending",
       statusFailed: "Failed",
-      cardTypeVirtual: "Virtual Visa debit",
-      cardTypePhysical: "Physical Visa debit",
+      cardTypeVirtual: "Virtual Visa card",
+      cardTypePhysical: "Physical Visa card",
       authDescription: "Authenticate to view card details",
       issued: "Issued",
       network: "Network",
@@ -3661,31 +3660,31 @@ const en: BaseTranslation = {
     PersonalDetails: {
       title: "Personal details",
       blinkCardholder: "Blink Cardholder",
-      kycVerifiedInformation: "KYC verified information",
+      kycVerifiedInformation: "Verified information",
       kycVerifiedDescription:
-        "Your name, date of birth and address are verified through our KYC process. You can change the information by redoing the KYC process. We don't guarantee an approval.",
-      changeKycInformation: "Change KYC information",
+        "Your name, date of birth and address were verified when we checked your identity. To change them, verify your identity again. We don't guarantee an approval.",
+      changeKycInformation: "Change verified information",
       firstName: "First name",
       lastName: "Last name",
       dateOfBirth: "Date of birth",
       contactInformation: "Contact information",
       registeredAddress: "Registered address",
       shippingAddress: "Shipping address",
-      kycPendingTitle: "KYC verification pending",
+      kycPendingTitle: "Identity verification pending",
       kycPendingDescription:
-        "Your KYC verification is being processed. This may take some time.",
-      kycDeclinedTitle: "KYC verification declined",
+        "Your identity verification is being processed. This may take some time.",
+      kycDeclinedTitle: "Identity verification declined",
       kycDeclinedDescription:
-        "Your KYC verification was declined. Please contact support for more information.",
-      kycNotStartedTitle: "Complete KYC verification",
+        "Your identity verification was declined. Please contact support for more information.",
+      kycNotStartedTitle: "Verify your identity",
       kycNotStartedDescription:
-        "Complete the KYC verification process to unlock all card features.",
-      kycAwaitingInputTitle: "Continue KYC verification",
+        "Verify your identity to unlock all card features.",
+      kycAwaitingInputTitle: "Continue verifying your identity",
       kycAwaitingInputDescription:
-        "Additional information is required to complete your KYC verification.",
-      kycUnderReviewTitle: "KYC under review",
+        "We need more information to verify your identity.",
+      kycUnderReviewTitle: "Identity verification under review",
       kycUnderReviewDescription:
-        "Your KYC verification is under manual review. This may take some time.",
+        "We are reviewing your identity verification manually. This may take some time.",
       kycErrorTitle: "Verification error",
       kycErrorDescription:
         "An error occurred during verification. Please try again or contact support.",
@@ -3742,8 +3741,8 @@ const en: BaseTranslation = {
       noPOBoxes: "Cards cannot be delivered to P.O. boxes",
       signatureRequired: "Signature may be required upon delivery",
       supportedRegions: "Address must be within supported shipping regions",
-      useKycAddress: "Use KYC address as shipping address",
-      kycAddress: "KYC address",
+      useKycAddress: "Use my verified address for shipping",
+      kycAddress: "Verified address",
       PrivacyTip: {
         title: "Privacy tip",
         description:
@@ -3858,7 +3857,7 @@ const en: BaseTranslation = {
         whatHappensNext: "What happens next?",
         bullet1: "Your current card will be frozen for security",
         bullet2: "A new card with different numbers will be issued",
-        bullet3: "You can unfreeze if you find your card later",
+        bullet3: "Found your card? You can unfreeze it until you submit the request",
       },
       Delivery: {
         title: "Delivery options",
@@ -3935,10 +3934,7 @@ const en: BaseTranslation = {
             title: "Personal account manager",
             subtitle: "and priority support",
           },
-          onOffRamping: "On/Off ramping",
         },
-        availableIn: "in {months:number} months",
-        footnote: "Some features will be available within {months:number} months. The card is ready today.",
         buttonText: "Continue",
       },
       WelcomeOnboard: {
@@ -3947,7 +3943,7 @@ const en: BaseTranslation = {
           subtitle: "To Blink Orange",
           paragraphs: {
             body1: "Someone thought of you and suggested that we should invite you to Blink Orange. Probably because you are an awesome Bitcoiner.",
-            body2: "Blink Orange is the first tier of Blink’s membership for Bitcoiners, by invitation. The Blink Card and your personal account manager are two of the first services we offer — the rest we’re building through 2027.",
+            body2: "Blink Orange is the first tier of Blink’s membership for Bitcoiners, by invitation. The Blink Card and your personal account manager are two of the first services we offer.",
           },
         },
         buttonText: "Let's go",
@@ -3979,7 +3975,7 @@ const en: BaseTranslation = {
       },
       CardVerifyIdentity: {
         title: "Verify your identity",
-        description: "To activate your Blink Card, the card issuer must verify who you are (KYC). You will need:",
+        description: "To activate your Blink Card, the card issuer must verify who you are. You will need:",
         requirements: {
           governmentId: "A government-issued ID",
           selfie: "A selfie / liveness check",
@@ -4087,7 +4083,7 @@ const en: BaseTranslation = {
         certifyAccuracy:
           "I certify that the information I have provided is accurate and that I will abide by all the rules and requirements related to my Blink Card",
         acknowledgeSolicitation:
-          "I acknowledge that applying for the Blink Card does not constitute unauthorized solicitation",
+          "I am applying voluntarily and on my own initiative. Blink did not solicit my application.",
       },
       CardPreapproved: {
         title: "Your Blink Card is ready!",
@@ -4121,7 +4117,7 @@ const en: BaseTranslation = {
       passwordManagerBackupSaved: "Backup saved to password manager",
       passwordManagerBackupFailed: "Failed to save backup",
       passwordManagerUnavailable:
-        "No password manager available on this device. Use Drive backup or save your 12-word phrase manually.",
+        "No password manager available on this device. Use Drive backup or save your backup phrase manually.",
     },
     CloudBackup: {
       title: "Let's back up your wallet",
@@ -4156,7 +4152,7 @@ const en: BaseTranslation = {
     },
     BundleExport: {
       title: "Emergency exit",
-      body: "If Spark goes down, this bundle lets you move your bitcoin onchain without Blink. Your dollar balance can't be recovered.",
+      body: "If Spark goes down, this bundle lets you move your bitcoin on-chain without Blink. Your Dollar Balance can't be recovered.",
       learnMore: "Learn more about unilateral exit",
       download: "Download bundle",
       sensitiveTitle: "Sensitive",
@@ -4368,7 +4364,7 @@ const en: BaseTranslation = {
     custodialLabel: "Custodial",
     selfCustodialLabel: "Non-custodial",
     custodialDescription: "We hold the funds on your behalf",
-    selfCustodialDescription: "Only you can access funds",
+    selfCustodialDescription: "You hold the keys. Blink can't access your funds, or recover them if you lose your backup phrase.",
     chooseMethod: "Choose method",
     continueButton: "Continue",
     selfCustodialDisabled: "Non-custodial is temporarily unavailable.",
@@ -4385,16 +4381,16 @@ const en: BaseTranslation = {
     enhancedDescription:
       "We use your region to unlock valuable services available where you are.",
     anonLabel: "Incognito\nMode",
-    anonDescription: "For maximum privacy. Less features.",
+    anonDescription: "No region check, and no region stored. No Lightning address, Dollar Balance or transfers between balances.",
     continueButton: "Continue",
   },
   UnsupportedRegionScreen: {
     title: "Unsupported region",
-    description: "Unfortunately we can not serve users from your current region.",
+    description: "Unfortunately we cannot serve users from your current region.",
     custodialSignupDescription:
-      "Unfortunately we can not create new custodial accounts in your current region. You can use a self-custodial account instead.",
+      "Unfortunately we cannot create new custodial accounts in your current region. You can use a non-custodial account instead.",
     custodialSignupOnlyDescription:
-      "Unfortunately we can not create new custodial accounts in your current region.",
+      "Unfortunately we cannot create new custodial accounts in your current region.",
     unknownRegionTitle: "Region not determined",
     unknownRegionDescription:
       "We could not determine your region. Please check your connection and try again.",
@@ -4431,7 +4427,7 @@ const en: BaseTranslation = {
   EmergencyRecovery: {
     // Restore could not reach the Spark operators.
     outageTitle: "Operator unreachable",
-    outageBody: "Spark is experiencing an outage. Please wait couple minutes and try again or contact our {support: string}",
+    outageBody: "Spark is experiencing an outage. Please wait a couple of minutes and try again or contact our {support: string}",
     outageSupport: "Support",
     tryAgainLater: "Try again later",
   },
@@ -4439,7 +4435,7 @@ const en: BaseTranslation = {
     title: "Your funds are at risk",
     description: "Secure your wallet now. It only takes a minute.",
     cta: "Secure wallet",
-    settingsWarning: "Backup your wallet. If you lose this device, you will lose your funds.",
+    settingsWarning: "Back up your wallet. If you lose this device, you will lose your funds.",
     modalTitle: "Secure your funds",
     modalDescription:
       "We highly recommend you backup your wallet to prevent a complete loss of funds in case you lose this device.",
@@ -4456,7 +4452,7 @@ const en: BaseTranslation = {
     setAuthenticator: "Set authenticator",
     reminderTitle: "Add an authenticator to protect your funds",
     reminderDescription:
-      "Your balance has grown. An authenticator app keeps your account safe, even if someone gets hold of your email or phone.",
+      "An authenticator app adds protection if someone gets hold of your email or phone number.",
     modalReminder: "If you dismiss now, make sure to enable it as soon as possible.",
     dismissTwoMore: "You can dismiss this two more times.",
     dismissOneMore: "You can dismiss this one more time.",
@@ -4469,16 +4465,16 @@ const en: BaseTranslation = {
       "The more funds you have, the more important it is with better security. Please add authenticator to continue using Blink.",
     nonCustodialTitle: "If you don't want to set two-factor authentication",
     nonCustodialBody:
-      "The other option is to move to non-custodial. Then you are responsible for your own funds.",
+      "The other option is to move to a non-custodial account. Then you are responsible for your own funds, and Blink can't recover them if you lose your backup phrase.",
   },
   AuthenticatorOnboarding: {
     introTitle: "Protect your funds with an authenticator",
     introDescription: "An authenticator app makes a new 6-digit code every 30 seconds.",
-    takeoversTitle: "Stops account takeovers",
+    takeoversTitle: "Helps prevent account takeovers",
     takeoversDescription: "The code lives only on your phone",
-    stolenNumberTitle: "Be safe even if your number is stolen",
+    stolenNumberTitle: "Adds protection if your number is stolen",
     stolenNumberDescription:
-      "Even if someone gets into your email or phone number, they can't log in",
+      "Someone with your number would still need your code",
     durationTitle: "Takes about 2 minutes",
     durationDescription: "We'll guide you step by step",
     getStarted: "Get started",
@@ -4594,9 +4590,9 @@ const en: BaseTranslation = {
       "This account was created on {network: string}. Switch to {network} to use it.",
   },
   UnclaimedDeposit: {
-    screenTitle: "Unclaimed Deposits",
+    screenTitle: "Unclaimed payments",
     cardTitle: "Claim {sats} sats",
-    title: "You have {count} unclaimed deposit(s)",
+    title: "You have {count} unclaimed payment(s)",
     description: "Total: {sats} sats available to claim",
     claim: "Claim now",
     claimWithFee: "Claim (max fee: {fee} sats)",
@@ -4605,9 +4601,9 @@ const en: BaseTranslation = {
     refunding: "Refunding...",
     immature: "Waiting for confirmations...",
     feeExceeded: "Network fees are too high to claim ({requiredFee} sats required). Try again later or refund to an on-chain address.",
-    missingUtxo: "This deposit is no longer available on the network.",
+    missingUtxo: "This payment is no longer available on the network.",
     belowDustLimit:
-      "This deposit is too small to claim after fees. Wait for lower fees or refund to an on-chain address.",
+      "This payment is too small to claim after fees. Wait for lower fees or refund to an on-chain address.",
     genericError: "Unable to claim: {error}",
     claimFailed: "Claim failed: {error}",
     refundFailed: "Refund failed: {error}",
@@ -4617,8 +4613,8 @@ const en: BaseTranslation = {
     feeRateUnavailable: "Couldn't load network fees. Please check your connection and try again.",
     refundNow: "Refund now",
     refundSuccess: "Refund initiated successfully",
-    claimSuccess: "Deposit claimed successfully",
-    error: "Unable to claim this deposit",
+    claimSuccess: "Payment claimed successfully",
+    error: "Unable to claim this payment",
   },
   StableBalance: {
     title: "Stable Balance",
@@ -4628,21 +4624,21 @@ const en: BaseTranslation = {
     settingsRowTitle: "Stable Balance",
     settingsTitle: "Stable Balance",
     settingsDescription:
-      "Keep part of your wallet in USD. Convert between BTC and USD manually anytime using the Convert action.",
+      "Keep part of your wallet in USD. Transfer between your balances anytime using the Transfer action.",
     activationLabel: "Active",
     activeHint: "Your wallet is holding USD via USDB.",
     inactiveHint: "Your wallet is holding BTC only.",
     deactivateWarningBody:
-      "You still have {amount:string}. Convert to BTC first, or your USD balance will be hidden until you reactivate Stable Balance.",
+      "You still have {amount:string}. Transfer it to your Bitcoin Balance first, or your Dollar Balance will be hidden until you reactivate Stable Balance.",
     toggleFailedToast: "Could not update Stable Balance. Please try again.",
     toggleModal: {
       activateTitle: "Activate Stable Balance",
       activateBody:
-        "Your BTC balance will be converted to USDB. This is the estimated conversion fee.",
+        "Your Bitcoin Balance will be transferred to your Dollar Balance. This is the estimated transfer fee.",
       activateConfirm: "Activate",
       deactivateTitle: "Deactivate Stable Balance",
       deactivateBody:
-        "Your USDB balance will be converted back to BTC. This is the estimated conversion fee.",
+        "Your Dollar Balance will be transferred back to your Bitcoin Balance. This is the estimated transfer fee.",
       deactivateConfirm: "Deactivate",
       cancel: "Cancel",
     },
@@ -4675,7 +4671,7 @@ const en: BaseTranslation = {
     SelfCustodial: {
       title: "Temporarily unavailable",
       description:
-        "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later.",
+        "Non-custodial features are temporarily unavailable. Your wallet and funds are unaffected. Please check back later.",
     },
   },
   NetworkStatus: {
@@ -4692,13 +4688,14 @@ const en: BaseTranslation = {
     confirmModalTypeToConfirm: 'Type "{delete: string}" to confirm',
     hasFundsWarningTitle: "Warning",
     hasFundsWarningBody:
-      "Your wallet has a balance of {balance: string}. For your safety, we dont allow deletion of accounts with funds.",
+      "Your wallet has a balance of {balance: string}. For your safety, we don't allow deletion of accounts with funds.",
     hasFundsWarningHelper:
       "To proceed with deletion, either empty your account or donate to circular economies.",
     hasFundsWarningButton: "Go back",
     removalFailed: "Couldn't remove account {identifier: string}. Please try again.",
     removalIncomplete:
       "Couldn't fully remove account {identifier: string}. Contact {email: string} for help.",
+    dangerZoneBulletBackupPhrase: "Keep your backup phrase. Without it, nobody can restore this account",
   },
 }
 

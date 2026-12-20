@@ -63,7 +63,7 @@
         "accept": "Accetta",
         "termsAndConditions": "Visualizza Termini e Condizioni",
         "prohibitedCountry": "Visualizza i paesi vietati",
-        "text": "Facendo clic su \"Accetta\", accetti i nostri Termini e condizioni. Accetti inoltre di non essere residente o cittadino di uno dei paesi vietati."
+        "text": "Toccando Accetta, accetti i Termini e Condizioni. Blink non è disponibile nelle regioni soggette a restrizioni."
     },
     "SetAccountModal": {
         "title": "Configura il tuo conto di ricezione",
@@ -2376,7 +2376,7 @@
         "sendAllBelowMinimum": "Dopo la commissione, l'importo rimasto da inviare è inferiore al minimo di questo indirizzo, pari a {minAmount: string}.",
         "sendAllBalanceTooLow": "Il tuo saldo è troppo basso per coprire la commissione.",
         "paymentAlreadyAttempted": "Pagamento già tentato.\n\nSe vuoi inviare di nuovo questo pagamento, ricomincia da zero.",
-        "paymentMayStillLand": "Attendi un momento, probabilmente andrà a buon fine a breve. I tuoi soldi arriveranno al sicuro o resteranno a te.",
+        "paymentMayStillLand": "Ci vuole più tempo del solito. Controlla le tue transazioni prima di inviare di nuovo.",
         "slideConfirming": "Confermando...",
         "slideToSend": "Scorri per inviare",
         "calculatingFee": "Calcolo della commissione…",
@@ -2733,7 +2733,7 @@
         "title": "Ricezione predef.",
         "titleSelfCustodial": "Ricezione predef.",
         "infoBtc": "Il tuo Conto Bitcoin è per accumulare sats, dove il valore USD si muove con il mercato.",
-        "infoUsd": "Il tuo Conto Dollaro è alimentato da Stablesats — contiene Bitcoin coperto per rimanere stabile in valore USD. Detieni sempre Bitcoin, ma il valore in dollari non cambia.",
+        "infoUsd": "In Modalità Custodial, il tuo Conto Dollaro si basa su Stablesats. È progettato per mantenere lo stesso valore in termini di USD. Leggi i rischi nei Termini e Condizioni.",
         "infoUsdSelfCustodial": "La ricezione in dollari non è disponibile come opzione di ricezione predefinita per gli account non custodial."
     },
     "ThemeScreen": {
@@ -2754,7 +2754,7 @@
         "termsAndConditions": "Leggi i Terms & Conditions",
         "learnMore": "Scopri di più sul Conto Dollaro",
         "headerSelfCustodial": "Informazioni sul tuo Conto Dollaro",
-        "bodySelfCustodial": "In Modalità Non Custodial, il tuo Conto Dollaro utilizza stablecoin supportate, progettate per mantenere lo stesso valore in termini di USD.",
+        "bodySelfCustodial": "In Modalità Non Custodial, il tuo Conto Dollaro è detenuto in USDB, una stablecoin emessa da Brale e progettata per mantenere lo stesso valore in termini di USD. Non è disponibile in Modalità Incognito.",
         "learnMoreSelfCustodial": "Scopri di più"
     },
     "SplashScreen": {
@@ -2795,7 +2795,8 @@
         "satAmount": "{amount: string} SAT",
         "error": "Impossibile recuperare le commissioni al momento",
         "inactivity": "Inattività >{months: number} mesi",
-        "usdPerMonth": "{amount: string}/mese"
+        "usdPerMonth": "{amount: string}/mese",
+        "inactivityRefund": "Se addebitiamo questa commissione, la rimborsiamo per intero quando lo chiedi a {email: string}."
     },
     "TransactionLimitsScreen": {
         "receive": "Ricevi",
@@ -2991,7 +2992,7 @@
         "trialAccount": "Account di prova",
         "blinkUser": "Utente Blink",
         "anonymous": "Anonimo",
-        "anonymousUser": "Utente anonimo",
+        "anonymousUser": "Utente Blink",
         "blinkToBlink": "Blink a Blink",
         "transactionLimits": "Limiti di transazione",
         "feeRates": "Tariffe delle commissioni",
@@ -3074,8 +3075,6 @@
         "soon": "Prossimamente!",
         "submit": "Invia",
         "success": "Successo!",
-        "dollarStablesats": "Dollaro (Stablesats)",
-        "dollarStablecoin": "Dollaro (Stablecoin)",
         "to": "A",
         "total": "Totale",
         "transactions": "Transazioni",
@@ -3271,7 +3270,7 @@
         "firstName": "Nome",
         "lastName": "Cognome",
         "confirmNameContent": "Il tuo nome è scritto correttamente?\n\n{firstName: string} {lastName: string}\n\nDeve corrispondere al nome sul tuo documento d'identità.",
-        "requirements": "L'aggiornamento del tuo account aumenterà i tuoi limiti e ti darà funzionalità aggiuntive come il trasferimento a conti bancari in paesi selezionati.\n\nDovrai fornire il tuo nome, un documento d'identità rilasciato dal governo e un selfie. Inizieremo con il tuo nome.",
+        "requirements": "Salire di livello aumenta i tuoi limiti. La disponibilità dipende dal tuo paese di residenza.\n\nTi serviranno il tuo nome, un documento d'identità ufficiale e un selfie. Inizieremo dal tuo nome.",
         "success": "I documenti sono stati ricevuti con successo e saranno elaborati a breve. Puoi tornare a questa pagina per avere un aggiornamento sullo stato del tuo onboarding",
         "error": "Si è verificato un errore con l'invio dei tuoi documenti. Puoi contattare il supporto se il problema persiste.",
         "status": "Il tuo stato di onboarding è:",
@@ -3383,8 +3382,8 @@
             "statusNotActivated": "Non attivata",
             "statusPending": "In sospeso",
             "statusFailed": "Fallita",
-            "cardTypeVirtual": "Debito Visa virtuale",
-            "cardTypePhysical": "Debito Visa fisica",
+            "cardTypeVirtual": "Carta Visa virtuale",
+            "cardTypePhysical": "Carta Visa fisica",
             "authDescription": "Autenticati per visualizzare i dettagli della carta"
         },
         "CardLimits": {
@@ -3660,7 +3659,7 @@
                 "whatHappensNext": "Cosa succede dopo?",
                 "bullet1": "La tua carta attuale sarà congelata per sicurezza",
                 "bullet2": "Verrà emessa una nuova carta con numeri diversi",
-                "bullet3": "Puoi scongelarla se trovi la tua carta in seguito"
+                "bullet3": "Hai trovato la carta? Puoi scongelarla finché non invii la richiesta"
             },
             "Delivery": {
                 "title": "Scegli la velocità di consegna",
@@ -3771,11 +3770,8 @@
                     "accountManager": {
                         "title": "Account manager personale",
                         "subtitle": "e supporto prioritario"
-                    },
-                    "onOffRamping": "Entrate e uscite di denaro"
+                    }
                 },
-                "availableIn": "tra {months} mesi",
-                "footnote": "Alcune funzionalità saranno disponibili entro {months} mesi. La carta è pronta oggi.",
                 "buttonText": "Continua"
             },
             "WelcomeOnboard": {
@@ -3784,7 +3780,7 @@
                     "subtitle": "In Blink Orange",
                     "paragraphs": {
                         "body1": "Qualcuno ha pensato a te e ha suggerito che dovremmo invitarti a Blink Orange. Probabilmente perché sei un fantastico Bitcoiner.",
-                        "body2": "Blink Orange è il primo livello della membership di Blink per i Bitcoiner, solo su invito. La Blink Card e il tuo account manager personale sono due dei primi servizi che offriamo — il resto lo stiamo costruendo fino al 2027."
+                        "body2": "Blink Orange è il primo livello della membership di Blink per i Bitcoiner, solo su invito. La Blink Card e il tuo account manager personale sono due dei primi servizi che offriamo."
                     }
                 },
                 "buttonText": "Andiamo"
@@ -3825,7 +3821,7 @@
                     "cardTermsLinkText": "Termini della carta Blink"
                 },
                 "certifyAccuracy": "Certifico che le informazioni che ho fornito sono accurate e che rispetterò tutte le regole e i requisiti relativi alla mia carta Blink",
-                "acknowledgeSolicitation": "Riconosco che richiedere la carta Blink non costituisce una sollecitazione non autorizzata"
+                "acknowledgeSolicitation": "Faccio richiesta volontariamente e di mia iniziativa. Blink non mi ha sollecitato a farla."
             },
             "CardPreapproved": {
                 "title": "La tua Blink Card è pronta!",
@@ -4125,7 +4121,7 @@
         "custodialLabel": "Custodito",
         "selfCustodialLabel": "Non custodito",
         "custodialDescription": "Noi custodiamo i fondi per tuo conto",
-        "selfCustodialDescription": "Solo tu puoi accedere ai fondi",
+        "selfCustodialDescription": "Le chiavi le hai tu. Blink non può accedere ai tuoi fondi, né recuperarli se perdi la frase di backup.",
         "continueButton": "Continua",
         "descriptionDefault": "Scegli il tuo tipo preferito di Blink.",
         "descriptionSelected": "Scegli il tipo di conto.",
@@ -4141,7 +4137,7 @@
         "enhancedLabel": "Enhanced\nModalità",
         "enhancedDescription": "Usiamo la tua regione per sbloccare servizi utili disponibili dove ti trovi.",
         "anonLabel": "Incognito\nModalità",
-        "anonDescription": "Per la massima privacy. Meno funzioni.",
+        "anonDescription": "Non controlliamo né salviamo la tua regione. Niente indirizzo Lightning, Conto Dollaro o trasferimenti tra saldi.",
         "continueButton": "Continua"
     },
     "UnsupportedRegionScreen": {
@@ -4202,7 +4198,7 @@
         "setupDescription": "Per prevenire accessi non autorizzati al tuo account, aggiungi ora l'autenticazione a due fattori.",
         "setAuthenticator": "Imposta l'autenticatore",
         "reminderTitle": "Aggiungi un autenticatore per proteggere i tuoi fondi",
-        "reminderDescription": "Il tuo saldo è cresciuto. Un'app di autenticazione mantiene il tuo account al sicuro, anche se qualcuno entra in possesso della tua email o del tuo telefono.",
+        "reminderDescription": "Un'app di autenticazione aggiunge protezione se qualcuno entra in possesso della tua email o del tuo numero di telefono.",
         "modalReminder": "Se lo ignori ora, assicurati di attivarlo il prima possibile.",
         "dismissTwoMore": "Puoi ignorarlo ancora due volte.",
         "dismissOneMore": "Puoi ignorarlo ancora una volta.",
@@ -4213,15 +4209,15 @@
         "protectionRequiredTitle": "Aggiungi una protezione aggiuntiva per continuare a usare Blink",
         "protectionRequiredBody": "Più fondi hai, più è importante una sicurezza migliore. Aggiungi un autenticatore per continuare a usare Blink.",
         "nonCustodialTitle": "Se non vuoi impostare l'autenticazione a due fattori",
-        "nonCustodialBody": "L'altra opzione è passare al non-custodial. In quel caso sei responsabile dei tuoi fondi."
+        "nonCustodialBody": "L'altra opzione è passare a un account non custodial. In quel caso sei responsabile dei tuoi fondi, e Blink non può recuperarli se perdi la frase di backup."
     },
     "AuthenticatorOnboarding": {
         "introTitle": "Proteggi i tuoi fondi con un autenticatore",
         "introDescription": "Un'app di autenticazione genera un nuovo codice a 6 cifre ogni 30 secondi.",
-        "takeoversTitle": "Blocca i furti di account",
+        "takeoversTitle": "Aiuta a prevenire il furto dell'account",
         "takeoversDescription": "Il codice esiste solo sul tuo telefono",
-        "stolenNumberTitle": "Al sicuro anche se ti rubano il numero",
-        "stolenNumberDescription": "Anche se qualcuno entra in possesso della tua email o del tuo numero di telefono, non può accedere",
+        "stolenNumberTitle": "Aggiunge protezione se ti rubano il numero",
+        "stolenNumberDescription": "Chi ha il tuo numero avrebbe comunque bisogno del tuo codice",
         "durationTitle": "Richiede circa 2 minuti",
         "durationDescription": "Ti guideremo passo dopo passo",
         "getStarted": "Inizia",
@@ -4397,7 +4393,7 @@
     "FeatureUnavailable": {
         "SelfCustodial": {
             "title": "Temporaneamente non disponibile",
-            "description": "Le funzionalità del wallet self-custodial sono temporaneamente disabilitate. Il tuo wallet e i tuoi fondi sono al sicuro. Riprova più tardi."
+            "description": "Le funzioni non custodial non sono temporaneamente disponibili. Il tuo portafoglio e i tuoi fondi non sono interessati. Riprova più tardi."
         }
     },
     "NetworkStatus": {
@@ -4416,6 +4412,7 @@
         "hasFundsWarningHelper": "Per procedere con l'eliminazione, svuota il tuo account o fai una donazione a economie circolari.",
         "hasFundsWarningButton": "Indietro",
         "removalFailed": "Impossibile rimuovere l'account {identifier: string}. Riprova.",
-        "removalIncomplete": "Impossibile rimuovere completamente l'account {identifier: string}. Contatta {email: string} per assistenza."
+        "removalIncomplete": "Impossibile rimuovere completamente l'account {identifier: string}. Contatta {email: string} per assistenza.",
+        "dangerZoneBulletBackupPhrase": "Conserva la frase di backup. Senza, nessuno può ripristinare questo account"
     }
 }

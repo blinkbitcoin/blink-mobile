@@ -63,7 +63,7 @@
     "accept": "Ընդունել",
     "termsAndConditions": "Տեսնել պայմանները և պայմանագրերը",
     "prohibitedCountry": "Տեսնել արգելված երկրները",
-    "text": "Սեղմելով «Ընդունել»’ դուք համաձայնվում եք մեր պայմաններին և պայմանագրերին։ Դուք նաև հաստատում եք, որ արգելված երկրներից որևէ մեկի բնակիչ կամ քաղաքացի չեք։"
+    "text": "Սեղմելով «Ընդունել»՝ դուք համաձայնում եք Պայմաններին։ Blink-ը հասանելի չէ սահմանափակված տարածաշրջաններում։"
   },
   "SetAccountModal": {
     "title": "Կարգավորեք ստանալու հաշիվը",
@@ -2376,7 +2376,7 @@
     "sendAllBelowMinimum": "Վճարից հետո ուղարկելու համար մնացած գումարը ցածր է այս հասցեի նվազագույնից՝ {minAmount: string}։",
     "sendAllBalanceTooLow": "Ձեր հաշվեկշիռը չափազանց փոքր է վճարը ծածկելու համար։",
     "paymentAlreadyAttempted": "Վճարումը արդեն փորձվել է։\n\nԵթե ցանկանում եք կրկին ուղարկել այս վճարումը՝ սկսել ի սկբանե։",
-    "paymentMayStillLand": "Մի պահ սպասեք, հավանաբար շուտով կանցնի։ Ձեր գումարը ապահով կհասնի կամ կմնա Ձեզ մոտ։",
+    "paymentMayStillLand": "Սա սովորականից երկար է տևում։ Ստուգեք ձեր գործարքները՝ նախքան կրկին ուղարկելը։",
     "slideConfirming": "Հաստատվում է...",
     "slideToSend": "Սահեցրեք՝ ուղարկելու համար",
     "calculatingFee": "Վճարը հաշվարկվում է…",
@@ -2733,7 +2733,7 @@
     "title": "Receive to",
     "titleSelfCustodial": "Receive to",
     "infoBtc": "Ձեր Բիթքոյն հաշիվ-ը նախատեսված է sats կուտակելու համար, որտեղ USD արժեքը շարժվում է շուկայի հետ:",
-    "infoUsd": "Ձեր Դոլար հաշիվ-ը աշխատեցնվում է Stablesats-ի միջոցով — այն պահում է Bitcoin, որը ապահովագրված է USD արժեքով կայուն մնալու համար: Ձեր միշտ պահում եք Bitcoin, բայց դոլարային արժեքը չի փոխվում:",
+    "infoUsd": "Պահառուական ռեժիմում ձեր Դոլարային հաշիվն աշխատում է Stablesats-ով։ Այն նախատեսված է USD-ով նույն արժեքը պահպանելու համար։ Ռիսկերի մասին կարդացեք Պայմաններում։",
     "infoUsdSelfCustodial": "Դոլարով ստացումը հասանելի չէ որպես կանխադրված ստացման տարբերակ ոչ-պահառուական հաշիվների համար։"
   },
   "ThemeScreen": {
@@ -2754,7 +2754,7 @@
     "termsAndConditions": "Կարդալ պայմաններն ու դրույթները",
     "learnMore": "Իմացեք ավելին Դոլարային հաշվի մասին",
     "headerSelfCustodial": "Ձեր Դոլարային հաշվի մասին",
-    "bodySelfCustodial": "Ոչ պահառուական ռեժիմում ձեր Դոլարային հաշիվն օգտագործում է աջակցվող կայուն մետաղադրամներ, որոնք նախատեսված են USD-ով նույն արժեքը պահպանելու համար։",
+    "bodySelfCustodial": "Ոչ պահառուական ռեժիմում ձեր Դոլարային հաշիվը պահվում է USDB-ով՝ Brale-ի թողարկած կայուն մետաղադրամով, որը նախատեսված է USD-ով նույն արժեքը պահպանելու համար։ Այն հասանելի չէ Incognito ռեժիմում։",
     "learnMoreSelfCustodial": "Իմացիր ավելին"
   },
   "SplashScreen": {
@@ -2795,7 +2795,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Չհաջողվեց ստանալ վճարներն այս պահին",
     "inactivity": "Անգործություն >{months: number} ամիս",
-    "usdPerMonth": "{amount: string}/ամիս"
+    "usdPerMonth": "{amount: string}/ամիս",
+    "inactivityRefund": "Եթե գանձենք այս վճարը, այն ամբողջությամբ կվերադարձնենք, երբ խնդրեք {email: string} հասցեով։"
   },
   "TransactionLimitsScreen": {
     "receive": "Ստանալ",
@@ -2991,7 +2992,7 @@
     "trialAccount": "Փորձնական հաշիվ",
     "blinkUser": "Blink օգտատեր",
     "anonymous": "Անանուն",
-    "anonymousUser": "Անանուն օգտատեր",
+    "anonymousUser": "Blink-ի օգտատեր",
     "blinkToBlink": "Blink-ից Blink",
     "transactionLimits": "Գործառնության սահմաններ",
     "feeRates": "Վճարների սակագներ",
@@ -3073,8 +3074,6 @@
     "soon": "Շուտո՛վ։ ",
     "submit": "Հաստատել",
     "success": "Հաջողությու՛ն։ ",
-    "dollarStablesats": "Դոլար (Stablesats)",
-    "dollarStablecoin": "Դոլար (Stablecoin)",
     "to": "ստացող",
     "total": "Ընդհանուր",
     "transactions": "Գործառնություններ",
@@ -3271,7 +3270,7 @@
     "firstName": "First name",
     "lastName": "Last name",
     "confirmNameContent": "Is the spelling of your name correct?\n\n{firstName: string} {lastName: string}\n\nIt must match the name on your ID.",
-    "requirements": "Upgrading your account will increase your limits and give you additional functionality such as transfer to bank accounts in selected countries.\n\nYou will have to provide your name, a governement issued ID and a selfie. We'll start with your name.",
+    "requirements": "Մակարդակի բարձրացումը մեծացնում է ձեր սահմանաչափերը։ Հասանելիությունը կախված է ձեր բնակության երկրից։\n\nՁեզ պետք կլինեն ձեր անունը, պետության կողմից տրված անձը հաստատող փաստաթուղթ և սելֆի։ Կսկսենք ձեր անունից։",
     "success": "Documents has been successfully received and will be processed shortly. you can come back to this page to have an update on the status of your onboarding",
     "error": "There has been an error with the submission of your documents. You can contact the support is the problem persists.",
     "status": "Your onboarding status is: ",
@@ -3415,8 +3414,8 @@
       "statusNotActivated": "Ակտիվացված չէ",
       "statusPending": "Սպասվում",
       "statusFailed": "Ձախողվել",
-      "cardTypeVirtual": "Վիրտուալ Visa դեբիտ",
-      "cardTypePhysical": "Ֆիզիկական Visa դեբիտ",
+      "cardTypeVirtual": "Վիրտուալ Visa քարտ",
+      "cardTypePhysical": "Ֆիզիկական Visa քարտ",
       "authDescription": "Նույնականացեք քարտի տվյալները տեսնելու համար"
     },
     "CardStatements": {
@@ -3659,7 +3658,7 @@
         "cardManagement": "Քարտի կառավարում",
         "bullet1": "Ձեր ընթացիկ քարտը անվտանգության համար կսառեցվի",
         "bullet2": "Կտրամադրվի նոր քարտ տարբեր համարներով",
-        "bullet3": "Եթե հետո գտնեք ձեր քարտը, կարող եք հանել սառեցումը"
+        "bullet3": "Գտե՞լ եք ձեր քարտը։ Կարող եք հանել սառեցումը, քանի դեռ չեք ուղարկել հայտը"
       },
       "Delivery": {
         "title": "Ընտրեք առաքման արագությունը",
@@ -3771,11 +3770,8 @@
           "accountManager": {
             "title": "Անձնական հաշվի մենեջեր",
             "subtitle": "և առաջնահերթ աջակցություն"
-          },
-          "onOffRamping": "Գումարի մուտք և ելք"
+          }
         },
-        "availableIn": "{months} ամսից",
-        "footnote": "Որոշ գործառույթներ հասանելի կլինեն {months} ամսվա ընթացքում։ Քարտը պատրաստ է այսօր։",
         "buttonText": "Շարունակել"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3780,7 @@
           "subtitle": "Blink Orange",
           "paragraphs": {
             "body1": "Ինչ-որ մեկը մտածել է Ձեր մասին և առաջարկել, որ մենք Ձեզ հրավիրենք Blink Orange։ Հավանաբար այն պատճառով, որ Դուք հիանալի բիթքոյներ եք։",
-            "body2": "Blink Orange-ը Blink-ի անդամակցության առաջին մակարդակն է բիթքոյներների համար՝ միայն հրավերով։ Blink քարտը և Ձեր անձնական հաշվի մենեջերը մեր առաջարկած առաջին ծառայություններից երկուսն են — մնացածը մենք կառուցում ենք մինչև 2027 թվականը։"
+            "body2": "Blink Orange-ը Blink-ի անդամակցության առաջին մակարդակն է բիթքոյներների համար՝ միայն հրավերով։ Blink քարտը և Ձեր անձնական հաշվի մենեջերը մեր առաջարկած առաջին ծառայություններից երկուսն են։"
           }
         },
         "buttonText": "Սկսենք"
@@ -3886,7 +3882,7 @@
           "cardTermsLinkText": "Blink քարտի պայմանները"
         },
         "certifyAccuracy": "Ես հաստատում եմ, որ իմ տրամադրած տեղեկատվությունը ճշգրիտ է և որ ես կհետևեմ իմ Blink քարտի հետ կապված բոլոր կանոններին ու պահանջներին",
-        "acknowledgeSolicitation": "Ես գիտակցում եմ, որ Blink քարտի համար դիմելը չի համարվում չարտոնված դիմում"
+        "acknowledgeSolicitation": "Ես դիմում եմ կամավոր և իմ նախաձեռնությամբ։ Blink-ն ինձ չի առաջարկել դիմել։"
       },
       "CardPreapproved": {
         "title": "Ձեր Blink քարտը պատրաստ է!",
@@ -4125,7 +4121,7 @@
     "custodialLabel": "Պահառությամբ",
     "selfCustodialLabel": "Ինքնապահառությամբ",
     "custodialDescription": "Մենք պահում ենք միջոցները ձեր անունից",
-    "selfCustodialDescription": "Միայն դուք կարող եք մուտք գործել միջոցներին",
+    "selfCustodialDescription": "Բանալիները ձեզ մոտ են։ Blink-ը չի կարող մուտք գործել ձեր միջոցներին կամ վերականգնել դրանք, եթե կորցնեք պահուստային արտահայտությունը։",
     "continueButton": "Շարունակել",
     "descriptionDefault": "Խնդրում ենք ընտրել Blink-ի ձեր նախընտրած տեսակը։",
     "descriptionSelected": "Խնդրում ենք ընտրել հաշվի տեսակը։",
@@ -4141,7 +4137,7 @@
     "enhancedLabel": "Enhanced\nռեժիմ",
     "enhancedDescription": "Մենք օգտագործում ենք ձեր տարածաշրջանը՝ ձեր գտնվելու վայրում հասանելի արժեքավոր ծառայությունները բացելու համար։",
     "anonLabel": "Incognito\nռեժիմ",
-    "anonDescription": "Առավելագույն գաղտնիության համար։ Ավելի քիչ գործառույթներ։",
+    "anonDescription": "Տարածաշրջանը չի ստուգվում և չի պահվում։ Առանց Lightning հասցեի, Դոլարային հաշվի և մնացորդների միջև փոխանցումների։",
     "continueButton": "Շարունակել"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4198,7 @@
     "setupDescription": "Ձեր հաշիվ չարտոնված մուտքը կանխելու համար հիմա ավելացրեք երկգործոն նույնականացում։",
     "setAuthenticator": "Կարգավորել նույնականացուցիչը",
     "reminderTitle": "Ավելացրեք նույնականացուցիչ՝ ձեր միջոցները պաշտպանելու համար",
-    "reminderDescription": "Ձեր մնացորդն աճել է։ Նույնականացման հավելվածը ձեր հաշիվը պահում է անվտանգ, նույնիսկ եթե ինչ-որ մեկը մուտք գործի ձեր էլ. փոստ կամ հեռախոս։",
+    "reminderDescription": "Նույնականացման հավելվածը լրացուցիչ պաշտպանություն է տալիս, եթե ինչ-որ մեկը տիրանա ձեր էլ. փոստին կամ հեռախոսահամարին։",
     "modalReminder": "Եթե հիմա մերժեք, համոզվեք, որ հնարավորինս շուտ կմիացնեք այն։",
     "dismissTwoMore": "Դուք կարող եք սա մերժել ևս երկու անգամ։",
     "dismissOneMore": "Դուք կարող եք սա մերժել ևս մեկ անգամ։",
@@ -4213,15 +4209,15 @@
     "protectionRequiredTitle": "Խնդրում ենք ավելացնել լրացուցիչ պաշտպանություն՝ Blink-ը շարունակելու համար",
     "protectionRequiredBody": "Որքան շատ միջոցներ ունեք, այնքան ավելի կարևոր է ավելի լավ անվտանգությունը։ Խնդրում ենք ավելացնել նույնականացուցիչ՝ Blink-ը շարունակելու համար։",
     "nonCustodialTitle": "Եթե չեք ուզում կարգավորել երկգործոն նույնականացումը",
-    "nonCustodialBody": "Մյուս տարբերակը ոչ պահառուական ռեժիմին անցնելն է։ Այդ դեպքում ձեր միջոցների համար պատասխանատու եք դուք։"
+    "nonCustodialBody": "Մյուս տարբերակը ոչ պահառուական հաշվի անցնելն է։ Այդ դեպքում ձեր միջոցների համար պատասխանատու եք դուք, և Blink-ը չի կարող վերականգնել դրանք, եթե կորցնեք պահուստային արտահայտությունը։"
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Պաշտպանեք ձեր միջոցները նույնականացուցիչով",
     "introDescription": "Նույնականացման հավելվածը յուրաքանչյուր 30 վայրկյանը մեկ ստեղծում է նոր 6-անիշ ծածկագիր։",
-    "takeoversTitle": "Կանխում է հաշվի զավթումը",
+    "takeoversTitle": "Օգնում է կանխել հաշվի զավթումը",
     "takeoversDescription": "Ծածկագիրը գտնվում է միայն ձեր հեռախոսում",
-    "stolenNumberTitle": "Անվտանգ մնացեք, նույնիսկ եթե ձեր համարը գողանան",
-    "stolenNumberDescription": "Նույնիսկ եթե ինչ-որ մեկը հասանելիություն ստանա ձեր էլ. փոստին կամ հեռախոսահամարին, նա չի կարողանա մուտք գործել",
+    "stolenNumberTitle": "Լրացուցիչ պաշտպանություն, եթե ձեր համարը գողանան",
+    "stolenNumberDescription": "Ձեր համարն ունեցողին դեռ պետք կլինի ձեր կոդը",
     "durationTitle": "Տևում է մոտ 2 րոպե",
     "durationDescription": "Մենք ձեզ կուղղորդենք քայլ առ քայլ",
     "getStarted": "Սկսել",
@@ -4397,7 +4393,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Ժամանակավորապես անհասանելի",
-      "description": "Ինքնապահպանվող դրամապանակի հնարավորությունները ժամանակավորապես անջատված են։ Ձեր դրամապանակը և միջոցները անվտանգ են։ Խնդրում ենք փորձել ավելի ուշ։"
+      "description": "Ոչ պահառուական գործառույթները ժամանակավորապես հասանելի չեն։ Ձեր դրամապանակի և միջոցների վրա դա չի ազդում։ Խնդրում ենք փորձել ավելի ուշ։"
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4412,7 @@
     "hasFundsWarningHelper": "Ջնջումը շարունակելու համար դատարկեք ձեր հաշիվը կամ նվիրաբերեք շրջանաձև տնտեսություններին։",
     "hasFundsWarningButton": "Հետ",
     "removalFailed": "{identifier: string} հաշիվը չհաջողվեց հեռացնել: Փորձեք նորից:",
-    "removalIncomplete": "{identifier: string} հաշիվը չհաջողվեց ամբողջությամբ հեռացնել: Օգնության համար դիմեք {email: string}:"
+    "removalIncomplete": "{identifier: string} հաշիվը չհաջողվեց ամբողջությամբ հեռացնել: Օգնության համար դիմեք {email: string}:",
+    "dangerZoneBulletBackupPhrase": "Պահեք ձեր պահուստային արտահայտությունը։ Առանց դրա ոչ ոք չի կարող վերականգնել այս հաշիվը"
   }
 }

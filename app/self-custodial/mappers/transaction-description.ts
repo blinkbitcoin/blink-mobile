@@ -5,11 +5,11 @@ import {
   type NormalizedTransaction,
 } from "@app/types/transaction"
 
-const TICKER_DISPLAY: Record<string, string> = {
-  USDB: "USD",
-}
+const DOLLAR_TICKER = "USDB"
 
-const displayTicker = (ticker: string): string => TICKER_DISPLAY[ticker] ?? ticker
+/** The stablecoin behind the Dollar Balance is shown under the balance's own name. */
+const displayTicker = (ticker: string, LL: TranslationFunctions): string =>
+  ticker === DOLLAR_TICKER ? LL.common.dollar() : ticker
 
 export const getTransactionDescription = (
   tx: NormalizedTransaction,
@@ -26,7 +26,7 @@ export const getTransactionDescription = (
   if (tx.isConversion) {
     const isSend = tx.direction === TransactionDirection.Send
     if (tx.tokenTicker) {
-      const token = displayTicker(tx.tokenTicker)
+      const token = displayTicker(tx.tokenTicker, LL)
       return isSend
         ? LL.TransactionDescription.transferFromTokenBalance({ token })
         : LL.TransactionDescription.transferToTokenBalance({ token })
@@ -38,7 +38,7 @@ export const getTransactionDescription = (
 
   if (tx.tokenTicker) {
     return LL.TransactionDescription.tokenTransfer({
-      token: displayTicker(tx.tokenTicker),
+      token: displayTicker(tx.tokenTicker, LL),
     })
   }
 

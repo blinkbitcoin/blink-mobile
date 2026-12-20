@@ -127,11 +127,11 @@ describe("FeeRatesScreen", () => {
 
     // An onchain send is priced by the payout queue it is put on, so each of
     // the three speeds the send screen offers is quoted at its own rate.
-    expect(getByText("Onchain Priority (~10m)")).toBeTruthy()
+    expect(getByText("On-chain Priority (~10m)")).toBeTruthy()
     expect(getByText("from ~0.9%")).toBeTruthy()
-    expect(getByText("Onchain Standard (~4h)")).toBeTruthy()
+    expect(getByText("On-chain Standard (~4h)")).toBeTruthy()
     expect(getByText("from ~0.6%")).toBeTruthy()
-    expect(getByText("Onchain Economy (~24h)")).toBeTruthy()
+    expect(getByText("On-chain Economy (~24h)")).toBeTruthy()
     expect(getByText("from ~0.4%")).toBeTruthy()
 
     expect(getByText("Transfer fee")).toBeTruthy()
@@ -178,7 +178,7 @@ describe("FeeRatesScreen", () => {
     expect(queryByText("from ~0.9%")).toBeNull()
     expect(queryByText("from ~0.6%")).toBeNull()
     // Zero is free, not hidden: the row stays and reads "no fee".
-    expect(getByText("Onchain Economy (~24h)")).toBeTruthy()
+    expect(getByText("On-chain Economy (~24h)")).toBeTruthy()
     expect(getAllByText("no fee")).toHaveLength(5)
 
     await findByText("2,500 SAT")
@@ -193,10 +193,10 @@ describe("FeeRatesScreen", () => {
       </ContextForScreen>,
     )
 
-    expect(queryByText("Onchain Standard (~4h)")).toBeNull()
+    expect(queryByText("On-chain Standard (~4h)")).toBeNull()
     expect(queryByText("from ~0.6%")).toBeNull()
-    expect(getByText("Onchain Priority (~10m)")).toBeTruthy()
-    expect(getByText("Onchain Economy (~24h)")).toBeTruthy()
+    expect(getByText("On-chain Priority (~10m)")).toBeTruthy()
+    expect(getByText("On-chain Economy (~24h)")).toBeTruthy()
 
     await findByText("2,500 SAT")
   })
@@ -230,16 +230,16 @@ describe("FeeRatesScreen", () => {
 
     // Anchored so "Lightning transactions" in the Receive section cannot match.
     const sendLabels = getAllByText(
-      /^(Lightning|Lightning below 100 SAT|Intraledger|Onchain Priority \(~10m\)|Onchain Standard \(~4h\)|Onchain Economy \(~24h\))$/,
+      /^(Lightning|Lightning below 100 SAT|Intraledger|On-chain Priority \(~10m\)|On-chain Standard \(~4h\)|On-chain Economy \(~24h\))$/,
     ).map((node) => node.children.join(""))
 
     expect(sendLabels).toEqual([
       "Lightning",
       "Lightning below 100 SAT",
       "Intraledger",
-      "Onchain Priority (~10m)",
-      "Onchain Standard (~4h)",
-      "Onchain Economy (~24h)",
+      "On-chain Priority (~10m)",
+      "On-chain Standard (~4h)",
+      "On-chain Economy (~24h)",
     ])
 
     await findByText("2,500 SAT")
@@ -308,8 +308,18 @@ describe("FeeRatesScreen", () => {
     expect(queryByText("$1/month")).toBeNull()
   })
 
+  it("says how to get the inactivity fee back", async () => {
+    const { findByText } = renderWithApolloMocks(inactivityFeeMocks(100))
+
+    expect(
+      await findByText(
+        "If we charge this fee, we refund it in full when you ask at support@blink.sv.",
+      ),
+    ).toBeTruthy()
+  })
+
   it("keeps the inactivity rows and reads no fee when the API charges zero", async () => {
-    const { findByText, getByText, getAllByText } = renderWithApolloMocks(
+    const { findByText, getByText, getAllByText, queryByText } = renderWithApolloMocks(
       inactivityFeeMocks(0),
     )
 
@@ -318,6 +328,7 @@ describe("FeeRatesScreen", () => {
     expect(getByText("Dollar Balance")).toBeTruthy()
     // 4 from Send and Receive, plus one per inactivity row.
     expect(getAllByText("no fee")).toHaveLength(6)
+    expect(queryByText(/refund it in full/)).toBeNull()
   })
 
   it("hides the Inactivity section when remote config turns it off", async () => {
@@ -355,8 +366,8 @@ describe("FeeRatesScreen", () => {
       </ContextForScreen>,
     )
 
-    expect(await findByText("Onchain below 1M SAT")).toBeTruthy()
-    expect(await findByText("Onchain above 1M SAT")).toBeTruthy()
+    expect(await findByText("On-chain below 1M SAT")).toBeTruthy()
+    expect(await findByText("On-chain above 1M SAT")).toBeTruthy()
     expect(await findByText("2,500 SAT")).toBeTruthy()
     expect(await findByText("5,000 SAT")).toBeTruthy()
   })
@@ -480,9 +491,9 @@ describe("FeeRatesScreen", () => {
 
     const { findByText } = renderWithApolloMocks(threeTierMocks)
 
-    expect(await findByText("Onchain below 1M SAT")).toBeTruthy()
-    expect(await findByText("Onchain between 1M and 5M SAT")).toBeTruthy()
-    expect(await findByText("Onchain above 5M SAT")).toBeTruthy()
+    expect(await findByText("On-chain below 1M SAT")).toBeTruthy()
+    expect(await findByText("On-chain between 1M and 5M SAT")).toBeTruthy()
+    expect(await findByText("On-chain above 5M SAT")).toBeTruthy()
     expect(await findByText("4,000 SAT")).toBeTruthy()
   })
 

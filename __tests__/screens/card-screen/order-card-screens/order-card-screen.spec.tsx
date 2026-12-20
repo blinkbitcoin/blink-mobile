@@ -260,7 +260,7 @@ describe("OrderCardScreen", () => {
       await flushEffects()
 
       expect(
-        queryByRole("checkbox", { name: "Use KYC address as shipping address" }),
+        queryByRole("checkbox", { name: "Use my verified address for shipping" }),
       ).toBeNull()
     })
 
@@ -539,7 +539,7 @@ describe("OrderCardScreen", () => {
       await flushEffects()
 
       expect(
-        getByRole("checkbox", { name: "Use KYC address as shipping address" }).props
+        getByRole("checkbox", { name: "Use my verified address for shipping" }).props
           .accessibilityState,
       ).toMatchObject({ checked: false })
     })
@@ -554,7 +554,7 @@ describe("OrderCardScreen", () => {
       await flushEffects()
       await act(async () => {
         fireEvent.press(
-          getByRole("checkbox", { name: "Use KYC address as shipping address" }),
+          getByRole("checkbox", { name: "Use my verified address for shipping" }),
         )
       })
       await act(async () => {

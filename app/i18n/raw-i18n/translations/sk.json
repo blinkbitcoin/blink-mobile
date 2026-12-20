@@ -63,7 +63,7 @@
     "accept": "Prijať",
     "termsAndConditions": "Zobraziť zmluvné podmienky",
     "prohibitedCountry": "Zobraziť zakázané krajiny",
-    "text": "Kliknutím na \"Prijať\" súhlasíte s našimi zmluvnými podmienkami. Súhlasíte tiež s tým, že nie ste rezidentom ani občanom jednej zo zakázaných krajín."
+    "text": "Ťuknutím na Prijať súhlasíte so Zmluvnými podmienkami. Blink nie je dostupný v obmedzených regiónoch."
   },
   "SetAccountModal": {
     "title": "Nastavte si predvolený zostatok",
@@ -2376,7 +2376,7 @@
     "sendAllBelowMinimum": "Po odpočítaní poplatku je suma na odoslanie nižšia ako minimum tejto adresy, ktoré je {minAmount: string}.",
     "sendAllBalanceTooLow": "Váš zostatok je príliš nízky na pokrytie poplatku.",
     "paymentAlreadyAttempted": "Platba už bola vykonaná.\n\nAk chcete túto platbu odoslať znova, začnite od začiatku.",
-    "paymentMayStillLand": "Chvíľu počkajte, platba pravdepodobne čoskoro prejde. Vaše peniaze buď bezpečne dorazia, alebo zostanú u vás.",
+    "paymentMayStillLand": "Trvá to dlhšie ako zvyčajne. Skôr než platbu pošlete znova, skontrolujte svoje transakcie.",
     "slideConfirming": "Potvrdzovanie...",
     "slideToSend": "Posunutím odošlite",
     "calculatingFee": "Výpočet poplatku…",
@@ -2733,7 +2733,7 @@
     "title": "Predvolený príjem",
     "titleSelfCustodial": "Predvolený príjem",
     "infoBtc": "Váš Bitcoinový zostatok je na hromadenie satov, kde sa hodnota USD pohybuje s trhom.",
-    "infoUsd": "Váš Dolárový zostatok je poháňaný technológiou Stablesats — drží Bitcoin zaistený tak, aby zostal stabilný v hodnote USD. Vždy držíte Bitcoin, ale dolárová hodnota sa nemení.",
+    "infoUsd": "V custodial režime váš Dolárový zostatok využíva Stablesats. Je navrhnutý tak, aby si udržal rovnakú hodnotu voči USD. Riziká nájdete v Zmluvných podmienkach.",
     "infoUsdSelfCustodial": "Príjem dolárov nie je k dispozícii ako predvolená možnosť príjmu pre non-custodial účty."
   },
   "ThemeScreen": {
@@ -2754,7 +2754,7 @@
     "termsAndConditions": "Prečítajte si podmienky používania",
     "learnMore": "Zistite viac o Dolárovom zostatku",
     "headerSelfCustodial": "O vašom Dolárovom zostatku",
-    "bodySelfCustodial": "V non-custodial režime váš Dolárový zostatok využíva podporované stablecoiny, ktoré sú navrhnuté tak, aby si udržali rovnakú hodnotu voči USD.",
+    "bodySelfCustodial": "V non-custodial režime je váš Dolárový zostatok držaný v USDB, stablecoine vydávanom spoločnosťou Brale, ktorý je navrhnutý tak, aby si udržal rovnakú hodnotu voči USD. V režime Incognito nie je dostupný.",
     "learnMoreSelfCustodial": "Zistiť viac"
   },
   "SplashScreen": {
@@ -2795,7 +2795,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Momentálne nie je možné načítať poplatky",
     "inactivity": "Neaktivita >{months: number} mesiacov",
-    "usdPerMonth": "{amount: string}/mesiac"
+    "usdPerMonth": "{amount: string}/mesiac",
+    "inactivityRefund": "Ak vám tento poplatok účtujeme, na požiadanie na {email: string} ho vrátime v plnej výške."
   },
   "TransactionLimitsScreen": {
     "receive": "Prijať",
@@ -2991,7 +2992,7 @@
     "trialAccount": "Skúšobný účet",
     "blinkUser": "Blink užívateľ",
     "anonymous": "Anonymný",
-    "anonymousUser": "Anonym",
+    "anonymousUser": "Používateľ Blinku",
     "blinkToBlink": "Blink na Blink",
     "transactionLimits": "Transakčné limity",
     "feeRates": "Sadzby poplatkov",
@@ -3073,8 +3074,6 @@
     "soon": "Už čoskoro!",
     "submit": "Odoslať",
     "success": "Úspech!",
-    "dollarStablesats": "Dolár (Stablesats)",
-    "dollarStablecoin": "Dolár (Stablecoin)",
     "to": "Príjemca",
     "total": "Celkovo",
     "transactions": "Transakcie",
@@ -3271,7 +3270,7 @@
     "firstName": "Krstné meno",
     "lastName": "Priezvisko",
     "confirmNameContent": "Je vaše meno napísané správne?\n\n{firstName: string} {lastName: string}\n\nMusí sa zhodovať s menom na vašom doklade totožnosti.",
-    "requirements": "Vylepšenie vášho účtu zvýši vaše limity a poskytne vám ďalšie funkcie, ako napríklad prevody na bankové účty vo vybraných krajinách.\n\nBudete musieť uviesť svoje meno, vládou vydaný doklad totožnosti a selfie. Začneme vaším menom.",
+    "requirements": "Vylepšenie účtu zvýši vaše limity. Dostupnosť závisí od krajiny, v ktorej bývate.\n\nBudete potrebovať svoje meno, úradný doklad totožnosti a selfie. Začneme vaším menom.",
     "success": "Dokumenty boli úspešne prijaté a budú čoskoro spracované. Na tejto stránke môžete sledovať stav svojho nastavenia.",
     "error": "Pri odosielaní vašich dokumentov došlo k chybe. Ak problém pretrváva, kontaktujte podporu.",
     "status": "Stav vášho nastavenia je: ",
@@ -3415,8 +3414,8 @@
       "statusNotActivated": "Neaktivovaná",
       "statusPending": "Čaká na spracovanie",
       "statusFailed": "Zlyhala",
-      "cardTypeVirtual": "Virtuálna Visa debetná",
-      "cardTypePhysical": "Fyzická Visa debetná",
+      "cardTypeVirtual": "Virtuálna karta Visa",
+      "cardTypePhysical": "Fyzická karta Visa",
       "authDescription": "Overte sa pre zobrazenie údajov karty"
     },
     "CardStatements": {
@@ -3659,7 +3658,7 @@
         "cardManagement": "Správa karty",
         "bullet1": "Vaša aktuálna karta bude z bezpečnostných dôvodov zmrazená",
         "bullet2": "Bude vydaná nová karta s inými číslami",
-        "bullet3": "Ak kartu neskôr nájdete, môžete ju odblokovať"
+        "bullet3": "Našli ste kartu? Odblokovať ju môžete, kým žiadosť neodošlete"
       },
       "Delivery": {
         "title": "Vyberte rýchlosť doručenia",
@@ -3771,11 +3770,8 @@
           "accountManager": {
             "title": "Osobný manažér účtu",
             "subtitle": "a prioritná podpora"
-          },
-          "onOffRamping": "Vklad a výber peňazí"
+          }
         },
-        "availableIn": "o {months} mesiacov",
-        "footnote": "Niektoré funkcie budú dostupné do {months} mesiacov. Karta je pripravená už dnes.",
         "buttonText": "Pokračovať"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3780,7 @@
           "subtitle": "V Blink Orange",
           "paragraphs": {
             "body1": "Niekto na vás myslel a navrhol, aby sme vás pozvali do Blink Orange. Pravdepodobne preto, že ste skvelý Bitcoiner.",
-            "body2": "Blink Orange je prvá úroveň členstva v Blinku pre Bitcoinerov, iba na pozvánku. Blink Card a váš osobný manažér účtu sú dve z prvých služieb, ktoré ponúkame — zvyšok budujeme do roku 2027."
+            "body2": "Blink Orange je prvá úroveň členstva v Blinku pre Bitcoinerov, iba na pozvánku. Blink Card a váš osobný manažér účtu sú dve z prvých služieb, ktoré ponúkame."
           }
         },
         "buttonText": "Poďme na to"
@@ -3886,7 +3882,7 @@
           "cardTermsLinkText": "podmienkami karty Blink"
         },
         "certifyAccuracy": "Potvrdzujem, že informácie, ktoré som poskytol, sú presné a že budem dodržiavať všetky pravidlá a požiadavky týkajúce sa mojej karty Blink",
-        "acknowledgeSolicitation": "Beriem na vedomie, že žiadosť o kartu Blink nepredstavuje neoprávnené oslovenie"
+        "acknowledgeSolicitation": "Žiadam dobrovoľne a z vlastnej iniciatívy. Blink ma na podanie žiadosti nevyzval."
       },
       "CardPreapproved": {
         "title": "Vaša Blink Card je pripravená!",
@@ -4125,7 +4121,7 @@
     "custodialLabel": "Custodial",
     "selfCustodialLabel": "Non-custodial",
     "custodialDescription": "Prostriedky držíme za vás",
-    "selfCustodialDescription": "Len vy máte prístup k prostriedkom",
+    "selfCustodialDescription": "Kľúče držíte vy. Blink nemá k vašim prostriedkom prístup a nemôže ich obnoviť, ak stratíte záložnú frázu.",
     "continueButton": "Pokračovať",
     "descriptionDefault": "Vyberte prosím váš preferovaný typ Blink.",
     "descriptionSelected": "Vyberte prosím typ účtu.",
@@ -4141,7 +4137,7 @@
     "enhancedLabel": "Enhanced\nrežim",
     "enhancedDescription": "Vašu oblasť používame na odomknutie cenných služieb dostupných tam, kde ste.",
     "anonLabel": "Incognito\nrežim",
-    "anonDescription": "Pre maximálne súkromie. Menej funkcií.",
+    "anonDescription": "Región nezisťujeme ani neukladáme. Bez Lightning adresy, Dolárového zostatku a prevodov medzi zostatkami.",
     "continueButton": "Pokračovať"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4198,7 @@
     "setupDescription": "Aby ste zabránili neoprávnenému prístupu k svojmu účtu, pridajte teraz dvojfaktorové overenie.",
     "setAuthenticator": "Nastaviť autentifikátor",
     "reminderTitle": "Pridajte autentifikátor a chráňte svoje prostriedky",
-    "reminderDescription": "Váš zostatok sa zvýšil. Autentifikačná aplikácia udrží váš účet v bezpečí, aj keď niekto získa prístup k vášmu e-mailu alebo telefónu.",
+    "reminderDescription": "Autentifikačná aplikácia pridá ochranu, ak niekto získa váš e-mail alebo telefónne číslo.",
     "modalReminder": "Ak to teraz odmietnete, nezabudnite to čo najskôr zapnúť.",
     "dismissTwoMore": "Môžete to odmietnuť ešte dvakrát.",
     "dismissOneMore": "Môžete to odmietnuť ešte raz.",
@@ -4213,15 +4209,15 @@
     "protectionRequiredTitle": "Pridajte prosím dodatočnú ochranu, aby ste mohli Blink ďalej používať",
     "protectionRequiredBody": "Čím viac prostriedkov máte, tým dôležitejšie je lepšie zabezpečenie. Na ďalšie používanie Blinku prosím pridajte autentifikátor.",
     "nonCustodialTitle": "Ak nechcete nastaviť dvojfaktorové overenie",
-    "nonCustodialBody": "Druhou možnosťou je prejsť na non-custodial. Potom za svoje prostriedky zodpovedáte sami."
+    "nonCustodialBody": "Druhou možnosťou je prejsť na non-custodial účet. Potom za svoje prostriedky zodpovedáte sami a Blink ich nemôže obnoviť, ak stratíte záložnú frázu."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Chráňte svoje prostriedky autentifikátorom",
     "introDescription": "Autentifikačná aplikácia vytvára každých 30 sekúnd nový 6-miestny kód.",
-    "takeoversTitle": "Zabraňuje prevzatiu účtu",
+    "takeoversTitle": "Pomáha zabrániť prevzatiu účtu",
     "takeoversDescription": "Kód existuje iba vo vašom telefóne",
-    "stolenNumberTitle": "V bezpečí, aj keď vám ukradnú číslo",
-    "stolenNumberDescription": "Aj keď sa niekto dostane k vášmu e-mailu alebo telefónnemu číslu, neprihlási sa",
+    "stolenNumberTitle": "Pridá ochranu, ak vám niekto ukradne číslo",
+    "stolenNumberDescription": "Kto má vaše číslo, bude stále potrebovať váš kód",
     "durationTitle": "Trvá približne 2 minúty",
     "durationDescription": "Prevedieme vás krok za krokom",
     "getStarted": "Začať",
@@ -4397,7 +4393,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Dočasne nedostupné",
-      "description": "Funkcie non-custodial peňaženky sú dočasne vypnuté. Vaša peňaženka a prostriedky sú v bezpečí. Skúste to neskôr."
+      "description": "Non-custodial funkcie sú dočasne nedostupné. Vašej peňaženky ani prostriedkov sa to netýka. Skúste to neskôr."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4412,7 @@
     "hasFundsWarningHelper": "Ak chcete pokračovať v mazaní, vyprázdnite svoj účet alebo darujte do cirkulárnych ekonomík.",
     "hasFundsWarningButton": "Späť",
     "removalFailed": "Účet {identifier: string} sa nepodarilo odstrániť. Skúste to znova.",
-    "removalIncomplete": "Účet {identifier: string} sa nepodarilo úplne odstrániť. Pre pomoc kontaktujte {email: string}."
+    "removalIncomplete": "Účet {identifier: string} sa nepodarilo úplne odstrániť. Pre pomoc kontaktujte {email: string}.",
+    "dangerZoneBulletBackupPhrase": "Uschovajte si záložnú frázu. Bez nej tento účet nikto neobnoví"
   }
 }

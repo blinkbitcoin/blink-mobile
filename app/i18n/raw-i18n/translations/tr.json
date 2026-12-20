@@ -63,7 +63,7 @@
     "accept": "Kabul Et",
     "termsAndConditions": "Hizmet ve Şartları Görüntüle",
     "prohibitedCountry": "Yasaklı ülkeleri görüntüle",
-    "text": "'Kabul Et' seçeneğine tıklayarak Hüküm ve Koşullarımızı kabul etmiş olursunuz. Ayrıca, yasaklı ülkelerden birinde ikamet etmediğinizi veya vatandaşı olmadığınızı da kabul edersiniz."
+    "text": "Kabul Et'e dokunarak Hizmet ve Şartlar metnini kabul edersiniz. Blink, kısıtlı bölgelerde kullanılamaz."
   },
   "SetAccountModal": {
     "title": "Varsayılan bakiyeni ayarla",
@@ -2376,7 +2376,7 @@
     "sendAllBelowMinimum": "Ücret düşüldükten sonra gönderilecek kalan tutar, bu adresin {minAmount: string} olan alt sınırının altında.",
     "sendAllBalanceTooLow": "Bakiyeniz ücreti karşılamak için çok düşük.",
     "paymentAlreadyAttempted": "Ödeme zaten denendi.\n\nBu ödemeyi tekrar göndermek istiyorsanız, sıfırdan başlayın.",
-    "paymentMayStillLand": "Biraz bekleyin, büyük ihtimalle yakında gerçekleşecek. Paranız ya güvenle ulaşacak ya da sizde kalacak.",
+    "paymentMayStillLand": "Bu işlem normalden uzun sürüyor. Tekrar göndermeden önce işlemlerinizi kontrol edin.",
     "slideConfirming": "Onaylanıyor...",
     "slideToSend": "Göndermek için kaydırın",
     "calculatingFee": "Ücret hesaplanıyor…",
@@ -2733,7 +2733,7 @@
     "title": "Varsayılan alım",
     "titleSelfCustodial": "Varsayılan alım",
     "infoBtc": "Bitcoin Bakiyeniz sats biriktirmek içindir, burada USD değeri piyasayla hareket eder.",
-    "infoUsd": "Dolar Bakiyeniz Stablesats tarafından desteklenmektedir — USD değerinde sabit kalacak şekilde korunan Bitcoin tutar. Her zaman Bitcoin tutarsınız ama dolar değeri değişmez.",
+    "infoUsd": "Saklamalı Modda Dolar Bakiyeniz Stablesats ile çalışır. USD cinsinden aynı değeri korumak üzere tasarlanmıştır. Riskler için Hizmet ve Şartlar bölümüne bakın.",
     "infoUsdSelfCustodial": "Dolar alımı, non-custodial hesaplar için varsayılan alma seçeneği olarak kullanılamaz."
   },
   "ThemeScreen": {
@@ -2754,7 +2754,7 @@
     "termsAndConditions": "Hükümler ve koşulları oku",
     "learnMore": "Dolar Bakiyesi hakkında daha fazla bilgi edinin",
     "headerSelfCustodial": "Dolar Bakiyeniz hakkında",
-    "bodySelfCustodial": "Saklamasız Modda, Dolar Bakiyeniz USD cinsinden aynı değeri korumak üzere tasarlanmış desteklenen stablecoin'leri kullanır.",
+    "bodySelfCustodial": "Saklamasız Modda Dolar Bakiyeniz, Brale tarafından çıkarılan ve USD cinsinden aynı değeri korumak üzere tasarlanmış bir stablecoin olan USDB olarak tutulur. Incognito Modunda kullanılamaz.",
     "learnMoreSelfCustodial": "Daha fazla bilgi"
   },
   "SplashScreen": {
@@ -2795,7 +2795,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Şu an için ücretlere ulaşamıyoruz",
     "inactivity": "Hareketsizlik >{months: number} ay",
-    "usdPerMonth": "{amount: string}/ay"
+    "usdPerMonth": "{amount: string}/ay",
+    "inactivityRefund": "Bu ücreti alırsak, {email: string} adresinden talep ettiğinizde tamamını iade ederiz."
   },
   "TransactionLimitsScreen": {
     "receive": "Al",
@@ -2991,7 +2992,7 @@
     "trialAccount": "Deneme Hesabı",
     "blinkUser": "Blink Kullanıcısı",
     "anonymous": "Anonim",
-    "anonymousUser": "Anonim kullanıcı",
+    "anonymousUser": "Blink kullanıcısı",
     "blinkToBlink": "Blink'ten Blink'e",
     "transactionLimits": "İşlem Limitleri",
     "feeRates": "Ücret oranları",
@@ -3073,8 +3074,6 @@
     "soon": "Çok yakında!",
     "submit": "Gönder",
     "success": "Başarılı!",
-    "dollarStablesats": "Dolar (Stablesats)",
-    "dollarStablecoin": "Dolar (Stablecoin)",
     "to": "Gönderilecek",
     "total": "Toplam",
     "transactions": "İşlemler",
@@ -3271,7 +3270,7 @@
     "firstName": "İsim",
     "lastName": "Soyadı",
     "confirmNameContent": "İsminizin yazılışı doğru mu?\n\n{firstName: string} {lastName: string}\n\nKimliğinizdeki isimle eşleşmelidir.",
-    "requirements": "Hesabınızı yükseltmek, limitlerinizi artıracak ve size belirli ülkelerdeki banka hesaplarına transfer gibi ek işlevler sağlayacaktır.\n\nAdınızı, devlet tarafından verilmiş kimliğinizi ve bir özçekiminizi göndermeniz gerekecektir. İsminizle başlayacağız.",
+    "requirements": "Yükseltme limitlerinizi artırır. Kullanılabilirlik, ikamet ettiğiniz ülkeye bağlıdır.\n\nAdınız, resmî bir kimlik belgesi ve bir selfie gerekir. Adınızla başlayacağız.",
     "success": "Belgeler başarıyla alınmıştır ve kısa süre içinde işleme alınacaktır. işe alımınızın durumu hakkında bilgi almak için bu sayfaya geri dönebilirsiniz",
     "error": "Belgelerinizin gönderilmesiyle ilgili bir hata oluştu. Sorun devam ederse destek ekibiyle iletişime geçebilirsiniz.",
     "status": "Kabul olma durumunuz:",
@@ -3415,8 +3414,8 @@
       "statusNotActivated": "Etkinleştirilmedi",
       "statusPending": "Beklemede",
       "statusFailed": "Başarısız",
-      "cardTypeVirtual": "Sanal Visa banka kartı",
-      "cardTypePhysical": "Fiziksel Visa banka kartı",
+      "cardTypeVirtual": "Sanal Visa kartı",
+      "cardTypePhysical": "Fiziksel Visa kartı",
       "authDescription": "Kart ayrıntılarını görmek için kimlik doğrulayın"
     },
     "CardStatements": {
@@ -3659,7 +3658,7 @@
         "cardManagement": "Kart yönetimi",
         "bullet1": "Mevcut kartınız güvenlik için dondurulacak",
         "bullet2": "Farklı numaralarla yeni bir kart düzenlenecek",
-        "bullet3": "Kartınızı daha sonra bulursanız dondurma işlemini kaldırabilirsiniz"
+        "bullet3": "Kartınızı buldunuz mu? Talebi gönderene kadar dondurmayı kaldırabilirsiniz"
       },
       "Delivery": {
         "title": "Teslimat hızınızı seçin",
@@ -3771,11 +3770,8 @@
           "accountManager": {
             "title": "Kişisel hesap yöneticisi",
             "subtitle": "ve öncelikli destek"
-          },
-          "onOffRamping": "Para girişi ve çıkışı"
+          }
         },
-        "availableIn": "{months} ay içinde",
-        "footnote": "Bazı özellikler {months} ay içinde kullanıma sunulacak. Kart bugün hazır.",
         "buttonText": "Devam Et"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3780,7 @@
           "subtitle": "Blink Orange'a",
           "paragraphs": {
             "body1": "Biri sizi düşündü ve sizi Blink Orange'a davet etmemizi önerdi. Muhtemelen harika bir Bitcoiner olduğunuz için.",
-            "body2": "Blink Orange, Blink'in Bitcoiner'lara yönelik, yalnızca davetle katılınan üyeliğinin ilk seviyesidir. Blink kartı ve kişisel hesap yöneticiniz sunduğumuz ilk hizmetlerden ikisidir — geri kalanını 2027'ye kadar inşa ediyoruz."
+            "body2": "Blink Orange, Blink'in Bitcoiner'lara yönelik, yalnızca davetle katılınan üyeliğinin ilk seviyesidir. Blink kartı ve kişisel hesap yöneticiniz sunduğumuz ilk hizmetlerden ikisidir."
           }
         },
         "buttonText": "Hadi başlayalım"
@@ -3886,7 +3882,7 @@
           "cardTermsLinkText": "Blink Kart Koşulları'nı"
         },
         "certifyAccuracy": "Sağladığım bilgilerin doğru olduğunu ve Blink Kartımla ilgili tüm kural ve gerekliliklere uyacağımı beyan ederim",
-        "acknowledgeSolicitation": "Blink Kartı için başvurmanın yetkisiz bir talep oluşturmadığını kabul ediyorum"
+        "acknowledgeSolicitation": "Gönüllü olarak ve kendi inisiyatifimle başvuruyorum. Blink benden başvurmamı istemedi."
       },
       "CardPreapproved": {
         "title": "Blink kartınız hazır!",
@@ -4125,7 +4121,7 @@
     "custodialLabel": "Emanetli",
     "selfCustodialLabel": "Emanetsiz",
     "custodialDescription": "Fonlarınızı sizin adınıza saklıyoruz",
-    "selfCustodialDescription": "Fonlarınıza yalnızca siz erişebilirsiniz",
+    "selfCustodialDescription": "Anahtarlar sizdedir. Blink fonlarınıza erişemez; yedekleme ifadenizi kaybederseniz fonlarınızı kurtaramaz.",
     "continueButton": "Devam et",
     "descriptionDefault": "Lütfen tercih ettiğiniz Blink türünü seçin.",
     "descriptionSelected": "Lütfen hesap türünü seçin.",
@@ -4141,7 +4137,7 @@
     "enhancedLabel": "Enhanced\nMod",
     "enhancedDescription": "Bulunduğunuz yerde sunulan değerli hizmetlerin kilidini açmak için bölgenizi kullanırız.",
     "anonLabel": "Incognito\nMod",
-    "anonDescription": "Maksimum gizlilik için. Daha az özellik.",
+    "anonDescription": "Bölge kontrolü yapılmaz ve bölge kaydedilmez. Lightning adresi, Dolar Bakiyesi ve bakiyeler arası transfer yoktur.",
     "continueButton": "Devam et"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4198,7 @@
     "setupDescription": "Hesabınıza yetkisiz erişimi önlemek için şimdi iki aşamalı doğrulama ekleyin.",
     "setAuthenticator": "Doğrulayıcı ayarla",
     "reminderTitle": "Varlıklarınızı korumak için bir doğrulayıcı ekleyin",
-    "reminderDescription": "Bakiyeniz arttı. Bir doğrulayıcı uygulaması, biri e-postanızı veya telefonunuzu ele geçirse bile hesabınızı güvende tutar.",
+    "reminderDescription": "Kimlik doğrulama uygulaması, birisi e-postanızı veya telefon numaranızı ele geçirirse ek koruma sağlar.",
     "modalReminder": "Şimdi reddederseniz, en kısa sürede etkinleştirdiğinizden emin olun.",
     "dismissTwoMore": "Bunu iki kez daha reddedebilirsiniz.",
     "dismissOneMore": "Bunu bir kez daha reddedebilirsiniz.",
@@ -4213,15 +4209,15 @@
     "protectionRequiredTitle": "Blink'i kullanmaya devam etmek için lütfen ek koruma ekleyin",
     "protectionRequiredBody": "Ne kadar çok varlığınız varsa, daha iyi güvenlik o kadar önemlidir. Blink'i kullanmaya devam etmek için lütfen bir doğrulayıcı ekleyin.",
     "nonCustodialTitle": "İki aşamalı doğrulamayı ayarlamak istemiyorsanız",
-    "nonCustodialBody": "Diğer seçenek saklama dışı moda geçmektir. O zaman kendi varlıklarınızdan siz sorumlu olursunuz."
+    "nonCustodialBody": "Diğer seçenek, saklamasız bir hesaba geçmektir. Bu durumda fonlarınızdan siz sorumlu olursunuz ve yedekleme ifadenizi kaybederseniz Blink fonlarınızı kurtaramaz."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Varlıklarınızı bir doğrulayıcıyla koruyun",
     "introDescription": "Doğrulayıcı uygulaması her 30 saniyede bir yeni 6 haneli kod üretir.",
-    "takeoversTitle": "Hesabın ele geçirilmesini önler",
+    "takeoversTitle": "Hesabın ele geçirilmesini önlemeye yardımcı olur",
     "takeoversDescription": "Kod yalnızca telefonunuzda bulunur",
-    "stolenNumberTitle": "Numaranız çalınsa bile güvende olun",
-    "stolenNumberDescription": "Biri e-postanıza veya telefon numaranıza erişse bile giriş yapamaz",
+    "stolenNumberTitle": "Numaranız çalınırsa ek koruma sağlar",
+    "stolenNumberDescription": "Numaranızı ele geçiren kişinin yine de kodunuza ihtiyacı olur",
     "durationTitle": "Yaklaşık 2 dakika sürer",
     "durationDescription": "Size adım adım rehberlik edeceğiz",
     "getStarted": "Başla",
@@ -4397,7 +4393,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "Saklamasız özellikler geçici olarak kullanılamıyor. Cüzdanınız ve fonlarınız etkilenmez. Lütfen daha sonra tekrar deneyin."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4412,7 @@
     "hasFundsWarningHelper": "Silme işlemine devam etmek için hesabını boşalt veya döngüsel ekonomilere bağışta bulun.",
     "hasFundsWarningButton": "Geri dön",
     "removalFailed": "{identifier: string} hesabı kaldırılamadı. Lütfen tekrar deneyin.",
-    "removalIncomplete": "{identifier: string} hesabı tamamen kaldırılamadı. Yardım için {email: string} adresine yazın."
+    "removalIncomplete": "{identifier: string} hesabı tamamen kaldırılamadı. Yardım için {email: string} adresine yazın.",
+    "dangerZoneBulletBackupPhrase": "Yedekleme ifadenizi saklayın. O olmadan bu hesabı kimse geri yükleyemez"
   }
 }

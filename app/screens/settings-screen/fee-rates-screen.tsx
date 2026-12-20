@@ -3,6 +3,7 @@ import { ActivityIndicator, Button, View } from "react-native"
 
 import { gql } from "@apollo/client"
 import { Screen } from "@app/components/screen"
+import { CONTACT_EMAIL_ADDRESS } from "@app/config"
 import { useRemoteConfig } from "@app/config/feature-flags-context"
 import { useFeeRatesQuery } from "@app/graphql/generated"
 import { useI18nContext } from "@app/i18n/i18n-react"
@@ -337,6 +338,11 @@ export const FeeRatesScreen: React.FC = () => {
               containerStyle={styles.groupCard}
               dividerStyle={styles.hiddenDivider}
             />
+            {Boolean(inactivityUsdCentsPerMonth) && (
+              <Text type="p3" style={styles.note}>
+                {LL.FeeRatesScreen.inactivityRefund({ email: CONTACT_EMAIL_ADDRESS })}
+              </Text>
+            )}
           </View>
         )}
       </View>
@@ -384,6 +390,9 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textOnBackground,
     textAlign: "right",
     flexShrink: 0,
+  },
+  note: {
+    color: colors.textSecondary,
   },
   errorText: {
     color: colors.error,

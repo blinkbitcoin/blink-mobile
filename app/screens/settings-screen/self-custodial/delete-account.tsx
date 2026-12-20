@@ -57,6 +57,7 @@ export const DeleteAccount: React.FC = () => {
     LL.SelfCustodialDelete.dangerZoneBulletReinstated(),
     LL.SelfCustodialDelete.dangerZoneBulletPermanent(),
     LL.SelfCustodialDelete.dangerZoneBulletEmpty(),
+    LL.SelfCustodialDelete.dangerZoneBulletBackupPhrase(),
   ]
 
   return (

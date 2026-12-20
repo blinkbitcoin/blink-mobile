@@ -63,7 +63,7 @@
     "accept": "Kubali",
     "termsAndConditions": "Tazama Sheria na Masharti",
     "prohibitedCountry": "Tazama nchi zilizopigwa marufuku",
-    "text": "Kwa kubofya 'Kubali', unakubali Sheria na Masharti yetu. Pia unakubali kuwa wewe si mkazi au raia kutoka mojawapo ya nchi zilizopigwa marufuku."
+    "text": "Kwa kugusa Kubali, unakubali Sheria na Masharti. Blink haipatikani katika maeneo yenye vizuizi."
   },
   "SetAccountModal": {
     "title": "Sanidi akaunti yako ya kupokea",
@@ -2376,7 +2376,7 @@
     "sendAllBelowMinimum": "Baada ya ada, kiasi kilichobaki kutuma ni chini ya kiwango cha chini cha anwani hii cha {minAmount: string}.",
     "sendAllBalanceTooLow": "Baki lako ni dogo mno kulipia ada.",
     "paymentAlreadyAttempted": "Malipo tayari yamejaribiwa.\n\nIkiwa unataka kutuma malipo haya tena, anza upya.",
-    "paymentMayStillLand": "Subiri kidogo, huenda itafanikiwa hivi karibuni. Pesa zako zitafika salama au zitabaki kwako.",
+    "paymentMayStillLand": "Hii inachukua muda mrefu kuliko kawaida. Angalia miamala yako kabla ya kutuma tena.",
     "slideConfirming": "Inathibitisha...",
     "slideToSend": "Telezesha ili Kutuma",
     "calculatingFee": "Inakokotoa ada…",
@@ -2733,7 +2733,7 @@
     "title": "Pokea chaguo-msingi",
     "titleSelfCustodial": "Pokea chaguo-msingi",
     "infoBtc": "Akaunti ya Bitcoin yako ni ya kukusanya sats, ambapo thamani ya USD inasogea na soko.",
-    "infoUsd": "Akaunti ya Dola yako inaendeshwa na Stablesats — inashikilia Bitcoin iliyolindwa ili ibaki thabiti kwa thamani ya USD. Daima unashikilia Bitcoin, lakini thamani ya dola haibadiliki.",
+    "infoUsd": "Katika Hali ya Uangalizi, Akaunti yako ya Dola inaendeshwa na Stablesats. Imeundwa kudumisha thamani ile ile kwa USD. Soma hatari zake katika Sheria na Masharti.",
     "infoUsdSelfCustodial": "Kupokea Dola hakupatikani kama chaguo la kupokea la chaguo-msingi kwa akaunti zisizo za ulinzi."
   },
   "ThemeScreen": {
@@ -2754,7 +2754,7 @@
     "termsAndConditions": "Soma Sheria na Masharti",
     "learnMore": "Jifunze zaidi kuhusu Akaunti ya Dola",
     "headerSelfCustodial": "Kuhusu Akaunti yako ya Dola",
-    "bodySelfCustodial": "Katika Hali Isiyo ya Uangalizi, Akaunti yako ya Dola hutumia stablecoins zinazoungwa mkono, zilizoundwa kudumisha thamani sawa kwa kipimo cha USD.",
+    "bodySelfCustodial": "Katika Hali Isiyo ya Uangalizi, Akaunti yako ya Dola huhifadhiwa kwa USDB, stablecoin inayotolewa na Brale na iliyoundwa kudumisha thamani ile ile kwa USD. Haipatikani katika Hali ya Incognito.",
     "learnMoreSelfCustodial": "Jifunze zaidi"
   },
   "SplashScreen": {
@@ -2795,7 +2795,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Hatuwezi kupata ada kwa wakati huu",
     "inactivity": "Kutotumika >miezi {months: number}",
-    "usdPerMonth": "{amount: string}/mwezi"
+    "usdPerMonth": "{amount: string}/mwezi",
+    "inactivityRefund": "Tukitoza ada hii, tunairudisha yote unapoomba kupitia {email: string}."
   },
   "TransactionLimitsScreen": {
     "receive": "Pokea",
@@ -2991,7 +2992,7 @@
     "trialAccount": "Akaunti ya Jaribio",
     "blinkUser": "Mtumizi wa Blink",
     "anonymous": "Asiyejulikana",
-    "anonymousUser": "Mtumiaji asiyejulikana",
+    "anonymousUser": "Mtumiaji wa Blink",
     "blinkToBlink": "Blink hadi Blink",
     "transactionLimits": "Upeo wa Malipo",
     "feeRates": "Viwango vya ada",
@@ -3073,8 +3074,6 @@
     "soon": "Inakuja hivi karibuni!",
     "submit": "Wasilisha",
     "success": "Fanaka!",
-    "dollarStablesats": "Dola (Stablesats)",
-    "dollarStablecoin": "Dola (Stablecoin)",
     "to": "Kwa",
     "total": "Jumla",
     "transactions": "Malipo",
@@ -3271,7 +3270,7 @@
     "firstName": "Jina la kwanza",
     "lastName": "Jina la mwisho",
     "confirmNameContent": "Je, uandishi wa jina lako ni sahihi?\n\n{firstName: string} {lastName: string}\n\nLazima linganishe na jina kwenye kitambulisho chako.",
-    "requirements": "Kuboresha akaunti yako kutapanua mipaka yako na kukupa utendaji zaidi kama vile uhamisho wa akaunti za benki katika nchi zilizochaguliwa.\n\nUnapaswa kutoa jina lako, kitambulisho cha serikali na picha yako. Tutanza na jina lako.",
+    "requirements": "Kupandisha kiwango huongeza mipaka yako. Upatikanaji unategemea nchi unayoishi.\n\nUtahitaji jina lako, kitambulisho kilichotolewa na serikali na selfie. Tutaanza na jina lako.",
     "success": "Hati zimepokelewa kwa mafanikio na zitashughulikiwa karibuni. Unaweza kurudi kwenye ukurasa huu kupata sasisho kuhusu hali ya usajili wako",
     "error": "Kuna hitilafu katika kuwasilisha hati zako. Unaweza kuwasiliana na msaada endapo tatizo litaendelea.",
     "status": "Hali yako ya usajili ni: ",
@@ -3415,8 +3414,8 @@
       "statusNotActivated": "Haijawashwa",
       "statusPending": "Inasubiri",
       "statusFailed": "Imeshindwa",
-      "cardTypeVirtual": "Kadi ya Visa pepe ya malipo",
-      "cardTypePhysical": "Kadi ya Visa halisi ya malipo",
+      "cardTypeVirtual": "Kadi pepe ya Visa",
+      "cardTypePhysical": "Kadi halisi ya Visa",
       "authDescription": "Thibitisha ili kuona maelezo ya kadi"
     },
     "CardStatements": {
@@ -3659,7 +3658,7 @@
         "cardManagement": "Usimamizi wa kadi",
         "bullet1": "Kadi yako ya sasa itagandishwa kwa usalama",
         "bullet2": "Kadi mpya yenye nambari tofauti itatolewa",
-        "bullet3": "Unaweza kuigandua ikiwa utaipata kadi yako baadaye"
+        "bullet3": "Umepata kadi yako? Unaweza kuifungua hadi utakapotuma ombi"
       },
       "Delivery": {
         "title": "Chagua kasi ya utoaji",
@@ -3771,11 +3770,8 @@
           "accountManager": {
             "title": "Meneja binafsi wa akaunti",
             "subtitle": "na usaidizi wa kipaumbele"
-          },
-          "onOffRamping": "Kuingiza na kutoa pesa"
+          }
         },
-        "availableIn": "baada ya miezi {months}",
-        "footnote": "Baadhi ya vipengele vitapatikana ndani ya miezi {months}. Kadi iko tayari leo.",
         "buttonText": "Endelea"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3780,7 @@
           "subtitle": "Kwa Blink Orange",
           "paragraphs": {
             "body1": "Mtu fulani alikufikiria na kupendekeza kwamba tukualike kwa Blink Orange. Labda kwa sababu wewe ni Bitcoiner mzuri sana.",
-            "body2": "Blink Orange ni ngazi ya kwanza ya uanachama wa Blink kwa Bitcoiners, kwa mwaliko tu. Blink Card na meneja wako binafsi wa akaunti ni huduma mbili kati ya za kwanza tunazotoa — zilizobaki tunazijenga hadi 2027."
+            "body2": "Blink Orange ni ngazi ya kwanza ya uanachama wa Blink kwa Bitcoiners, kwa mwaliko tu. Blink Card na meneja wako binafsi wa akaunti ni huduma mbili kati ya za kwanza tunazotoa."
           }
         },
         "buttonText": "Twende"
@@ -3886,7 +3882,7 @@
           "cardTermsLinkText": "Masharti ya Kadi ya Blink"
         },
         "certifyAccuracy": "Ninathibitisha kwamba maelezo niliyotoa ni sahihi na kwamba nitazingatia sheria na mahitaji yote yanayohusiana na Kadi yangu ya Blink",
-        "acknowledgeSolicitation": "Ninatambua kwamba kuomba Kadi ya Blink si ombi lisiloidhinishwa"
+        "acknowledgeSolicitation": "Ninaomba kwa hiari na kwa uamuzi wangu mwenyewe. Blink haikuniomba nitume ombi hili."
       },
       "CardPreapproved": {
         "title": "Blink Card yako iko tayari!",
@@ -4125,7 +4121,7 @@
     "custodialLabel": "Iliyohifadhiwa",
     "selfCustodialLabel": "Isiyohifadhiwa",
     "custodialDescription": "Tunashikilia fedha kwa niaba yako",
-    "selfCustodialDescription": "Wewe peke yako unaweza kufikia fedha",
+    "selfCustodialDescription": "Wewe ndiye unayeshikilia funguo. Blink haiwezi kufikia fedha zako, wala kuzirejesha ukipoteza kifungu chako cha akiba.",
     "continueButton": "Endelea",
     "descriptionDefault": "Tafadhali chagua aina yako unayoipendelea ya Blink.",
     "descriptionSelected": "Tafadhali chagua aina ya akaunti.",
@@ -4141,7 +4137,7 @@
     "enhancedLabel": "Enhanced\nHali",
     "enhancedDescription": "Tunatumia eneo lako kufungua huduma muhimu zinazopatikana mahali ulipo.",
     "anonLabel": "Incognito\nHali",
-    "anonDescription": "Kwa faragha ya juu zaidi. Vipengele vichache.",
+    "anonDescription": "Hatuangalii wala kuhifadhi eneo lako. Hakuna anwani ya Lightning, Akaunti ya Dola wala uhamisho kati ya salio.",
     "continueButton": "Endelea"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4198,7 @@
     "setupDescription": "Ili kuzuia ufikiaji usioidhinishwa wa akaunti yako, ongeza uthibitishaji wa hatua mbili sasa.",
     "setAuthenticator": "Weka kithibitishaji",
     "reminderTitle": "Ongeza kithibitishaji ili kulinda fedha zako",
-    "reminderDescription": "Salio lako limeongezeka. Programu ya kithibitishaji huweka akaunti yako salama, hata kama mtu atapata barua pepe au simu yako.",
+    "reminderDescription": "Programu ya uthibitishaji huongeza ulinzi iwapo mtu atapata barua pepe au nambari yako ya simu.",
     "modalReminder": "Ukikataa sasa, hakikisha unaiwasha haraka iwezekanavyo.",
     "dismissTwoMore": "Unaweza kukataa hii mara mbili zaidi.",
     "dismissOneMore": "Unaweza kukataa hii mara moja zaidi.",
@@ -4213,15 +4209,15 @@
     "protectionRequiredTitle": "Tafadhali ongeza ulinzi wa ziada ili uendelee kutumia Blink",
     "protectionRequiredBody": "Kadiri unavyokuwa na fedha nyingi, ndivyo usalama bora unavyozidi kuwa muhimu. Tafadhali ongeza kithibitishaji ili kuendelea kutumia Blink.",
     "nonCustodialTitle": "Ikiwa hutaki kuweka uthibitishaji wa hatua mbili",
-    "nonCustodialBody": "Chaguo lingine ni kuhamia kwenye usio wa udhamini. Hapo utakuwa unawajibika kwa fedha zako mwenyewe."
+    "nonCustodialBody": "Chaguo lingine ni kuhamia akaunti isiyo ya uangalizi. Hapo unawajibika kwa fedha zako mwenyewe, na Blink haiwezi kuzirejesha ukipoteza kifungu chako cha akiba."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Linda fedha zako kwa kithibitishaji",
     "introDescription": "Programu ya kithibitishaji hutengeneza msimbo mpya wa tarakimu 6 kila sekunde 30.",
-    "takeoversTitle": "Huzuia akaunti kutekwa",
+    "takeoversTitle": "Husaidia kuzuia akaunti kutekwa",
     "takeoversDescription": "Msimbo upo kwenye simu yako pekee",
-    "stolenNumberTitle": "Kuwa salama hata kama nambari yako imeibiwa",
-    "stolenNumberDescription": "Hata kama mtu ataingia kwenye barua pepe yako au nambari yako ya simu, hawezi kuingia kwenye akaunti yako",
+    "stolenNumberTitle": "Huongeza ulinzi iwapo nambari yako itaibiwa",
+    "stolenNumberDescription": "Mtu mwenye nambari yako bado angehitaji msimbo wako",
     "durationTitle": "Huchukua takriban dakika 2",
     "durationDescription": "Tutakuongoza hatua kwa hatua",
     "getStarted": "Anza",
@@ -4397,7 +4393,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "Vipengele visivyo vya uangalizi havipatikani kwa muda. Pochi na fedha zako hazijaathiriwa. Tafadhali jaribu tena baadaye."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4412,7 @@
     "hasFundsWarningHelper": "Ili kuendelea na kufutwa, futa fedha kwenye akaunti yako au changia kwa uchumi wa mzunguko.",
     "hasFundsWarningButton": "Rudi nyuma",
     "removalFailed": "Imeshindwa kuondoa akaunti {identifier: string}. Tafadhali jaribu tena.",
-    "removalIncomplete": "Imeshindwa kuondoa akaunti {identifier: string} kikamilifu. Wasiliana na {email: string} kwa msaada."
+    "removalIncomplete": "Imeshindwa kuondoa akaunti {identifier: string} kikamilifu. Wasiliana na {email: string} kwa msaada.",
+    "dangerZoneBulletBackupPhrase": "Tunza kifungu chako cha akiba. Bila hicho, hakuna anayeweza kurejesha akaunti hii"
   }
 }

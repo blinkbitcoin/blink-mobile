@@ -137,13 +137,15 @@ describe("StableSatsModal", () => {
       expect(getByText(LL.StablesatsModal.learnMore())).toBeTruthy()
     })
 
-    it("opens stablesats.com when Learn more is pressed", () => {
+    it("opens the Dollar Balance page when Learn more is pressed", () => {
       const { getByText } = render(
         <StableSatsModal isVisible={true} setIsVisible={jest.fn()} />,
       )
 
       fireEvent.press(getByText(LL.StablesatsModal.learnMore()))
-      expect(mockLinkingOpenURL).toHaveBeenCalledWith("https://www.stablesats.com")
+      expect(mockLinkingOpenURL).toHaveBeenCalledWith(
+        "https://www.blink.sv/dollar-balance",
+      )
     })
   })
 
@@ -178,7 +180,7 @@ describe("StableSatsModal", () => {
       expect(queryByText(LL.StablesatsModal.learnMore())).toBeNull()
     })
 
-    it("opens the dollar-account page when Learn more is pressed", () => {
+    it("opens the Dollar Balance page when Learn more is pressed", () => {
       const { getByText } = render(
         <StableSatsModal
           isVisible={true}
@@ -189,7 +191,7 @@ describe("StableSatsModal", () => {
 
       fireEvent.press(getByText(LL.StablesatsModal.learnMoreSelfCustodial()))
       expect(mockLinkingOpenURL).toHaveBeenCalledWith(
-        "https://www.blink.sv/en/dollar-account",
+        "https://www.blink.sv/dollar-balance",
       )
     })
 

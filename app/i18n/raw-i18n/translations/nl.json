@@ -63,7 +63,7 @@
     "accept": "Accepteren",
     "termsAndConditions": "Bekijk de algemene voorwaarden",
     "prohibitedCountry": "Bekijk uitgesloten landen",
-    "text": "Door op 'Accepteren' te klikken, ga je akkoord met onze Algemene Voorwaarden. Je bevestigt ook dat je geen inwoner of staatsburger bent van een van de uitgesloten landen."
+    "text": "Als je op Accepteren tikt, ga je akkoord met de Algemene voorwaarden. Blink is niet beschikbaar in beperkte regio's."
   },
   "SetAccountModal": {
     "title": "Stel je standaardsaldo in",
@@ -2376,7 +2376,7 @@
     "sendAllBelowMinimum": "Na aftrek van de kosten is het bedrag dat overblijft lager dan het minimum van dit adres van {minAmount: string}.",
     "sendAllBalanceTooLow": "Je saldo is te laag om de kosten te dekken.",
     "paymentAlreadyAttempted": "Betaling al geprobeerd.\n\nAls je deze betaling opnieuw wilt doen, begin dan opnieuw.",
-    "paymentMayStillLand": "Wacht even, de betaling gaat waarschijnlijk snel door. Uw geld komt veilig aan of blijft bij u.",
+    "paymentMayStillLand": "Dit duurt langer dan normaal. Bekijk je transacties voordat je opnieuw verstuurt.",
     "slideConfirming": "Bevestigen...",
     "slideToSend": "Veeg om te verzenden",
     "calculatingFee": "Kosten berekenen…",
@@ -2733,7 +2733,7 @@
     "title": "Standaard ontvangst",
     "titleSelfCustodial": "Standaard ontvangst",
     "infoBtc": "Je Bitcoinsaldo is voor het stapelen van sats, waar de USD-waarde meebeweegt met de markt.",
-    "infoUsd": "Je Dollarsaldo wordt aangedreven door Stablesats — het bevat Bitcoin die is afgedekt om stabiel te blijven in USD-waarde. Je houdt altijd Bitcoin, maar de dollarwaarde verandert niet.",
+    "infoUsd": "In Bewaarmodus werkt je Dollarsaldo met Stablesats. Het is ontworpen om dezelfde waarde in USD te behouden. Lees de risico's in de Algemene voorwaarden.",
     "infoUsdSelfCustodial": "Dollar ontvangen is niet beschikbaar als standaard ontvangstoptie voor non-custodial accounts."
   },
   "ThemeScreen": {
@@ -2754,7 +2754,7 @@
     "termsAndConditions": "Lees de Algemene voorwaarden",
     "learnMore": "Meer informatie over het Dollarsaldo",
     "headerSelfCustodial": "Over je Dollarsaldo",
-    "bodySelfCustodial": "In Niet-bewaarmodus gebruikt je Dollarsaldo ondersteunde stablecoins, ontworpen om dezelfde waarde in USD te behouden.",
+    "bodySelfCustodial": "In Niet-bewaarmodus wordt je Dollarsaldo aangehouden in USDB, een stablecoin die wordt uitgegeven door Brale en is ontworpen om dezelfde waarde in USD te behouden. Het is niet beschikbaar in Incognito-modus.",
     "learnMoreSelfCustodial": "Meer informatie"
   },
   "SplashScreen": {
@@ -2795,7 +2795,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Kan momenteel geen kosten ophalen",
     "inactivity": "Inactiviteit >{months: number} maanden",
-    "usdPerMonth": "{amount: string}/maand"
+    "usdPerMonth": "{amount: string}/maand",
+    "inactivityRefund": "Als we deze kosten in rekening brengen, betalen we ze volledig terug als je erom vraagt via {email: string}."
   },
   "TransactionLimitsScreen": {
     "receive": "Ontvang",
@@ -2991,7 +2992,7 @@
     "trialAccount": "Proefaccount",
     "blinkUser": "Blink-gebruiker",
     "anonymous": "Anoniem",
-    "anonymousUser": "Anonieme gebruiker",
+    "anonymousUser": "Blink-gebruiker",
     "blinkToBlink": "Blink naar Blink",
     "transactionLimits": "Transactie Limieten",
     "feeRates": "Kostentarieven",
@@ -3073,8 +3074,6 @@
     "soon": "Binnenkort beschikbaar!",
     "submit": "Indienen",
     "success": "Success!",
-    "dollarStablesats": "dollar (Stablesats)",
-    "dollarStablecoin": "dollar (Stablecoin)",
     "to": "Naar",
     "total": "Totaal",
     "transactions": "Transacties",
@@ -3271,7 +3270,7 @@
     "firstName": "First name",
     "lastName": "Last name",
     "confirmNameContent": "Is the spelling of your name correct?\n\n{firstName: string} {lastName: string}\n\nIt must match the name on your ID.",
-    "requirements": "Upgrading your account will increase your limits and give you additional functionality such as transfer to bank accounts in selected countries.\n\nYou will have to provide your name, a governement issued ID and a selfie. We'll start with your name.",
+    "requirements": "Upgraden verhoogt je limieten. De beschikbaarheid hangt af van het land waar je woont.\n\nJe hebt je naam, een officieel identiteitsbewijs en een selfie nodig. We beginnen met je naam.",
     "success": "Documents has been successfully received and will be processed shortly. you can come back to this page to have an update on the status of your onboarding",
     "error": "There has been an error with the submission of your documents. You can contact the support is the problem persists.",
     "status": "Your onboarding status is: ",
@@ -3415,8 +3414,8 @@
       "statusNotActivated": "Niet geactiveerd",
       "statusPending": "In behandeling",
       "statusFailed": "Mislukt",
-      "cardTypeVirtual": "Virtuele Visa-debet",
-      "cardTypePhysical": "Fysieke Visa-debet",
+      "cardTypeVirtual": "Virtuele Visa-kaart",
+      "cardTypePhysical": "Fysieke Visa-kaart",
       "authDescription": "Verifieer om kaartgegevens te bekijken"
     },
     "CardStatements": {
@@ -3659,7 +3658,7 @@
         "cardManagement": "Kaartbeheer",
         "bullet1": "Je huidige kaart wordt bevroren voor de veiligheid",
         "bullet2": "Een nieuwe kaart met andere nummers wordt uitgegeven",
-        "bullet3": "Je kunt de kaart ontdooien als je hem later vindt"
+        "bullet3": "Kaart gevonden? Je kunt hem ontdooien totdat je de aanvraag verstuurt"
       },
       "Delivery": {
         "title": "Kies je bezorgsnelheid",
@@ -3771,11 +3770,8 @@
           "accountManager": {
             "title": "Persoonlijke accountmanager",
             "subtitle": "en voorrang bij support"
-          },
-          "onOffRamping": "Geld storten en opnemen"
+          }
         },
-        "availableIn": "over {months} maanden",
-        "footnote": "Sommige functies komen binnen {months} maanden beschikbaar. De kaart is vandaag klaar.",
         "buttonText": "Doorgaan"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3780,7 @@
           "subtitle": "Bij Blink Orange",
           "paragraphs": {
             "body1": "Iemand dacht aan jou en stelde voor dat we je moesten uitnodigen voor Blink Orange. Waarschijnlijk omdat je een geweldige Bitcoiner bent.",
-            "body2": "Blink Orange is het eerste niveau van het Blink-lidmaatschap voor Bitcoiners, alleen op uitnodiging. De Blink Card en je persoonlijke accountmanager zijn twee van de eerste diensten die we aanbieden — de rest bouwen we tot en met 2027."
+            "body2": "Blink Orange is het eerste niveau van het Blink-lidmaatschap voor Bitcoiners, alleen op uitnodiging. De Blink Card en je persoonlijke accountmanager zijn twee van de eerste diensten die we aanbieden."
           }
         },
         "buttonText": "Laten we gaan"
@@ -3886,7 +3882,7 @@
           "cardTermsLinkText": "Blink Card-voorwaarden"
         },
         "certifyAccuracy": "Ik verklaar dat de door mij verstrekte informatie juist is en dat ik alle regels en vereisten met betrekking tot mijn Blink-kaart zal naleven",
-        "acknowledgeSolicitation": "Ik erken dat het aanvragen van de Blink-kaart geen ongeoorloofde werving vormt"
+        "acknowledgeSolicitation": "Ik vraag dit vrijwillig en op eigen initiatief aan. Blink heeft mij niet gevraagd om een aanvraag te doen."
       },
       "CardPreapproved": {
         "title": "Je Blink Card is klaar!",
@@ -4125,7 +4121,7 @@
     "custodialLabel": "Bewaard",
     "selfCustodialLabel": "Zelfbeheerd",
     "custodialDescription": "Wij bewaren de fondsen namens u",
-    "selfCustodialDescription": "Alleen jij hebt toegang tot de fondsen",
+    "selfCustodialDescription": "Jij hebt de sleutels. Blink kan niet bij je tegoed, en kan het niet herstellen als je je back-upzin kwijtraakt.",
     "continueButton": "Doorgaan",
     "descriptionDefault": "Kies je voorkeurs type Blink.",
     "descriptionSelected": "Kies accounttype.",
@@ -4141,7 +4137,7 @@
     "enhancedLabel": "Enhanced\nModus",
     "enhancedDescription": "We gebruiken je regio om waardevolle diensten te ontgrendelen die beschikbaar zijn waar je bent.",
     "anonLabel": "Incognito\nModus",
-    "anonDescription": "Voor maximale privacy. Minder functies.",
+    "anonDescription": "We controleren en bewaren je regio niet. Geen Lightning-adres, Dollarsaldo of overboekingen tussen saldi.",
     "continueButton": "Doorgaan"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4198,7 @@
     "setupDescription": "Voeg nu tweefactorauthenticatie toe om ongeautoriseerde toegang tot je account te voorkomen.",
     "setAuthenticator": "Authenticator instellen",
     "reminderTitle": "Voeg een authenticator toe om je tegoed te beschermen",
-    "reminderDescription": "Je saldo is gegroeid. Een authenticator-app houdt je account veilig, zelfs als iemand toegang krijgt tot je e-mail of telefoon.",
+    "reminderDescription": "Een authenticator-app geeft extra bescherming als iemand je e-mail of telefoonnummer in handen krijgt.",
     "modalReminder": "Als je dit nu wegklikt, zorg dan dat je het zo snel mogelijk inschakelt.",
     "dismissTwoMore": "Je kunt dit nog twee keer wegklikken.",
     "dismissOneMore": "Je kunt dit nog één keer wegklikken.",
@@ -4213,15 +4209,15 @@
     "protectionRequiredTitle": "Voeg extra bescherming toe om Blink te blijven gebruiken",
     "protectionRequiredBody": "Hoe meer tegoed je hebt, hoe belangrijker betere beveiliging is. Voeg een authenticator toe om Blink te blijven gebruiken.",
     "nonCustodialTitle": "Als je geen tweefactorauthenticatie wilt instellen",
-    "nonCustodialBody": "De andere optie is overstappen naar non-custodial. Dan ben je zelf verantwoordelijk voor je tegoed."
+    "nonCustodialBody": "De andere optie is overstappen naar een non-custodial account. Dan ben je zelf verantwoordelijk voor je tegoed, en Blink kan het niet herstellen als je je back-upzin kwijtraakt."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Bescherm je tegoed met een authenticator",
     "introDescription": "Een authenticator-app maakt elke 30 seconden een nieuwe 6-cijferige code.",
-    "takeoversTitle": "Voorkomt accountovername",
+    "takeoversTitle": "Helpt accountovernames te voorkomen",
     "takeoversDescription": "De code staat alleen op je telefoon",
-    "stolenNumberTitle": "Veilig, zelfs als je nummer wordt gestolen",
-    "stolenNumberDescription": "Zelfs als iemand toegang krijgt tot je e-mail of telefoonnummer, kan diegene niet inloggen",
+    "stolenNumberTitle": "Extra bescherming als je nummer wordt gestolen",
+    "stolenNumberDescription": "Iemand met je nummer heeft nog steeds je code nodig",
     "durationTitle": "Duurt ongeveer 2 minuten",
     "durationDescription": "We begeleiden je stap voor stap",
     "getStarted": "Aan de slag",
@@ -4397,7 +4393,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "Non-custodial functies zijn tijdelijk niet beschikbaar. Dit heeft geen gevolgen voor je wallet en tegoed. Probeer het later opnieuw."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4412,7 @@
     "hasFundsWarningHelper": "Om door te gaan met verwijderen, maak je account leeg of doneer aan circulaire economieën.",
     "hasFundsWarningButton": "Terug",
     "removalFailed": "Kan account {identifier: string} niet verwijderen. Probeer het opnieuw.",
-    "removalIncomplete": "Kan account {identifier: string} niet volledig verwijderen. Neem contact op met {email: string} voor hulp."
+    "removalIncomplete": "Kan account {identifier: string} niet volledig verwijderen. Neem contact op met {email: string} voor hulp.",
+    "dangerZoneBulletBackupPhrase": "Bewaar je back-upzin. Zonder die zin kan niemand dit account herstellen"
   }
 }

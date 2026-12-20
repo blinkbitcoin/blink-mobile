@@ -63,7 +63,7 @@
     "accept": "قبول",
     "termsAndConditions": "عرض الشروط والأحكام",
     "prohibitedCountry": "عرض الدول المحظورة",
-    "text": "بالنقر على 'قبول'، فإنك توافق على الشروط والأحكام الخاصة بنا. كما توافق على أنك لست مقيمًا أو مواطنًا في إحدى الدول المحظورة."
+    "text": "بالنقر على قبول، فإنك توافق على الشروط والأحكام. خدمة Blink غير متاحة في المناطق المقيدة."
   },
   "SetAccountModal": {
     "title": "إعداد حساب الاستلام",
@@ -2376,7 +2376,7 @@
     "sendAllBelowMinimum": "بعد خصم العمولة، يصبح المبلغ المتبقي للإرسال أقل من الحد الأدنى لهذا العنوان وهو {minAmount: string}.",
     "sendAllBalanceTooLow": "رصيدك صغير جدًا لتغطية العمولة.",
     "paymentAlreadyAttempted": "تمت محاولة الدفع بالفعل.\n\nإذا أردت إرسال هذه الدفعة مرة أخرى، ابدأ من جديد.",
-    "paymentMayStillLand": "انتظر قليلاً، من المرجح أن تتم الدفعة قريباً. ستصل أموالك بأمان أو ستبقى معك.",
+    "paymentMayStillLand": "يستغرق هذا وقتًا أطول من المعتاد. تحقق من معاملاتك قبل الإرسال مرة أخرى.",
     "slideConfirming": "جارٍ التأكيد...",
     "slideToSend": "اسحب للإرسال",
     "calculatingFee": "جارٍ حساب العمولة…",
@@ -2733,7 +2733,7 @@
     "title": "الاستلام الافتراضي",
     "titleSelfCustodial": "الاستلام الافتراضي",
     "infoBtc": "حساب البيتكوين الخاص بك لتجميع الساتوشي، حيث تتحرك قيمة USD مع السوق.",
-    "infoUsd": "حساب بالدولار الخاص بك مدعوم بتقنية Stablesats — يحتفظ بـ Bitcoin محمي ليبقى مستقراً بقيمة USD. أنت دائماً تحتفظ بـ Bitcoin، لكن قيمة الدولار لا تتغير.",
+    "infoUsd": "في الوضع الحاضن، يعمل حساب الدولار الخاص بك بتقنية Stablesats. وهو مصمم للحفاظ على القيمة نفسها بالدولار الأمريكي. راجع الشروط والأحكام لمعرفة المخاطر.",
     "infoUsdSelfCustodial": "استقبال الدولار غير متاح كخيار استقبال افتراضي للحسابات غير الوصائية."
   },
   "ThemeScreen": {
@@ -2754,7 +2754,7 @@
     "termsAndConditions": "إقرأ الشروط والأحكام",
     "learnMore": "تعلم المزيد عن حساب الدولار",
     "headerSelfCustodial": "حول حساب الدولار الخاص بك",
-    "bodySelfCustodial": "في الوضع غير الحاضن، يستخدم حساب الدولار الخاص بك عملات مستقرة مدعومة، مصممة للحفاظ على القيمة نفسها بسعر USD.",
+    "bodySelfCustodial": "في الوضع غير الحاضن، يُحفظ حساب الدولار الخاص بك بعملة USDB، وهي عملة مستقرة تصدرها Brale ومصممة للحفاظ على القيمة نفسها بالدولار الأمريكي. وهو غير متاح في وضع Incognito.",
     "learnMoreSelfCustodial": "اعرف المزيد"
   },
   "SplashScreen": {
@@ -2795,7 +2795,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "لم يُستطَع الحصول على الرسوم الآن",
     "inactivity": "عدم النشاط >{months: number} شهرًا",
-    "usdPerMonth": "{amount: string}/شهر"
+    "usdPerMonth": "{amount: string}/شهر",
+    "inactivityRefund": "إذا خصمنا هذه الرسوم، فسنعيدها بالكامل عندما تطلب ذلك عبر {email: string}."
   },
   "TransactionLimitsScreen": {
     "receive": "استقبال",
@@ -2991,7 +2992,7 @@
     "trialAccount": "حساب تجريبي",
     "blinkUser": "مستخدم Blink",
     "anonymous": "مجهول",
-    "anonymousUser": "مستخدم مجهول",
+    "anonymousUser": "مستخدم Blink",
     "blinkToBlink": "من Blink إلى Blink",
     "transactionLimits": "قيود المعاملات",
     "feeRates": "معدلات الرسوم",
@@ -3073,8 +3074,6 @@
     "soon": "سوف يأتي قريبا!",
     "submit": "Submit",
     "success": "تم النجاح!",
-    "dollarStablesats": "الدولار (Stablesats)",
-    "dollarStablecoin": "الدولار (Stablecoin)",
     "to": "الى",
     "total": "المجموع",
     "transactions": "المعاملات",
@@ -3271,7 +3270,7 @@
     "firstName": "First name",
     "lastName": "Last name",
     "confirmNameContent": "Is the spelling of your name correct?\n\n{firstName: string} {lastName: string}\n\nIt must match the name on your ID.",
-    "requirements": "Upgrading your account will increase your limits and give you additional functionality such as transfer to bank accounts in selected countries.\n\nYou will have to provide your name, a governement issued ID and a selfie. We'll start with your name.",
+    "requirements": "الترقية ترفع حدودك. يعتمد التوفر على بلد إقامتك.\n\nستحتاج إلى اسمك وبطاقة هوية حكومية وصورة سيلفي. سنبدأ باسمك.",
     "success": "Documents has been successfully received and will be processed shortly. you can come back to this page to have an update on the status of your onboarding",
     "error": "There has been an error with the submission of your documents. You can contact the support is the problem persists.",
     "status": "Your onboarding status is: ",
@@ -3415,8 +3414,8 @@
       "statusNotActivated": "غير مفعّلة",
       "statusPending": "قيد الانتظار",
       "statusFailed": "فشلت",
-      "cardTypeVirtual": "بطاقة فيزا افتراضية مدينة",
-      "cardTypePhysical": "بطاقة فيزا فعلية مدينة",
+      "cardTypeVirtual": "بطاقة Visa افتراضية",
+      "cardTypePhysical": "بطاقة Visa فعلية",
       "authDescription": "قم بالمصادقة لعرض تفاصيل البطاقة"
     },
     "CardStatements": {
@@ -3659,7 +3658,7 @@
         "cardManagement": "إدارة البطاقة",
         "bullet1": "سيتم تجميد بطاقتك الحالية لأغراض الأمان",
         "bullet2": "سيتم إصدار بطاقة جديدة بأرقام مختلفة",
-        "bullet3": "يمكنك إلغاء التجميد إذا وجدت بطاقتك لاحقاً"
+        "bullet3": "وجدت بطاقتك؟ يمكنك إلغاء تجميدها حتى ترسل الطلب"
       },
       "Delivery": {
         "title": "اختر سرعة التوصيل",
@@ -3771,11 +3770,8 @@
           "accountManager": {
             "title": "مدير حساب شخصي",
             "subtitle": "ودعم ذو أولوية"
-          },
-          "onOffRamping": "إدخال الأموال وإخراجها"
+          }
         },
-        "availableIn": "خلال {months} شهرًا",
-        "footnote": "ستتوفر بعض الميزات خلال {months} شهرًا. البطاقة جاهزة اليوم.",
         "buttonText": "متابعة"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3780,7 @@
           "subtitle": "إلى Blink Orange",
           "paragraphs": {
             "body1": "فكر فيك شخص ما واقترح أن ندعوك إلى Blink Orange. ربما لأنك بيتكويني رائع.",
-            "body2": "Blink Orange هي المستوى الأول من عضوية Blink لمستخدمي البيتكوين، بالدعوة فقط. بطاقة Blink ومدير حسابك الشخصي هما من أولى الخدمات التي نقدمها — والباقي نبنيه حتى عام 2027."
+            "body2": "Blink Orange هي المستوى الأول من عضوية Blink لمستخدمي البيتكوين، بالدعوة فقط. بطاقة Blink ومدير حسابك الشخصي هما من أولى الخدمات التي نقدمها."
           }
         },
         "buttonText": "هيا بنا"
@@ -3886,7 +3882,7 @@
           "cardTermsLinkText": "شروط بطاقة Blink"
         },
         "certifyAccuracy": "أُقر بأن المعلومات التي قدمتها دقيقة وأنني سألتزم بجميع القواعد والمتطلبات المتعلقة ببطاقة Blink الخاصة بي",
-        "acknowledgeSolicitation": "أُقر بأن التقدم بطلب للحصول على بطاقة Blink لا يشكل التماسًا غير مصرح به"
+        "acknowledgeSolicitation": "أتقدم بالطلب طوعًا وبمبادرة مني. لم تطلب مني Blink تقديمه."
       },
       "CardPreapproved": {
         "title": "بطاقة Blink الخاصة بك جاهزة!",
@@ -4125,7 +4121,7 @@
     "custodialLabel": "محفوظ",
     "selfCustodialLabel": "محفوظ ذاتيًا",
     "custodialDescription": "نحن نحتفظ بالأموال نيابة عنك",
-    "selfCustodialDescription": "أنت فقط يمكنك الوصول إلى الأموال",
+    "selfCustodialDescription": "أنت تحتفظ بالمفاتيح. لا يمكن لـ Blink الوصول إلى أموالك، ولا استعادتها إذا فقدت عبارة النسخ الاحتياطي.",
     "continueButton": "متابعة",
     "descriptionDefault": "يرجى اختيار النوع المفضل لديك من Blink.",
     "descriptionSelected": "يرجى اختيار نوع الحساب.",
@@ -4141,7 +4137,7 @@
     "enhancedLabel": "Enhanced\nالوضع",
     "enhancedDescription": "نستخدم منطقتك لفتح خدمات قيّمة متاحة في مكانك.",
     "anonLabel": "Incognito\nالوضع",
-    "anonDescription": "لأقصى درجات الخصوصية. ميزات أقل.",
+    "anonDescription": "لا يتم التحقق من المنطقة ولا تخزينها. لا يتوفر عنوان Lightning ولا حساب الدولار ولا التحويلات بين الأرصدة.",
     "continueButton": "متابعة"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4198,7 @@
     "setupDescription": "لمنع الوصول غير المصرح به إلى حسابك، أضف المصادقة الثنائية الآن.",
     "setAuthenticator": "إعداد تطبيق المصادقة",
     "reminderTitle": "أضف تطبيق المصادقة لحماية أموالك",
-    "reminderDescription": "لقد زاد رصيدك. يحافظ تطبيق المصادقة على أمان حسابك، حتى إذا تمكّن شخص ما من الوصول إلى بريدك الإلكتروني أو هاتفك.",
+    "reminderDescription": "يضيف تطبيق المصادقة حماية إذا حصل شخص ما على بريدك الإلكتروني أو رقم هاتفك.",
     "modalReminder": "إذا تجاهلت هذا الآن، فاحرص على تفعيله في أقرب وقت ممكن.",
     "dismissTwoMore": "يمكنك تجاهل هذا مرتين أخريين.",
     "dismissOneMore": "يمكنك تجاهل هذا مرة واحدة أخرى.",
@@ -4213,15 +4209,15 @@
     "protectionRequiredTitle": "يرجى إضافة حماية إضافية لمواصلة استخدام Blink",
     "protectionRequiredBody": "كلما زادت أموالك، زادت أهمية الأمان الأفضل. يرجى إضافة تطبيق المصادقة لمواصلة استخدام Blink.",
     "nonCustodialTitle": "إذا كنت لا تريد تفعيل المصادقة الثنائية",
-    "nonCustodialBody": "الخيار الآخر هو الانتقال إلى الحفظ الذاتي. عندها تكون مسؤولًا عن أموالك."
+    "nonCustodialBody": "الخيار الآخر هو الانتقال إلى حساب غير حاضن. عندها تكون مسؤولًا عن أموالك، ولا يمكن لـ Blink استعادتها إذا فقدت عبارة النسخ الاحتياطي."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "احمِ أموالك باستخدام تطبيق المصادقة",
     "introDescription": "يُنشئ تطبيق المصادقة رمزًا جديدًا مكوّنًا من 6 أرقام كل 30 ثانية.",
-    "takeoversTitle": "يمنع الاستيلاء على الحساب",
+    "takeoversTitle": "يساعد على منع الاستيلاء على الحساب",
     "takeoversDescription": "الرمز موجود على هاتفك فقط",
-    "stolenNumberTitle": "ابقَ آمنًا حتى لو سُرق رقمك",
-    "stolenNumberDescription": "حتى لو تمكّن شخص ما من الوصول إلى بريدك الإلكتروني أو رقم هاتفك، فلن يتمكّن من تسجيل الدخول",
+    "stolenNumberTitle": "يضيف حماية إذا سُرق رقمك",
+    "stolenNumberDescription": "من يحصل على رقمك سيظل بحاجة إلى رمزك",
     "durationTitle": "يستغرق نحو دقيقتين",
     "durationDescription": "سنرشدك خطوة بخطوة",
     "getStarted": "ابدأ",
@@ -4397,7 +4393,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "ميزات الوضع غير الحاضن غير متاحة مؤقتًا. لم تتأثر محفظتك وأموالك. يرجى المحاولة لاحقًا."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4412,7 @@
     "hasFundsWarningHelper": "للمتابعة في الحذف، يرجى إفراغ حسابك أو التبرع للاقتصادات الدائرية.",
     "hasFundsWarningButton": "العودة",
     "removalFailed": "تعذّرت إزالة الحساب {identifier: string}. يرجى المحاولة مرة أخرى.",
-    "removalIncomplete": "تعذّرت إزالة الحساب {identifier: string} بالكامل. تواصل مع {email: string} للمساعدة."
+    "removalIncomplete": "تعذّرت إزالة الحساب {identifier: string} بالكامل. تواصل مع {email: string} للمساعدة.",
+    "dangerZoneBulletBackupPhrase": "احتفظ بعبارة النسخ الاحتياطي. بدونها لا يمكن لأحد استعادة هذا الحساب"
   }
 }

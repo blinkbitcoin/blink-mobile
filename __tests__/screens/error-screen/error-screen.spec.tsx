@@ -20,6 +20,7 @@ const mockRecordError = jest.fn()
 const mockLogout = jest.fn()
 const mockSetAppLocked = jest.fn()
 const mockSetAppUnlocked = jest.fn()
+const mockSupportChannels = jest.fn()
 
 jest.mock("@react-native-firebase/crashlytics", () => () => ({
   log: (...args: string[]) => mockLog(...args),
@@ -62,7 +63,10 @@ jest.mock("@app/i18n/i18n-react", () => ({
 
 jest.mock("@app/components/contact-modal/contact-modal", () => ({
   __esModule: true,
-  default: () => null,
+  default: ({ supportChannels }: { supportChannels: string[] }) => {
+    mockSupportChannels(supportChannels)
+    return null
+  },
   SupportChannels: {
     Faq: "faq",
     StatusPage: "statusPage",
@@ -103,6 +107,18 @@ describe("ErrorScreen crash reporting", () => {
     renderErrorScreen(error)
 
     expect(mockRecordError).toHaveBeenCalledWith(error)
+  })
+})
+
+describe("ErrorScreen support", () => {
+  /** The public group is no place to send someone whose app just broke: that is where
+   *  impostors look for them. */
+  it("offers only the channels Blink answers itself", () => {
+    mockSupportChannels.mockClear()
+
+    renderErrorScreen(new Error("boom"))
+
+    expect(mockSupportChannels).toHaveBeenLastCalledWith(["faq", "statusPage", "email"])
   })
 })
 

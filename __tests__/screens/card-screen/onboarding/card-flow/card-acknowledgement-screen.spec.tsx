@@ -76,7 +76,7 @@ jest.mock("@app/config/feature-flags-context", () => ({
 const CERTIFY_TEXT =
   "I certify that the information I have provided is accurate and that I will abide by all the rules and requirements related to my Blink Card"
 const ACKNOWLEDGE_TEXT =
-  "I acknowledge that applying for the Blink Card does not constitute unauthorized solicitation"
+  "I am applying voluntarily and on my own initiative. Blink did not solicit my application."
 
 describe("CardAcknowledgementScreen", () => {
   beforeEach(() => {

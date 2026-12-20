@@ -63,7 +63,7 @@
     "accept": "Accept",
     "termsAndConditions": "View Terms and Conditions",
     "prohibitedCountry": "View prohibited countries",
-    "text": "By clicking 'Accept', you agree to our Terms And Conditions. You also agree that you are not a resident or citizen from one of the prohibited countries."
+    "text": "Bw'onyiga Accept, oba okkirizza Terms and Conditions. Blink tefunika mu bitundu ebikugirwa."
   },
   "SetAccountModal": {
     "title": "Teekateeka akawunti yo ey'okufuna",
@@ -2376,7 +2376,7 @@
     "sendAllBelowMinimum": "Oluvannyuma lw'ebisale, omuwendo ogusigadde okusindika guli wansi w'ekitono endagiriro eno ky'efuna, {minAmount: string}.",
     "sendAllBalanceTooLow": "Bbaansi yo ntono nnyo okusasula ebisale.",
     "paymentAlreadyAttempted": "Okusasula kwagezaako dda.\n\nBw’oba ​​oyagala okuddamu okusindika ssente zino, tandika okuva ku ntobo.",
-    "paymentMayStillLand": "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you.",
+    "paymentMayStillLand": "Kino kitwala ekiseera kiwanvu okusinga bulijjo. Kebera ebyo by'owerezza nga tonnaddamu kuweereza.",
     "slideConfirming": "Okukakasa",
     "slideToSend": "Seereza Okusindika",
     "calculatingFee": "Kubala ssente…",
@@ -2733,7 +2733,7 @@
     "title": "Receive to",
     "titleSelfCustodial": "Receive to",
     "infoBtc": "Akawunti ya Bitcoin yo ye ya kukuŋŋaanya sats, omuwendo gwa USD gwe gutambulira n'akatale.",
-    "infoUsd": "Akawunti ya Dola yo etambulizibwa Stablesats — ekuuma Bitcoin ekuumibwa okubeera ennywevu mu muwendo gwa USD. Bulijjo okutta Bitcoin, naye omuwendo gw'edoola teguyunjuluka.",
+    "infoUsd": "Mu Engeri eya Kuwanga, Akawunti yo eya Dollar ekozesa Stablesats. Yakolebwa okukuuma omuwendo gwe gumu mu USD. Laba obulabe mu Terms and Conditions.",
     "infoUsdSelfCustodial": "Okufuna Doola tekuliiwo ng'enkola ya bulijjo ey'okufuna ku akawunti ezitakuumibwa."
   },
   "ThemeScreen": {
@@ -2754,7 +2754,7 @@
     "termsAndConditions": "Soma amateeka n'ebiragiro",
     "learnMore": "Yiga ebisingawo ku Akawunti ya Dollar",
     "headerSelfCustodial": "Ku Akawunti yo eya Dollar",
-    "bodySelfCustodial": "Mu Engeri etali ya Kuwanga, Akawunti yo eya Dollar ekozesa stablecoins ezisemberezebwa, ezakolebwa okukuuma omuwendo gwe gumu mu USD.",
+    "bodySelfCustodial": "Mu Engeri etali ya Kuwanga, Akawunti yo eya Dollar ekuumirwa mu USDB, stablecoin efulumizibwa Brale era eyakolebwa okukuuma omuwendo gwe gumu mu USD. Tefunika mu Ngeri ya Incognito.",
     "learnMoreSelfCustodial": "Manya ebisingawo"
   },
   "SplashScreen": {
@@ -2795,7 +2795,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Tetusobodde kufuna bisale mu kiseera kino",
     "inactivity": "Obutakozesa >emyezi {months: number}",
-    "usdPerMonth": "{amount: string}/omwezi"
+    "usdPerMonth": "{amount: string}/omwezi",
+    "inactivityRefund": "Bwe tuggyako ekisale kino, tukizzaayo kyonna ng'osabye ku {email: string}."
   },
   "TransactionLimitsScreen": {
     "receive": "Funa",
@@ -2991,7 +2992,7 @@
     "trialAccount": "Akawunti y'okugezesebwa",
     "blinkUser": "Omukozesa wa Blink",
     "anonymous": "Atamanyiddwa",
-    "anonymousUser": "Omukozesa atamanyiddwa",
+    "anonymousUser": "Omukozesa wa Blink",
     "blinkToBlink": "Blink okutuuka ku Blink",
     "transactionLimits": "Ekomo ku mpaanyisiganya",
     "feeRates": "Emiwendo gy'ebisale",
@@ -3073,8 +3074,6 @@
     "soon": "Kyijja mangu ddala!",
     "submit": "Waayo",
     "success": "Obuwanguzi!",
-    "dollarStablesats": "Doola (Stablesats)",
-    "dollarStablecoin": "Doola (Stablecoin)",
     "to": "Eri",
     "total": "Omugatte",
     "transactions": "Empaanyisiganya",
@@ -3271,7 +3270,7 @@
     "firstName": "Erinnya erisooka",
     "lastName": "Erinnya erisemba",
     "confirmNameContent": "Enjatula y’erinnya lyo ntuufu?\n\n{firstName: string} {lastName: string}\n\nLirina okukwatagana n’erinnya eriri ku ndagamuntu yo.",
-    "requirements": "Okulongoosa akawunti yo kijja kwongera ku kkomo lyo n’okukuwa emirimu emirala ng’okukyusa ku akawunti za bbanka mu nsi ezirondeddwa.\n\nOjja kuba olina okuwaayo amannya go, endagamuntu efulumiziddwa gavumenti n’okwekubya ebifaananyi. Tujja kutandika n'erinnya lyo.",
+    "requirements": "Okulongoosa akawunti kwongera ku kkomo lyo. Okufunika kwayo kusinziira ku nsi gy'obeeramu.\n\nOjja kwetaaga erinnya lyo, endagamuntu eyaweebwa gavumenti ne selfie. Tujja kutandika n'erinnya lyo.",
     "success": "Ebiwandiiko biwanuliddwa bulungi era mu bbanga ttono bigenda kukolebwako. osobola okudda oluvanyuma okufuna okutegezebwa ku nyimirira yo ey'okuberako",
     "error": "Wabaddewo ensobi mu kuwaayo ebiwandiiko byo. Osobola okutuukirira abayambi singa ekizibu kisigalawo.",
     "status": "Embeera yo ey'okutwegatako eri:",
@@ -3659,7 +3658,7 @@
         "cardManagement": "Okuddukanya kaadi",
         "bullet1": "Kaadi yo ey'omu kaakati ejja kuzibwa olw'obukuumi",
         "bullet2": "Kaadi empya n'ennamba ez'enjawulo ejja kufulumizibwa",
-        "bullet3": "Osobola okuggikoola bw'osanga kaadi yo oluvannyuma"
+        "bullet3": "Kaadi yo ogizudde? Osobola okuggikoola okutuusa lw'oweereza okusaba"
       },
       "Delivery": {
         "title": "Londa embiro z'okutwala",
@@ -3771,11 +3770,8 @@
           "accountManager": {
             "title": "Omuddukanya w'akawunti yo ey'enjawulo",
             "subtitle": "n'obuyambi obukulembezebwa"
-          },
-          "onOffRamping": "Okuyingiza n'okuggyayo ssente"
+          }
         },
-        "availableIn": "mu myezi {months}",
-        "footnote": "Ebimu ku bintu bijja kubaawo mu myezi {months}. Kaadi etegese leero.",
         "buttonText": "Weyongere"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3780,7 @@
           "subtitle": "Mu Blink Orange",
           "paragraphs": {
             "body1": "Omuntu eyalowooza ku ggwe era n'ateesa nti tusaanye okukuyita mu Blink Orange. Oboolyawo kubanga oli Bitcoiner omulungi nnyo.",
-            "body2": "Blink Orange gwe mutendera ogusooka ogw'obwammemba bwa Blink eri ba Bitcoiner, ku kuyitibwa kwokka. Kaadi ya Blink n'omuddukanya w'akawunti yo ey'enjawulo ze mpeereza bbiri ku ezisooka ze tuwaayo — ebisigadde tubizimba okutuusa mu 2027."
+            "body2": "Blink Orange gwe mutendera ogusooka ogw'obwammemba bwa Blink eri ba Bitcoiner, ku kuyitibwa kwokka. Kaadi ya Blink n'omuddukanya w'akawunti yo ey'enjawulo ze mpeereza bbiri ku ezisooka ze tuwaayo."
           }
         },
         "buttonText": "Ka tugende"
@@ -3886,7 +3882,7 @@
           "cardTermsLinkText": "Ebiragiro bya kaadi ya Blink"
         },
         "certifyAccuracy": "Nkakasa nti amawulire ge mpadeeyo matuufu era nti nnaagobereranga amateeka gonna n'ebyetaagisa ebikwata ku kaadi yange eya Blink",
-        "acknowledgeSolicitation": "Ntegeera nti okusaba kaadi ya Blink tekitegeeza kusaba okutakkirizibwa"
+        "acknowledgeSolicitation": "Nsaba kyeyagalire era nga nze nneetegekedde. Blink si ye yansaba okusaba."
       },
       "CardPreapproved": {
         "title": "Kaadi yo eya Blink etegese!",
@@ -4125,7 +4121,7 @@
     "custodialLabel": "Eterekeddwa",
     "selfCustodialLabel": "Yeefuga",
     "custodialDescription": "Tukuuma ssente zo ku lw'ekitiibwa kyo",
-    "selfCustodialDescription": "Ggwe wekka oyinza okufuna ssente",
+    "selfCustodialDescription": "Ggwe okwata ebisumuluzo. Blink tesobola kutuuka ku ssente zo, era tesobola kuzizzaawo singa obuzaako ebigambo byo eby'enkalakkalira.",
     "continueButton": "Weyongerayo",
     "descriptionDefault": "Londa ekika kya Blink ky'oyagala.",
     "descriptionSelected": "Londa ekika ky'akawunti.",
@@ -4141,7 +4137,7 @@
     "enhancedLabel": "Enhanced\nEngeri",
     "enhancedDescription": "Tukozesa ekitundu kyo okuggulawo obuweereza obw'omugaso obuli mu kifo mw'oli.",
     "anonLabel": "Incognito\nEngeri",
-    "anonDescription": "Olw'eby'ekyama ebisingayo. Ebikozesebwa bitono.",
+    "anonDescription": "Tetukebera era tetutereka kitundu kyo. Tewali ndagiriro ya Lightning, Akawunti ya Dola oba okukyusa ssente wakati wa balance.",
     "continueButton": "Weyongerayo"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4198,7 @@
     "setupDescription": "Okuziyiza abatakkiriziddwa okuyingira mu akawunti yo, yongerako kati okukakasa emirundi ebiri.",
     "setAuthenticator": "Teekawo authenticator",
     "reminderTitle": "Gattako authenticator okukuuma ssente zo",
-    "reminderDescription": "Ssente zo zeeyongedde. App ya authenticator ekuuma akawunti yo nga tekuliiko bulabe, ne bwe wabaawo omuntu afuna email yo oba essimu yo.",
+    "reminderDescription": "App ya authenticator eyongera obukuumi singa wabaawo omuntu afuna email yo oba ennamba y'essimu yo.",
     "modalReminder": "Bw'okigaana kati, kakasa nti okiteekawo mangu ddala.",
     "dismissTwoMore": "Osobola okugaana kino emirundi ebiri endala.",
     "dismissOneMore": "Osobola okugaana kino omulundi gumu omulala.",
@@ -4213,15 +4209,15 @@
     "protectionRequiredTitle": "Tukusaba oyongereko obukuumi obulala okusobola okweyongera okukozesa Blink",
     "protectionRequiredBody": "Gy'olina ssente ennyingi, gye bukoma okuba obukulu okuba n'obukuumi obusinga. Tukusaba oyongereko authenticator osobole okweyongera okukozesa Blink.",
     "nonCustodialTitle": "Bw'oba tooyagala kuteekawo kukakasa mirundi ebiri",
-    "nonCustodialBody": "Ekirala kye kudda mu non-custodial. Olwo ggwe ovunaanyizibwa ku ssente zo."
+    "nonCustodialBody": "Ekirala kye kugenda ku akawunti ya non-custodial. Olwo ggwe ovunaanyizibwa ku ssente zo, era Blink tesobola kuzizzaawo singa obuzaako ebigambo byo eby'enkalakkalira."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Kuuma ssente zo ne authenticator",
     "introDescription": "App ya authenticator ekola koodi empya ey'ennamba 6 buli butikitiki 30.",
-    "takeoversTitle": "Eziyiza okuwamba akawunti",
+    "takeoversTitle": "Eyamba okuziyiza okuwambibwa kwa akawunti",
     "takeoversDescription": "Koodi eba ku ssimu yo yokka",
-    "stolenNumberTitle": "Beera mu bukuumi ne bwe babba ennamba yo",
-    "stolenNumberDescription": "Ne bwe wabaawo omuntu ayingira mu email yo oba ennamba yo ey'essimu, tasobola kuyingira",
+    "stolenNumberTitle": "Eyongera obukuumi singa ennamba yo ebbibwa",
+    "stolenNumberDescription": "Omuntu alina ennamba yo era aba yeetaaga koodi yo",
     "durationTitle": "Kitwala eddakiika nga 2",
     "durationDescription": "Tujja kukulungamya mutendera ku mutendera",
     "getStarted": "Tandika",
@@ -4397,7 +4393,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "Ebikozesebwa bya non-custodial tebiriiwo okumala akaseera. Waleti yo ne ssente zo tebikoseddwa. Gezaako nate oluvannyuma."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4412,7 @@
     "hasFundsWarningHelper": "Okweyongera okusangulawo, jjawo sente zo oba kuba ne togaba mu economies circular.",
     "hasFundsWarningButton": "Komawo",
     "removalFailed": "Akawunti {identifier: string} tesobose kuggyibwawo. Gezaako nate.",
-    "removalIncomplete": "Akawunti {identifier: string} tesobose kuggyibwawo yonna. Tuukirira {email: string} okufuna obuyambi."
+    "removalIncomplete": "Akawunti {identifier: string} tesobose kuggyibwawo yonna. Tuukirira {email: string} okufuna obuyambi.",
+    "dangerZoneBulletBackupPhrase": "Kuuma ebigambo byo eby'enkalakkalira. Awatali byo, tewali asobola kuzzaawo akawunti eno"
   }
 }

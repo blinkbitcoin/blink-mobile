@@ -63,7 +63,7 @@
     "accept": "Prihvati",
     "termsAndConditions": "Pogledaj uvjete korištenja",
     "prohibitedCountry": "Pogledaj zabranjene zemlje",
-    "text": "Klikom na 'Prihvati', pristajete na naše Uvjete korištenja. Također pristajete da niste stanovnik ili državljanin jedne od zabranjenih zemalja."
+    "text": "Dodirom na Prihvati pristajete na Uvjete korištenja. Blink nije dostupan u ograničenim regijama."
   },
   "SetAccountModal": {
     "title": "Postavite svoj račun za primanje",
@@ -2376,7 +2376,7 @@
     "sendAllBelowMinimum": "Nakon naknade iznos koji preostaje za slanje manji je od minimuma ove adrese od {minAmount: string}.",
     "sendAllBalanceTooLow": "Vaš saldo je premalen da pokrije naknadu.",
     "paymentAlreadyAttempted": "Plaćanje je već pokušano.\n\nAko želite ponovo poslati ovo plaćanje, počnite ispočetka.",
-    "paymentMayStillLand": "Pričekajte trenutak, uplata će vjerojatno uskoro proći. Vaš novac će sigurno stići ili ostati kod vas.",
+    "paymentMayStillLand": "Ovo traje dulje nego inače. Provjerite svoje transakcije prije ponovnog slanja.",
     "slideConfirming": "Potvrđivanje...",
     "slideToSend": "Povucite za slanje",
     "calculatingFee": "Izračun naknade…",
@@ -2733,7 +2733,7 @@
     "title": "Zadano primanje",
     "titleSelfCustodial": "Zadano primanje",
     "infoBtc": "Vaš Bitcoin račun je za skupljanje satova, gdje se USD vrijednost kreće s tržištem.",
-    "infoUsd": "Vaš Dolar račun pokreće Stablesats — drži Bitcoin zaštićen da ostane stabilan u USD vrijednosti. Uvijek držite Bitcoin, ali dolarska vrijednost se ne mijenja.",
+    "infoUsd": "U kustodijalnom načinu rada vaš Dolar račun koristi Stablesats. Osmišljen je da zadrži istu vrijednost u odnosu na USD. Rizike pročitajte u Uvjetima korištenja.",
     "infoUsdSelfCustodial": "Primanje dolara nije dostupno kao zadana opcija primanja za non-custodial račune."
   },
   "ThemeScreen": {
@@ -2754,7 +2754,7 @@
     "termsAndConditions": "Pročitajte Uvjete i odredbe",
     "learnMore": "Saznajte više o Dolar računu",
     "headerSelfCustodial": "O vašem Dolar računu",
-    "bodySelfCustodial": "U nekustodijalnom načinu rada vaš Dolar račun koristi podržane stablecoine, koji su osmišljeni da zadrže istu vrijednost u odnosu na USD.",
+    "bodySelfCustodial": "U nekustodijalnom načinu rada vaš Dolar račun drži se u USDB-u, stablecoinu koji izdaje Brale i koji je osmišljen da zadrži istu vrijednost u odnosu na USD. Nije dostupan u Incognito načinu.",
     "learnMoreSelfCustodial": "Saznajte više"
   },
   "SplashScreen": {
@@ -2795,7 +2795,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Trenutačno nije moguće dohvatiti naknade",
     "inactivity": "Neaktivnost >{months: number} mjeseci",
-    "usdPerMonth": "{amount: string}/mjesečno"
+    "usdPerMonth": "{amount: string}/mjesečno",
+    "inactivityRefund": "Ako naplatimo ovu naknadu, vraćamo je u cijelosti kada to zatražite na {email: string}."
   },
   "TransactionLimitsScreen": {
     "receive": "Primi",
@@ -2991,7 +2992,7 @@
     "trialAccount": "Probni račun",
     "blinkUser": "Blink korisnik",
     "anonymous": "Anoniman",
-    "anonymousUser": "Anonimni korisnik",
+    "anonymousUser": "Blink korisnik",
     "blinkToBlink": "Blink na Blink",
     "transactionLimits": "Transakcijska ograničenja",
     "feeRates": "Stope naknada",
@@ -3073,8 +3074,6 @@
     "soon": "Dolazi uskoro!",
     "submit": "Podnesi",
     "success": "Uspjeh!",
-    "dollarStablesats": "Dolar (Stablesats)",
-    "dollarStablecoin": "Dolar (Stablecoin)",
     "to": "Za",
     "total": "Ukupno",
     "transactions": "Transakcije",
@@ -3271,7 +3270,7 @@
     "firstName": "First name",
     "lastName": "Last name",
     "confirmNameContent": "Is the spelling of your name correct?\n\n{firstName: string} {lastName: string}\n\nIt must match the name on your ID.",
-    "requirements": "Upgrading your account will increase your limits and give you additional functionality such as transfer to bank accounts in selected countries.\n\nYou will have to provide your name, a governement issued ID and a selfie. We'll start with your name.",
+    "requirements": "Nadogradnja povećava vaša ograničenja. Dostupnost ovisi o zemlji u kojoj živite.\n\nTrebat će vam ime, službeni identifikacijski dokument i selfie. Počet ćemo s vašim imenom.",
     "success": "Documents has been successfully received and will be processed shortly. you can come back to this page to have an update on the status of your onboarding",
     "error": "There has been an error with the submission of your documents. You can contact the support is the problem persists.",
     "status": "Your onboarding status is: ",
@@ -3415,8 +3414,8 @@
       "statusNotActivated": "Nije aktivirana",
       "statusPending": "Na čekanju",
       "statusFailed": "Neuspjela",
-      "cardTypeVirtual": "Virtualna Visa debitna",
-      "cardTypePhysical": "Fizička Visa debitna",
+      "cardTypeVirtual": "Virtualna Visa kartica",
+      "cardTypePhysical": "Fizička Visa kartica",
       "authDescription": "Autenticirajte se za prikaz podataka kartice"
     },
     "CardStatements": {
@@ -3659,7 +3658,7 @@
         "cardManagement": "Upravljanje karticom",
         "bullet1": "Vaša trenutna kartica bit će zamrznuta radi sigurnosti",
         "bullet2": "Izdat će se nova kartica s drugim brojevima",
-        "bullet3": "Možete je odmrznuti ako kasnije pronađete svoju karticu"
+        "bullet3": "Pronašli ste karticu? Možete je odmrznuti dok ne pošaljete zahtjev"
       },
       "Delivery": {
         "title": "Odaberite brzinu dostave",
@@ -3771,11 +3770,8 @@
           "accountManager": {
             "title": "Osobni upravitelj računa",
             "subtitle": "i prioritetna podrška"
-          },
-          "onOffRamping": "Uplate i isplate novca"
+          }
         },
-        "availableIn": "za {months} mjeseci",
-        "footnote": "Neke značajke bit će dostupne u roku od {months} mjeseci. Kartica je spremna već danas.",
         "buttonText": "Nastavi"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3780,7 @@
           "subtitle": "U Blink Orange",
           "paragraphs": {
             "body1": "Netko je mislio na vas i predložio da vas pozovemo u Blink Orange. Vjerojatno zato što ste sjajan Bitcoiner.",
-            "body2": "Blink Orange je prva razina Blink članstva za Bitcoinere, samo uz pozivnicu. Blink kartica i vaš osobni upravitelj računa dvije su od prvih usluga koje nudimo — ostatak gradimo do 2027."
+            "body2": "Blink Orange je prva razina Blink članstva za Bitcoinere, samo uz pozivnicu. Blink kartica i vaš osobni upravitelj računa dvije su od prvih usluga koje nudimo."
           }
         },
         "buttonText": "Idemo"
@@ -3886,7 +3882,7 @@
           "cardTermsLinkText": "Uvjete kartice Blink"
         },
         "certifyAccuracy": "Potvrđujem da su podaci koje sam dao točni i da ću se pridržavati svih pravila i zahtjeva povezanih s mojom karticom Blink",
-        "acknowledgeSolicitation": "Potvrđujem da podnošenje zahtjeva za karticu Blink ne predstavlja neovlašteno oglašavanje"
+        "acknowledgeSolicitation": "Prijavljujem se dobrovoljno i na vlastitu inicijativu. Blink me nije pozvao da se prijavim."
       },
       "CardPreapproved": {
         "title": "Vaša Blink kartica je spremna!",
@@ -4125,7 +4121,7 @@
     "custodialLabel": "Pod skrbništvom",
     "selfCustodialLabel": "Bez skrbništva",
     "custodialDescription": "Mi čuvamo sredstva u vaše ime",
-    "selfCustodialDescription": "Samo vi možete pristupiti sredstvima",
+    "selfCustodialDescription": "Vi držite ključeve. Blink ne može pristupiti vašim sredstvima niti ih vratiti ako izgubite pričuvnu frazu.",
     "continueButton": "Nastavi",
     "descriptionDefault": "Molimo odaberite željenu vrstu Blinka.",
     "descriptionSelected": "Molimo odaberite vrstu računa.",
@@ -4141,7 +4137,7 @@
     "enhancedLabel": "Enhanced\nnačin",
     "enhancedDescription": "Vašu regiju koristimo za otključavanje vrijednih usluga dostupnih ondje gdje jeste.",
     "anonLabel": "Incognito\nnačin",
-    "anonDescription": "Za maksimalnu privatnost. Manje značajki.",
+    "anonDescription": "Regiju ne provjeravamo i ne spremamo. Bez Lightning adrese, Dolar računa i prijenosa između stanja.",
     "continueButton": "Nastavi"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4198,7 @@
     "setupDescription": "Kako biste spriječili neovlašteni pristup svom računu, dodajte dvofaktorsku autentifikaciju sada.",
     "setAuthenticator": "Postavi autentifikator",
     "reminderTitle": "Dodajte autentifikator kako biste zaštitili svoja sredstva",
-    "reminderDescription": "Vaše stanje je poraslo. Aplikacija za autentifikaciju čuva vaš račun sigurnim, čak i ako netko dođe do vaše e-pošte ili telefona.",
+    "reminderDescription": "Aplikacija za autentifikaciju dodaje zaštitu ako netko dođe do vaše e-pošte ili telefonskog broja.",
     "modalReminder": "Ako ovo sada odbacite, svakako to uključite što prije.",
     "dismissTwoMore": "Ovo možete odbaciti još dva puta.",
     "dismissOneMore": "Ovo možete odbaciti još jednom.",
@@ -4213,15 +4209,15 @@
     "protectionRequiredTitle": "Molimo dodajte dodatnu zaštitu kako biste nastavili koristiti Blink",
     "protectionRequiredBody": "Što više sredstava imate, to je bolja sigurnost važnija. Molimo dodajte autentifikator kako biste nastavili koristiti Blink.",
     "nonCustodialTitle": "Ako ne želite postaviti dvofaktorsku autentifikaciju",
-    "nonCustodialBody": "Druga je mogućnost prijeći na neskrbnički način. Tada ste sami odgovorni za svoja sredstva."
+    "nonCustodialBody": "Druga je mogućnost prijeći na nekustodijalni račun. Tada ste sami odgovorni za svoja sredstva, a Blink ih ne može vratiti ako izgubite pričuvnu frazu."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Zaštitite svoja sredstva autentifikatorom",
     "introDescription": "Aplikacija za autentifikaciju svakih 30 sekundi stvara novi 6-znamenkasti kod.",
-    "takeoversTitle": "Sprječava preuzimanje računa",
+    "takeoversTitle": "Pomaže spriječiti preuzimanje računa",
     "takeoversDescription": "Kod postoji samo na vašem telefonu",
-    "stolenNumberTitle": "Budite sigurni čak i ako vam ukradu broj",
-    "stolenNumberDescription": "Čak i ako netko dođe do vaše e-pošte ili broja telefona, neće se moći prijaviti",
+    "stolenNumberTitle": "Dodaje zaštitu ako vam ukradu broj",
+    "stolenNumberDescription": "Netko s vašim brojem i dalje bi trebao vaš kod",
     "durationTitle": "Traje oko 2 minute",
     "durationDescription": "Vodit ćemo vas korak po korak",
     "getStarted": "Započni",
@@ -4397,7 +4393,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "Nekustodijalne funkcije privremeno nisu dostupne. Vaš novčanik i sredstva nisu pogođeni. Pokušajte ponovno kasnije."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4412,7 @@
     "hasFundsWarningHelper": "Da biste nastavili s brisanjem, ispraznite svoj račun ili donirajte u kružne ekonomije.",
     "hasFundsWarningButton": "Natrag",
     "removalFailed": "Račun {identifier: string} nije moguće ukloniti. Pokušajte ponovno.",
-    "removalIncomplete": "Račun {identifier: string} nije moguće potpuno ukloniti. Za pomoć se obratite na {email: string}."
+    "removalIncomplete": "Račun {identifier: string} nije moguće potpuno ukloniti. Za pomoć se obratite na {email: string}.",
+    "dangerZoneBulletBackupPhrase": "Čuvajte pričuvnu frazu. Bez nje nitko ne može vratiti ovaj račun"
   }
 }

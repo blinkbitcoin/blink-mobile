@@ -1385,7 +1385,8 @@ describe("SendBitcoinConfirmationScreen — fee-currency conversion", () => {
 })
 
 describe("SendBitcoinConfirmationScreen — USD remainder sweep warning", () => {
-  const usdRemainderSweepMatcher = /will be converted to Bitcoin\. USD minimum:/i
+  const usdRemainderSweepMatcher =
+    /will be transferred to your Bitcoin Balance\. USD minimum:/i
 
   beforeEach(() => {
     mockUseSendBalances.mockReturnValue({
@@ -4173,7 +4174,7 @@ describe("SendBitcoinConfirmationScreen — error message sheet", () => {
   })
 
   describe("USD dust sweep notice (R5)", () => {
-    const sweep = /will be converted to Bitcoin\. USD minimum:/i
+    const sweep = /will be transferred to your Bitcoin Balance\. USD minimum:/i
 
     const usdBalance = (cents: number) =>
       mockUseSendBalances.mockReturnValue({

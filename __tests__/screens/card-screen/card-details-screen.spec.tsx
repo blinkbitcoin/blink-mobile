@@ -403,7 +403,7 @@ describe("CardDetailsScreen", () => {
 
       await act(async () => {})
 
-      expect(getByText("Virtual Visa debit")).toBeTruthy()
+      expect(getByText("Virtual Visa card")).toBeTruthy()
     })
 
     it("displays physical card type", async () => {
@@ -417,7 +417,7 @@ describe("CardDetailsScreen", () => {
 
       await act(async () => {})
 
-      expect(getByText("Physical Visa debit")).toBeTruthy()
+      expect(getByText("Physical Visa card")).toBeTruthy()
     })
 
     it("displays active status", async () => {

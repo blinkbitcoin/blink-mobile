@@ -63,7 +63,7 @@
     "accept": "Chaskiy",
     "termsAndConditions": "Rimanakuykunata Kamachiykunatapas qhaway",
     "prohibitedCountry": "Harkasqa llaqtakunata qhaway",
-    "text": "'Chaskiy' ñit'ispa, Rimanakuykunanchikta Kamachiykunanchiktapas chaskinkiña. Chaymantapas, mana harkasqa llaqtakunamanta kawsaqchu utaq llaqtayuqchu kasqaykita chaskinkipas."
+    "text": "Chaskiy nisqata ñit'ispa, Rimanakuykuna Kamachiykunata chaskinki. Blinkqa hark'asqa suyukunapi mana kanchu."
   },
   "SetAccountModal": {
     "title": "Set up your receive account",
@@ -2376,7 +2376,7 @@
     "sendAllBelowMinimum": "Pagu qhepaman, kachanaykipaq puchuq yupayqa kay tinkunap aswan pisi {minAmount: string} yupayninmanta urallanmi.",
     "sendAllBalanceTooLow": "Qullqiykiqa ancha pisim pagupaq.",
     "paymentAlreadyAttempted": "Pagota ruwasqaña kanku.\n\nWatiqmanta kay pagota apachiyta munaspaykiqa, qallarimanta qallariy.",
-    "paymentMayStillLand": "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you.",
+    "paymentMayStillLand": "Kayqa aswan unaytam ruwakuchkan. Manaraq wakmanta apachichkaspa, apachisqaykikunata qhaway.",
     "slideConfirming": "Chiqapchashanku...",
     "slideToSend": "Aysay kachanapaq",
     "calculatingFee": "Chiqanakuyta yupashan…",
@@ -2733,7 +2733,7 @@
     "title": "Receive to",
     "titleSelfCustodial": "Receive to",
     "infoBtc": "Bitcoin qillqa sutiyuq-niyki sats huñunampaq, maypichus USD chanin qhatuman kuyun.",
-    "infoUsd": "Dolar qillqay-niyki Stablesats-wan llamk'achisqa — Bitcoin-ta waqaychin USD chaniman sayasqa kanampaq. Wiñaypaq Bitcoin-ta hap'inki, ichaqa dólar chanin mana tikrakunchu.",
+    "infoUsd": "Waqaychaq Modopi, Dólar cuentaykiqa Stablesatswan llamk'an. USDpi kikin chanin takyananpaq kamasqa. Riesgokunata Rimanakuykuna Kamachiykunapi qhaway.",
     "infoUsdSelfCustodial": "Dólar chaskiyqa mana custodia kaq cuentakunapaq mana kanchu kanchadaq chaskina churana hina."
   },
   "ThemeScreen": {
@@ -2754,7 +2754,7 @@
     "termsAndConditions": "Qillqata sutichinaqinmi t'ikrayninmi yachanakuyta munayniyta rikuchiy",
     "learnMore": "Dólar cuentamanta astawan yachay",
     "headerSelfCustodial": "Dólar cuentaykimanta",
-    "bodySelfCustodial": "Mana Waqaychaq Modopi, Dólar cuentaykiqa saywanachasqa stablecoinkunata llamk'achin, USDpi kikin chanin takyananpaq kamasqa.",
+    "bodySelfCustodial": "Mana Waqaychaq Modopi, Dólar cuentaykiqa USDBpi waqaychasqa, chayqa Brale lluqsichisqan stablecoin, USDpi kikin chanin takyananpaq kamasqa. Incognito Modopi mana kanchu.",
     "learnMoreSelfCustodial": "Astawan yachay"
   },
   "SplashScreen": {
@@ -2795,7 +2795,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Kunanqa mana chaninkunata chaskiyta atinchikchu",
     "inactivity": "Mana llamk'achiy >{months: number} killa",
-    "usdPerMonth": "{amount: string}/killa"
+    "usdPerMonth": "{amount: string}/killa",
+    "inactivityRefund": "Kay comisionta qullqichaptiykuqa, {email: string}pi mañakuptiyki lliwta kutichisaykiku."
   },
   "TransactionLimitsScreen": {
     "receive": "Allinmi",
@@ -2991,7 +2992,7 @@
     "trialAccount": "Prueba cuenta",
     "blinkUser": "Blink llamk'achiq",
     "anonymous": "Mana riqsisqa",
-    "anonymousUser": "Mana riqsisqa ruraq",
+    "anonymousUser": "Blink llamk’achiq",
     "blinkToBlink": "Blinkmanta Blinkman",
     "transactionLimits": "Kawsayniy tukuykuna chiqanakuykuna",
     "feeRates": "Chaninkuna",
@@ -3073,8 +3074,6 @@
     "soon": "Qhipa kaniyta chaymi!",
     "submit": "Submit",
     "success": "Yawar wañusqa!",
-    "dollarStablesats": "Dólar (Stablesats)",
-    "dollarStablecoin": "Dólar (Stablecoin)",
     "to": "Kawsayman",
     "total": "Suma",
     "transactions": "Willanakuy ",
@@ -3271,7 +3270,7 @@
     "firstName": "First name",
     "lastName": "Last name",
     "confirmNameContent": "Is the spelling of your name correct?\n\n{firstName: string} {lastName: string}\n\nIt must match the name on your ID.",
-    "requirements": "Upgrading your account will increase your limits and give you additional functionality such as transfer to bank accounts in selected countries.\n\nYou will have to provide your name, a governement issued ID and a selfie. We'll start with your name.",
+    "requirements": "Nivel wichariyqa límiteykikunata yapan. Maypi tiyasqayki suyuman hina kan.\n\nSutiyki, gobiernopa qusqan documento, selfie ima necesitanki. Sutiykiwan qallarisunchik.",
     "success": "Documents has been successfully received and will be processed shortly. you can come back to this page to have an update on the status of your onboarding",
     "error": "There has been an error with the submission of your documents. You can contact the support is the problem persists.",
     "status": "Your onboarding status is: ",
@@ -3415,8 +3414,8 @@
       "statusNotActivated": "Mana activasqachu",
       "statusPending": "Suyachkan",
       "statusFailed": "Mana atikunchu",
-      "cardTypeVirtual": "Virtual Visa débito",
-      "cardTypePhysical": "Físico Visa débito",
+      "cardTypeVirtual": "Virtual Visa tarjeta",
+      "cardTypePhysical": "Físico Visa tarjeta",
       "authDescription": "Kikillaykita tarichiy tarjeta willakunata qhawanaykipaq"
     },
     "CardStatements": {
@@ -3659,7 +3658,7 @@
         "cardManagement": "Tarjeta kamachiy",
         "bullet1": "Kunan tarjetayki chirirachisqa kanqa waqaychanapaq",
         "bullet2": "Musuq tarjeta huknin yupaywanmi hurqusqa kanqa",
-        "bullet3": "Qhipaman tarjetaykita tarispaqa q'uñichiyta atinki"
+        "bullet3": "¿Tarjetaykita tarirqankichu? Mañakuyta apachinaykikama q'uñichiyta atinki"
       },
       "Delivery": {
         "title": "Akllay imaynapin apachimunki",
@@ -3771,11 +3770,8 @@
           "accountManager": {
             "title": "Sapan cuenta kamachiq",
             "subtitle": "ñawpaq yanapaywan"
-          },
-          "onOffRamping": "Qullqi yaykuchiy hurquypas"
+          }
         },
-        "availableIn": "{months} killapi",
-        "footnote": "Wakin ruraykunaqa {months} killa ukhupi kanqa. Tarjetaqa kunan p'unchaw wakichisqa.",
         "buttonText": "Ñawpaqman"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3780,7 @@
           "subtitle": "Blink Orangeman",
           "paragraphs": {
             "body1": "Pipas qanpi yuyarqa chaymanta nirqa Blink Orangeman waqyanaykuta. Ichapas huk allin Bitcoiner kasqaykirayku.",
-            "body2": "Blink Orangeqa Bitcoinerkunapaq Blink ayllupa ñawpaq patanmi, waqyasqakunallapaq. Blink tarjetapas sapan cuenta kamachiqniykipas ñawpaq llamkaykunamanta iskaymi — kaqnintaqa 2027 watakama ruraykuchkaniku."
+            "body2": "Blink Orangeqa Bitcoinerkunapaq Blink ayllupa ñawpaq patanmi, waqyasqakunallapaq. Blink tarjetapas sapan cuenta kamachiqniykipas ñawpaq llamkaykunamanta iskaymi."
           }
         },
         "buttonText": "Haku"
@@ -3886,7 +3882,7 @@
           "cardTermsLinkText": "Blink tarjeta kamachikuykuna"
         },
         "certifyAccuracy": "Willakuni chay willayniykuna cheqaq kasqanta, Blink tarjetaywan tupaq llapan kamachikuykunata hunt'anaytawan",
-        "acknowledgeSolicitation": "Riqsini Blink tarjetata mañakuyqa mana saqisqa mañakuychu kasqanta"
+        "acknowledgeSolicitation": "Munasqaymanta, kikiypa yuyayniymanta mañakuni. Blinkqa mana mañakunaypaq niwarqanchu."
       },
       "CardPreapproved": {
         "title": "Blink tarjetaykiqa listañam!",
@@ -4125,7 +4121,7 @@
     "custodialLabel": "Waqaychasqa",
     "selfCustodialLabel": "Mana waqaychasqa",
     "custodialDescription": "Ñuqayku qullqiykita waqaychayku",
-    "selfCustodialDescription": "Qamlla qullqiykiman yaykuyta atinki",
+    "selfCustodialDescription": "Qammi llavekunata hap'inki. Blinkqa manam qullqiykiman yaykuyta atinchu, nitaq kutichiyta atinchu waqaychana rimayniykita chinkachiptiyki.",
     "continueButton": "Hinaspa",
     "descriptionDefault": "Blink laya munasqaykita aklliy.",
     "descriptionSelected": "Cuenta laya aklliy.",
@@ -4141,7 +4137,7 @@
     "enhancedLabel": "Enhanced\nModo",
     "enhancedDescription": "Suyuykita llamk'achiyku allin serviciokunata kicharinapaq maypichus kachkanki chaypi.",
     "anonLabel": "Incognito\nModo",
-    "anonDescription": "Astawan pakasqa kanaykipaq. Aslla ruwaykuna.",
+    "anonDescription": "Suyuykita mana qhawaykuchu nitaq waqaychaykuchu. Mana Lightning tinkunayuq, mana Dólar cuentayuq, mana saldokunapura apachiyniyuq.",
     "continueButton": "Hinaspa"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4198,7 @@
     "setupDescription": "Cuentaykiman mana saqisqa yaykuyta harkanaykipaq, kunan iskay rakiypi riqsichiyta yapay.",
     "setAuthenticator": "Autenticadorta churay",
     "reminderTitle": "Autenticadorta yapay qullqiykita harkanaykipaq",
-    "reminderDescription": "Qullqiyki yapakurqanmi. Autenticador app cuentaykita allinta waqaychan, pipas correoykita utaq telefonoykita hap'iptinpas.",
+    "reminderDescription": "Autenticador app aswan waqaychayta qun, pipas correoykita utaq telefono yupaykita hap'iptin.",
     "modalReminder": "Kunan saqispaykiqa, usqhaylla chayta qallarichiy.",
     "dismissTwoMore": "Kayta iskay kutita saqiyta atinkiraq.",
     "dismissOneMore": "Kayta huk kutita saqiyta atinkiraq.",
@@ -4213,15 +4209,15 @@
     "protectionRequiredTitle": "Ama hina kaspa aswan harkayta yapay Blink-ta llamk'achinallaykipaq",
     "protectionRequiredBody": "Aswan qullqiyuq kaspaykiqa, aswan allin harkay aswan chaninmi. Ama hina kaspa autenticadorta yapay Blinkta llamk'achinaykipaq.",
     "nonCustodialTitle": "Mana iskay rakiypi riqsichiyta churayta munaspaykiqa",
-    "nonCustodialBody": "Huk akllayqa non-custodialman pasaymi. Chaypiqa qam kikiyki qullqiykimanta ruwaq kanki."
+    "nonCustodialBody": "Huk akllayqa non-custodial cuentaman pasaymi. Chaypiqa qam kikiyki qullqiykimanta ruwaq kanki, Blinktaq mana kutichiyta atinchu waqaychana rimayniykita chinkachiptiyki."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Qullqiykita autenticadorwan harkay",
     "introDescription": "Autenticador app sapa 30 segundopi musuq 6 yupayniyuq códigota ruran.",
-    "takeoversTitle": "Cuentaykita suwakunankuta harkan",
+    "takeoversTitle": "Cuentaykita mana qichunankupaq yanapan",
     "takeoversDescription": "Códigoqa telefonoykillapim kan",
-    "stolenNumberTitle": "Yupayniykita suwaptinkupas allin harkasqa kay",
-    "stolenNumberDescription": "Pipas correoykiman utaq telefono yupayniykiman yaykuptinpas, manam cuentaykiman yaykuyta atinqachu",
+    "stolenNumberTitle": "Yupaykita suwaptinku aswan waqaychayta qun",
+    "stolenNumberDescription": "Yupaykiyuq runaqa codigoykitaraqmi necesitanman",
     "durationTitle": "Yaqa 2 minutollata munan",
     "durationDescription": "Pasun pasun pusasqaykiku",
     "getStarted": "Qallariy",
@@ -4397,7 +4393,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "Non-custodial ruwaykunaqa huk ratolla mana kanchu. Billeteraykipas qullqiykipas allinllam. Qhipaman wakmanta ruway."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4412,7 @@
     "hasFundsWarningHelper": "Pichayta qatipayta munaspaqa, cuentaykita ch'usaqyachiy utaq circular economies-man qullqita qoy.",
     "hasFundsWarningButton": "Kutiy",
     "removalFailed": "{identifier: string} cuentata mana qichuyta atikurqanchu. Yapamanta ruray.",
-    "removalIncomplete": "{identifier: string} cuentata mana tukuyta qichuyta atikurqanchu. Yanapakuypaq {email: string} nisqaman qillqay."
+    "removalIncomplete": "{identifier: string} cuentata mana tukuyta qichuyta atikurqanchu. Yanapakuypaq {email: string} nisqaman qillqay.",
+    "dangerZoneBulletBackupPhrase": "Waqaychana rimayniykita waqaychay. Mana chaywanqa, manam pipas kay cuentata kutichiyta atinchu"
   }
 }
