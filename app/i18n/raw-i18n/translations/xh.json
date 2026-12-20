@@ -62,6 +62,7 @@
     "title": "Imigaqo neMiqathango",
     "accept": "Yamkela",
     "termsAndConditions": "Jonga iMigaqo neMiqathango",
+    "prohibitedCountry": "Jonga amazwe avalelweyo",
     "text": "Ngokucofa u-Yamkela, uyayamkela iMigaqo neMiqathango. I-Blink ayifumaneki kwimimandla ethintelweyo."
   },
   "SetAccountModal": {

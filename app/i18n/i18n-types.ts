@@ -138,6 +138,10 @@ type RootTranslation = {
 		 */
 		termsAndConditions: string
 		/**
+		 * V​i​e​w​ ​p​r​o​h​i​b​i​t​e​d​ ​c​o​u​n​t​r​i​e​s
+		 */
+		prohibitedCountry: string
+		/**
 		 * B​y​ ​t​a​p​p​i​n​g​ ​A​c​c​e​p​t​,​ ​y​o​u​ ​a​g​r​e​e​ ​t​o​ ​t​h​e​ ​T​e​r​m​s​ ​a​n​d​ ​C​o​n​d​i​t​i​o​n​s​.​ ​B​l​i​n​k​ ​i​s​n​'​t​ ​a​v​a​i​l​a​b​l​e​ ​i​n​ ​r​e​s​t​r​i​c​t​e​d​ ​r​e​g​i​o​n​s​.
 		 */
 		text: string
@@ -9118,11 +9122,11 @@ type RootTranslation = {
 		 */
 		lightningPayment: string
 		/**
-		 * O​n​-​c​h​a​i​n​ ​p​a​y​m​e​n​t​ ​r​e​c​e​i​v​e​d
+		 * O​n​-​c​h​a​i​n​ ​p​a​y​m​e​n​t
 		 */
 		onchainDeposit: string
 		/**
-		 * O​n​-​c​h​a​i​n​ ​p​a​y​m​e​n​t​ ​s​e​n​t
+		 * O​n​-​c​h​a​i​n​ ​p​a​y​m​e​n​t
 		 */
 		onchainWithdrawal: string
 		/**
@@ -14873,6 +14877,10 @@ export type TranslationFunctions = {
 		 * View Terms and Conditions
 		 */
 		termsAndConditions: () => LocalizedString
+		/**
+		 * View prohibited countries
+		 */
+		prohibitedCountry: () => LocalizedString
 		/**
 		 * By tapping Accept, you agree to the Terms and Conditions. Blink isn't available in restricted regions.
 		 */
@@ -23766,11 +23774,11 @@ export type TranslationFunctions = {
 		 */
 		lightningPayment: () => LocalizedString
 		/**
-		 * On-chain payment received
+		 * On-chain payment
 		 */
 		onchainDeposit: () => LocalizedString
 		/**
-		 * On-chain payment sent
+		 * On-chain payment
 		 */
 		onchainWithdrawal: () => LocalizedString
 		/**

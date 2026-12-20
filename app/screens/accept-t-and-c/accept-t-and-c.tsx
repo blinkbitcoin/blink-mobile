@@ -9,6 +9,7 @@ import { useI18nContext } from "@app/i18n/i18n-react"
 import { reportError } from "@app/utils/error-logging"
 import { toastShow } from "@app/utils/toast"
 import { StorageFailure } from "@app/utils/storage/storage-failure"
+import { BLOCKED_COUNTRIES_FAQ_LINK } from "@app/config"
 import { useFeatureFlags } from "@app/config/feature-flags-context"
 import { useCodeCheckHold } from "@app/hooks/use-code-check-hold"
 import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
@@ -182,6 +183,12 @@ export const AcceptTermsAndConditionsScreen: React.FC = () => {
           <GaloySecondaryButton
             title={LL.AcceptTermsAndConditionsScreen.termsAndConditions()}
             onPress={() => InAppBrowser.open("https://www.blink.sv/en/terms-conditions")}
+          />
+        </View>
+        <View style={styles.textContainer}>
+          <GaloySecondaryButton
+            title={LL.AcceptTermsAndConditionsScreen.prohibitedCountry()}
+            onPress={() => InAppBrowser.open(BLOCKED_COUNTRIES_FAQ_LINK)}
           />
         </View>
 

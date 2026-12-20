@@ -7,6 +7,7 @@ import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { i18nObject } from "@app/i18n/i18n-util"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
+import { BLOCKED_COUNTRIES_FAQ_LINK } from "@app/config"
 import { AcceptTermsAndConditionsScreen } from "@app/screens/accept-t-and-c/accept-t-and-c"
 import { MigrationCheckpoint } from "@app/screens/account-migration/hooks"
 import { PhoneLoginInitiateType } from "@app/screens/phone-auth-screen"
@@ -657,7 +658,7 @@ describe("AcceptTermsAndConditionsScreen", () => {
     })
   })
 
-  it("opens the terms in the in-app browser", async () => {
+  it("opens the terms and the blocked-countries page in the in-app browser", async () => {
     render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
@@ -668,9 +669,14 @@ describe("AcceptTermsAndConditionsScreen", () => {
     fireEvent.press(
       screen.getByText(LL.AcceptTermsAndConditionsScreen.termsAndConditions()),
     )
+    fireEvent.press(
+      screen.getByText(LL.AcceptTermsAndConditionsScreen.prohibitedCountry()),
+    )
 
-    expect(mockOpenInAppBrowser).toHaveBeenCalledWith(
+    expect(mockOpenInAppBrowser).toHaveBeenNthCalledWith(
+      1,
       "https://www.blink.sv/en/terms-conditions",
     )
+    expect(mockOpenInAppBrowser).toHaveBeenNthCalledWith(2, BLOCKED_COUNTRIES_FAQ_LINK)
   })
 })

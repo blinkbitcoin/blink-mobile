@@ -62,6 +62,7 @@
         "title": "Términos y Condiciones",
         "accept": "Aceptar",
         "termsAndConditions": "Ver Términos y Condiciones",
+        "prohibitedCountry": "Ver países prohibidos",
         "text": "Al tocar Aceptar, aceptas los Términos y Condiciones. Blink no está disponible en regiones restringidas."
     },
     "SetAccountModal": {

@@ -62,6 +62,7 @@
     "title": "Vilkår og betingelser",
     "accept": "Acceptér",
     "termsAndConditions": "Se vilkår og betingelser",
+    "prohibitedCountry": "Se forbudte lande",
     "text": "Når du trykker på Acceptér, accepterer du Vilkår og betingelser. Blink er ikke tilgængelig i begrænsede regioner."
   },
   "SetAccountModal": {

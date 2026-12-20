@@ -62,6 +62,7 @@
     "title": "Terma dan Syarat",
     "accept": "Terima",
     "termsAndConditions": "Lihat Terma dan Syarat",
+    "prohibitedCountry": "Lihat negara yang dilarang",
     "text": "Dengan mengetik Terima, anda bersetuju dengan Terma dan Syarat. Blink tidak tersedia di kawasan yang disekat."
   },
   "SetAccountModal": {

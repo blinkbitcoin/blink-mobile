@@ -62,6 +62,7 @@
         "title": "利用規約",
         "accept": "同意する",
         "termsAndConditions": "利用規約を確認",
+        "prohibitedCountry": "禁止国を確認",
         "text": "「同意する」をタップすると、利用規約に同意したことになります。Blinkは制限対象地域ではご利用いただけません。"
     },
     "SetAccountModal": {

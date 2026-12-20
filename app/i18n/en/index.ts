@@ -32,6 +32,7 @@ const en: BaseTranslation = {
     title: "Terms and Conditions",
     accept: "Accept",
     termsAndConditions: "View Terms and Conditions",
+    prohibitedCountry: "View prohibited countries",
     text: "By tapping Accept, you agree to the Terms and Conditions. Blink isn't available in restricted regions.",
   },
   SetAccountModal: {
@@ -2891,8 +2892,8 @@ const en: BaseTranslation = {
   TransactionDescription: {
     sparkTransfer: "Spark Transfer",
     lightningPayment: "Lightning Payment",
-    onchainDeposit: "On-chain payment received",
-    onchainWithdrawal: "On-chain payment sent",
+    onchainDeposit: "On-chain payment",
+    onchainWithdrawal: "On-chain payment",
     transferFromBitcoinBalance: "Transfer from Bitcoin Balance",
     transferToBitcoinBalance: "Transfer to Bitcoin Balance",
     transferFromTokenBalance: "Transfer from {token: string} Balance",

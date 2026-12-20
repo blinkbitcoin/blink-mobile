@@ -62,6 +62,7 @@
     "title": "Hizmet ve Şartlar",
     "accept": "Kabul Et",
     "termsAndConditions": "Hizmet ve Şartları Görüntüle",
+    "prohibitedCountry": "Yasaklı ülkeleri görüntüle",
     "text": "Kabul Et'e dokunarak Hizmet ve Şartlar metnini kabul edersiniz. Blink, kısıtlı bölgelerde kullanılamaz."
   },
   "SetAccountModal": {

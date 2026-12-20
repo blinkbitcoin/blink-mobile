@@ -62,6 +62,7 @@
         "title": "Nutzungsbedingungen",
         "accept": "Akzeptieren",
         "termsAndConditions": "Nutzungsbedingungen ansehen",
+        "prohibitedCountry": "Verbotene Länder anzeigen",
         "text": "Mit dem Tippen auf „Akzeptieren“ stimmst du den Nutzungsbedingungen zu. Blink ist in eingeschränkten Regionen nicht verfügbar."
     },
     "SetAccountModal": {

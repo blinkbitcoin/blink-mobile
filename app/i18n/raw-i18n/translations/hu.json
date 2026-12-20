@@ -62,6 +62,7 @@
     "title": "Felhasználási feltételek",
     "accept": "Elfogadom",
     "termsAndConditions": "Felhasználási feltételek megtekintése",
+    "prohibitedCountry": "Tiltott országok megtekintése",
     "text": "Az Elfogadom gombra koppintva elfogadod a Felhasználási feltételeket. A Blink a korlátozott régiókban nem érhető el."
   },
   "SetAccountModal": {

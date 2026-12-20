@@ -62,6 +62,7 @@
         "title": "Conditions générales",
         "accept": "Accepter",
         "termsAndConditions": "Voir les conditions générales",
+        "prohibitedCountry": "Voir les pays interdits",
         "text": "En appuyant sur Accepter, vous acceptez les Conditions générales. Blink n'est pas disponible dans les régions soumises à des restrictions."
     },
     "SetAccountModal": {

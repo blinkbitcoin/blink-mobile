@@ -62,6 +62,7 @@
     "title": "Sheria na Masharti",
     "accept": "Kubali",
     "termsAndConditions": "Tazama Sheria na Masharti",
+    "prohibitedCountry": "Tazama nchi zilizopigwa marufuku",
     "text": "Kwa kugusa Kubali, unakubali Sheria na Masharti. Blink haipatikani katika maeneo yenye vizuizi."
   },
   "SetAccountModal": {
