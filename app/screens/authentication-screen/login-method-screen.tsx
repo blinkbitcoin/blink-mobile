@@ -11,14 +11,13 @@ import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { OptionSelector, Option } from "@app/components/option-selector"
 import AppLogoDarkMode from "@app/assets/logo/app-logo-dark.svg"
 import AppLogoLightMode from "@app/assets/logo/blink-logo-light.svg"
-import { PhoneCodeChannelType } from "@app/graphql/generated"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { Screen } from "@app/components/screen"
+import type { PhoneChannel } from "@app/types/phone-channel"
 
 import { PhoneLoginInitiateType, useRequestPhoneCodeLogin } from "../phone-auth-screen"
 
 export enum LoginChannels {
-  Telegram = "TELEGRAM",
   Sms = "SMS",
   Whatsapp = "WHATSAPP",
   Email = "EMAIL",
@@ -37,12 +36,8 @@ export const LoginMethodScreen: React.FC<LoginMethodScreenProps> = ({ route }) =
   } = useTheme()
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const {
-    isTelegramSupported,
-    isSmsSupported,
-    isWhatsAppSupported,
-    loadingSupportedCountries,
-  } = useRequestPhoneCodeLogin()
+  const { isSmsSupported, isWhatsAppSupported, loadingSupportedCountries } =
+    useRequestPhoneCodeLogin()
 
   const [selected, setSelected] = useState<LoginChannels | undefined>()
 
@@ -50,14 +45,12 @@ export const LoginMethodScreen: React.FC<LoginMethodScreenProps> = ({ route }) =
   const { type, onboarding } = route.params
 
   const loginChanneltitles: Record<LoginChannels, string> = {
-    [LoginChannels.Telegram]: LL.LoginMethodScreen.useTelegram(),
     [LoginChannels.Sms]: LL.LoginMethodScreen.useSms(),
     [LoginChannels.Whatsapp]: LL.LoginMethodScreen.useWhatsapp(),
     [LoginChannels.Email]: LL.LoginMethodScreen.useEmail(),
   }
 
   const setUpChanneltitles: Record<LoginChannels, string> = {
-    [LoginChannels.Telegram]: LL.LoginMethodScreen.setupTelegram(),
     [LoginChannels.Sms]: LL.LoginMethodScreen.setupSms(),
     [LoginChannels.Whatsapp]: LL.LoginMethodScreen.setupWhatsapp(),
     [LoginChannels.Email]: LL.LoginMethodScreen.setupEmail(),
@@ -76,7 +69,7 @@ export const LoginMethodScreen: React.FC<LoginMethodScreenProps> = ({ route }) =
       params: {
         type,
         onboarding,
-        channel: selected as PhoneCodeChannelType,
+        channel: selected as PhoneChannel,
         title: onboarding ? setUpChanneltitles[selected] : loginChanneltitles[selected],
       },
     })
@@ -88,13 +81,6 @@ export const LoginMethodScreen: React.FC<LoginMethodScreenProps> = ({ route }) =
 
   const options: Option[] = useMemo(
     () => [
-      {
-        label: LL.support.telegram(),
-        value: LoginChannels.Telegram,
-        icon: "telegram-simple",
-        active: isTelegramSupported,
-        recommended: true,
-      },
       {
         label: LL.support.sms(),
         value: LoginChannels.Sms,
@@ -114,7 +100,7 @@ export const LoginMethodScreen: React.FC<LoginMethodScreenProps> = ({ route }) =
         active: type === PhoneLoginInitiateType.Login,
       },
     ],
-    [LL.support, isTelegramSupported, isSmsSupported, isWhatsAppSupported, type],
+    [LL.support, isSmsSupported, isWhatsAppSupported, type],
   )
 
   return (

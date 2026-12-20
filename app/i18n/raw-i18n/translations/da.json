@@ -2866,16 +2866,13 @@
     "placeholder": "Telefonnummer",
     "verify": "Klik for at verificere",
     "sms": "Send via SMS",
-    "whatsapp": "Send via WhatsApp",
-    "telegram": "Send via Telegram"
+    "whatsapp": "Send via WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "Vælg foretrukken loginmetode.",
-    "useTelegram": "Brug Telegram",
     "useSms": "Brug SMS",
     "useWhatsapp": "Brug WhatsApp",
     "useEmail": "Brug e-mail",
-    "setupTelegram": "Opsæt Telegram-login",
     "setupSms": "Opsæt SMS-login",
     "setupWhatsapp": "Opsæt WhatsApp-login",
     "setupEmail": "Opsæt e-mail-login"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Send Igen",
     "tryAgain": "Prøv Igen",
     "sendViaOtherChannel": "Du valgte at modtage koden via {channel: string}. Du kan prøve at modtage via {other: string} i stedet"
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "Efter godkendelse i Telegram bliver du automatisk logget ind",
-    "loginWithTelegram": "Log ind med Telegram",
-    "waitingForAuthorization": "Afventer godkendelse i Telegram...",
-    "errorFetchParams": "Kunne ikke hente Telegram-godkendelsesparametre",
-    "errorFetchLogin": "Kunne ikke hente Telegram-login",
-    "errorAuthTimeout": "Godkendelse udløb. Prøv venligst igen.",
-    "errorOpenAppError": "Kunne ikke åbne Telegram. Sørg for, at appen er installeret."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Opsætning af telefon",

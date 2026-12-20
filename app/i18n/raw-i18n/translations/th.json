@@ -2866,16 +2866,13 @@
     "placeholder": "เบอร์โทรศัพท์",
     "verify": "คลิกเพื่อยืนยัน",
     "sms": "ส่งด้วย SMS",
-    "whatsapp": "Send via WhatsApp",
-    "telegram": "ส่งผ่าน Telegram"
+    "whatsapp": "Send via WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "เลือกวิธีเข้าสู่ระบบที่ต้องการ",
-    "useTelegram": "ใช้ Telegram",
     "useSms": "ใช้ SMS",
     "useWhatsapp": "ใช้ WhatsApp",
     "useEmail": "ใช้อีเมล",
-    "setupTelegram": "ตั้งค่าการเข้าสู่ระบบผ่าน Telegram",
     "setupSms": "ตั้งค่าการเข้าสู่ระบบผ่าน SMS",
     "setupWhatsapp": "ตั้งค่าการเข้าสู่ระบบผ่าน WhatsApp",
     "setupEmail": "ตั้งค่าการเข้าสู่ระบบผ่านอีเมล"
@@ -2922,16 +2919,6 @@
     "sendAgain": "ส่งอีกครั้ง",
     "tryAgain": "โปรดลองใหม่อีกครั้ง",
     "sendViaOtherChannel": "You selected to receive the code via {channel: string}. You can try receiving via {other: string} instead"
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "หลังจากยืนยันตัวตนใน Telegram คุณจะถูกเข้าสู่ระบบโดยอัตโนมัติ",
-    "loginWithTelegram": "เข้าสู่ระบบด้วย Telegram",
-    "waitingForAuthorization": "กำลังรอการอนุญาตใน Telegram...",
-    "errorFetchParams": "ไม่สามารถดึงพารามิเตอร์การยืนยัน Telegram ได้",
-    "errorFetchLogin": "ไม่สามารถดึงข้อมูลการเข้าสู่ระบบ Telegram ได้",
-    "errorAuthTimeout": "หมดเวลาการอนุญาต กรุณาลองอีกครั้ง",
-    "errorOpenAppError": "ไม่สามารถเปิด Telegram ได้ กรุณาตรวจสอบว่าแอปได้ถูกติดตั้งแล้ว"
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Phone set up",

@@ -2866,16 +2866,13 @@
         "placeholder": "Numéro de téléphone",
         "verify": "Cliquez pour valider",
         "sms": "Envoyer par SMS",
-        "whatsapp": "Envoyer via WhatsApp",
-        "telegram": "Envoyer par Telegram"
+        "whatsapp": "Envoyer via WhatsApp"
     },
     "LoginMethodScreen": {
         "title": "Sélectionnez votre méthode de connexion préférée.",
-        "useTelegram": "Utiliser Telegram",
         "useSms": "Utiliser le SMS",
         "useWhatsapp": "Utiliser WhatsApp",
         "useEmail": "Utiliser l'e-mail",
-        "setupTelegram": "Configurer la connexion par Telegram",
         "setupSms": "Configurer la connexion par SMS",
         "setupWhatsapp": "Configurer la connexion par WhatsApp",
         "setupEmail": "Configurer la connexion par e-mail"
@@ -2922,16 +2919,6 @@
         "sendAgain": "Envoyer à nouveau",
         "tryAgain": "Essayer à nouveau",
         "sendViaOtherChannel": "Vous avez choisi de recevoir le code via {channel: string}. Vous pouvez essayer de le recevoir plutôt via {other: string}."
-    },
-    "TelegramValidationScreen": {
-        "text": "Telegram Passport",
-        "description": "Après autorisation sur Telegram, vous serez automatiquement connecté",
-        "loginWithTelegram": "Se connecter avec Telegram",
-        "waitingForAuthorization": "En attente de l'autorisation sur Telegram…",
-        "errorFetchParams": "Échec de la récupération des paramètres d'authentification Telegram",
-        "errorFetchLogin": "Échec de la récupération de la connexion Telegram",
-        "errorAuthTimeout": "L'autorisation a expiré. Veuillez réessayer.",
-        "errorOpenAppError": "Impossible d'ouvrir Telegram. Veuillez vous assurer que l'application est installée."
     },
     "PhoneRegistrationInitiateScreen": {
         "title": "Téléphone configuré",

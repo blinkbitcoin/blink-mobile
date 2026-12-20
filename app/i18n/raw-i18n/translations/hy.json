@@ -2866,16 +2866,13 @@
     "placeholder": "Հեռախոսահամար",
     "verify": "Սեղմեք՝ հաստատելու համար",
     "sms": "Ուղարկել SMS-ի միջոցով",
-    "whatsapp": "Ուղարկել WhatsApp-ի միջոցով",
-    "telegram": "Ուղարկել Telegram-ով"
+    "whatsapp": "Ուղարկել WhatsApp-ի միջոցով"
   },
   "LoginMethodScreen": {
     "title": "Ընտրեք նախընտրելի մուտքի եղանակը։",
-    "useTelegram": "Օգտագործել Telegram",
     "useSms": "Օգտագործել SMS",
     "useWhatsapp": "Օգտագործել WhatsApp",
     "useEmail": "Օգտագործել Էլեկտրոնային փոստ",
-    "setupTelegram": "Կարգավորել Telegram մուտքը",
     "setupSms": "Կարգավորել SMS մուտքը",
     "setupWhatsapp": "Կարգավորել WhatsApp մուտքը",
     "setupEmail": "Կարգավորել Էլեկտրոնային փոստի մուտքը"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Ուղարկել կրկին",
     "tryAgain": "Փորձել կրկին",
     "sendViaOtherChannel": "Դուք որոշեցիք ծածկագիրը ստանալ {channel: string}ի միջոցով։ Փոխարենը, Դուք կարող եք փորձել այն ստանալ {other: string}ի միջոցով"
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "Telegram-ում թույլտվություն ստանալուց հետո դուք ավտոմատ կերպով կմուտք գործեք",
-    "loginWithTelegram": "Մուտք գործել Telegram-ով",
-    "waitingForAuthorization": "Սպասվում ենք Telegram-ի թույլտվությանը...",
-    "errorFetchParams": "Telegram-ի թույլտվության պարամետրերի ստացումը ձախողվեց",
-    "errorFetchLogin": "Telegram մուտքի ստացումը ձախողվեց",
-    "errorAuthTimeout": "Թույլտվության ժամկետը սպառվեց։ Խնդրում ենք նորից փորձել։",
-    "errorOpenAppError": "Telegram-ը բացելը ձախողվեց։ Խնդրում ենք համոզվեք, որ հավելվածը տեղադրված է։"
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Հեռախոսի կարգավորում",

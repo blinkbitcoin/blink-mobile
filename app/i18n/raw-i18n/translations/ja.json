@@ -2866,16 +2866,13 @@
         "placeholder": "電話番号",
         "verify": "タップして認証する",
         "sms": "SMSで送信する",
-        "whatsapp": "WhatsAppで送信する",
-        "telegram": "Telegram経由で送信"
+        "whatsapp": "WhatsAppで送信する"
     },
     "LoginMethodScreen": {
         "title": "ログイン方法を選択してください。",
-        "useTelegram": "Telegramを使用",
         "useSms": "SMSを使用",
         "useWhatsapp": "WhatsAppを使用",
         "useEmail": "メールを使用",
-        "setupTelegram": "Telegramログインを設定",
         "setupSms": "SMSログインを設定",
         "setupWhatsapp": "WhatsAppログインを設定",
         "setupEmail": "メールログインを設定"
@@ -2922,16 +2919,6 @@
         "sendAgain": "もう一度送る",
         "tryAgain": "再トライする",
         "sendViaOtherChannel": "{channel: string}でコードを受信するように選択しました。代わりに{other: string}経由での受信を試してみてください。"
-    },
-    "TelegramValidationScreen": {
-        "text": "Telegram Passport",
-        "description": "Telegramで認証後、自動的にログインされます",
-        "loginWithTelegram": "Telegramでログイン",
-        "waitingForAuthorization": "Telegramでの認証を待っています...",
-        "errorFetchParams": "Telegram認証パラメータの取得に失敗しました",
-        "errorFetchLogin": "Telegramログインの取得に失敗しました",
-        "errorAuthTimeout": "認証がタイムアウトしました。もう一度お試しください。",
-        "errorOpenAppError": "Telegramを開けませんでした。アプリがインストールされていることを確認してください。"
     },
     "PhoneRegistrationInitiateScreen": {
         "title": "電話番号を設定する",

@@ -2866,16 +2866,13 @@
     "placeholder": "Ennamba Y'essimu",
     "verify": "Kona wano okukakasa",
     "sms": "Weereza ng'oyita ku SMS",
-    "whatsapp": "Weereza ng'oyita ku WhatsApp",
-    "telegram": "Sindika nga okozesa Telegram"
+    "whatsapp": "Weereza ng'oyita ku WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "Londa engeri y'okuyingira gy'osiima.",
-    "useTelegram": "Kozesa Telegram",
     "useSms": "Kozesa SMS",
     "useWhatsapp": "Kozesa WhatsApp",
     "useEmail": "Kozesa Email",
-    "setupTelegram": "Teekateeka okuyingira ne Telegram",
     "setupSms": "Teekateeka okuyingira ne SMS",
     "setupWhatsapp": "Teekateeka okuyingira ne WhatsApp",
     "setupEmail": "Teekateeka okuyingira ne Email"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Ddamu osindike",
     "tryAgain": "Ddamu ogezeeko",
     "sendViaOtherChannel": "Walonze okufuna koodi ng'oyita mu {channel: string}. Osobola okugezaako okufuna ng'oyita mu {other: string}"
-  },
-  "TelegramValidationScreen": {
-    "text": "Pasipoti ya Telegram",
-    "description": "Oluvannyuma lw'okukakasa mu Telegram, ojja kuyingizibwa mu ngeri ey'otoma",
-    "loginWithTelegram": "Yingira ne Telegram",
-    "waitingForAuthorization": "Tulindirira okukakasibwa mu Telegram...",
-    "errorFetchParams": "Enteekateeka za Telegram ez'okuyingira tezifuniddwa",
-    "errorFetchLogin": "Okuyingira ne Telegram tekugenze bulungi",
-    "errorAuthTimeout": "Okukakasa kumaze ekiseera. Tukusaba oddemu ogezeeko.",
-    "errorOpenAppError": "Telegram tesobodde kuggulwa. Kakasa nti app eteekeddwa ku katambi ko."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Enteekateeka y'essimu",

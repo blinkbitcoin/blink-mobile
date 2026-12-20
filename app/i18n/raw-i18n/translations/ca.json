@@ -2866,16 +2866,13 @@
     "placeholder": "Número de telèfon",
     "verify": "Clica per verificar",
     "sms": "Envia per SMS",
-    "whatsapp": "Envia per WhatsApp",
-    "telegram": "Envia per Telegram"
+    "whatsapp": "Envia per WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "Selecciona el mètode d'inici de sessió preferit.",
-    "useTelegram": "Utilitza Telegram",
     "useSms": "Utilitza SMS",
     "useWhatsapp": "Utilitza WhatsApp",
     "useEmail": "Utilitza el correu electrònic",
-    "setupTelegram": "Configura l'inici de sessió per Telegram",
     "setupSms": "Configura l'inici de sessió per SMS",
     "setupWhatsapp": "Configura l'inici de sessió per WhatsApp",
     "setupEmail": "Configura l'inici de sessió per correu electrònic"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Reenvia",
     "tryAgain": "Torna-ho a intentar",
     "sendViaOtherChannel": "Has seleccionat rebre el codi mitjançant {canal: cadena}. Pots provar de rebre mitjançant {other: string}"
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "Després d'autoritzar-te a Telegram, iniciaràs sessió automàticament",
-    "loginWithTelegram": "Inicia sessió amb Telegram",
-    "waitingForAuthorization": "Esperant l'autorització a Telegram...",
-    "errorFetchParams": "No s'han pogut obtenir els paràmetres d'autenticació de Telegram",
-    "errorFetchLogin": "No s'ha pogut obtenir l'inici de sessió de Telegram",
-    "errorAuthTimeout": "L'autorització ha expirat. Si us plau, intenta-ho de nou.",
-    "errorOpenAppError": "No s'ha pogut obrir Telegram. Si us plau, assegura't que l'aplicació estigui instal·lada."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Configuració del telèfon",

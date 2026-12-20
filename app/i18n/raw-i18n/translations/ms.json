@@ -2866,16 +2866,13 @@
     "placeholder": "Nombor telefon",
     "verify": "Tekan untuk pengesahan",
     "sms": "Hantar melalui SMS",
-    "whatsapp": "Hantar melalui WhatsApp",
-    "telegram": "Hantar melalui Telegram"
+    "whatsapp": "Hantar melalui WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "Pilih kaedah log masuk pilihan.",
-    "useTelegram": "Gunakan Telegram",
     "useSms": "Gunakan SMS",
     "useWhatsapp": "Gunakan WhatsApp",
     "useEmail": "Gunakan E-mel",
-    "setupTelegram": "Sediakan log masuk Telegram",
     "setupSms": "Sediakan log masuk SMS",
     "setupWhatsapp": "Sediakan log masuk WhatsApp",
     "setupEmail": "Sediakan log masuk E-mel"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Hantar semula",
     "tryAgain": "Cuba lagi",
     "sendViaOtherChannel": "Anda memilih untuk terima kod melalui {channel: string}. Anda juga boleh mencuba untuk menerimanya melalui {lainlain: string}"
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "Selepas memberi kebenaran di Telegram, anda akan dilog masuk secara automatik",
-    "loginWithTelegram": "Log masuk dengan Telegram",
-    "waitingForAuthorization": "Menunggu kebenaran di Telegram...",
-    "errorFetchParams": "Gagal mendapatkan parameter pengesahan Telegram",
-    "errorFetchLogin": "Gagal mendapatkan log masuk Telegram",
-    "errorAuthTimeout": "Kebenaran telah tamat masa. Sila cuba lagi.",
-    "errorOpenAppError": "Gagal membuka Telegram. Sila pastikan aplikasi telah dipasang."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Tetapkan telefon anda",

@@ -2866,16 +2866,13 @@
         "placeholder": "Telefonnummer",
         "verify": "Klicken zur Bestätigung",
         "sms": "Per SMS senden",
-        "whatsapp": "Via WhatsApp senden",
-        "telegram": "Per Telegram senden"
+        "whatsapp": "Via WhatsApp senden"
     },
     "LoginMethodScreen": {
         "title": "Bevorzugte Anmeldemethode wählen.",
-        "useTelegram": "Telegram verwenden",
         "useSms": "SMS verwenden",
         "useWhatsapp": "WhatsApp verwenden",
         "useEmail": "E-Mail verwenden",
-        "setupTelegram": "Telegram-Anmeldung einrichten",
         "setupSms": "SMS-Anmeldung einrichten",
         "setupWhatsapp": "WhatsApp-Anmeldung einrichten",
         "setupEmail": "E-Mail-Anmeldung einrichten"
@@ -2922,16 +2919,6 @@
         "sendAgain": "Erneut senden",
         "tryAgain": "Erneut versuchen",
         "sendViaOtherChannel": "Du hast ausgewählt, dass du den Code per {channel: string} empfangen möchtest. Du kannst ihn alternativ auch per {other: string} empfangen."
-    },
-    "TelegramValidationScreen": {
-        "text": "Telegram Passport",
-        "description": "Nach der Autorisierung in Telegram wirst du automatisch angemeldet",
-        "loginWithTelegram": "Mit Telegram anmelden",
-        "waitingForAuthorization": "Warte auf Autorisierung in Telegram...",
-        "errorFetchParams": "Telegram-Autorisierungsparameter konnten nicht abgerufen werden",
-        "errorFetchLogin": "Telegram-Anmeldung konnte nicht abgerufen werden",
-        "errorAuthTimeout": "Die Autorisierung ist abgelaufen. Bitte versuche es erneut.",
-        "errorOpenAppError": "Telegram konnte nicht geöffnet werden. Bitte stelle sicher, dass die App installiert ist."
     },
     "PhoneRegistrationInitiateScreen": {
         "title": "Telefon aufsetzen",

@@ -171,7 +171,7 @@ E2E tests (Detox/Appium) are not run in CI; run them locally per [E2E Testing](.
 
 - **Bitcoin Wallet**: Send/receive BTC via Lightning and on-chain
 - **USD Wallet**: Stablesats dollar-denominated balance
-- **Multi-Auth**: Phone, Email, TOTP, Telegram
+- **Multi-Auth**: Phone, Email, TOTP
 - **Contacts**: Username-based payments
 - **Merchant Map**: Find Bitcoin-accepting businesses
 - **Educational Content**: Learn about Bitcoin (Earn section)

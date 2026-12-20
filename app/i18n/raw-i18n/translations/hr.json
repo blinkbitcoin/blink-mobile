@@ -2866,16 +2866,13 @@
     "placeholder": "Broj telefona",
     "verify": "Kliknite za potvrdu",
     "sms": "Pošalji putem SMS-a",
-    "whatsapp": "Pošaljite putem WhatsAppa",
-    "telegram": "Pošalji putem Telegrama"
+    "whatsapp": "Pošaljite putem WhatsAppa"
   },
   "LoginMethodScreen": {
     "title": "Odaberite željenu metodu prijave.",
-    "useTelegram": "Koristi Telegram",
     "useSms": "Koristi SMS",
     "useWhatsapp": "Koristi WhatsApp",
     "useEmail": "Koristi e-poštu",
-    "setupTelegram": "Postavi Telegram prijavu",
     "setupSms": "Postavi SMS prijavu",
     "setupWhatsapp": "Postavi WhatsApp prijavu",
     "setupEmail": "Postavi prijavu putem e-pošte"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Pošalji opet",
     "tryAgain": "Pokušajte ponovno",
     "sendViaOtherChannel": "Odabrali ste primanje koda putem {channel: string}. Umjesto toga možete pokušati primiti putem {other: string}"
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "Nakon autorizacije u Telegramu, automatski ćete biti prijavljeni",
-    "loginWithTelegram": "Prijavi se putem Telegrama",
-    "waitingForAuthorization": "Čekanje na autorizaciju u Telegramu...",
-    "errorFetchParams": "Dohvaćanje Telegram parametara autentifikacije nije uspjelo",
-    "errorFetchLogin": "Dohvaćanje Telegram prijave nije uspjelo",
-    "errorAuthTimeout": "Autorizacija je istekla. Molimo pokušajte ponovo.",
-    "errorOpenAppError": "Otvaranje Telegrama nije uspjelo. Provjerite je li aplikacija instalirana."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Telefon postavljen ",

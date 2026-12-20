@@ -34,6 +34,5 @@ export const getCloudBackupFilename = (network: string, walletIdentifier: string
   `${getCloudBackupFilenamePrefix(network)}${walletIdentifier}.json`
 
 export const BLINK_DEEP_LINK_PREFIX = "blink:/"
-export const TELEGRAM_CALLBACK_PATH = "auth/passport-callback"
 export const APPROXIMATE_PREFIX = "~"
 export const MASK_CHAR = "•"

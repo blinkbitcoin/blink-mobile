@@ -5,12 +5,13 @@ import { makeStyles } from "@rn-vui/themed"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { PhoneCodeChannelType } from "@app/graphql/generated"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import type { PhoneChannel } from "@app/types/phone-channel"
 
 type Props = {
-  phoneCodeChannel: PhoneCodeChannelType
+  phoneCodeChannel: PhoneChannel
   captchaLoading: boolean
   isDisabled?: boolean
-  submit: (channel: PhoneCodeChannelType) => void
+  submit: (channel: PhoneChannel) => void
   customStyle?: StyleProp<ViewStyle>
 }
 
@@ -24,8 +25,7 @@ export const PhoneChannelButton: React.FC<Props> = ({
   const styles = useStyles()
   const { LL } = useI18nContext()
 
-  const channelLabels: Record<PhoneCodeChannelType, string> = {
-    [PhoneCodeChannelType.Telegram]: LL.PhoneLoginInitiateScreen.telegram(),
+  const channelLabels: Record<PhoneChannel, string> = {
     [PhoneCodeChannelType.Sms]: LL.PhoneLoginInitiateScreen.sms(),
     [PhoneCodeChannelType.Whatsapp]: LL.PhoneLoginInitiateScreen.whatsapp(),
   }

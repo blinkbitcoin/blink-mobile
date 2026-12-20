@@ -94,7 +94,6 @@ describe("PhoneLoginInitiateScreen", () => {
       error: undefined,
       userSubmitPhoneNumber: jest.fn(),
       phoneCodeChannel: PhoneCodeChannelType.Sms,
-      isTelegramSupported: true,
       isWhatsAppSupported: true,
       isSmsSupported: true,
       captchaLoading: false,

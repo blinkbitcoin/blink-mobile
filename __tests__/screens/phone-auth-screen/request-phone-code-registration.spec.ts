@@ -16,7 +16,7 @@ jest.mock("@app/hooks/use-device-location", () => ({
 }))
 
 jest.mock("@app/graphql/generated", () => ({
-  PhoneCodeChannelType: { Sms: "SMS", Whatsapp: "WHATSAPP", Telegram: "TELEGRAM" },
+  PhoneCodeChannelType: { Sms: "SMS", Whatsapp: "WHATSAPP" },
   useUserPhoneRegistrationInitiateMutation: () => [jest.fn()],
   useSupportedCountriesQuery: () => ({
     data: {

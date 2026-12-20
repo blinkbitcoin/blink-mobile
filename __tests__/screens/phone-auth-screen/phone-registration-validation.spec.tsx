@@ -7,6 +7,7 @@ import { i18nObject } from "@app/i18n/i18n-util"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { PhoneRegistrationValidateScreen } from "@app/screens/phone-auth-screen/phone-registration-validation"
+import type { PhoneChannel } from "@app/types/phone-channel"
 import { LoginMethodAddition } from "@app/types/two-factor-enforcement"
 import { RouteProp } from "@react-navigation/native"
 
@@ -38,7 +39,6 @@ jest.mock("@app/screens/phone-auth-screen/request-phone-code-login", () => ({
   PhoneCodeChannelToFriendlyName: {
     SMS: "SMS",
     WHATSAPP: "WhatsApp",
-    TELEGRAM: "Telegram",
   },
 }))
 
@@ -68,7 +68,7 @@ const validated = (errors: { message: string; code?: string }[] = []) => ({
   data: { userPhoneRegistrationValidate: { errors, me: null } },
 })
 
-const renderScreen = (channel: PhoneCodeChannelType = PhoneCodeChannelType.Sms) =>
+const renderScreen = (channel: PhoneChannel = PhoneCodeChannelType.Sms) =>
   render(
     <ContextForScreen>
       <PhoneRegistrationValidateScreen
@@ -203,7 +203,7 @@ describe("PhoneRegistrationValidateScreen", () => {
       jest.useRealTimers()
     })
 
-    const waitOut = async (channel: PhoneCodeChannelType) => {
+    const waitOut = async (channel: PhoneChannel) => {
       renderScreen(channel)
       for (let second = 0; second <= 151; second += 1) {
         await act(async () => {

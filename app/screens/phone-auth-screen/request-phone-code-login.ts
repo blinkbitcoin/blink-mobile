@@ -14,8 +14,8 @@ import {
 } from "@app/graphql/generated"
 import { useAppConfig, useGeetestCaptcha } from "@app/hooks"
 import useDeviceLocation from "@app/hooks/use-device-location"
+import type { PhoneChannel } from "@app/types/phone-channel"
 import { logRequestAuthCode } from "@app/utils/analytics"
-import { isIos } from "@app/utils/helper"
 
 import useAppCheckToken from "../get-started-screen/use-device-token"
 
@@ -49,15 +49,14 @@ type PhoneInputInfo = {
 }
 
 export type UseRequestPhoneCodeReturn = {
-  userSubmitPhoneNumber: (phoneCodeChannel: PhoneCodeChannelType) => void
+  userSubmitPhoneNumber: (phoneCodeChannel: PhoneChannel) => void
   setStatus: (status: RequestPhoneCodeStatus) => void
   status: RequestPhoneCodeStatus
   phoneInputInfo?: PhoneInputInfo
   validatedPhoneNumber?: string
   isWhatsAppSupported: boolean
   isSmsSupported: boolean
-  isTelegramSupported: boolean
-  phoneCodeChannel: PhoneCodeChannelType
+  phoneCodeChannel: PhoneChannel
   error?: ErrorType
   captchaLoading: boolean
   setCountryCode: (countryCode: CountryCode) => void
@@ -69,7 +68,6 @@ export type UseRequestPhoneCodeReturn = {
 export const PhoneCodeChannelToFriendlyName = {
   [PhoneCodeChannelType.Sms]: "SMS",
   [PhoneCodeChannelType.Whatsapp]: "WhatsApp",
-  [PhoneCodeChannelType.Telegram]: "Telegram",
 }
 
 gql`
@@ -100,7 +98,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
   const [countryCode, setCountryCode] = useState<CountryCode | undefined>()
   const [rawPhoneNumber, setRawPhoneNumber] = useState<string>("")
   const [validatedPhoneNumber, setValidatedPhoneNumber] = useState<string | undefined>()
-  const [phoneCodeChannel, setPhoneCodeChannel] = useState<PhoneCodeChannelType>(
+  const [phoneCodeChannel, setPhoneCodeChannel] = useState<PhoneChannel>(
     PhoneCodeChannelType.Sms,
   )
 
@@ -130,12 +128,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
     resetValidationData,
   } = useGeetestCaptcha()
 
-  const {
-    isTelegramSupported,
-    isWhatsAppSupported,
-    isSmsSupported,
-    allSupportedCountries,
-  } = useMemo(() => {
+  const { isWhatsAppSupported, isSmsSupported, allSupportedCountries } = useMemo(() => {
     const currentCountry = data?.globals?.supportedCountries.find(
       (country) => country.id === countryCode,
     )
@@ -144,10 +137,6 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
       (country) => country.id,
     ) || []) as CountryCode[]
 
-    const isTelegramSupported =
-      !isIos &&
-      (currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Telegram) ||
-        false)
     const isWhatsAppSupported =
       currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Whatsapp) ||
       false
@@ -155,7 +144,6 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
       currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Sms) || false
 
     return {
-      isTelegramSupported,
       isWhatsAppSupported,
       isSmsSupported,
       allSupportedCountries,
@@ -297,7 +285,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
     setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber)
   }
 
-  const userSubmitPhoneNumber = (phoneCodeChannel: PhoneCodeChannelType) => {
+  const userSubmitPhoneNumber = (phoneCodeChannel: PhoneChannel) => {
     if (
       status === RequestPhoneCodeStatus.LoadingCountryCode ||
       status === RequestPhoneCodeStatus.RequestingCode
@@ -311,8 +299,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
       if (
         !parsedPhoneNumber.country ||
         (phoneCodeChannel === PhoneCodeChannelType.Sms && !isSmsSupported) ||
-        (phoneCodeChannel === PhoneCodeChannelType.Whatsapp && !isWhatsAppSupported) ||
-        (phoneCodeChannel === PhoneCodeChannelType.Telegram && !isTelegramSupported)
+        (phoneCodeChannel === PhoneCodeChannelType.Whatsapp && !isWhatsAppSupported)
       ) {
         setStatus(RequestPhoneCodeStatus.Error)
         setError(ErrorType.UnsupportedCountryError)
@@ -320,13 +307,6 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
       }
 
       setValidatedPhoneNumber(parsedPhoneNumber.number)
-
-      // To Telegram it is not required to request an OTP code.
-      if (phoneCodeChannel === PhoneCodeChannelType.Telegram) {
-        setStatus(RequestPhoneCodeStatus.SuccessRequestingCode)
-        return
-      }
-
       setStatus(RequestPhoneCodeStatus.CompletingCaptchaOrAppcheck)
     } else {
       setStatus(RequestPhoneCodeStatus.Error)
@@ -352,7 +332,6 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
     error,
     userSubmitPhoneNumber,
     phoneCodeChannel,
-    isTelegramSupported,
     isWhatsAppSupported,
     isSmsSupported,
     captchaLoading: loadingRegisterCaptcha,

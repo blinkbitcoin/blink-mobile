@@ -2,7 +2,7 @@ import { NavigatorScreenParams } from "@react-navigation/native"
 import { LNURLPaySuccessAction } from "lnurl-pay"
 
 import { IconNamesType } from "@app/components/atomic/galoy-icon"
-import { PhoneCodeChannelType, UserContact, WalletCurrency } from "@app/graphql/generated"
+import { UserContact, WalletCurrency } from "@app/graphql/generated"
 import { EarnSectionType } from "@app/screens/earns-screen/sections"
 import { PhoneLoginInitiateType } from "@app/screens/phone-auth-screen/phone-login-initiate-type"
 import {
@@ -18,6 +18,7 @@ import { PaymentSendCompletedStatus } from "@app/screens/send-bitcoin-screen/use
 import { DrainConversionReturn } from "@app/screens/conversion-flow/drain-conversion"
 import { AccountMode, AccountTypeMode, CreationBlockReason } from "@app/types/account"
 import { CardApplicationAnswers } from "@app/types/card-application"
+import type { PhoneChannel } from "@app/types/phone-channel"
 import { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
 import { WalletDescriptor } from "@app/types/wallets"
 import {
@@ -208,7 +209,7 @@ export type RootStackParamList = {
   }
   phoneFlow: NavigatorScreenParams<PhoneValidationStackParamList>
   phoneRegistrationInitiate: undefined
-  phoneRegistrationValidate: { phone: string; channel: PhoneCodeChannelType }
+  phoneRegistrationValidate: { phone: string; channel: PhoneChannel }
   transactionDetail: { txid: string; recipientUserId?: string }
   unclaimedDepositsScreen: undefined
   transactionHistory?: {
@@ -426,18 +427,13 @@ export type PhoneValidationStackParamList = {
   Primary: undefined
   phoneLoginInitiate: {
     type: PhoneLoginInitiateType
-    channel: PhoneCodeChannelType
+    channel: PhoneChannel
     title?: string
-    onboarding?: boolean
-  }
-  telegramLoginValidate: {
-    phone: string
-    type: PhoneLoginInitiateType
     onboarding?: boolean
   }
   phoneLoginValidate: {
     phone: string
-    channel: PhoneCodeChannelType
+    channel: PhoneChannel
     type: PhoneLoginInitiateType
     onboarding?: boolean
   }

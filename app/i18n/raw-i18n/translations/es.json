@@ -2866,16 +2866,13 @@
         "placeholder": "Número de teléfono",
         "verify": "Pulsa para verificar",
         "sms": "Envia por SMS",
-        "whatsapp": "Enviar a través de WhatsApp",
-        "telegram": "Enviar a través de Telegram"
+        "whatsapp": "Enviar a través de WhatsApp"
     },
     "LoginMethodScreen": {
         "title": "Seleccione su método de inicio preferido.",
-        "useTelegram": "Usar Telegram",
         "useSms": "Usar SMS",
         "useWhatsapp": "Usar WhatsApp",
         "useEmail": "Usar Correo Electrónico",
-        "setupTelegram": "Configurar inicio con Telegram",
         "setupSms": "Configurar inicio con SMS",
         "setupWhatsapp": "Configurar inicio con WhatsApp",
         "setupEmail": "Configurar inicio con Correo"
@@ -2922,16 +2919,6 @@
         "sendAgain": "Enviar de nuevo",
         "tryAgain": "Inténtalo de Nuevo",
         "sendViaOtherChannel": "Seleccionaste recibir el código a través de {channel: string}. Puede intentar recibir a través de {other: string} en su lugar"
-    },
-    "TelegramValidationScreen": {
-        "text": "Telegram Passport",
-        "description": "Después de autorizar en Telegram, iniciarás sesión automáticamente",
-        "loginWithTelegram": "Iniciar sesión con Telegram",
-        "waitingForAuthorization": "Esperando autorización en Telegram...",
-        "errorFetchParams": "No se pudo obtener los parámetros de autenticación de Telegram",
-        "errorFetchLogin": "No se pudo completar el inicio de sesión con Telegram",
-        "errorAuthTimeout": "La autorización ha expirado. Inténtalo de nuevo.",
-        "errorOpenAppError": "No se pudo abrir Telegram. Asegúrate de que la app esté instalada."
     },
     "PhoneRegistrationInitiateScreen": {
         "title": "Configuración del teléfono",

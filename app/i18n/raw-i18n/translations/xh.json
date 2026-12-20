@@ -2866,16 +2866,13 @@
     "placeholder": "Phone Number",
     "verify": "Click to Verify",
     "sms": "Send via SMS",
-    "whatsapp": "Send via WhatsApp",
-    "telegram": "Thumela nge-Telegram"
+    "whatsapp": "Send via WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "Khetha indlela oyithandayo yokungena.",
-    "useTelegram": "Sebenzisa i-Telegram",
     "useSms": "Sebenzisa i-SMS",
     "useWhatsapp": "Sebenzisa i-WhatsApp",
     "useEmail": "Sebenzisa i-Imeyile",
-    "setupTelegram": "Cwangcisa ukungena nge-Telegram",
     "setupSms": "Cwangcisa ukungena nge-SMS",
     "setupWhatsapp": "Cwangcisa ukungena nge-WhatsApp",
     "setupEmail": "Cwangcisa ukungena nge-Imeyile"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Send Again",
     "tryAgain": "Try Again",
     "sendViaOtherChannel": "You selected to receive the code via {channel: string}. You can try receiving via {other: string} instead"
-  },
-  "TelegramValidationScreen": {
-    "text": "I-Telegram Passport",
-    "description": "Emva kokuvumela kwi-Telegram, uza kungena ngokuzenzekelayo",
-    "loginWithTelegram": "Ngena nge-Telegram",
-    "waitingForAuthorization": "Ilinde imvume kwi-Telegram...",
-    "errorFetchParams": "Ayikwazanga ukufumana iiparamitha zokuqinisekisa ze-Telegram",
-    "errorFetchLogin": "Ayikwazanga ukufumana ukungena kwe-Telegram",
-    "errorAuthTimeout": "Imvume iphelelwe lixesha. Nceda uzame kwakhona.",
-    "errorOpenAppError": "Ayikwazanga ukuvula i-Telegram. Nceda uqinisekise ukuba i-app ifakelwe."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Ukucwangciswa komnxeba",

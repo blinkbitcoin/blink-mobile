@@ -102,8 +102,6 @@ import PaymentPending from "@app/assets/icons-redesign/payment-pending.svg"
 import PaymentSuccess from "@app/assets/icons-redesign/payment-success.svg"
 import PhysicalCard from "@app/assets/icons-redesign/physical-card.svg"
 import PrivacyPolicy from "@app/assets/icons-redesign/privacy-policy.svg"
-import Telegram from "@app/assets/icons/telegram.svg"
-import TelegramSimple from "@app/assets/icons-redesign/telegram-simple.svg"
 import VisaPlatinum from "@app/assets/icons-redesign/visa-platinum.svg"
 import WarningWithBackground from "@app/assets/icons-redesign/warning-with-background.svg"
 import Welcome from "@app/assets/icons-redesign/welcome.svg"
@@ -246,8 +244,6 @@ const customSvgMap = {
   "payment-success": PaymentSuccess,
   "physical-card": PhysicalCard,
   "privacy-policy": PrivacyPolicy,
-  "telegram": Telegram,
-  "telegram-simple": TelegramSimple,
   "receive": Receive,
   "send": Send,
   "upgrade": Upgrade,

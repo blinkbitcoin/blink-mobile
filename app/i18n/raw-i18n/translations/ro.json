@@ -2866,16 +2866,13 @@
     "placeholder": "Număr de telefon",
     "verify": "Click pentru verificare",
     "sms": "Trimitere via SMS",
-    "whatsapp": "Trimitere via WhatsApp",
-    "telegram": "Trimite prin Telegram"
+    "whatsapp": "Trimitere via WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "Selectați metoda preferată de autentificare.",
-    "useTelegram": "Folosiți Telegram",
     "useSms": "Folosiți SMS",
     "useWhatsapp": "Folosiți WhatsApp",
     "useEmail": "Folosiți Email",
-    "setupTelegram": "Configurați autentificarea prin Telegram",
     "setupSms": "Configurați autentificarea prin SMS",
     "setupWhatsapp": "Configurați autentificarea prin WhatsApp",
     "setupEmail": "Configurați autentificarea prin Email"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Retrimitere",
     "tryAgain": "Încearcă din nou",
     "sendViaOtherChannel": "Ați selectat să primiți codul prin {channel: string}. Puteți încerca să primiți prin {other: string}"
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "După autorizarea în Telegram, vei fi conectat automat",
-    "loginWithTelegram": "Conectează-te cu Telegram",
-    "waitingForAuthorization": "Așteptând autorizarea în Telegram...",
-    "errorFetchParams": "Nu s-au putut obține parametrii de autentificare Telegram",
-    "errorFetchLogin": "Nu s-a putut obține autentificarea Telegram",
-    "errorAuthTimeout": "Autorizarea a expirat. Te rog să încerci din nou.",
-    "errorOpenAppError": "Nu s-a putut deschide Telegram. Te rog să te asiguri că aplicația este instalată."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Configurare număr de telefon",
