@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "Čas na upgrade",
     "keepReceivingTitle": "Prijímajte platby ako zvyčajne",
     "keepReceivingBody": "Vaša Lightning adresa bude prenesená na váš nový non-custodial účet.",
-    "keepReceivingLnAddressLabel": "Vaša LN adresa",
+    "keepReceivingLnAddressLabel": "Vaša Lightning adresa",
     "keepReceivingCta": "Skvelé",
     "receivingDisabledToast": "Prijímanie je momentálne zakázané.",
     "downloadHistoryTitle": "Stiahnite si históriu transakcií",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "Je čas migrovať váš custodial účet na non-custodial účet. Je to vyžadované z regulačných dôvodov.\n\nNeboj sa, non-custodial pre teba bude z dlhodobého hľadiska lepší.",
     "migrationRequiredForcedBodyLevelZero": "Blink ruší skúšobné účty. Presuňte svoj zostatok na non-custodial účet. Stačí len pár ťuknutí.",
     "migrationGateTitle": "Účet nie je prístupný",
-    "migrationGateBody": "Z regulačných dôvodov nemôžeme vo tvojom regióne poskytovať custodial účty. Preveď svoje prostriedky na non-custodial účet v Blink podľa nasledujúcich krokov alebo nás kontaktuj na <link>{email}</link>",
+    "migrationGateBody": "Z regulačných dôvodov nemôžeme vo vašom regióne poskytovať custodial účty. Váš zostatok zostáva váš. Preveďte svoje prostriedky na non-custodial účet v Blink podľa nasledujúcich krokov, bez poplatkov Blinku a bez časového obmedzenia, alebo nás kontaktujte na <link>{email}</link>",
     "migrationGateBodyLevelZero": "Skúšobné účty sú teraz zrušené. Váš zostatok je v bezpečí. Presuňte ho na non-custodial účet podľa nasledujúcich krokov, zadarmo a bez časového obmedzenia, alebo nás kontaktujte na <link>{email}</link>",
     "bitcoinBalance": "Zostatok Bitcoinu",
     "dollarBalance": "Zostatok v dolároch",
     "moveToNonCustodial": "Prejsť na non-custodial",
     "explainerTitle": "Čo znamená prejsť na non-custodial?",
     "explainerCheck1": "Vytvoríte non-custodial účet na protokole Spark",
-    "explainerCheck2": "Prevedieme tvoje prostriedky na tvoj nový non-custodial účet",
+    "explainerCheck2": "Prevediete svoje prostriedky na svoj nový non-custodial účet",
     "explainerCheck3": "Tvoj súčasný účet a všetky jeho údaje vrátane histórie transakcií budú uzavreté",
     "explainerCheck4": "Blink API nebude k dispozícii",
     "explainerCheck5": "Z tvojho účtu bude stiahnutý sieťový poplatok Spark",
@@ -4119,7 +4119,8 @@
       "body": "Dátum a čas vášho zariadenia nie sú synchronizované. Nastavte ich na automatické, aby ste mohli pokračovať.",
       "retryCta": "Skúsiť znova"
     },
-    "closeUnavailable": "Vaše prostriedky sú v bezpečí v novej peňaženke. Váš starý účet ešte zatvárame, skúste to prosím o chvíľu znova."
+    "closeUnavailable": "Vaše prostriedky sú v bezpečí v novej peňaženke. Váš starý účet ešte zatvárame, skúste to prosím o chvíľu znova.",
+    "explainerCheck6": "Ak stratíte záložnú frázu, Blink nemôže obnoviť vaše prostriedky"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "Custodial",

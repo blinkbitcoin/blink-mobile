@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "Hora d'actualitzar",
     "keepReceivingTitle": "Continua rebent com sempre",
     "keepReceivingBody": "La teva adreça Lightning es transferirà al teu nou compte no custodial.",
-    "keepReceivingLnAddressLabel": "La teva adreça LN",
+    "keepReceivingLnAddressLabel": "La teva adreça Lightning",
     "keepReceivingCta": "Genial",
     "receivingDisabledToast": "La recepció està desactivada actualment.",
     "downloadHistoryTitle": "Baixa el teu historial de transaccions",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "És hora de migrar el teu compte custodial a un compte no custodi. És obligatori per motius reguladors.\n\nNo et preocupis, la modalitat no custodial serà millor per a tu a llarg termini.",
     "migrationRequiredForcedBodyLevelZero": "Blink tanca els comptes de prova. Passa el teu saldo a un compte no custodi. Només calen uns pocs tocs.",
     "migrationGateTitle": "Compte no accessible",
-    "migrationGateBody": "Per motius reguladors no podem oferir comptes custodials a la teva regió. Transfereix els teus fons a un compte no custodial amb Blink seguint els passos següents o contacta amb nosaltres a <link>{email}</link>",
+    "migrationGateBody": "Per motius reguladors no podem oferir comptes custodials a la teva regió. El teu saldo continua sent teu. Transfereix els teus fons a un compte no custodial amb Blink seguint els passos següents, sense comissions de Blink i sense límit de temps, o contacta amb nosaltres a <link>{email}</link>",
     "migrationGateBodyLevelZero": "Els comptes de prova ja estan tancats. El teu saldo està segur. Passa'l a un compte no custodi seguint els passos següents, de franc i sense límit de temps, o contacta amb nosaltres a <link>{email}</link>",
     "bitcoinBalance": "Saldo de Bitcoin",
     "dollarBalance": "Saldo en dòlars",
     "moveToNonCustodial": "Passa a no custodial",
     "explainerTitle": "Què significa passar a no custodial?",
     "explainerCheck1": "Crearàs un compte no custodial al protocol Spark",
-    "explainerCheck2": "Transferim els teus fons al teu nou compte no custodial",
+    "explainerCheck2": "Transfereixes els teus fons al teu nou compte no custodial",
     "explainerCheck3": "El teu compte actual i totes les seves dades, inclòs l'historial de transaccions, es tancaran",
     "explainerCheck4": "L'API de Blink no estarà disponible",
     "explainerCheck5": "Es descomptarà una comissió de xarxa de Spark del teu compte",
@@ -4119,7 +4119,8 @@
       "body": "La data i l'hora del teu dispositiu no estan sincronitzades. Configura-les en automàtic per continuar.",
       "retryCta": "Torna-ho a provar"
     },
-    "closeUnavailable": "Els teus fons són segurs a la teva nova cartera. Encara estem tancant el teu compte antic, torna-ho a provar d'aquí a un moment."
+    "closeUnavailable": "Els teus fons són segurs a la teva nova cartera. Encara estem tancant el teu compte antic, torna-ho a provar d'aquí a un moment.",
+    "explainerCheck6": "Si perds la frase de còpia de seguretat, Blink no pot recuperar els teus fons"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "Custodiat",

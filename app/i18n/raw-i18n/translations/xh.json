@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "Lixesha lokuphucula",
     "keepReceivingTitle": "Qhubeka ufumana njengesiqhelo",
     "keepReceivingBody": "Idilesi yakho ye-Lightning iya kudluliselwa kwi-akhawunti yakho entsha ye-non-custodial.",
-    "keepReceivingLnAddressLabel": "Idilesi yakho ye-LN",
+    "keepReceivingLnAddressLabel": "Idilesi yakho ye-Lightning",
     "keepReceivingCta": "Kuhle",
     "receivingDisabledToast": "Ukufumana kuvaliwe okwangoku.",
     "downloadHistoryTitle": "Khuphela imbali yezenzo zakho zemali",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "Lixesha lokufudusela iakhawunti yakho egcinwayo kwiakhawunti engagcinwanga. Iyafuneka ngenxa yezizathu zolawulo.\n\nSukukhathazeka, i-non-custodial iya kuba ngcono kuwe kwixesha elide.",
     "migrationRequiredForcedBodyLevelZero": "UBlink uvala ii-akhawunti zovavanyo. Fudusela ibhalansi yakho kwiakhawunti engagcinwanga. Kuthatha ukucofa kambalwa nje.",
     "migrationGateTitle": "Iakhawunti ayifikeleleki",
-    "migrationGateBody": "Ngenxa yezizathu zolawulo asikwazi ukubonelela ngeeakhawunti ze-custodial kwingingqi yakho. Dlulisela imali yakho kwiakhawunti ye-non-custodial ne-Blink ngokulandela amanyathelo alandelayo okanye uqhagamshelane nathi ku-<link>{email}</link>",
+    "migrationGateBody": "Ngenxa yezizathu zolawulo asikwazi ukubonelela ngeeakhawunti ze-custodial kwingingqi yakho. Ibhalansi yakho ihlala iyeyakho. Dlulisela imali yakho kwiakhawunti ye-non-custodial ne-Blink ngokulandela amanyathelo alandelayo, ngaphandle kweentlawulo ze-Blink nomda wexesha, okanye uqhagamshelane nathi ku-<link>{email}</link>",
     "migrationGateBodyLevelZero": "Ii-akhawunti zovavanyo ngoku zivaliwe. Ibhalansi yakho ikhuselekile. Yifudusele kwiakhawunti engagcinwanga ngokulandela amanyathelo alandelayo, simahla kwaye ngaphandle komda wexesha, okanye uqhagamshelane nathi ku-<link>{email}</link>",
     "bitcoinBalance": "Ibhalansi yeBitcoin",
     "dollarBalance": "Ibhalansi yedola",
     "moveToNonCustodial": "Fudukela kwi-non-custodial",
     "explainerTitle": "Kuthetha ntoni ukufudukela kwi-non-custodial?",
     "explainerCheck1": "Uza kudala i-akhawunti ye-non-custodial kwi-Spark protocol",
-    "explainerCheck2": "Sidlulisela imali yakho kwi-akhawunti yakho entsha ye-non-custodial",
+    "explainerCheck2": "Udlulisela imali yakho kwi-akhawunti yakho entsha ye-non-custodial",
     "explainerCheck3": "I-akhawunti yakho yangoku kunye nayo yonke idata yayo kuquka imbali yezenzo zemali iya kuvalwa",
     "explainerCheck4": "I-Blink API ayiyi kufumaneka",
     "explainerCheck5": "I-akhawunti yakho iya kukhutshelwa intlawulo yothungelwano lwe-Spark",
@@ -4119,7 +4119,8 @@
       "body": "Umhla nexesha lesixhobo sakho azihambelani. Zimisele ukuba zizenzekele ukuze uqhubeke.",
       "retryCta": "Zama kwakhona"
     },
-    "closeUnavailable": "Imali yakho ikhuselekile kwisipaji sakho esitsha. Sisavala iakhawunti yakho endala, nceda uzame kwakhona emzuzwaneni."
+    "closeUnavailable": "Imali yakho ikhuselekile kwisipaji sakho esitsha. Sisavala iakhawunti yakho endala, nceda uzame kwakhona emzuzwaneni.",
+    "explainerCheck6": "Ukuba ulahlekelwe libinzana lakho lokugcina, i-Blink ayikwazi ukubuyisela imali yakho"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "Igciniwe",

@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "Ideje frissíteni",
     "keepReceivingTitle": "Fogadj továbbra is a megszokott módon",
     "keepReceivingBody": "A Lightning címed átkerül az új önrendelkező fiókodba.",
-    "keepReceivingLnAddressLabel": "Az LN címed",
+    "keepReceivingLnAddressLabel": "A Lightning címed",
     "keepReceivingCta": "Remek",
     "receivingDisabledToast": "A fogadás jelenleg le van tiltva.",
     "downloadHistoryTitle": "Töltsd le a tranzakciós előzményeidet",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "Itt az ideje átköltöztetni letétkezelt fiókját egy nem letétkezelt fiókba. Ez szabályozási okokból kötelező.\n\nNe aggódj, a nem letéti mód hosszú távon jobb lesz neked.",
     "migrationRequiredForcedBodyLevelZero": "A Blink megszünteti a próbafiókokat. Vigye át egyenlegét egy nem letétkezelt fiókba. Csak néhány koppintás.",
     "migrationGateTitle": "A fiók nem elérhető",
-    "migrationGateBody": "Szabályozási okokból nem tudunk letéti fiókokat biztosítani a régiódban. Utald át a pénzed egy nem letéti fiókba a Blinknél a következő lépéseket követve, vagy lépj kapcsolatba velünk itt: <link>{email}</link>",
+    "migrationGateBody": "Szabályozási okokból nem tudunk letéti fiókokat biztosítani a régiódban. Az egyenleged a tiéd marad. Utald át a pénzed egy nem letéti fiókba a Blinknél a következő lépéseket követve, Blink-díj és időkorlát nélkül, vagy lépj kapcsolatba velünk itt: <link>{email}</link>",
     "migrationGateBodyLevelZero": "A próbafiókok mostantól megszűntek. Az egyenlege biztonságban van. Vigye át egy nem letétkezelt fiókba a következő lépéseket követve, ingyenesen és időkorlát nélkül, vagy lépjen kapcsolatba velünk itt: <link>{email}</link>",
     "bitcoinBalance": "Bitcoin-egyenleg",
     "dollarBalance": "Dollár-egyenleg",
     "moveToNonCustodial": "Áttérés önrendelkezőre",
     "explainerTitle": "Mit jelent az önrendelkező módra való áttérés?",
     "explainerCheck1": "Létrehozol egy önrendelkező fiókot a Spark protokollon",
-    "explainerCheck2": "Átvezetjük a pénzed az új önrendelkező fiókodba",
+    "explainerCheck2": "Átvezeted a pénzed az új, nem letétkezelt fiókodba",
     "explainerCheck3": "A jelenlegi fiókod és minden adata, beleértve a tranzakciós előzményeket, lezárásra kerül",
     "explainerCheck4": "A Blink API nem lesz elérhető",
     "explainerCheck5": "A fiókodból levonásra kerül egy Spark hálózati díj",
@@ -4119,7 +4119,8 @@
       "body": "Az eszközöd dátuma és ideje nincs szinkronban. Állítsd automatikusra a folytatáshoz.",
       "retryCta": "Próbáld újra"
     },
-    "closeUnavailable": "A pénzed biztonságban van az új tárcádban. Még zárjuk a régi fiókodat, kérjük, próbáld újra egy pillanat múlva."
+    "closeUnavailable": "A pénzed biztonságban van az új tárcádban. Még zárjuk a régi fiókodat, kérjük, próbáld újra egy pillanat múlva.",
+    "explainerCheck6": "Ha elveszíted a biztonsági mentési kifejezésedet, a Blink nem tudja visszaállítani a pénzedet"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "Letéti",

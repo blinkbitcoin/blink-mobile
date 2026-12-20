@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "Yükseltme zamanı",
     "keepReceivingTitle": "Her zamanki gibi almaya devam et",
     "keepReceivingBody": "Lightning adresin yeni non-custodial hesabına aktarılacak.",
-    "keepReceivingLnAddressLabel": "LN Adresin",
+    "keepReceivingLnAddressLabel": "Lightning adresiniz",
     "keepReceivingCta": "Harika",
     "receivingDisabledToast": "Alma şu anda devre dışı.",
     "downloadHistoryTitle": "İşlem geçmişini indir",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "Saklamalı hesabınızı saklamasız bir hesaba taşımanın zamanı geldi. Bu, düzenleyici nedenlerle zorunludur.\n\nEndişelenme, non-custodial uzun vadede senin için daha iyi olacak.",
     "migrationRequiredForcedBodyLevelZero": "Blink deneme hesaplarını kapatıyor. Bakiyenizi saklamasız bir hesaba taşıyın. Yalnızca birkaç dokunuş sürer.",
     "migrationGateTitle": "Hesap erişilebilir değil",
-    "migrationGateBody": "Düzenleyici nedenlerle bölgende custodial hesaplar sağlayamıyoruz. Sonraki adımları izleyerek fonlarını Blink'te bir non-custodial hesaba aktar ya da <link>{email}</link> adresinden bize ulaş",
+    "migrationGateBody": "Düzenleyici nedenlerle bölgenizde custodial hesaplar sağlayamıyoruz. Bakiyeniz sizin olmaya devam eder. Sonraki adımları izleyerek fonlarınızı Blink ücreti ve süre sınırı olmadan Blink'te bir non-custodial hesaba aktarın ya da <link>{email}</link> adresinden bize ulaşın",
     "migrationGateBodyLevelZero": "Deneme hesapları artık kapatıldı. Bakiyeniz güvende. Sonraki adımları izleyerek bakiyenizi ücretsiz ve süre sınırı olmadan saklamasız bir hesaba taşıyın ya da <link>{email}</link> adresinden bize ulaşın",
     "bitcoinBalance": "Bitcoin bakiyesi",
     "dollarBalance": "Dolar bakiyesi",
     "moveToNonCustodial": "Non-custodial'a geç",
     "explainerTitle": "Non-custodial'a geçmek ne anlama gelir?",
     "explainerCheck1": "Spark protokolünde bir non-custodial hesap oluşturacaksınız",
-    "explainerCheck2": "Fonlarını yeni non-custodial hesabına aktarıyoruz",
+    "explainerCheck2": "Fonlarınızı yeni non-custodial hesabınıza siz aktarırsınız",
     "explainerCheck3": "Mevcut hesabın ve işlem geçmişi dahil tüm verileri kapatılacak",
     "explainerCheck4": "Blink API kullanılamayacak",
     "explainerCheck5": "Hesabından bir Spark ağ ücreti düşülecek",
@@ -4119,7 +4119,8 @@
       "body": "Cihazının tarih ve saati eşitlenmemiş. Devam etmek için otomatik olarak ayarla.",
       "retryCta": "Tekrar dene"
     },
-    "closeUnavailable": "Paranız yeni cüzdanınızda güvende. Eski hesabınızı hâlâ kapatıyoruz, lütfen birazdan tekrar deneyin."
+    "closeUnavailable": "Paranız yeni cüzdanınızda güvende. Eski hesabınızı hâlâ kapatıyoruz, lütfen birazdan tekrar deneyin.",
+    "explainerCheck6": "Yedekleme ifadenizi kaybederseniz Blink fonlarınızı kurtaramaz"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "Emanetli",

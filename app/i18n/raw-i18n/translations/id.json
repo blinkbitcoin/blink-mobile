@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "Saatnya memutakhirkan",
     "keepReceivingTitle": "Terus terima seperti biasa",
     "keepReceivingBody": "Alamat Lightning Anda akan dipindahkan ke akun non-custodial baru Anda.",
-    "keepReceivingLnAddressLabel": "Alamat LN Anda",
+    "keepReceivingLnAddressLabel": "Alamat Lightning Anda",
     "keepReceivingCta": "Bagus",
     "receivingDisabledToast": "Penerimaan saat ini dinonaktifkan.",
     "downloadHistoryTitle": "Unduh riwayat transaksi Anda",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "Saatnya memigrasikan akun kustodial Anda ke akun non-kustodial. Ini diperlukan karena alasan regulasi.\n\nTidak perlu khawatir, non-custodial akan lebih baik untukmu dalam jangka panjang.",
     "migrationRequiredForcedBodyLevelZero": "Blink menutup akun percobaan. Pindahkan saldo Anda ke akun non-kustodial. Hanya perlu beberapa ketukan.",
     "migrationGateTitle": "Akun tidak dapat diakses",
-    "migrationGateBody": "Karena alasan regulasi, kami tidak dapat menyediakan akun custodial di wilayahmu. Transfer danamu ke akun non-custodial dengan Blink dengan mengikuti langkah berikut atau hubungi kami di <link>{email}</link>",
+    "migrationGateBody": "Karena alasan regulasi, kami tidak dapat menyediakan akun custodial di wilayah Anda. Saldo Anda tetap milik Anda. Transfer dana Anda ke akun non-custodial dengan Blink dengan mengikuti langkah berikut, tanpa biaya Blink dan tanpa batas waktu, atau hubungi kami di <link>{email}</link>",
     "migrationGateBodyLevelZero": "Akun percobaan kini telah ditutup. Saldo Anda aman. Pindahkan ke akun non-kustodial dengan mengikuti langkah berikut, gratis dan tanpa batas waktu, atau hubungi kami di <link>{email}</link>",
     "bitcoinBalance": "Saldo Bitcoin",
     "dollarBalance": "Saldo dolar",
     "moveToNonCustodial": "Pindah ke non-custodial",
     "explainerTitle": "Apa artinya pindah ke non-custodial?",
     "explainerCheck1": "Anda akan membuat akun non-custodial di protokol Spark",
-    "explainerCheck2": "Kami memindahkan dana Anda ke akun non-custodial baru Anda",
+    "explainerCheck2": "Anda memindahkan dana Anda ke akun non-custodial baru Anda",
     "explainerCheck3": "Akun Anda saat ini dan semua datanya termasuk riwayat transaksi akan ditutup",
     "explainerCheck4": "Blink API tidak akan tersedia",
     "explainerCheck5": "Akun Anda akan dikenakan biaya jaringan Spark",
@@ -4119,7 +4119,8 @@
       "body": "Tanggal dan waktu perangkat Anda tidak sinkron. Atur ke otomatis untuk melanjutkan.",
       "retryCta": "Coba lagi"
     },
-    "closeUnavailable": "Dana Anda aman di dompet baru Anda. Kami masih menutup akun lama Anda, silakan coba lagi sebentar."
+    "closeUnavailable": "Dana Anda aman di dompet baru Anda. Kami masih menutup akun lama Anda, silakan coba lagi sebentar.",
+    "explainerCheck6": "Jika Anda kehilangan frasa cadangan, Blink tidak dapat memulihkan dana Anda"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "Kustodian",

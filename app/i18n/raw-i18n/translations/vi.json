@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "Đã đến lúc nâng cấp",
     "keepReceivingTitle": "Tiếp tục nhận như bình thường",
     "keepReceivingBody": "Địa chỉ Lightning của bạn sẽ được chuyển sang tài khoản non-custodial mới của bạn.",
-    "keepReceivingLnAddressLabel": "Địa chỉ LN của bạn",
+    "keepReceivingLnAddressLabel": "Địa chỉ Lightning của bạn",
     "keepReceivingCta": "Tuyệt",
     "receivingDisabledToast": "Việc nhận hiện đang bị vô hiệu hóa.",
     "downloadHistoryTitle": "Tải xuống lịch sử giao dịch của bạn",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "Đã đến lúc chuyển tài khoản lưu ký của bạn sang tài khoản không lưu ký. Điều này là bắt buộc vì lý do quy định.\n\nĐừng lo lắng, non-custodial sẽ tốt hơn cho bạn về lâu dài.",
     "migrationRequiredForcedBodyLevelZero": "Blink đang đóng các tài khoản dùng thử. Hãy chuyển số dư của bạn sang tài khoản không lưu ký. Chỉ mất vài lần chạm.",
     "migrationGateTitle": "Không thể truy cập tài khoản",
-    "migrationGateBody": "Vì lý do quy định, chúng tôi không thể cung cấp tài khoản custodial ở khu vực của bạn. Hãy chuyển tiền của bạn sang tài khoản non-custodial với Blink bằng cách làm theo các bước tiếp theo hoặc liên hệ với chúng tôi tại <link>{email}</link>",
+    "migrationGateBody": "Vì lý do quy định, chúng tôi không thể cung cấp tài khoản custodial ở khu vực của bạn. Số dư vẫn là của bạn. Hãy chuyển tiền của bạn sang tài khoản non-custodial với Blink bằng cách làm theo các bước tiếp theo, không mất phí của Blink và không giới hạn thời gian, hoặc liên hệ với chúng tôi tại <link>{email}</link>",
     "migrationGateBodyLevelZero": "Các tài khoản dùng thử hiện đã đóng. Số dư của bạn vẫn an toàn. Hãy chuyển số dư sang tài khoản không lưu ký bằng cách làm theo các bước tiếp theo, miễn phí và không giới hạn thời gian, hoặc liên hệ với chúng tôi tại <link>{email}</link>",
     "bitcoinBalance": "Số dư Bitcoin",
     "dollarBalance": "Số dư đô la",
     "moveToNonCustodial": "Chuyển sang non-custodial",
     "explainerTitle": "Chuyển sang non-custodial nghĩa là gì?",
     "explainerCheck1": "Bạn sẽ tạo một tài khoản non-custodial trên giao thức Spark",
-    "explainerCheck2": "Chúng tôi chuyển tiền của bạn sang tài khoản non-custodial mới của bạn",
+    "explainerCheck2": "Bạn chuyển tiền của mình sang tài khoản non-custodial mới",
     "explainerCheck3": "Tài khoản hiện tại của bạn và tất cả dữ liệu của nó bao gồm lịch sử giao dịch sẽ bị đóng",
     "explainerCheck4": "API của Blink sẽ không khả dụng",
     "explainerCheck5": "Tài khoản của bạn sẽ bị trừ phí mạng Spark",
@@ -4119,7 +4119,8 @@
       "body": "Ngày và giờ trên thiết bị của bạn không đồng bộ. Đặt về tự động để tiếp tục.",
       "retryCta": "Thử lại"
     },
-    "closeUnavailable": "Tiền của bạn đang an toàn trong ví mới. Chúng tôi vẫn đang đóng tài khoản cũ của bạn, vui lòng thử lại sau giây lát."
+    "closeUnavailable": "Tiền của bạn đang an toàn trong ví mới. Chúng tôi vẫn đang đóng tài khoản cũ của bạn, vui lòng thử lại sau giây lát.",
+    "explainerCheck6": "Nếu bạn làm mất cụm từ sao lưu, Blink không thể khôi phục tiền của bạn"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "Lưu ký",

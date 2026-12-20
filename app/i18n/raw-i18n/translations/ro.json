@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "E timpul pentru un upgrade",
     "keepReceivingTitle": "Continuați să primiți ca de obicei",
     "keepReceivingBody": "Adresa dvs. Lightning va fi transferată în noul dvs. cont non-custodial.",
-    "keepReceivingLnAddressLabel": "Adresa dvs. LN",
+    "keepReceivingLnAddressLabel": "Adresa ta Lightning",
     "keepReceivingCta": "Excelent",
     "receivingDisabledToast": "Primirea este momentan dezactivată.",
     "downloadHistoryTitle": "Descarcă-ți istoricul tranzacțiilor",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "Este timpul să îți migrezi contul custodial către un cont non-custodial. Este necesar din motive de reglementare.\n\nNu-ți face griji, non-custodial va fi mai bun pentru tine pe termen lung.",
     "migrationRequiredForcedBodyLevelZero": "Blink închide conturile de probă. Mută-ți soldul într-un cont non-custodial. Durează doar câteva atingeri.",
     "migrationGateTitle": "Cont inaccesibil",
-    "migrationGateBody": "Din motive de reglementare nu putem oferi conturi custodial în regiunea ta. Transferă-ți fondurile într-un cont non-custodial cu Blink urmând pașii următori sau contactează-ne la <link>{email}</link>",
+    "migrationGateBody": "Din motive de reglementare nu putem oferi conturi custodial în regiunea ta. Soldul tău rămâne al tău. Transferă-ți fondurile într-un cont non-custodial cu Blink urmând pașii următori, fără comisioane Blink și fără limită de timp, sau contactează-ne la <link>{email}</link>",
     "migrationGateBodyLevelZero": "Conturile de probă sunt acum închise. Soldul tău este în siguranță. Mută-l într-un cont non-custodial urmând pașii următori, gratuit și fără limită de timp, sau contactează-ne la <link>{email}</link>",
     "bitcoinBalance": "Sold Bitcoin",
     "dollarBalance": "Sold în dolari",
     "moveToNonCustodial": "Treci la non-custodial",
     "explainerTitle": "Ce înseamnă să treci la non-custodial?",
     "explainerCheck1": "Vei crea un cont non-custodial pe protocolul Spark",
-    "explainerCheck2": "Îți transferăm fondurile în noul tău cont non-custodial",
+    "explainerCheck2": "Îți transferi fondurile în noul tău cont non-custodial",
     "explainerCheck3": "Contul tău actual și toate datele sale, inclusiv istoricul tranzacțiilor, vor fi închise",
     "explainerCheck4": "API-ul Blink nu va fi disponibil",
     "explainerCheck5": "Din contul tău se va deduce un comision de rețea Spark",
@@ -4119,7 +4119,8 @@
       "body": "Data și ora dispozitivului tău nu sunt sincronizate. Setează-le pe automat pentru a continua.",
       "retryCta": "Încearcă din nou"
     },
-    "closeUnavailable": "Fondurile tale sunt în siguranță în noul portofel. Încă închidem contul tău vechi, te rugăm să încerci din nou într-un moment."
+    "closeUnavailable": "Fondurile tale sunt în siguranță în noul portofel. Încă închidem contul tău vechi, te rugăm să încerci din nou într-un moment.",
+    "explainerCheck6": "Dacă îți pierzi fraza de backup, Blink nu îți poate recupera fondurile"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "Custodial",

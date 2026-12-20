@@ -13314,7 +13314,7 @@ type RootTranslation = {
 		 */
 		explainerCheck1: string
 		/**
-		 * W​e​ ​t​r​a​n​s​f​e​r​ ​y​o​u​r​ ​f​u​n​d​s​ ​i​n​t​o​ ​y​o​u​r​ ​n​e​w​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t
+		 * Y​o​u​ ​t​r​a​n​s​f​e​r​ ​y​o​u​r​ ​f​u​n​d​s​ ​i​n​t​o​ ​y​o​u​r​ ​n​e​w​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t
 		 */
 		explainerCheck2: string
 		/**
@@ -13329,6 +13329,10 @@ type RootTranslation = {
 		 * Y​o​u​r​ ​a​c​c​o​u​n​t​ ​w​i​l​l​ ​b​e​ ​d​e​d​u​c​t​e​d​ ​w​i​t​h​ ​a​ ​S​p​a​r​k​ ​n​e​t​w​o​r​k​ ​f​e​e
 		 */
 		explainerCheck5: string
+		/**
+		 * I​f​ ​y​o​u​ ​l​o​s​e​ ​y​o​u​r​ ​b​a​c​k​u​p​ ​p​h​r​a​s​e​,​ ​B​l​i​n​k​ ​c​a​n​'​t​ ​r​e​c​o​v​e​r​ ​y​o​u​r​ ​f​u​n​d​s
+		 */
+		explainerCheck6: string
 		/**
 		 * I​ ​u​n​d​e​r​s​t​a​n​d
 		 */
@@ -13412,7 +13416,7 @@ type RootTranslation = {
 		 */
 		migrationGateTitle: string
 		/**
-		 * F​o​r​ ​r​e​g​u​l​a​t​o​r​y​ ​r​e​a​s​o​n​s​ ​w​e​ ​c​a​n​n​o​t​ ​p​r​o​v​i​d​e​ ​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​s​ ​i​n​ ​y​o​u​r​ ​r​e​g​i​o​n​.​ ​T​r​a​n​s​f​e​r​ ​y​o​u​r​ ​f​u​n​d​s​ ​t​o​ ​a​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​ ​w​i​t​h​ ​B​l​i​n​k​ ​b​y​ ​f​o​l​l​o​w​i​n​g​ ​t​h​e​ ​n​e​x​t​ ​s​t​e​p​s​ ​o​r​ ​c​o​n​t​a​c​t​ ​u​s​ ​a​t​ ​<​l​i​n​k​>​{​e​m​a​i​l​}​<​/​l​i​n​k​>
+		 * F​o​r​ ​r​e​g​u​l​a​t​o​r​y​ ​r​e​a​s​o​n​s​ ​w​e​ ​c​a​n​n​o​t​ ​p​r​o​v​i​d​e​ ​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​s​ ​i​n​ ​y​o​u​r​ ​r​e​g​i​o​n​.​ ​Y​o​u​r​ ​b​a​l​a​n​c​e​ ​s​t​a​y​s​ ​y​o​u​r​s​.​ ​T​r​a​n​s​f​e​r​ ​y​o​u​r​ ​f​u​n​d​s​ ​t​o​ ​a​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​ ​w​i​t​h​ ​B​l​i​n​k​ ​b​y​ ​f​o​l​l​o​w​i​n​g​ ​t​h​e​ ​n​e​x​t​ ​s​t​e​p​s​,​ ​f​r​e​e​ ​o​f​ ​B​l​i​n​k​ ​f​e​e​s​ ​a​n​d​ ​w​i​t​h​ ​n​o​ ​t​i​m​e​ ​l​i​m​i​t​,​ ​o​r​ ​c​o​n​t​a​c​t​ ​u​s​ ​a​t​ ​<​l​i​n​k​>​{​e​m​a​i​l​}​<​/​l​i​n​k​>
 		 * @param {unknown} email
 		 */
 		migrationGateBody: RequiredParams<'email'>
@@ -13422,11 +13426,11 @@ type RootTranslation = {
 		 */
 		migrationGateBodyLevelZero: RequiredParams<'email'>
 		/**
-		 * B​i​t​c​o​i​n​ ​b​a​l​a​n​c​e
+		 * B​i​t​c​o​i​n​ ​B​a​l​a​n​c​e
 		 */
 		bitcoinBalance: string
 		/**
-		 * D​o​l​l​a​r​ ​b​a​l​a​n​c​e
+		 * D​o​l​l​a​r​ ​B​a​l​a​n​c​e
 		 */
 		dollarBalance: string
 		/**
@@ -13434,11 +13438,11 @@ type RootTranslation = {
 		 */
 		keepReceivingTitle: string
 		/**
-		 * Y​o​u​r​ ​l​i​g​h​t​n​i​n​g​ ​a​d​d​r​e​s​s​ ​w​i​l​l​ ​b​e​ ​t​r​a​n​s​f​e​r​r​e​d​ ​t​o​ ​y​o​u​r​ ​n​e​w​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​.
+		 * Y​o​u​r​ ​L​i​g​h​t​n​i​n​g​ ​a​d​d​r​e​s​s​ ​w​i​l​l​ ​b​e​ ​t​r​a​n​s​f​e​r​r​e​d​ ​t​o​ ​y​o​u​r​ ​n​e​w​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​.
 		 */
 		keepReceivingBody: string
 		/**
-		 * Y​o​u​r​ ​L​N​ ​a​d​d​r​e​s​s
+		 * Y​o​u​r​ ​L​i​g​h​t​n​i​n​g​ ​a​d​d​r​e​s​s
 		 */
 		keepReceivingLnAddressLabel: string
 		/**
@@ -27886,7 +27890,7 @@ export type TranslationFunctions = {
 		 */
 		explainerCheck1: () => LocalizedString
 		/**
-		 * We transfer your funds into your new non-custodial account
+		 * You transfer your funds into your new non-custodial account
 		 */
 		explainerCheck2: () => LocalizedString
 		/**
@@ -27901,6 +27905,10 @@ export type TranslationFunctions = {
 		 * Your account will be deducted with a Spark network fee
 		 */
 		explainerCheck5: () => LocalizedString
+		/**
+		 * If you lose your backup phrase, Blink can't recover your funds
+		 */
+		explainerCheck6: () => LocalizedString
 		/**
 		 * I understand
 		 */
@@ -27984,7 +27992,7 @@ export type TranslationFunctions = {
 		 */
 		migrationGateTitle: () => LocalizedString
 		/**
-		 * For regulatory reasons we cannot provide custodial accounts in your region. Transfer your funds to a non-custodial account with Blink by following the next steps or contact us at <link>{email}</link>
+		 * For regulatory reasons we cannot provide custodial accounts in your region. Your balance stays yours. Transfer your funds to a non-custodial account with Blink by following the next steps, free of Blink fees and with no time limit, or contact us at <link>{email}</link>
 		 */
 		migrationGateBody: (arg: { email: unknown }) => LocalizedString
 		/**
@@ -27992,11 +28000,11 @@ export type TranslationFunctions = {
 		 */
 		migrationGateBodyLevelZero: (arg: { email: unknown }) => LocalizedString
 		/**
-		 * Bitcoin balance
+		 * Bitcoin Balance
 		 */
 		bitcoinBalance: () => LocalizedString
 		/**
-		 * Dollar balance
+		 * Dollar Balance
 		 */
 		dollarBalance: () => LocalizedString
 		/**
@@ -28004,11 +28012,11 @@ export type TranslationFunctions = {
 		 */
 		keepReceivingTitle: () => LocalizedString
 		/**
-		 * Your lightning address will be transferred to your new non-custodial account.
+		 * Your Lightning address will be transferred to your new non-custodial account.
 		 */
 		keepReceivingBody: () => LocalizedString
 		/**
-		 * Your LN address
+		 * Your Lightning address
 		 */
 		keepReceivingLnAddressLabel: () => LocalizedString
 		/**

@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "Tyd om op te gradeer",
     "keepReceivingTitle": "Ontvang steeds soos gewoonlik",
     "keepReceivingBody": "Jou Lightning-adres sal na jou nuwe nie-bewaarde rekening oorgedra word.",
-    "keepReceivingLnAddressLabel": "Jou LN-adres",
+    "keepReceivingLnAddressLabel": "Jou Lightning-adres",
     "keepReceivingCta": "Lekker",
     "receivingDisabledToast": "Ontvangs is tans gedeaktiveer.",
     "downloadHistoryTitle": "Laai jou transaksiegeskiedenis af",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "Dit is tyd om jou bewaarrekening na 'n nie-bewaarrekening te migreer. Dit word om regulatoriese redes vereis.\n\nGeen rede tot kommer nie, nie-bewaring sal op die lange duur beter vir jou wees.",
     "migrationRequiredForcedBodyLevelZero": "Blink sluit proefrekeninge. Skuif jou saldo na 'n nie-bewaarrekening. Dit neem net 'n paar tikke.",
     "migrationGateTitle": "Rekening nie toeganklik nie",
-    "migrationGateBody": "Om regulatoriese redes kan ons nie bewaarde rekeninge in jou streek verskaf nie. Dra jou fondse oor na 'n nie-bewaarde rekening by Blink deur die volgende stappe te volg of kontak ons by <link>{email}</link>",
+    "migrationGateBody": "Om regulatoriese redes kan ons nie bewaarde rekeninge in jou streek verskaf nie. Jou saldo bly joune. Dra jou fondse oor na 'n nie-bewaarde rekening by Blink deur die volgende stappe te volg, sonder Blink-fooie en sonder tydsbeperking, of kontak ons by <link>{email}</link>",
     "migrationGateBodyLevelZero": "Proefrekeninge is nou gesluit. Jou saldo is veilig. Skuif dit na 'n nie-bewaarrekening deur die volgende stappe te volg, gratis en sonder tydsbeperking, of kontak ons by <link>{email}</link>",
     "bitcoinBalance": "Bitcoin-saldo",
     "dollarBalance": "Dollar-saldo",
     "moveToNonCustodial": "Skuif na nie-bewaarde",
     "explainerTitle": "Wat beteken dit om na nie-bewaarde te skuif?",
     "explainerCheck1": "Jy sal 'n nie-bewaarde rekening op die Spark-protokol skep",
-    "explainerCheck2": "Ons dra jou fondse oor na jou nuwe nie-bewaarde rekening",
+    "explainerCheck2": "Jy dra jou fondse oor na jou nuwe nie-bewaarde rekening",
     "explainerCheck3": "Jou huidige rekening en al sy data, insluitend transaksiegeskiedenis, sal gesluit word",
     "explainerCheck4": "Blink API sal nie beskikbaar wees nie",
     "explainerCheck5": "Jou rekening sal met 'n Spark-netwerkfooi belas word",
@@ -4119,7 +4119,8 @@
       "body": "Die datum en tyd van jou toestel is nie in sinkronisasie nie. Stel dit op outomaties om voort te gaan.",
       "retryCta": "Probeer weer"
     },
-    "closeUnavailable": "Jou fondse is veilig in jou nuwe beursie. Ons is nog besig om jou ou rekening te sluit, probeer asseblief oor 'n oomblik weer."
+    "closeUnavailable": "Jou fondse is veilig in jou nuwe beursie. Ons is nog besig om jou ou rekening te sluit, probeer asseblief oor 'n oomblik weer.",
+    "explainerCheck6": "As jy jou rugsteunfrase verloor, kan Blink nie jou fondse herstel nie"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "Bewaard",

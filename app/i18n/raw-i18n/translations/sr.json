@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "Време је за надоградњу",
     "keepReceivingTitle": "Наставите да примате као и обично",
     "keepReceivingBody": "Ваша Lightning адреса биће пренета на ваш нови non-custodial налог.",
-    "keepReceivingLnAddressLabel": "Ваша LN адреса",
+    "keepReceivingLnAddressLabel": "Ваша Lightning адреса",
     "keepReceivingCta": "Одлично",
     "receivingDisabledToast": "Примање је тренутно онемогућено.",
     "downloadHistoryTitle": "Преузмите историју трансакција",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "Време је да мигрирате свој кастодијални налог на не-кастодијални налог. То је обавезно из регулаторних разлога.\n\nБез бриге, non-custodial ће ти дугорочно бити бољи.",
     "migrationRequiredForcedBodyLevelZero": "Blink затвара пробне налоге. Пренесите свој салдо на не-кастодијални налог. Потребно је само неколико додира.",
     "migrationGateTitle": "Налог није доступан",
-    "migrationGateBody": "Из регулаторних разлога не можемо да пружамо custodial налоге у твом региону. Пренеси своја средства на non-custodial налог уз Blink пратећи следеће кораке или нас контактирај на <link>{email}</link>",
+    "migrationGateBody": "Из регулаторних разлога не можемо да пружамо custodial налоге у вашем региону. Ваше стање остаје ваше. Пренесите своја средства на non-custodial налог уз Blink пратећи следеће кораке, без Blink накнада и без временског ограничења, или нас контактирајте на <link>{email}</link>",
     "migrationGateBodyLevelZero": "Пробни налози су сада затворени. Ваш салдо је безбедан. Пренесите га на не-кастодијални налог пратећи следеће кораке, бесплатно и без временског ограничења, или нас контактирајте на <link>{email}</link>",
     "bitcoinBalance": "Стање Bitcoin-а",
     "dollarBalance": "Стање у доларима",
     "moveToNonCustodial": "Пребаци на non-custodial",
     "explainerTitle": "Шта значи пребацити на non-custodial?",
     "explainerCheck1": "Креираћете non-custodial налог на Spark протоколу",
-    "explainerCheck2": "Пребацујемо твоја средства на твој нови non-custodial налог",
+    "explainerCheck2": "Пребацујете своја средства на свој нови non-custodial налог",
     "explainerCheck3": "Твој тренутни налог и сви његови подаци, укључујући историју трансакција, биће затворени",
     "explainerCheck4": "Blink API неће бити доступан",
     "explainerCheck5": "Са твог налога биће наплаћена мрежна накнада Spark",
@@ -4119,7 +4119,8 @@
       "body": "Датум и време вашег уређаја нису усклађени. Подесите их на аутоматски да бисте наставили.",
       "retryCta": "Покушај поново"
     },
-    "closeUnavailable": "Ваша средства су безбедна у вашем новом новчанику. Још увек затварамо ваш стари налог, покушајте поново за тренутак."
+    "closeUnavailable": "Ваша средства су безбедна у вашем новом новчанику. Још увек затварамо ваш стари налог, покушајте поново за тренутак.",
+    "explainerCheck6": "Ако изгубите резервну фразу, Blink не може да врати ваша средства"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "Под старатељством",

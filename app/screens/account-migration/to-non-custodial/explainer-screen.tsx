@@ -33,6 +33,7 @@ export const MigrationExplainerScreen: React.FC = () => {
     LL.AccountMigration.explainerCheck3(),
     LL.AccountMigration.explainerCheck4(),
     LL.AccountMigration.explainerCheck5(),
+    LL.AccountMigration.explainerCheck6(),
   ]
 
   const isMoveDisabled = !areAllChecked || isProvisioning || checkpointLoading

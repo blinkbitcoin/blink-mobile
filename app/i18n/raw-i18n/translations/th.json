@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "ถึงเวลาอัปเกรด",
     "keepReceivingTitle": "รับเงินต่อได้ตามปกติ",
     "keepReceivingBody": "แอดเดรส Lightning ของคุณจะถูกโอนไปยังบัญชี non-custodial ใหม่ของคุณ",
-    "keepReceivingLnAddressLabel": "แอดเดรส LN ของคุณ",
+    "keepReceivingLnAddressLabel": "ที่อยู่ Lightning ของคุณ",
     "keepReceivingCta": "เยี่ยม",
     "receivingDisabledToast": "ขณะนี้การรับถูกปิดใช้งาน",
     "downloadHistoryTitle": "ดาวน์โหลดประวัติธุรกรรมของคุณ",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "ถึงเวลาย้ายบัญชีแบบฝากดูแลของคุณไปยังบัญชีแบบไม่ฝากดูแลแล้ว จำเป็นต้องทำด้วยเหตุผลด้านกฎระเบียบ แต่ก็ดีต่อคุณด้วย!จำเป็นต้องทำด้วยเหตุผลด้านกฎระเบียบ\n\nไม่ต้องกังวล ในระยะยาวแบบ non-custodial จะดีกว่าสำหรับคุณ",
     "migrationRequiredForcedBodyLevelZero": "Blink กำลังปิดบัญชีทดลอง ย้ายยอดเงินของคุณไปยังบัญชีแบบไม่ฝากดูแล ใช้เพียงไม่กี่แตะ",
     "migrationGateTitle": "ไม่สามารถเข้าถึงบัญชีได้",
-    "migrationGateBody": "ด้วยเหตุผลด้านกฎระเบียบ เราไม่สามารถให้บริการบัญชีแบบ custodial ในภูมิภาคของคุณได้ โอนเงินของคุณไปยังบัญชี non-custodial กับ Blink โดยทำตามขั้นตอนถัดไป หรือติดต่อเราที่ <link>{email}</link>",
+    "migrationGateBody": "ด้วยเหตุผลด้านกฎระเบียบ เราไม่สามารถให้บริการบัญชีแบบ custodial ในภูมิภาคของคุณได้ ยอดเงินยังคงเป็นของคุณ โอนเงินของคุณไปยังบัญชี non-custodial กับ Blink โดยทำตามขั้นตอนถัดไป ไม่มีค่าธรรมเนียมจาก Blink และไม่มีกำหนดเวลา หรือติดต่อเราที่ <link>{email}</link>",
     "migrationGateBodyLevelZero": "บัญชีทดลองถูกปิดแล้ว ยอดเงินของคุณปลอดภัย ย้ายไปยังบัญชีแบบไม่ฝากดูแลโดยทำตามขั้นตอนถัดไป ฟรีและไม่มีกำหนดเวลา หรือติดต่อเราที่ <link>{email}</link>",
     "bitcoinBalance": "ยอดคงเหลือ Bitcoin",
     "dollarBalance": "ยอดคงเหลือดอลลาร์",
     "moveToNonCustodial": "ย้ายไปแบบ non-custodial",
     "explainerTitle": "การย้ายไปแบบ non-custodial หมายความว่าอย่างไร?",
     "explainerCheck1": "คุณจะสร้างบัญชีแบบ non-custodial บนโปรโตคอล Spark",
-    "explainerCheck2": "เราโอนเงินของคุณไปยังบัญชี non-custodial ใหม่ของคุณ",
+    "explainerCheck2": "คุณโอนเงินของคุณไปยังบัญชี non-custodial ใหม่ของคุณ",
     "explainerCheck3": "บัญชีปัจจุบันของคุณและข้อมูลทั้งหมดรวมถึงประวัติธุรกรรมจะถูกปิด",
     "explainerCheck4": "Blink API จะไม่พร้อมใช้งาน",
     "explainerCheck5": "บัญชีของคุณจะถูกหักค่าธรรมเนียมเครือข่าย Spark",
@@ -4119,7 +4119,8 @@
       "body": "วันที่และเวลาของอุปกรณ์ของคุณไม่ตรงกัน ตั้งค่าเป็นอัตโนมัติเพื่อดำเนินการต่อ",
       "retryCta": "ลองอีกครั้ง"
     },
-    "closeUnavailable": "เงินของคุณปลอดภัยอยู่ในกระเป๋าเงินใหม่ของคุณ เรากำลังปิดบัญชีเดิมของคุณอยู่ โปรดลองอีกครั้งในอีกสักครู่"
+    "closeUnavailable": "เงินของคุณปลอดภัยอยู่ในกระเป๋าเงินใหม่ของคุณ เรากำลังปิดบัญชีเดิมของคุณอยู่ โปรดลองอีกครั้งในอีกสักครู่",
+    "explainerCheck6": "หากคุณทำวลีสำรองหาย Blink ไม่สามารถกู้คืนเงินของคุณได้"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "ควบคุมโดยผู้ดูแล",

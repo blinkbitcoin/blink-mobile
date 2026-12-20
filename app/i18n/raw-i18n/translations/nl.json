@@ -4060,7 +4060,7 @@
     "migrationRequiredTitle": "Tijd om te upgraden",
     "keepReceivingTitle": "Blijf ontvangen zoals gewoonlijk",
     "keepReceivingBody": "Jouw Lightning-adres wordt overgezet naar je nieuwe non-custodial account.",
-    "keepReceivingLnAddressLabel": "Jouw LN-adres",
+    "keepReceivingLnAddressLabel": "Jouw Lightning-adres",
     "keepReceivingCta": "Mooi",
     "receivingDisabledToast": "Ontvangen is momenteel uitgeschakeld.",
     "downloadHistoryTitle": "Download je transactiegeschiedenis",
@@ -4088,14 +4088,14 @@
     "migrationRequiredForcedBody": "Het is tijd om je bewaarde rekening te migreren naar een niet-bewaarde rekening. Dit is vereist om regelgevende redenen.\n\nGeen zorgen, non-custodial is op de lange termijn beter voor je.",
     "migrationRequiredForcedBodyLevelZero": "Blink sluit proefaccounts. Zet je saldo over naar een niet-bewaarde rekening. Het kost maar een paar tikken.",
     "migrationGateTitle": "Account niet toegankelijk",
-    "migrationGateBody": "Om regelgevende redenen kunnen we geen custodial accounts aanbieden in jouw regio. Zet je geld over naar een non-custodial account bij Blink door de volgende stappen te volgen of neem contact met ons op via <link>{email}</link>",
+    "migrationGateBody": "Om regelgevende redenen kunnen we geen custodial accounts aanbieden in jouw regio. Je saldo blijft van jou. Zet je geld over naar een non-custodial account bij Blink door de volgende stappen te volgen, zonder Blink-kosten en zonder tijdslimiet, of neem contact met ons op via <link>{email}</link>",
     "migrationGateBodyLevelZero": "Proefaccounts zijn nu gesloten. Je saldo is veilig. Zet het over naar een niet-bewaarde rekening door de volgende stappen te volgen, gratis en zonder tijdslimiet, of neem contact met ons op via <link>{email}</link>",
     "bitcoinBalance": "Bitcoin-saldo",
     "dollarBalance": "Dollarsaldo",
     "moveToNonCustodial": "Overstappen naar non-custodial",
     "explainerTitle": "Wat betekent overstappen naar non-custodial?",
     "explainerCheck1": "Je maakt een non-custodial account aan op het Spark-protocol",
-    "explainerCheck2": "We zetten je geld over naar je nieuwe non-custodial account",
+    "explainerCheck2": "Je zet je geld over naar je nieuwe non-custodial account",
     "explainerCheck3": "Je huidige account en al zijn gegevens, inclusief transactiegeschiedenis, worden gesloten",
     "explainerCheck4": "Blink API zal niet beschikbaar zijn",
     "explainerCheck5": "Er worden Spark-netwerkkosten van je account afgeschreven",
@@ -4119,7 +4119,8 @@
       "body": "De datum en tijd van je apparaat lopen niet gelijk. Zet ze op automatisch om door te gaan.",
       "retryCta": "Opnieuw proberen"
     },
-    "closeUnavailable": "Je geld staat veilig in je nieuwe wallet. We zijn je oude account nog aan het sluiten, probeer het zo meteen opnieuw."
+    "closeUnavailable": "Je geld staat veilig in je nieuwe wallet. We zijn je oude account nog aan het sluiten, probeer het zo meteen opnieuw.",
+    "explainerCheck6": "Als je je back-upzin kwijtraakt, kan Blink je tegoed niet herstellen"
   },
   "AccountTypeSelectionScreen": {
     "custodialLabel": "Bewaard",
