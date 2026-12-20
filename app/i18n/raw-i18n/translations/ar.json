@@ -2866,16 +2866,13 @@
     "placeholder": "رقم الهاتف",
     "verify": "إضغط للتحقق",
     "sms": "أرسل عبر رسالة نصية SMS",
-    "whatsapp": "Send via WhatsApp",
-    "telegram": "إرسال عبر Telegram"
+    "whatsapp": "Send via WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "اختر طريقة تسجيل الدخول المفضلة.",
-    "useTelegram": "استخدام Telegram",
     "useSms": "استخدام SMS",
     "useWhatsapp": "استخدام WhatsApp",
     "useEmail": "استخدام البريد الإلكتروني",
-    "setupTelegram": "إعداد تسجيل الدخول عبر Telegram",
     "setupSms": "إعداد تسجيل الدخول عبر SMS",
     "setupWhatsapp": "إعداد تسجيل الدخول عبر WhatsApp",
     "setupEmail": "إعداد تسجيل الدخول عبر البريد الإلكتروني"
@@ -2922,16 +2919,6 @@
     "sendAgain": "أرسل مجددا",
     "tryAgain": "حاول مرة اخرى",
     "sendViaOtherChannel": "You selected to receive the code via {channel: string}. You can try receiving via {other: string} instead"
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "بعد التفويض في Telegram، سيتم تسجيل دخولك تلقائيًا",
-    "loginWithTelegram": "تسجيل الدخول بـ Telegram",
-    "waitingForAuthorization": "في انتظار التفويض في Telegram...",
-    "errorFetchParams": "فشل في جلب معلمات مصادقة Telegram",
-    "errorFetchLogin": "فشل في جلب تسجيل دخول Telegram",
-    "errorAuthTimeout": "انتهت مهلة التفويض. يرجى المحاولة مرة أخرى.",
-    "errorOpenAppError": "فشل في فتح Telegram. يرجى التأكد من أن التطبيق مُثبّت."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Phone set up",

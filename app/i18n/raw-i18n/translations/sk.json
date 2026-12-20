@@ -2866,16 +2866,13 @@
     "placeholder": "Telefónne číslo",
     "verify": "Kliknite na overenie",
     "sms": "Odoslať cez SMS",
-    "whatsapp": "Odoslať cez WhatsApp",
-    "telegram": "Odoslať cez Telegram"
+    "whatsapp": "Odoslať cez WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "Vyberte preferovaný spôsob prihlásenia.",
-    "useTelegram": "Použiť Telegram",
     "useSms": "Použiť SMS",
     "useWhatsapp": "Použiť WhatsApp",
     "useEmail": "Použiť e-mail",
-    "setupTelegram": "Nastaviť prihlásenie cez Telegram",
     "setupSms": "Nastaviť prihlásenie cez SMS",
     "setupWhatsapp": "Nastaviť prihlásenie cez WhatsApp",
     "setupEmail": "Nastaviť prihlásenie cez e-mail"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Odoslať znova",
     "tryAgain": "Skúsiť znova",
     "sendViaOtherChannel": "Zvolili ste prijatie kódu cez {channel: string}. Môžete skúsiť prijať cez {other: string}."
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "Po autorizácii v Telegrame budete automaticky prihlásení",
-    "loginWithTelegram": "Prihlásiť sa cez Telegram",
-    "waitingForAuthorization": "Čakanie na autorizáciu v Telegrame...",
-    "errorFetchParams": "Nepodarilo sa načítať parametre autorizácie Telegram",
-    "errorFetchLogin": "Nepodarilo sa načítať prihlásenie cez Telegram",
-    "errorAuthTimeout": "Čas autorizácie vypršal. Skúste to prosím znova.",
-    "errorOpenAppError": "Nepodarilo sa otvoriť Telegram. Uistite sa, že aplikácia je nainštalovaná."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Telefón je nastavený",

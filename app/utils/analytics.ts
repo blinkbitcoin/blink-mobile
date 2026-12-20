@@ -1,10 +1,6 @@
 /* eslint-disable camelcase */
 import { GaloyInstanceName } from "@app/config/galoy-instances"
-import {
-  PaymentSendResult,
-  PhoneCodeChannelType,
-  WalletCurrency,
-} from "@app/graphql/generated"
+import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
 import { ValidatePhoneCodeErrorsType } from "@app/screens/phone-auth-screen"
 import { InvoiceType } from "@app/screens/receive-bitcoin-screen/payment/index.types"
 import { ParseDestinationResult } from "@app/screens/send-bitcoin-screen/payment-destination/index.types"
@@ -13,6 +9,7 @@ import {
   reportCustodialEvent,
 } from "@app/self-custodial/analytics-identity"
 import { measure, ScEvent } from "@app/self-custodial/measurement"
+import type { PhoneChannel } from "@app/types/phone-channel"
 import {
   AuthenticatorApp,
   LoginMethod,
@@ -30,7 +27,7 @@ export const logRequestAuthCode = ({
   channel,
 }: {
   instance: GaloyInstanceName
-  channel: PhoneCodeChannelType
+  channel: PhoneChannel
 }) => {
   analytics().logEvent("request_auth_code", { instance, channel })
 }

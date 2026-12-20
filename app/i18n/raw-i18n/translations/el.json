@@ -2866,16 +2866,13 @@
     "placeholder": "Αριθμός Τηλεφώνου",
     "verify": "Πατήστε για να Επιβεβαιώσετε ",
     "sms": "Στείλτε μέσω SMS",
-    "whatsapp": "Αποστολή μέσω WhatsApp",
-    "telegram": "Αποστολή μέσω Telegram"
+    "whatsapp": "Αποστολή μέσω WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "Επιλέξτε τη μέθοδο σύνδεσης που προτιμάτε.",
-    "useTelegram": "Χρήση Telegram",
     "useSms": "Χρήση SMS",
     "useWhatsapp": "Χρήση WhatsApp",
     "useEmail": "Χρήση Email",
-    "setupTelegram": "Ρύθμιση σύνδεσης μέσω Telegram",
     "setupSms": "Ρύθμιση σύνδεσης μέσω SMS",
     "setupWhatsapp": "Ρύθμιση σύνδεσης μέσω WhatsApp",
     "setupEmail": "Ρύθμιση σύνδεσης μέσω Email"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Στείλτε Ξανά",
     "tryAgain": "Δοκιμάστε Ξανά",
     "sendViaOtherChannel": "Επιλέξατε να λαμβάνετε τον κωδικό μέσω {channel: string}.\n\nΜπορείτε να δοκιμάσετε να λάβετε μέσω άλλου {other: string}"
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "Μετά την εξουσιοδότηση στο Telegram, θα συνδεθείτε αυτόματα",
-    "loginWithTelegram": "Σύνδεση μέσω Telegram",
-    "waitingForAuthorization": "Αναμονή εξουσιοδότησης στο Telegram...",
-    "errorFetchParams": "Αποτυχία ανάκτησης παραμέτρων πιστοποίησης Telegram",
-    "errorFetchLogin": "Αποτυχία ανάκτησης σύνδεσης Telegram",
-    "errorAuthTimeout": "Η εξουσιοδότηση έληξε. Παρακαλούμε δοκιμάστε ξανά.",
-    "errorOpenAppError": "Αποτυχία ανοίγματος του Telegram. Βεβαιωθείτε ότι η εφαρμογή είναι εγκατεστημένη."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Ρύθμιση τηλεφώνου",

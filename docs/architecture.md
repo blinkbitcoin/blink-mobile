@@ -268,7 +268,6 @@ The diagram below is the sign-in that starts from `getStarted`.
 1. Phone number (SMS verification)
 2. Email (code verification)
 3. TOTP (authenticator app)
-4. Telegram Passport
 
 ## Bitcoin/Lightning Architecture
 

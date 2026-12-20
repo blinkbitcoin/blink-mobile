@@ -9,7 +9,6 @@ import { CountryCodePicker } from "@app/components/phone-input/country-code-pick
 import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyInfo } from "@app/components/atomic/galoy-info"
 import { ContactSupportButton } from "@app/components/contact-support-button/contact-support-button"
-import { PhoneCodeChannelType } from "@app/graphql/generated"
 import { useAppConfig } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { testProps } from "@app/utils/testProps"
@@ -133,7 +132,6 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
     captchaLoading,
     status,
     setPhoneNumber,
-    isTelegramSupported,
     isSmsSupported,
     isWhatsAppSupported,
     phoneInputInfo,
@@ -174,15 +172,6 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
     if (status !== RequestPhoneCodeStatus.SuccessRequestingCode) return
 
     setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber)
-
-    if (phoneCodeChannel === PhoneCodeChannelType.Telegram) {
-      navigation.navigate("telegramLoginValidate", {
-        phone: validatedPhoneNumber || "",
-        type: screenType,
-        onboarding,
-      })
-      return
-    }
 
     navigation.navigate("phoneLoginValidate", {
       type: screenType,
@@ -240,7 +229,7 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
         break
     }
   }
-  if (!isSmsSupported && !isWhatsAppSupported && !isTelegramSupported) {
+  if (!isSmsSupported && !isWhatsAppSupported) {
     errorMessage = LL.PhoneLoginInitiateScreen.errorUnsupportedCountry()
   }
   if (isDisabledCountryAndCreateAccount) {

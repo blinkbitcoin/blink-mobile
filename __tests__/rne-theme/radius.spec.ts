@@ -235,7 +235,6 @@ const TOKEN_CORNERS: Record<string, number> = {
   "app/components/set-default-account-modal/set-default-account-modal.tsx": 1,
   "app/components/set-lightning-address-modal/set-lightning-address-modal.tsx": 1,
   "app/components/suggestion-bar/suggestion-bar.tsx": 1,
-  "app/components/telegram-login/telegram-button.tsx": 1,
   "app/components/totp-export/totp-copy.tsx": 1,
   "app/components/totp-export/totp-qr.tsx": 1,
   "app/components/transaction-item/transaction-item.tsx": 2,

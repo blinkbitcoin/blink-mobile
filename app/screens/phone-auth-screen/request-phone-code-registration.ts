@@ -14,6 +14,7 @@ import {
 import { useAppConfig } from "@app/hooks"
 import useDeviceLocation from "@app/hooks/use-device-location"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import type { PhoneChannel } from "@app/types/phone-channel"
 import { useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
@@ -45,14 +46,14 @@ type PhoneInputInfo = {
 }
 
 export type UseRequestPhoneCodeReturn = {
-  userSubmitPhoneNumber: (phoneCodeChannel: PhoneCodeChannelType) => void
+  userSubmitPhoneNumber: (phoneCodeChannel: PhoneChannel) => void
   setStatus: (status: RequestPhoneCodeStatus) => void
   status: RequestPhoneCodeStatus
   phoneInputInfo?: PhoneInputInfo
   validatedPhoneNumber?: string
   isWhatsAppSupported: boolean
   isSmsSupported: boolean
-  phoneCodeChannel: PhoneCodeChannelType
+  phoneCodeChannel: PhoneChannel
   error?: ErrorType
   setCountryCode: (countryCode: CountryCode) => void
   setPhoneNumber: (number: string) => void
@@ -83,7 +84,7 @@ export const useRequestPhoneCodeRegistration = (): UseRequestPhoneCodeReturn => 
   const [countryCode, setCountryCode] = useState<CountryCode | undefined>()
   const [rawPhoneNumber, setRawPhoneNumber] = useState<string>("")
   const [validatedPhoneNumber, setValidatedPhoneNumber] = useState<string | undefined>()
-  const [phoneCodeChannel, setPhoneCodeChannel] = useState<PhoneCodeChannelType>(
+  const [phoneCodeChannel, setPhoneCodeChannel] = useState<PhoneChannel>(
     PhoneCodeChannelType.Sms,
   )
   const { appConfig } = useAppConfig()
@@ -151,7 +152,7 @@ export const useRequestPhoneCodeRegistration = (): UseRequestPhoneCodeReturn => 
     setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber)
   }
 
-  const userSubmitPhoneNumber = async (phoneCodeChannel: PhoneCodeChannelType) => {
+  const userSubmitPhoneNumber = async (phoneCodeChannel: PhoneChannel) => {
     if (
       status === RequestPhoneCodeStatus.LoadingCountryCode ||
       status === RequestPhoneCodeStatus.RequestingCode

@@ -2866,16 +2866,13 @@
     "placeholder": "Nambari ya Simu",
     "verify": "Bonyeza kuthibitisha",
     "sms": "Tuma kupitia SMS",
-    "whatsapp": "Tuma kupitia WhatsApp",
-    "telegram": "Tuma kupitia Telegram"
+    "whatsapp": "Tuma kupitia WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "Chagua njia unayopendelea ya kuingia.",
-    "useTelegram": "Tumia Telegram",
     "useSms": "Tumia SMS",
     "useWhatsapp": "Tumia WhatsApp",
     "useEmail": "Tumia Barua pepe",
-    "setupTelegram": "Weka kuingia kwa Telegram",
     "setupSms": "Weka kuingia kwa SMS",
     "setupWhatsapp": "Weka kuingia kwa WhatsApp",
     "setupEmail": "Weka kuingia kwa Barua pepe"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Tuma Tena",
     "tryAgain": "Jaribu Tena",
     "sendViaOtherChannel": "Umechagua kupokea nambari kupitia {channel: string}. Unaweza jaribu kupokea kupitia {other: string} badala yake"
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "Baada ya kuidhinisha kwenye Telegram, utaingia moja kwa moja",
-    "loginWithTelegram": "Ingia kwa Telegram",
-    "waitingForAuthorization": "Inasubiri idhini kwenye Telegram...",
-    "errorFetchParams": "Imeshindwa kupata vigezo vya uthibitishaji wa Telegram",
-    "errorFetchLogin": "Imeshindwa kupata kuingia kwa Telegram",
-    "errorAuthTimeout": "Muda wa idhini umekwisha. Tafadhali jaribu tena.",
-    "errorOpenAppError": "Imeshindwa kufungua Telegram. Tafadhali hakikisha programu imewekwa."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Kuanzisha Simu",

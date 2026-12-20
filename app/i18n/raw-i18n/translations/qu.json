@@ -2866,16 +2866,13 @@
     "placeholder": "Simi ñitina",
     "verify": "Riqsichiyta qallariy",
     "sms": "SMS kawsayniyta qallariy",
-    "whatsapp": "WhatsApp kawsayniyta qallariy",
-    "telegram": "Telegram nisqawan apachiy"
+    "whatsapp": "WhatsApp kawsayniyta qallariy"
   },
   "LoginMethodScreen": {
     "title": "Munasqa yaykuy ñanta akllay.",
-    "useTelegram": "Telegram llamk'achiy",
     "useSms": "SMS llamk'achiy",
     "useWhatsapp": "WhatsApp llamk'achiy",
     "useEmail": "Correo electrónico llamk'achiy",
-    "setupTelegram": "Telegram yaykuyta wakichiy",
     "setupSms": "SMS yaykuyta wakichiy",
     "setupWhatsapp": "WhatsApp yaykuyta wakichiy",
     "setupEmail": "Correo electrónico yaykuyta wakichiy"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Qallariyman kawsayniykita kaniy",
     "tryAgain": "Rikuchiyta kani",
     "sendViaOtherChannel": "You selected to receive the code via {channel: string}. You can try receiving via {other: string} instead"
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Pasaporte",
-    "description": "Telegram nisqapi kamachiykuspayki, kikinmanta yaykuchisqa kanki",
-    "loginWithTelegram": "Telegram nisqawan yaykuy",
-    "waitingForAuthorization": "Telegram nisqapi kamachikuyta suyashanku...",
-    "errorFetchParams": "Mana Telegram kamachiy parametrokunata apamuyta atirqanchu",
-    "errorFetchLogin": "Mana Telegram yaykuyta apamuyta atirqanchu",
-    "errorAuthTimeout": "Kamachikuy pacha tukurqan. Ama hina kaspa watiqmanta ruwamuy.",
-    "errorOpenAppError": "Mana Telegram nisqata kichayta atirqanchu. Ama hina kaspa app nisqa instalasqa kasqanta chiqapchay."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Phone set up",

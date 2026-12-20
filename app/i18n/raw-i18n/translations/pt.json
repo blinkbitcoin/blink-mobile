@@ -2866,16 +2866,13 @@
         "placeholder": "Número de Telefone",
         "verify": "Clique para verificar",
         "sms": "Enviar via SMS",
-        "whatsapp": "Enviar via WhatsApp",
-        "telegram": "Enviar via Telegram"
+        "whatsapp": "Enviar via WhatsApp"
     },
     "LoginMethodScreen": {
         "title": "Selecione o método de login preferido.",
-        "useTelegram": "Usar Telegram",
         "useSms": "Usar SMS",
         "useWhatsapp": "Usar WhatsApp",
         "useEmail": "Usar E-mail",
-        "setupTelegram": "Configurar login por Telegram",
         "setupSms": "Configurar login por SMS",
         "setupWhatsapp": "Configurar login por WhatsApp",
         "setupEmail": "Configurar login por E-mail"
@@ -2922,16 +2919,6 @@
         "sendAgain": "Enviar novamente",
         "tryAgain": "Tente novamente",
         "sendViaOtherChannel": "Você escolheu receber o código via {channel: string}. Em vez disso, você pode tentar receber via {other: string}."
-    },
-    "TelegramValidationScreen": {
-        "text": "Telegram Passport",
-        "description": "Após autorizar no Telegram, você será conectado automaticamente",
-        "loginWithTelegram": "Entrar com Telegram",
-        "waitingForAuthorization": "Aguardando autorização no Telegram...",
-        "errorFetchParams": "Falha ao obter parâmetros de autenticação do Telegram",
-        "errorFetchLogin": "Falha ao obter login do Telegram",
-        "errorAuthTimeout": "A autorização expirou. Por favor, tente novamente.",
-        "errorOpenAppError": "Falha ao abrir o Telegram. Verifique se o aplicativo está instalado."
     },
     "PhoneRegistrationInitiateScreen": {
         "title": "Configuração do telefone",

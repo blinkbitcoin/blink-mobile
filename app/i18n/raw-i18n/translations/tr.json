@@ -2866,16 +2866,13 @@
     "placeholder": "Telefon Numarası",
     "verify": "Tıklayarak onaylayın",
     "sms": "SMS ile gönder",
-    "whatsapp": "WhatsApp ile gönder",
-    "telegram": "Telegram ile gönder"
+    "whatsapp": "WhatsApp ile gönder"
   },
   "LoginMethodScreen": {
     "title": "Tercih edilen giriş yöntemini seçin.",
-    "useTelegram": "Telegram kullan",
     "useSms": "SMS kullan",
     "useWhatsapp": "WhatsApp kullan",
     "useEmail": "E-posta kullan",
-    "setupTelegram": "Telegram girişini kur",
     "setupSms": "SMS girişini kur",
     "setupWhatsapp": "WhatsApp girişini kur",
     "setupEmail": "E-posta girişini kur"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Tekrar gönder",
     "tryAgain": "Tekrar deneyin",
     "sendViaOtherChannel": "{channel: string} ile kod almayı tercih ettiniz. Onun yerine {other: string} ile almayı deneyebilirsiniz."
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Pasaport",
-    "description": "Telegram'da yetkilendirme yaptıktan sonra otomatik olarak giriş yapılacaktır",
-    "loginWithTelegram": "Telegram ile giriş yap",
-    "waitingForAuthorization": "Telegram'da yetkilendirme bekleniyor...",
-    "errorFetchParams": "Telegram kimlik doğrulama parametreleri alınamadı",
-    "errorFetchLogin": "Telegram giriş bilgileri alınamadı",
-    "errorAuthTimeout": "Yetkilendirme zaman aşımına uğradı. Lütfen tekrar deneyin.",
-    "errorOpenAppError": "Telegram açılamadı. Lütfen uygulamanın yüklü olduğundan emin olun."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Telefon ayarlandı",

@@ -4848,13 +4848,6 @@ export type AccountLimitsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type AccountLimitsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly limits: { readonly __typename: 'AccountLimits', readonly withdrawal: ReadonlyArray<{ readonly __typename: 'OneDayAccountLimit', readonly totalLimit: number, readonly remainingLimit?: number | null, readonly interval?: number | null }>, readonly internalSend: ReadonlyArray<{ readonly __typename: 'OneDayAccountLimit', readonly totalLimit: number, readonly remainingLimit?: number | null, readonly interval?: number | null }>, readonly convert: ReadonlyArray<{ readonly __typename: 'OneDayAccountLimit', readonly totalLimit: number, readonly remainingLimit?: number | null, readonly interval?: number | null }> } } } | null };
 
-export type UserLoginUpgradeTelegramMutationVariables = Exact<{
-  input: UserLoginUpgradeTelegramInput;
-}>;
-
-
-export type UserLoginUpgradeTelegramMutation = { readonly __typename: 'Mutation', readonly userLoginUpgradeTelegram: { readonly __typename: 'UpgradePayload', readonly success: boolean, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }> } };
-
 export type UserTotpDeleteMutationVariables = Exact<{
   input?: InputMaybe<UserTotpDeleteInput>;
 }>;
@@ -11883,43 +11876,6 @@ export type AccountLimitsQueryHookResult = ReturnType<typeof useAccountLimitsQue
 export type AccountLimitsLazyQueryHookResult = ReturnType<typeof useAccountLimitsLazyQuery>;
 export type AccountLimitsSuspenseQueryHookResult = ReturnType<typeof useAccountLimitsSuspenseQuery>;
 export type AccountLimitsQueryResult = Apollo.QueryResult<AccountLimitsQuery, AccountLimitsQueryVariables>;
-export const UserLoginUpgradeTelegramDocument = gql`
-    mutation userLoginUpgradeTelegram($input: UserLoginUpgradeTelegramInput!) {
-  userLoginUpgradeTelegram(input: $input) {
-    errors {
-      message
-      code
-    }
-    success
-  }
-}
-    `;
-export type UserLoginUpgradeTelegramMutationFn = Apollo.MutationFunction<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>;
-
-/**
- * __useUserLoginUpgradeTelegramMutation__
- *
- * To run a mutation, you first call `useUserLoginUpgradeTelegramMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useUserLoginUpgradeTelegramMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [userLoginUpgradeTelegramMutation, { data, loading, error }] = useUserLoginUpgradeTelegramMutation({
- *   variables: {
- *      input: // value for 'input'
- *   },
- * });
- */
-export function useUserLoginUpgradeTelegramMutation(baseOptions?: Apollo.MutationHookOptions<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>(UserLoginUpgradeTelegramDocument, options);
-      }
-export type UserLoginUpgradeTelegramMutationHookResult = ReturnType<typeof useUserLoginUpgradeTelegramMutation>;
-export type UserLoginUpgradeTelegramMutationResult = Apollo.MutationResult<UserLoginUpgradeTelegramMutation>;
-export type UserLoginUpgradeTelegramMutationOptions = Apollo.BaseMutationOptions<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>;
 export const UserTotpDeleteDocument = gql`
     mutation userTotpDelete($input: UserTotpDeleteInput) {
   userTotpDelete(input: $input) {

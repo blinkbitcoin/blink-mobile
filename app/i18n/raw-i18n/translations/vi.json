@@ -2866,16 +2866,13 @@
     "placeholder": "Số điện thoại",
     "verify": "Nhấn để xác minh",
     "sms": "Gửi qua SMS",
-    "whatsapp": "Send via WhatsApp",
-    "telegram": "Gửi qua Telegram"
+    "whatsapp": "Send via WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "Chọn phương thức đăng nhập ưa thích.",
-    "useTelegram": "Dùng Telegram",
     "useSms": "Dùng SMS",
     "useWhatsapp": "Dùng WhatsApp",
     "useEmail": "Dùng Email",
-    "setupTelegram": "Thiết lập đăng nhập Telegram",
     "setupSms": "Thiết lập đăng nhập SMS",
     "setupWhatsapp": "Thiết lập đăng nhập WhatsApp",
     "setupEmail": "Thiết lập đăng nhập Email"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Gửi lại",
     "tryAgain": "Vui lòng thử lại",
     "sendViaOtherChannel": "You selected to receive the code via {channel: string}. You can try receiving via {other: string} instead"
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "Sau khi xác thực trên Telegram, bạn sẽ được tự động đăng nhập",
-    "loginWithTelegram": "Đăng nhập bằng Telegram",
-    "waitingForAuthorization": "Đang chờ xác thực trên Telegram...",
-    "errorFetchParams": "Không thể lấy thông số xác thực Telegram",
-    "errorFetchLogin": "Không thể đăng nhập bằng Telegram",
-    "errorAuthTimeout": "Xác thực đã hết thời gian. Vui lòng thử lại.",
-    "errorOpenAppError": "Không thể mở Telegram. Vui lòng đảm bảo ứng dụng đã được cài đặt."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Phone set up",

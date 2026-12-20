@@ -2866,16 +2866,13 @@
     "placeholder": "Nomor Telepon",
     "verify": "Klik untuk Verifikasi",
     "sms": "Kirim melalui SMS",
-    "whatsapp": "Kirim melalui WhatsApp",
-    "telegram": "Kirim melalui Telegram"
+    "whatsapp": "Kirim melalui WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "Pilih metode masuk yang diinginkan.",
-    "useTelegram": "Gunakan Telegram",
     "useSms": "Gunakan SMS",
     "useWhatsapp": "Gunakan WhatsApp",
     "useEmail": "Gunakan Email",
-    "setupTelegram": "Atur masuk dengan Telegram",
     "setupSms": "Atur masuk dengan SMS",
     "setupWhatsapp": "Atur masuk dengan WhatsApp",
     "setupEmail": "Atur masuk dengan Email"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Kirim Ulang",
     "tryAgain": "Coba Lagi",
     "sendViaOtherChannel": "Anda memilih untuk menerima kode melalui {channel: string}. Anda dapat mencoba menerima melalui {other: string} sebagai gantinya"
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "Setelah memberikan otorisasi di Telegram, Anda akan otomatis masuk",
-    "loginWithTelegram": "Masuk dengan Telegram",
-    "waitingForAuthorization": "Menunggu otorisasi di Telegram...",
-    "errorFetchParams": "Gagal mengambil parameter autentikasi Telegram",
-    "errorFetchLogin": "Gagal mengambil login Telegram",
-    "errorAuthTimeout": "Otorisasi kedaluwarsa. Silakan coba lagi.",
-    "errorOpenAppError": "Gagal membuka Telegram. Pastikan aplikasi sudah terinstal."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Pengaturan Telepon",

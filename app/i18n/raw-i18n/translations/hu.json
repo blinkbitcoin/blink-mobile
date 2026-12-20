@@ -2866,16 +2866,13 @@
     "placeholder": "Telefonszám",
     "verify": "Ellenőrzés kattintással",
     "sms": "Küldés SMS-ben",
-    "whatsapp": "Küldés WhatsApp-on keresztül",
-    "telegram": "Küldés Telegramon"
+    "whatsapp": "Küldés WhatsApp-on keresztül"
   },
   "LoginMethodScreen": {
     "title": "Válaszd ki a kívánt bejelentkezési módot.",
-    "useTelegram": "Telegram használata",
     "useSms": "SMS használata",
     "useWhatsapp": "WhatsApp használata",
     "useEmail": "E-mail használata",
-    "setupTelegram": "Telegram bejelentkezés beállítása",
     "setupSms": "SMS bejelentkezés beállítása",
     "setupWhatsapp": "WhatsApp bejelentkezés beállítása",
     "setupEmail": "E-mail bejelentkezés beállítása"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Újraküldés",
     "tryAgain": "Próbáld újra",
     "sendViaOtherChannel": "Te a {channel: string} útján kérted a kódot. Próbálkozhatsz a {other: string} útvonalon is."
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "A Telegram-ban történő engedélyezés után automatikusan bejelentkezel",
-    "loginWithTelegram": "Bejelentkezés Telegrammal",
-    "waitingForAuthorization": "Várakozás a Telegram engedélyezésre...",
-    "errorFetchParams": "Nem sikerült lekérni a Telegram hitelesítési paramétereket",
-    "errorFetchLogin": "Nem sikerült a Telegram bejelentkezés",
-    "errorAuthTimeout": "Az engedélyezés időtúllépés miatt megszakadt. Kérlek próbáld újra.",
-    "errorOpenAppError": "Nem sikerült megnyitni a Telegramot. Kérlek győződj meg róla, hogy az alkalmazás telepítve van."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Telefonszám beállítása",

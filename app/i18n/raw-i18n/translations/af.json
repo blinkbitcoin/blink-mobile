@@ -2866,16 +2866,13 @@
     "placeholder": "Selfoonnommer ",
     "verify": "Kliek om te verifieër",
     "sms": "Stuur via SMS",
-    "whatsapp": "Stuur per WhatsApp",
-    "telegram": "Stuur via Telegram"
+    "whatsapp": "Stuur per WhatsApp"
   },
   "LoginMethodScreen": {
     "title": "Kies voorkeur aanmeldmetode.",
-    "useTelegram": "Gebruik Telegram",
     "useSms": "Gebruik SMS",
     "useWhatsapp": "Gebruik WhatsApp",
     "useEmail": "Gebruik E-pos",
-    "setupTelegram": "Stel Telegram-aanmelding op",
     "setupSms": "Stel SMS-aanmelding op",
     "setupWhatsapp": "Stel WhatsApp-aanmelding op",
     "setupEmail": "Stel E-pos-aanmelding op"
@@ -2922,16 +2919,6 @@
     "sendAgain": "Stuur weer",
     "tryAgain": "Probeer weer",
     "sendViaOtherChannel": "Jy het gekies om die kode te ontvang per {channel: string}. Jy kan probeer om dit eerder per {other: string} te ontvang. "
-  },
-  "TelegramValidationScreen": {
-    "text": "Telegram Passport",
-    "description": "Nadat jy in Telegram magtig, sal jy outomaties aangemeld word",
-    "loginWithTelegram": "Meld aan met Telegram",
-    "waitingForAuthorization": "Wag vir magtiging in Telegram...",
-    "errorFetchParams": "Kon nie Telegram-magtigingsparameters ophaal nie",
-    "errorFetchLogin": "Kon nie Telegram-aanmelding ophaal nie",
-    "errorAuthTimeout": "Magtiging het uitgetel. Probeer asseblief weer.",
-    "errorOpenAppError": "Kon nie Telegram oopmaak nie. Maak asseblief seker die app is geïnstalleer."
   },
   "PhoneRegistrationInitiateScreen": {
     "title": "Selfoonopstelling",
