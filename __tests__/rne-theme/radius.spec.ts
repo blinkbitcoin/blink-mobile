@@ -255,8 +255,6 @@ const TOKEN_CORNERS: Record<string, number> = {
   "app/screens/card-screen/card-settings-screen/close-card-modal.tsx": 1,
   "app/screens/card-screen/card-statements-screen/card-statements-screen.tsx": 2,
   "app/screens/card-screen/onboarding/card-flow/card-details-screen.tsx": 1,
-  "app/screens/card-screen/onboarding/investment-flow/select-invest-screen.tsx": 1,
-  "app/screens/card-screen/onboarding/investment-flow/term-sheet-screen.tsx": 1,
   "app/screens/card-screen/order-card-screens/steps/shared-styles.ts": 1,
   "app/screens/card-screen/order-card-screens/steps/shipping-step.tsx": 1,
   "app/screens/card-screen/pin-screens/card-pin-layout.tsx": 1,
