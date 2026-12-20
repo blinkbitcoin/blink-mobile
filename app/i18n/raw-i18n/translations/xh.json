@@ -62,8 +62,7 @@
     "title": "Imigaqo neMiqathango",
     "accept": "Yamkela",
     "termsAndConditions": "Jonga iMigaqo neMiqathango",
-    "prohibitedCountry": "Jonga amazwe avalelweyo",
-    "text": "Ngokucofa 'Yamkela', uyavumelana neMigaqo neMiqathango yethu. Kananjalo uyavuma ukuba awuhlali okanye awulilo isizalwane samazwe avalelweyo."
+    "text": "Ngokucofa u-Yamkela, uyayamkela iMigaqo neMiqathango. I-Blink ayifumaneki kwimimandla ethintelweyo."
   },
   "SetAccountModal": {
     "title": "Cwangcisa iakhawunti yakho yokufumana",
@@ -2376,7 +2375,7 @@
     "sendAllBelowMinimum": "Emva kwentlawulo, isixa esishiyekileyo sokuthumela singaphantsi kobuncinci bale dilesi obungu-{minAmount: string}.",
     "sendAllBalanceTooLow": "Ibhalansi yakho incinci kakhulu ukuhlawula intlawulo.",
     "paymentAlreadyAttempted": "Intlawulo sele izanyiwe.\n\nUkuba ufuna ukuthumela le ntlawulo kwakhona, qala ekuqaleni.",
-    "paymentMayStillLand": "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you.",
+    "paymentMayStillLand": "Oku kuthatha ixesha elide kunesiqhelo. Jonga iintshukumo zakho ngaphambi kokuba uthumele kwakhona.",
     "slideConfirming": "Iyaqinisekisa...",
     "slideToSend": "Slaydisha ukuthumela",
     "calculatingFee": "Ibala umrhumo…",
@@ -2733,7 +2732,7 @@
     "title": "Receive to",
     "titleSelfCustodial": "Receive to",
     "infoBtc": "I-Akhawunti ye-Bitcoin yakho yeyokuqokelela i-sats, apho ixabiso le-USD lihamba nemarike.",
-    "infoUsd": "I-Akhawunti ye-Idola yakho ixhaswa yi-Stablesats — igcina i-Bitcoin ekhuselweyo ukuze ihlale izinzile ngexabiso le-USD. Usoloko ugcine i-Bitcoin, kodwa ixabiso le-idola alitshintshi.",
+    "infoUsd": "KwiMowudi yoKugcina, i-Akhawunti yakho ye-Idola isebenza nge-Stablesats. Yenzelwe ukugcina ixabiso elifanayo nge-USD. Jonga imingcipheko kwiMigaqo neMiqathango.",
     "infoUsdSelfCustodial": "Ukufumana iiDola akufumaneki njengenketho yokufumana emiselweyo kwiiakhawunti ezingagcinwayo."
   },
   "ThemeScreen": {
@@ -2754,7 +2753,7 @@
     "termsAndConditions": "Funda iMigaqo neMiqathango",
     "learnMore": "Funda ngakumbi malunga ne-Akhawunti ye-Idola",
     "headerSelfCustodial": "Malunga ne-Akhawunti yakho ye-Idola",
-    "bodySelfCustodial": "KwiMowudi engeyiyo yoKugcina, i-Akhawunti yakho ye-Idola isebenzisa ii-stablecoin ezixhaswayo, eziyilelwe ukugcina ixabiso elifanayo ngokwe-USD.",
+    "bodySelfCustodial": "KwiMowudi engeyiyo yoKugcina, i-Akhawunti yakho ye-Idola igcinwa nge-USDB, i-stablecoin ekhutshwa yi-Brale eyenzelwe ukugcina ixabiso elifanayo nge-USD. Ayifumaneki kwiMowudi ye-Incognito.",
     "learnMoreSelfCustodial": "Funda okungakumbi"
   },
   "SplashScreen": {
@@ -2795,7 +2794,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Ayikwazanga kufumana imirhumo ngeli xesha",
     "inactivity": "Ukungasebenzi >iinyanga ezi-{months: number}",
-    "usdPerMonth": "{amount: string}/ngenyanga"
+    "usdPerMonth": "{amount: string}/ngenyanga",
+    "inactivityRefund": "Ukuba sihlawulisa le ntlawulo, siyibuyisela yonke xa ucela ku-{email: string}."
   },
   "TransactionLimitsScreen": {
     "receive": "Yamkela",
@@ -2991,7 +2991,7 @@
     "trialAccount": "I-akhawunti Yovavanyo",
     "blinkUser": "Umsebenzisi we-Blink",
     "anonymous": "Ongaziwayo",
-    "anonymousUser": "Umsebenzisi ongaziwayo",
+    "anonymousUser": "Umsebenzisi we-Blink",
     "blinkToBlink": "Blink ukuya Blink",
     "transactionLimits": "Transaction Limits",
     "feeRates": "Amazinga emirhumo",
@@ -3073,8 +3073,6 @@
     "soon": "Coming soon!",
     "submit": "Thumela",
     "success": "Success!",
-    "dollarStablesats": "Idola (Stablesats)",
-    "dollarStablecoin": "Idola (Stablecoin)",
     "to": "To",
     "total": "Total",
     "transactions": "Iintengiselwano/ utshintshwelano",
@@ -3271,7 +3269,7 @@
     "firstName": "Igama lokuqala",
     "lastName": "Ifani",
     "confirmNameContent": "Ngaba upelo lwegama lakho luchanekile?\n\n{firstName: string} {lastName: string}\n\nKufuneka luhambelane negama kwi-ID yakho.",
-    "requirements": "Ukunyusela i-akhawunti yakho kuza kunyusa imida yakho kukwanike ukusebenza okongezelelweyo njengokudlulisela kwii-akhawunti zebhanki kumazwe akhethiweyo.\n\nKuza kufuneka unikezele ngegama lakho, i-ID ekhutshelwe ngurhulumente kunye neselfie. Siza kuqala ngegama lakho.",
+    "requirements": "Ukunyusa inqanaba kunyusa imida yakho. Ukufumaneka kuxhomekeke kwilizwe ohlala kulo.\n\nUya kufuna igama lakho, isazisi esikhutshwe ngurhulumente kunye neselfie. Siza kuqala ngegama lakho.",
     "success": "Amaxwebhu afunyenwe ngempumelelo kwaye aza kuqhutywa kungekudala. ungabuyela kweli phepha ukuze ufumane isihlaziyo malunga nemeko yobhaliso lwakho",
     "error": "Kubekho impazamo ekuthunyelweni kwamaxwebhu akho. Ungaqhagamshelana nenkxaso ukuba ingxaki iqhubeka.",
     "status": "Imeko yakho yobhaliso ngu: ",
@@ -3415,8 +3413,8 @@
       "statusNotActivated": "Ayivulwanga",
       "statusPending": "Ilindile",
       "statusFailed": "Ayiphumelelanga",
-      "cardTypeVirtual": "Ikhadi le-Visa lokukhupha imali engazange libonwe",
-      "cardTypePhysical": "Ikhadi le-Visa lokukhupha imali elingokoqobo",
+      "cardTypeVirtual": "Ikhadi le-Visa elibonakala kwi-intanethi",
+      "cardTypePhysical": "Ikhadi le-Visa eliphathekayo",
       "authDescription": "Qinisekisa ukubona iinkcukacha zekhadi"
     },
     "CardStatements": {
@@ -3659,7 +3657,7 @@
         "cardManagement": "Ulawulo lwekhadi",
         "bullet1": "Ikhadi lakho langoku liza kumiswa ngenxa yokhuseleko",
         "bullet2": "Ikhadi elitsha elineminani eyahlukileyo liza kukhutshwa",
-        "bullet3": "Ungalicima ukumiswa ukuba ulifumana ikhadi lakho kamva"
+        "bullet3": "Ulifumene ikhadi lakho? Ungalinyibilikisa de uthumele isicelo"
       },
       "Delivery": {
         "title": "Khetha isantya sokuhanjiswa",
@@ -3771,11 +3769,8 @@
           "accountManager": {
             "title": "Umphathi weakhawunti yakho",
             "subtitle": "kunye nenkxaso ephambili"
-          },
-          "onOffRamping": "Ukungenisa nokukhupha imali"
+          }
         },
-        "availableIn": "kwiinyanga ezi-{months}",
-        "footnote": "Ezinye iimpawu ziya kufumaneka kwiinyanga ezi-{months}. Ikhadi lilungile namhlanje.",
         "buttonText": "Qhubeka"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3779,7 @@
           "subtitle": "Kwi-Blink Orange",
           "paragraphs": {
             "body1": "Umntu othile wacinga ngawe waza wacebisa ukuba sikumeme kwi-Blink Orange. Mhlawumbi ngenxa yokuba ungum-Bitcoiner omangalisayo.",
-            "body2": "I-Blink Orange linqanaba lokuqala lobulungu be-Blink kuma-Bitcoiner, ngesimemo kuphela. Ikhadi le-Blink kunye nomphathi weakhawunti yakho ziinkonzo ezimbini zokuqala esizinikezelayo — ezinye sisazakha ukuya kutsho ngo-2027."
+            "body2": "I-Blink Orange linqanaba lokuqala lobulungu be-Blink kuma-Bitcoiner, ngesimemo kuphela. Ikhadi le-Blink kunye nomphathi weakhawunti yakho ziinkonzo ezimbini zokuqala esizinikezelayo."
           }
         },
         "buttonText": "Masiye"
@@ -3886,7 +3881,7 @@
           "cardTermsLinkText": "neMigaqo yeKhadi leBlink"
         },
         "certifyAccuracy": "Ndiqinisekisa ukuba ulwazi endilunikile luchanekile nokuba ndiza kuthobela yonke imithetho neemfuno ezinxulumene neKhadi lam leBlink",
-        "acknowledgeSolicitation": "Ndiyavuma ukuba ukufaka isicelo seKhadi leBlink akubuyisi sicelo esingagunyaziswanga"
+        "acknowledgeSolicitation": "Ndifaka isicelo ngokuzithandela nangokwam. I-Blink khange indicele ukuba ndifake isicelo."
       },
       "CardPreapproved": {
         "title": "iKhadi lakho le-Blink lilungile!",
@@ -4125,7 +4120,7 @@
     "custodialLabel": "Igciniwe",
     "selfCustodialLabel": "Engagciniwe",
     "custodialDescription": "Sigcina imali egameni lakho",
-    "selfCustodialDescription": "Nguwe wedwa onokufikelela kwimali",
+    "selfCustodialDescription": "Nguwe ophethe izitshixo. I-Blink ayikwazi ukufikelela kwimali yakho, okanye ukuyibuyisela ukuba ulahlekelwe libinzana lakho lokugcina.",
     "continueButton": "Qhubeka",
     "descriptionDefault": "Nceda ukhethe uhlobo lwakho olukhethwayo lwe-Blink.",
     "descriptionSelected": "Nceda ukhethe uhlobo lwe-akhawunti.",
@@ -4141,7 +4136,7 @@
     "enhancedLabel": "Enhanced\nImowudi",
     "enhancedDescription": "Sisebenzisa ummandla wakho ukuvula iinkonzo ezixabisekileyo ezifumaneka apho ukhoyo.",
     "anonLabel": "Incognito\nImowudi",
-    "anonDescription": "Ukufumana ubumfihlo obuphezulu. Iimpawu ezimbalwa.",
+    "anonDescription": "Asiwuhloli kwaye asiwugcini ummandla wakho. Akukho dilesi ye-Lightning, i-Akhawunti ye-Idola okanye ukudlulisela phakathi kweebhalansi.",
     "continueButton": "Qhubeka"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4197,7 @@
     "setupDescription": "Ukuthintela ukufikelela okungagunyaziswanga kwiakhawunti yakho, yongeza uqinisekiso lwezinto ezimbini ngoku.",
     "setAuthenticator": "Misela i-authenticator",
     "reminderTitle": "Yongeza i-authenticator ukukhusela imali yakho",
-    "reminderDescription": "Ibhalansi yakho ikhulile. I-app ye-authenticator igcina iakhawunti yakho ikhuselekile, nokuba umntu ufumene i-imeyile okanye ifowuni yakho.",
+    "reminderDescription": "I-app yokuqinisekisa yongeza ukhuseleko ukuba umntu ufumana i-imeyile yakho okanye inombolo yakho yefowuni.",
     "modalReminder": "Ukuba uyayichitha ngoku, qinisekisa ukuba uyayivula ngokukhawuleza.",
     "dismissTwoMore": "Ungayichitha le nto kabini kwakhona.",
     "dismissOneMore": "Ungayichitha le nto kanye kwakhona.",
@@ -4213,15 +4208,15 @@
     "protectionRequiredTitle": "Nceda wongeze ukhuseleko olongezelelekileyo ukuze uqhubeke usebenzisa i-Blink",
     "protectionRequiredBody": "Okukhona unemali eninzi, kokukhona ukhuseleko olungcono lubaluleke ngakumbi. Nceda wongeze i-authenticator ukuze uqhubeke usebenzisa i-Blink.",
     "nonCustodialTitle": "Ukuba awufuni ukumisela uqinisekiso lwezinto ezimbini",
-    "nonCustodialBody": "Olunye ukhetho kukufudukela kwi-non-custodial. Emva koko uyena onoxanduva lwemali yakho."
+    "nonCustodialBody": "Olunye ukhetho kukuya kwi-akhawunti engagcinwa yi-Blink. Emva koko nguwe onoxanduva lwemali yakho, kwaye i-Blink ayikwazi ukuyibuyisela ukuba ulahlekelwe libinzana lakho lokugcina."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Khusela imali yakho nge-authenticator",
     "introDescription": "I-app ye-authenticator yenza ikhowudi entsha yeedigithi ezi-6 rhoqo ngemizuzwana engama-30.",
-    "takeoversTitle": "Ithintela ukuthathwa kweakhawunti",
+    "takeoversTitle": "Inceda ukuthintela ukuthathwa kwe-akhawunti",
     "takeoversDescription": "Ikhowudi ikwifowuni yakho kuphela",
-    "stolenNumberTitle": "Hlala ukhuselekile nokuba inombolo yakho ibiwe",
-    "stolenNumberDescription": "Nokuba umntu ungena kwi-imeyile yakho okanye kwinombolo yakho yefowuni, akanakungena kwiakhawunti yakho",
+    "stolenNumberTitle": "Yongeza ukhuseleko ukuba inombolo yakho iyabiwa",
+    "stolenNumberDescription": "Umntu onenombolo yakho usenokufuna ikhowudi yakho",
     "durationTitle": "Kuthatha malunga nemizuzu emi-2",
     "durationDescription": "Siza kukukhokela inyathelo ngenyathelo",
     "getStarted": "Qalisa",
@@ -4397,7 +4392,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "Iimpawu zemowudi engagcinwa yi-Blink azifumaneki okwexeshana. I-wallet yakho nemali yakho azichaphazeleki. Nceda uzame kwakhona kamva."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4411,7 @@
     "hasFundsWarningHelper": "Ukuze uqhubeke nokucima, sisa imali eseakhawuntini yakho okanye unikele kuluhlu lweemali ezijikelezayo.",
     "hasFundsWarningButton": "Buyela",
     "removalFailed": "Ayikwazanga ukususa i-akhawunti {identifier: string}. Nceda uzame kwakhona.",
-    "removalIncomplete": "Ayikwazanga ukususa ngokupheleleyo i-akhawunti {identifier: string}. Qhagamshelana no-{email: string} ukuze ufumane uncedo."
+    "removalIncomplete": "Ayikwazanga ukususa ngokupheleleyo i-akhawunti {identifier: string}. Qhagamshelana no-{email: string} ukuze ufumane uncedo.",
+    "dangerZoneBulletBackupPhrase": "Gcina ibinzana lakho lokugcina. Ngaphandle kwalo, akukho mntu unokubuyisela le akhawunti"
   }
 }

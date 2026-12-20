@@ -106,7 +106,6 @@ export const ErrorScreen = ({
           SupportChannels.Faq,
           SupportChannels.StatusPage,
           SupportChannels.Email,
-          SupportChannels.Telegram,
         ]}
       />
     </Screen>

@@ -159,7 +159,7 @@ describe("CardPersonalDetailsScreen", () => {
 
       expect(queryByText("John Doe")).toBeNull()
       expect(queryByText("First name")).toBeNull()
-      expect(queryByText("KYC verified information")).toBeNull()
+      expect(queryByText("Verified information")).toBeNull()
     })
 
     it("shows partial name when only firstName is provided", async () => {
@@ -214,7 +214,7 @@ describe("CardPersonalDetailsScreen", () => {
 
       await act(async () => {})
 
-      expect(getByText("KYC verified information")).toBeTruthy()
+      expect(getByText("Verified information")).toBeTruthy()
     })
 
     it("displays kyc verified description when approved", async () => {
@@ -228,7 +228,7 @@ describe("CardPersonalDetailsScreen", () => {
 
       expect(
         getByText(
-          "Your name, date of birth and address are verified through our KYC process. You can change the information by redoing the KYC process. We don't guarantee an approval.",
+          "Your name, date of birth and address were verified when we checked your identity. To change them, verify your identity again. We don't guarantee an approval.",
         ),
       ).toBeTruthy()
     })
@@ -247,7 +247,7 @@ describe("CardPersonalDetailsScreen", () => {
 
       await act(async () => {})
 
-      expect(getByText("KYC verification pending")).toBeTruthy()
+      expect(getByText("Identity verification pending")).toBeTruthy()
     })
 
     it("displays under review banner when in review", async () => {
@@ -264,7 +264,7 @@ describe("CardPersonalDetailsScreen", () => {
 
       await act(async () => {})
 
-      expect(getByText("KYC under review")).toBeTruthy()
+      expect(getByText("Identity verification under review")).toBeTruthy()
     })
 
     it("displays declined banner when declined", async () => {
@@ -281,7 +281,7 @@ describe("CardPersonalDetailsScreen", () => {
 
       await act(async () => {})
 
-      expect(getByText("KYC verification declined")).toBeTruthy()
+      expect(getByText("Identity verification declined")).toBeTruthy()
     })
 
     it("displays not started banner when status is null", async () => {
@@ -298,7 +298,7 @@ describe("CardPersonalDetailsScreen", () => {
 
       await act(async () => {})
 
-      expect(getByText("Complete KYC verification")).toBeTruthy()
+      expect(getByText("Verify your identity")).toBeTruthy()
     })
 
     it("displays not started banner when not started", async () => {
@@ -315,7 +315,7 @@ describe("CardPersonalDetailsScreen", () => {
 
       await act(async () => {})
 
-      expect(getByText("Complete KYC verification")).toBeTruthy()
+      expect(getByText("Verify your identity")).toBeTruthy()
     })
 
     it("displays awaiting input banner", async () => {
@@ -332,7 +332,7 @@ describe("CardPersonalDetailsScreen", () => {
 
       await act(async () => {})
 
-      expect(getByText("Continue KYC verification")).toBeTruthy()
+      expect(getByText("Continue verifying your identity")).toBeTruthy()
     })
 
     it("displays error banner when error", async () => {
@@ -378,7 +378,7 @@ describe("CardPersonalDetailsScreen", () => {
 
       await act(async () => {})
 
-      expect(getByText("Change KYC information")).toBeTruthy()
+      expect(getByText("Change verified information")).toBeTruthy()
     })
 
     it("hides change kyc information button when not approved", async () => {
@@ -395,7 +395,7 @@ describe("CardPersonalDetailsScreen", () => {
 
       await act(async () => {})
 
-      expect(queryByText("Change KYC information")).toBeNull()
+      expect(queryByText("Change verified information")).toBeNull()
     })
   })
 
@@ -652,7 +652,7 @@ describe("CardPersonalDetailsScreen", () => {
 
       await act(async () => {})
 
-      const button = getByText("Change KYC information")
+      const button = getByText("Change verified information")
       await act(async () => {
         fireEvent.press(button)
       })

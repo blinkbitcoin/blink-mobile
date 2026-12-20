@@ -199,9 +199,9 @@ describe("on-chain fee tier copy", () => {
       ],
       [
         "a Settings row without a known marker",
-        translation(TRIPLE, ["On-chain Priority (~10m)", SETTINGS[1], SETTINGS[2]]),
+        translation(TRIPLE, ["Mainnet Priority (~10m)", SETTINGS[1], SETTINGS[2]]),
         [
-          'FeeRatesScreen.onchainPriority "On-chain Priority (~10m)" has no Onchain marker in ONCHAIN_MARKERS',
+          'FeeRatesScreen.onchainPriority "Mainnet Priority (~10m)" has no Onchain marker in ONCHAIN_MARKERS',
         ],
       ],
     ])("compares the selector and Settings words: %s", (_, parsed, expected) => {

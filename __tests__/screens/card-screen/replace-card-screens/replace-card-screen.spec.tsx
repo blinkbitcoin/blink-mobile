@@ -511,7 +511,7 @@ describe("ReplaceCardScreen", () => {
       await flushEffects()
 
       await toDelivery(getByText)
-      await press(getByText, "Use KYC address as shipping address")
+      await press(getByText, "Use my verified address for shipping")
       await press(getByText, "Continue")
       await press(getByText, "Submit request")
 
@@ -525,8 +525,8 @@ describe("ReplaceCardScreen", () => {
       await flushEffects()
 
       await toDelivery(getByText)
-      await press(getByText, "Use KYC address as shipping address")
-      await press(getByText, "Use KYC address as shipping address")
+      await press(getByText, "Use my verified address for shipping")
+      await press(getByText, "Use my verified address for shipping")
       await press(getByText, "Continue")
 
       expect(queryByText("Confirm replacement")).toBeNull()

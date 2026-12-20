@@ -62,8 +62,7 @@
     "title": "Felhasználási feltételek",
     "accept": "Elfogadom",
     "termsAndConditions": "Felhasználási feltételek megtekintése",
-    "prohibitedCountry": "Tiltott országok megtekintése",
-    "text": "Az 'Elfogadom' gombra kattintva elfogadod a Felhasználási Feltételeinket. Azzal is egyetértesz, hogy nem egy tiltott ország lakosa vagy állampolgára vagy."
+    "text": "Az Elfogadom gombra koppintva elfogadod a Felhasználási feltételeket. A Blink a korlátozott régiókban nem érhető el."
   },
   "SetAccountModal": {
     "title": "Állítsd be az alapértelmezett egyenleged",
@@ -2376,7 +2375,7 @@
     "sendAllBelowMinimum": "A díj levonása után a küldendő összeg kevesebb, mint ennek a címnek a minimuma ({minAmount: string}).",
     "sendAllBalanceTooLow": "Az egyenleged túl alacsony a díj fedezéséhez.",
     "paymentAlreadyAttempted": "A fizetés kisérlet már megtörtént.\n\nHa újra szeretnéd küldeni ezt a fizetést, kezdd elölről.",
-    "paymentMayStillLand": "Várj egy kicsit, valószínűleg hamarosan teljesül. A pénzed biztonságban megérkezik, vagy nálad marad.",
+    "paymentMayStillLand": "Ez a szokásosnál tovább tart. Nézd meg a tranzakcióidat, mielőtt újra küldenéd.",
     "slideConfirming": "Megerősítés...",
     "slideToSend": "Húzd el a küldéshez",
     "calculatingFee": "Díj kiszámítása…",
@@ -2733,7 +2732,7 @@
     "title": "Alapért. fogadás",
     "titleSelfCustodial": "Alapért. fogadás",
     "infoBtc": "A Bitcoin Egyenleged sats gyűjtésére való, ahol az USD érték a piaccal mozog.",
-    "infoUsd": "A Dollár Egyenlegedet a Stablesats működteti — Bitcoint tart, amely fedezve van, hogy USD értékben stabil maradjon. Mindig Bitcoint tartasz, de a dollárérték nem változik.",
+    "infoUsd": "Letétkezelői módban a Dollár Egyenleged a Stablesats technológiára épül. Úgy tervezték, hogy USD-ben kifejezve ugyanazt az értéket őrizze meg. A kockázatokat a Felhasználási feltételekben találod.",
     "infoUsdSelfCustodial": "A dollár fogadása nem érhető el alapértelmezett fogadási lehetőségként a non-custodial fiókoknál."
   },
   "ThemeScreen": {
@@ -2754,7 +2753,7 @@
     "termsAndConditions": "Olvassa el az Általános Szerződési Feltételeket",
     "learnMore": "Tudj meg többet a Dollár Egyenlegről",
     "headerSelfCustodial": "A Dollár Egyenlegedről",
-    "bodySelfCustodial": "Nem-letétkezelői módban a Dollár Egyenleged támogatott stablecoinokat használ, amelyeket úgy terveztek, hogy megőrizzék ugyanazt az értéket USD-ben kifejezve.",
+    "bodySelfCustodial": "Nem-letétkezelői módban a Dollár Egyenleged USDB-ben van, amely a Brale által kibocsátott stablecoin, és úgy tervezték, hogy USD-ben kifejezve ugyanazt az értéket őrizze meg. Incognito módban nem érhető el.",
     "learnMoreSelfCustodial": "Tudj meg többet"
   },
   "SplashScreen": {
@@ -2795,7 +2794,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Jelenleg nem lehet lekérdezni a díjakat",
     "inactivity": "Inaktivitás >{months: number} hónap",
-    "usdPerMonth": "{amount: string}/hó"
+    "usdPerMonth": "{amount: string}/hó",
+    "inactivityRefund": "Ha felszámítjuk ezt a díjat, kérésedre teljes egészében visszatérítjük: {email: string}."
   },
   "TransactionLimitsScreen": {
     "receive": "Fogadás",
@@ -2991,7 +2991,7 @@
     "trialAccount": "Próba felhasználói fiók",
     "blinkUser": "Blink felhasználó",
     "anonymous": "Névtelen",
-    "anonymousUser": "Névtelen felhasználó",
+    "anonymousUser": "Blink-felhasználó",
     "blinkToBlink": "Blinkről Blinkre",
     "transactionLimits": "Tranzakciós Limitek",
     "feeRates": "Díjszabás",
@@ -3073,8 +3073,6 @@
     "soon": "Hamarosan!",
     "submit": "Beküldés",
     "success": "Siker!",
-    "dollarStablesats": "Dollár (Stablesats)",
-    "dollarStablecoin": "Dollár (Stablecoin)",
     "to": "Címzett",
     "total": "Összesen",
     "transactions": "Tranzakciók",
@@ -3271,7 +3269,7 @@
     "firstName": "Keresztnév",
     "lastName": "Vezetéknév",
     "confirmNameContent": "Helyesen van leírva a neved?\n\n{firstName: string} {lastName: string}\n\nEgyeznie kell az igazolványodon szereplő névvel.",
-    "requirements": "A magasabb szintű számlára váltás növelni fogja a limiteket és további funkcionalitást biztosít, például banki átutalást egyes országokban.\n\nMeg kell adnod a neved, egy kormány által kibocsátott igazolványt és egy szelfit. A neveddel kezdünk.",
+    "requirements": "A szintlépés megemeli a limitjeidet. Az elérhetőség attól függ, melyik országban élsz.\n\nSzükséged lesz a nevedre, egy hivatalos személyazonosító okmányra és egy szelfire. A neveddel kezdjük.",
     "success": "Az irataid sikeresen beérkeztek és hamarosan feldolgozzuk. Visszatérhetsz erre az oldalra, hogy frissítést kapj a folyamat állapotáról.",
     "error": "Hiba történt a irataid benyújtásakor. Ha a probléma továbbra is fennáll, lépj kapcsolatba az ügyfélszolgálattal.",
     "status": "Az integrációs állapotod:",
@@ -3415,8 +3413,8 @@
       "statusNotActivated": "Nincs aktiválva",
       "statusPending": "Függőben",
       "statusFailed": "Sikertelen",
-      "cardTypeVirtual": "Virtuális Visa betéti",
-      "cardTypePhysical": "Fizikai Visa betéti",
+      "cardTypeVirtual": "Virtuális Visa kártya",
+      "cardTypePhysical": "Fizikai Visa kártya",
       "authDescription": "Hitelesítés a kártyaadatok megtekintéséhez"
     },
     "CardStatements": {
@@ -3659,7 +3657,7 @@
         "cardManagement": "Kártyakezelés",
         "bullet1": "Jelenlegi kártyáját biztonsági okokból befagyasztjuk",
         "bullet2": "Új kártya kerül kiállításra eltérő számokkal",
-        "bullet3": "Feloldhatja a befagyasztást, ha később megtalálja kártyáját"
+        "bullet3": "Megtaláltad a kártyádat? A kérés elküldéséig feloldhatod a zárolást"
       },
       "Delivery": {
         "title": "Válassza ki a szállítási sebességet",
@@ -3771,11 +3769,8 @@
           "accountManager": {
             "title": "Személyes ügyfélmenedzser",
             "subtitle": "és elsőbbségi támogatás"
-          },
-          "onOffRamping": "Be- és kifizetések"
+          }
         },
-        "availableIn": "{months} hónap múlva",
-        "footnote": "Egyes funkciók {months} hónapon belül lesznek elérhetők. A kártya már ma kész.",
         "buttonText": "Tovább"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3779,7 @@
           "subtitle": "A Blink Orange-ban",
           "paragraphs": {
             "body1": "Valaki gondolt rád és javasolta, hogy meghívjunk a Blink Orange-ba. Valószínűleg azért, mert fantasztikus Bitcoiner vagy.",
-            "body2": "A Blink Orange a Blink tagságának első szintje Bitcoinereknek, csak meghívással. A Blink kártya és a személyes ügyfélmenedzsered az első szolgáltatásaink közül kettő — a többit 2027-ig építjük."
+            "body2": "A Blink Orange a Blink tagságának első szintje Bitcoinereknek, csak meghívással. A Blink kártya és a személyes ügyfélmenedzsered az első szolgáltatásaink közül kettő."
           }
         },
         "buttonText": "Rajta"
@@ -3886,7 +3881,7 @@
           "cardTermsLinkText": "Blink kártya feltételeit"
         },
         "certifyAccuracy": "Igazolom, hogy az általam megadott információk pontosak, és hogy betartok minden, a Blink kártyámmal kapcsolatos szabályt és követelményt",
-        "acknowledgeSolicitation": "Tudomásul veszem, hogy a Blink kártya igénylése nem minősül jogosulatlan megkeresésnek"
+        "acknowledgeSolicitation": "Önként és saját kezdeményezésből jelentkezem. A Blink nem kért fel a jelentkezésre."
       },
       "CardPreapproved": {
         "title": "Elkészült a Blink kártyája!",
@@ -4125,7 +4120,7 @@
     "custodialLabel": "Letéti",
     "selfCustodialLabel": "Önrendelkező",
     "custodialDescription": "Mi kezeljük a pénzeszközeidet a nevedben",
-    "selfCustodialDescription": "Csak te férhetsz hozzá a pénzeszközeidhez",
+    "selfCustodialDescription": "A kulcsok nálad vannak. A Blink nem fér hozzá a pénzedhez, és nem tudja visszaállítani, ha elveszíted a biztonsági mentési kifejezésedet.",
     "continueButton": "Folytatás",
     "descriptionDefault": "Válaszd ki a kívánt Blink típust.",
     "descriptionSelected": "Válaszd ki a fiók típusát.",
@@ -4141,7 +4136,7 @@
     "enhancedLabel": "Enhanced\nmód",
     "enhancedDescription": "A régiódat arra használjuk, hogy feloldjuk az ott elérhető értékes szolgáltatásokat.",
     "anonLabel": "Incognito\nmód",
-    "anonDescription": "A maximális adatvédelemért. Kevesebb funkció.",
+    "anonDescription": "Nem ellenőrizzük és nem tároljuk a régiódat. Nincs Lightning cím, Dollár Egyenleg és átutalás az egyenlegek között.",
     "continueButton": "Folytatás"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4197,7 @@
     "setupDescription": "A fiókodhoz való jogosulatlan hozzáférés megakadályozásához add hozzá most a kétlépcsős azonosítást.",
     "setAuthenticator": "Hitelesítő beállítása",
     "reminderTitle": "Adj hozzá hitelesítőt a pénzed védelméhez",
-    "reminderDescription": "Az egyenleged megnőtt. Egy hitelesítő alkalmazás biztonságban tartja a fiókodat, még akkor is, ha valaki megszerzi az e-mail-címedet vagy a telefonodat.",
+    "reminderDescription": "Egy hitelesítő alkalmazás további védelmet ad, ha valaki megszerzi az e-mail-címedet vagy a telefonszámodat.",
     "modalReminder": "Ha most elutasítod, mindenképp kapcsold be, amint lehet.",
     "dismissTwoMore": "Ezt még kétszer elutasíthatod.",
     "dismissOneMore": "Ezt még egyszer elutasíthatod.",
@@ -4213,15 +4208,15 @@
     "protectionRequiredTitle": "Kérjük, adj hozzá további védelmet a Blink további használatához",
     "protectionRequiredBody": "Minél több pénzed van, annál fontosabb a jobb biztonság. Kérjük, adj hozzá hitelesítőt a Blink további használatához.",
     "nonCustodialTitle": "Ha nem szeretnél kétlépcsős azonosítást beállítani",
-    "nonCustodialBody": "A másik lehetőség az átállás nem letétkezelt módra. Akkor te felelsz a saját pénzedért."
+    "nonCustodialBody": "A másik lehetőség az átállás nem letétkezelt számlára. Akkor te felelsz a saját pénzedért, és a Blink nem tudja visszaállítani, ha elveszíted a biztonsági mentési kifejezésedet."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Védd a pénzed egy hitelesítővel",
     "introDescription": "Egy hitelesítő alkalmazás 30 másodpercenként új, 6 jegyű kódot hoz létre.",
-    "takeoversTitle": "Megakadályozza a fiók eltérítését",
+    "takeoversTitle": "Segít megelőzni a fiók átvételét",
     "takeoversDescription": "A kód csak a telefonodon létezik",
-    "stolenNumberTitle": "Biztonságban vagy akkor is, ha ellopják a számodat",
-    "stolenNumberDescription": "Még ha valaki hozzá is fér az e-mail-címedhez vagy a telefonszámodhoz, akkor sem tud bejelentkezni",
+    "stolenNumberTitle": "További védelem, ha ellopják a számodat",
+    "stolenNumberDescription": "Aki megszerzi a számodat, annak a kódodra is szüksége lenne",
     "durationTitle": "Nagyjából 2 percet vesz igénybe",
     "durationDescription": "Lépésről lépésre végigvezetünk",
     "getStarted": "Kezdjük",
@@ -4397,7 +4392,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "A nem letétkezelt funkciók átmenetileg nem érhetők el. A tárcádat és a pénzedet ez nem érinti. Kérjük, próbáld újra később."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4411,7 @@
     "hasFundsWarningHelper": "A törlés folytatásához ürítsd ki a fiókodat, vagy adományozz körkörös gazdaságoknak.",
     "hasFundsWarningButton": "Vissza",
     "removalFailed": "A(z) {identifier: string} fiók eltávolítása nem sikerült. Próbáld újra.",
-    "removalIncomplete": "A(z) {identifier: string} fiókot nem sikerült teljesen eltávolítani. Segítségért írj a(z) {email: string} címre."
+    "removalIncomplete": "A(z) {identifier: string} fiókot nem sikerült teljesen eltávolítani. Segítségért írj a(z) {email: string} címre.",
+    "dangerZoneBulletBackupPhrase": "Őrizd meg a biztonsági mentési kifejezésedet. Nélküle senki sem tudja visszaállítani ezt a számlát"
   }
 }

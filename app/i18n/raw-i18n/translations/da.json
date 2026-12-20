@@ -62,8 +62,7 @@
     "title": "Vilkår og betingelser",
     "accept": "Acceptér",
     "termsAndConditions": "Se vilkår og betingelser",
-    "prohibitedCountry": "Se forbudte lande",
-    "text": "Ved at klikke 'Acceptér' accepterer du vores vilkår og betingelser. Du bekræfter også, at du ikke er bosiddende eller statsborger i et af de forbudte lande."
+    "text": "Når du trykker på Acceptér, accepterer du Vilkår og betingelser. Blink er ikke tilgængelig i begrænsede regioner."
   },
   "SetAccountModal": {
     "title": "Sæt din modtagekonto op",
@@ -2376,7 +2375,7 @@
     "sendAllBelowMinimum": "Efter gebyret er beløbet, der er tilbage at sende, under denne adresses minimum på {minAmount: string}.",
     "sendAllBalanceTooLow": "Din saldo er for lille til at dække gebyret.",
     "paymentAlreadyAttempted": "Betalingen er allerede forsøgt gennemført.\n\nHvis du ønsker at sende denne betaling igen, venligst start forfra.",
-    "paymentMayStillLand": "Vent et øjeblik, betalingen går sandsynligvis snart igennem. Dine penge kommer sikkert frem eller bliver hos dig.",
+    "paymentMayStillLand": "Det tager længere tid end normalt. Tjek dine transaktioner, før du sender igen.",
     "slideConfirming": "Confirming...",
     "slideToSend": "Skub for at sende",
     "calculatingFee": "Beregner gebyr…",
@@ -2733,7 +2732,7 @@
     "title": "Standardmodtagelse",
     "titleSelfCustodial": "Standardmodtagelse",
     "infoBtc": "Din Bitcoin-konto er til at samle sats, hvor USD-værdien bevæger sig med markedet.",
-    "infoUsd": "Din Dollar-konto er drevet af Stablesats — den holder Bitcoin, der er sikret til at forblive stabil i USD-værdi. Du holder altid Bitcoin, men dollarværdien ændrer sig ikke.",
+    "infoUsd": "I depotmodus bruger din Dollar-konto Stablesats. Den er designet til at bevare den samme værdi i USD. Se risiciene i Vilkår og betingelser.",
     "infoUsdSelfCustodial": "Dollar-modtagelse er ikke tilgængelig som en standard modtagelsesmulighed for non-custodial-konti."
   },
   "ThemeScreen": {
@@ -2754,7 +2753,7 @@
     "termsAndConditions": "Læs vilkårene",
     "learnMore": "Læs mere om Dollar-kontoen",
     "headerSelfCustodial": "Om din Dollar-konto",
-    "bodySelfCustodial": "I ikke-depotmodus bruger din Dollar-konto understøttede stablecoins, der er designet til at bevare den samme værdi i USD.",
+    "bodySelfCustodial": "I ikke-depotmodus holdes din Dollar-konto i USDB, en stablecoin udstedt af Brale og designet til at bevare den samme værdi i USD. Den er ikke tilgængelig i Incognito-tilstand.",
     "learnMoreSelfCustodial": "Lær mere"
   },
   "SplashScreen": {
@@ -2795,7 +2794,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Kunne ikke hente gebyrer i øjeblikket",
     "inactivity": "Inaktivitet >{months: number} måneder",
-    "usdPerMonth": "{amount: string}/måned"
+    "usdPerMonth": "{amount: string}/måned",
+    "inactivityRefund": "Hvis vi opkræver dette gebyr, refunderer vi det fuldt ud, når du beder om det på {email: string}."
   },
   "TransactionLimitsScreen": {
     "receive": "Modtag",
@@ -2991,7 +2991,7 @@
     "trialAccount": "Prøvekonto",
     "blinkUser": "Blink-bruger",
     "anonymous": "Anonym",
-    "anonymousUser": "Anonym bruger",
+    "anonymousUser": "Blink-bruger",
     "blinkToBlink": "Blink til Blink",
     "transactionLimits": "Transaktionsgrænser",
     "feeRates": "Gebyrsatser",
@@ -3073,8 +3073,6 @@
     "soon": "Kommer snart!",
     "submit": "Indsend",
     "success": "Succes!",
-    "dollarStablesats": "dollar (Stablesats)",
-    "dollarStablecoin": "dollar (Stablecoin)",
     "to": "Til",
     "total": "Total",
     "transactions": "Transaktioner",
@@ -3271,7 +3269,7 @@
     "firstName": "Fornavn",
     "lastName": "Efternavn",
     "confirmNameContent": "Er dit navn stavet korrekt?\n\n{firstName: string} {lastName: string}\n\nDet skal matche navnet på dit ID.",
-    "requirements": "Opgradering af din konto vil øge dine grænser og give dig yderligere funktionalitet såsom overførsel til bankkonti i udvalgte lande.\n\nDu skal angive dit navn, et ID udstedt af regeringen og et selfie. Vi starter med dit navn.",
+    "requirements": "En opgradering hæver dine grænser. Tilgængeligheden afhænger af, hvilket land du bor i.\n\nDu skal bruge dit navn, et officielt ID og en selfie. Vi begynder med dit navn.",
     "success": "Dokumenter er modtaget og vil blive behandlet snarest. Du kan vende tilbage til denne side for at få en opdatering om status for din onboarding",
     "error": "Der har været en fejl med indsendelsen af dine dokumenter. Du kan kontakte supporten, hvis problemet fortsætter.",
     "status": "Din onboarding-status er: ",
@@ -3415,8 +3413,8 @@
       "statusNotActivated": "Ikke aktiveret",
       "statusPending": "Afventer",
       "statusFailed": "Mislykket",
-      "cardTypeVirtual": "Virtuelt Visa-debetkort",
-      "cardTypePhysical": "Fysisk Visa-debetkort",
+      "cardTypeVirtual": "Virtuelt Visa-kort",
+      "cardTypePhysical": "Fysisk Visa-kort",
       "authDescription": "Godkend for at se kortoplysninger"
     },
     "CardStatements": {
@@ -3659,7 +3657,7 @@
         "cardManagement": "Kortadministration",
         "bullet1": "Dit nuværende kort vil blive frosset af sikkerhedshensyn",
         "bullet2": "Et nyt kort med andre numre vil blive udstedt",
-        "bullet3": "Du kan optø det, hvis du finder dit kort senere"
+        "bullet3": "Fundet dit kort? Du kan optø det, indtil du sender anmodningen"
       },
       "Delivery": {
         "title": "Vælg din leveringshastighed",
@@ -3771,11 +3769,8 @@
           "accountManager": {
             "title": "Personlig kontoansvarlig",
             "subtitle": "og prioriteret support"
-          },
-          "onOffRamping": "Penge ind og ud"
+          }
         },
-        "availableIn": "om {months} måneder",
-        "footnote": "Nogle funktioner bliver tilgængelige inden for {months} måneder. Kortet er klar i dag.",
         "buttonText": "Fortsæt"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3779,7 @@
           "subtitle": "Til Blink Orange",
           "paragraphs": {
             "body1": "Nogen tænkte på dig og foreslog, at vi skulle invitere dig til Blink Orange. Sandsynligvis fordi du er en fantastisk Bitcoiner.",
-            "body2": "Blink Orange er det første niveau i Blinks medlemskab for Bitcoinere, kun efter invitation. Blink-kortet og din personlige kontoansvarlige er to af de første tjenester, vi tilbyder — resten bygger vi frem mod 2027."
+            "body2": "Blink Orange er det første niveau i Blinks medlemskab for Bitcoinere, kun efter invitation. Blink-kortet og din personlige kontoansvarlige er to af de første tjenester, vi tilbyder."
           }
         },
         "buttonText": "Lad os gå"
@@ -3886,7 +3881,7 @@
           "cardTermsLinkText": "Blink-kortvilkår"
         },
         "certifyAccuracy": "Jeg bekræfter, at de oplysninger, jeg har givet, er korrekte, og at jeg vil overholde alle regler og krav vedrørende mit Blink-kort",
-        "acknowledgeSolicitation": "Jeg anerkender, at ansøgning om Blink-kortet ikke udgør uautoriseret henvendelse"
+        "acknowledgeSolicitation": "Jeg ansøger frivilligt og på eget initiativ. Blink har ikke opfordret mig til at ansøge."
       },
       "CardPreapproved": {
         "title": "Dit Blink-kort er klar!",
@@ -4125,7 +4120,7 @@
     "custodialLabel": "Forvaltet",
     "selfCustodialLabel": "Selvforvaltet",
     "custodialDescription": "Vi opbevarer midlerne på dine vegne",
-    "selfCustodialDescription": "Kun du har adgang til midlerne",
+    "selfCustodialDescription": "Du har nøglerne. Blink har ikke adgang til dine midler og kan ikke gendanne dem, hvis du mister din backupfrase.",
     "continueButton": "Fortsæt",
     "descriptionDefault": "Vælg venligst din foretrukne type Blink.",
     "descriptionSelected": "Vælg venligst kontotype.",
@@ -4141,7 +4136,7 @@
     "enhancedLabel": "Enhanced\ntilstand",
     "enhancedDescription": "Vi bruger din region til at låse op for værdifulde tjenester, der er tilgængelige, hvor du er.",
     "anonLabel": "Incognito\ntilstand",
-    "anonDescription": "For maksimalt privatliv. Færre funktioner.",
+    "anonDescription": "Ingen kontrol eller lagring af region. Ingen Lightning-adresse, Dollar-konto eller overførsler mellem saldi.",
     "continueButton": "Fortsæt"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4197,7 @@
     "setupDescription": "For at forhindre uautoriseret adgang til din konto skal du tilføje to-faktor godkendelse nu.",
     "setAuthenticator": "Opsæt authenticator",
     "reminderTitle": "Tilføj en authenticator for at beskytte dine midler",
-    "reminderDescription": "Din saldo er vokset. En authenticator-app holder din konto sikker, selv hvis nogen får fat i din e-mail eller telefon.",
+    "reminderDescription": "En authenticator-app giver ekstra beskyttelse, hvis nogen får fat i din e-mail eller dit telefonnummer.",
     "modalReminder": "Hvis du afviser nu, så sørg for at slå det til hurtigst muligt.",
     "dismissTwoMore": "Du kan afvise dette to gange mere.",
     "dismissOneMore": "Du kan afvise dette én gang mere.",
@@ -4213,15 +4208,15 @@
     "protectionRequiredTitle": "Tilføj venligst ekstra beskyttelse for at fortsætte med at bruge Blink",
     "protectionRequiredBody": "Jo flere midler du har, jo vigtigere er bedre sikkerhed. Tilføj venligst en authenticator for at fortsætte med at bruge Blink.",
     "nonCustodialTitle": "Hvis du ikke vil opsætte to-faktor godkendelse",
-    "nonCustodialBody": "Den anden mulighed er at skifte til ikke-depot. Så er du selv ansvarlig for dine midler."
+    "nonCustodialBody": "Den anden mulighed er at skifte til en ikke-depotkonto. Så er du selv ansvarlig for dine midler, og Blink kan ikke gendanne dem, hvis du mister din backupfrase."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Beskyt dine midler med en authenticator",
     "introDescription": "En authenticator-app laver en ny 6-cifret kode hvert 30. sekund.",
-    "takeoversTitle": "Stopper kontoovertagelser",
+    "takeoversTitle": "Hjælper med at forhindre kontoovertagelse",
     "takeoversDescription": "Koden findes kun på din telefon",
-    "stolenNumberTitle": "Vær sikker, selv hvis dit nummer bliver stjålet",
-    "stolenNumberDescription": "Selv hvis nogen får adgang til din e-mail eller dit telefonnummer, kan de ikke logge ind",
+    "stolenNumberTitle": "Giver beskyttelse, hvis dit nummer bliver stjålet",
+    "stolenNumberDescription": "En person med dit nummer mangler stadig din kode",
     "durationTitle": "Tager cirka 2 minutter",
     "durationDescription": "Vi guider dig trin for trin",
     "getStarted": "Kom i gang",
@@ -4397,7 +4392,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "Funktioner uden depot er midlertidigt utilgængelige. Din wallet og dine midler er ikke berørt. Prøv igen senere."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4411,7 @@
     "hasFundsWarningHelper": "For at fortsætte med sletningen skal du tømme din konto eller donere til cirkulære økonomier.",
     "hasFundsWarningButton": "Tilbage",
     "removalFailed": "Kontoen {identifier: string} kunne ikke fjernes. Prøv igen.",
-    "removalIncomplete": "Kontoen {identifier: string} kunne ikke fjernes helt. Kontakt {email: string} for hjælp."
+    "removalIncomplete": "Kontoen {identifier: string} kunne ikke fjernes helt. Kontakt {email: string} for hjælp.",
+    "dangerZoneBulletBackupPhrase": "Behold din backupfrase. Uden den kan ingen gendanne denne konto"
   }
 }

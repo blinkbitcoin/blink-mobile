@@ -27,6 +27,7 @@ const createTx = (
 })
 
 const mockLL = {
+  common: { dollar: () => "Dollar" },
   TransactionDescription: {
     payTo: jest.fn(({ address }: { address: string }) => `Pay to ${address}`),
     transferFromTokenBalance: jest.fn(
@@ -79,7 +80,7 @@ describe("getTransactionDescription", () => {
       tokenTicker: "USDB",
       direction: TransactionDirection.Send,
     })
-    expect(getTransactionDescription(tx, mockLL)).toBe("Transfer from USD Balance")
+    expect(getTransactionDescription(tx, mockLL)).toBe("Transfer from Dollar Balance")
   })
 
   it("returns transferToTokenBalance for receive conversion with token", () => {
@@ -88,7 +89,7 @@ describe("getTransactionDescription", () => {
       tokenTicker: "USDB",
       direction: TransactionDirection.Receive,
     })
-    expect(getTransactionDescription(tx, mockLL)).toBe("Transfer to USD Balance")
+    expect(getTransactionDescription(tx, mockLL)).toBe("Transfer to Dollar Balance")
   })
 
   it("returns transferFromBitcoinBalance for send conversion without token", () => {
@@ -109,7 +110,7 @@ describe("getTransactionDescription", () => {
 
   it("returns tokenTransfer when tokenTicker present (no conversion)", () => {
     const tx = createTx({ tokenTicker: "USDB" })
-    expect(getTransactionDescription(tx, mockLL)).toBe("USD transfer")
+    expect(getTransactionDescription(tx, mockLL)).toBe("Dollar transfer")
   })
 
   it("returns lightningPayment for Lightning type", () => {

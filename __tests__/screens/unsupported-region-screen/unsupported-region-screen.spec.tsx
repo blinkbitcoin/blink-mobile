@@ -50,7 +50,7 @@ describe("UnsupportedRegionScreen", () => {
 
     expect(getByText("Unsupported region")).toBeTruthy()
     expect(
-      getByText("Unfortunately we can not serve users from your current region."),
+      getByText("Unfortunately we cannot serve users from your current region."),
     ).toBeTruthy()
   })
 
@@ -59,7 +59,7 @@ describe("UnsupportedRegionScreen", () => {
     const { getByText } = render(wrap(<UnsupportedRegionScreen />))
 
     expect(
-      getByText("Unfortunately we can not serve users from your current region."),
+      getByText("Unfortunately we cannot serve users from your current region."),
     ).toBeTruthy()
   })
 
@@ -78,7 +78,7 @@ describe("UnsupportedRegionScreen", () => {
 
     expect(getByText("Unsupported region")).toBeTruthy()
     expect(
-      getByText("Unfortunately we can not serve users from your current region."),
+      getByText("Unfortunately we cannot serve users from your current region."),
     ).toBeTruthy()
   })
 
@@ -89,7 +89,7 @@ describe("UnsupportedRegionScreen", () => {
 
     expect(getByText("Unsupported region")).toBeTruthy()
     expect(
-      getByText("Unfortunately we can not serve users from your current region."),
+      getByText("Unfortunately we cannot serve users from your current region."),
     ).toBeTruthy()
   })
 
@@ -100,7 +100,7 @@ describe("UnsupportedRegionScreen", () => {
     // Saying we cannot serve the region at all would send away a user who still has an option.
     expect(
       getByText(
-        "Unfortunately we can not create new custodial accounts in your current region. You can use a self-custodial account instead.",
+        "Unfortunately we cannot create new custodial accounts in your current region. You can use a non-custodial account instead.",
       ),
     ).toBeTruthy()
   })
@@ -113,7 +113,7 @@ describe("UnsupportedRegionScreen", () => {
     // Pointing at an option this build does not offer would be a dead end.
     expect(
       getByText(
-        "Unfortunately we can not create new custodial accounts in your current region.",
+        "Unfortunately we cannot create new custodial accounts in your current region.",
       ),
     ).toBeTruthy()
   })

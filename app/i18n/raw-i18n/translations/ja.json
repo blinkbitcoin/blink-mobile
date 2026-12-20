@@ -62,8 +62,7 @@
         "title": "利用規約",
         "accept": "同意する",
         "termsAndConditions": "利用規約を確認",
-        "prohibitedCountry": "禁止国を確認",
-        "text": "「同意する」をタップすると、利用規約に同意したことになります。また、禁止国の居住者または国民でないことにも同意します。"
+        "text": "「同意する」をタップすると、利用規約に同意したことになります。Blinkは制限対象地域ではご利用いただけません。"
     },
     "SetAccountModal": {
         "title": "受取アカウントを設定",
@@ -2376,7 +2375,7 @@
         "sendAllBelowMinimum": "手数料を差し引くと、送金する金額がこのアドレスの最小額{minAmount: string}を下回ります。",
         "sendAllBalanceTooLow": "残高が少なすぎて手数料をまかなえません。",
         "paymentAlreadyAttempted": "支払いは既に試行済みです。\n\nこの支払いを再度送信する場合は、最初からやり直してください。",
-        "paymentMayStillLand": "少しお待ちください。まもなく完了する可能性が高いです。お金は安全に届くか、お手元に残ります。",
+        "paymentMayStillLand": "通常より時間がかかっています。もう一度送金する前に、取引履歴をご確認ください。",
         "slideConfirming": "確認中...",
         "slideToSend": "スライドして送金",
         "calculatingFee": "手数料を計算中…",
@@ -2733,7 +2732,7 @@
         "title": "デフォルトの受取",
         "titleSelfCustodial": "デフォルトの受取",
         "infoBtc": "ビットコインウォレットはサトシを積み立てるためのもので、USD価値は市場と連動します。",
-        "infoUsd": "ドルウォレットはStablesatsで動いています。USD価値で安定するようにヘッジされたBitcoinを保有します。常にBitcoinを保有していますが、ドル価値は変動しません。",
+        "infoUsd": "カストディアルモードでは、ドル口座はStablesatsで運用されます。USD建てで同じ価値を維持するように設計されています。リスクについては利用規約をご覧ください。",
         "infoUsdSelfCustodial": "ドル受取は、非カストディアル口座のデフォルトの受取オプションとしては利用できません。"
     },
     "ThemeScreen": {
@@ -2754,7 +2753,7 @@
         "termsAndConditions": "利用規約を読む",
         "learnMore": "ドル口座について詳しく見る",
         "headerSelfCustodial": "ドル口座について",
-        "bodySelfCustodial": "ノンカストディアルモードでは、ドル口座はUSD建てで同じ価値を維持するように設計された対応ステーブルコインを使用します。",
+        "bodySelfCustodial": "ノンカストディアルモードでは、ドル口座はBraleが発行するステーブルコインUSDBで保有され、USD建てで同じ価値を維持するように設計されています。Incognitoモードでは利用できません。",
         "learnMoreSelfCustodial": "詳しく見る"
     },
     "SplashScreen": {
@@ -2795,7 +2794,8 @@
         "satAmount": "{amount: string} SAT",
         "error": "現時点では手数料を取得できません",
         "inactivity": "休眠 >{months: number}か月",
-        "usdPerMonth": "{amount: string}/月"
+        "usdPerMonth": "{amount: string}/月",
+        "inactivityRefund": "この手数料を請求した場合、{email: string}にご連絡いただければ全額返金します。"
     },
     "TransactionLimitsScreen": {
         "receive": "受金",
@@ -2991,7 +2991,7 @@
         "trialAccount": "トライアルアカウント",
         "blinkUser": "Blinkユーザー",
         "anonymous": "匿名",
-        "anonymousUser": "匿名ユーザー",
+        "anonymousUser": "Blinkユーザー",
         "blinkToBlink": "Blink から Blink へ",
         "transactionLimits": "トランザクション限度額",
         "feeRates": "手数料率",
@@ -3074,8 +3074,6 @@
         "soon": "近日公開！",
         "submit": "提出する",
         "success": "成功！",
-        "dollarStablesats": "ドル（Stablesats）",
-        "dollarStablecoin": "ドル（Stablecoin）",
         "to": "送金先",
         "total": "合計",
         "transactions": "トランザクション",
@@ -3271,7 +3269,7 @@
         "firstName": "First name",
         "lastName": "Last name",
         "confirmNameContent": "Is the spelling of your name correct?\n\n{firstName: string} {lastName: string}\n\nIt must match the name on your ID.",
-        "requirements": "Upgrading your account will increase your limits and give you additional functionality such as transfer to bank accounts in selected countries.\n\nYou will have to provide your name, a governement issued ID and a selfie. We'll start with your name.",
+        "requirements": "アップグレードすると上限額が上がります。利用できるかどうかは居住国によって異なります。\n\nお名前、公的身分証明書、自撮り写真が必要です。まずお名前から始めます。",
         "success": "Documents has been successfully received and will be processed shortly. you can come back to this page to have an update on the status of your onboarding",
         "error": "There has been an error with the submission of your documents. You can contact the support is the problem persists.",
         "status": "Your onboarding status is: ",
@@ -3383,8 +3381,8 @@
             "statusNotActivated": "未有効化",
             "statusPending": "保留中",
             "statusFailed": "失敗",
-            "cardTypeVirtual": "バーチャルVisaデビット",
-            "cardTypePhysical": "フィジカルVisaデビット",
+            "cardTypeVirtual": "バーチャルVisaカード",
+            "cardTypePhysical": "フィジカルVisaカード",
             "authDescription": "カード詳細を表示するには認証してください"
         },
         "CardLimits": {
@@ -3660,7 +3658,7 @@
                 "whatHappensNext": "次に何が起こりますか？",
                 "bullet1": "セキュリティのため現在のカードが凍結されます",
                 "bullet2": "異なる番号の新しいカードが発行されます",
-                "bullet3": "後でカードが見つかった場合は凍結を解除できます"
+                "bullet3": "カードが見つかりましたか？申請を送信するまでは凍結を解除できます"
             },
             "Delivery": {
                 "title": "配送速度を選択",
@@ -3771,11 +3769,8 @@
                     "accountManager": {
                         "title": "専任のアカウントマネージャー",
                         "subtitle": "優先サポート付き"
-                    },
-                    "onOffRamping": "入金と出金"
+                    }
                 },
-                "availableIn": "{months}か月後",
-                "footnote": "一部の機能は{months}か月以内に利用可能になります。カードは今日から使えます。",
                 "buttonText": "続ける"
             },
             "WelcomeOnboard": {
@@ -3784,7 +3779,7 @@
                     "subtitle": "Blink Orange へ",
                     "paragraphs": {
                         "body1": "あなたのことを考えた方が、Blink Orange にお招きすることを提案しました。おそらくあなたが素晴らしいビットコイナーだからです。",
-                        "body2": "Blink Orange は、招待制のビットコイナー向け Blink メンバーシップの最初のティアです。Blink カードと専任のアカウントマネージャーは、私たちが提供する最初のサービスのうちの2つです。残りは2027年にかけて構築していきます。"
+                        "body2": "Blink Orange は、招待制のビットコイナー向け Blink メンバーシップの最初のティアです。Blink カードと専任のアカウントマネージャーは、私たちが提供する最初のサービスのうちの2つです。"
                     }
                 },
                 "buttonText": "始めましょう"
@@ -3825,7 +3820,7 @@
                     "cardTermsLinkText": "Blink カードの規約"
                 },
                 "certifyAccuracy": "提供した情報が正確であること、および Blink カードに関するすべての規則と要件を遵守することを証明します",
-                "acknowledgeSolicitation": "Blink カードの申し込みが不正な勧誘に該当しないことを認めます"
+                "acknowledgeSolicitation": "私は自らの意思で自発的に申し込みます。Blinkから申し込みの勧誘は受けていません。"
             },
             "CardPreapproved": {
                 "title": "Blink カードの準備ができました！",
@@ -4125,7 +4120,7 @@
         "custodialLabel": "カストディアル",
         "selfCustodialLabel": "ノンカストディアル",
         "custodialDescription": "お客様に代わって資金を保管します",
-        "selfCustodialDescription": "あなただけが資金にアクセスできます",
+        "selfCustodialDescription": "鍵はあなたが管理します。Blinkは資金にアクセスできず、バックアップフレーズを紛失した場合に資金を復元することもできません。",
         "continueButton": "続行",
         "descriptionDefault": "ご希望のBlinkタイプを選択してください。",
         "descriptionSelected": "アカウントタイプを選択してください。",
@@ -4141,7 +4136,7 @@
         "enhancedLabel": "Enhanced\nモード",
         "enhancedDescription": "お客様の地域を利用して、その場所で利用可能な有用なサービスを解放します。",
         "anonLabel": "Incognito\nモード",
-        "anonDescription": "プライバシーを最大限に。機能は少なめ。",
+        "anonDescription": "地域の確認も保存も行いません。Lightningアドレス、ドル口座、残高間の振替は使えません。",
         "continueButton": "続行"
     },
     "UnsupportedRegionScreen": {
@@ -4202,7 +4197,7 @@
         "setupDescription": "アカウントへの不正アクセスを防ぐため、今すぐ2要素認証を追加してください。",
         "setAuthenticator": "認証アプリを設定",
         "reminderTitle": "資金を守るために認証アプリを追加してください",
-        "reminderDescription": "残高が増えました。認証アプリがあれば、誰かにメールや電話を乗っ取られても、アカウントを安全に保てます。",
+        "reminderDescription": "認証アプリを使うと、メールや電話番号が他人の手に渡った場合の保護が強まります。",
         "modalReminder": "今閉じる場合は、できるだけ早く有効にしてください。",
         "dismissTwoMore": "あと2回閉じることができます。",
         "dismissOneMore": "あと1回閉じることができます。",
@@ -4213,15 +4208,15 @@
         "protectionRequiredTitle": "Blinkを引き続きご利用いただくには、追加の保護を設定してください",
         "protectionRequiredBody": "資金が多いほど、より高いセキュリティが重要になります。Blinkを引き続き利用するには認証アプリを追加してください。",
         "nonCustodialTitle": "2要素認証を設定しない場合",
-        "nonCustodialBody": "もう一つの選択肢はノンカストディアルへの移行です。その場合、資金の管理はご自身の責任となります。"
+        "nonCustodialBody": "もう一つの選択肢はノンカストディアルアカウントへの移行です。その場合、資金の管理はご自身の責任となり、バックアップフレーズを紛失するとBlinkは資金を復元できません。"
     },
     "AuthenticatorOnboarding": {
         "introTitle": "認証アプリで資金を守りましょう",
         "introDescription": "認証アプリは30秒ごとに新しい6桁のコードを生成します。",
-        "takeoversTitle": "アカウントの乗っ取りを防止",
+        "takeoversTitle": "アカウント乗っ取りの防止に役立ちます",
         "takeoversDescription": "コードはあなたのスマートフォンにしか存在しません",
-        "stolenNumberTitle": "電話番号が盗まれても安全",
-        "stolenNumberDescription": "誰かにメールや電話番号を乗っ取られても、ログインされることはありません",
+        "stolenNumberTitle": "電話番号を盗まれた場合の保護になります",
+        "stolenNumberDescription": "電話番号を手に入れた人でも、あなたのコードが必要です",
         "durationTitle": "所要時間は約2分",
         "durationDescription": "手順に沿ってご案内します",
         "getStarted": "始める",
@@ -4397,7 +4392,7 @@
     "FeatureUnavailable": {
         "SelfCustodial": {
             "title": "Temporarily unavailable",
-            "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+            "description": "ノンカストディアル機能は一時的にご利用いただけません。ウォレットと資金に影響はありません。しばらくしてからもう一度お試しください。"
         }
     },
     "NetworkStatus": {
@@ -4416,6 +4411,7 @@
         "hasFundsWarningHelper": "削除を続行するには、アカウントを空にするか、循環経済へ寄付してください。",
         "hasFundsWarningButton": "戻る",
         "removalFailed": "アカウント {identifier: string} を削除できませんでした。もう一度お試しください。",
-        "removalIncomplete": "アカウント {identifier: string} を完全に削除できませんでした。{email: string} までお問い合わせください。"
+        "removalIncomplete": "アカウント {identifier: string} を完全に削除できませんでした。{email: string} までお問い合わせください。",
+        "dangerZoneBulletBackupPhrase": "バックアップフレーズを保管してください。これがないと誰もこのアカウントを復元できません"
     }
 }

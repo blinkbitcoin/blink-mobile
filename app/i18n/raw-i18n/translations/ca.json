@@ -60,10 +60,9 @@
   },
   "AcceptTermsAndConditionsScreen": {
     "title": "Termes i Condicions",
-    "accept": "Acepta",
+    "accept": "Accepta",
     "termsAndConditions": "Veure els Termes i Condicions",
-    "prohibitedCountry": "Veure els països prohibits",
-    "text": "En fer clic a \"Acceptar\", acceptes els nostres Termes i Condicions. També acceptes que no ets resident o ciutadà d'un dels països prohibits."
+    "text": "En prémer Accepta, acceptes els Termes i Condicions. Blink no està disponible a les regions restringides."
   },
   "SetAccountModal": {
     "title": "Configura el teu compte de recepció",
@@ -2376,7 +2375,7 @@
     "sendAllBelowMinimum": "Després de la comissió, l'import que queda per enviar és inferior al mínim d'aquesta adreça, de {minAmount: string}.",
     "sendAllBalanceTooLow": "El teu saldo és massa petit per cobrir la comissió.",
     "paymentAlreadyAttempted": "Pagament ja intentat.\n\nSi vols enviar aquest pagament de nou, comença des de zero.",
-    "paymentMayStillLand": "Espera un moment, probablement es completarà aviat. Els teus diners arribaran amb seguretat o es quedaran amb tu.",
+    "paymentMayStillLand": "Està trigant més del normal. Revisa les teves transaccions abans de tornar-ho a enviar.",
     "slideConfirming": "Confirmant...",
     "slideToSend": "Llisca per enviar",
     "calculatingFee": "Calculant la comissió…",
@@ -2733,7 +2732,7 @@
     "title": "Rebre per defecte",
     "titleSelfCustodial": "Rebre per defecte",
     "infoBtc": "El teu Compte Bitcoin és per acumular sats, on el valor USD es mou amb el mercat.",
-    "infoUsd": "El teu Compte Dòlar està impulsat per Stablesats — conté Bitcoin cobert per mantenir-se estable en termes USD. Sempre tens Bitcoin, però el valor en dòlars no canvia.",
+    "infoUsd": "En Mode Custodial, el teu Compte Dòlar funciona amb Stablesats. Està dissenyat per mantenir el mateix valor en termes d'USD. Consulta els riscos als Termes i Condicions.",
     "infoUsdSelfCustodial": "La recepció en dòlars no està disponible com a opció de recepció predeterminada per als comptes no custodials."
   },
   "ThemeScreen": {
@@ -2754,7 +2753,7 @@
     "termsAndConditions": "Llegeix els Termes i Condicions",
     "learnMore": "Més informació sobre el Compte Dòlar",
     "headerSelfCustodial": "Sobre el teu Compte Dòlar",
-    "bodySelfCustodial": "En Mode No Custodial, el teu Compte Dòlar utilitza stablecoins compatibles, dissenyades per mantenir el mateix valor en termes d'USD.",
+    "bodySelfCustodial": "En Mode No Custodial, el teu Compte Dòlar es manté en USDB, una stablecoin emesa per Brale i dissenyada per mantenir el mateix valor en termes d'USD. No està disponible en Mode Incognito.",
     "learnMoreSelfCustodial": "Més informació"
   },
   "SplashScreen": {
@@ -2795,7 +2794,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "No es poden obtenir les comissions en aquest moment",
     "inactivity": "Inactivitat >{months: number} mesos",
-    "usdPerMonth": "{amount: string}/mes"
+    "usdPerMonth": "{amount: string}/mes",
+    "inactivityRefund": "Si cobrem aquesta comissió, te la tornem íntegrament quan ho demanis a {email: string}."
   },
   "TransactionLimitsScreen": {
     "receive": "Rebre",
@@ -2991,7 +2991,7 @@
     "trialAccount": "Compte de prova",
     "blinkUser": "Usuari Blink",
     "anonymous": "Anònim",
-    "anonymousUser": "Usuari anònim",
+    "anonymousUser": "Usuari de Blink",
     "blinkToBlink": "Blink a Blink",
     "transactionLimits": "Límits de transacció",
     "feeRates": "Tarifes de comissions",
@@ -3073,8 +3073,6 @@
     "soon": "Pròximament!",
     "submit": "Enviar",
     "success": "Èxit!",
-    "dollarStablesats": "Dòlar (Stablesats)",
-    "dollarStablecoin": "Dòlar (Stablecoin)",
     "to": "a",
     "total": "Total",
     "transactions": "Transaccions",
@@ -3271,7 +3269,7 @@
     "firstName": "Nom",
     "lastName": "Cognom",
     "confirmNameContent": "L'ortografia del teu nom és correcta?\n\n{firstName: string} {lastName: string}\n\nHa de coincidir amb el nom del teu document d'identitat.",
-    "requirements": "L'actualització del teu compte augmentarà els teus límits i t'oferirà funcionalitats addicionals, com ara la transferència a comptes bancaris dels països seleccionats.\n\nHauràs de proporcionar el teu nom, un document d'identitat emès pel govern i una selfie. Començarem pel teu nom.",
+    "requirements": "Pujar de nivell augmenta els teus límits. La disponibilitat depèn del teu país de residència.\n\nNecessitaràs el teu nom, un document d'identitat oficial i una selfie. Començarem pel teu nom.",
     "success": "Els documents s'han rebut correctament i es processaran en breu. pots tornar a aquesta pàgina per tenir una actualització de l'estat de la teva incorporació",
     "error": "S'ha produït un error amb l'enviament dels teus documents. Pots contactar amb el servei d'assistència si el problema persisteix.",
     "status": "El teu estat és:",
@@ -3415,8 +3413,8 @@
       "statusNotActivated": "No activada",
       "statusPending": "Pendent",
       "statusFailed": "Fallida",
-      "cardTypeVirtual": "Dèbit Visa virtual",
-      "cardTypePhysical": "Dèbit Visa física",
+      "cardTypeVirtual": "Targeta Visa virtual",
+      "cardTypePhysical": "Targeta Visa física",
       "authDescription": "Autentiqueu-vos per veure els detalls de la targeta"
     },
     "CardStatements": {
@@ -3659,7 +3657,7 @@
         "cardManagement": "Gestió de targetes",
         "bullet1": "La teva targeta actual serà congelada per seguretat",
         "bullet2": "S'emetrà una nova targeta amb números diferents",
-        "bullet3": "Pots descongelar-la si trobes la teva targeta més tard"
+        "bullet3": "Has trobat la targeta? La pots descongelar fins que enviïs la sol·licitud"
       },
       "Delivery": {
         "title": "Tria la velocitat de lliurament",
@@ -3771,11 +3769,8 @@
           "accountManager": {
             "title": "Gestor de compte personal",
             "subtitle": "i suport prioritari"
-          },
-          "onOffRamping": "Entrada i sortida de diners"
+          }
         },
-        "availableIn": "d'aquí a {months} mesos",
-        "footnote": "Algunes funcions estaran disponibles d'aquí a {months} mesos. La targeta està llesta avui.",
         "buttonText": "Continuar"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3779,7 @@
           "subtitle": "A Blink Orange",
           "paragraphs": {
             "body1": "Algú va pensar en tu i va suggerir que t'hauríem de convidar a Blink Orange. Probablement perquè ets un Bitcoiner increïble.",
-            "body2": "Blink Orange és el primer nivell de la membresia de Blink per a Bitcoiners, només per invitació. La Blink Card i el teu gestor de compte personal són dos dels primers serveis que oferim — la resta l'anem construint fins al 2027."
+            "body2": "Blink Orange és el primer nivell de la membresia de Blink per a Bitcoiners, només per invitació. La Blink Card i el teu gestor de compte personal són dos dels primers serveis que oferim."
           }
         },
         "buttonText": "Anem-hi"
@@ -3886,7 +3881,7 @@
           "cardTermsLinkText": "Condicions de la targeta Blink"
         },
         "certifyAccuracy": "Certifico que la informació que he proporcionat és exacta i que compliré totes les normes i requisits relacionats amb la meva targeta Blink",
-        "acknowledgeSolicitation": "Reconec que sol·licitar la targeta Blink no constitueix una sol·licitud no autoritzada"
+        "acknowledgeSolicitation": "Faig la sol·licitud voluntàriament i per iniciativa pròpia. Blink no me l'ha demanat."
       },
       "CardPreapproved": {
         "title": "La teva Blink Card està llesta!",
@@ -4125,7 +4120,7 @@
     "custodialLabel": "Custodiat",
     "selfCustodialLabel": "No custodiat",
     "custodialDescription": "Nosaltres custodiem els fons per tu",
-    "selfCustodialDescription": "Només tu pots accedir als fons",
+    "selfCustodialDescription": "Tu tens les claus. Blink no pot accedir als teus fons, ni recuperar-los si perds la frase de còpia de seguretat.",
     "continueButton": "Continuar",
     "descriptionDefault": "Si us plau, trieu el vostre tipus preferit de Blink.",
     "descriptionSelected": "Si us plau, trieu el tipus de compte.",
@@ -4141,7 +4136,7 @@
     "enhancedLabel": "Enhanced\nMode",
     "enhancedDescription": "Fem servir la teva regió per desbloquejar serveis valuosos disponibles allà on ets.",
     "anonLabel": "Incognito\nMode",
-    "anonDescription": "Per a màxima privadesa. Menys funcions.",
+    "anonDescription": "No comprovem ni desem la teva regió. Sense adreça Lightning, Compte Dòlar ni transferències entre saldos.",
     "continueButton": "Continuar"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4197,7 @@
     "setupDescription": "Per evitar l'accés no autoritzat al teu compte, afegeix ara l'autenticació de dos factors.",
     "setAuthenticator": "Configura l'autenticador",
     "reminderTitle": "Afegeix un autenticador per protegir els teus fons",
-    "reminderDescription": "El teu saldo ha augmentat. Una aplicació d'autenticació manté el teu compte segur, fins i tot si algú s'apodera del teu correu electrònic o del teu telèfon.",
+    "reminderDescription": "Una aplicació d'autenticació afegeix protecció si algú aconsegueix el teu correu electrònic o número de telèfon.",
     "modalReminder": "Si ho descartes ara, assegura't d'activar-ho tan aviat com puguis.",
     "dismissTwoMore": "Pots descartar això dues vegades més.",
     "dismissOneMore": "Pots descartar això una vegada més.",
@@ -4213,15 +4208,15 @@
     "protectionRequiredTitle": "Afegeix protecció addicional per continuar fent servir Blink",
     "protectionRequiredBody": "Com més fons tens, més important és una millor seguretat. Afegeix un autenticador per continuar fent servir Blink.",
     "nonCustodialTitle": "Si no vols configurar l'autenticació de dos factors",
-    "nonCustodialBody": "L'altra opció és passar a no custodiat. Llavors ets responsable dels teus propis fons."
+    "nonCustodialBody": "L'altra opció és passar a un compte no custodial. Llavors ets responsable dels teus propis fons, i Blink no els pot recuperar si perds la frase de còpia de seguretat."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Protegeix els teus fons amb un autenticador",
     "introDescription": "Una aplicació d'autenticació genera un codi nou de 6 dígits cada 30 segons.",
-    "takeoversTitle": "Evita el segrest del compte",
+    "takeoversTitle": "Ajuda a evitar que et prenguin el compte",
     "takeoversDescription": "El codi només existeix al teu telèfon",
-    "stolenNumberTitle": "Estigues segur encara que et robin el número",
-    "stolenNumberDescription": "Encara que algú accedeixi al teu correu electrònic o al teu número de telèfon, no podrà iniciar la sessió",
+    "stolenNumberTitle": "Afegeix protecció si et roben el número",
+    "stolenNumberDescription": "Qui tingui el teu número encara necessitaria el teu codi",
     "durationTitle": "Triga uns 2 minuts",
     "durationDescription": "Et guiarem pas a pas",
     "getStarted": "Comença",
@@ -4397,7 +4392,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "Les funcions no custodials no estan disponibles temporalment. La teva cartera i els teus fons no es veuen afectats. Torna-ho a provar més tard."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4411,7 @@
     "hasFundsWarningHelper": "Per continuar amb l'eliminació, buida el teu compte o fes una donació a economies circulars.",
     "hasFundsWarningButton": "Tornar",
     "removalFailed": "No s'ha pogut eliminar el compte {identifier: string}. Torna-ho a provar.",
-    "removalIncomplete": "No s'ha pogut eliminar del tot el compte {identifier: string}. Contacta amb {email: string} per obtenir ajuda."
+    "removalIncomplete": "No s'ha pogut eliminar del tot el compte {identifier: string}. Contacta amb {email: string} per obtenir ajuda.",
+    "dangerZoneBulletBackupPhrase": "Guarda la frase de còpia de seguretat. Sense ella, ningú pot restaurar aquest compte"
   }
 }

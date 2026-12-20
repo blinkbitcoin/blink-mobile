@@ -54,8 +54,12 @@ jest.mock("@rn-vui/themed", () => {
 })
 
 jest.mock("@app/components/card-screen", () => ({
-  InfoCard: ({ title }: { title: string }) =>
-    React.createElement("Text", { testID: "info-card" }, title),
+  InfoCard: ({ title, bulletItems }: { title: string; bulletItems: string[] }) =>
+    React.createElement(
+      "Text",
+      { testID: "info-card" },
+      [title, ...bulletItems].join("\n"),
+    ),
 }))
 
 jest.mock("@app/screens/settings-screen/button", () => ({
@@ -179,6 +183,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
         dangerZoneBulletReinstated: () => "Deleted account cannot be reinstated",
         dangerZoneBulletPermanent: () => "Account deletion is permanent",
         dangerZoneBulletEmpty: () => "Make sure account is empty",
+        dangerZoneBulletBackupPhrase: () => "Keep your backup phrase",
         dangerZoneDeleteButton: () => "Delete account and data",
       },
     },
@@ -205,6 +210,16 @@ describe("DeleteAccount", () => {
     mockNetwork = mockSparkNetwork.Mainnet
     lastWarningProps.isVisible = undefined
     lastConfirmProps.isVisible = undefined
+  })
+
+  it("reminds the user to keep the backup phrase before the account goes", () => {
+    mockUseSelfCustodialWallet.mockReturnValue({
+      wallets: [emptyWallet("btc", "BTC"), emptyWallet("usd", "USD")],
+    })
+
+    const { getByTestId } = render(<DeleteAccount />)
+
+    expect(getByTestId("info-card").props.children).toContain("Keep your backup phrase")
   })
 
   it("opens the confirm modal when both wallets are empty", () => {

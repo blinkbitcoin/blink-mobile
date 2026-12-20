@@ -62,8 +62,7 @@
     "title": "Syarat dan Ketentuan",
     "accept": "Setuju",
     "termsAndConditions": "Lihat Syarat dan Ketentuan",
-    "prohibitedCountry": "Lihat negara-negara yang dilarang",
-    "text": "Dengan mengklik 'Setuju', Anda menyetujui Syarat dan Ketentuan kami. Anda juga setuju bahwa Anda bukan penduduk atau warga negara dari salah satu negara yang dilarang."
+    "text": "Dengan mengetuk Setuju, Anda menyetujui Syarat dan Ketentuan. Blink tidak tersedia di wilayah yang dibatasi."
   },
   "SetAccountModal": {
     "title": "Atur akun penerimaan Anda",
@@ -2376,7 +2375,7 @@
     "sendAllBelowMinimum": "Setelah biaya, jumlah yang tersisa untuk dikirim di bawah minimum alamat ini sebesar {minAmount: string}.",
     "sendAllBalanceTooLow": "Saldo Anda terlalu kecil untuk menutupi biaya.",
     "paymentAlreadyAttempted": "Pembayaran telah dicoba sebelumnya.\n\nJika Anda ingin mengirim pembayaran ini lagi, mulailah dari awal.",
-    "paymentMayStillLand": "Tunggu sebentar, kemungkinan akan segera berhasil. Uang Anda akan tiba dengan aman atau tetap bersama Anda.",
+    "paymentMayStillLand": "Ini memakan waktu lebih lama dari biasanya. Periksa transaksi Anda sebelum mengirim lagi.",
     "slideConfirming": "Mengkonfirmasi...",
     "slideToSend": "Geser untuk Kirim",
     "calculatingFee": "Menghitung biaya…",
@@ -2733,7 +2732,7 @@
     "title": "Penerimaan default",
     "titleSelfCustodial": "Penerimaan default",
     "infoBtc": "Akun Bitcoin Anda untuk mengumpulkan sats, di mana nilai USD bergerak sesuai pasar.",
-    "infoUsd": "Akun Dolar Anda didukung oleh Stablesats — menyimpan Bitcoin yang dilindungi agar tetap stabil dalam nilai USD. Anda selalu memegang Bitcoin, tetapi nilai dolarnya tidak berubah.",
+    "infoUsd": "Dalam Mode Kustodial, Akun Dolar Anda didukung oleh Stablesats. Akun ini dirancang untuk mempertahankan nilai yang sama dalam satuan USD. Lihat risikonya di Syarat dan Ketentuan.",
     "infoUsdSelfCustodial": "Penerimaan Dolar tidak tersedia sebagai opsi penerimaan default untuk akun non-kustodian."
   },
   "ThemeScreen": {
@@ -2754,7 +2753,7 @@
     "termsAndConditions": "Baca Syarat & Ketentuan",
     "learnMore": "Pelajari lebih lanjut tentang Akun Dolar",
     "headerSelfCustodial": "Tentang Akun Dolar Anda",
-    "bodySelfCustodial": "Dalam Mode Non-Kustodial, Akun Dolar Anda menggunakan stablecoin yang didukung, dirancang untuk mempertahankan nilai yang sama dalam satuan USD.",
+    "bodySelfCustodial": "Dalam Mode Non-Kustodial, Akun Dolar Anda disimpan dalam USDB, stablecoin yang diterbitkan oleh Brale dan dirancang untuk mempertahankan nilai yang sama dalam satuan USD. Tidak tersedia dalam Mode Incognito.",
     "learnMoreSelfCustodial": "Pelajari selengkapnya"
   },
   "SplashScreen": {
@@ -2795,7 +2794,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Tidak dapat mengambil biaya saat ini",
     "inactivity": "Tidak aktif >{months: number} bulan",
-    "usdPerMonth": "{amount: string}/bulan"
+    "usdPerMonth": "{amount: string}/bulan",
+    "inactivityRefund": "Jika kami mengenakan biaya ini, kami mengembalikannya sepenuhnya saat Anda memintanya ke {email: string}."
   },
   "TransactionLimitsScreen": {
     "receive": "Terima",
@@ -2991,7 +2991,7 @@
     "trialAccount": "Akun Percobaan",
     "blinkUser": "Pengguna Blink",
     "anonymous": "Anonim",
-    "anonymousUser": "Pengguna anonim",
+    "anonymousUser": "Pengguna Blink",
     "blinkToBlink": "Blink ke Blink",
     "transactionLimits": "Batas Transaksi",
     "feeRates": "Tarif biaya",
@@ -3073,8 +3073,6 @@
     "soon": "Segera hadir!",
     "submit": "Kirim",
     "success": "Berhasil!",
-    "dollarStablesats": "Dolar (Stablesats)",
-    "dollarStablecoin": "Dolar (Stablecoin)",
     "to": "Ke",
     "total": "Total",
     "transactions": "Transaksi",
@@ -3271,7 +3269,7 @@
     "firstName": "Nama Depan",
     "lastName": "Nama Belakang",
     "confirmNameContent": "Apakah ejaan nama Anda benar?\n\n{firstName: string} {lastName: string}\n\nHarus sesuai dengan nama di ID Anda.",
-    "requirements": "Meningkatkan akun Anda akan meningkatkan batas Anda dan memberikan fungsionalitas tambahan seperti transfer ke rekening bank di negara terpilih.\n\nAnda harus memberikan nama, ID yang dikeluarkan pemerintah, dan selfie. Kami akan memulai dengan nama Anda.",
+    "requirements": "Peningkatan level menaikkan batas Anda. Ketersediaannya bergantung pada negara tempat tinggal Anda.\n\nAnda memerlukan nama, kartu identitas resmi, dan selfie. Kita mulai dengan nama Anda.",
     "success": "Dokumen berhasil diterima dan akan diproses segera. Anda dapat kembali ke halaman ini untuk pembaruan status onboarding Anda.",
     "error": "Terjadi kesalahan dalam pengiriman dokumen Anda. Silakan hubungi dukungan jika masalah berlanjut.",
     "status": "Status onboarding Anda adalah: ",
@@ -3415,8 +3413,8 @@
       "statusNotActivated": "Belum diaktifkan",
       "statusPending": "Tertunda",
       "statusFailed": "Gagal",
-      "cardTypeVirtual": "Debit Visa virtual",
-      "cardTypePhysical": "Debit Visa fisik",
+      "cardTypeVirtual": "Kartu Visa virtual",
+      "cardTypePhysical": "Kartu Visa fisik",
       "authDescription": "Autentikasi untuk melihat detail kartu"
     },
     "CardStatements": {
@@ -3659,7 +3657,7 @@
         "cardManagement": "Manajemen kartu",
         "bullet1": "Kartu Anda saat ini akan dibekukan demi keamanan",
         "bullet2": "Kartu baru dengan nomor berbeda akan diterbitkan",
-        "bullet3": "Anda dapat membuka pembekuan jika menemukan kartu Anda nanti"
+        "bullet3": "Kartu Anda ketemu? Anda dapat membuka pembekuannya sampai permintaan dikirim"
       },
       "Delivery": {
         "title": "Pilih kecepatan pengiriman",
@@ -3771,11 +3769,8 @@
           "accountManager": {
             "title": "Manajer akun pribadi",
             "subtitle": "dan dukungan prioritas"
-          },
-          "onOffRamping": "Uang masuk dan keluar"
+          }
         },
-        "availableIn": "dalam {months} bulan",
-        "footnote": "Beberapa fitur akan tersedia dalam {months} bulan. Kartu siap hari ini.",
         "buttonText": "Lanjutkan"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3779,7 @@
           "subtitle": "Di Blink Orange",
           "paragraphs": {
             "body1": "Seseorang memikirkan Anda dan menyarankan agar kami mengundang Anda ke Blink Orange. Mungkin karena Anda adalah Bitcoiner yang luar biasa.",
-            "body2": "Blink Orange adalah tingkat pertama keanggotaan Blink untuk para Bitcoiner, hanya dengan undangan. Blink Card dan manajer akun pribadi Anda adalah dua layanan pertama yang kami tawarkan — sisanya sedang kami bangun hingga 2027."
+            "body2": "Blink Orange adalah tingkat pertama keanggotaan Blink untuk para Bitcoiner, hanya dengan undangan. Blink Card dan manajer akun pribadi Anda adalah dua layanan pertama yang kami tawarkan."
           }
         },
         "buttonText": "Ayo mulai"
@@ -3886,7 +3881,7 @@
           "cardTermsLinkText": "Ketentuan Kartu Blink"
         },
         "certifyAccuracy": "Saya menyatakan bahwa informasi yang saya berikan akurat dan bahwa saya akan mematuhi semua aturan dan persyaratan terkait Kartu Blink saya",
-        "acknowledgeSolicitation": "Saya mengakui bahwa mengajukan permohonan Kartu Blink bukan merupakan permintaan yang tidak sah"
+        "acknowledgeSolicitation": "Saya mengajukan permohonan secara sukarela dan atas inisiatif sendiri. Blink tidak meminta saya mengajukannya."
       },
       "CardPreapproved": {
         "title": "Blink Card Anda sudah siap!",
@@ -4125,7 +4120,7 @@
     "custodialLabel": "Kustodian",
     "selfCustodialLabel": "Non-kustodian",
     "custodialDescription": "Kami menyimpan dana atas nama Anda",
-    "selfCustodialDescription": "Hanya Anda yang dapat mengakses dana",
+    "selfCustodialDescription": "Anda memegang kuncinya. Blink tidak dapat mengakses dana Anda, atau memulihkannya jika Anda kehilangan frasa cadangan.",
     "continueButton": "Lanjutkan",
     "descriptionDefault": "Silakan pilih jenis Blink yang Anda inginkan.",
     "descriptionSelected": "Silakan pilih jenis akun.",
@@ -4141,7 +4136,7 @@
     "enhancedLabel": "Enhanced\nMode",
     "enhancedDescription": "Kami menggunakan regionmu untuk membuka layanan berharga yang tersedia di tempatmu.",
     "anonLabel": "Incognito\nMode",
-    "anonDescription": "Untuk privasi maksimal. Lebih sedikit fitur.",
+    "anonDescription": "Wilayah tidak diperiksa dan tidak disimpan. Tanpa alamat Lightning, Akun Dolar, atau transfer antarsaldo.",
     "continueButton": "Lanjutkan"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4197,7 @@
     "setupDescription": "Untuk mencegah akses yang tidak sah ke akun Anda, tambahkan otentikasi dua faktor sekarang.",
     "setAuthenticator": "Atur authenticator",
     "reminderTitle": "Tambahkan authenticator untuk melindungi dana Anda",
-    "reminderDescription": "Saldo Anda telah bertambah. Aplikasi authenticator menjaga akun Anda tetap aman, bahkan jika seseorang mendapatkan akses ke email atau ponsel Anda.",
+    "reminderDescription": "Aplikasi authenticator menambah perlindungan jika seseorang mendapatkan email atau nomor telepon Anda.",
     "modalReminder": "Jika Anda menutupnya sekarang, pastikan untuk mengaktifkannya sesegera mungkin.",
     "dismissTwoMore": "Anda dapat menutup ini dua kali lagi.",
     "dismissOneMore": "Anda dapat menutup ini satu kali lagi.",
@@ -4213,15 +4208,15 @@
     "protectionRequiredTitle": "Harap tambahkan perlindungan tambahan untuk tetap menggunakan Blink",
     "protectionRequiredBody": "Semakin banyak dana yang Anda miliki, semakin penting keamanan yang lebih baik. Harap tambahkan authenticator untuk terus menggunakan Blink.",
     "nonCustodialTitle": "Jika Anda tidak ingin mengatur otentikasi dua faktor",
-    "nonCustodialBody": "Pilihan lainnya adalah beralih ke non-kustodial. Maka Anda bertanggung jawab atas dana Anda sendiri."
+    "nonCustodialBody": "Pilihan lainnya adalah pindah ke akun non-kustodial. Maka Anda bertanggung jawab atas dana Anda sendiri, dan Blink tidak dapat memulihkannya jika Anda kehilangan frasa cadangan."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Lindungi dana Anda dengan authenticator",
     "introDescription": "Aplikasi authenticator membuat kode 6 digit baru setiap 30 detik.",
-    "takeoversTitle": "Mencegah pengambilalihan akun",
+    "takeoversTitle": "Membantu mencegah pengambilalihan akun",
     "takeoversDescription": "Kode hanya ada di ponsel Anda",
-    "stolenNumberTitle": "Tetap aman meski nomor Anda dicuri",
-    "stolenNumberDescription": "Meskipun seseorang berhasil mengakses email atau nomor telepon Anda, mereka tidak bisa masuk",
+    "stolenNumberTitle": "Menambah perlindungan jika nomor Anda dicuri",
+    "stolenNumberDescription": "Orang yang memegang nomor Anda tetap memerlukan kode Anda",
     "durationTitle": "Hanya sekitar 2 menit",
     "durationDescription": "Kami akan memandu Anda langkah demi langkah",
     "getStarted": "Mulai",
@@ -4397,7 +4392,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "Fitur non-kustodial sementara tidak tersedia. Dompet dan dana Anda tidak terpengaruh. Silakan coba lagi nanti."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4411,7 @@
     "hasFundsWarningHelper": "Untuk melanjutkan penghapusan, kosongkan akun Anda atau donasikan ke ekonomi sirkular.",
     "hasFundsWarningButton": "Kembali",
     "removalFailed": "Tidak dapat menghapus akun {identifier: string}. Silakan coba lagi.",
-    "removalIncomplete": "Tidak dapat menghapus akun {identifier: string} sepenuhnya. Hubungi {email: string} untuk bantuan."
+    "removalIncomplete": "Tidak dapat menghapus akun {identifier: string} sepenuhnya. Hubungi {email: string} untuk bantuan.",
+    "dangerZoneBulletBackupPhrase": "Simpan frasa cadangan Anda. Tanpanya, tidak ada yang dapat memulihkan akun ini"
   }
 }

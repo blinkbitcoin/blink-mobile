@@ -44,17 +44,17 @@ describe("KycAddressChoice", () => {
     const { getByRole, getByText, queryByText } = renderChoice({})
 
     expect(
-      getByRole("checkbox", { name: "Use KYC address as shipping address" }).props
+      getByRole("checkbox", { name: "Use my verified address for shipping" }).props
         .accessibilityState,
     ).toMatchObject({ checked: false })
     expect(getByText("address form")).toBeTruthy()
-    expect(queryByText("KYC address")).toBeNull()
+    expect(queryByText("Verified address")).toBeNull()
   })
 
   it("shows the KYC address instead of the form once it is chosen", () => {
     const { getByText, queryByText } = renderChoice({ isKycAddressUsed: true })
 
-    expect(getByText("KYC address")).toBeTruthy()
+    expect(getByText("Verified address")).toBeTruthy()
     expect(getByText("123 Main Street")).toBeTruthy()
     expect(queryByText("address form")).toBeNull()
   })
@@ -64,7 +64,7 @@ describe("KycAddressChoice", () => {
     const { getByRole } = renderChoice({ onToggle })
 
     fireEvent.press(
-      getByRole("checkbox", { name: "Use KYC address as shipping address" }),
+      getByRole("checkbox", { name: "Use my verified address for shipping" }),
     )
 
     expect(onToggle).toHaveBeenCalledTimes(1)

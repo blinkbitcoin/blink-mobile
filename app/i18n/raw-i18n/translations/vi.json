@@ -62,8 +62,7 @@
     "title": "Điều khoản và Điều kiện",
     "accept": "Chấp nhận",
     "termsAndConditions": "Xem Điều khoản và Điều kiện",
-    "prohibitedCountry": "Xem các quốc gia bị cấm",
-    "text": "Bằng cách nhấn 'Chấp nhận', bạn đồng ý với Điều khoản và Điều kiện của chúng tôi. Bạn cũng xác nhận rằng bạn không phải là cư dân hoặc công dân của một trong các quốc gia bị cấm."
+    "text": "Khi nhấn Chấp nhận, bạn đồng ý với Điều khoản và Điều kiện. Blink không khả dụng ở các khu vực bị hạn chế."
   },
   "SetAccountModal": {
     "title": "Thiết lập số dư mặc định",
@@ -2376,7 +2375,7 @@
     "sendAllBelowMinimum": "Sau khi trừ phí, số tiền còn lại để gửi thấp hơn mức tối thiểu {minAmount: string} của địa chỉ này.",
     "sendAllBalanceTooLow": "Số dư của bạn quá thấp để trả phí.",
     "paymentAlreadyAttempted": "Thanh toán đã được thử.\n\nNếu bạn muốn gửi lại khoản thanh toán này, hãy bắt đầu lại từ đầu.",
-    "paymentMayStillLand": "Vui lòng đợi một chút, giao dịch có thể sẽ sớm hoàn tất. Tiền của bạn sẽ đến nơi an toàn hoặc vẫn ở lại với bạn.",
+    "paymentMayStillLand": "Việc này đang mất nhiều thời gian hơn bình thường. Hãy kiểm tra các giao dịch của bạn trước khi gửi lại.",
     "slideConfirming": "Đang xác nhận...",
     "slideToSend": "Vuốt để Gửi",
     "calculatingFee": "Đang tính phí…",
@@ -2733,7 +2732,7 @@
     "title": "Nhận mặc định",
     "titleSelfCustodial": "Nhận mặc định",
     "infoBtc": "Số dư Bitcoin của bạn dùng để tích lũy sats, nơi giá trị USD biến động theo thị trường.",
-    "infoUsd": "Số dư Đô la của bạn được hỗ trợ bởi Stablesats — giữ Bitcoin được bảo hiểm để duy trì ổn định theo giá trị USD. Bạn luôn nắm giữ Bitcoin, nhưng giá trị đô la không thay đổi.",
+    "infoUsd": "Ở Chế độ lưu ký, Số dư Đô la của bạn hoạt động nhờ Stablesats. Số dư này được thiết kế để giữ nguyên giá trị tính theo USD. Xem các rủi ro trong Điều khoản và Điều kiện.",
     "infoUsdSelfCustodial": "Nhận Đô la không khả dụng làm tùy chọn nhận mặc định cho các tài khoản non-custodial."
   },
   "ThemeScreen": {
@@ -2754,7 +2753,7 @@
     "termsAndConditions": "Đọc các Điều khoản & Điều kiện",
     "learnMore": "Tìm hiểu thêm về Số dư Đô la",
     "headerSelfCustodial": "Về Số dư Đô la của bạn",
-    "bodySelfCustodial": "Ở Chế độ Không lưu ký, Số dư Đô la của bạn sử dụng các stablecoin được hỗ trợ, được thiết kế để duy trì cùng giá trị theo USD.",
+    "bodySelfCustodial": "Ở Chế độ không lưu ký, Số dư Đô la của bạn được giữ bằng USDB, một stablecoin do Brale phát hành và được thiết kế để giữ nguyên giá trị tính theo USD. Không khả dụng trong Chế độ Incognito.",
     "learnMoreSelfCustodial": "Tìm hiểu thêm"
   },
   "SplashScreen": {
@@ -2795,7 +2794,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Không thể lấy thông tin phí tại thời điểm này",
     "inactivity": "Không hoạt động >{months: number} tháng",
-    "usdPerMonth": "{amount: string}/tháng"
+    "usdPerMonth": "{amount: string}/tháng",
+    "inactivityRefund": "Nếu chúng tôi thu phí này, chúng tôi sẽ hoàn lại toàn bộ khi bạn yêu cầu qua {email: string}."
   },
   "TransactionLimitsScreen": {
     "receive": "Nhận",
@@ -2991,7 +2991,7 @@
     "trialAccount": "Tài khoản Dùng thử",
     "blinkUser": "Người dùng Blink",
     "anonymous": "Ẩn danh",
-    "anonymousUser": "Người dùng ẩn danh",
+    "anonymousUser": "Người dùng Blink",
     "blinkToBlink": "Blink tới Blink",
     "transactionLimits": "Giới hạn giao dịch",
     "feeRates": "Biểu phí",
@@ -3073,8 +3073,6 @@
     "soon": "Ra mắt sớm!",
     "submit": "Submit",
     "success": "Thành công!",
-    "dollarStablesats": "Đô la (Stablesats)",
-    "dollarStablecoin": "Đô la (Stablecoin)",
     "to": "Tới",
     "total": "Tổng cộng",
     "transactions": "Các giao dịch",
@@ -3271,7 +3269,7 @@
     "firstName": "First name",
     "lastName": "Last name",
     "confirmNameContent": "Is the spelling of your name correct?\n\n{firstName: string} {lastName: string}\n\nIt must match the name on your ID.",
-    "requirements": "Upgrading your account will increase your limits and give you additional functionality such as transfer to bank accounts in selected countries.\n\nYou will have to provide your name, a governement issued ID and a selfie. We'll start with your name.",
+    "requirements": "Nâng cấp sẽ tăng hạn mức của bạn. Khả năng sử dụng tùy thuộc vào quốc gia bạn cư trú.\n\nBạn sẽ cần tên, giấy tờ tùy thân do chính phủ cấp và ảnh selfie. Chúng ta sẽ bắt đầu với tên của bạn.",
     "success": "Documents has been successfully received and will be processed shortly. you can come back to this page to have an update on the status of your onboarding",
     "error": "There has been an error with the submission of your documents. You can contact the support is the problem persists.",
     "status": "Your onboarding status is: ",
@@ -3415,8 +3413,8 @@
       "statusNotActivated": "Chưa kích hoạt",
       "statusPending": "Đang chờ",
       "statusFailed": "Thất bại",
-      "cardTypeVirtual": "Thẻ ghi nợ Visa ảo",
-      "cardTypePhysical": "Thẻ ghi nợ Visa vật lý",
+      "cardTypeVirtual": "Thẻ Visa ảo",
+      "cardTypePhysical": "Thẻ Visa vật lý",
       "authDescription": "Xác thực để xem chi tiết thẻ"
     },
     "CardStatements": {
@@ -3659,7 +3657,7 @@
         "cardManagement": "Quản lý thẻ",
         "bullet1": "Thẻ hiện tại của bạn sẽ bị đóng băng vì lý do bảo mật",
         "bullet2": "Thẻ mới với số khác sẽ được phát hành",
-        "bullet3": "Bạn có thể mở đóng băng nếu tìm thấy thẻ sau này"
+        "bullet3": "Đã tìm thấy thẻ? Bạn có thể mở đóng băng cho đến khi gửi yêu cầu"
       },
       "Delivery": {
         "title": "Chọn tốc độ giao hàng",
@@ -3771,11 +3769,8 @@
           "accountManager": {
             "title": "Quản lý tài khoản cá nhân",
             "subtitle": "và hỗ trợ ưu tiên"
-          },
-          "onOffRamping": "Nạp và rút tiền"
+          }
         },
-        "availableIn": "trong {months} tháng",
-        "footnote": "Một số tính năng sẽ có trong vòng {months} tháng. Thẻ đã sẵn sàng ngay hôm nay.",
         "buttonText": "Tiếp tục"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3779,7 @@
           "subtitle": "Đến Blink Orange",
           "paragraphs": {
             "body1": "Ai đó đã nghĩ về bạn và đề xuất rằng chúng tôi nên mời bạn tham gia Blink Orange. Có lẽ vì bạn là một Bitcoiner tuyệt vời.",
-            "body2": "Blink Orange là cấp độ đầu tiên trong chương trình thành viên của Blink dành cho Bitcoiner, chỉ dành cho người được mời. Thẻ Blink và người quản lý tài khoản cá nhân của bạn là hai trong số những dịch vụ đầu tiên chúng tôi cung cấp — phần còn lại chúng tôi sẽ xây dựng đến năm 2027."
+            "body2": "Blink Orange là cấp độ đầu tiên trong chương trình thành viên của Blink dành cho Bitcoiner, chỉ dành cho người được mời. Thẻ Blink và người quản lý tài khoản cá nhân của bạn là hai trong số những dịch vụ đầu tiên chúng tôi cung cấp."
           }
         },
         "buttonText": "Bắt đầu nào"
@@ -3886,7 +3881,7 @@
           "cardTermsLinkText": "Điều khoản Thẻ Blink"
         },
         "certifyAccuracy": "Tôi xác nhận rằng thông tin tôi đã cung cấp là chính xác và tôi sẽ tuân thủ mọi quy tắc và yêu cầu liên quan đến Thẻ Blink của tôi",
-        "acknowledgeSolicitation": "Tôi thừa nhận rằng việc đăng ký Thẻ Blink không cấu thành hành vi chào mời trái phép"
+        "acknowledgeSolicitation": "Tôi tự nguyện đăng ký theo ý muốn của mình. Blink không mời chào tôi đăng ký."
       },
       "CardPreapproved": {
         "title": "Thẻ Blink của bạn đã sẵn sàng!",
@@ -4125,7 +4120,7 @@
     "custodialLabel": "Lưu ký",
     "selfCustodialLabel": "Phi lưu ký",
     "custodialDescription": "Chúng tôi giữ tiền thay mặt bạn",
-    "selfCustodialDescription": "Chỉ bạn mới có thể truy cập tiền",
+    "selfCustodialDescription": "Bạn giữ khóa. Blink không thể truy cập tiền của bạn, cũng không thể khôi phục nếu bạn làm mất cụm từ sao lưu.",
     "continueButton": "Tiếp tục",
     "descriptionDefault": "Vui lòng chọn loại Blink bạn muốn.",
     "descriptionSelected": "Vui lòng chọn loại tài khoản.",
@@ -4141,7 +4136,7 @@
     "enhancedLabel": "Enhanced\nChế độ",
     "enhancedDescription": "Chúng tôi dùng khu vực của bạn để mở khóa các dịch vụ giá trị có sẵn nơi bạn ở.",
     "anonLabel": "Incognito\nChế độ",
-    "anonDescription": "Để riêng tư tối đa. Ít tính năng hơn.",
+    "anonDescription": "Không kiểm tra và không lưu khu vực. Không có địa chỉ Lightning, Số dư Đô la hay chuyển tiền giữa các số dư.",
     "continueButton": "Tiếp tục"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4197,7 @@
     "setupDescription": "Để ngăn truy cập trái phép vào tài khoản của bạn, hãy thêm xác thực hai yếu tố ngay.",
     "setAuthenticator": "Thiết lập ứng dụng xác thực",
     "reminderTitle": "Thêm ứng dụng xác thực để bảo vệ tiền của bạn",
-    "reminderDescription": "Số dư của bạn đã tăng. Ứng dụng xác thực giúp tài khoản của bạn an toàn, ngay cả khi ai đó chiếm được email hoặc điện thoại của bạn.",
+    "reminderDescription": "Ứng dụng xác thực tăng thêm bảo vệ nếu ai đó có được email hoặc số điện thoại của bạn.",
     "modalReminder": "Nếu bạn bỏ qua bây giờ, hãy nhớ bật nó càng sớm càng tốt.",
     "dismissTwoMore": "Bạn có thể bỏ qua điều này thêm hai lần nữa.",
     "dismissOneMore": "Bạn có thể bỏ qua điều này thêm một lần nữa.",
@@ -4213,15 +4208,15 @@
     "protectionRequiredTitle": "Vui lòng thêm lớp bảo vệ bổ sung để tiếp tục sử dụng Blink",
     "protectionRequiredBody": "Bạn càng có nhiều tiền, bảo mật tốt hơn càng quan trọng. Vui lòng thêm ứng dụng xác thực để tiếp tục sử dụng Blink.",
     "nonCustodialTitle": "Nếu bạn không muốn thiết lập xác thực hai yếu tố",
-    "nonCustodialBody": "Lựa chọn khác là chuyển sang không lưu ký. Khi đó bạn tự chịu trách nhiệm về tiền của mình."
+    "nonCustodialBody": "Lựa chọn khác là chuyển sang tài khoản không lưu ký. Khi đó bạn tự chịu trách nhiệm về tiền của mình, và Blink không thể khôi phục nếu bạn làm mất cụm từ sao lưu."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Bảo vệ tiền của bạn bằng ứng dụng xác thực",
     "introDescription": "Ứng dụng xác thực tạo một mã 6 chữ số mới sau mỗi 30 giây.",
-    "takeoversTitle": "Ngăn chặn chiếm đoạt tài khoản",
+    "takeoversTitle": "Giúp ngăn việc chiếm đoạt tài khoản",
     "takeoversDescription": "Mã chỉ có trên điện thoại của bạn",
-    "stolenNumberTitle": "An toàn ngay cả khi số điện thoại bị đánh cắp",
-    "stolenNumberDescription": "Ngay cả khi ai đó truy cập được email hoặc số điện thoại của bạn, họ cũng không thể đăng nhập",
+    "stolenNumberTitle": "Tăng thêm bảo vệ nếu số của bạn bị đánh cắp",
+    "stolenNumberDescription": "Người có số của bạn vẫn sẽ cần mã của bạn",
     "durationTitle": "Chỉ mất khoảng 2 phút",
     "durationDescription": "Chúng tôi sẽ hướng dẫn bạn từng bước",
     "getStarted": "Bắt đầu",
@@ -4397,7 +4392,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "Các tính năng không lưu ký tạm thời không khả dụng. Ví và tiền của bạn không bị ảnh hưởng. Vui lòng thử lại sau."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4411,7 @@
     "hasFundsWarningHelper": "Để tiếp tục xóa, hãy làm trống tài khoản hoặc quyên góp cho các nền kinh tế tuần hoàn.",
     "hasFundsWarningButton": "Quay lại",
     "removalFailed": "Không thể xóa tài khoản {identifier: string}. Vui lòng thử lại.",
-    "removalIncomplete": "Không thể xóa hoàn toàn tài khoản {identifier: string}. Liên hệ {email: string} để được hỗ trợ."
+    "removalIncomplete": "Không thể xóa hoàn toàn tài khoản {identifier: string}. Liên hệ {email: string} để được hỗ trợ.",
+    "dangerZoneBulletBackupPhrase": "Hãy giữ cụm từ sao lưu của bạn. Nếu không có nó, không ai có thể khôi phục tài khoản này"
   }
 }

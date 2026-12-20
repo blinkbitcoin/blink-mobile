@@ -62,8 +62,7 @@
     "title": "ข้อกำหนดและเงื่อนไข",
     "accept": "ยอมรับ",
     "termsAndConditions": "ดูข้อกำหนดและเงื่อนไข",
-    "prohibitedCountry": "ดูรายชื่อประเทศที่ถูกจำกัด",
-    "text": "การกด 'ยอมรับ' หมายความว่าคุณยอมรับข้อกำหนดและเงื่อนไขของเรา และคุณยืนยันว่าไม่ได้เป็นผู้อยู่อาศัยหรือพลเมืองจากประเทศที่ถูกจำกัด"
+    "text": "การแตะยอมรับถือว่าคุณยอมรับข้อกำหนดและเงื่อนไข Blink ไม่เปิดให้บริการในภูมิภาคที่ถูกจำกัด"
   },
   "SetAccountModal": {
     "title": "ตั้งค่าบัญชีรับของคุณ",
@@ -2376,7 +2375,7 @@
     "sendAllBelowMinimum": "หลังหักค่าธรรมเนียม จำนวนเงินที่เหลือให้ส่งต่ำกว่าขั้นต่ำของที่อยู่นี้ซึ่งคือ {minAmount: string}",
     "sendAllBalanceTooLow": "ยอดคงเหลือของคุณน้อยเกินกว่าจะครอบคลุมค่าธรรมเนียม",
     "paymentAlreadyAttempted": "มีการพยายามชำระเงินแล้ว\n\nหากคุณต้องการส่งการชำระเงินนี้อีกครั้ง กรุณาเริ่มต้นใหม่",
-    "paymentMayStillLand": "รอสักครู่ น่าจะสำเร็จในไม่ช้า เงินของคุณจะถึงปลายทางอย่างปลอดภัยหรือยังอยู่กับคุณ",
+    "paymentMayStillLand": "ใช้เวลานานกว่าปกติ ตรวจสอบธุรกรรมของคุณก่อนส่งอีกครั้ง",
     "slideConfirming": "กำลังยืนยัน...",
     "slideToSend": "เลื่อนเพื่อส่ง",
     "calculatingFee": "กำลังคำนวณค่าธรรมเนียม…",
@@ -2733,7 +2732,7 @@
     "title": "Receive to",
     "titleSelfCustodial": "Receive to",
     "infoBtc": "บัญชีบิตคอยน์ ของคุณสำหรับสะสม sats ซึ่งมูลค่า USD เคลื่อนไหวตามตลาด",
-    "infoUsd": "บัญชีเงินดอลล่าร์ ของคุณขับเคลื่อนโดย Stablesats — เก็บ Bitcoin ที่ป้องกันความเสี่ยงเพื่อรักษาเสถียรภาพในมูลค่า USD คุณถือ Bitcoin ตลอดเวลา แต่มูลค่าดอลลาร์ไม่เปลี่ยนแปลง",
+    "infoUsd": "ในโหมดเก็บรักษาทรัพย์สิน บัญชีดอลลาร์ของคุณขับเคลื่อนด้วย Stablesats ซึ่งออกแบบมาเพื่อรักษามูลค่าเดิมในหน่วย USD ดูความเสี่ยงได้ในข้อกำหนดและเงื่อนไข",
     "infoUsdSelfCustodial": "การรับดอลลาร์ไม่สามารถใช้เป็นตัวเลือกการรับเริ่มต้นสำหรับบัญชีแบบ non-custodial ได้"
   },
   "ThemeScreen": {
@@ -2754,7 +2753,7 @@
     "termsAndConditions": "อ่านข้อกำหนดและเงื่อนไข",
     "learnMore": "เรียนรู้เพิ่มเติมเกี่ยวกับบัญชีดอลลาร์",
     "headerSelfCustodial": "เกี่ยวกับบัญชีดอลลาร์ของคุณ",
-    "bodySelfCustodial": "ในโหมดไม่เก็บรักษาทรัพย์สิน บัญชีดอลลาร์ของคุณใช้ stablecoins ที่รองรับ ซึ่งออกแบบมาเพื่อรักษามูลค่าให้คงที่ในรูป USD",
+    "bodySelfCustodial": "ในโหมดไม่เก็บรักษาทรัพย์สิน บัญชีดอลลาร์ของคุณเก็บเป็น USDB ซึ่งเป็น stablecoin ที่ออกโดย Brale และออกแบบมาเพื่อรักษามูลค่าเดิมในหน่วย USD ไม่สามารถใช้ได้ในโหมด Incognito",
     "learnMoreSelfCustodial": "เรียนรู้เพิ่มเติม"
   },
   "SplashScreen": {
@@ -2795,7 +2794,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "ไม่สามารถเรียกค่าธรรมเนียมได้ในขณะนี้",
     "inactivity": "ไม่มีการใช้งาน >{months: number} เดือน",
-    "usdPerMonth": "{amount: string}/เดือน"
+    "usdPerMonth": "{amount: string}/เดือน",
+    "inactivityRefund": "หากเราเรียกเก็บค่าธรรมเนียมนี้ เราจะคืนให้เต็มจำนวนเมื่อคุณแจ้งขอที่ {email: string}"
   },
   "TransactionLimitsScreen": {
     "receive": "รับเงิน",
@@ -2991,7 +2991,7 @@
     "trialAccount": "บัญชีทดลอง",
     "blinkUser": "ผู้ใช้ Blink",
     "anonymous": "นิรนาม",
-    "anonymousUser": "ผู้ใช้นิรนาม",
+    "anonymousUser": "ผู้ใช้ Blink",
     "blinkToBlink": "Blink ไปยัง Blink",
     "transactionLimits": "จำกัดธุรกรรม",
     "feeRates": "อัตราค่าธรรมเนียม",
@@ -3073,8 +3073,6 @@
     "soon": "เร็วๆนี้!",
     "submit": "Submit",
     "success": "สำเร็จ!",
-    "dollarStablesats": "ดอลลาร์ (Stablesats)",
-    "dollarStablecoin": "ดอลลาร์ (Stablecoin)",
     "to": "ถึง",
     "total": "รวม",
     "transactions": "ธุรกรรม",
@@ -3271,7 +3269,7 @@
     "firstName": "First name",
     "lastName": "Last name",
     "confirmNameContent": "Is the spelling of your name correct?\n\n{firstName: string} {lastName: string}\n\nIt must match the name on your ID.",
-    "requirements": "Upgrading your account will increase your limits and give you additional functionality such as transfer to bank accounts in selected countries.\n\nYou will have to provide your name, a governement issued ID and a selfie. We'll start with your name.",
+    "requirements": "การอัปเกรดจะเพิ่มวงเงินของคุณ การให้บริการขึ้นอยู่กับประเทศที่คุณพำนัก\n\nคุณต้องใช้ชื่อ บัตรประจำตัวที่ออกโดยรัฐ และเซลฟี เราจะเริ่มจากชื่อของคุณ",
     "success": "Documents has been successfully received and will be processed shortly. you can come back to this page to have an update on the status of your onboarding",
     "error": "There has been an error with the submission of your documents. You can contact the support is the problem persists.",
     "status": "Your onboarding status is: ",
@@ -3415,8 +3413,8 @@
       "statusNotActivated": "ยังไม่เปิดใช้งาน",
       "statusPending": "รอดำเนินการ",
       "statusFailed": "ล้มเหลว",
-      "cardTypeVirtual": "บัตรเดบิต Visa เสมือน",
-      "cardTypePhysical": "บัตรเดบิต Visa จริง",
+      "cardTypeVirtual": "บัตร Visa เสมือน",
+      "cardTypePhysical": "บัตร Visa จริง",
       "authDescription": "ยืนยันตัวตนเพื่อดูรายละเอียดบัตร"
     },
     "CardStatements": {
@@ -3659,7 +3657,7 @@
         "cardManagement": "การจัดการบัตร",
         "bullet1": "บัตรปัจจุบันของคุณจะถูกระงับเพื่อความปลอดภัย",
         "bullet2": "จะออกบัตรใหม่ที่มีหมายเลขต่างกัน",
-        "bullet3": "คุณสามารถปลดระงับได้หากพบบัตรในภายหลัง"
+        "bullet3": "พบบัตรแล้วใช่ไหม คุณยกเลิกการระงับได้จนกว่าจะส่งคำขอ"
       },
       "Delivery": {
         "title": "เลือกความเร็วในการจัดส่ง",
@@ -3771,11 +3769,8 @@
           "accountManager": {
             "title": "ผู้จัดการบัญชีส่วนตัว",
             "subtitle": "และการสนับสนุนแบบให้ความสำคัญเป็นพิเศษ"
-          },
-          "onOffRamping": "เงินเข้าและเงินออก"
+          }
         },
-        "availableIn": "ในอีก {months} เดือน",
-        "footnote": "ฟีเจอร์บางอย่างจะพร้อมใช้งานภายใน {months} เดือน บัตรพร้อมใช้วันนี้",
         "buttonText": "ดำเนินการต่อ"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3779,7 @@
           "subtitle": "สู่ Blink Orange",
           "paragraphs": {
             "body1": "มีคนนึกถึงคุณและแนะนำว่าเราควรเชิญคุณเข้าร่วม Blink Orange อาจเป็นเพราะคุณเป็นบิตคอยเนอร์ที่ยอดเยี่ยม",
-            "body2": "Blink Orange คือระดับแรกของสมาชิกภาพ Blink สำหรับบิตคอยเนอร์ โดยการเชิญเท่านั้น บัตร Blink และผู้จัดการบัญชีส่วนตัวของคุณคือสองบริการแรกที่เรานำเสนอ — ส่วนที่เหลือเรากำลังสร้างไปจนถึงปี 2027"
+            "body2": "Blink Orange คือระดับแรกของสมาชิกภาพ Blink สำหรับบิตคอยเนอร์ โดยการเชิญเท่านั้น บัตร Blink และผู้จัดการบัญชีส่วนตัวของคุณคือสองบริการแรกที่เรานำเสนอ"
           }
         },
         "buttonText": "ไปกันเลย"
@@ -3886,7 +3881,7 @@
           "cardTermsLinkText": "ข้อกำหนดบัตร Blink"
         },
         "certifyAccuracy": "ฉันรับรองว่าข้อมูลที่ให้ไว้ถูกต้อง และฉันจะปฏิบัติตามกฎและข้อกำหนดทั้งหมดที่เกี่ยวข้องกับบัตร Blink ของฉัน",
-        "acknowledgeSolicitation": "ฉันรับทราบว่าการสมัครบัตร Blink ไม่ถือเป็นการชักชวนที่ไม่ได้รับอนุญาต"
+        "acknowledgeSolicitation": "ฉันสมัครด้วยความสมัครใจและด้วยความคิดริเริ่มของตนเอง Blink ไม่ได้ชักชวนให้ฉันสมัคร"
       },
       "CardPreapproved": {
         "title": "บัตร Blink ของคุณพร้อมแล้ว!",
@@ -4125,7 +4120,7 @@
     "custodialLabel": "ควบคุมโดยผู้ดูแล",
     "selfCustodialLabel": "ควบคุมด้วยตัวเอง",
     "custodialDescription": "เราดูแลเงินทุนในนามของคุณ",
-    "selfCustodialDescription": "คุณเท่านั้นที่สามารถเข้าถึงเงินทุน",
+    "selfCustodialDescription": "คุณเป็นผู้ถือกุญแจ Blink ไม่สามารถเข้าถึงเงินของคุณ หรือกู้คืนเงินได้หากคุณทำวลีสำรองหาย",
     "continueButton": "ดำเนินการต่อ",
     "descriptionDefault": "กรุณาเลือกประเภท Blink ที่คุณต้องการ",
     "descriptionSelected": "กรุณาเลือกประเภทบัญชี",
@@ -4141,7 +4136,7 @@
     "enhancedLabel": "Enhanced\nโหมด",
     "enhancedDescription": "เราใช้ภูมิภาคของคุณเพื่อปลดล็อกบริการที่มีคุณค่าซึ่งใช้ได้ในที่ที่คุณอยู่",
     "anonLabel": "Incognito\nโหมด",
-    "anonDescription": "เพื่อความเป็นส่วนตัวสูงสุด ฟีเจอร์น้อยลง",
+    "anonDescription": "ไม่มีการตรวจสอบหรือจัดเก็บภูมิภาค ไม่มีที่อยู่ Lightning บัญชีดอลลาร์ หรือการโอนระหว่างยอดเงิน",
     "continueButton": "ดำเนินการต่อ"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4197,7 @@
     "setupDescription": "เพื่อป้องกันการเข้าถึงบัญชีของคุณโดยไม่ได้รับอนุญาต โปรดเพิ่มการยืนยันตัวตนสองขั้นตอนตอนนี้",
     "setAuthenticator": "ตั้งค่าแอปยืนยันตัวตน",
     "reminderTitle": "เพิ่มแอปยืนยันตัวตนเพื่อปกป้องเงินของคุณ",
-    "reminderDescription": "ยอดเงินของคุณเพิ่มขึ้นแล้ว แอปยืนยันตัวตนช่วยให้บัญชีของคุณปลอดภัย แม้จะมีคนเข้าถึงอีเมลหรือโทรศัพท์ของคุณได้",
+    "reminderDescription": "แอปยืนยันตัวตนช่วยเพิ่มการป้องกันหากมีคนเข้าถึงอีเมลหรือหมายเลขโทรศัพท์ของคุณ",
     "modalReminder": "หากคุณปิดตอนนี้ โปรดเปิดใช้งานโดยเร็วที่สุด",
     "dismissTwoMore": "คุณสามารถปิดได้อีกสองครั้ง",
     "dismissOneMore": "คุณสามารถปิดได้อีกหนึ่งครั้ง",
@@ -4213,15 +4208,15 @@
     "protectionRequiredTitle": "โปรดเพิ่มการป้องกันเพิ่มเติมเพื่อใช้งาน Blink ต่อ",
     "protectionRequiredBody": "ยิ่งคุณมีเงินมากเท่าไร ความปลอดภัยที่ดีกว่าก็ยิ่งสำคัญมากขึ้น โปรดเพิ่มแอปยืนยันตัวตนเพื่อใช้ Blink ต่อไป",
     "nonCustodialTitle": "หากคุณไม่ต้องการตั้งค่าการยืนยันตัวตนสองขั้นตอน",
-    "nonCustodialBody": "อีกทางเลือกหนึ่งคือย้ายไปใช้แบบไม่ฝากดูแล ซึ่งคุณจะต้องรับผิดชอบเงินของคุณเอง"
+    "nonCustodialBody": "อีกทางเลือกคือย้ายไปใช้บัญชีแบบไม่ฝากดูแล จากนั้นคุณต้องรับผิดชอบเงินของคุณเอง และ Blink ไม่สามารถกู้คืนเงินได้หากคุณทำวลีสำรองหาย"
   },
   "AuthenticatorOnboarding": {
     "introTitle": "ปกป้องเงินของคุณด้วยแอปยืนยันตัวตน",
     "introDescription": "แอปยืนยันตัวตนจะสร้างรหัส 6 หลักใหม่ทุก 30 วินาที",
-    "takeoversTitle": "ป้องกันการยึดบัญชี",
+    "takeoversTitle": "ช่วยป้องกันการยึดบัญชี",
     "takeoversDescription": "รหัสอยู่ในโทรศัพท์ของคุณเท่านั้น",
-    "stolenNumberTitle": "ปลอดภัยแม้หมายเลขของคุณจะถูกขโมย",
-    "stolenNumberDescription": "แม้จะมีคนเข้าถึงอีเมลหรือหมายเลขโทรศัพท์ของคุณได้ ก็ไม่สามารถเข้าสู่ระบบได้",
+    "stolenNumberTitle": "เพิ่มการป้องกันหากหมายเลขของคุณถูกขโมย",
+    "stolenNumberDescription": "ผู้ที่ได้หมายเลขของคุณไปยังต้องใช้รหัสของคุณ",
     "durationTitle": "ใช้เวลาประมาณ 2 นาที",
     "durationDescription": "เราจะแนะนำคุณทีละขั้นตอน",
     "getStarted": "เริ่มต้นใช้งาน",
@@ -4397,7 +4392,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "ฟีเจอร์แบบไม่ฝากดูแลไม่พร้อมใช้งานชั่วคราว กระเป๋าและเงินของคุณไม่ได้รับผลกระทบ โปรดลองอีกครั้งภายหลัง"
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4411,7 @@
     "hasFundsWarningHelper": "หากต้องการดำเนินการลบต่อ โปรดถอนเงินออกจากบัญชีของคุณหรือบริจาคให้กับ circular economies",
     "hasFundsWarningButton": "ย้อนกลับ",
     "removalFailed": "ไม่สามารถลบบัญชี {identifier: string} ได้ โปรดลองอีกครั้ง",
-    "removalIncomplete": "ไม่สามารถลบบัญชี {identifier: string} ได้ทั้งหมด โปรดติดต่อ {email: string} เพื่อขอความช่วยเหลือ"
+    "removalIncomplete": "ไม่สามารถลบบัญชี {identifier: string} ได้ทั้งหมด โปรดติดต่อ {email: string} เพื่อขอความช่วยเหลือ",
+    "dangerZoneBulletBackupPhrase": "เก็บวลีสำรองของคุณไว้ หากไม่มีวลีนี้ จะไม่มีใครกู้คืนบัญชีนี้ได้"
   }
 }

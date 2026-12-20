@@ -15,8 +15,7 @@ import { GaloyPrimaryButton } from "../atomic/galoy-primary-button"
 import { GaloySecondaryButton } from "../atomic/galoy-secondary-button"
 import CustomModal from "../custom-modal/custom-modal"
 
-const STABLESATS_LINK = "https://www.stablesats.com"
-const DOLLAR_ACCOUNT_LINK = "https://www.blink.sv/en/dollar-account"
+const DOLLAR_BALANCE_LINK = "https://www.blink.sv/dollar-balance"
 const TERMS_AND_CONDITIONS_LINK = "https://www.blink.sv/en/terms-conditions"
 
 type Variant = "custodial" | "selfCustodial"
@@ -97,7 +96,7 @@ const CustodialStablesatsModal: React.FC<InternalProps> = ({
 
             <GaloySecondaryButton
               title={LL.StablesatsModal.learnMore()}
-              onPress={() => Linking.openURL(STABLESATS_LINK)}
+              onPress={() => Linking.openURL(DOLLAR_BALANCE_LINK)}
             />
           </View>
         </ScrollView>
@@ -134,7 +133,7 @@ const SelfCustodialStablecoinsModal: React.FC<InternalProps> = ({
       primaryButtonTitle={LL.common.backHome()}
       primaryButtonOnPress={toggleModal}
       secondaryButtonTitle={LL.StablesatsModal.learnMoreSelfCustodial()}
-      secondaryButtonOnPress={() => Linking.openURL(DOLLAR_ACCOUNT_LINK)}
+      secondaryButtonOnPress={() => Linking.openURL(DOLLAR_BALANCE_LINK)}
     />
   )
 }

@@ -125,7 +125,7 @@ export const TIER_WORD_AGREEMENT: TierWordAgreement = {
  * that spells it any other way fails with a message naming this list — add the new
  * spelling here.
  */
-export const ONCHAIN_MARKERS = ["I-Onchain", "Onchain", "オンチェーン"]
+export const ONCHAIN_MARKERS = ["I-Onchain", "On-chain", "Onchain", "オンチェーン"]
 
 // The marker sits at one end of the label, so it is sliced off that end once rather
 // than removed wherever it appears.

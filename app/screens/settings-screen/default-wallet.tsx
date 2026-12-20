@@ -156,13 +156,13 @@ const CustodialDefaultWallet: React.FC = () => {
   const options: ReadonlyArray<WalletOption> = [
     {
       key: btcWalletId,
-      name: LL.common.bitcoin(),
+      name: LL.common.btcAccount(),
       isSelected: selectedWalletId === btcWalletId,
       onSelect: () => handleSetDefaultWallet(btcWalletId),
     },
     {
       key: usdWalletId,
-      name: LL.common.dollarStablesats(),
+      name: LL.common.usdAccount(),
       isSelected: selectedWalletId === usdWalletId,
       onSelect: () => handleSetDefaultWallet(usdWalletId),
     },
@@ -196,7 +196,7 @@ const SelfCustodialDefaultWallet: React.FC = () => {
   const options: ReadonlyArray<WalletOption> = [
     {
       key: WalletCurrency.Btc,
-      name: LL.common.bitcoin(),
+      name: LL.common.btcAccount(),
       isSelected: selectedCurrency === WalletCurrency.Btc,
       onSelect: () => {
         setDescriptionCurrency("BTC")
@@ -205,7 +205,7 @@ const SelfCustodialDefaultWallet: React.FC = () => {
     },
     {
       key: WalletCurrency.Usd,
-      name: LL.common.dollarStablecoin(),
+      name: LL.common.usdAccount(),
       isSelected: selectedCurrency === WalletCurrency.Usd,
       disabled: true,
       onSelect: () => setDescriptionCurrency("USD"),

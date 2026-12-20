@@ -62,8 +62,7 @@
     "title": "Termeni și condiții",
     "accept": "Accept",
     "termsAndConditions": "Vedeți Termeni și Condiții",
-    "prohibitedCountry": "Vedeți țările interzise",
-    "text": "Făcând clic pe „Accept”, sunteți de acord cu Termenii și condițiile noastre. De asemenea, sunteți de acord că nu sunteți rezident sau cetățean al uneia dintre țările interzise."
+    "text": "Atingând Accept, ești de acord cu Termenii și condițiile. Blink nu este disponibil în regiunile restricționate."
   },
   "SetAccountModal": {
     "title": "Configurează contul de primire",
@@ -2376,7 +2375,7 @@
     "sendAllBelowMinimum": "După taxă, suma rămasă de trimis este sub minimul acestei adrese, de {minAmount: string}.",
     "sendAllBalanceTooLow": "Soldul dumneavoastră este prea mic pentru a acoperi taxa.",
     "paymentAlreadyAttempted": "Plata deja încercată.\n\nDacă doriți să trimiteți din nou această plată, începeți de la zero.",
-    "paymentMayStillLand": "Așteptați puțin, probabil plata va reuși în curând. Banii dumneavoastră vor ajunge în siguranță sau vor rămâne la dumneavoastră.",
+    "paymentMayStillLand": "Durează mai mult decât de obicei. Verifică-ți tranzacțiile înainte să trimiți din nou.",
     "slideConfirming": "Confirmare...",
     "slideToSend": "Glisați pentru a trimite",
     "calculatingFee": "Se calculează taxa…",
@@ -2733,7 +2732,7 @@
     "title": "Primire implicită",
     "titleSelfCustodial": "Primire implicită",
     "infoBtc": "Cont Bitcoin-ul tău este pentru acumularea de sats, unde valoarea USD se mișcă cu piața.",
-    "infoUsd": "Cont Dolar-ul tău este alimentat de Stablesats — deține Bitcoin acoperit pentru a rămâne stabil în valoare USD. Mereu deții Bitcoin, dar valoarea în dolari nu se schimbă.",
+    "infoUsd": "În Modul Custodial, Contul tău Dolar funcționează cu Stablesats. Este conceput pentru a menține aceeași valoare în termeni USD. Vezi riscurile în Termeni și condiții.",
     "infoUsdSelfCustodial": "Primirea în dolari nu este disponibilă ca opțiune de primire implicită pentru conturile non-custodial."
   },
   "ThemeScreen": {
@@ -2754,7 +2753,7 @@
     "termsAndConditions": "Citiți Termenii și condițiile",
     "learnMore": "Află mai multe despre Contul Dolar",
     "headerSelfCustodial": "Despre Contul tău Dolar",
-    "bodySelfCustodial": "În Modul Non-Custodial, Contul tău Dolar utilizează stablecoins compatibile, concepute pentru a menține aceeași valoare în termeni USD.",
+    "bodySelfCustodial": "În Modul Non-Custodial, Contul tău Dolar este păstrat în USDB, un stablecoin emis de Brale și conceput pentru a menține aceeași valoare în termeni USD. Nu este disponibil în Modul Incognito.",
     "learnMoreSelfCustodial": "Află mai multe"
   },
   "SplashScreen": {
@@ -2795,7 +2794,8 @@
     "satAmount": "{amount: string} SAT",
     "error": "Nu se pot obține taxele în acest moment",
     "inactivity": "Inactivitate >{months: number} luni",
-    "usdPerMonth": "{amount: string}/lună"
+    "usdPerMonth": "{amount: string}/lună",
+    "inactivityRefund": "Dacă percepem acest comision, îl rambursăm integral când ceri asta la {email: string}."
   },
   "TransactionLimitsScreen": {
     "receive": "Primește",
@@ -2991,7 +2991,7 @@
     "trialAccount": "Cont de probă",
     "blinkUser": "Utilizator Blink",
     "anonymous": "Anonim",
-    "anonymousUser": "Utilizator anonim",
+    "anonymousUser": "Utilizator Blink",
     "blinkToBlink": "Blink la Blink",
     "transactionLimits": "Limite de tranzacționare",
     "feeRates": "Ratele taxelor",
@@ -3073,8 +3073,6 @@
     "soon": "În curând!",
     "submit": "Trimite",
     "success": "Success!",
-    "dollarStablesats": "Dolar (Stablesats)",
-    "dollarStablecoin": "Dolar (Stablecoin)",
     "to": "Către",
     "total": "Total",
     "transactions": "Tranzacții",
@@ -3271,7 +3269,7 @@
     "firstName": "Prenumele",
     "lastName": "Numele de familie",
     "confirmNameContent": "Este corectă ortografia numelui tău?\n\n{firstName: string} {lastName: string}\n\nTrebuie să corespundă numelui din actul dvs. de identitate.",
-    "requirements": "Upgrade-ul contului dvs. vă va crește limitele și vă va oferi funcționalități suplimentare, cum ar fi transferul în conturi bancare din țările selectate.\n\nVa trebui să furnizați numele dvs., un act de identitate emis de guvern și un selfie. Vom începe cu numele.",
+    "requirements": "Trecerea la nivelul următor îți crește limitele. Disponibilitatea depinde de țara în care locuiești.\n\nVei avea nevoie de numele tău, de un act de identitate oficial și de un selfie. Începem cu numele tău.",
     "success": "Documentele au fost primite cu succes și vor fi procesate în scurt timp. Puteți reveni la această pagină pentru a avea o actualizare a stării procesului dvs.",
     "error": "A apărut o eroare la depunerea documentelor. Puteți contacta asistența dacă problema persistă.",
     "status": "Starea dvs de înregistrare este:",
@@ -3415,8 +3413,8 @@
       "statusNotActivated": "Neactivat",
       "statusPending": "În așteptare",
       "statusFailed": "Eșuat",
-      "cardTypeVirtual": "Debit Visa virtual",
-      "cardTypePhysical": "Debit Visa fizic",
+      "cardTypeVirtual": "Card Visa virtual",
+      "cardTypePhysical": "Card Visa fizic",
       "authDescription": "Autentifică-te pentru a vedea detaliile cardului"
     },
     "CardStatements": {
@@ -3659,7 +3657,7 @@
         "cardManagement": "Gestionare card",
         "bullet1": "Cardul tău actual va fi înghețat pentru securitate",
         "bullet2": "Va fi emis un card nou cu numere diferite",
-        "bullet3": "Poți dezgheța dacă îți găsești cardul mai târziu"
+        "bullet3": "Ți-ai găsit cardul? Îl poți dezgheța până trimiți cererea"
       },
       "Delivery": {
         "title": "Alege viteza de livrare",
@@ -3771,11 +3769,8 @@
           "accountManager": {
             "title": "Manager de cont personal",
             "subtitle": "și asistență prioritară"
-          },
-          "onOffRamping": "Intrări și ieșiri de bani"
+          }
         },
-        "availableIn": "în {months} luni",
-        "footnote": "Unele funcții vor fi disponibile în cel mult {months} luni. Cardul este gata astăzi.",
         "buttonText": "Continuă"
       },
       "WelcomeOnboard": {
@@ -3784,7 +3779,7 @@
           "subtitle": "La Blink Orange",
           "paragraphs": {
             "body1": "Cineva s-a gândit la tine și a sugerat că ar trebui să te invităm la Blink Orange. Probabil pentru că ești un Bitcoiner grozav.",
-            "body2": "Blink Orange este primul nivel al calității de membru Blink pentru Bitcoineri, doar pe bază de invitație. Blink Card și managerul tău personal de cont sunt două dintre primele servicii pe care le oferim — restul îl construim până în 2027."
+            "body2": "Blink Orange este primul nivel al calității de membru Blink pentru Bitcoineri, doar pe bază de invitație. Blink Card și managerul tău personal de cont sunt două dintre primele servicii pe care le oferim."
           }
         },
         "buttonText": "Hai să mergem"
@@ -3886,7 +3881,7 @@
           "cardTermsLinkText": "Termenii cardului Blink"
         },
         "certifyAccuracy": "Certific că informațiile pe care le-am furnizat sunt exacte și că voi respecta toate regulile și cerințele legate de cardul meu Blink",
-        "acknowledgeSolicitation": "Recunosc că solicitarea cardului Blink nu constituie o solicitare neautorizată"
+        "acknowledgeSolicitation": "Depun cererea voluntar și din proprie inițiativă. Blink nu mi-a solicitat să o depun."
       },
       "CardPreapproved": {
         "title": "Blink Card-ul dumneavoastră este gata!",
@@ -4125,7 +4120,7 @@
     "custodialLabel": "Custodial",
     "selfCustodialLabel": "Non-custodial",
     "custodialDescription": "Noi păstrăm fondurile în numele dumneavoastră",
-    "selfCustodialDescription": "Doar dumneavoastră puteți accesa fondurile",
+    "selfCustodialDescription": "Tu deții cheile. Blink nu poate accesa fondurile tale și nici nu le poate recupera dacă îți pierzi fraza de backup.",
     "continueButton": "Continuă",
     "descriptionDefault": "Vă rugăm alegeți tipul preferat de Blink.",
     "descriptionSelected": "Vă rugăm alegeți tipul de cont.",
@@ -4141,7 +4136,7 @@
     "enhancedLabel": "Enhanced\nMod",
     "enhancedDescription": "Folosim regiunea ta pentru a debloca servicii valoroase disponibile acolo unde ești.",
     "anonLabel": "Incognito\nMod",
-    "anonDescription": "Pentru confidențialitate maximă. Mai puține funcții.",
+    "anonDescription": "Nu verificăm și nu păstrăm regiunea ta. Fără adresă Lightning, Cont Dolar sau transferuri între solduri.",
     "continueButton": "Continuă"
   },
   "UnsupportedRegionScreen": {
@@ -4202,7 +4197,7 @@
     "setupDescription": "Pentru a preveni accesul neautorizat la contul tău, adaugă acum autentificarea cu doi factori.",
     "setAuthenticator": "Configurează autentificatorul",
     "reminderTitle": "Adaugă un autentificator pentru a-ți proteja fondurile",
-    "reminderDescription": "Soldul tău a crescut. O aplicație de autentificare îți păstrează contul în siguranță, chiar dacă cineva pune mâna pe e-mailul sau pe telefonul tău.",
+    "reminderDescription": "O aplicație de autentificare adaugă protecție dacă cineva pune mâna pe e-mailul sau pe numărul tău de telefon.",
     "modalReminder": "Dacă respingi acum, asigură-te că o activezi cât mai curând.",
     "dismissTwoMore": "Mai poți respinge asta de două ori.",
     "dismissOneMore": "Mai poți respinge asta o singură dată.",
@@ -4213,15 +4208,15 @@
     "protectionRequiredTitle": "Te rugăm să adaugi protecție suplimentară pentru a folosi Blink în continuare",
     "protectionRequiredBody": "Cu cât ai mai multe fonduri, cu atât o securitate mai bună este mai importantă. Te rugăm să adaugi un autentificator pentru a continua să folosești Blink.",
     "nonCustodialTitle": "Dacă nu vrei să configurezi autentificarea cu doi factori",
-    "nonCustodialBody": "Cealaltă opțiune este să treci la non-custodial. Atunci ești responsabil pentru propriile fonduri."
+    "nonCustodialBody": "Cealaltă opțiune este să treci la un cont non-custodial. Atunci ești responsabil pentru propriile fonduri, iar Blink nu le poate recupera dacă îți pierzi fraza de backup."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "Protejează-ți fondurile cu un autentificator",
     "introDescription": "O aplicație de autentificare generează un cod nou din 6 cifre la fiecare 30 de secunde.",
-    "takeoversTitle": "Oprește preluarea contului",
+    "takeoversTitle": "Ajută la prevenirea preluării contului",
     "takeoversDescription": "Codul există doar pe telefonul tău",
-    "stolenNumberTitle": "Fii în siguranță chiar dacă îți este furat numărul",
-    "stolenNumberDescription": "Chiar dacă cineva intră în e-mailul tău sau îți preia numărul de telefon, nu se poate conecta",
+    "stolenNumberTitle": "Adaugă protecție dacă îți este furat numărul",
+    "stolenNumberDescription": "Cineva cu numărul tău ar avea în continuare nevoie de codul tău",
     "durationTitle": "Durează aproximativ 2 minute",
     "durationDescription": "Te ghidăm pas cu pas",
     "getStarted": "Începe",
@@ -4397,7 +4392,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "Temporarily unavailable",
-      "description": "Self-custodial wallet features are temporarily disabled. Your wallet and funds are safe. Please check back later."
+      "description": "Funcțiile non-custodial sunt temporar indisponibile. Portofelul și fondurile tale nu sunt afectate. Încearcă din nou mai târziu."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4411,7 @@
     "hasFundsWarningHelper": "Pentru a continua ștergerea, golește-ți contul sau donează către economii circulare.",
     "hasFundsWarningButton": "Înapoi",
     "removalFailed": "Contul {identifier: string} nu a putut fi eliminat. Încearcă din nou.",
-    "removalIncomplete": "Contul {identifier: string} nu a putut fi eliminat complet. Contactează {email: string} pentru ajutor."
+    "removalIncomplete": "Contul {identifier: string} nu a putut fi eliminat complet. Contactează {email: string} pentru ajutor.",
+    "dangerZoneBulletBackupPhrase": "Păstrează fraza de backup. Fără ea, nimeni nu poate restaura acest cont"
   }
 }

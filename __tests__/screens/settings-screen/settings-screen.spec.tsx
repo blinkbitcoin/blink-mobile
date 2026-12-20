@@ -668,7 +668,7 @@ describe("Settings Screen", () => {
     expect(screen.getByText("Move to non-custodial")).toBeTruthy()
   })
 
-  it("renders the Fee rates option", async () => {
+  it("renders the wallet fee schedule option", async () => {
     render(
       <ContextForScreen>
         <LoggedInWithUsername mock={mocksWithUsername} />
@@ -677,7 +677,7 @@ describe("Settings Screen", () => {
 
     await flushEffects()
 
-    expect(screen.getByText("Fee rates")).toBeTruthy()
+    expect(screen.getByText("Wallet fee schedule")).toBeTruthy()
   })
 
   it("does not render a standalone Recovery method group", async () => {

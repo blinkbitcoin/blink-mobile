@@ -42,11 +42,11 @@ describe("CardDetailsScreen", () => {
     expect(getByText("and priority support")).toBeTruthy()
   })
 
-  it("marks on/off ramping as coming later, with when it arrives", async () => {
-    const { getByText, getAllByText } = await renderScreen()
+  it("promises nothing that is not available yet", async () => {
+    const { queryByText } = await renderScreen()
 
-    expect(getByText("On/Off ramping")).toBeTruthy()
-    expect(getAllByText("in 12 months")).toHaveLength(1)
+    expect(queryByText("On/Off ramping")).toBeNull()
+    expect(queryByText(/months/)).toBeNull()
   })
 
   it("draws each service with the design's icon", async () => {
@@ -54,7 +54,6 @@ describe("CardDetailsScreen", () => {
 
     expect(getByTestId("icon-card")).toBeTruthy()
     expect(getByTestId("icon-headset")).toBeTruthy()
-    expect(getByTestId("icon-bitcoin")).toBeTruthy()
   })
 
   /** Business and virtual accounts are Builder services and up, not Blink Orange's. */
@@ -63,16 +62,6 @@ describe("CardDetailsScreen", () => {
 
     expect(queryByText("Business accounts")).toBeNull()
     expect(queryByText("Virtual accounts")).toBeNull()
-  })
-
-  it("explains the wait with the same number of months as the badges", async () => {
-    const { getByText } = await renderScreen()
-
-    expect(
-      getByText(
-        "Some features will be available within 12 months. The card is ready today.",
-      ),
-    ).toBeTruthy()
   })
 
   it("displays continue button", async () => {

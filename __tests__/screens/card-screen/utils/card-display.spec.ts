@@ -98,16 +98,16 @@ describe("card-display utils", () => {
 
   describe("formatCardType", () => {
     const mockLL = {
-      cardTypeVirtual: () => "Virtual Visa debit",
-      cardTypePhysical: () => "Physical Visa debit",
+      cardTypeVirtual: () => "Virtual Visa card",
+      cardTypePhysical: () => "Physical Visa card",
     }
 
     it("returns virtual label for Virtual type", () => {
-      expect(formatCardType(CardType.Virtual, mockLL)).toBe("Virtual Visa debit")
+      expect(formatCardType(CardType.Virtual, mockLL)).toBe("Virtual Visa card")
     })
 
     it("returns physical label for Physical type", () => {
-      expect(formatCardType(CardType.Physical, mockLL)).toBe("Physical Visa debit")
+      expect(formatCardType(CardType.Physical, mockLL)).toBe("Physical Visa card")
     })
   })
 

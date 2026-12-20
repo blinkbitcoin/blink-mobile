@@ -66,7 +66,7 @@ describe("CardVerifyIdentityScreen", () => {
     expect(getByText("Verify your identity")).toBeTruthy()
     expect(
       getByText(
-        "To activate your Blink Card, the card issuer must verify who you are (KYC). You will need:",
+        "To activate your Blink Card, the card issuer must verify who you are. You will need:",
       ),
     ).toBeTruthy()
   })
