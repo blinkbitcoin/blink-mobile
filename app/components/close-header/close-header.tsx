@@ -29,7 +29,7 @@ type CloseHeaderProps = {
  * The header route positions its items by the native bar's own rules, which differ
  * per platform and cannot be matched to a screen's padding. Owning the row is what
  * lets a flow sit its close control on the same margin as everything else on the
- * screen. The account migration and the card investment both draw theirs with this.
+ * screen. The account migration draws its own with this.
  */
 export const CloseHeader: React.FC<CloseHeaderProps> = ({
   onClose,

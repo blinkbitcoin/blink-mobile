@@ -326,18 +326,6 @@ export type RootStackParamList = {
   cardOnboardingWelcomeScreen: undefined
   cardOnboardingSubscribeScreen: undefined
   cardOnboardingVerifyIdentityScreen: undefined
-  cardOnboardingWelcomeInvestScreen: undefined
-  cardOnboardingSelectInvestScreen: undefined
-  cardOnboardingTermSheetScreen: { selectedAmountUsd: number }
-  cardOnboardingTransferInvestScreen: {
-    selectedAmountUsd: number
-    /** The satoshis the signed agreement names, carried from the signing step. It is what
-     *  the investor owes: the rate was fixed when they signed. */
-    settlementSats?: number
-  }
-  cardOnboardingInsufficientBalanceScreen: { selectedAmountUsd: number }
-  cardOnboardingDepositPendingScreen: undefined
-  cardOnboardingCompanyValuationScreen: undefined
   cardOnboardingPersonalInfoScreen: undefined
   cardOnboardingAcknowledgementScreen: CardApplicationAnswers
   cardOnboardingPreapprovedScreen: undefined
