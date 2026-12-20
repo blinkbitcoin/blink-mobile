@@ -62,6 +62,8 @@
     "stories:app-map": "node user-stories/adapter/app-map/main.mts",
     "stories:fixtures": "bash user-stories/adapter/fixtures/serve.sh",
     "stories:run": "story-contract run --config user-stories/story-contract.config.mts",
+    "stories:shards": "shard-runner plan --flows .maestro/stories --by family --shards 8",
+    "stories:run:sharded": "shard-runner run --flows .maestro/stories --by family",
     "stories:coverage": "mkdir -p user-stories/.cache && knip --reporter json --no-exit-code > user-stories/.cache/knip.json && story-contract coverage --config user-stories/story-contract.config.mts"
   },
   "dependencies": {
@@ -174,8 +176,9 @@
     "@babel/plugin-transform-export-namespace-from": "^7.29.15",
     "@babel/runtime": "^7.29.16",
     "@biomejs/biome": "2.6.9",
-    "@blinkbitcoin/app-tooling": "link:../shared-workflows-init-app/packages/app-tooling",
-    "@blinkbitcoin/story-contract": "link:../shared-workflows/packages/story-contract",
+    "@blinkbitcoin/app-tooling": "github:blinkbitcoin/shared-workflows#498a5ee4aea9886a5516436f7768bca1e1693c48&path:/packages/app-tooling",
+    "@blinkbitcoin/shard-runner": "github:blinkbitcoin/shared-workflows#498a5ee4aea9886a5516436f7768bca1e1693c48&path:/packages/shard-runner",
+    "@blinkbitcoin/story-contract": "github:blinkbitcoin/shared-workflows#498a5ee4aea9886a5516436f7768bca1e1693c48&path:/packages/story-contract",
     "@commitlint/cli": "21.2.4",
     "@commitlint/config-conventional": "21.2.4",
     "@graphql-codegen/add": "^8.0.0",
