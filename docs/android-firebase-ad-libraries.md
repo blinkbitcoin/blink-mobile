@@ -37,6 +37,17 @@ two gates:
 With both gates closed, no path reaches a missing class, with or without Play
 Services.
 
+This app is on `@react-native-firebase` 26.4.2: Firebase BoM 34.18.0, which
+pins `firebase-analytics` and `play-services-measurement` 23.2.0. For that
+version, steps 1 and 2 of the re-audit below were done from the Gradle cache:
+measurement 23.2.0 depends on the same ad libraries
+(`androidx.privacysandbox.ads:ads-adservices` and `-java` 1.1.0-beta11,
+`play-services-ads-identifier` 18.0.0) and on no other ad library, and the
+same four classes reference the excluded ones, from the same five methods as in
+23.0.0 (two of them renamed by obfuscation). That the gates in front of those
+methods are unchanged, and steps 3 and 4 (release APK, runtime logs), are still
+to be checked on a build.
+
 ## What breaks it
 
 Any of these needs the audit below before it ships:
@@ -81,11 +92,15 @@ misses it, so the check below reads the logs.
    ```bash
    aapt2 dump badging app-release.apk | grep -E "AD_ID|ADSERVICES|adservices"
    apkanalyzer dex packages --defined-only app-release.apk \
+     | grep -E '^[PC] ' \
      | grep -E "androidx.privacysandbox.ads|com.google.android.gms.ads.identifier"
    ```
 
    Both should print nothing. Use `--defined-only`: a plain search of the dex
-   finds the references R8 keeps and gives a false alarm.
+   finds the references R8 keeps and gives a false alarm. Keep only the package
+   (`P`) and class (`C`) rows too: Measurement's own methods and fields (`M`,
+   `F`) name `MeasurementManagerFutures` in their signatures, and those rows
+   match the pattern without any excluded class being shipped.
 
 4. **Runtime logs.** Install the release build on a device or emulator, then:
 
