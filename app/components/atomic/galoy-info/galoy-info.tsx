@@ -8,19 +8,14 @@ import { staticSurface } from "@app/rne-theme/surfaces"
 type GaloyInfoProps = {
   highlight?: boolean
   isWarning?: boolean
-  backgroundColor?: string
   children: ReactNode
 }
 
-export const GaloyInfo: React.FC<GaloyInfoProps> = ({
-  children,
-  isWarning,
-  backgroundColor,
-}) => {
+export const GaloyInfo: React.FC<GaloyInfoProps> = ({ children, isWarning }) => {
   const {
     theme: { colors },
   } = useTheme()
-  const styles = useStyles({ isWarning, backgroundColor })
+  const styles = useStyles({ isWarning })
 
   return (
     <View style={styles.container}>
@@ -40,7 +35,6 @@ export const GaloyInfo: React.FC<GaloyInfoProps> = ({
 
 type StyleProps = {
   isWarning?: boolean
-  backgroundColor?: string
 }
 
 const useStyles = makeStyles(({ colors }, props: StyleProps) => ({
@@ -57,7 +51,6 @@ const useStyles = makeStyles(({ colors }, props: StyleProps) => ({
     borderTopRightRadius: radius.default,
     borderBottomRightRadius: radius.default,
     ...staticSurface(colors),
-    ...(props.backgroundColor ? { backgroundColor: props.backgroundColor } : {}),
   },
   verticalLine: {
     width: 3,
