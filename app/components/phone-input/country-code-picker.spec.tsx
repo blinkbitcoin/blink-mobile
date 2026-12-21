@@ -8,12 +8,11 @@ const mockFlag = jest.fn();
 const mockOnOpen = jest.fn();
 
 /**
- * The library is stubbed on purpose. What broke in production is the props contract with
- * it: every flag prop used to arrive through `Component.defaultProps`, which React 19 no
- * longer applies to function components, so the flags disappeared without an error. These
- * assertions pin the props this component now sends, which is what has to stay true.
- * Rendering the real library instead would prove nothing, because under Jest those dead
- * defaults still resolve and the flag appears either way.
+ * The library is stubbed on purpose. What once broke in production is the props contract
+ * with it: in version 2 every flag prop arrived through `Component.defaultProps`, which
+ * React 19 no longer applies to function components, so the flags disappeared without an
+ * error. These assertions pin the props this component sends, so it never depends on the
+ * library's defaults again.
  */
 jest.mock('react-native-country-picker-modal', () => {
   const ReactActual = jest.requireActual('react');
@@ -72,7 +71,7 @@ describe('CountryCodePicker', () => {
     mockThemeMode.mockReturnValue('dark');
   });
 
-  it('asks the picker for the flags the library no longer defaults', async () => {
+  it('asks the picker for its flags explicitly', async () => {
     await renderPicker();
 
     const [pickerProps] = mockPicker.mock.calls[0];
