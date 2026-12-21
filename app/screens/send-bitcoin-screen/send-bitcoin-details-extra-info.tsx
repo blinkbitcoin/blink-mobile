@@ -38,7 +38,6 @@ export const SendBitcoinDetailsExtraInfo = ({
   return (
     <GaloyErrorBox
       errorMessage={message}
-      filled={false}
       centered
       announce
       onPress={onPress}

@@ -56,12 +56,11 @@ describe("SendBitcoinDetailsExtraInfo", () => {
     expect(screen.queryByText("Increase your limits")).toBeNull()
   })
 
-  it("draws the error as the centred, unfilled, announced line", () => {
+  it("draws the error as the centred, announced line", () => {
     renderInfo({ amountStatus: overBalance })
 
     expect(screen.UNSAFE_getByType(GaloyErrorBox).props).toMatchObject({
       errorMessage: "Exceeds available balance",
-      filled: false,
       centered: true,
       announce: true,
     })
