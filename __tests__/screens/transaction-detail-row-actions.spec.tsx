@@ -37,10 +37,6 @@ jest.mock("@app/components/icon-transactions", () => ({
   IconTransaction: () => null,
 }))
 
-jest.mock("@app/components/wallet-summary", () => ({
-  WalletSummary: () => null,
-}))
-
 jest.mock("@app/components/transaction-date", () => ({
   TransactionDate: () => null,
   formatDateForTransaction: () => "24 Jul 2024, 06:26",
@@ -83,21 +79,11 @@ jest.mock("@app/self-custodial/providers/wallet", () => ({
   useSelfCustodialWallet: () => ({ allTransactions: mockNoTransactions }),
 }))
 
-// Rows are found by their label, so the labels the spec presses get a copy.
+// Rows have test IDs of their own; only the buttons found by label get a copy.
 jest.mock("@app/i18n/i18n-react", () =>
   jest.requireActual("../helpers/transaction-detail-mocks").mockI18n({
-    "common.advanced": "advanced",
-    "common.preimageProofOfPayment": "preimage",
-    "common.paymentRequest": "payment-request",
-    "TransactionDetailScreen.transactionId": "transaction-id",
-    "TransactionDetailScreen.hash": "hash",
-    "TransactionDetailScreen.blinkInternalId": "internal-id",
-    "TransactionDetailScreen.sparkTransferId": "spark-transfer-id",
     "TransactionDetailScreen.openInExplorer": "open-in-explorer",
     "TransactionDetailScreen.openInDecoder": "open-in-decoder",
-    "TransactionDetailScreen.address": "bitcoin-address",
-    "TransactionDetailScreen.recipient": "recipient",
-    "TransactionDetailScreen.message": "message",
     "common.lightning": "Lightning",
   }),
 )
@@ -255,7 +241,7 @@ describe("TransactionDetailScreen row actions", () => {
         broadcastedOnChainTx(ONCHAIN_TX_HASH, ONCHAIN_ADDRESS),
       )
 
-      fireEvent.press(getByTestId("bitcoin-address"))
+      fireEvent.press(getByTestId("address"))
 
       expect(copiedContents()).toEqual([ONCHAIN_ADDRESS])
     })
@@ -263,7 +249,7 @@ describe("TransactionDetailScreen row actions", () => {
     it("leaves the Bitcoin address out when the payment has none", () => {
       const { queryByTestId } = renderExpanded(broadcastedOnChainTx(ONCHAIN_TX_HASH))
 
-      expect(queryByTestId("bitcoin-address")).toBeNull()
+      expect(queryByTestId("address")).toBeNull()
     })
   })
 

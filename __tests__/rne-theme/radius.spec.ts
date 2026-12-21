@@ -297,7 +297,8 @@ const TOKEN_CORNERS: Record<string, number> = {
   "app/screens/totp-screen/authenticator-apps-screen.tsx": 1,
   "app/screens/totp-screen/authenticator-intro-screen.tsx": 1,
   "app/screens/totp-screen/setup-key-backup-screen.tsx": 1,
-  "app/screens/transaction-detail-screen/transaction-detail-screen.tsx": 2,
+  "app/screens/transaction-detail-screen/advanced-details.tsx": 1,
+  "app/screens/transaction-detail-screen/detail-row.tsx": 1,
   "app/screens/unclaimed-deposits/unclaimed-deposits-screen.tsx": 3,
 }
 

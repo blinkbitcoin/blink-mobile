@@ -55,7 +55,7 @@ const STATIC_SURFACES: Record<string, number> = {
   "app/screens/settings-screen/self-custodial/account-fields.tsx": 1,
   "app/screens/totp-screen/authenticator-intro-screen.tsx": 1,
   "app/screens/totp-screen/authenticator-protected-screen.tsx": 1,
-  "app/screens/transaction-detail-screen/transaction-detail-screen.tsx": 1,
+  "app/screens/transaction-detail-screen/detail-row.tsx": 1,
 }
 
 const sourceFiles = (dir: string): string[] =>

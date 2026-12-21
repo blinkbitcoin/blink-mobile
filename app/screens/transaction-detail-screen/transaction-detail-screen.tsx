@@ -1,14 +1,12 @@
 import * as React from "react"
-import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from "react-native"
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { ScrollView } from "react-native-gesture-handler"
 import { type ViewShotRef } from "react-native-view-shot"
 import { useFragment } from "@apollo/client"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyIconButton } from "@app/components/atomic/galoy-icon-button"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { GaloyInfo } from "@app/components/atomic/galoy-info"
-import { IconTextButton } from "@app/components/icon-text-button"
 import { HiddenBalancePlaceholder } from "@app/components/hidden-balance-placeholder/hidden-balance-placeholder"
 import { NoteInput } from "@app/components/note-input"
 import { TransactionDate } from "@app/components/transaction-date"
@@ -38,14 +36,17 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { Screen } from "@app/components/screen"
-import { radius } from "@app/rne-theme/radius"
-import { staticSurface } from "@app/rne-theme/surfaces"
-import { cappedFontScale } from "@app/rne-theme/text-scaling"
 import type { RootStackParamList } from "../../navigation/stack-param-lists"
 import { testProps } from "@app/utils/testProps"
 import { toastShow } from "@app/utils/toast"
+import {
+  AdvancedDetails,
+  AdvancedDetailsValues,
+  hasAdvancedDetails,
+} from "./advanced-details"
+import { DetailHeader } from "./detail-header"
+import { DetailCard, DetailRow } from "./detail-row"
 import { formatTimeToMempool, timeToMempool } from "./format-time"
-import { middleCutToFit } from "./middle-cut"
 import { TransactionReceipt } from "./transaction-receipt"
 import {
   canShareReceipt,
@@ -54,69 +55,6 @@ import {
   shareUnavailableMessage,
   showsMessage,
 } from "./transaction-receipt-content"
-
-type RowProps = {
-  label: string
-  value?: string | null | JSX.Element
-  /** Tapping anywhere on the row copies its value. */
-  onCopy?: () => void
-  /**
-   * Hashes, invoices, IDs and addresses: a size down, on one line with the middle cut,
-   * and the copy icon after it. The copy still holds the whole value.
-   */
-  technical?: boolean
-}
-
-/** The `p4` size technical values are set in */
-const TECHNICAL_FONT_SIZE = 12
-
-/** A label/value line in a details card. */
-const Row = ({ label, value, onCopy, technical }: RowProps) => {
-  const styles = useStyles()
-  const {
-    theme: { colors },
-  } = useTheme()
-  const [valueWidth, setValueWidth] = React.useState(0)
-  const shownValue =
-    technical && typeof value === "string"
-      ? middleCutToFit({
-          value,
-          width: valueWidth,
-          fontSize: TECHNICAL_FONT_SIZE * cappedFontScale(),
-        })
-      : value
-
-  return (
-    <Pressable
-      style={({ pressed }) => [
-        styles.row,
-        technical && styles.rowTechnical,
-        pressed && styles.rowPressed,
-      ]}
-      disabled={!onCopy}
-      onPress={onCopy}
-      accessibilityRole={onCopy ? "button" : undefined}
-      testID={label}
-    >
-      <Text type="p3" color={colors.textSecondary} style={styles.rowLabel}>
-        {label}
-      </Text>
-      <Text
-        type={technical ? "p4" : "p3"}
-        bold
-        style={styles.rowValue}
-        numberOfLines={technical ? 1 : undefined}
-        ellipsizeMode={technical ? "middle" : undefined}
-        onLayout={
-          technical ? (event) => setValueWidth(event.nativeEvent.layout.width) : undefined
-        }
-      >
-        {shownValue}
-      </Text>
-      {technical ? <GaloyIcon name="copy-paste" size={14} color={colors.accent} /> : null}
-    </Pressable>
-  )
-}
 
 /** The Type row: the rail the payment settled on, in the user's language. */
 export const typeDisplay = (
@@ -143,7 +81,6 @@ type Props = {
 }
 
 const NOTE_TO_SELF_MAX_LENGTH = 140
-const LIGHTNING_DECODER_URL = "https://dev.blink.sv/decode?invoice="
 const EMPTY_VALUE = "-"
 
 export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
@@ -157,7 +94,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef)
   // Not saved yet: the note to self lives only while the screen is open
   const [noteToSelf, setNoteToSelf] = React.useState("")
-  const [advancedOpen, setAdvancedOpen] = React.useState(false)
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const { hideAmount, toggleHideAmount } = useHideAmount()
@@ -171,9 +107,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
   // Back steps back one screen; Close leaves the whole stack for Home
   const closeToHome = () => navigation.popToTop()
-
-  const viewInLightningDecoder = (invoice: string): Promise<Linking> =>
-    Linking.openURL(LIGHTNING_DECODER_URL + invoice)
 
   const { data: tx } = useFragment<TransactionFragment>({
     fragment: TransactionFragmentDoc,
@@ -291,30 +224,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     return (
       <Screen unsafe preset="fixed">
         <View style={[styles.outerContainer, { paddingBottom: insets.bottom }]}>
-          <View style={[styles.amountDetailsContainer, { paddingTop: insets.top }]}>
-            <View accessible={false} style={styles.closeIconContainer}>
-              <Pressable
-                {...testProps("transaction-detail-back")}
-                style={styles.backButton}
-                onPress={navigation.goBack}
-                accessibilityRole="button"
-                accessibilityLabel={LL.common.back()}
-              >
-                <GaloyIcon
-                  name="arrow-left"
-                  size={24}
-                  weight="bold"
-                  color={colors.textOnBackground}
-                />
-              </Pressable>
-              <GaloyIconButton
-                name="close"
-                onPress={closeToHome}
-                iconOnly={true}
-                size={"large"}
-              />
-            </View>
-          </View>
           <View style={styles.resolveContainer}>
             {resolving ? (
               <>
@@ -336,6 +245,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               </>
             )}
           </View>
+          <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
         </View>
       </Screen>
     )
@@ -437,8 +347,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     })
   }
 
-  const copyRow = (type: string, content: string) => () =>
-    handleCopyToClipboard({ content, type })
+  const copy = (type: string, content: string) => handleCopyToClipboard({ content, type })
+  const copyRow = (type: string, content: string) => () => copy(type, content)
 
   let spendOrReceiveText = ""
   if (isReceive) {
@@ -505,22 +415,21 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const showShareUnavailable = () =>
     toastShow({ message: shareUnavailable, LL, type: "warning" })
 
-  const hasAdvanced = Boolean(
-    onChainAddress ||
-      transactionHash ||
-      sparkTransferId ||
-      paymentHash ||
-      preImage ||
-      paymentRequest ||
-      internalId,
-  )
-
-  // The Bitcoin transaction first; a Spark transfer only when there is none
-  const explorerUrl = transactionHash
-    ? galoyInstance.blockExplorer + transactionHash
-    : sparkTransferId
-      ? galoyInstance.sparkExplorer + sparkTransferId
-      : ""
+  const advanced: AdvancedDetailsValues = {
+    onChainAddress,
+    transactionHash,
+    sparkTransferId,
+    paymentHash,
+    preImage,
+    paymentRequest,
+    internalId,
+    // The Bitcoin transaction first; a Spark transfer only when there is none
+    explorerUrl: transactionHash
+      ? galoyInstance.blockExplorer + transactionHash
+      : sparkTransferId
+        ? galoyInstance.sparkExplorer + sparkTransferId
+        : "",
+  }
 
   return (
     <Screen unsafe preset="fixed">
@@ -601,8 +510,9 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               </GaloyInfo>
             )}
 
-            <View style={styles.card}>
-              <Row
+            <DetailCard>
+              <DetailRow
+                testID={isReceive ? "received-to" : "sent-from"}
                 label={
                   isReceive
                     ? LL.TransactionDetailScreen.receivedTo()
@@ -614,8 +524,9 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                     : LL.common.usdAccount()
                 }
               />
-              <Row label={LL.common.type()} value={typeText} />
-              <Row
+              <DetailRow testID="type" label={LL.common.type()} value={typeText} />
+              <DetailRow
+                testID="time"
                 label={LL.TransactionDetailScreen.time()}
                 value={
                   <TransactionDate
@@ -625,9 +536,12 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                   />
                 }
               />
-              {showFee && <Row label={feeLabel} value={formattedFeeText} />}
+              {showFee && (
+                <DetailRow testID="fee" label={feeLabel} value={formattedFeeText} />
+              )}
               {counterParty ? (
-                <Row
+                <DetailRow
+                  testID={isReceive ? "sender" : "recipient"}
                   label={
                     isReceive
                       ? LL.TransactionDetailScreen.sender()
@@ -645,7 +559,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               {/* Off chain it is always shown; a payment without one reads "-" and
                   copies nothing */}
               {showMessage ? (
-                <Row
+                <DetailRow
+                  testID="message"
                   label={LL.TransactionDetailScreen.message()}
                   value={message || EMPTY_VALUE}
                   onCopy={
@@ -655,7 +570,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                   }
                 />
               ) : null}
-            </View>
+            </DetailCard>
 
             <NoteInput
               value={noteToSelf}
@@ -674,108 +589,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             />
           </View>
 
-          {hasAdvanced && (
-            <Pressable
-              style={styles.advancedToggle}
-              onPress={() => setAdvancedOpen((open) => !open)}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: advancedOpen }}
-              {...testProps(LL.common.advanced())}
-            >
-              <GaloyIcon
-                name={advancedOpen ? "caret-down" : "caret-right"}
-                size={16}
-                color={colors.textOnBackground}
-              />
-              <Text type="p3">{LL.common.advanced()}</Text>
-            </Pressable>
-          )}
-
-          {hasAdvanced && advancedOpen && (
-            <>
-              <View style={styles.card}>
-                {onChainAddress ? (
-                  <Row
-                    technical
-                    label={LL.TransactionDetailScreen.address()}
-                    value={onChainAddress}
-                    onCopy={copyRow(LL.TransactionDetailScreen.address(), onChainAddress)}
-                  />
-                ) : null}
-                {transactionHash ? (
-                  <Row
-                    technical
-                    label={LL.TransactionDetailScreen.transactionId()}
-                    value={transactionHash}
-                    onCopy={copyRow(
-                      LL.TransactionDetailScreen.transactionId(),
-                      transactionHash,
-                    )}
-                  />
-                ) : null}
-                {sparkTransferId ? (
-                  <Row
-                    technical
-                    label={LL.TransactionDetailScreen.sparkTransferId()}
-                    value={sparkTransferId}
-                    onCopy={copyRow(
-                      LL.TransactionDetailScreen.sparkTransferId(),
-                      sparkTransferId,
-                    )}
-                  />
-                ) : null}
-                {paymentHash ? (
-                  <Row
-                    technical
-                    label={LL.TransactionDetailScreen.hash()}
-                    value={paymentHash}
-                    onCopy={copyRow(LL.TransactionDetailScreen.hash(), paymentHash)}
-                  />
-                ) : null}
-                {preImage ? (
-                  <Row
-                    technical
-                    label={LL.common.preimageProofOfPayment()}
-                    value={preImage}
-                    onCopy={copyRow(LL.common.preimageProofOfPayment(), preImage)}
-                  />
-                ) : null}
-                {paymentRequest ? (
-                  <Row
-                    technical
-                    label={LL.common.paymentRequest()}
-                    value={paymentRequest}
-                    onCopy={copyRow(LL.common.paymentRequest(), paymentRequest)}
-                  />
-                ) : null}
-                {internalId ? (
-                  <Row
-                    technical
-                    label={LL.TransactionDetailScreen.blinkInternalId()}
-                    value={internalId}
-                    onCopy={copyRow(
-                      LL.TransactionDetailScreen.blinkInternalId(),
-                      internalId,
-                    )}
-                  />
-                ) : null}
-              </View>
-              {explorerUrl ? (
-                <IconTextButton
-                  icon="arrow-square-out"
-                  label={LL.TransactionDetailScreen.openInExplorer()}
-                  onPress={() => Linking.openURL(explorerUrl)}
-                  style={styles.linkButton}
-                />
-              ) : paymentRequest ? (
-                <IconTextButton
-                  icon="arrow-square-out"
-                  label={LL.TransactionDetailScreen.openInDecoder()}
-                  onPress={() => viewInLightningDecoder(paymentRequest)}
-                  style={styles.linkButton}
-                />
-              ) : null}
-            </>
+          {hasAdvancedDetails(advanced) && (
+            <AdvancedDetails {...advanced} onCopy={copy} />
           )}
         </ScrollView>
 
@@ -805,61 +620,13 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             screen and only while the capture runs. */}
         {isTakingScreenshot && <TransactionReceipt ref={viewRef} {...receipt} />}
 
-        {/* Centred on the close button. */}
-        <Pressable
-          {...testProps("transaction-detail-back")}
-          style={[styles.backButton, styles.backButtonFloating, { top: insets.top + 8 }]}
-          onPress={navigation.goBack}
-          accessibilityRole="button"
-          accessibilityLabel={LL.common.back()}
-        >
-          <GaloyIcon
-            name="arrow-left"
-            size={24}
-            weight="bold"
-            color={colors.textOnBackground}
-          />
-        </Pressable>
-
-        <View style={[styles.closeButton, { top: insets.top + 14 }]}>
-          <GaloyIconButton
-            name="close"
-            size="medium"
-            backgroundColor={colors.surfaceInteractive}
-            onPress={closeToHome}
-          />
-        </View>
+        <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
       </View>
     </Screen>
   )
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  closeIconContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingRight: 10,
-  },
-
-  /** Figma header `icon-left`: arrow-back with 11/12/11/14 padding. */
-  backButton: {
-    paddingTop: 11,
-    paddingRight: 12,
-    paddingBottom: 11,
-    paddingLeft: 14,
-  },
-
-  closeButton: {
-    position: "absolute",
-    right: 20,
-  },
-
-  backButtonFloating: {
-    position: "absolute",
-    left: 0,
-  },
-
   outerContainer: {
     flex: 1,
   },
@@ -926,51 +693,6 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingRight: 10,
   },
 
-  card: {
-    ...staticSurface(colors),
-    borderRadius: radius.default,
-    padding: 14,
-    gap: 14,
-  },
-
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-
-  /** Figma's copyable rows space the label, value and icon 10 apart. */
-  rowTechnical: {
-    alignItems: "flex-start",
-    gap: 10,
-  },
-
-  rowPressed: {
-    opacity: 0.6,
-  },
-
-  rowLabel: {
-    flex: 1,
-    maxWidth: 100,
-  },
-
-  rowValue: {
-    flex: 1,
-    textAlign: "right",
-  },
-
-  linkButton: {
-    borderRadius: radius.default,
-    paddingHorizontal: 20,
-  },
-
-  advancedToggle: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: 5,
-  },
-
   buttonGroup: {
     paddingHorizontal: 20,
     paddingTop: 10,
@@ -987,9 +709,5 @@ const useStyles = makeStyles(({ colors }) => ({
 
   resolveText: {
     textAlign: "center",
-  },
-
-  amountDetailsContainer: {
-    backgroundColor: colors.surfaceInteractive,
   },
 }))
