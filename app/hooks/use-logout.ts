@@ -145,7 +145,7 @@ const useLogout = () => {
             /** Asked before anything is erased, so that nothing sits between
              *  the erasures below for a kill to land on. */
             isLockOwed = await isAppLockStillOwed();
-            await AsyncStorage.multiRemove([SCHEMA_VERSION_KEY, CACHE_OWNER_KEY]);
+            await AsyncStorage.removeMany([SCHEMA_VERSION_KEY, CACHE_OWNER_KEY]);
             areSavedSessionsErased = await KeyStoreWrapper.removeSessionProfiles();
           }
           const isActiveTokenErased = await clearToken();

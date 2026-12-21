@@ -101,6 +101,8 @@ const config: Config = {
       '|@react-native-firebase' +
       '|@react-native-firebase/auth' +
       '|@react-native' +
+      // async-storage 3 ships its Jest mock as an ES module only
+      '|@react-native-async-storage' +
       '|@react-navigation' +
       '|react-native-animatable' +
       '|react-native-secure-key-store' +

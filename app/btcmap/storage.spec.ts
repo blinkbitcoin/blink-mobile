@@ -1,7 +1,7 @@
 // The real in-memory mock, not a hand-stubbed pair of methods: the chunking this
-// covers leans on multiGet/multiSet/multiRemove behaving like the store does.
+// covers leans on getMany/setMany/removeMany behaving like the store does.
 jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+  jest.requireActual('@react-native-async-storage/async-storage/jest'),
 );
 
 import { readSnapshot, writeSnapshot, writeSyncMarkers } from '@app/btcmap/storage';
