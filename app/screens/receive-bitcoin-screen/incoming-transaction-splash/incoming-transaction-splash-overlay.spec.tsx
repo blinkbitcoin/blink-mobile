@@ -31,7 +31,7 @@ jest.mock('react-native-reanimated', () => ({
       fn(...args),
 }));
 
-jest.mock('@shopify/react-native-skia', () => ({
+jest.mock('react-native-skia', () => ({
   Canvas: () => null,
   Rect: () => null,
   RadialGradient: () => null,
