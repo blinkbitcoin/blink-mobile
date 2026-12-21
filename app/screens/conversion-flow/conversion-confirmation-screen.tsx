@@ -25,6 +25,7 @@ import { ConversionFeeRow } from "./conversion-fee-row"
 import { useSelfCustodialConversion } from "./hooks"
 
 import { Screen } from "@app/components/screen"
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { CurrencyPill, useEqualPillWidth } from "@app/components/atomic/currency-pill"
 import GaloySliderButton from "@app/components/atomic/galoy-slider-button/galoy-slider-button"
@@ -265,7 +266,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
         </View>
         {visibleErrorMessage && (
           <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>{visibleErrorMessage}</Text>
+            <GaloyErrorBox errorMessage={visibleErrorMessage} centered announce />
           </View>
         )}
       </ScrollView>
@@ -322,11 +323,8 @@ const useStyles = makeStyles(({ colors }) => ({
     fontFamily: fonts.regular,
   },
   errorContainer: {
+    marginHorizontal: 20,
     marginBottom: 10,
-  },
-  errorText: {
-    color: colors.error,
-    textAlign: "center",
   },
   fromFieldContainer: {
     flexDirection: "row",

@@ -20,6 +20,7 @@ import {
   formatCoordinates,
 } from "@app/btcmap"
 import { radius } from "@app/rne-theme/radius"
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { BottomSheet } from "@app/components/bottom-sheet"
@@ -246,11 +247,10 @@ export const AddPlacePanel: React.FC<Props> = ({
       footer={
         <>
           {error && step === "category" ? (
-            <View style={styles.error} accessibilityLiveRegion="polite">
-              <GaloyIcon name="warning-circle" size={14} color={colors.error} />
-              <Text testID="place-submission-error" style={styles.errorText}>
-                {error}
-              </Text>
+            // Above the button rather than by the fields: what failed is the send,
+            // and the button is where the eye already is when it does.
+            <View testID="place-submission-error">
+              <GaloyErrorBox errorMessage={error} announce />
             </View>
           ) : null}
           {step === "details" ? (
@@ -504,18 +504,5 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     // is open, so there is nothing below it left to clear this.
     paddingBottom: 20 + bottomInset,
     rowGap: 10,
-  },
-  // Above the button rather than by the fields: what failed is the send, and
-  // the button is where the eye already is when it does.
-  error: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    columnGap: 8,
-  },
-  errorText: {
-    flex: 1,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.error,
   },
 }))

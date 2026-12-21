@@ -4,6 +4,7 @@ import { ActivityIndicator, TouchableOpacity, View } from "react-native"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { radius } from "@app/rne-theme/radius"
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { useClipboard } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
@@ -89,9 +90,9 @@ export const AccountFields: React.FC = () => {
 
   if (error) {
     return (
-      <Text style={styles.errorText} {...testProps("account-info-error")}>
-        {LL.SettingsScreen.AccountInformation.loadError()}
-      </Text>
+      <View {...testProps("account-info-error")}>
+        <GaloyErrorBox errorMessage={LL.SettingsScreen.AccountInformation.loadError()} />
+      </View>
     )
   }
 
@@ -125,11 +126,6 @@ const useStyles = makeStyles(({ colors }) => ({
   loadingContainer: {
     paddingVertical: 24,
     alignItems: "center",
-  },
-  errorText: {
-    color: colors.error,
-    fontSize: 14,
-    lineHeight: 20,
   },
   fieldGroup: {
     gap: groupTitleGap,

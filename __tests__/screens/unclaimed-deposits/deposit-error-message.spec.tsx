@@ -89,6 +89,17 @@ describe("DepositErrorMessage", () => {
     })
   })
 
+  it("draws an error in the error token", () => {
+    const { getByText } = renderWith({
+      ...baseDeposit,
+      errorReason: DepositErrorReason.MissingUtxo,
+    })
+
+    expect(getByText("Deposit no longer available on network")).toHaveStyle({
+      color: light.error,
+    })
+  })
+
   it("shows the missing-utxo error", () => {
     const { getByText } = renderWith({
       ...baseDeposit,

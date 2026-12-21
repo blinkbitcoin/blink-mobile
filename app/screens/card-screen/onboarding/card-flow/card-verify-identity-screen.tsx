@@ -4,6 +4,7 @@ import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/n
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { Divider, makeStyles, Text, useTheme } from "@rn-vui/themed"
 
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { IconNamesType } from "@app/components/atomic/galoy-icon"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { SettingItemRow } from "@app/components/card-screen"
@@ -136,9 +137,9 @@ export const CardVerifyIdentityScreen: React.FC = () => {
         })}
       </View>
       {hasKycStatusError && (
-        <Text type="p3" style={styles.error}>
-          {LL.errors.unexpectedError()}
-        </Text>
+        <View style={styles.error}>
+          <GaloyErrorBox errorMessage={LL.errors.unexpectedError()} centered announce />
+        </View>
       )}
     </StepLayout>
   )
@@ -166,7 +167,5 @@ const useStyles = makeStyles(({ colors }) => ({
   error: {
     marginTop: 20,
     marginHorizontal: 20,
-    color: colors.error,
-    textAlign: "center",
   },
 }))

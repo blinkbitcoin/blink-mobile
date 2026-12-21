@@ -5,6 +5,7 @@ import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { radius } from "@app/rne-theme/radius"
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { GaloyTertiaryButton } from "@app/components/atomic/galoy-tertiary-button"
 import { CheckboxRow } from "@app/components/checkbox-row"
@@ -183,9 +184,12 @@ export const UnclaimedDepositsScreen: React.FC = () => {
                       ))}
                     </View>
                     {hasFeeRateError && (
-                      <Text style={styles.errorText}>
-                        {LL.UnclaimedDeposit.feeRateUnavailable()}
-                      </Text>
+                      <View style={styles.errorContainer}>
+                        <GaloyErrorBox
+                          errorMessage={LL.UnclaimedDeposit.feeRateUnavailable()}
+                          announce
+                        />
+                      </View>
                     )}
                   </View>
 
@@ -258,9 +262,7 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 12,
     color: colors.textMuted,
   },
-  errorText: {
-    fontSize: 12,
-    color: colors.error,
+  errorContainer: {
     marginTop: 8,
   },
   actions: {
