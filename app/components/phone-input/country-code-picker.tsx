@@ -5,7 +5,7 @@ import {
 } from 'libphonenumber-js/mobile';
 import type React from 'react';
 import { type StyleProp, TouchableOpacity, type ViewStyle } from 'react-native';
-import CountryPicker, {
+import CountryPickerModal, {
   type CountryCode,
   DARK_THEME,
   DEFAULT_THEME,
@@ -15,13 +15,14 @@ import CountryPicker, {
 const FLAG_SIZE = 24;
 
 /**
- * Props the library declares through `Component.defaultProps`, which React 19 no longer
- * applies to function components. Every one of them arrives undefined instead, and the
- * flags vanish without a single error: `Flag` returns null when `withFlagButton` is unset,
- * the country list drops its flag column without `withFlag`, and an unset `withEmoji`
- * sends the picker to fetch flag images from a remote host rather than reading the emoji
- * data it already ships. Declaring them here keeps the answer in one place, so a fourth
- * caller cannot be born flagless the way the three before it were.
+ * The flag props, passed explicitly rather than left to the library's defaults. Version 2
+ * declared them through `Component.defaultProps`, which React 19 no longer applies to
+ * function components, so every one arrived undefined and the flags vanished without an
+ * error: `Flag` returned null without `withFlagButton`, the country list dropped its flag
+ * column without `withFlag`, and an unset `withEmoji` fetched flag images from a remote
+ * host instead of using the emoji data the picker ships. Version 3 defaults them in its
+ * parameters, but this component states what it needs, so a library default changing
+ * again cannot take the flags away silently.
  */
 const LIBRARY_FLAG_DEFAULTS = {
   withEmoji: true,
@@ -68,7 +69,7 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
   const countryListKey = countryCodes.join();
 
   return (
-    <CountryPicker
+    <CountryPickerModal
       key={countryListKey}
       {...LIBRARY_FLAG_DEFAULTS}
       theme={isDarkMode ? DARK_THEME : DEFAULT_THEME}
