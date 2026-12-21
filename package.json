@@ -184,7 +184,6 @@
     "@react-native/typescript-config": "0.88.2",
     "@swc/core": "1.16.30",
     "@swc/jest": "0.2.39",
-    "@testing-library/jest-native": "^5.4.3",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/lodash.debounce": "^4.0.9",
