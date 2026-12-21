@@ -1,5 +1,7 @@
 import { utils } from "lnurl-pay"
 
+import { OnchainPaymentDestination } from "@blinkbitcoin/blink-client"
+
 import { WalletCurrency } from "@app/graphql/generated"
 import { toBtcMoneyAmount } from "@app/types/amounts"
 
@@ -32,14 +34,28 @@ export const getLnurlFromUnifiedUri = (rawInput: string): string | undefined => 
 /** BIP-21's amount: decimal bitcoin, to the sat at most. */
 const BIP21_AMOUNT = /^(\d+(\.\d{0,8})?|\.\d{1,8})$/u
 
-/** The `amount=` of a BIP-21 URI, read as blink-client reads it. */
+/**
+ * The `amount=` of a BIP-21 URI, read as blink-client reads it. Its name is read in any
+ * case too: a QR uppercased for its alphanumeric mode carries `AMOUNT=`, which
+ * blink-client misses. A lowercase one, the one blink-client reads, comes first.
+ */
 const amountParamOf = (rawInput: string): string | null => {
   const withoutProtocol = rawInput.replace(/^bitcoin:/iu, "")
   try {
-    return new URL(`bitcoin:${withoutProtocol}`).searchParams.get("amount")
+    const params = new URL(`bitcoin:${withoutProtocol}`).searchParams
+    const lowercase = params.get("amount")
+    if (lowercase !== null) return lowercase
+    const anyCase = [...params].find(([name]) => name.toLowerCase() === "amount")
+    return anyCase ? anyCase[1] : null
   } catch {
     return null
   }
+}
+
+/** The sats a decimal bitcoin amount comes to, counted exactly. */
+const satsOfBitcoin = (value: string): number => {
+  const [whole, fraction = ""] = value.split(".")
+  return Number(whole || "0") * 100_000_000 + Number(fraction.padEnd(8, "0"))
 }
 
 /**
@@ -54,16 +70,29 @@ export const hasUnreadableAmount = (rawInput: string): boolean => {
   const value = amountParamOf(rawInput)
   if (!value) return false
   if (!BIP21_AMOUNT.test(value)) return true
-  const [whole, fraction = ""] = value.split(".")
-  const sats = Number(whole || "0") * 100_000_000 + Number(fraction.padEnd(8, "0"))
-  return sats > MAX_BITCOIN_SATS
+  return satsOfBitcoin(value) > MAX_BITCOIN_SATS
+}
+
+/**
+ * The on-chain destination with the amount its URI asked for. blink-client reads only a
+ * lowercase `amount=`, so an uppercase one it missed is read here, once
+ * `hasUnreadableAmount` has passed it.
+ */
+export const withAmountParam = (
+  parsed: OnchainPaymentDestination,
+  rawInput: string,
+): OnchainPaymentDestination => {
+  if (!parsed.valid || parsed.amount) return parsed
+  const value = amountParamOf(rawInput)
+  const sats = value ? satsOfBitcoin(value) : 0
+  return sats ? { ...parsed, amount: sats } : parsed
 }
 
 /**
  * Starts a lightning detail at the sats the URI asked for. The amount stays editable,
  * since the lightning option of a unified URI is payer-set.
  */
-export const startAtRequestedAmount = <T extends WalletCurrency>(
+const startAtRequestedAmount = <T extends WalletCurrency>(
   detail: PaymentDetail<T>,
   destination: ParseDestinationResult,
 ): PaymentDetail<T> => {
@@ -71,6 +100,19 @@ export const startAtRequestedAmount = <T extends WalletCurrency>(
   const { requestedAmount } = destination
   if (!requestedAmount || !detail.canSetAmount) return detail
   return detail.setAmount(toBtcMoneyAmount(requestedAmount))
+}
+
+/** Whether a lightning destination takes the amount: an LNURL service refuses one
+ *  outside its `min`–`max`. */
+export const isWithinLnurlRange = (
+  destination: ParseDestinationResult,
+  requestedAmount: number,
+): boolean => {
+  if (!isSendDestination(destination)) return false
+  const { validDestination } = destination
+  if (!("lnurlParams" in validDestination) || !validDestination.lnurlParams) return true
+  const { min, max } = validDestination.lnurlParams
+  return requestedAmount >= min && requestedAmount <= max
 }
 
 /**
@@ -82,11 +124,7 @@ export const withRequestedAmount = (
   requestedAmount: number | undefined,
 ): ParseDestinationResult => {
   if (!requestedAmount || !isSendDestination(destination)) return destination
-  const { validDestination } = destination
-  if ("lnurlParams" in validDestination && validDestination.lnurlParams) {
-    const { min, max } = validDestination.lnurlParams
-    if (requestedAmount < min || requestedAmount > max) return destination
-  }
+  if (!isWithinLnurlRange(destination, requestedAmount)) return destination
   const withAmount = { ...destination, requestedAmount }
   return {
     ...withAmount,

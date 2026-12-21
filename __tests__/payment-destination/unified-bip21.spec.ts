@@ -314,21 +314,125 @@ describe("parseDestination with a BIP-21 amount (#4504)", () => {
     expect(setAmount).toHaveBeenCalledWith(expect.objectContaining({ amount: 50000 }))
   })
 
-  it("keeps the LNURL's own starting amount when the URI asks for more than it takes", async () => {
+  it("pays on chain, at the amount asked for, when it is more than the LNURL takes", async () => {
+    const destination = await parseDestination(
+      parseParams(`bitcoin:${onchainAddress}?amount=0.02&lightning=${lnurl}`),
+    )
+
+    expect(destination).toEqual(
+      expect.objectContaining({
+        valid: true,
+        validDestination: expect.objectContaining({
+          paymentType: PaymentType.Onchain,
+          address: onchainAddress,
+          amount: 2_000_000,
+        }),
+      }),
+    )
+  })
+
+  it("pays on chain when the amount asked for is less than the LNURL takes", async () => {
+    mockRequestPayServiceParams.mockResolvedValueOnce({
+      ...externalLnurlPayParams,
+      min: 100_000 as Satoshis,
+    })
+
+    const destination = await parseDestination(
+      parseParams(`bitcoin:${onchainAddress}?amount=0.0005&lightning=${lnurl}`),
+    )
+
+    expect(destination).toEqual(
+      expect.objectContaining({
+        validDestination: expect.objectContaining({
+          paymentType: PaymentType.Onchain,
+          amount: 50_000,
+        }),
+      }),
+    )
+  })
+
+  it("keeps the LNURL's own starting amount over its range when the address is on the wrong network", async () => {
+    const testnetAddress = "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx"
     const setAmount = jest.fn()
     jest
       .mocked(createLnurlPaymentDetails)
       .mockReturnValueOnce({ canSetAmount: true, setAmount } as never)
 
     const destination = await parseDestination(
-      parseParams(`bitcoin:${onchainAddress}?amount=0.02&lightning=${lnurl}`),
+      parseParams(`bitcoin:${testnetAddress}?amount=0.02&lightning=${lnurl}`),
     )
     if (!destination.valid || !("createPaymentDetail" in destination)) {
       throw new Error("expected a send destination")
     }
     destination.createPaymentDetail(createParams)
 
+    expect(destination.validDestination).toEqual(
+      expect.objectContaining({ paymentType: PaymentType.Lnurl }),
+    )
     expect(setAmount).not.toHaveBeenCalled()
+  })
+})
+
+/** A QR uppercased for its alphanumeric mode carries `AMOUNT=`, which blink-client
+ *  doesn't read. */
+describe("parseDestination with an uppercase BIP-21 AMOUNT=", () => {
+  const upper = onchainAddress.toUpperCase()
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockGetParams.mockResolvedValue({
+      status: "OK",
+      reason: "",
+      domain: "external.com",
+      url: "https://external.com",
+    } as never)
+    mockRequestPayServiceParams.mockResolvedValue(externalLnurlPayParams)
+  })
+
+  it("fixes the on-chain send at the amount asked for", async () => {
+    const destination = await parseDestination(
+      parseParams(`BITCOIN:${upper}?AMOUNT=0.0005`),
+    )
+
+    expect(destination).toEqual(
+      expect.objectContaining({
+        valid: true,
+        validDestination: expect.objectContaining({
+          paymentType: PaymentType.Onchain,
+          amount: 50_000,
+        }),
+      }),
+    )
+  })
+
+  it("rejects an unreadable one as an invalid amount", async () => {
+    const destination = await parseDestination(parseParams(`BITCOIN:${upper}?AMOUNT=abc`))
+
+    expect(destination).toEqual(
+      expect.objectContaining({
+        valid: false,
+        invalidReason: InvalidDestinationReason.InvalidAmount,
+      }),
+    )
+  })
+
+  it("starts the LNURL option at it", async () => {
+    const destination = await parseDestination(
+      parseParams(`BITCOIN:${upper}?AMOUNT=0.0005&LIGHTNING=${lnurl.toUpperCase()}`),
+    )
+
+    expect(destination).toEqual(expect.objectContaining({ requestedAmount: 50_000 }))
+  })
+
+  it("reads an explicit zero as no amount", async () => {
+    const destination = await parseDestination(parseParams(`BITCOIN:${upper}?AMOUNT=0`))
+
+    if (!destination.valid || !("validDestination" in destination)) {
+      throw new Error("expected a send destination")
+    }
+    expect(destination.validDestination).toEqual(
+      expect.not.objectContaining({ amount: expect.any(Number) }),
+    )
   })
 })
 
@@ -343,6 +447,11 @@ describe("hasUnreadableAmount", () => {
 
   it("reads the amount whatever the case of the scheme", () => {
     expect(hasUnreadableAmount(`BITCOIN:${onchainAddress}?amount=1X6`)).toBe(true)
+  })
+
+  it("reads the param's name in any case", () => {
+    expect(hasUnreadableAmount(`BITCOIN:${onchainAddress}?AMOUNT=abc`)).toBe(true)
+    expect(hasUnreadableAmount(`BITCOIN:${onchainAddress}?Amount=0.0005`)).toBe(false)
   })
 
   it("reads only the amount param, not one named like it", () => {

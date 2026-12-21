@@ -29,6 +29,7 @@ import {
 } from "@app/screens/send-bitcoin-screen/payment-details"
 import { Satoshis, type LnUrlPayServiceResponse } from "lnurl-pay"
 import { createSelfCustodialOnchainPaymentDetails } from "@app/self-custodial/payment-details/onchain"
+import { withRequestedAmount } from "@app/screens/send-bitcoin-screen/payment-destination/unified"
 import {
   MoneyAmount,
   toBtcMoneyAmount,
@@ -1258,6 +1259,46 @@ describe("a self-custodial on-chain amount a BIP-21 QR fixed, across a wallet sw
     expect(reviewed.sendingWalletDescriptor.currency).toBe(WalletCurrency.Btc)
     expect(reviewed.settlementAmount).toEqual(
       expect.objectContaining({ amount: FIXED_SATS, currency: WalletCurrency.Btc }),
+    )
+  })
+})
+
+/** #4504: a unified URI's lightning option starts at the amount it asked for, editable. */
+describe("an editable amount a unified URI asked for", () => {
+  const REQUESTED_SATS = 50000
+  const requested = () =>
+    withRequestedAmount(intraledgerDestination(), REQUESTED_SATS) as PaymentDestination
+  const primary = () => screen.getByTestId("send-hero-amount-primary").props.children
+  const reviewedDetail = (): PaymentDetail<WalletCurrency> =>
+    mockNavigate.mock.lastCall?.[1].paymentDetail
+
+  it("shows it in sats on the keypad, editable, and reviews exactly it", async () => {
+    mockPreferredAmountCurrency.current = PreferredAmountCurrency.Default
+    renderScreen(requested())
+    await settle()
+
+    expect(primary()).toBe("50,000 SAT")
+    expect(screen.getByTestId("Key 1")).toBeTruthy()
+
+    fireEvent.press(nextButton())
+    await settle()
+    expect(reviewedDetail().settlementAmount).toEqual(
+      expect.objectContaining({ amount: REQUESTED_SATS, currency: WalletCurrency.Btc }),
+    )
+    expect(reviewedDetail().unitOfAccountAmount.amount).toBe(REQUESTED_SATS)
+  })
+
+  it("shows it in the display currency when the sender types in it, and still reviews the exact sats", async () => {
+    renderScreen(requested())
+    await settle()
+
+    expect(primary()).toMatch(/^₦/)
+    expect(primary()).not.toMatch(/^₦0(\.0+)?$/)
+
+    fireEvent.press(nextButton())
+    await settle()
+    expect(reviewedDetail().settlementAmount).toEqual(
+      expect.objectContaining({ amount: REQUESTED_SATS, currency: WalletCurrency.Btc }),
     )
   })
 })
