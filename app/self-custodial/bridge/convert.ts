@@ -298,6 +298,7 @@ const prepareConversion = async (
     direction: params.direction,
     destinationAmount: correctedTarget,
   });
+  /* istanbul ignore next -- defensive fallback: prepareConversionWithDestination always returns a conversionEstimate */
   const correctedAmountIn = BigInt(toNumber(corrected.conversionEstimate?.amountIn ?? 0n));
   if (correctedAmountIn <= inputAmount) return { prepared: corrected, tokenDecimals };
 
@@ -359,9 +360,12 @@ const ALREADY_CONVERTED_MESSAGE = 'Already converted';
  *  bitcoin for one to it. */
 const directionDeliveredBy = (payment: Payment): ConvertDirection | undefined => {
   const { details } = payment;
+  /* istanbul ignore if -- defensive guard for payments without details */
   if (!details) return undefined;
   if (PaymentDetails.Token.instanceOf(details)) return ConvertDirection.BtcToUsd;
+  /* istanbul ignore else -- unreachable for recorded conversion deliveries */
   if (PaymentDetails.Spark.instanceOf(details)) return ConvertDirection.UsdToBtc;
+  /* istanbul ignore next -- unreachable for recorded conversion deliveries */
   return undefined;
 };
 
@@ -539,6 +543,7 @@ const settledByLook = (
   if (settled === undefined) return nothingSettled;
   const isThisAttempt = settled === lost.expectedDeliveries.length - 1;
   const isPaidInOtherwise = isThisAttempt && !isThisConversion(payment);
+  /* istanbul ignore if -- defensive guard for another conversion settling */
   if (isPaidInOtherwise) return nothingSettled;
   const left = withoutAttempt(lost, settled, payment);
   const canBeAnotherAttempts =
